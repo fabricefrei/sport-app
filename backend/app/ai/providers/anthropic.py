@@ -1,23 +1,35 @@
 """Anthropic adapter (official `anthropic` SDK).
 
-Follows the current API per the claude-api skill (2026-12): model `claude-opus-5-5`,
-`thinking={"type": "adaptive"}` (budget_tokens, temperature, top_p, top_k and forced
-tool_choice are rejected on current models, so none are sent), `refusal` stop reason handled,
-thinking blocks replayed unchanged on follow-up turns.
+Follows the current API per the claude-api skill (2026-12): `thinking={"type": "adaptive"}`
+(budget_tokens, temperature, top_p, top_k and forced tool_choice are rejected on current models, so
+none are sent), effort set explicitly, `refusal` stop reason handled, thinking blocks replayed
+unchanged on follow-up turns. Requests are streamed and collected (`get_final_message()`): a week
+plan is a long answer, and a plain request of that size can run into HTTP timeouts.
+
+Models: any current Claude model works (the model is a setting). Sonnet 5.5 is the default for the
+coach, Haiku 5.5 the cheap choice, Opus 5.5 the strongest of the three.
 """
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 import anthropic
 
 from .base import Message, Provider, ProviderError, ProviderResponse, ToolCall, ToolDef, Usage
 
-DEFAULT_MODEL = "claude-opus-5-5"
+DEFAULT_MODEL = "claude-sonnet-5-5"
 # Server-side refusal fallback: when a safety classifier declines, the API re-runs the same
 # request on Anthropic's recommended fallback model inside the same call (beta header below).
+# Only these model families take it; Haiku 5.5 has no server-side fallback.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+FALLBACK_MODELS = ("claude-fable-5-1", "claude-fable-5-2", "claude-opus-5", "claude-sonnet-5-5")
+# How hard the model works. Set explicitly because the default differs by model (high on Sonnet,
+# medium on Opus 5.5 and Haiku 5.5); medium is plenty for planning a training week.
+EFFORT = "medium"
+EFFORT_MODELS = ("claude-fable-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6",
+                 "claude-sonnet-5", "claude-sonnet-4-6", "claude-haiku-5-5")
 
 _STOP = {
     "end_turn": "end_turn",
@@ -95,7 +107,8 @@ class AnthropicProvider(Provider):
         fallback: bool = True,
     ) -> None:
         self.model = model or DEFAULT_MODEL
-        self.fallback = fallback
+        self.fallback = fallback and self.model.startswith(FALLBACK_MODELS)
+        self.timeout = timeout
         # Seconds; the SDK's default is 10 minutes and 2 retries, far too long for a request a user waits on.
         opts: dict[str, Any] = {k: v for k, v in (("timeout", timeout), ("max_retries", max_retries)) if v is not None}
         self.client = client or anthropic.Anthropic(api_key=api_key or None, base_url=base_url or None, **opts)
@@ -106,15 +119,22 @@ class AnthropicProvider(Provider):
             "max_tokens": max_tokens,
             "system": system,
             "messages": to_api_messages(messages),
-            "thinking": {"type": "adaptive"},
         }
+        if self.model.startswith(EFFORT_MODELS):  # current models; an older one named in Settings gets a plain request
+            kwargs["thinking"] = {"type": "adaptive"}
+            kwargs["output_config"] = {"effort": EFFORT}
         if tools:
             kwargs["tools"] = to_api_tools(tools)
         if self.fallback:
             kwargs["betas"] = [FALLBACK_BETA]
             kwargs["fallbacks"] = "default"
+        deadline = time.monotonic() + self.timeout if self.timeout else None
         try:
-            resp = self.client.beta.messages.create(**kwargs)
+            with self.client.beta.messages.stream(**kwargs) as stream:
+                for _ in stream:  # the HTTP timeout only covers the gap between two chunks: bound the whole answer too
+                    if deadline and time.monotonic() > deadline:
+                        raise ProviderError(f"Anthropic took longer than {self.timeout:.0f} s", code="APITimeoutError")
+                resp = stream.get_final_message()
         except anthropic.APIError as e:
             raise ProviderError(f"Anthropic request failed: {e}", code=type(e).__name__) from e
 

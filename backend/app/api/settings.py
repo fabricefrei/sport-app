@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 
 from app.api.deps import CurrentUser, DbDep
 from app.schemas.ai import AiSettingsIn
-from app.schemas.training import MissingIn
+from app.schemas.training import GymIn, MissingIn
 from app.services import ai_settings, coach_ai, gyms, integrations
 
 router = APIRouter(tags=["settings"])
@@ -13,6 +13,16 @@ router = APIRouter(tags=["settings"])
 @router.get("/gyms")
 def get_gyms(db: DbDep, user: CurrentUser):
     return gyms.gyms_view(db, user)
+
+
+@router.post("/gyms")
+def add_gym(body: GymIn, db: DbDep, user: CurrentUser):
+    return gyms.add(db, user, body.name, body.note)
+
+
+@router.delete("/gyms/{gym_id}")
+def remove_gym(gym_id: str, db: DbDep, user: CurrentUser):
+    return gyms.remove(db, user, gym_id)
 
 
 @router.get("/integrations")

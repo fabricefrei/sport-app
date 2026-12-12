@@ -1,8 +1,10 @@
 from fastapi import APIRouter, BackgroundTasks, Response
 
+import datetime as dt
+
 from app.api.deps import CurrentUser, DbDep
-from app.schemas.training import FeelIn, FinishIn, SetIn, SwapIn
-from app.services import coach_ai
+from app.schemas.training import FeelIn, FinishIn, PlanIn, SetIn, SwapIn, WorkoutDoneIn
+from app.services import clock, coach_ai, planning
 from app.services import plan as svc
 from app.services import training
 
@@ -12,6 +14,21 @@ router = APIRouter(tags=["plan"])
 @router.get("/plan/week")
 def get_week(db: DbDep, user: CurrentUser, offset: int = 0):
     return svc.week_view(db, user, offset)
+
+
+@router.post("/plan/generate", status_code=202)
+def generate_plan(body: PlanIn, db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
+    """The coach plans this week (from today) or next week. Runs in the background: poll GET /plan/job."""
+    week_start = clock.monday(clock.today()) + dt.timedelta(weeks=1 if body.week == "next" else 0)
+    view, job_id = planning.start_job(db, user, week_start, body.note.strip())
+    if job_id is not None:
+        tasks.add_task(planning.run_job, job_id)
+    return view
+
+
+@router.get("/plan/job")
+def get_plan_job(db: DbDep, user: CurrentUser):
+    return planning.job_view(db, user) or {"id": 0, "status": "none", "message": "", "weekStart": ""}
 
 
 @router.get("/sessions/{slug}")
@@ -27,6 +44,19 @@ def get_session_result(slug: str, db: DbDep, user: CurrentUser):
 @router.get("/workouts/{slug}")
 def get_workout(slug: str, db: DbDep, user: CurrentUser):
     return svc.workout_view(db, user, slug)
+
+
+@router.post("/workouts/{slug}/done")
+def workout_done(slug: str, body: WorkoutDoneIn, db: DbDep, user: CurrentUser):
+    """Mark an endurance or stretching session as done by hand (no watch recording)."""
+    training.workout_done(db, user, slug, body.minutes, body.distanceKm, body.avgHr, body.feel)
+    return {"ok": True, "status": "done"}
+
+
+@router.delete("/workouts/{slug}/done")
+def workout_undo(slug: str, db: DbDep, user: CurrentUser):
+    training.workout_undo(db, user, slug)
+    return {"ok": True, "status": "planned"}
 
 
 @router.get("/sessions/{slug}/log")

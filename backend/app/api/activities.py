@@ -1,8 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from app.api.deps import CurrentUser, DbDep
 from app.schemas.training import OwnActivityIn
 from app.services import activities as svc
+from app.services import fit_upload
 from app.services.profile import activity_fields
 
 router = APIRouter(prefix="/activities", tags=["activities"])
@@ -11,6 +12,14 @@ router = APIRouter(prefix="/activities", tags=["activities"])
 @router.get("/weeks")
 def get_weeks(db: DbDep, user: CurrentUser):
     return svc.weeks_view(db, user)
+
+
+@router.post("/upload")
+async def upload(request: Request, db: DbDep, user: CurrentUser):
+    """A recording as the raw request body (application/octet-stream): a .fit file or a ZIP holding one."""
+    if int(request.headers.get("content-length") or 0) > fit_upload.MAX_BYTES:
+        raise fit_upload.Conflict("The file is larger than 25 MB.")
+    return fit_upload.import_file(db, user, await request.body())
 
 
 @router.get("/proposal")

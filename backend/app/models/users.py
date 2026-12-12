@@ -36,3 +36,15 @@ class UserSettings(Timestamps, Base):
     ai_provider: Mapped[str | None] = mapped_column(String(32))  # anthropic | openai_compatible
     ai_model: Mapped[str | None] = mapped_column(String(128))
     ai_base_url: Mapped[str | None] = mapped_column(String(256))
+
+
+class ApiToken(Base):
+    """Access token for the MCP server (Claude Desktop, Claude Code, ...). Only the hash is stored."""
+    __tablename__ = "api_tokens"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = user_fk()
+    name: Mapped[str] = mapped_column(String(64))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

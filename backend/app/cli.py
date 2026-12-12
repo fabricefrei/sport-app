@@ -45,6 +45,19 @@ def seed_sample(args: argparse.Namespace) -> int:
     return 0
 
 
+def clear_data(args: argparse.Namespace) -> int:
+    from app.services.seed import clear_user_data
+
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.username == args.username))
+        if user is None:
+            print(f"No user {args.username}", file=sys.stderr)
+            return 1
+        clear_user_data(db, user)
+    print(f"Deleted the training data of {args.username}; the login and settings are kept")
+    return 0
+
+
 def bootstrap(args: argparse.Namespace) -> int:
     """Every start in Docker: load the exercise library (repeatable). First start only: create the user from
     APP_USER / APP_PASSWORD, and fill it with the demo week when SEED_SAMPLE_DATA is true."""
@@ -127,6 +140,9 @@ def main(argv: list[str] | None = None) -> int:
     ss.add_argument("username", type=str.lower)
     ss.add_argument("--file", help="Sample data file (default: data/seed/sample-data.json)")
     ss.set_defaults(func=seed_sample)
+    cd = sub.add_parser("clear-data", help="Delete a user's training data (plan, logs, profile); keeps the login")
+    cd.add_argument("username", type=str.lower)
+    cd.set_defaults(func=clear_data)
     args = parser.parse_args(argv)
     return args.func(args)
 

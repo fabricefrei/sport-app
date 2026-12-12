@@ -4,7 +4,7 @@ from fastapi import APIRouter, Cookie, HTTPException, Response
 
 from app.api.deps import CurrentUser, DbDep
 from app.config import get_settings
-from app.schemas.auth import AuthOut, LoginIn, UserOut
+from app.schemas.auth import AuthOut, LoginIn, PasswordIn, UserOut
 from app.services import auth as svc
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -35,3 +35,14 @@ def logout(response: Response, db: DbDep, session: Annotated[str | None, Cookie(
 @router.get("/me", response_model=AuthOut, response_model_by_alias=True)
 def me(user: CurrentUser):
     return AuthOut(user=UserOut.model_validate(user))
+
+
+@router.post("/clear-data", status_code=204)
+def clear_data(body: PasswordIn, db: DbDep, user: CurrentUser):
+    """Start over with an empty app (asks for the password again). Login, settings and connections stay."""
+    from app.services.seed import clear_user_data
+
+    if not svc.verify_password(body.password, user.password_hash):
+        raise HTTPException(status_code=403, detail="Wrong password. Nothing was deleted.")
+    clear_user_data(db, user)
+    return Response(status_code=204)

@@ -16,8 +16,27 @@ class Block(NS):
         return {k: v for k, v in vars(self).items() if v is not None}
 
 
+class Stream:
+    """Stands in for the SDK's stream helper: a context manager that yields events and the final message."""
+
+    def __init__(self, make, events=()):
+        self.make, self.events = make, events
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def __iter__(self):
+        return iter(self.events)
+
+    def get_final_message(self):
+        return self.make()
+
+
 def test_factory():
-    assert get_provider("anthropic", api_key="k").model == "claude-opus-5-5"
+    assert get_provider("anthropic", api_key="k").model == "claude-sonnet-5-5"
     p = get_provider("openai_compatible", "llama3", "http://localhost:11434/v1")
     assert p.model == "llama3"
     with pytest.raises(ProviderError):
@@ -30,12 +49,15 @@ def test_factory():
 def anthropic_client(content, stop="tool_use", **extra):
     seen = {}
 
-    def create(**kw):
+    def stream(**kw):
+        seen.clear()
         seen.update(kw)
-        return NS(content=content, stop_reason=stop, model="claude-opus-5-5", stop_details=extra.get("details"),
-                  usage=NS(input_tokens=100, output_tokens=20, cache_read_input_tokens=5, cache_creation_input_tokens=0))
+        return Stream(lambda: NS(
+            content=content, stop_reason=stop, model=kw["model"], stop_details=extra.get("details"),
+            usage=NS(input_tokens=100, output_tokens=20, cache_read_input_tokens=5, cache_creation_input_tokens=0)),
+            extra.get("events", ()))
 
-    return NS(beta=NS(messages=NS(create=create))), seen
+    return NS(beta=NS(messages=NS(stream=stream))), seen
 
 
 def test_anthropic_request_and_response_mapping():
@@ -45,8 +67,9 @@ def test_anthropic_request_and_response_mapping():
     client, seen = anthropic_client(content)
     p = anth.AnthropicProvider(client=client)
     r = p.complete("sys", [Message("user", text="hi")], [TOOL], 1000)
-    assert seen["model"] == "claude-opus-5-5" and seen["thinking"] == {"type": "adaptive"}
-    for banned in ("temperature", "top_p", "top_k", "tool_choice"):
+    assert seen["model"] == "claude-sonnet-5-5" and seen["thinking"] == {"type": "adaptive"}
+    assert seen["output_config"] == {"effort": "medium"}
+    for banned in ("temperature", "top_p", "top_k", "tool_choice", "stream"):
         assert banned not in seen
     assert seen["fallbacks"] == "default" and anth.FALLBACK_BETA in seen["betas"]
     assert seen["tools"][0]["input_schema"] == TOOL.input_schema
@@ -73,7 +96,23 @@ def test_anthropic_refusal_and_error():
     def boom(**kw):
         raise anthropic.APIError("down", None, body=None)
     with pytest.raises(ProviderError):
-        anth.AnthropicProvider(client=NS(beta=NS(messages=NS(create=boom)))).complete("s", [Message("user", text="x")], [])
+        anth.AnthropicProvider(client=NS(beta=NS(messages=NS(stream=boom)))).complete("s", [Message("user", text="x")], [])
+
+
+def test_anthropic_request_differs_by_model_and_the_whole_answer_has_a_deadline():
+    client, seen = anthropic_client([Block(type="text", text="ok")], "end_turn")
+    anth.AnthropicProvider("claude-haiku-5-5", client=client).complete("s", [Message("user", text="x")], [])
+    assert "fallbacks" not in seen and "betas" not in seen  # Haiku 5.5 has no server-side fallback
+    assert seen["thinking"] == {"type": "adaptive"} and seen["output_config"] == {"effort": "medium"}
+    anth.AnthropicProvider("claude-opus-5-5", client=client).complete("s", [Message("user", text="x")], [])
+    assert seen["fallbacks"] == "default"
+    anth.AnthropicProvider("claude-haiku-4-5", client=client).complete("s", [Message("user", text="x")], [])
+    assert "thinking" not in seen and "output_config" not in seen and "fallbacks" not in seen
+
+    slow, _ = anthropic_client([], "end_turn", events=iter(range(3)))
+    with pytest.raises(ProviderError) as e:
+        anth.AnthropicProvider(client=slow, timeout=-1).complete("s", [Message("user", text="x")], [])
+    assert e.value.code == "APITimeoutError"
 
 
 def test_anthropic_merges_consecutive_user_turns_and_fallback_echo():

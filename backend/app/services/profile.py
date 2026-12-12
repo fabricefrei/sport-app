@@ -14,6 +14,16 @@ def get_profile(db: Session, user: User) -> Profile | None:
     return db.scalar(select(Profile).where(Profile.user_id == user.id))
 
 
+def touch(db: Session, user: User) -> Profile:
+    """Mark the profile as changed now (a plan made before that is shown as out of date). Creates it if needed."""
+    p = get_profile(db, user)
+    if p is None:
+        p = Profile(user_id=user.id, statement="", items=[], constraints=[], availability={}, muscle_targets=[])
+        db.add(p)
+    p.updated_at = clock.now()
+    return p
+
+
 def active_focus_notes(db: Session, user: User) -> list[FocusNote]:
     return list(db.scalars(select(FocusNote).where(FocusNote.user_id == user.id, FocusNote.active)
                            .order_by(FocusNote.id)))
@@ -38,8 +48,11 @@ def schedule_text(schedule: dict[str, Any]) -> str:
 def profile_view(db: Session, user: User) -> dict[str, Any]:
     p = get_profile(db, user)
     constraints = [c for c in (p.constraints if p else []) if isinstance(c, str)]
+    avail = (p.availability if p else {}) or {}
     return {
         "name": user.display_name,
+        # enough to plan from: a goal in the user's words and at least one training day
+        "setupDone": bool(p and p.statement.strip() and any(v.get("on") for v in avail.values())),
         "statement": p.statement if p else "",
         "parsed": [{"label": i["label"]} for i in (p.items if p else []) if isinstance(i, dict) and "label" in i],
         "focusNotes": [
@@ -58,8 +71,8 @@ def profile_view(db: Session, user: User) -> dict[str, Any]:
 def availability_view(db: Session, user: User) -> dict[str, Any]:
     p = get_profile(db, user)
     avail = p.availability if p else {}
-    days = [{"day": d, "on": bool(avail.get(d, {}).get("on", False)), "slot": avail.get(d, {}).get("slot", "")}
-            for d in fmt.WEEKDAYS]
+    days = [{"day": d, "on": bool(avail.get(d, {}).get("on", False)), "slot": avail.get(d, {}).get("slot", ""),
+             "minutes": int(avail.get(d, {}).get("minutes") or 0)} for d in fmt.WEEKDAYS]
     garmin = db.scalar(select(Integration).where(Integration.user_id == user.id, Integration.kind == "garmin"))
     today = clock.today()
     devices = []
@@ -72,18 +85,43 @@ def availability_view(db: Session, user: User) -> dict[str, Any]:
     return {"days": days, "devices": devices}
 
 
-def set_availability(db: Session, user: User, days: list[tuple[str, bool]]) -> dict[str, Any]:
-    """Switch days on or off. A day's slot (e.g. 'After work · 60 min') is kept; only `on` changes."""
-    p = get_profile(db, user)
-    if p is None:
-        p = Profile(user_id=user.id)
-        db.add(p)
+DEFAULT_MINUTES = 60
+
+
+def set_availability(db: Session, user: User, days: list[tuple[str, bool, int | None]]) -> dict[str, Any]:
+    """Switch days on or off and set how long each can be. A day switched on without a time gets 60 minutes."""
+    p = touch(db, user)
     avail = {k: dict(v) for k, v in (p.availability or {}).items()}
-    for day, on in days:
-        avail[day] = {**avail.get(day, {"slot": "", "minutes": 0}), "on": on}
+    for day, on, minutes in days:
+        old = avail.get(day, {"slot": "", "minutes": 0})
+        before = int(old.get("minutes") or 0)
+        if minutes is None:
+            minutes = before or (DEFAULT_MINUTES if on else 0)
+        slot = old.get("slot", "")
+        if minutes != before or (on and not slot):  # a slot text from an older plan is kept while it still fits
+            slot = f"{minutes} min" if minutes else ""
+        avail[day] = {**old, "on": on, "minutes": minutes, "slot": slot}
     p.availability = avail
     db.commit()
     return availability_view(db, user)
+
+
+def set_statement(db: Session, user: User, statement: str) -> dict[str, Any]:
+    """The goal in the user's own words, typed into the form. What the coach understood of an older text is
+    dropped: it is written again with the next plan."""
+    p = touch(db, user)
+    if statement.strip() != (p.statement or "").strip():
+        p.items = []
+    p.statement = statement.strip()
+    db.commit()
+    return profile_view(db, user)
+
+
+def add_focus_note(db: Session, user: User, kind: str, text: str) -> dict[str, Any]:
+    db.add(FocusNote(user_id=user.id, kind=kind, text=text.strip(), since=clock.today(), effect=""))
+    touch(db, user)
+    db.commit()
+    return profile_view(db, user)
 
 
 def drop_focus_note(db: Session, user: User, note_id: str) -> dict[str, Any]:
@@ -93,6 +131,7 @@ def drop_focus_note(db: Session, user: User, note_id: str) -> dict[str, Any]:
     if n is None:
         raise NotFound(note_id)
     n.active = False
+    touch(db, user)
     db.commit()
     return profile_view(db, user)
 
@@ -103,6 +142,7 @@ def remove_own_activity(db: Session, user: User, activity_id: str) -> dict[str, 
     if a is None:
         raise NotFound(activity_id)
     db.delete(a)
+    touch(db, user)
     db.commit()
     return profile_view(db, user)
 
@@ -125,6 +165,7 @@ def activity_fields(data: dict[str, Any]) -> dict[str, Any]:
 
 def add_own_activity(db: Session, user: User, fields: dict[str, Any]) -> dict[str, Any]:
     db.add(OwnActivity(user_id=user.id, **fields))
+    touch(db, user)
     db.commit()
     return profile_view(db, user)
 
@@ -149,10 +190,7 @@ def proposal_items(fields: dict[str, Any]) -> list[dict[str, str]]:
 
 def apply_profile_fields(db: Session, user: User, fields: dict[str, Any]) -> None:
     """Save a confirmed profile proposal (the update_profile tool's fields). Focus notes are added, never replaced."""
-    p = get_profile(db, user)
-    if p is None:
-        p = Profile(user_id=user.id)
-        db.add(p)
+    p = touch(db, user)
     if fields.get("goal"):
         p.statement = fields["goal"]
     if fields.get("priorities") is not None:
@@ -165,6 +203,8 @@ def apply_profile_fields(db: Session, user: User, fields: dict[str, Any]) -> Non
             day = a["day"].capitalize()
             old = avail.get(day, {"slot": "", "minutes": 0})
             minutes = a.get("minutes")
+            if not minutes and a["on"] and not old.get("minutes"):
+                minutes = DEFAULT_MINUTES
             avail[day] = {**old, "on": a["on"], **({"minutes": minutes, "slot": f"{minutes} min"} if minutes else {})}
         p.availability = avail
     for n in fields.get("focus_notes", []):

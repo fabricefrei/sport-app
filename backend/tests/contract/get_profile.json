@@ -1,5 +1,6 @@
 {
   "name": "Dirk",
+  "setupDone": true,
   "statement": "I want to focus on health primarily, my VO2max is lacking. My general strength is fine with 2 years of gym experience; I need to keep it and maybe improve critical areas like core, neck and legs for cycling. I have time after work 4 times a week and on average once on the weekend.",
   "parsed": [
     {
@@ -20,21 +21,21 @@
   ],
   "focusNotes": [
     {
-      "id": "vo2",
+      "id": "1",
       "kind": "focus",
       "text": "Raise VO2max",
       "since": "12 Dec",
       "effect": "One hard interval session a week plus two easy aerobic sessions; endurance gets priority when time is short."
     },
     {
-      "id": "core-neck-legs",
+      "id": "2",
       "kind": "focus",
       "text": "Core, neck and legs for cycling",
       "since": "12 Dec",
       "effect": "Extra core and neck work in every gym session; legs progress, upper body is kept at maintenance."
     },
     {
-      "id": "neck",
+      "id": "3",
       "kind": "complaint",
       "text": "Neck gets stiff on long bike rides",
       "since": "5 Dec",
@@ -44,7 +45,7 @@
   "constraints": "No injuries.",
   "ownActivities": [
     {
-      "id": "dance",
+      "id": "1",
       "title": "Dance class",
       "when": "Every Monday 18:00",
       "minutes": 60,
@@ -52,7 +53,7 @@
       "loads": "Legs, cardio, coordination"
     },
     {
-      "id": "volleyball",
+      "id": "2",
       "title": "Volleyball",
       "when": "Every Tuesday 19:30",
       "minutes": 90,
@@ -60,7 +61,7 @@
       "loads": "Jumping, legs, shoulders, cardio"
     },
     {
-      "id": "hike",
+      "id": "3",
       "title": "Hike with friends",
       "when": "Once · Sunday 20 Dec",
       "minutes": 240,

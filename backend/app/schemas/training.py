@@ -34,6 +34,33 @@ class MissingIn(BaseModel):
 class DayIn(BaseModel):
     day: Literal["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
     on: bool
+    minutes: int | None = Field(default=None, ge=10, le=600)  # how long that day can be; kept when omitted
+
+
+class StatementIn(BaseModel):
+    statement: str = Field(min_length=1, max_length=2000)  # the goal in the user's own words
+
+
+class FocusNoteIn(BaseModel):
+    kind: Literal["focus", "complaint"]
+    text: str = Field(min_length=1, max_length=200)
+
+
+class GymIn(BaseModel):
+    name: str = Field(min_length=1, max_length=128)
+    note: str = Field(default="", max_length=300)
+
+
+class PlanIn(BaseModel):
+    week: Literal["this", "next"] = "this"
+    note: str = Field(default="", max_length=500)  # anything the coach should know for this plan
+
+
+class WorkoutDoneIn(BaseModel):
+    minutes: int | None = Field(default=None, ge=1, le=1440)
+    distanceKm: float | None = Field(default=None, ge=0, le=1000)
+    avgHr: int | None = Field(default=None, ge=30, le=250)
+    feel: Feel | None = None
 
 
 class AvailabilityIn(BaseModel):

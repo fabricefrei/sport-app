@@ -56,26 +56,44 @@ class GetWeekPlanArgs(_Args):
     week_start: dt.date | None = Field(default=None, description="Monday of the week; default this week")
 
 
+MuscleGroup = Literal["Core", "Neck", "Quads", "Hamstrings", "Glutes", "Upper back", "Chest", "Shoulders", "Arms"]
+
+
 class PlannedExercise(_Args):
-    exercise: str = Field(min_length=1, max_length=80, description="Exercise slug from the library")
+    exercise: str = Field(min_length=1, max_length=96, description="Exercise id from the library, exactly as listed")
     sets: int = Field(ge=1, le=10)
-    reps: int = Field(ge=1, le=100)
-    weight_kg: float | None = Field(default=None, ge=0, le=MAX_WEIGHT_KG, description="null for bodyweight")
-    why: str = Field(min_length=1, max_length=300, description="One short sentence")
+    reps: int | None = Field(default=None, ge=1, le=100, description="Reps per set (strength)")
+    hold_seconds: int | None = Field(default=None, ge=5, le=600, description="Hold per set in seconds (stretches, planks)")
+    weight_kg: float | None = Field(
+        default=None, ge=0, le=MAX_WEIGHT_KG,
+        description="Only for an exercise with logged history; null for bodyweight and for a first time")
+    why: str = Field(min_length=1, max_length=300, description="One short sentence: what it does for this user")
+
+    @model_validator(mode="after")
+    def _reps_or_hold(self) -> "PlannedExercise":
+        if self.reps is None and self.hold_seconds is None:
+            raise ValueError("give 'reps' or 'hold_seconds'")
+        return self
 
 
 class EnduranceStep(_Args):
-    zone: int = Field(ge=1, le=7, description="Training zone 1-7")
+    kind: Literal["warmup", "work", "recover", "cooldown"] = "work"
+    label: str | None = Field(default=None, max_length=60, description="e.g. 'Warm-up', 'Interval 1'")
+    zone: int = Field(ge=1, le=5, description="Zone 1 (recovery) to 5 (VO2max)")
     minutes: int = Field(ge=1, le=600)
-    note: str | None = Field(default=None, max_length=120)
+    target: str | None = Field(default=None, max_length=120, description="Plain words, e.g. 'easy, you can still talk'")
 
 
 class PlannedSession(_Args):
-    kind: Literal["strength", "mobility", "endurance", "other"]
+    kind: Literal["strength", "mobility", "endurance"]
+    sport: Literal["run", "ride", "swim", "row", "walk", "hike", "ski", "other"] | None = Field(
+        default=None, description="Endurance only")
     title: str = Field(min_length=1, max_length=80)
-    minutes: int = Field(ge=5, le=300)
+    minutes: int = Field(ge=5, le=480)
+    summary: str = Field(default="", max_length=300, description="One or two sentences: why this session, for this user")
     exercises: list[PlannedExercise] | None = Field(default=None, max_length=14, description="strength/mobility")
-    steps: list[EnduranceStep] | None = Field(default=None, max_length=20, description="endurance")
+    steps: list[EnduranceStep] | None = Field(default=None, max_length=30, description="endurance")
+    notes: list[str] | None = Field(default=None, max_length=4, description="Endurance only: short practical tips")
 
     @model_validator(mode="after")
     def _content_matches_kind(self) -> "PlannedSession":
@@ -87,22 +105,36 @@ class PlannedSession(_Args):
             raise ValueError(f"a {self.kind} session takes 'exercises', not 'steps'")
         if self.kind == "endurance" and self.exercises:
             raise ValueError("an endurance session takes 'steps', not 'exercises'")
+        if self.kind == "endurance" and not self.sport:
+            raise ValueError("an endurance session needs 'sport'")
         return self
 
 
 class PlanDay(_Args):
     date: dt.date
-    sessions: list[PlannedSession] = Field(max_length=3)
+    sessions: list[PlannedSession] = Field(max_length=3, description="Empty list = rest day")
 
 
 class ProposeWeekPlanArgs(_Args):
-    week_start: dt.date
-    split: str = Field(min_length=1, max_length=60, description="e.g. 'Upper/Lower'")
-    split_reason: str = Field(min_length=1, max_length=300)
-    days: list[PlanDay] = Field(min_length=1, max_length=7)
+    week_start: dt.date = Field(description="Monday of the week")
+    split: str = Field(min_length=1, max_length=60, description="The week in a few words, e.g. '2 full-body gym days + 3 endurance'")
+    split_reason: str = Field(min_length=1, max_length=400, description="Why the week looks like this, for the user")
+    days: list[PlanDay] = Field(min_length=1, max_length=7,
+                                description="Every day you plan. Planned sessions on a listed day are replaced; other days stay.")
+    understood: list[str] | None = Field(default=None, max_length=6,
+                                         description="What you understood of the goal, short phrases shown to the user")
+    focus_groups: list[MuscleGroup] | None = Field(default=None, max_length=9,
+                                                   description="Muscle groups the user's goal and notes emphasise")
+    confirm: bool = Field(
+        default=False,
+        description="false: check the plan and show it to the user, save nothing. true: save it "
+        "(in a conversation only after the user agreed).",
+    )
 
     @model_validator(mode="after")
     def _days_in_week(self) -> "ProposeWeekPlanArgs":
+        if self.week_start.weekday() != 0:
+            raise ValueError(f"week_start {self.week_start} is not a Monday")
         seen = set()
         for d in self.days:
             if not 0 <= (d.date - self.week_start).days <= 6:
@@ -128,11 +160,25 @@ class AdjustTodayArgs(_Args):
     title: str = Field(min_length=1, max_length=80, description="Short name of the adjusted session")
     why: str = Field(min_length=1, max_length=300, description="One or two sentences: why this change")
     changes: list[str] = Field(min_length=1, max_length=6, description="What changed, one short line each")
-    minutes: int | None = Field(default=None, ge=5, le=300, description="New session length, if it changed")
-    exercises: list[PlannedExercise] = Field(
-        min_length=1, max_length=14,
-        description="The complete adjusted exercise list for today (library slugs), replacing the planned one",
+    minutes: int | None = Field(default=None, ge=5, le=480, description="New session length, if it changed")
+    exercises: list[PlannedExercise] | None = Field(
+        default=None, max_length=14,
+        description="Gym or stretching session: the complete adjusted exercise list (library ids), replacing the planned one",
     )
+    steps: list[EnduranceStep] | None = Field(
+        default=None, max_length=30, description="Endurance session: the complete adjusted list of steps")
+
+    @model_validator(mode="after")
+    def _one_content(self) -> "AdjustTodayArgs":
+        if bool(self.exercises) == bool(self.steps):
+            raise ValueError("give either 'exercises' (gym, stretching) or 'steps' (endurance)")
+        return self
+
+
+class SearchExercisesArgs(_Args):
+    query: str = Field(default="", max_length=60, description="Words in the exercise name")
+    muscle: str = Field(default="", max_length=20, description="Main muscle, e.g. quadriceps, abdominals, neck")
+    kind: Literal["", "strength", "mobility"] = ""
 
 
 class GetRecentTrainingArgs(_Args):
@@ -247,9 +293,10 @@ _TOOLS = [
     Tool("get_week_plan", "Read the training plan of one week.", GetWeekPlanArgs),
     Tool(
         "propose_week_plan",
-        "Write the plan for a week as days with sessions. Strength/mobility sessions list exercises with "
-        "sets, reps, weight and a short why; endurance sessions list steps with zone and minutes. "
-        "Own activities are fixed: plan around them, never move them.",
+        "Write the plan for a week as days with sessions. Strength and mobility sessions list library exercises "
+        "with sets, reps or hold, weight and a short why; endurance sessions list steps with zone and minutes. "
+        "Own activities are fixed: plan around them, never move them. With confirm=false the app checks the plan "
+        "and shows it, saving nothing; confirm=true saves it.",
         ProposeWeekPlanArgs,
     ),
     Tool(
@@ -260,10 +307,13 @@ _TOOLS = [
     Tool(
         "adjust_today",
         "Adapt today's session to the user's check-in answer (weak, strong, short, sore or poor-sleep): "
-        "give the complete adjusted exercise list plus a title, the changes and why.",
+        "give the complete adjusted exercise list (or steps for endurance) plus a title, the changes and why.",
         AdjustTodayArgs,
     ),
-    Tool("get_recent_training", "Summaries of recent training (no raw data): sessions, sets per muscle, feel.", GetRecentTrainingArgs),
+    Tool("get_recent_training", "Summaries of recent training (no raw data): sessions, sets per muscle, feel, "
+         "and the last logged sets of each exercise.", GetRecentTrainingArgs),
+    Tool("search_exercises", "Look up exercise ids in the library by name words, main muscle or kind. "
+         "Plans may only use ids from the library.", SearchExercisesArgs),
     Tool(
         "add_own_activity",
         "Add a fixed activity of the user (class, team sport, hike; once or weekly). With confirm=false nothing "

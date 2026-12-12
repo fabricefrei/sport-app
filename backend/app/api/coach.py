@@ -18,6 +18,11 @@ def get_view(db: DbDep, user: CurrentUser):
     return svc.view(db, user)
 
 
+@router.get("/messages")
+def get_messages(db: DbDep, user: CurrentUser):
+    return coach_ai.messages_view(db, user)
+
+
 @router.post("/messages")
 def send_message(body: CoachMessageIn, db: DbDep, user: CurrentUser):
     return coach_ai.send_message(db, user, body.text.strip())

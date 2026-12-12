@@ -4,7 +4,7 @@ import { showToast } from '../components/toast.js';
 import { setAiMode, setAiProvider, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
-const DEFAULT_MODEL = { anthropic: 'claude-opus-5-5', 'self-hosted': 'qwen3:14b' };
+const DEFAULT_MODEL = { anthropic: 'claude-sonnet-5-5', 'self-hosted': 'qwen3:14b' };
 // The page calls the self-hosted provider 'self-hosted'; the backend calls it 'openai_compatible'.
 const toBackend = (key) => (key === 'self-hosted' ? 'openai_compatible' : key);
 const fromBackend = (name) => (name === 'openai_compatible' ? 'self-hosted' : name);

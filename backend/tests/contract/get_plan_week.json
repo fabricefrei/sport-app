@@ -1,5 +1,6 @@
 {
   "label": "7 – 13 Dec",
+  "offset": 0,
   "split": "Endurance first + 2 full-body gym days",
   "splitWhy": "VO2max needs one hard interval session and plenty of easy aerobic work. Two full-body sessions keep your strength and add core, neck and leg work.",
   "days": [
@@ -13,7 +14,8 @@
           "kind": "strength",
           "title": "Full body A",
           "minutes": 55,
-          "status": "done"
+          "status": "done",
+          "detail": "session"
         },
         {
           "id": "dance",
@@ -37,6 +39,7 @@
           "minutes": 45,
           "status": "done",
           "detail": "workout",
+          "sport": "run",
           "garmin": "synced"
         },
         {
@@ -45,6 +48,15 @@
           "title": "Evening stretch",
           "minutes": 10,
           "status": "done"
+        },
+        {
+          "id": "own-2",
+          "kind": "other",
+          "title": "Volleyball",
+          "minutes": 90,
+          "fixed": true,
+          "status": "done",
+          "note": "19:30"
         }
       ]
     },
@@ -120,6 +132,7 @@
           "minutes": 105,
           "status": "planned",
           "detail": "workout",
+          "sport": "ride",
           "garmin": "on device"
         },
         {
@@ -132,5 +145,10 @@
         }
       ]
     }
-  ]
+  ],
+  "planned": true,
+  "stale": false,
+  "canPlan": true,
+  "setupDone": true,
+  "job": null
 }

@@ -36,6 +36,15 @@ async function request(method, path, body) {
   return res.status === 204 ? null : res.json();
 }
 
+// A file as the raw request body (the backend reads the bytes; no form encoding).
+async function upload(path, file) {
+  const res = await fetch(`/api${path}`, {
+    method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream' }, body: file,
+  });
+  if (!res.ok) throw new ApiError(res.status, await readableDetail(res));
+  return res.json();
+}
+
 const get = (path) => request('GET', path);
 const post = (path, body = {}) => request('POST', path, body);
 const put = (path, body = {}) => request('PUT', path, body);
@@ -47,23 +56,36 @@ const httpApi = {
   login: (username, password) => post('/auth/login', { username, password }),
   logout: () => post('/auth/logout'),
   getMe: () => get('/auth/me'),
+  // Start over: deletes everything planned and logged, keeps the login and settings. Asks for the password again.
+  clearMyData: (password) => post('/auth/clear-data', { password }),
 
   // Profile and availability
   getProfile: () => get('/profile'),
   getAvailability: () => get('/profile/availability'),
-  // days: [{ day: 'Mon', on: true }]. Returns the availability.
+  // The goal in the user's own words. Returns the profile.
+  saveProfile: (statement) => put('/profile', { statement }),
+  // days: [{ day: 'Mon', on: true, minutes: 60 }] (minutes optional). Returns the availability.
   saveAvailability: (days) => put('/profile/availability', { days }),
+  // kind: 'focus' | 'complaint'. Returns the profile.
+  addFocusNote: (kind, text) => post('/profile/focus-notes', { kind, text }),
   dropFocusNote: (noteId) => del(`/profile/focus-notes/${id(noteId)}`),
   // activity: { title, repeat: 'weekly' | 'once', day, time, minutes, intensity, loads }
   addOwnActivity: (activity) => post('/profile/own-activities', activity),
   removeOwnActivity: (activityId) => del(`/profile/own-activities/${id(activityId)}`),
 
   // Plan, sessions and workouts
-  getWeek: () => get('/plan/week'),
-  getNextWeek: () => get('/plan/week?offset=1'),
+  // offset 0 = this week, 1 = next week, -1 = last week. Carries planned, stale, canPlan, setupDone and job.
+  getWeek: (offset = 0) => get(`/plan/week${offset ? `?offset=${offset}` : ''}`),
+  // The coach plans 'this' week (from today) or the 'next' one, in the background. Returns the job;
+  // poll getPlanJob until status is 'done' or 'error'.
+  generatePlan: (week = 'this', note = '') => post('/plan/generate', { week, note }),
+  getPlanJob: () => get('/plan/job'),
   getSession: (sessionId) => get(`/sessions/${id(sessionId)}`),
   getSessionResult: (sessionId) => get(`/sessions/${id(sessionId)}/result`),
   getWorkout: (workoutId) => get(`/workouts/${id(workoutId)}`),
+  // An endurance or stretching session done without a recording. done: { minutes, distanceKm, avgHr } (all optional).
+  markWorkoutDone: (sessionId, done = {}) => post(`/workouts/${id(sessionId)}/done`, done),
+  undoWorkoutDone: (sessionId) => del(`/workouts/${id(sessionId)}/done`),
 
   // Gym session logging. A set is { exercise: planned exercise id, set: number, weight, reps }.
   getSessionLog: (sessionId) => get(`/sessions/${id(sessionId)}/log`),
@@ -94,6 +116,8 @@ const httpApi = {
 
   // Activities and own sports
   getActivityWeeks: () => get('/activities/weeks'),
+  // A recording from a watch or bike computer (.fit, or a .zip holding one). Returns { title, minutes, matched, message }.
+  uploadActivityFile: (file) => upload('/activities/upload', file),
   getActivityProposal: () => get('/activities/proposal'),
   // Confirm-first: the activity is only stored when the proposal is confirmed.
   proposeActivity: (activity) => post('/activities/proposal', activity),
@@ -107,6 +131,8 @@ const httpApi = {
   // Coach (AI mode only)
   getCoachExtras: () => get('/coach/extras'),
   getCoachView: () => get('/coach/view'),
+  // The conversation so far, oldest first: [{ from: 'you' | 'claude', text, proposal?, changes? }]
+  getCoachMessages: () => get('/coach/messages'),
   sendCoachMessage: (text) => post('/coach/messages', { text }),
   // The Apply / dismiss buttons under a proposal in the chat. Both return { ok, message }.
   confirmCoachProposal: () => post('/coach/proposal/confirm'),
@@ -114,7 +140,9 @@ const httpApi = {
 
   // Gyms, integrations, AI settings
   getGyms: () => get('/gyms'),
-  // The three gym calls return the updated gym list.
+  // All gym calls return the updated gym list.
+  addGym: (name, note = '') => post('/gyms', { name, note }),
+  removeGym: (gymId) => del(`/gyms/${id(gymId)}`),
   setActiveGym: (gymId) => put(`/gyms/${id(gymId)}/active`),
   markEquipmentMissing: (gymId, item) => post(`/gyms/${id(gymId)}/missing`, { item }),
   readdEquipment: (gymId, item) => del(`/gyms/${id(gymId)}/missing/${id(item)}`),

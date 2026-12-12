@@ -105,10 +105,31 @@ def progress_view(db: Session, user: User) -> dict[str, Any]:
     }
 
 
+def strength_index(db: Session, user: User) -> tuple[float, float, dt.date] | None:
+    """(now, at the previous measurement, first day): the average estimated max of every lift logged in at least
+    two sessions, relative to its first value (100 = where you started). None until there is something to compare."""
+    by_lift: dict[str, list[Metric]] = {}
+    for m in db.scalars(select(Metric).where(Metric.user_id == user.id, Metric.metric.like("e1rm:%"))
+                        .order_by(Metric.measured_on, Metric.id)):
+        by_lift.setdefault(m.metric, []).append(m)
+    lifts = [rows for rows in by_lift.values() if len(rows) >= 2 and rows[0].value > 0]
+    if not lifts:
+        return None
+    now = sum(rows[-1].value / rows[0].value for rows in lifts) / len(lifts) * 100
+    before = sum(rows[-2].value / rows[0].value for rows in lifts) / len(lifts) * 100
+    return round(now, 1), round(before, 1), min(rows[0].measured_on for rows in lifts)
+
+
 def _goals(db: Session, user: User) -> list[dict[str, Any]]:
     out = []
     for metric, gid, label, unit, suffix in GOAL_SPECS:
         rows = series(db, user, metric)
+        if not rows and metric == "strength_score" and (idx := strength_index(db, user)):
+            now, before, since = idx
+            out.append({"id": gid, "label": label, "value": fmt.number(round(now)), "unit": "start = 100",
+                        "change": fmt.signed(round(now - before, 1)), "good": now >= before,
+                        "note": f"Your lifts since {fmt.day_month(since)}"})
+            continue
         if not rows:
             continue
         diff = round(rows[-1].value - rows[0].value, 1)
