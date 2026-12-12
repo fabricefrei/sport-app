@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { showToast } from '../components/toast.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { formatDuration } from '../utils/format.js';
 
@@ -17,7 +18,7 @@ export async function init(root, params) {
     deviceStatus: done ? w.deviceStatus : '', // sending workouts to a device is not built
     summary: w.summary,
   });
-  $(root, '[data-region="chart-title"]').textContent = done ? 'Planned zones and your heart rate' : 'Structure';
+  $(root, '[data-region="chart-title"]').textContent = done && w.actual?.hr?.length ? 'Planned zones and your heart rate' : 'Structure';
 
   drawChart(root, w, total);
 
@@ -26,23 +27,58 @@ export async function init(root, params) {
     $(el, '.workout__zone').classList.add(`workout__zone--${s.zone}`);
   });
 
+  const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
   if (done) {
+    const actual = w.actual ?? { stats: [], intervals: [], coach: '' };
     const stats = $(root, '[data-region="stats"]');
-    stats.hidden = false;
-    renderList(stats, 'tpl-stat', w.actual.stats);
-    $(root, '[data-region="result"]').hidden = false;
+    stats.hidden = !actual.stats.length;
+    renderList(stats, 'tpl-stat', actual.stats);
+    // The interval table and the coach's note only exist for recorded workouts.
+    $(root, '[data-region="result"]').hidden = !actual.intervals.length && !actual.coach;
+    $(root, '.workout__intervals').hidden = !actual.intervals.length;
     renderList($(root, '[data-region="intervals"]'), 'tpl-interval',
-      w.actual.intervals.map((i) => ({ ...i, hitLabel: i.hit ? 'Reached' : 'Just below' })),
+      actual.intervals.map((i) => ({ ...i, hitLabel: i.hit ? 'Reached' : 'Just below' })),
       (row, i) => { if (!i.hit) row.classList.add('is-short'); });
-    fill(root, { coach: w.actual.coach });
+    fill(root, { coach: actual.coach });
+    $(root, '[data-region="result"] .why').hidden = !actual.coach;
+    $(root, '[data-region="by-hand"]').hidden = !w.byHand;
+    $(root, '[data-action="undo-done"]').addEventListener('click', async (event) => {
+      event.currentTarget.disabled = true;
+      try {
+        await api.undoWorkoutDone(w.id);
+        refresh();
+      } catch (error) {
+        event.currentTarget.disabled = false;
+        showToast(error.message);
+      }
+    });
   } else {
-    $(root, '[data-region="notes"]').hidden = false;
-    renderList($(root, '[data-region="note-list"]'), 'tpl-note', w.notes.map((text) => ({ text })));
+    const notes = w.notes ?? [];
+    $(root, '[data-region="notes"]').hidden = !notes.length;
+    renderList($(root, '[data-region="note-list"]'), 'tpl-note', notes.map((text) => ({ text })));
     $(root, '[data-region="planned-actions"]').hidden = false;
     // Changes go through the coach: the message is prepared there and sent when you tap Send.
     const ask = (text) => { location.hash = `#/coach/ask/${encodeURIComponent(text)}`; };
-    $(root, '[data-action="short"]').addEventListener('click', () => ask(`I only have 60 minutes for “${w.title}”. Please shorten it.`));
-    $(root, '[data-action="indoor"]').addEventListener('click', () => ask(`I will do “${w.title}” indoors on the trainer. Please adapt it.`));
+    $(root, '[data-action="short"]').addEventListener('click', () => ask(`I have less time for “${w.title}” on ${w.day}: only `));
+    const indoor = $(root, '[data-action="indoor"]');
+    indoor.hidden = w.sport !== 'Ride';
+    indoor.addEventListener('click', () => ask(`I will do “${w.title}” indoors on the trainer. Please adapt it.`));
+
+    // No watch, or not recorded: say it is done, with whatever is known about it.
+    $(root, '[data-region="mark-done"]').hidden = false;
+    $(root, '#done-minutes').value = total;
+    $(root, '[data-action="mark-done"]').addEventListener('click', async (event) => {
+      const number = (selector) => Number($(root, selector).value) || undefined;
+      event.currentTarget.disabled = true;
+      try {
+        await api.markWorkoutDone(w.id, { minutes: number('#done-minutes'), distanceKm: number('#done-km'), avgHr: number('#done-hr') });
+        showToast('Marked as done.');
+        refresh();
+      } catch (error) {
+        event.currentTarget.disabled = false;
+        showToast(error.message);
+      }
+    });
   }
 }
 
@@ -50,7 +86,7 @@ function groupSteps(steps) {
   const out = [];
   for (let i = 0; i < steps.length; i += 1) {
     const s = steps[i];
-    if (s.kind === 'work' && steps[i + 1]?.kind === 'recover' && s.label.startsWith('Interval')) {
+    if (s.kind === 'work' && steps[i + 1]?.kind === 'recover' && (s.label ?? '').startsWith('Interval')) {
       const reps = steps.filter((x) => x.kind === 'work').length;
       const rec = steps[i + 1];
       out.push({ ...s, label: `${reps} × ${s.minutes} min hard`, time: `${reps * s.minutes + (reps - 1) * rec.minutes} min`,
@@ -82,7 +118,7 @@ function drawChart(root, w, total) {
   });
 
   const hr = $(root, '[data-region="hr"]');
-  if (w.actual?.hr) {
+  if (w.actual?.hr?.length) {
     // 90–185 bpm mapped onto the chart height
     const y = (bpm) => H - ((bpm - 90) / (185 - 90)) * H;
     hr.setAttribute('points', w.actual.hr.map((bpm, i) => `${x(i + 0.5).toFixed(1)},${y(bpm).toFixed(1)}`).join(' '));
@@ -104,6 +140,6 @@ function drawChart(root, w, total) {
 
   const zones = [...new Set(w.steps.map((s) => s.zone))].sort();
   renderList($(root, '[data-region="legend"]'), 'tpl-legend',
-    [...zones.map((z) => ({ label: `Z${z} ${ZONE_NAME[z]}`, z })), ...(w.actual?.hr ? [{ label: 'Your heart rate', z: 'hr' }] : [])],
+    [...zones.map((z) => ({ label: `Z${z} ${ZONE_NAME[z]}`, z })), ...(w.actual?.hr?.length ? [{ label: 'Your heart rate', z: 'hr' }] : [])],
     (el, item) => el.classList.add(`workout__legend-item--${item.z}`));
 }

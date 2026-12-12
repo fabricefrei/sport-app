@@ -15,6 +15,22 @@
 
   <p class="card__meta">A new gym starts with full equipment. When you tap “We don’t have this” during a session, the item is removed here for that gym.</p>
 
+  <form class="card gyms__form" data-region="gym-form" hidden>
+    <div class="field">
+      <label class="field__label" for="gym-name">Name of the gym</label>
+      <input class="input" id="gym-name" maxlength="128" autocomplete="off" placeholder="e.g. City Gym">
+    </div>
+    <div class="field">
+      <label class="field__label" for="gym-note">Note <span class="field__hint">(optional)</span></label>
+      <input class="input" id="gym-note" maxlength="200" autocomplete="off" placeholder="e.g. Near the office, busy after 18:00">
+    </div>
+    <div class="row">
+      <button class="btn btn--primary" type="submit">Save gym</button>
+      <button class="btn" type="button" data-action="cancel-gym">Cancel</button>
+    </div>
+  </form>
+
+  <p class="card__meta" data-region="gyms-empty" hidden>No gym yet. Add the place where you train, so the app can remember what it does not have.</p>
   <div class="grid-2" data-region="gyms"></div>
 </section>
 
@@ -28,9 +44,11 @@
     <div class="stack">
       <span class="field__label">Missing equipment</span>
       <div class="row" data-region="missing"></div>
+      <span class="card__meta gym__full" hidden>Nothing marked as missing.</span>
     </div>
     <div class="row">
       <button class="btn btn--small" type="button" data-action="activate">Train here</button>
+      <button class="btn btn--small btn--ghost" type="button" data-action="remove">Remove</button>
     </div>
   </article>
 </template>

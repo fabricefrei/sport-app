@@ -59,16 +59,17 @@ Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile firs
 
 | Screen | Design |
 | --- | --- |
-| Today | One fixed phone screen without scrolling: the week as a ring and day dots, the next session with Start (or Resume with its running time), and a "How do you feel?" row (Strong, Weak, Short on time, Sore). A tapped check-in can be tapped again to undo it. |
-| Plan | The week as a day-by-day timeline with daily load and the weekly mix; own sports shown as fixed points. |
+| Today | One fixed phone screen without scrolling: the week as a ring and day dots, the next session of any kind with Start (or Resume with its running time), and a "How do you feel?" row (Strong, Weak, Short on time, Sore) for today's open session. A tapped check-in can be tapped again to undo it. A new user sees "Set up your training" here; while the coach plans, the screen says so and fills in by itself. |
+| Setup | Shown first to a new user and opened again from Me: the goal in your own words, the days you can train with a length each, and optionally the gym. Saving plans the week when the coach is on. |
+| Plan | The week as a day-by-day timeline; own sports shown as fixed points. Arrows browse earlier weeks and the next one. "Plan this week", "Plan next week now" and "Re-plan" ask the coach; a note says when the goal, days or notes changed after the week was planned. |
 | Session (gym) | The header stays pinned while scrolling: back to Today, the workout's name, and a strip with Stop, time plus sets done, and Finish, with a thin progress line. Below it, one collapsed card per exercise (small muscle map, sets × reps · kg, sets done). An open card shows the coach's reason, last time, the set table (kg, reps, done) and two links: "How it's done" and "Swap exercise". |
 | Session done | Summary after a gym session (see Running session above). |
-| Workout (run, ride) | Steps with zones and targets; after the workout, heart rate and power against the plan. |
+| Workout (run, ride) | Steps with zones and targets; after the workout, heart rate and power against the plan. Without a recording it can be marked as done by hand (minutes, optional distance and heart rate) and unmarked again; a recording that arrives later replaces the hand entry. |
 | Exercise | Start and end drawings crossfading, the muscle map, what it does, how to do it, common mistakes, easier and harder variants. |
-| Coach | Header pinned at the top, message bubble resting at the bottom. Quick actions (change goal or time, plan around a trip, sick or hurt, why this weight, add a sport or class), and plan changes shown as before/after cards with Apply. |
+| Coach | Header pinned at the top, message bubble resting at the bottom. The conversation so far is shown again when you come back. Quick actions (change goal or time, plan around a trip, sick or hurt, why this weight, add a sport or class), and changes to the profile or the week shown as cards with Apply: nothing changes before that. |
 | Progress | Goal tiles, sets this week with ranges and body map, consistency calendar, past workouts. |
-| Me | A short menu of sub-screens: goal, week, sports and classes, focus notes, devices, activities, what the coach sees, gyms. Settings sit behind a gear at the top right. |
-| Settings | Planning mode, AI provider and model, connections, theme. |
+| Me | A short menu of sub-screens: goal (Edit opens Setup), week (tap a day on or off, change times in Setup), sports and classes, focus notes and complaints (typed in directly or told to the coach), devices, activities (with FIT upload), what the coach sees, gyms (add, remove, equipment). Settings sit behind a gear at the top right. |
+| Settings | Planning mode, AI provider and model, connections, theme, and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
 
 During a workout no tab in the bottom bar is highlighted.
 
@@ -120,8 +121,8 @@ During a workout no tab in the bottom bar is highlighted.
 | Backend API | **Python 3.13**, FastAPI, Pydantic | The libraries this app depends on are Python first: [python-garminconnect](https://github.com/cyberjunky/python-garminconnect) (workout push), FIT files are read by a small decoder of our own (standard library only), the Anthropic SDK and the official MCP SDK. A Node backend would mean weaker or missing Garmin libraries. |
 | Database | PostgreSQL 17, SQLAlchemy 2, Alembic migrations | Relational data (users, plans, sets, activities) with real queries for trends. |
 | MCP server | Python, official MCP SDK | Shares the backend's services and tool definitions, so both planning modes behave the same. |
-| AI | Provider interface with two adapters: Anthropic Python SDK (default model `claude-opus-5-5`) and an OpenAI-compatible client for self-hosted models | Planning, check-ins, reviews, exercise explanations. Optional: manual mode needs neither. |
-| Background jobs | Python worker (`app/jobs/worker.py`, a simple loop in its own container) | Garmin import every `GARMIN_SYNC_MINUTES`; weekly plan and 4-weekly review later. |
+| AI | Provider interface with two adapters: Anthropic Python SDK (default model `claude-sonnet-5-5`, changeable per user in Settings or with `AI_MODEL`) and an OpenAI-compatible client for self-hosted models | Planning, check-ins, reviews, exercise explanations. Optional: manual mode needs neither. |
+| Background jobs | Python worker (`app/jobs/worker.py`, a simple loop in its own container) | Every `GARMIN_SYNC_MINUTES`: Garmin import, and the weekly plan when it is missing (this week at once, next week from Sunday 16:00). 4-weekly review later. |
 | Web server | Caddy | Serves the static frontend and proxies the API and MCP server from one origin. |
 | Deployment | Docker Compose on OpenMediaVault (Intel N100, 16 GB RAM) | Four small containers; well within the hardware. |
 | Remote access | Tailscale (`tailscale serve` for HTTPS) | Private access from phone and laptop. HTTPS is needed for the app to install as a PWA. |
@@ -149,6 +150,7 @@ sport-app/
 │   ├── service-worker.js         Offline cache for the shell
 │   ├── pages/                    One HTML fragment per screen, loaded into index.html
 │   │   ├── today.html
+│   │   ├── setup.html            Goal and training days: first use, and editing later
 │   │   ├── plan.html
 │   │   ├── session.html          Gym and stretching sessions (logging)
 │   │   ├── done.html             Summary after a gym session
@@ -176,7 +178,7 @@ sport-app/
 │   │   ├── config.js             USE_SAMPLE_DATA: false = real API, true = sample data
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
-│   │   ├── components/           Reusable UI: sheet, toast, muscle-map, line-figure, exercise-visual, mini-session, add-activity
+│   │   ├── components/           Reusable UI: sheet, toast, muscle-map, line-figure, exercise-visual, mini-session, add-activity, plan-job
 │   │   ├── pages/                One module per page, same names as pages/; exports init()
 │   │   ├── dev/                  Sample data and a stand-in API (mock-api.js) with the same function names
 │   │   └── utils/                DOM helpers, formatting (dates, weights, durations)
@@ -306,4 +308,4 @@ docker compose up -d --build   # db, api, worker, caddy on :8080
 tailscale serve --bg 443 http://localhost:8080
 ```
 
-On start the api runs the migrations, then creates `APP_USER` if it does not exist yet (with the demo week when `SEED_SAMPLE_DATA=true`). Later starts leave the data alone. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`. Reset the demo week: `docker compose exec api python -m app.cli seed-sample <name>`.
+On start the api runs the migrations, then creates `APP_USER` if it does not exist yet. The user starts empty: the first screen asks for the goal and the training days, and the coach plans from that. `SEED_SAMPLE_DATA=true` loads a demo week instead, for looking around; "Start over" in Settings (or `docker compose exec api python -m app.cli clear-data <user>`) removes it again. Later starts leave the data alone. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`. Reset the demo week: `docker compose exec api python -m app.cli seed-sample <name>`.

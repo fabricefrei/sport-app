@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Activity, Exercise, Gym, PlannedSession, PlanWeek, SessionResult, User
+from app.models import Activity, Exercise, Gym, PlannedSession, PlanWeek, Profile, SessionResult, User
 from app.services import clock, fmt
 
 
@@ -32,13 +32,14 @@ def display_status(s: PlannedSession, today: dt.date) -> str:
     return "today" if s.status == "planned" and s.date == today else s.status
 
 
-def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any] | list[dict[str, Any]]:
-    """offset 0: the full week with its days. Any other offset: a flat list of that week's items."""
+def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
+    """One week (offset 0 = this week) with its days, the user's own activities as fixed points, and what
+    the screen needs to offer planning: is there a plan, is it older than the profile, is a job running."""
+    from app.services import coach_ai, planning  # late: they import this module
+
     today = clock.today()
     start = clock.monday(today) + dt.timedelta(weeks=offset)
     sessions = week_sessions(db, user, start)
-    if offset != 0:
-        return [{"day": fmt.wd(s.date), "kind": s.kind, "title": s.title} for s in sessions]
     plan = db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == start))
     with_result = set(db.scalars(select(SessionResult.session_id).where(
         SessionResult.user_id == user.id, SessionResult.session_id.in_([s.id for s in sessions]))))
@@ -49,9 +50,27 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any] | list
         if day == today:
             entry["today"] = True
         entry["sessions"] = [_session_item(s, today, s.id in with_result) for s in sessions if s.date == day]
+        stored = [s.title for s in sessions if s.date == day]
+        for a in planning.own_on(db, user, day):  # fixed points: shown in every week, never stored or moved
+            if any(t.startswith(a["title"]) for t in stored):
+                continue
+            entry["sessions"].append({
+                "id": f"own-{a['id']}", "kind": "other", "title": a["title"], "minutes": a["minutes"], "fixed": True,
+                "status": "done" if day < today else "today" if day == today else "planned",
+                **({"note": a["time"]} if a["time"] else {})})
         days.append(entry)
-    return {"label": fmt.week_range(start), "split": plan.split if plan else "",
-            "splitWhy": plan.split_reason if plan else "", "days": days}
+    profile = db.scalar(select(Profile).where(Profile.user_id == user.id))
+    ends = start + dt.timedelta(days=6)
+    return {
+        "label": fmt.week_range(start), "offset": offset, "weekStart": start.isoformat(), "split": plan.split if plan else "",
+        "splitWhy": plan.split_reason if plan else "", "days": days,
+        "planned": plan is not None or bool(sessions),
+        # the profile changed after this plan was made (only worth saying for a week that is not over)
+        "stale": bool(plan and profile and profile.changed_at and ends >= today and plan.updated_at < profile.changed_at),
+        "canPlan": ends >= today and coach_ai.ai_on(db, user) and planning.ready(db, user),
+        "setupDone": planning.ready(db, user),
+        "job": planning.job_view(db, user),
+    }
 
 
 def _detail(s: PlannedSession, has_result: bool) -> str | None:
@@ -59,7 +78,7 @@ def _detail(s: PlannedSession, has_result: bool) -> str | None:
     if s.kind in ("endurance", "other"):
         return "workout" if "steps" in s.content else None
     if s.status == "done":
-        return "done" if s.kind == "strength" and has_result else None
+        return "done" if s.kind == "strength" and has_result else "session" if s.content.get("exercises") else None
     return "session" if s.content.get("exercises") and s.status == "planned" else None
 
 
@@ -69,6 +88,8 @@ def _session_item(s: PlannedSession, today: dt.date, has_result: bool = False) -
     detail = _detail(s, has_result)
     if detail:
         item["detail"] = detail
+    if s.sport:
+        item["sport"] = s.sport
     for key in ("garmin", "fixed", "note"):
         if s.content.get(key):
             item[key] = s.content[key]
@@ -81,13 +102,23 @@ def _day_line(s: PlannedSession) -> str:
 
 
 def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
+    from app.services import planning  # late: it imports this module
+
     s = find_session(db, user, slug)
     names = {e.slug: e.name for e in db.scalars(select(Exercise).where(
         Exercise.slug.in_([x["id"] for x in s.content.get("exercises", [])])))}
+    lifts = planning.last_lifts(db, user) if s.kind == "strength" else {}
     exercises = []
     for x in s.content.get("exercises", []):
         entry = dict(x)
         entry["name"] = names.get(x["id"], x.get("name", x["id"]))
+        if s.kind == "strength":
+            known = lifts.get(x["id"])
+            # what was logged last time, from the log itself; a session being logged right now is not "last time"
+            if known and known["session"] != s.id:
+                entry["last"] = planning.last_text(known["sets"])
+            else:
+                entry.setdefault("last", "")
         exercises.append(entry)
     out: dict[str, Any] = {"id": s.slug, "kind": s.kind, "title": s.title, "day": _day_line(s), "minutes": s.minutes,
                            "status": s.status}
@@ -146,4 +177,6 @@ def workout_view(db: Session, user: User, slug: str) -> dict[str, Any]:
     act = db.scalar(select(Activity).where(Activity.matched_session_id == s.id, Activity.user_id == user.id))
     if act is not None:
         out["actual"] = _actual(act)
+        if act.source == "manual":
+            out["byHand"] = True  # marked done in the app, no recording: can be taken back
     return out

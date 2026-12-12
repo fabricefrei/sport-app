@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.deps import CurrentUser, DbDep
-from app.schemas.training import AvailabilityIn, OwnActivityIn
+from app.schemas.training import AvailabilityIn, FocusNoteIn, OwnActivityIn, StatementIn
 from app.services import profile as svc
 
 router = APIRouter(prefix="/profile", tags=["profile"])
@@ -19,7 +19,17 @@ def get_availability(db: DbDep, user: CurrentUser):
 
 @router.put("/availability")
 def put_availability(body: AvailabilityIn, db: DbDep, user: CurrentUser):
-    return svc.set_availability(db, user, [(d.day, d.on) for d in body.days])
+    return svc.set_availability(db, user, [(d.day, d.on, d.minutes) for d in body.days])
+
+
+@router.put("")
+def put_profile(body: StatementIn, db: DbDep, user: CurrentUser):
+    return svc.set_statement(db, user, body.statement)
+
+
+@router.post("/focus-notes")
+def add_focus_note(body: FocusNoteIn, db: DbDep, user: CurrentUser):
+    return svc.add_focus_note(db, user, body.kind, body.text)
 
 
 @router.delete("/focus-notes/{note_id}")

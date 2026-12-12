@@ -67,3 +67,5 @@
   background: var(--surface-2); font-size: var(--fs-xs); line-height: 1.5; white-space: pre;
 }
 .me__sub { margin: 0; font-size: var(--fs-md); }
+.me__note-form { display: flex; flex-direction: column; gap: var(--s-2); padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
+.me__note-form[hidden] { display: none; }

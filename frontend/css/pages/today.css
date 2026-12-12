@@ -87,3 +87,8 @@
 .focus__adjusted > .row { flex-wrap: nowrap; align-items: flex-start; }
 .focus__adjusted-why { font-size: var(--fs-sm); color: var(--muted); }
 .focus__adjusted-why:empty { display: none; }
+
+/* While the coach plans: a quiet pulse on the card, no button. */
+.focus__next.is-busy { border-style: dashed; animation: focus-busy 1.6s ease-in-out infinite; }
+@keyframes focus-busy { 50% { opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .focus__next.is-busy { animation: none; } }

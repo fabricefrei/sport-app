@@ -144,14 +144,32 @@ def _save(path: Path, content: bytes) -> None:
     tmp.replace(path)
 
 
-def _match_session(db: Session, user: User, kind: str, start: dt.datetime) -> int | None:
+def _match_session(db: Session, user: User, kind: str, start: dt.datetime) -> PlannedSession | None:
+    """The planned session of that day and kind this recording belongs to. A session that so far only has an
+    entry made in the app (logged sets, or "done" by hand) still takes the recording."""
     day = clock.local(start).date()
-    taken = select(Activity.matched_session_id).where(Activity.user_id == user.id,
-                                                      Activity.matched_session_id.is_not(None))
-    s = db.scalar(select(PlannedSession).where(
-        PlannedSession.user_id == user.id, PlannedSession.date == day, PlannedSession.kind == kind,
-        PlannedSession.id.not_in(taken)).limit(1))
-    return s.id if s else None
+    for s in db.scalars(select(PlannedSession).where(
+            PlannedSession.user_id == user.id, PlannedSession.date == day, PlannedSession.kind == kind)
+            .order_by(PlannedSession.id)):
+        sources = list(db.scalars(select(Activity.source).where(Activity.user_id == user.id,
+                                                                Activity.matched_session_id == s.id)))
+        if all(src == "manual" for src in sources):
+            return s
+    return None
+
+
+def claim_session(db: Session, user: User, kind: str, start: dt.datetime) -> PlannedSession | None:
+    """Match a recording to its planned session. The recording is the proof: the session is done, and a
+    "done by hand" entry for it is replaced."""
+    session = _match_session(db, user, kind, start)
+    if session is not None:
+        for old in db.scalars(select(Activity).where(Activity.user_id == user.id, Activity.source == "manual",
+                                                     Activity.matched_session_id == session.id)):
+            if old.metrics.get("by_hand"):
+                db.delete(old)
+        if session.status == "planned" and kind != "strength":  # gym sessions are finished in the app, with their sets
+            session.status = "done"
+    return session
 
 
 def import_activity(db: Session, user: User, client: garmin_api.GarminClient, item: dict[str, Any],
@@ -186,11 +204,12 @@ def import_activity(db: Session, user: User, client: garmin_api.GarminClient, it
     metrics["sport"] = type_key
     dist = _num(item.get("distance"))
     secs = metrics.get("duration_s") or _num(item.get("duration")) or 0
+    session = claim_session(db, user, kind, start)
     act = Activity(user_id=user.id, kind=kind, title=(item.get("activityName") or type_key.replace("_", " ").title()
                                                      or "Activity")[:160],
                    start=start, minutes=round(secs / 60), distance_km=round(dist / 1000, 2) if dist else None,
                    metrics=metrics, source="garmin", external_id=gid,
-                   matched_session_id=_match_session(db, user, kind, start))
+                   matched_session_id=session.id if session else None)
     db.add(act)
     db.flush()
     return act

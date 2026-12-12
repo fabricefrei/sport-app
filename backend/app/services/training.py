@@ -6,7 +6,7 @@ from typing import Any
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.models import Exercise, GymMissingEquipment, PlannedSession, SessionResult, SetLog, User
+from app.models import Activity, Exercise, GymMissingEquipment, Metric, PlannedSession, SessionResult, SetLog, User
 from app.services import clock, fmt
 from app.services.plan import NotFound, find_session, result_view
 
@@ -97,6 +97,7 @@ def _name_of(db: Session, log: SetLog, names: dict[str, str]) -> str:
 
 def _highlights(db: Session, user: User, s: PlannedSession, logs: list[SetLog]) -> list[dict[str, Any]]:
     names = {e.slug: e.name for e in db.scalars(select(Exercise))}
+    holds = {x["id"] for x in (s.content or {}).get("exercises", []) if x.get("seconds")}
     groups: dict[str, list[SetLog]] = {}
     for log in logs:
         groups.setdefault(log.planned_exercise_slug or log.exercise_slug or "", []).append(log)
@@ -106,7 +107,9 @@ def _highlights(db: Session, user: User, s: PlannedSession, logs: list[SetLog]) 
         name = _name_of(db, group[0], names)
         weights = {g.weight or 0 for g in group}
         reps = ", ".join(str(g.reps or 0) for g in group)
-        if len(weights) == 1:
+        if weights == {0}:  # bodyweight or a hold: no "0 kg"
+            title = f"{name} {reps} s" if (group[0].planned_exercise_slug or group[0].exercise_slug) in holds else f"{name} × {reps}"
+        elif len(weights) == 1:
             title = f"{name} {fmt.number(group[0].weight or 0)} kg × {reps}"
         else:
             title = f"{name} " + ", ".join(f"{fmt.number(g.weight or 0)} × {g.reps or 0}" for g in group)
@@ -119,7 +122,9 @@ def _highlights(db: Session, user: User, s: PlannedSession, logs: list[SetLog]) 
         if before:
             last = max(b.weight or 0 for b in before if b.session_id == before[0].session_id)
             diff = best - last
-            if diff > 0:
+            if best == 0 and last == 0:
+                detail = "Done again"
+            elif diff > 0:
                 up, detail = True, f"{fmt.signed(round(diff, 2))} kg since last time"
             elif diff == 0:
                 detail = "Same weight as last time"
@@ -147,8 +152,77 @@ def finish(db: Session, user: User, slug: str, duration_seconds: int | None, fee
     if feel is not None:
         result.feel = feel
     s.status = "done"
+    _record_activity(db, user, s, result.started_at, seconds, {
+        **({"sets": len(logs), "volume_kg": round(result.volume)} if logs else {}), "duration_s": seconds})
+    _record_e1rm(db, user, logs, now.date())
     db.commit()
     return result_view(db, user, slug)
+
+
+def _app_activity(db: Session, user: User, s: PlannedSession) -> Activity | None:
+    return db.scalar(select(Activity).where(Activity.user_id == user.id, Activity.source == "manual",
+                                            Activity.matched_session_id == s.id))
+
+
+def _record_activity(db: Session, user: User, s: PlannedSession, start: dt.datetime, seconds: int,
+                     metrics: dict[str, Any], distance_km: float | None = None) -> Activity:
+    """What was done in the app shows up under Activities and past workouts, like a recording from a watch."""
+    act = _app_activity(db, user, s)
+    if act is None:
+        act = Activity(user_id=user.id, source="manual", matched_session_id=s.id, kind=s.kind, title=s.title, start=start)
+        db.add(act)
+    act.kind, act.title, act.start, act.minutes = s.kind, s.title, start, max(1, round(seconds / 60))
+    act.distance_km, act.metrics = distance_km, metrics
+    return act
+
+
+def _record_e1rm(db: Session, user: User, logs: list[SetLog], day: dt.date) -> None:
+    """Estimated one-rep max per exercise from the best set of the session (Epley: weight x (1 + reps / 30)).
+    A description of what was lifted for the exercise chart and the strength tile, not a progression rule."""
+    best: dict[str, float] = {}
+    for g in logs:
+        if g.exercise_slug and g.weight and g.reps:
+            value = g.weight * (1 + min(g.reps, 15) / 30) if g.reps > 1 else g.weight
+            best[g.exercise_slug] = max(best.get(g.exercise_slug, 0), value)
+    for slug, value in best.items():
+        name = f"e1rm:{slug}"
+        m = db.scalar(select(Metric).where(Metric.user_id == user.id, Metric.metric == name, Metric.measured_on == day))
+        if m is None:
+            db.add(Metric(user_id=user.id, metric=name, value=round(value, 1), measured_on=day, source="app"))
+        else:
+            m.value = round(value, 1)
+
+
+def workout_done(db: Session, user: User, slug: str, minutes: int | None, distance_km: float | None,
+                 avg_hr: int | None, feel: str | None) -> None:
+    """An endurance or stretching session done without a recording: marked done by hand, with what the user
+    knows about it."""
+    s = find_session(db, user, slug)
+    if s.kind == "strength":
+        raise Conflict("A gym session is finished from its own screen, with the sets you logged.")
+    seconds = (minutes or s.minutes) * 60
+    start = clock.now() - dt.timedelta(seconds=seconds) if s.date >= clock.today() else clock.at(s.date, 18)
+    metrics: dict[str, Any] = {"duration_s": seconds, "by_hand": True}
+    if avg_hr:
+        metrics["avg_hr"] = avg_hr
+    if feel:
+        metrics["feel"] = feel
+    _record_activity(db, user, s, start, seconds, metrics, distance_km)
+    s.status = "done"
+    db.commit()
+
+
+def workout_undo(db: Session, user: User, slug: str) -> None:
+    """Take back a by-hand "done". A session with a real recording stays done."""
+    s = find_session(db, user, slug)
+    act = _app_activity(db, user, s)
+    recorded = db.scalar(select(Activity).where(Activity.user_id == user.id, Activity.matched_session_id == s.id,
+                                                Activity.source != "manual"))
+    if act is None or recorded is not None:
+        raise Conflict("This session has a recording, so it stays done.")
+    db.delete(act)
+    s.status = "planned"
+    db.commit()
 
 
 def set_feel(db: Session, user: User, slug: str, feel: str | None) -> dict[str, Any]:
@@ -168,5 +242,7 @@ def stop(db: Session, user: User, slug: str) -> None:
         raise Conflict("Session already finished")
     db.execute(delete(SetLog).where(SetLog.user_id == user.id, SetLog.session_id == s.id))
     db.execute(delete(SessionResult).where(SessionResult.user_id == user.id, SessionResult.session_id == s.id))
+    db.execute(delete(Activity).where(Activity.user_id == user.id, Activity.source == "manual",
+                                      Activity.matched_session_id == s.id))
     s.content = {k: v for k, v in s.content.items() if k != "swaps"}
     db.commit()

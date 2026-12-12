@@ -43,9 +43,10 @@
 .timeline__main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .timeline__rest { color: var(--muted); font-size: var(--fs-sm); padding: var(--s-2) 0; }
 
-.timeline__next summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; gap: var(--s-2); }
-.timeline__next-list { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-2); }
-.timeline__next-day { display: inline-block; width: 40px; font-weight: 700; color: var(--muted); }
+.timeline__week-title { display: flex; flex-direction: column; line-height: 1.2; }
+.timeline__back { margin-left: auto; }
+.timeline__planbox { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); border-color: var(--accent); }
+.timeline__planbox.is-busy { border-style: dashed; }
 
 @media (max-width: 600px) {
   .timeline__day { grid-template-columns: 40px 14px 1fr; gap: var(--s-2); }

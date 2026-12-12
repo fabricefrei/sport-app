@@ -1,42 +1,119 @@
-[
-  {
-    "day": "Mon",
-    "kind": "strength",
-    "title": "Full body A (short, before dance class)"
-  },
-  {
-    "day": "Mon",
-    "kind": "other",
-    "title": "Dance class 18:00"
-  },
-  {
-    "day": "Tue",
-    "kind": "other",
-    "title": "Volleyball 19:30 (counts as the hard day)"
-  },
-  {
-    "day": "Wed",
-    "kind": "endurance",
-    "title": "VO2max intervals 6 × 3 min (bike), moved from Tue"
-  },
-  {
-    "day": "Thu",
-    "kind": "endurance",
-    "title": "Easy run · Zone 2, 50 min"
-  },
-  {
-    "day": "Fri",
-    "kind": "strength",
-    "title": "Full body B"
-  },
-  {
-    "day": "Sat",
-    "kind": "mobility",
-    "title": "Stretch 15 min, legs fresh for the hike"
-  },
-  {
-    "day": "Sun",
-    "kind": "other",
-    "title": "Hike with friends, about 4 h (replaces the long ride)"
-  }
-]
+{
+  "label": "14 – 20 Dec",
+  "offset": 1,
+  "weekStart": "2026-12-14",
+  "split": "",
+  "splitWhy": "",
+  "days": [
+    {
+      "id": "mon",
+      "day": "Mon",
+      "date": "14",
+      "sessions": [
+        {
+          "id": "next-mon-1",
+          "kind": "strength",
+          "title": "Full body A (short, before dance class)",
+          "minutes": 0,
+          "status": "planned"
+        },
+        {
+          "id": "next-mon-2",
+          "kind": "other",
+          "title": "Dance class 18:00",
+          "minutes": 0,
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "tue",
+      "day": "Tue",
+      "date": "15",
+      "sessions": [
+        {
+          "id": "next-tue-1",
+          "kind": "other",
+          "title": "Volleyball 19:30 (counts as the hard day)",
+          "minutes": 0,
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "wed",
+      "day": "Wed",
+      "date": "16",
+      "sessions": [
+        {
+          "id": "next-wed-1",
+          "kind": "endurance",
+          "title": "VO2max intervals 6 × 3 min (bike), moved from Tue",
+          "minutes": 0,
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "thu",
+      "day": "Thu",
+      "date": "17",
+      "sessions": [
+        {
+          "id": "next-thu-1",
+          "kind": "endurance",
+          "title": "Easy run · Zone 2, 50 min",
+          "minutes": 0,
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "fri",
+      "day": "Fri",
+      "date": "18",
+      "sessions": [
+        {
+          "id": "next-fri-1",
+          "kind": "strength",
+          "title": "Full body B",
+          "minutes": 0,
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "sat",
+      "day": "Sat",
+      "date": "19",
+      "sessions": [
+        {
+          "id": "next-sat-1",
+          "kind": "mobility",
+          "title": "Stretch 15 min, legs fresh for the hike",
+          "minutes": 0,
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "sun",
+      "day": "Sun",
+      "date": "20",
+      "sessions": [
+        {
+          "id": "next-sun-1",
+          "kind": "other",
+          "title": "Hike with friends, about 4 h (replaces the long ride)",
+          "minutes": 0,
+          "status": "planned"
+        }
+      ]
+    }
+  ],
+  "planned": true,
+  "stale": false,
+  "canPlan": true,
+  "setupDone": true,
+  "job": null
+}

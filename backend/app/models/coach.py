@@ -1,6 +1,8 @@
 from typing import Any
 
-from sqlalchemy import ForeignKey, Integer, String, Text
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -43,3 +45,17 @@ class AiCall(Timestamps, Base):
     outcome: Mapped[str] = mapped_column(String(32))
     error: Mapped[str | None] = mapped_column(Text)
     sent_summary: Mapped[str] = mapped_column(Text, default="")
+
+
+class Job(Base):
+    """A long AI task the user waits for without holding a request open (planning a week takes a minute or two)."""
+    __tablename__ = "jobs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = user_fk()
+    kind: Mapped[str] = mapped_column(String(32))  # plan_week
+    status: Mapped[str] = mapped_column(String(16), default="running")  # running | done | error
+    message: Mapped[str] = mapped_column(Text, default="")
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)  # e.g. {"week_start": "2026-12-14"}
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

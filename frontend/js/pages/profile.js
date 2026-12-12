@@ -16,15 +16,20 @@ export async function init(root, params = []) {
   const section = SECTIONS[params[0]] ? params[0] : null;
   const [profile, extra] = await Promise.all([api.getProfile(), api.getAvailability()]);
 
+  const daysOn = extra.days.filter((d) => d.on).length;
+  const short = (text, max = 60) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
   fill(root, {
     name: profile.name,
-    statement: `“${profile.statement}”`,
+    initial: (profile.name || '?').trim().charAt(0).toUpperCase(),
+    subtitle: profile.setupDone ? `${daysOn} training ${daysOn === 1 ? 'day' : 'days'} a week` : 'Not set up yet',
+    statement: profile.statement ? `“${profile.statement}”` : 'No goal yet. Tap Edit to write one.',
     detailTitle: SECTIONS[section] ?? '',
-    sumGoal: profile.parsed[0]?.label ?? '',
-    sumWeek: `${extra.days.filter((d) => d.on).length} days available`,
-    sumSports: profile.ownActivities.map((a) => a.title).join(', '),
+    sumGoal: profile.parsed[0]?.label ?? (profile.statement ? short(profile.statement) : 'Not set yet'),
+    sumWeek: `${daysOn} ${daysOn === 1 ? 'day' : 'days'} available`,
+    sumSports: profile.ownActivities.map((a) => a.title).join(', ') || 'None yet',
     sumFocus: `${profile.focusNotes.length} active`,
-    sumDevices: extra.devices.map((d) => d.name.replace('Garmin ', '')).join(', '),
+    sumDevices: extra.devices.map((d) => d.name.replace('Garmin ', '')).join(', ') || 'None yet',
+    constraints: profile.constraints === 'No injuries.' ? 'No injuries entered, so none are assumed.' : `Constraints: ${profile.constraints}`,
   });
   root.querySelectorAll('[data-home]').forEach((el) => { el.hidden = Boolean(section); });
   $(root, '[data-detail]').hidden = !section;
@@ -48,40 +53,60 @@ export async function init(root, params = []) {
       }
       d.on = on;
       show(d.on);
-      showToast(`${d.day} ${d.on ? 'added' : 'removed'}. The coach re-plans from tomorrow.`);
+      showToast(state.aiMode === 'manual' ? `${d.day} ${d.on ? 'added' : 'removed'}.`
+        : `${d.day} ${d.on ? 'added' : 'removed'}. Plan the week again on the Plan screen to use it.`);
     });
   });
 
-  renderList($(root, '[data-region="notes"]'), 'tpl-me-note', profile.focusNotes, (el, n) => {
-    el.classList.add(`me__note--${n.kind}`);
-    $(el, '[data-action="drop"]').addEventListener('click', async () => {
-      await api.dropFocusNote(n.id);
-      el.remove();
-      showToast(`Dropped “${n.text}”. It no longer shapes the plan.`);
+  const renderNotes = (notes) => {
+    $(root, '[data-region="notes-empty"]').hidden = notes.length > 0;
+    fill(root, { sumFocus: `${notes.length} active` });
+    renderList($(root, '[data-region="notes"]'), 'tpl-me-note', notes, (el, n) => {
+      el.classList.add(`me__note--${n.kind}`);
+      $(el, '[data-action="drop"]').addEventListener('click', async () => {
+        try {
+          renderNotes((await api.dropFocusNote(n.id)).focusNotes);
+        } catch {
+          showToast('Could not drop that note. Try again.');
+          return;
+        }
+        showToast(`Dropped “${n.text}”. It no longer shapes the plan.`);
+      });
     });
-  });
+  };
+  renderNotes(profile.focusNotes);
+  bindNoteForm(root, renderNotes);
 
-  const renderOwn = (activities) => renderList($(root, '[data-region="own"]'), 'tpl-me-own', activities.map((a) => ({
-    ...a,
-    detail: `${formatDuration(a.minutes)} · ${a.intensity} · ${a.loads}`,
-  })), (el, a) => {
-    $(el, '[data-action="remove"]').addEventListener('click', async () => {
-      await api.removeOwnActivity(a.id);
-      el.remove();
-      showToast(`Removed ${a.title}. The coach can use that time again from next week.`);
+  const renderOwn = (activities) => {
+    $(root, '[data-region="own-empty"]').hidden = activities.length > 0;
+    fill(root, { sumSports: activities.map((a) => a.title).join(', ') || 'None yet' });
+    renderList($(root, '[data-region="own"]'), 'tpl-me-own', activities.map((a) => ({
+      ...a,
+      detail: `${formatDuration(a.minutes)} · ${a.intensity} · ${a.loads}`,
+    })), (el, a) => {
+      $(el, '[data-action="remove"]').addEventListener('click', async () => {
+        try {
+          renderOwn((await api.removeOwnActivity(a.id)).ownActivities);
+        } catch {
+          showToast('Could not remove it. Try again.');
+          return;
+        }
+        showToast(`Removed ${a.title}. That time is free for the next plan.`);
+      });
     });
-  });
+  };
   renderOwn(profile.ownActivities);
   $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity(async () => renderOwn((await api.getProfile()).ownActivities)));
 
   renderList($(root, '[data-region="devices"]'), 'tpl-me-device', extra.devices);
+  $(root, '[data-region="devices-empty"]').hidden = extra.devices.length > 0;
 
   if (section === 'coach') {
     const view = await api.getCoachView();
     fill(root, {
       coachProvider: `Your coach runs on ${view.provider}.`,
       networkBadge: view.leavesNetwork ? 'Leaves your network' : 'Stays in your network',
-      coachLast: `Last call: ${view.lastCall.when} · ${view.lastCall.purpose} · ${view.lastCall.size}`,
+      coachLast: `Last call: ${[view.lastCall.when, view.lastCall.purpose, view.lastCall.size].filter(Boolean).join(' · ')}`,
       sample: view.sample,
     });
     $(root, '.me__coach-badge').classList.toggle('is-local', !view.leavesNetwork);
@@ -91,12 +116,41 @@ export async function init(root, params = []) {
     renderList($(root, '[data-region="never"]'), 'tpl-me-li', view.never.map((text) => ({ text })));
   }
 
-  $(root, '[data-action="edit-goal"]').addEventListener('click', () => askCoach('I want to change my goal: '));
-  $(root, '[data-action="add-note"]').addEventListener('click', () => askCoach('Please note this for my training: '));
+  // The goal can also be changed by telling the coach, who shows what it understood before saving.
+  $(root, '[data-action="edit-goal"]').addEventListener('click', () => {
+    location.hash = `#/coach/ask/${encodeURIComponent('I want to change my goal: ')}`;
+  });
 }
 
-// Goal and focus notes are changed by telling the coach, who shows what it understood before saving.
-function askCoach(text) {
-  if (state.aiMode === 'manual') showToast('Editing this without the coach comes with manual mode, in a later version.');
-  else location.hash = `#/coach/ask/${encodeURIComponent(text)}`;
+// Focus notes and complaints are typed in directly; they reach every plan until dropped.
+function bindNoteForm(root, renderNotes) {
+  const form = $(root, '[data-region="note-form"]');
+  const input = $(root, '#me-note-text');
+  const kinds = [...form.querySelectorAll('[data-kind]')];
+  let kind = 'focus';
+  const pick = (k) => {
+    kind = k;
+    kinds.forEach((b) => {
+      b.classList.toggle('is-selected', b.dataset.kind === k);
+      b.setAttribute('aria-pressed', String(b.dataset.kind === k));
+    });
+    input.placeholder = k === 'complaint' ? 'e.g. Neck hurts on the bike' : 'e.g. More work for legs';
+  };
+  kinds.forEach((b) => b.addEventListener('click', () => pick(b.dataset.kind)));
+  $(root, '[data-action="add-note"]').addEventListener('click', () => { form.hidden = false; input.focus(); });
+  $(root, '[data-action="cancel-note"]').addEventListener('click', () => { form.hidden = true; input.value = ''; });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) { input.focus(); return; }
+    try {
+      renderNotes((await api.addFocusNote(kind, text)).focusNotes);
+    } catch (error) {
+      showToast(error.message || 'Could not save the note. Try again.');
+      return;
+    }
+    input.value = '';
+    form.hidden = true;
+    showToast(state.aiMode === 'manual' ? 'Saved.' : 'Saved. The coach uses it from the next plan.');
+  });
 }

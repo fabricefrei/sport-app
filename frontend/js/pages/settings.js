@@ -4,7 +4,7 @@ import { showToast } from '../components/toast.js';
 import { setAiMode, setAiProvider, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
-const DEFAULT_MODEL = { anthropic: 'claude-opus-5-5', 'self-hosted': 'qwen3:14b' };
+const DEFAULT_MODEL = { anthropic: 'claude-sonnet-5-5', 'self-hosted': 'qwen3:14b' };
 // The page calls the self-hosted provider 'self-hosted'; the backend calls it 'openai_compatible'.
 const toBackend = (key) => (key === 'self-hosted' ? 'openai_compatible' : key);
 const fromBackend = (name) => (name === 'openai_compatible' ? 'self-hosted' : name);
@@ -87,6 +87,24 @@ export async function init(root) {
     } catch (error) {
       showToast(error.message);
     }
+  });
+
+  const reset = $(root, '[data-region="reset-form"]');
+  reset.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const password = $(reset, '#reset-password').value;
+    if (!password) { $(reset, '#reset-password').focus(); return; }
+    const button = $(reset, '[type="submit"]');
+    button.disabled = true;
+    try {
+      await api.clearMyData(password);
+    } catch (error) {
+      button.disabled = false;
+      showToast(error.status === 403 ? 'That password is not right. Nothing was deleted.' : (error.message || 'Could not delete. Try again.'));
+      return;
+    }
+    showToast('Your training data is deleted. Set up your training to begin again.');
+    location.hash = '#/setup';
   });
 
   $(root, '[data-action="sign-out"]').addEventListener('click', async (event) => {

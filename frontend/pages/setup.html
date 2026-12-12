@@ -1,0 +1,64 @@
+<section class="page setup">
+  <header class="page__header">
+    <div>
+      <a class="back-link" href="#/today" data-back>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span data-back-label>Today</span>
+      </a>
+      <p class="page__eyebrow" data-field="eyebrow">First steps</p>
+      <h1 data-field="heading">Set up your training</h1>
+    </div>
+  </header>
+
+  <form class="stack setup__form" data-region="form" novalidate>
+    <section class="card stack">
+      <div class="field">
+        <label class="field__label" for="setup-goal">What do you want from your training?</label>
+        <span class="field__hint">Say it in your own words: what matters most, what you want to keep, what bothers you.</span>
+        <textarea class="input setup__goal" id="setup-goal" maxlength="2000" required
+          placeholder="e.g. Health first, I want better endurance. I have trained in the gym for two years and want to keep my strength, with more work for core and legs."></textarea>
+      </div>
+    </section>
+
+    <section class="card stack">
+      <div>
+        <h2 class="setup__label">Which days can you train, and for how long?</h2>
+        <p class="field__hint">Tap a day to switch it on. Your own sports and classes are added later under Me.</p>
+      </div>
+      <ul class="setup__days" data-region="days"></ul>
+    </section>
+
+    <section class="card stack" data-region="gym-card">
+      <div class="field">
+        <label class="field__label" for="setup-gym">Where do you train? <span class="field__hint">(optional)</span></label>
+        <input class="input" id="setup-gym" maxlength="128" placeholder="e.g. City Gym" autocomplete="off">
+        <span class="field__hint">A gym starts with full equipment. You tell the app what is missing while you train.</span>
+      </div>
+    </section>
+
+    <p class="card__meta" data-ai>The coach plans from this. Training suggestions, not medical advice.</p>
+    <p class="setup__error" data-region="error" role="alert" hidden></p>
+    <button class="btn btn--primary btn--block setup__save" type="submit" data-region="save">Save and plan my week</button>
+  </form>
+</section>
+
+<template id="tpl-setup-day">
+  <li class="setup__day">
+    <button class="setup__toggle" type="button" aria-pressed="false">
+      <span class="setup__check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>
+      <span data-field="name"></span>
+    </button>
+    <label class="visually-hidden" data-region="minutes-label"></label>
+    <select class="input input--compact setup__minutes" data-input="minutes">
+      <option value="20">20 min</option>
+      <option value="30">30 min</option>
+      <option value="45">45 min</option>
+      <option value="60" selected>60 min</option>
+      <option value="75">75 min</option>
+      <option value="90">90 min</option>
+      <option value="120">2 h</option>
+      <option value="180">3 h</option>
+      <option value="240">4 h</option>
+    </select>
+  </li>
+</template>

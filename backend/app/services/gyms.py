@@ -4,6 +4,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models import Gym, GymMissingEquipment, User
+from app.services import profile as profile_svc
 from app.services.plan import NotFound
 
 
@@ -24,10 +25,35 @@ def _gym(db: Session, user: User, gym_id: str) -> Gym:
     return gym
 
 
+def add(db: Session, user: User, name: str, note: str = "") -> list[dict[str, Any]]:
+    """A new gym starts with full equipment. The first gym becomes the active one."""
+    first = db.scalar(select(Gym).where(Gym.user_id == user.id).limit(1)) is None
+    db.add(Gym(user_id=user.id, name=name.strip(), note=note.strip(), active=first))
+    profile_svc.touch(db, user)
+    db.commit()
+    return gyms_view(db, user)
+
+
+def remove(db: Session, user: User, gym_id: str) -> list[dict[str, Any]]:
+    """Sessions planned there keep their exercises and lose the gym name. Another gym becomes active."""
+    gym = _gym(db, user, gym_id)
+    was_active = gym.active
+    db.delete(gym)
+    db.flush()
+    if was_active:
+        other = db.scalar(select(Gym).where(Gym.user_id == user.id).order_by(Gym.id))
+        if other is not None:
+            other.active = True
+    profile_svc.touch(db, user)
+    db.commit()
+    return gyms_view(db, user)
+
+
 def set_active(db: Session, user: User, gym_id: str) -> list[dict[str, Any]]:
     gym = _gym(db, user, gym_id)
     for g in db.scalars(select(Gym).where(Gym.user_id == user.id)):
         g.active = g.id == gym.id
+    profile_svc.touch(db, user)
     db.commit()
     return gyms_view(db, user)
 
@@ -38,6 +64,7 @@ def mark_missing(db: Session, user: User, gym_id: str, item: str) -> list[dict[s
     if not db.scalar(select(GymMissingEquipment).where(GymMissingEquipment.gym_id == gym.id,
                                                        GymMissingEquipment.item == item)):
         db.add(GymMissingEquipment(user_id=user.id, gym_id=gym.id, item=item))
+        profile_svc.touch(db, user)
         db.commit()
     return gyms_view(db, user)
 
@@ -47,5 +74,6 @@ def readd(db: Session, user: User, gym_id: str, item: str) -> list[dict[str, Any
     db.execute(delete(GymMissingEquipment).where(GymMissingEquipment.gym_id == gym.id,
                                                  GymMissingEquipment.user_id == user.id,
                                                  GymMissingEquipment.item == item))
+    profile_svc.touch(db, user)
     db.commit()
     return gyms_view(db, user)

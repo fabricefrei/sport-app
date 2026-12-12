@@ -173,14 +173,17 @@ def test_provider(db: Session, user: User) -> dict[str, Any]:
 
 
 # ---- check-in --------------------------------------------------------------------------------
+_KIND_ORDER = {"strength": 0, "endurance": 1, "mobility": 2}
+
+
 def _today_session(db: Session, user: User) -> PlannedSession:
-    sessions = list(db.scalars(select(PlannedSession).where(
+    """Today's planned session a check-in adjusts: the gym session first, then endurance, then stretching."""
+    sessions = [s for s in db.scalars(select(PlannedSession).where(
         PlannedSession.user_id == user.id, PlannedSession.date == clock.today(), PlannedSession.status == "planned")
-        .order_by(PlannedSession.id)))
-    for s in sessions:
-        if s.content.get("exercises"):
-            return s
-    raise Conflict("There is no gym session planned for today to adjust.")
+        .order_by(PlannedSession.id)) if s.content.get("exercises") or s.content.get("steps")]
+    if not sessions:
+        raise Conflict("There is no session planned for today to adjust.")
+    return min(sessions, key=lambda s: (_KIND_ORDER.get(s.kind, 3), s.id))
 
 
 def _names(db: Session, slugs: list[str]) -> dict[str, str]:
@@ -188,54 +191,75 @@ def _names(db: Session, slugs: list[str]) -> dict[str, str]:
     return {e.slug: e.name for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))}
 
 
-def _exercise_entry(lib: Exercise, pe: Any) -> dict[str, Any]:
-    return {"id": lib.slug, "muscles": ", ".join(str(m) for m in lib.muscles).capitalize(),
-            "sets": pe.sets, "reps": pe.reps, "weight": pe.weight_kg, "rest": 90, "equipment": "", "last": "",
-            "why": pe.why, "swaps": []}
-
-
 def submit_checkin(db: Session, user: User, option: str, note: str | None) -> dict[str, Any]:
     """The coach adjusts today's session. Nothing is saved unless the adjustment validated."""
+    from app.services import planning  # late: it imports this module
+
     if not ai_on(db, user):
         raise AiOff("Check-ins need the AI coach, which is switched off (manual mode).")
     s = _today_session(db, user)
-    original = s.content.get("pre_checkin") or {"exercises": s.content["exercises"], "minutes": s.minutes}
-    base = {x["id"]: x for x in original["exercises"]}
+    key = "exercises" if s.content.get("exercises") else "steps"
+    original = s.content.get("pre_checkin") or {key: s.content[key], "minutes": s.minutes}
+    base = {x["id"]: x for x in original.get("exercises", [])}
     outcome: dict[str, Any] = {}
 
     def adjust(args: Any) -> dict[str, Any]:
-        entries = []
+        if key == "steps":
+            if not args.steps:
+                raise ToolRejected("Today's session is an endurance session: give the adjusted 'steps', not 'exercises'.")
+            outcome.update(args=args, content=planning.endurance_steps(args.steps),
+                           minutes=sum(st.minutes for st in args.steps))
+            return {"saved": True}
+        if not args.exercises:
+            raise ToolRejected("Today's session has exercises: give the adjusted 'exercises', not 'steps'.")
+        entries, lifts = [], None
         for pe in args.exercises:
             old = base.get(pe.exercise)
-            if old is None:
+            if old is None:  # an exercise that was not in today's plan: checked like in a new plan
                 lib = db.get(Exercise, pe.exercise)
                 if lib is None:
                     raise ToolRejected(f"Unknown exercise {pe.exercise!r}. Use ids from today's session ({', '.join(base)}) "
-                                       "or a library slug.")
-                entry = _exercise_entry(lib, pe)
+                                       "or a library id.")
+                lifts = planning.last_lifts(db, user) if lifts is None else lifts
+                gym, missing = planning._missing_equipment(db, user)
+                entry = planning.exercise_entry(db, lib, pe, lifts, missing, gym.name if gym else "the gym")
+            elif "hold" in old or pe.hold_seconds:
+                entry = {k: v for k, v in old.items() if k not in ("seconds", "reps")} | {
+                    "sets": pe.sets, "hold": planning._hold_text(pe.sets, pe.hold_seconds, pe.reps), "why": pe.why,
+                    **({"seconds": pe.hold_seconds} if pe.hold_seconds else {"reps": pe.reps})}
             else:
-                check_weight_jump(old.get("weight"), pe.weight_kg) if pe.weight_kg is not None else None
-                entry = {**old, "sets": pe.sets, "reps": pe.reps, "why": pe.why,
-                         "weight": pe.weight_kg if pe.weight_kg is not None else old.get("weight")}
+                if pe.reps is None:
+                    raise ToolRejected(f"{pe.exercise}: give 'reps'.")
+                weight = old.get("weight")
+                if weight is not None and pe.weight_kg is not None:
+                    check_weight_jump(weight, pe.weight_kg)
+                    weight = pe.weight_kg
+                entry = {**old, "sets": pe.sets, "reps": pe.reps, "why": pe.why, "weight": weight}
             entries.append(entry)
-        outcome.update(args=args, entries=entries)
+        outcome.update(args=args, content=entries, minutes=args.minutes)
         return {"saved": True}
 
     names = _names(db, list(base))
-    request = json.dumps({"checkin": option, "note": note or "", "today": {
-        "title": s.title, "minutes": original["minutes"],
-        "exercises": [{"exercise": x["id"], "name": names.get(x["id"], x["id"]), "sets": x.get("sets"),
-                       "reps": x.get("reps"), "weight_kg": x.get("weight"), "last_time": x.get("last", "")} for x in original["exercises"]]}},
-        ensure_ascii=False)
+    today: dict[str, Any] = {"kind": s.kind, "title": s.title, "minutes": original["minutes"]}
+    if key == "steps":
+        today |= {"sport": s.sport, "steps": [{"kind": x.get("kind", "work"), "label": x.get("label", ""),
+                                               "zone": x.get("zone"), "minutes": x.get("minutes"),
+                                               "target": x.get("target", "")} for x in original["steps"]]}
+    else:
+        today["exercises"] = [
+            {"exercise": x["id"], "name": names.get(x["id"], x["id"]), "sets": x.get("sets"),
+             **({"hold_seconds": x["seconds"]} if x.get("seconds") else {"reps": x.get("reps")}),
+             **({"weight_kg": x["weight"]} if x.get("weight") is not None else {})} for x in original["exercises"]]
+    request = json.dumps({"checkin": option, "note": note or "", "today": today}, ensure_ascii=False)
     _run(db, user, "checkin", request, {"adjust_today": adjust}, system=planner.load_prompt("checkin"),
          timeout=get_settings().ai_timeout_seconds, tools=tool_defs(["adjust_today"]), max_rounds=4)
     if not outcome:
         raise AiUnavailable("The coach did not return an adjustment, so today's session is unchanged.")
     args = outcome["args"]
-    s.content = {**s.content, "exercises": outcome["entries"], "pre_checkin": original,
+    s.content = {**s.content, key: outcome["content"], "pre_checkin": original,
                  "adjusted": {"option": option, "title": args.title}}
-    if args.minutes:
-        s.minutes = args.minutes
+    if outcome["minutes"]:
+        s.minutes = outcome["minutes"]
     result = {"title": args.title, "changes": args.changes, "why": args.why}
     db.add(Checkin(user_id=user.id, date=clock.today(), option=option, result=result))
     db.commit()
@@ -248,7 +272,8 @@ def undo_checkin(db: Session, user: User) -> None:
                                                      PlannedSession.date == clock.today())):
         pre = s.content.get("pre_checkin")
         if pre and s.status == "planned":
-            s.content = {k: v for k, v in s.content.items() if k not in ("pre_checkin", "adjusted")} | {"exercises": pre["exercises"]}
+            s.content = {k: v for k, v in s.content.items() if k not in ("pre_checkin", "adjusted")} | {
+                k: v for k, v in pre.items() if k in ("exercises", "steps")}
             s.minutes = pre["minutes"]
     for c in db.scalars(select(Checkin).where(Checkin.user_id == user.id, Checkin.date == clock.today())):
         db.delete(c)
@@ -256,7 +281,7 @@ def undo_checkin(db: Session, user: User) -> None:
 
 
 # ---- coach chat ------------------------------------------------------------------------------
-PROPOSAL_KINDS = ("profile_proposal", "activity_proposal")
+PROPOSAL_KINDS = ("profile_proposal", "activity_proposal", "plan_proposal")
 
 
 def _pending(db: Session, user: User, kind: str) -> CoachMessage | None:
@@ -283,16 +308,46 @@ def _history(db: Session, user: User) -> tuple[list[Message], str]:
     return turns, lead
 
 
-def _week_plan(db: Session, user: User, start: dt.date | None) -> list[dict[str, Any]]:
+def _week_plan(db: Session, user: User, start: dt.date | None) -> dict[str, Any]:
+    """One week for the coach: the sessions with their content, plus the user's fixed own activities per day."""
+    from app.services import planning
     from app.services.plan import week_sessions
+
     start = start or clock.monday(clock.today())
-    return [{"date": s.date.isoformat(), "kind": s.kind, "title": s.title, "minutes": s.minutes, "status": s.status,
-             "exercises": [{"exercise": x["id"], "sets": x.get("sets"), "reps": x.get("reps"), "weight_kg": x.get("weight")}
-                           for x in s.content.get("exercises", [])]} for s in week_sessions(db, user, start)]
+    days = [start + dt.timedelta(days=i) for i in range(7)]
+    return {"week_start": start.isoformat(),
+            "sessions": [planning._session_brief(s) | {"why": s.summary} for s in week_sessions(db, user, start)],
+            "own_activities": [{"date": d.isoformat(), "title": a["title"], "minutes": a["minutes"],
+                                "intensity": a["intensity"]} for d in days for a in planning.own_on(db, user, d)]}
+
+
+def _decline_pending(db: Session, user: User, kind: str) -> None:
+    for old in db.scalars(select(CoachMessage).where(CoachMessage.user_id == user.id,
+                                                     CoachMessage.payload["kind"].astext == kind)):
+        if old.payload.get("status", "pending") == "pending":
+            old.payload = {**old.payload, "status": "declined"}
+
+
+def _apply_plan(db: Session, user: User, msg: CoachMessage) -> dict[str, Any]:
+    """Save a plan proposal the user has seen. It is checked again: days may have passed since it was shown."""
+    from app.ai.tools import ToolArgumentError, validate_args
+    from app.services import planning
+
+    try:
+        args = validate_args("propose_week_plan", msg.payload["args"])
+        rows = planning.check_plan(db, user, args, clock.today())
+    except (ToolArgumentError, ToolRejected) as e:
+        raise ToolRejected(f"That plan no longer fits ({clean(str(e), 200)}). Ask the coach for a new one.") from e
+    out = planning.save_plan(db, user, args, rows, clock.today())
+    msg.payload = {**msg.payload, "status": "applied"}
+    db.commit()
+    return out
 
 
 def send_message(db: Session, user: User, text: str) -> dict[str, Any]:
     """Coach chat. Profile and own-activity changes become pending proposals; the user applies them."""
+    from app.services import planning  # late: it imports this module
+
     if not ai_on(db, user):
         raise AiOff("The coach is switched off (manual mode).")
     pending_before = {k: _pending(db, user, k) for k in PROPOSAL_KINDS}
@@ -310,7 +365,34 @@ def send_message(db: Session, user: User, text: str) -> dict[str, Any]:
         return _week_plan(db, user, a.week_start)
 
     def get_recent_training(a: Any) -> dict[str, Any]:
-        return {"sessions": coach_svc.recent_sessions(db, user, a.days), "sets_per_muscle_this_week": raw().get("weekly_sets", {})}
+        return {"sessions": coach_svc.recent_sessions(db, user, a.days),
+                "recorded_workouts": coach_svc.recent_activities(db, user, a.days),
+                "sets_per_muscle_this_week": raw().get("weekly_sets", {}),
+                "last_logged_sets": {slug: {"date": v["date"].isoformat(), "sets": planning.last_text(v["sets"])}
+                                     for slug, v in planning.last_lifts(db, user).items()}}
+
+    def search_exercises(a: Any) -> list[dict[str, Any]]:
+        from app.services.exercises import search
+        return [{"id": r["id"], "name": r["name"], "main_muscles": r["primary"], "equipment": r["equipment"] or "bodyweight"}
+                for r in search(db, a.query, a.muscle, a.kind, limit=25)]
+
+    def propose_week_plan(a: Any) -> dict[str, Any]:
+        if a.confirm:
+            msg = pending_before["plan_proposal"]
+            if msg is None:
+                raise ToolRejected("There is no plan the user has seen yet. Call with confirm=false, show it, and wait for the user.")
+            return _apply_plan(db, user, msg)
+        rows = planning.check_plan(db, user, a, clock.today())
+        changes = planning.preview(db, user, a, rows)
+        if not changes:
+            raise ToolRejected("This is the plan the user already has: nothing would change.")
+        _decline_pending(db, user, "plan_proposal")
+        db.add(CoachMessage(user_id=user.id, role="coach", text="Proposed plan change: " + "; ".join(
+            f"{c['day']}: {c['from']} -> {c['to']}" for c in changes), payload={
+                "kind": "plan_proposal", "status": "pending", "args": a.model_dump(mode="json"), "changes": changes}))
+        db.commit()
+        shown.append({"changes": changes})
+        return {"saved": False, "shown_to_user": changes, "next": "Ask the user to check it and apply it."}
 
     def update_profile(a: Any) -> dict[str, Any]:
         fields = a.model_dump(mode="json", exclude={"confirm"}, exclude_none=True)
@@ -324,10 +406,7 @@ def send_message(db: Session, user: User, text: str) -> dict[str, Any]:
             return {"saved": True}
         if not fields:
             raise ToolRejected("Nothing to change: give at least one field.")
-        for old in db.scalars(select(CoachMessage).where(CoachMessage.user_id == user.id,
-                                                         CoachMessage.payload["kind"].astext == "profile_proposal")):
-            if old.payload.get("status", "pending") == "pending":
-                old.payload = {**old.payload, "status": "declined"}
+        _decline_pending(db, user, "profile_proposal")
         items = profile_svc.proposal_items(fields)
         db.add(CoachMessage(user_id=user.id, role="coach", text="Proposed profile change: " + "; ".join(
             f"{i['label']}: {i['value']}" for i in items), payload={
@@ -356,17 +435,50 @@ def send_message(db: Session, user: User, text: str) -> dict[str, Any]:
         return {"saved": False, "shown_to_user": items, "next": "Ask the user to check it and apply it."}
 
     handlers = {"get_profile": get_profile, "get_week_plan": get_week_plan, "get_recent_training": get_recent_training,
-                "update_profile": update_profile, "add_own_activity": add_own_activity}
+                "search_exercises": search_exercises, "update_profile": update_profile,
+                "add_own_activity": add_own_activity, "propose_week_plan": propose_week_plan}
     turns, lead = _history(db, user)
     res = _run(db, user, "coach_chat", lead + text, handlers, system=planner.load_prompt("coach_chat"),
-               timeout=get_settings().ai_timeout_seconds, history=turns, max_rounds=6)
+               timeout=get_settings().ai_timeout_seconds, history=turns, max_rounds=8, max_tokens=16000)
     reply_text = res.text.strip() or ("Please check this:" if shown else "Done.")
     db.add(CoachMessage(user_id=user.id, role="user", text=text))
     db.add(CoachMessage(user_id=user.id, role="coach", text=reply_text))
     db.commit()
     out: dict[str, Any] = {"from": "claude", "text": reply_text}
     if shown:
-        out["proposal"] = shown[-1]
+        out.update({"changes": shown[-1]["changes"]} if "changes" in shown[-1] else {"proposal": shown[-1]})
+    return out
+
+
+def messages_view(db: Session, user: User, limit: int = 40) -> list[dict[str, Any]]:
+    """The conversation so far, oldest first. A proposal still waiting for an answer carries its card."""
+    rows = list(db.scalars(select(CoachMessage).where(CoachMessage.user_id == user.id)
+                           .order_by(CoachMessage.id.desc()).limit(limit)))[::-1]
+    out: list[dict[str, Any]] = []
+    card: dict[str, Any] = {}  # a waiting proposal is stored before the turn's texts: it goes on the coach's reply
+    for r in rows:
+        kind = (r.payload or {}).get("kind")
+        if kind in PROPOSAL_KINDS:
+            if r.payload.get("status", "pending") != "pending":
+                continue
+            if kind == "plan_proposal":
+                card = {"changes": r.payload.get("changes", [])}
+            elif kind == "profile_proposal":
+                card = {"proposal": {"title": "Your profile, if you apply", "items": r.payload.get("items", [])}}
+            elif act := r.payload.get("activity"):
+                card = {"proposal": {"title": "Your activity, if you apply", "items": [
+                    {"label": "Activity", "value": act.get("title", "")},
+                    {"label": "When", "value": profile_svc.schedule_text(act.get("schedule", {"type": "weekly", "days": []}))},
+                    {"label": "Length", "value": f"{act.get('minutes', 0)} min, {act.get('intensity', '')}"}]}}
+            continue
+        if kind or not r.text:
+            continue
+        out.append({"from": "you" if r.role == "user" else "claude", "text": r.text})
+        if card and r.role != "user":
+            out[-1] |= card
+            card = {}
+    if card:
+        out.append({"from": "claude", "text": "", **card})
     return out
 
 
@@ -377,7 +489,19 @@ def resolve_proposal(db: Session, user: User, apply: bool) -> dict[str, Any]:
     if not msgs:
         raise NotFound("proposal")
     msg = max(msgs, key=lambda m: m.id)
-    if msg.payload["kind"] == "profile_proposal":
+    if msg.payload["kind"] == "plan_proposal":
+        if apply:
+            try:
+                _apply_plan(db, user, msg)
+            except ToolRejected as e:
+                msg.payload = {**msg.payload, "status": "declined"}
+                db.commit()
+                return {"ok": False, "message": str(e)}
+        else:
+            msg.payload = {**msg.payload, "status": "declined"}
+            db.commit()
+        what = "Your plan is updated."
+    elif msg.payload["kind"] == "profile_proposal":
         if apply:
             profile_svc.apply_profile_fields(db, user, msg.payload["fields"])
         msg.payload = {**msg.payload, "status": "applied" if apply else "declined"}
@@ -389,7 +513,11 @@ def resolve_proposal(db: Session, user: User, apply: bool) -> dict[str, Any]:
     else:
         activities_svc.decline_proposal(db, user)
         what = ""
-    return {"ok": True, "message": f"Done. {what}" if apply else "Okay, nothing was changed."}
+    message = f"Done. {what}" if apply else "Okay, nothing was changed."
+    # kept in the conversation, so the chat shows it again later and the coach knows the answer
+    db.add(CoachMessage(user_id=user.id, role="coach", text=message))
+    db.commit()
+    return {"ok": True, "message": message}
 
 
 # ---- next weights after a finished session -----------------------------------------------------

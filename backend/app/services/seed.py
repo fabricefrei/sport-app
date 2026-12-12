@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -23,6 +23,18 @@ SAMPLE_YEAR = 2026
 STATUS = {"Connected": "connected", "Running": "running", "Not connected": "off"}
 PER_USER_TABLES = [SetLog, SessionResult, Activity, PlannedSession, PlanWeek, GymMissingEquipment, Gym, Profile,
                    FocusNote, OwnActivity, CoachMessage, Metric, Integration, AiCall]  # delete order
+
+
+def clear_user_data(db: Session, user: User) -> None:
+    """Start over: everything the user planned, logged and told the coach is deleted. The login, the settings and
+    the connections stay; a connected Garmin account is read again from the start at the next import."""
+    from app.models import Checkin, Job
+
+    for model in [Checkin, Job, *[m for m in PER_USER_TABLES if m is not Integration]]:
+        db.execute(delete(model).where(model.user_id == user.id))
+    for row in db.scalars(select(Integration).where(Integration.user_id == user.id)):
+        row.data = {k: v for k, v in (row.data or {}).items() if k != "synced_until"}
+    db.commit()
 
 
 def _day(text: str) -> dt.date:

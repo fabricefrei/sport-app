@@ -43,7 +43,9 @@ GROUPS = [  # group title, context keys in it
 
 def extras_view(db: Session, user: User) -> dict[str, Any]:
     msg, payload = latest_payload(db, user, "plan_change")
+    garmin = db.scalar(select(Activity.id).where(Activity.user_id == user.id, Activity.source == "garmin").limit(1))
     return {"actions": QUICK_ACTIONS,
+            "context": {"focusNotes": len(active_focus_notes(db, user)), "garmin": garmin is not None},
             "planChange": {"ask": payload.get("ask", ""), "intro": msg.text if msg else "",
                            "changes": payload.get("changes", [])}}
 

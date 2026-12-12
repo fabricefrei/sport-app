@@ -22,18 +22,27 @@ const ownActivityFrom = (a) => ({
 });
 let proposedActivity = null;
 
-const aiSettings = { mode: 'ai', provider: 'anthropic', model: 'claude-opus-5-5', baseUrl: '' };
+const aiSettings = { mode: 'ai', provider: 'anthropic', model: 'claude-sonnet-5-5', baseUrl: '' };
 
 export const mockApi = {
   login: (username) => delay({ user: { id: 1, username, displayName: username } }),
   logout: () => delay(null),
   getMe: () => delay({ user: { id: 1, username: 'dirk', displayName: 'Dirk' } }),
+  clearMyData: () => delay(null),
 
   getProfile: () => delay(mock.profile),
   getAvailability: () => delay({ days: mock.availability, devices: mock.devices }),
+  saveProfile: (statement) => { mock.profile.statement = statement; return delay(mock.profile); },
   saveAvailability: (days) => {
-    days.forEach(({ day, on }) => { const d = mock.availability.find((x) => x.day === day); if (d) d.on = on; });
+    days.forEach(({ day, on, minutes }) => {
+      const d = mock.availability.find((x) => x.day === day);
+      if (d) Object.assign(d, { on }, minutes ? { minutes } : {});
+    });
     return delay({ days: mock.availability, devices: mock.devices });
+  },
+  addFocusNote: (kind, text) => {
+    mock.profile.focusNotes.push({ id: `note-${Date.now()}`, kind, text, since: 'today', effect: '' });
+    return delay(mock.profile);
   },
   dropFocusNote: (noteId) => {
     mock.profile.focusNotes = mock.profile.focusNotes.filter((n) => n.id !== noteId);
@@ -48,11 +57,18 @@ export const mockApi = {
     return delay(mock.profile);
   },
 
-  getWeek: () => delay(mock.week),
-  getNextWeek: () => delay(mock.nextWeek),
+  getWeek: (offset = 0) => delay({
+    ...(offset === 0 ? mock.week : { label: offset > 0 ? 'A later week' : 'An earlier week', split: '', splitWhy: '',
+      days: mock.week.days.map((d) => ({ id: d.id, day: d.day, date: d.date, sessions: [] })) }),
+    offset, weekStart: '', planned: offset === 0, stale: false, canPlan: offset >= 0, setupDone: true, job: null,
+  }),
+  generatePlan: () => delay({ id: 1, status: 'done', message: 'Sample data: the plan stays as it is.', weekStart: '' }),
+  getPlanJob: () => delay({ id: 1, status: 'done', message: 'Sample data: the plan stays as it is.', weekStart: '' }),
   getSession: (id) => delay(mock.sessions[id] ?? mock.sessions['gym-full']),
   getSessionResult: (id) => delay(mock.sessionResults[id] ?? mock.sessionResults['gym-full']),
   getWorkout: (id) => delay(mock.workouts[id] ?? mock.workouts['run-vo2']),
+  markWorkoutDone: () => delay({ ok: true, status: 'done' }),
+  undoWorkoutDone: () => delay({ ok: true, status: 'planned' }),
 
   getSessionLog: (id) => viewLog(id),
   logSet: (id, set) => {
@@ -82,6 +98,7 @@ export const mockApi = {
   searchExercises: () => delay(Object.entries(mock.exerciseMedia).map(([id, m]) => ({ id, name: m.name, kind: 'strength', primary: m.primary, equipment: '', drawing: true }))),
 
   getActivityWeeks: () => delay(mock.activityWeeks),
+  uploadActivityFile: (file) => delay({ ok: true, title: file.name, minutes: 0, matched: '', message: 'Sample data: the file was not read.' }),
   getActivityProposal: () => delay(pendingProposal),
   proposeActivity: (activity) => {
     proposedActivity = activity;
@@ -103,7 +120,9 @@ export const mockApi = {
   getProgress: () => delay(mock.progress),
   getProgressGoals: () => delay(mock.progressGoals),
 
-  getCoachExtras: () => delay({ actions: mock.coachQuickActions, planChange: mock.coachPlanChange }),
+  getCoachExtras: () => delay({ actions: mock.coachQuickActions, planChange: mock.coachPlanChange,
+    context: { focusNotes: mock.profile.focusNotes.length, garmin: true } }),
+  getCoachMessages: () => delay([]),
   getCoachView: () => delay({ ...mock.coachView, provider: mock.aiProviders.anthropic.label }),
   // The real coach decides itself when a message changes the goal or adds an own sport,
   // and calls the update_profile or activity tools. The sample data fakes that with a simple check.
@@ -120,6 +139,14 @@ export const mockApi = {
   declineCoachProposal: () => delay({ ok: true, message: 'Okay, nothing was changed.' }),
 
   getGyms: () => delay(mock.gyms),
+  addGym: (name, note = '') => {
+    mock.gyms.push({ id: `gym-${Date.now()}`, name, note, active: mock.gyms.length === 0, missing: [] });
+    return delay(mock.gyms);
+  },
+  removeGym: (gymId) => {
+    mock.gyms.splice(mock.gyms.findIndex((g) => g.id === gymId), 1);
+    return delay(mock.gyms);
+  },
   setActiveGym: (gymId) => {
     mock.gyms.forEach((g) => { g.active = g.id === gymId; });
     return delay(mock.gyms);

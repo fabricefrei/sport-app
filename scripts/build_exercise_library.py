@@ -52,7 +52,8 @@ MACHINES = [  # word in the exercise title -> the machine it needs
     ("chest press", "Chest press machine"), ("reverse hyperextension", "Reverse hyperextension machine"),
     ("glute kickback", "Glute machine"), ("ab crunch", "Ab crunch machine"),
 ]
-MAIN_ORDER = ["Smith machine", "Barbell", "EZ bar", "Dumbbells", "Kettlebell", "Cable machine", "T-bar row",
+TITLE_GEAR = [("trap bar", "Trap bar"), (" plate ", "Weight plate"), ("machine", "Machine")]
+MAIN_ORDER = ["Smith machine", "Barbell", "Trap bar", "EZ bar", "Dumbbells", "Kettlebell", "Cable machine", "T-bar row",
               "Chest press machine", "Butterfly machine", "Hyperextension bench", "Pull-up bar", "Dip bars",
               "Resistance band", "Exercise ball", "Bosu ball", "Medicine ball", "Weight plate", "Balance board",
               "Foam roller", "Incline bench", "Decline bench", "Bench"]
@@ -103,6 +104,13 @@ def gear(words: list[str], title: str) -> tuple[str, list[str]]:
             item = next((name for key, name in MACHINES if key in title.lower()), "Machine")
         if item and item not in items:
             items.append(item)
+    if not items:  # the source names no equipment ("other", "machine"): read it from the title
+        low = title.lower()
+        named = next((name for key, name in TITLE_GEAR if key in low), "")
+        if named == "Machine":
+            named = next((name for key, name in MACHINES if key in low), "")
+        if named:
+            items.append(named)
     machine = next((i for i in items if i.endswith(" machine") and i not in MAIN_ORDER), "")
     main = machine or next((m for m in MAIN_ORDER if m in items), items[0] if items else "")
     if main == "Machine":

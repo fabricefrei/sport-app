@@ -88,3 +88,6 @@ a.exercise-card__name:hover { text-decoration-color: var(--accent); color: var(-
 .exercise-card__link:hover { text-decoration: underline; }
 .swap-missing { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); min-height: var(--tap); }
 .swap-missing input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+/* A hold (plank, stretch inside a gym session) has no weight column. */
+.exercise-card.is-hold .sets th:nth-child(2), .exercise-card.is-hold .sets td:nth-child(2) { display: none; }

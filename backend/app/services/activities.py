@@ -94,6 +94,7 @@ def confirm_proposal(db: Session, user: User) -> dict[str, Any]:
         raise NotFound("proposal")
     if activity := msg.payload.get("activity"):
         db.add(OwnActivity(user_id=user.id, **activity))
+        profile_svc.touch(db, user)  # the plan was made without it: shown as out of date
     msg.payload = {**msg.payload, "status": "applied"}
     db.commit()
     return profile_svc.profile_view(db, user)

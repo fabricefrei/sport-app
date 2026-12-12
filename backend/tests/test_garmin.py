@@ -240,6 +240,42 @@ def test_client_token_and_retry_on_429(monkeypatch):
     assert len(calls) == 3  # token, 429, retry
 
 
+# ---- recordings and planned sessions, upload by hand ---------------------------------------------------
+def planned_ride(user_id, day):
+    from app.db import SessionLocal
+    from app.models import PlannedSession
+    with SessionLocal() as db:
+        db.add(PlannedSession(user_id=user_id, slug="ride-1", date=day, kind="endurance", sport="ride", title="Easy ride",
+                              minutes=40, status="planned", summary="", content={"steps": [{"label": "Ride", "zone": 2, "minutes": 40}]}))
+        db.commit()
+
+
+def test_a_recording_completes_the_planned_session_and_replaces_done_by_hand(client, user, garmin):
+    planned_ride(user, clock.local(START).date())
+    assert client.post("/api/workouts/ride-1/done", json={"minutes": 38}).status_code == 200
+    client.put("/api/integrations/garmin", json={"apiKey": "k" * 40})
+    items = [i for w in client.get("/api/activities/weeks").json() for i in w["items"]]
+    assert [(i["title"], i["source"], i["matched"]) for i in items] == [("Evening ride", "Garmin Edge 840", True)]
+    wo = client.get("/api/workouts/ride-1").json()
+    assert wo["status"] == "done" and wo["actual"]["stats"][0] == {"label": "Distance", "value": "32.0 km"}
+    assert client.delete("/api/workouts/ride-1/done").status_code == 409  # a recording stays
+
+
+def test_fit_upload_imports_once_and_matches_the_plan(client, user, garmin, tmp_path):
+    planned_ride(user, clock.local(START).date())
+    r = client.post("/api/activities/upload", content=ride_zip(), headers={"content-type": "application/octet-stream"})
+    assert r.status_code == 200, r.text
+    assert r.json()["matched"] == "Easy ride" and r.json()["minutes"] == 40
+    assert client.get("/api/workouts/ride-1").json()["status"] == "done"
+    assert len(list((tmp_path / str(user) / "uploads").glob("*.fit"))) == 1
+    again = client.post("/api/activities/upload", content=ride_zip(), headers={"content-type": "application/octet-stream"})
+    assert again.status_code == 409 and "already uploaded" in again.json()["detail"]
+    bad = client.post("/api/activities/upload", content=b"not a fit file at all", headers={"content-type": "application/octet-stream"})
+    assert bad.status_code == 409 and "not a readable FIT file" in bad.json()["detail"]
+    client.post("/api/auth/logout")
+    assert client.post("/api/activities/upload", content=b"x").status_code == 401
+
+
 def test_clean_key_drops_paste_noise():
     assert garmin_api.clean_key("  abc.def\n") == "abc.def"
     assert garmin_api.clean_key('"abc def"') == "abcdef"

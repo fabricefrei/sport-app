@@ -14,10 +14,11 @@
 
   <div class="coachx__context">
     <span class="card__meta">The coach sees</span>
-    <a class="chip" href="#/profile">Your goal</a>
-    <a class="chip" href="#/profile">3 focus notes</a>
+    <a class="chip" href="#/profile/goal">Your goal</a>
+    <a class="chip" href="#/profile/focus" data-field="chipNotes">Focus notes</a>
     <a class="chip" href="#/plan">This week’s plan</a>
-    <a class="chip" href="#/activities">4 weeks of Garmin data</a>
+    <a class="chip" href="#/activities" data-region="chip-garmin" hidden>Your Garmin workouts</a>
+    <a class="chip" href="#/profile/coach">See all</a>
   </div>
 
   <div class="coachx__actions" data-region="actions"></div>
@@ -52,7 +53,7 @@
 
 <template id="tpl-change-card">
   <div class="change-card">
-    <p class="change-card__title">Next week, if you apply</p>
+    <p class="change-card__title">Your week, if you apply</p>
     <ul class="change-card__list" data-region="rows"></ul>
     <div class="row">
       <button class="btn btn--primary btn--small" type="button" data-action="apply">Apply</button>

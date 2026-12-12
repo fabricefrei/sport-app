@@ -112,7 +112,8 @@ def test_plan_week_is_the_real_current_week(demo):
     assert [d["date"] for d in week["days"]] == [str((monday + dt.timedelta(days=i)).day) for i in range(7)]
     assert sum(1 for d in week["days"] if d.get("today")) == 1
     nxt = demo.get("/api/plan/week?offset=1").json()
-    assert len(nxt) == 8 and nxt[0]["day"] == "Mon"
+    assert nxt["offset"] == 1 and [d["day"] for d in nxt["days"]][0] == "Mon" and len(nxt["days"]) == 7
+    assert [d["date"] for d in nxt["days"]][0] == str((monday + dt.timedelta(days=7)).day)
 
 
 def test_seed_twice_replaces_instead_of_duplicating(demo):
@@ -121,10 +122,17 @@ def test_seed_twice_replaces_instead_of_duplicating(demo):
     from app.services.seed import seed_sample
     from sqlalchemy import select
 
-    before = demo.get("/api/plan/week").json()
+    def week():  # own activities get new row ids with a new seed; everything else must be the same
+        data = demo.get("/api/plan/week").json()
+        for d in data["days"]:
+            for s in d["sessions"]:
+                s["id"] = "own" if s["id"].startswith("own-") else s["id"]
+        return data
+
+    before = week()
     with SessionLocal() as db:
         seed_sample(db, db.scalar(select(User).where(User.username == "dirk")))
-    assert demo.get("/api/plan/week").json() == before
+    assert week() == before
 
 
 def test_seed_sample_cli(client, make_user):

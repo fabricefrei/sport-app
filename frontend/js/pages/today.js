@@ -1,11 +1,14 @@
-// Today: one fixed phone screen. Week ring, the next session, and a check-in row.
+// Today: one fixed phone screen. Week ring, the next session of any kind (or what to do to get a plan),
+// and a check-in row.
 // Strong and Weak adjust at once; Short on time and Sore open a small sheet first.
 import { api } from '../api.js';
 import { getActive, elapsed } from '../active-session.js';
 import { state } from '../state.js';
 import { showToast } from '../components/toast.js';
 import { openSheet } from '../components/sheet.js';
+import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
+import { KIND_LABEL } from '../utils/format.js';
 
 const MOODS = [
   { id: 'strong', label: 'Strong', icon: '↑' },
@@ -14,15 +17,33 @@ const MOODS = [
   { id: 'sore', label: 'Sore', icon: '!' },
 ];
 
-export async function init(root) {
-  const [week, profile, me] = await Promise.all([api.getWeek(), api.getProfile(), api.getMe()]);
+const KIND_ORDER = { strength: 0, endurance: 1, mobility: 2 };
+const START = { strength: 'Start session', mobility: 'Start stretching', endurance: 'Open workout' };
+const open = (s) => s.status === 'today' || s.status === 'planned';
+const byKind = (x, y) => (KIND_ORDER[x.kind] ?? 3) - (KIND_ORDER[y.kind] ?? 3);
+// Shows the screen again from fresh data (after planning finished) without leaving it.
+const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
-  // Today's gym session; on a day without one, the next planned gym session this week.
+export async function init(root) {
+  const [week, me] = await Promise.all([api.getWeek(), api.getMe()]);
+  const card = $(root, '.focus__next');
+  const start = $(root, '[data-region="start"]');
+  const planButton = $(root, '[data-action="plan"]');
+  const checkin = $(root, '.focus__checkin');
+  const alive = () => document.body.contains(card);
+
+  // The next thing to do: today's open session (gym before endurance before stretching), else the next one this week.
   const todayAt = Math.max(0, week.days.findIndex((d) => d.today));
-  const next = week.days.slice(todayAt).flatMap((d) => d.sessions)
-    .find((s) => s.kind === 'strength' && (s.status === 'today' || s.status === 'planned'))
-    ?? week.days[todayAt].sessions.find((s) => s.kind === 'strength');
-  const session = next ? await api.getSession(next.id) : null;
+  let next = null;
+  let nextDay = null;
+  for (const day of week.days.slice(todayAt)) {
+    next = day.sessions.filter((s) => s.detail && open(s)).sort(byKind)[0] ?? null;
+    if (next) { nextDay = day; break; }
+  }
+  const doneToday = week.days[todayAt].sessions.filter((s) => s.detail && s.status === 'done').sort(byKind)[0];
+  const shown = next ?? doneToday ?? null;
+  const isWorkout = shown?.detail === 'workout';
+  const detail = !shown ? null : isWorkout ? await api.getWorkout(shown.id) : await api.getSession(shown.id);
 
   const all = week.days.flatMap((d) => d.sessions.filter((s) => s.kind !== 'mobility'));
   const done = all.filter((s) => s.status === 'done').length;
@@ -32,26 +53,10 @@ export async function init(root) {
   fill(root, {
     date: now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
     greeting: `Good ${part}, ${me.user.displayName}`,
-    weekDone: `${done} of ${all.length} sessions done`,
-    weekNote: week.split,
-    meta: session ? `${session.minutes} min${session.gym ? ` · ${session.gym}` : ''}` : '',
-    title: session ? session.title : 'No gym session planned',
-    summary: session ? session.summary : 'Nothing to do in the gym today. Enjoy the rest.',
-    list: session ? session.exercises.map((e) => e.name).join(' · ') : '',
+    weekDone: all.length ? `${done} of ${all.length} sessions done` : 'No sessions yet',
+    weekNote: week.stale ? 'Your goal or week changed since this plan was made. Plan again under Plan.' : week.split,
   });
-  const start0 = $(root, '[data-region="start"]');
-  if (session && next.status === 'done') {
-    // Today's session is finished: show it as done, with its summary, instead of offering to start it again.
-    $(root, '[data-region="next-tag"]').textContent = 'Done · Gym';
-    start0.textContent = 'See summary';
-    start0.href = `#/done/${session.id}`;
-    $(root, '.focus__checkin').hidden = true;
-  } else if (session) start0.href = `#/session/${session.id}`;
-  else {
-    start0.hidden = true;
-    $(root, '.focus__checkin').hidden = true;
-  }
-  $(root, '[data-region="ring-fill"]').style.setProperty('--done', String(Math.round((done / all.length) * 100)));
+  $(root, '[data-region="ring-fill"]').style.setProperty('--done', String(all.length ? Math.round((done / all.length) * 100) : 0));
   $(root, '[data-region="ring"]').setAttribute('aria-label', `${done} of ${all.length} sessions done this week`);
 
   renderList($(root, '[data-region="strip"]'), 'tpl-strip-day', week.days, (el, day) => {
@@ -63,11 +68,85 @@ export async function init(root) {
     el.title = day.sessions.map((s) => s.title).join(', ') || 'Rest';
   });
 
-  // Start session opens the session page, the hub for all exercises; one set at a time starts from there.
-  // A minimised session shows here as Resume, with its running time, instead of a floating bar.
+  // What the big card says when there is no session to show: { tag, title, summary, link: [label, href], plan: label }
+  const say = ({ tag, title, summary, link, plan }) => {
+    const tagEl = $(root, '[data-region="next-tag"]');
+    tagEl.textContent = tag;
+    tagEl.className = 'tag tag--neutral';
+    fill(root, { meta: '', title, summary, list: '' });
+    start.hidden = !link;
+    if (link) [start.textContent, start.href] = link;
+    planButton.hidden = !plan;
+    if (plan) planButton.textContent = plan;
+    checkin.hidden = true;
+  };
+  const planning = () => {
+    say({ tag: 'Coach', title: 'The coach is planning your week',
+      summary: 'This takes a minute or two. You can leave this screen; the plan shows up here when it is ready.' });
+    card.classList.add('is-busy');
+    waitForPlan(alive).then((job) => { if (job) refresh(); });
+  };
+  planButton.addEventListener('click', async () => {
+    planButton.disabled = true;
+    try {
+      await startPlan('this');
+      planning();
+    } catch (error) {
+      planButton.disabled = false;
+      showToast(error.message);
+    }
+  });
+
+  const job = week.job?.weekStart === week.weekStart ? week.job : null; // the last planning run, if it was for this week
+  const running = job?.status === 'running';
+  if (!week.setupDone) {
+    say({ tag: 'Welcome', title: 'Set up your training',
+      summary: 'Tell the app what you want from your training and on which days you can train. Your week is planned from that.',
+      link: ['Get started', '#/setup'] });
+  } else if (running) {
+    planning();
+  } else if (!week.planned && state.aiMode === 'manual') {
+    say({ tag: 'No plan', title: 'No plan for this week',
+      summary: 'The coach is switched off (manual mode), and building a plan yourself is not built yet. Switch the coach on to get a plan.',
+      link: ['Open Settings', '#/settings'] });
+  } else if (!week.planned) {
+    const failed = job?.status === 'error';
+    say({ tag: failed ? 'Planning did not work' : 'No plan yet', title: failed ? 'The coach could not plan your week' : 'No plan for this week yet',
+      summary: failed ? job.message : 'Your goal and your days are saved. Let the coach plan the rest of this week.',
+      plan: failed ? 'Try again' : 'Plan my week' });
+  } else if (!shown) {
+    say({ tag: 'This week', title: 'Nothing left this week',
+      summary: 'No more sessions are planned for this week. Next week is planned on Sunday evening, or earlier if you ask for it.',
+      link: ['See next week', '#/plan/1'] });
+  } else {
+    const isDone = shown.status === 'done';
+    const kind = KIND_LABEL[shown.kind] ?? 'Session';
+    const tagEl = $(root, '[data-region="next-tag"]');
+    tagEl.className = `tag tag--${shown.kind}`;
+    tagEl.textContent = isDone ? `Done · ${kind}` : nextDay?.today ? `Today · ${kind}` : `Next · ${nextDay.day} · ${kind}`;
+    fill(root, {
+      meta: `${detail.minutes} min${detail.gym ? ` · ${detail.gym}` : ''}`,
+      title: detail.title,
+      summary: detail.summary,
+      list: isWorkout ? detail.steps.map((x) => x.label).join(' · ') : detail.exercises.map((e) => e.name).join(' · '),
+    });
+    planButton.hidden = true;
+    start.hidden = false;
+    if (isDone) {
+      // Today's session is finished: show it as done instead of offering to start it again.
+      start.textContent = shown.detail === 'done' ? 'See summary' : 'Look at it again';
+      start.href = `#/${shown.detail}/${shown.id}`;
+    } else {
+      start.textContent = START[shown.kind] ?? 'Open';
+      start.href = `#/${shown.detail}/${shown.id}`;
+    }
+    // A check-in adjusts today's session; it makes no sense for tomorrow's or for a finished one.
+    checkin.hidden = isDone || !nextDay?.today;
+  }
+
+  // A running gym session shows here as Resume, with its running time, instead of a floating bar.
   const active = getActive();
   if (active) {
-    const start = start0;
     start.hidden = false;
     start.href = `#/session/${active.id}`;
     const tickResume = () => { start.textContent = `Resume session · ${elapsed(active)}`; };

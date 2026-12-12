@@ -1,4 +1,5 @@
-"""Background worker: imports Garmin data for every connected user every GARMIN_SYNC_MINUTES.
+"""Background worker, every GARMIN_SYNC_MINUTES: imports Garmin data for every connected user, and has the
+coach plan the week for users whose week has no plan yet (this week; next week from Sunday afternoon).
 
 Run with `python -m app.jobs.worker` (the `worker` service in docker-compose.yml). `--once` runs one pass.
 `--check` tests each saved Garmin key against Garmin (read only, saves nothing) and prints what answered:
@@ -18,7 +19,7 @@ from app.config import get_settings
 from app.db import SessionLocal, get_engine
 from app.integrations import garmin_api
 from app.models import Integration, User
-from app.services import garmin_sync
+from app.services import garmin_sync, planning
 
 log = logging.getLogger("worker")
 
@@ -36,6 +37,14 @@ def run_once() -> None:
             except Exception as exc:  # one user's failure never stops the others
                 log.warning("Garmin import for user %s failed: %s", user.id, exc)
                 garmin_sync.record_error(db, user, exc)
+        for user in list(db.scalars(select(User).order_by(User.id))):
+            try:
+                week = planning.auto_plan(db, user)
+                if week:
+                    log.info("Planned the week of %s for user %s", week, user.id)
+            except Exception as exc:  # planning problems are shown in the app; the worker carries on
+                db.rollback()
+                log.warning("Planning for user %s failed: %s", user.id, exc)
 
 
 def check() -> None:
