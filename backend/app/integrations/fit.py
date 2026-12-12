@@ -201,15 +201,20 @@ def decode(data: bytes) -> FitFile:
     return fit
 
 
-def decode_zip(data: bytes) -> FitFile:
-    """Decode a Garmin download (ZIP with one .fit file) or a raw FIT file."""
+def unzip(data: bytes) -> bytes:
+    """The FIT file itself: taken out of a Garmin download (ZIP with one .fit file), or the data as it is."""
     if data[:4] == b"PK\x03\x04":
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as zf:
                 names = [n for n in zf.namelist() if n.lower().endswith(".fit")]
                 if not names:
                     raise FitError("zip contains no .fit file")
-                return decode(zf.read(names[0]))
+                return zf.read(names[0])
         except zipfile.BadZipFile as exc:
             raise FitError("bad zip file") from exc
-    return decode(data)
+    return data
+
+
+def decode_zip(data: bytes) -> FitFile:
+    """Decode a Garmin download (ZIP with one .fit file) or a raw FIT file."""
+    return decode(unzip(data))
