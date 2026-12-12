@@ -12,8 +12,9 @@ import argparse
 import datetime as dt
 import logging
 import time
+from pathlib import Path
 
-from sqlalchemy import inspect, select
+from sqlalchemy import inspect, select, text
 
 from app.config import get_settings
 from app.db import SessionLocal, get_engine
@@ -91,15 +92,36 @@ def _size(payload) -> str:
     return type(payload).__name__
 
 
+def _head() -> str | None:
+    """The newest migration this code has, or None when the migration files are not next to it."""
+    try:
+        from alembic.config import Config
+        from alembic.script import ScriptDirectory
+        root = Path(__file__).resolve().parents[2]
+        cfg = Config(str(root / "alembic.ini"))
+        cfg.set_main_option("script_location", str(root / "migrations"))
+        return ScriptDirectory.from_config(cfg).get_current_head()
+    except Exception:
+        return None
+
+
 def wait_for_schema(tries: int = 60, pause: float = 2.0) -> None:
-    """On a first start the api container is still creating the tables: wait instead of failing a pass."""
+    """The api container creates and updates the tables when it starts. Wait until the database is at this
+    code's migration (after an update the worker would otherwise run a pass against the old tables)."""
+    head = _head()
     for _ in range(tries):
         try:
-            if inspect(get_engine()).has_table("integrations"):
+            with get_engine().connect() as conn:
+                if head is None:
+                    ready = inspect(conn).has_table("integrations")
+                else:
+                    ready = conn.execute(text("select version_num from alembic_version")).scalar() == head
+            if ready:
                 return
-        except Exception:  # database not reachable yet
+        except Exception:  # database not reachable yet, or no tables at all
             pass
         time.sleep(pause)
+    log.warning("The database is still not at this version's tables; carrying on anyway.")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -108,6 +130,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--check", action="store_true", help="test the saved Garmin keys, save nothing")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    logging.getLogger("alembic").setLevel(logging.WARNING)  # only read for the newest migration
     if args.check:
         check()
         return

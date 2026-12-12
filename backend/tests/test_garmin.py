@@ -15,7 +15,7 @@ from tests.integrations.fit_builder import FitBuilder, fit_seconds
 START = dt.datetime.combine(clock.today() - dt.timedelta(days=1), dt.time(16, 0), tzinfo=dt.UTC)
 
 
-def ride_zip(minutes=40, watts=200, hr=140) -> bytes:
+def ride_zip(minutes=40, watts=200, hr=140, name="123_ACTIVITY.fit", stamp=(2026, 12, 1, 10, 0, 0)) -> bytes:
     """A steady ride: 1 Hz records of HR, power and speed, one lap, one session."""
     b = FitBuilder()
     b.define(0, 0, [(1, 4), (2, 4), (4, 6)]).data(0, [1, 3843, fit_seconds(START)])
@@ -26,7 +26,7 @@ def ride_zip(minutes=40, watts=200, hr=140) -> bytes:
     b.define(2, 18, [(5, 2), (8, 6), (9, 6)]).data(2, [2, minutes * 60 * 1000, minutes * 60 * 800])
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w") as z:
-        z.writestr("123_ACTIVITY.fit", b.build())
+        z.writestr(zipfile.ZipInfo(name, stamp), b.build())  # a fixed file time: the same bytes on every call
     return out.getvalue()
 
 
@@ -270,6 +270,19 @@ def test_fit_upload_imports_once_and_matches_the_plan(client, user, garmin, tmp_
     assert len(list((tmp_path / str(user) / "uploads").glob("*.fit"))) == 1
     again = client.post("/api/activities/upload", content=ride_zip(), headers={"content-type": "application/octet-stream"})
     assert again.status_code == 409 and "already uploaded" in again.json()["detail"]
+    # the same recording zipped again (other name and file time, so other bytes), and as the bare .fit file
+    rezipped = ride_zip(name="ride.fit", stamp=(2026, 12, 5, 8, 30, 0))
+    assert rezipped != ride_zip()
+    with zipfile.ZipFile(io.BytesIO(rezipped)) as z:
+        bare = z.read("ride.fit")
+    for same in (rezipped, bare):
+        r = client.post("/api/activities/upload", content=same, headers={"content-type": "application/octet-stream"})
+        assert r.status_code == 409 and "already uploaded" in r.json()["detail"]
+    saved = list((tmp_path / str(user) / "uploads").glob("*.fit"))
+    assert len(saved) == 1 and saved[0].read_bytes() == bare  # the recording itself is kept, not the ZIP
+    # a ride with other numbers at the same start time is still the same workout
+    other = client.post("/api/activities/upload", content=ride_zip(watts=210), headers={"content-type": "application/octet-stream"})
+    assert other.status_code == 409 and "already uploaded" in other.json()["detail"]
     bad = client.post("/api/activities/upload", content=b"not a fit file at all", headers={"content-type": "application/octet-stream"})
     assert bad.status_code == 409 and "not a readable FIT file" in bad.json()["detail"]
     client.post("/api/auth/logout")
@@ -319,3 +332,18 @@ def test_worker_check_prints_each_call(client, user, garmin, capsys):
     out = capsys.readouterr().out
     assert "token exchange: ok" in out and "activities, last 7 days: 1 found" in out
     assert "my-personal-key" not in out
+
+
+def test_worker_waits_until_the_database_is_at_this_versions_migration(client, monkeypatch):
+    from app.jobs import worker
+    naps = []
+    monkeypatch.setattr(worker.time, "sleep", naps.append)
+    assert worker._head() is not None
+    worker.wait_for_schema(tries=3, pause=0)
+    assert naps == []  # the test database is migrated: no waiting
+    monkeypatch.setattr(worker, "_head", lambda: "a-newer-migration")
+    worker.wait_for_schema(tries=3, pause=0)
+    assert naps == [0, 0, 0]  # the api has not migrated yet: wait, then carry on
+    monkeypatch.setattr(worker, "_head", lambda: None)  # no migration files next to the code: tables are enough
+    worker.wait_for_schema(tries=3, pause=0)
+    assert naps == [0, 0, 0]
