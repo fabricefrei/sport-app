@@ -8,11 +8,13 @@ Self-hosted training planner for one to two users. Python FastAPI backend, Postg
 
 ## Status
 
-Planning stage. Only docs exist. `prototype/` holds a clickable design prototype and is git-ignored: never commit it or move it into `frontend/` without being asked.
+- Design approved by Dirk on 2026-12-12. `frontend/` is built from the approved prototype and runs on sample data (`js/config.js` → `USE_SAMPLE_DATA = true`, served by `js/dev/mock-api.js`).
+- Backend, MCP server and worker are not started yet. When an endpoint exists, implement it with the response shape the sample data already has, then turn sample data off.
+- `prototype/` is the git-ignored design prototype: never commit it. Design changes now go into `frontend/` directly.
 
 ## Folder map
 
-- `frontend/` static files served by Caddy. `index.html` is the shell; screens are `pages/<name>.html` + `js/pages/<name>.js` + `css/pages/<name>.css`.
+- `frontend/` static files served by Caddy. `index.html` is the shell; screens are `pages/<name>.html` + `js/pages/<name>.js` + `css/pages/<name>.css`. `js/config.js` holds `USE_SAMPLE_DATA`; `js/dev/` holds the sample data and stand-in API.
 - `backend/app/` FastAPI app: `api/` routers, `services/` logic, `models/` tables, `schemas/` Pydantic, `ai/` provider-neutral planner, tools, prompts and `providers/` (Anthropic, OpenAI-compatible), `integrations/` Garmin, Withings, FIT, `mcp/` MCP server, `jobs/` worker.
 - `docs/` architecture, planning rules, decision records.
 - `data/seed/` exercise library seed.
@@ -28,7 +30,17 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 - Only `js/api.js` calls `fetch` against the backend.
 - Design tokens live in `css/tokens.css` as custom properties. Use them; no hard-coded colours or spacing in page styles.
 - Themes (default Calm green, plus Warm paper) are `css/themes/<name>.css` files that only override tokens under `:root[data-theme="<name>"]`. A page must look right in every theme. Fonts are bundled in `assets/fonts/`; no font CDNs.
-- Mobile first: the gym and check-in screens are used one-handed on a phone. Large tap targets, works on a 375 px wide screen.
+- Mobile first: the gym and check-in screens are used one-handed on a phone. Large tap targets, works on a 375 px wide screen. The phone layout is approved; the desktop layout gets its own pass later.
+- Only `js/api.js` calls `fetch`. With `USE_SAMPLE_DATA` on it hands every call to `js/dev/mock-api.js`; both must keep the same function names and response shapes. Nothing else imports from `js/dev/`.
+- The router has one screen per route (no design variants). Screens hidden from the tab bar during a workout: `session`, `workout`, `done` (no tab highlighted).
+- Approved screen decisions, keep them unless Dirk changes them:
+  - Today is one fixed phone screen without scrolling; check-in chips can be tapped again to undo.
+  - Me is a short menu of sub-screens; the settings gear is at the top right of Me.
+  - Gym session: header pinned at the top (back, name, Stop / time and sets / Finish strip with a thin progress line); exercises are collapsed cards with a small muscle map; an open card ends in two links, "How it's done" and "Swap exercise". There is no separate one-set-at-a-time screen.
+  - Leaving a running session keeps it running: Resume strip above the tab bar on phones, a Resume pill in the Coach header (the strip would cover the message bubble). Stop discards it without recording.
+  - Coach: header pinned at the top, floating message bubble resting at the bottom (on the keyboard while typing).
+  - Progress: three small tiles (FTP, VO2max, strength score) without graphs; sets per muscle as bars with a minimum effective and maximum useful range, status colours `--range-under/good/over`; consistency calendar; past workouts.
+  - Muscle maps use the soft blob template `assets/svg/muscle-map.svg` (Dirk rejected an anatomical outline version). Session intensity uses the `--heat-1..4` tokens.
 
 ## Backend rules
 
@@ -50,11 +62,12 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 
 ## Domain rules
 
+- Gym logging records weight and reps per set. No reps in reserve or other effort score per set: Dirk trains hard by default. Effort for the whole session is one "How hard did it feel?" answer on the summary.
 - Progression is adaptive, not rule-based. With AI on, the AI decides next weights from logged sets, trends and active focus notes. The app only enforces safety caps on extreme jumps. Do not add a fixed progression formula. In manual mode the user sets weights; the app shows last time and the trend, nothing more.
 - The profile (goal, priorities, availability, focus areas) can be set three ways: the profile form, the in-app coach chat, and MCP. The chat and MCP go through the same `update_profile` tool, which first returns what the AI understood and saves only after the user confirms. In manual mode only the form exists.
 - The user's own activities (classes, team sports, hikes; once or weekly) are fixed points the AI plans around, never moves or deletes. They count toward weekly load and recovery: type, duration, intensity (easy, moderate, hard) and loaded areas. Changing them goes through the same confirm-first pattern as the profile. In manual mode they are shown in the plan and nothing is moved automatically.
 - Focus notes and complaints ("focus on legs", "neck hurts on the bike") stay active until the user drops them and must reach every planning call.
-- Exercise visuals are two black line drawings per exercise (start and end position) that crossfade, plus one SVG muscle map lit from the muscle list. Drawings come from Everkinetic (CC BY-SA 4.0, always show the credit) or, where Everkinetic has none, from the figure template rendered as line art from two AI-written poses. No photos, videos, GIFs, image-model output or fully animated figures. AI-written poses are validated like any other AI output.
+- Exercise visuals are two black line drawings per exercise (start and end position) that crossfade, plus one SVG muscle map lit from the muscle list. Drawings come from Everkinetic (CC BY-SA 4.0, always show the credit) or, where Everkinetic has none, from the figure template (`js/components/line-figure.js`: a 3D body in a three-quarter front view, the same angle as Everkinetic) rendered as line art from two AI-written poses. No photos, videos, GIFs, image-model output or fully animated figures. AI-written poses are validated like any other AI output.
 - Gyms start with full equipment. Equipment marked missing is per gym and permanent until re-added. A swapped exercise is logged as what was actually done, not as the planned exercise.
 - The AI picks the gym split from available time. Assume no injuries unless entered as a constraint.
 - The app gives training suggestions, not medical advice. Keep that wording in prompts and UI.
@@ -63,11 +76,12 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 
 - Never commit secrets. Keys and passwords come from `.env` (git-ignored); `.env.example` lists every variable with a placeholder.
 - Garmin tokens live in a Docker volume, never in the repo or the database in plain text.
-- Send the AI only the data a planning call needs. A self-hosted provider or manual mode keeps all data in the user's network.
+- Send the AI only the data a planning call needs, as summaries. Never send name, birthday, location, GPS tracks or second-by-second heart rate and power. The "What the coach sees" screen (Me) must show exactly what goes out. A self-hosted provider or manual mode keeps all data in the user's network.
 
 ## Commands
 
-Not set up yet. When the code exists, document here: start the stack, run backend tests (pytest), run frontend smoke tests (Playwright), lint (ruff, ESLint, Prettier), create a migration (Alembic).
+- Frontend alone, on sample data: `cd frontend && python3 -m http.server 8000`, then open http://localhost:8000.
+- Not set up yet: start the stack, backend tests (pytest), frontend smoke tests (Playwright), lint (ruff, ESLint, Prettier), migrations (Alembic). Document each here when it exists.
 
 ## Working style
 
