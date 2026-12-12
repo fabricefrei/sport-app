@@ -30,6 +30,21 @@ def create_user(args: argparse.Namespace) -> int:
     return 0
 
 
+def seed_sample(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from app.services.seed import seed_sample as run
+
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.username == args.username))
+        if user is None:
+            print(f"No user {args.username}; create it first", file=sys.stderr)
+            return 1
+        run(db, user, path=Path(args.file) if args.file else None)
+    print(f"Loaded the sample data for {args.username}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -38,6 +53,10 @@ def main(argv: list[str] | None = None) -> int:
     cu.add_argument("--name", help="Display name")
     cu.add_argument("--password", help="Password (prompted if omitted)")
     cu.set_defaults(func=create_user)
+    ss = sub.add_parser("seed-sample", help="Fill an existing user with the sample data (replaces their training data)")
+    ss.add_argument("username")
+    ss.add_argument("--file", help="Sample data file (default: data/seed/sample-data.json)")
+    ss.set_defaults(func=seed_sample)
     args = parser.parse_args(argv)
     return args.func(args)
 

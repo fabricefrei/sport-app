@@ -1,0 +1,160 @@
+"""Progress tiles, goals, sets per muscle and the consistency calendar."""
+import datetime as dt
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import Exercise, Metric, PlannedSession, SetLog, User
+from app.services import activities as act_svc
+from app.services import clock, fmt
+from app.services.profile import get_profile
+
+# Exercise muscle names (any case) -> the muscle group shown in Progress.
+MUSCLE_GROUPS = {
+    "quadriceps": "Quads", "quads": "Quads", "hamstrings": "Hamstrings", "glutes": "Glutes",
+    "abdominals": "Core", "core": "Core", "obliques": "Core", "neck": "Neck",
+    "middle back": "Upper back", "upper back": "Upper back", "lats": "Upper back", "traps": "Upper back",
+    "chest": "Chest", "shoulders": "Shoulders", "biceps": "Arms", "triceps": "Arms", "forearms": "Arms",
+}
+GOAL_SPECS = [  # metric, id, label, unit, suffix of the change
+    ("ftp", "ftp", "FTP", "W", " W"),
+    ("vo2max", "vo2", "VO2max", "ml/kg/min", ""),
+    ("strength_score", "strength", "Strength", "/ 100", ""),
+]
+
+
+def series(db: Session, user: User, metric: str) -> list[Metric]:
+    return list(db.scalars(select(Metric).where(Metric.user_id == user.id, Metric.metric == metric)
+                           .order_by(Metric.measured_on, Metric.id)))
+
+
+def sets_per_group(db: Session, user: User, start: dt.date, days: int = 7) -> dict[str, int]:
+    lo, hi = clock.at(start, 0), clock.at(start + dt.timedelta(days=days), 0)
+    logs = list(db.scalars(select(SetLog).where(SetLog.user_id == user.id, SetLog.done_at >= lo,
+                                                SetLog.done_at < hi)))
+    muscles = {e.slug: e.primary_muscles for e in db.scalars(select(Exercise).where(
+        Exercise.slug.in_({log.exercise_slug for log in logs})))}
+    counts: dict[str, int] = {}
+    for log in logs:
+        for group in {MUSCLE_GROUPS[m.lower()] for m in muscles.get(log.exercise_slug, []) if m.lower() in MUSCLE_GROUPS}:
+            counts[group] = counts.get(group, 0) + 1
+    return counts
+
+
+def _targets(db: Session, user: User) -> list[dict[str, Any]]:
+    p = get_profile(db, user)
+    return [t for t in (p.muscle_targets if p else []) if isinstance(t, dict) and "label" in t]
+
+
+def _adherence(db: Session, user: User) -> tuple[int, int]:
+    today = clock.today()
+    rows = db.scalars(select(PlannedSession).where(
+        PlannedSession.user_id == user.id, PlannedSession.date > today - dt.timedelta(days=28),
+        PlannedSession.date <= today, PlannedSession.status != "moved"))
+    done = total = 0
+    for s in rows:
+        if s.status == "planned" and s.date == today:
+            continue  # not decided yet
+        total += 1
+        done += s.status == "done"
+    return done, total
+
+
+def _weeks_between(a: dt.date, b: dt.date) -> int:
+    return max(1, round((b - a).days / 7))
+
+
+def progress_view(db: Session, user: User) -> dict[str, Any]:
+    today = clock.today()
+    done, total = _adherence(db, user)
+    vo2, squat, pace = series(db, user, "vo2max"), series(db, user, "e1rm:squat"), series(db, user, "easy_pace")
+
+    def tile(rows: list[Metric], label: str, value, note) -> dict[str, str]:
+        return {"value": value(rows[-1]) if rows else "–", "label": label,
+                "note": note(rows) if rows else "No data yet"}
+
+    def change_note(unit: str, word: str = ""):
+        def note(rows: list[Metric]) -> str:
+            diff = round(rows[-1].value - rows[0].value, 1)
+            return f"{fmt.signed(diff)}{unit} in {_weeks_between(rows[0].measured_on, today)} weeks{word}"
+        return note
+
+    def pace_note(rows: list[Metric]) -> str:
+        diff = int(rows[0].value - rows[-1].value)
+        month = fmt.MONTHS[rows[0].measured_on.month - 1]
+        return f"{abs(diff)} s {'faster' if diff >= 0 else 'slower'} than in {month}"
+
+    def mmss(m: Metric) -> str:
+        return f"{int(m.value) // 60}:{int(m.value) % 60:02d} /km"
+
+    targets = _targets(db, user)
+    sets = sets_per_group(db, user, clock.monday(today))
+    review_msg, review = act_svc.latest_payload(db, user, "weekly_review")
+    review_date = dt.date.fromisoformat(review["date"]) if review.get("date") else None
+    return {
+        "adherence": {"value": f"{round(100 * done / total)}%" if total else "–",
+                      "label": "Sessions done, last 4 weeks", "note": f"{done} of {total}"},
+        "weeklyHours": tile(vo2, "VO2max (Garmin estimate)", lambda m: fmt.number(m.value), change_note("")),
+        "squat": tile(squat, "Squat, estimated max", lambda m: f"{fmt.number(m.value)} kg", change_note(" kg")),
+        "aerobic": tile(pace, "Easy pace (Zone 2)", mmss, pace_note),
+        "setsPerMuscle": [{"muscle": t["label"], "sets": sets.get(t["label"], 0), "target": t.get("min", 0)}
+                          for t in targets],
+        "review": {"date": f"Weekly check, {fmt.day_month(review_date)}" if review_date else "",
+                   "points": review.get("points", [])},
+    }
+
+
+def _goals(db: Session, user: User) -> list[dict[str, Any]]:
+    out = []
+    for metric, gid, label, unit, suffix in GOAL_SPECS:
+        rows = series(db, user, metric)
+        if not rows:
+            continue
+        diff = round(rows[-1].value - rows[0].value, 1)
+        out.append({"id": gid, "label": label, "value": fmt.number(rows[-1].value), "unit": unit,
+                    "change": f"{fmt.signed(diff)}{suffix}", "good": diff >= 0,
+                    "note": f"Since {fmt.MONTHS[rows[0].measured_on.month - 1]}"})
+    return out
+
+
+def _calendar(db: Session, user: User) -> list[list[Any]]:
+    today = clock.today()
+    start = clock.monday(today) - dt.timedelta(weeks=3)
+    by_day: dict[dt.date, list[PlannedSession]] = {}
+    for s in db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.date >= start,
+                                                     PlannedSession.date < start + dt.timedelta(days=28))
+                        .order_by(PlannedSession.id)):
+        by_day.setdefault(s.date, []).append(s)
+
+    def token(s: PlannedSession) -> str:
+        if s.status == "done":
+            return s.kind
+        if s.status == "moved":
+            return "moved"
+        if s.status == "skipped" or s.date < today:
+            return "missed"
+        return "planned"
+
+    rows = []
+    for w in range(4):
+        row: list[Any] = []
+        for d in range(7):
+            tokens = list(dict.fromkeys(token(s) for s in by_day.get(start + dt.timedelta(days=7 * w + d), [])))
+            row.append(None if not tokens else tokens[0] if len(tokens) == 1 else tokens)
+        rows.append(row)
+    return rows
+
+
+def goals_view(db: Session, user: User) -> dict[str, Any]:
+    sets = sets_per_group(db, user, clock.monday(clock.today()))
+    muscles = []
+    for t in _targets(db, user):
+        item: dict[str, Any] = {"label": t["label"], "sets": sets.get(t["label"], 0),
+                                "min": t.get("min", 0), "max": t.get("max", 0)}
+        if t.get("focus"):
+            item["focus"] = True
+        muscles.append(item)
+    done, total = _adherence(db, user)
+    return {"goals": _goals(db, user), "muscles": muscles, "calendar": _calendar(db, user),
+            "consistency": f"{done} of {total} in 4 weeks"}

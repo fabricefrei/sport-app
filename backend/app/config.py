@@ -9,6 +9,9 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://sport:sport@localhost:5432/sport"
 
+    # Time zone for "today", weekday labels and clock times shown to the user.
+    timezone: str = "Europe/Zurich"
+
     # Session cookie
     cookie_secure: bool = False
     session_days: int = 30
