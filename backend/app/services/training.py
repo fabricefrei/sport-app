@@ -97,6 +97,7 @@ def _name_of(db: Session, log: SetLog, names: dict[str, str]) -> str:
 
 def _highlights(db: Session, user: User, s: PlannedSession, logs: list[SetLog]) -> list[dict[str, Any]]:
     names = {e.slug: e.name for e in db.scalars(select(Exercise))}
+    holds = {x["id"] for x in (s.content or {}).get("exercises", []) if x.get("seconds")}
     groups: dict[str, list[SetLog]] = {}
     for log in logs:
         groups.setdefault(log.planned_exercise_slug or log.exercise_slug or "", []).append(log)
@@ -106,7 +107,9 @@ def _highlights(db: Session, user: User, s: PlannedSession, logs: list[SetLog]) 
         name = _name_of(db, group[0], names)
         weights = {g.weight or 0 for g in group}
         reps = ", ".join(str(g.reps or 0) for g in group)
-        if len(weights) == 1:
+        if weights == {0}:  # bodyweight or a hold: no "0 kg"
+            title = f"{name} {reps} s" if (group[0].planned_exercise_slug or group[0].exercise_slug) in holds else f"{name} × {reps}"
+        elif len(weights) == 1:
             title = f"{name} {fmt.number(group[0].weight or 0)} kg × {reps}"
         else:
             title = f"{name} " + ", ".join(f"{fmt.number(g.weight or 0)} × {g.reps or 0}" for g in group)
@@ -119,7 +122,9 @@ def _highlights(db: Session, user: User, s: PlannedSession, logs: list[SetLog]) 
         if before:
             last = max(b.weight or 0 for b in before if b.session_id == before[0].session_id)
             diff = best - last
-            if diff > 0:
+            if best == 0 and last == 0:
+                detail = "Done again"
+            elif diff > 0:
                 up, detail = True, f"{fmt.signed(round(diff, 2))} kg since last time"
             elif diff == 0:
                 detail = "Same weight as last time"

@@ -1,32 +1,44 @@
-// Plan: the week as a day-by-day list with daily load and the weekly mix.
+// Plan: one week as a day-by-day list. Browse to other weeks, and let the coach plan or re-plan a week.
 import { api } from '../api.js';
+import { state } from '../state.js';
 import { showToast } from '../components/toast.js';
 import { openAddActivity } from '../components/add-activity.js';
+import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { formatDuration, KIND_LABEL } from '../utils/format.js';
 
 const STATUS = { done: ['Done', 'status--done'], today: ['Today', 'status--today'], skipped: ['Moved', 'status--skipped'], planned: ['Planned', ''] };
+const OLDEST = -26;
+const NEWEST = 1; // the coach plans this week and the next one
+const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
-export async function init(root) {
-  const [week, next] = await Promise.all([api.getWeek(), api.getNextWeek()]);
-  const planned = week.days.flatMap((d) => d.sessions).filter((s) => s.status !== 'skipped');
-  const done = planned.filter((s) => s.status === 'done');
+// #/plan shows this week, #/plan/1 the next one, #/plan/-1 the last one.
+export async function init(root, params = []) {
+  const offset = Math.max(OLDEST, Math.min(NEWEST, Number.parseInt(params[0], 10) || 0));
+  const week = await api.getWeek(offset);
+  const sessions = week.days.flatMap((d) => d.sessions).filter((s) => s.status !== 'skipped');
+  const done = sessions.filter((s) => s.status === 'done');
   const minutes = (list) => list.reduce((sum, s) => sum + s.minutes, 0);
+  const which = offset === 0 ? 'This week' : offset === 1 ? 'Next week' : offset === -1 ? 'Last week' : '';
 
   fill(root, {
     weekLabel: week.label,
-    doneCount: `${done.length} of ${planned.length} sessions done`,
-    doneTime: `${formatDuration(minutes(done))} of ${formatDuration(minutes(planned))}`,
+    weekWhich: which,
+    doneCount: sessions.length ? `${done.length} of ${sessions.length} sessions done` : 'No sessions',
+    doneTime: sessions.length ? `${formatDuration(minutes(done))} of ${formatDuration(minutes(sessions))}` : '',
     splitWhy: week.splitWhy,
   });
-  $(root, '[data-region="progress-fill"]').style.setProperty('--done', String(done.length / planned.length));
+  $(root, '[data-region="progress-fill"]').style.setProperty('--done', String(sessions.length ? done.length / sessions.length : 0));
+  $(root, '.timeline__why').hidden = !week.splitWhy;
 
   renderList($(root, '[data-region="days"]'), 'tpl-tl-day', week.days, (dayEl, day) => {
     if (day.today) dayEl.classList.add('is-today');
     if (day.sessions.every((s) => s.status === 'done') && day.sessions.length) dayEl.classList.add('is-done');
     const list = $(dayEl, '[data-region="sessions"]');
     if (!day.sessions.length) {
-      list.append(document.getElementById('tpl-tl-rest').content.firstElementChild.cloneNode(true));
+      const rest = document.getElementById('tpl-tl-rest').content.firstElementChild.cloneNode(true);
+      if (!week.planned) rest.textContent = 'Nothing planned';
+      list.append(rest);
       return;
     }
     renderList(list, 'tpl-tl-session', day.sessions.map((s) => ({
@@ -45,11 +57,70 @@ export async function init(root) {
     });
   });
 
-  renderList($(root, '[data-region="next"]'), 'tpl-tl-next', next);
+  // Week navigation: real weeks, as far as the coach plans ahead.
+  const prev = $(root, '[data-action="prev-week"]');
+  const next = $(root, '[data-action="next-week"]');
+  prev.disabled = offset <= OLDEST;
+  next.disabled = offset >= NEWEST;
+  prev.addEventListener('click', () => { location.hash = `#/plan/${offset - 1}`; });
+  next.addEventListener('click', () => { location.hash = offset + 1 === 0 ? '#/plan' : `#/plan/${offset + 1}`; });
+  $(root, '[data-action="this-week"]').hidden = offset === 0;
 
-  $(root, '[data-action="prev-week"]').addEventListener('click', () => showToast('Looking back at earlier weeks is not built yet. Past workouts are under Progress.'));
-  $(root, '[data-action="next-week"]').addEventListener('click', () => showToast('Next week is listed at the bottom of this screen.'));
-  $(root, '[data-action="replan"]').addEventListener('click', () => { location.hash = `#/coach/ask/${encodeURIComponent('Please re-plan the rest of this week from my logs and notes.')}`; });
+  // The planning box: says what state the week is in, and offers the one fitting action.
+  const box = $(root, '[data-region="planbox"]');
+  const boxText = $(root, '[data-region="planbox-text"]');
+  const planButton = $(root, '[data-action="plan-week"]');
+  const replan = $(root, '[data-action="replan"]');
+  const alive = () => document.body.contains(box);
+  const target = offset === 1 ? 'next' : 'this';
+  const forThisScreen = week.job && week.job.weekStart === week.weekStart; // the last planning run was for this week
+
+  const showBox = (text, action) => {
+    box.hidden = false;
+    boxText.textContent = text;
+    planButton.hidden = !action;
+    if (action) planButton.textContent = action;
+  };
+  const planning = () => {
+    showBox('The coach is planning. This takes a minute or two; the week appears here when it is ready.');
+    box.classList.add('is-busy');
+    replan.hidden = true;
+    waitForPlan(alive).then((job) => { if (job) refresh(); });
+  };
+  const go = async (button) => {
+    button.disabled = true;
+    try {
+      await startPlan(target);
+      planning();
+    } catch (error) {
+      button.disabled = false;
+      showToast(error.message);
+    }
+  };
+  planButton.addEventListener('click', () => go(planButton));
+  replan.addEventListener('click', () => go(replan));
+
+  replan.hidden = !(week.canPlan && week.planned && offset >= 0);
+  if (!week.setupDone) {
+    showBox('Tell the app your goal and your training days first. Then the coach can plan.');
+    const link = $(root, '[data-region="planbox-link"]');
+    link.hidden = false;
+  } else if (forThisScreen && week.job.status === 'running') {
+    planning();
+  } else if (offset < 0) {
+    if (!week.planned) showBox('There was no plan in this week.');
+  } else if (state.aiMode === 'manual') {
+    if (!week.planned) showBox('The coach is switched off (manual mode). Building a plan yourself is not built yet.');
+  } else if (!week.planned) {
+    const failed = forThisScreen && week.job.status === 'error';
+    showBox(failed ? `Planning did not work: ${week.job.message}`
+      : offset === 1 ? 'Next week is planned on Sunday evening. You can also have it planned now.'
+      : 'There is no plan for this week yet.', week.canPlan ? (failed ? 'Try again' : offset === 1 ? 'Plan next week now' : 'Plan this week') : null);
+  } else if (week.stale) {
+    showBox('Your goal, your days or your notes changed after this week was planned.', week.canPlan ? 'Plan again' : null);
+    replan.hidden = true;
+  }
+
   $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity());
-  $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Building sessions yourself comes with manual mode, in a later version.'));
+  $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Building sessions yourself is not built yet. It comes with manual mode.'));
 }

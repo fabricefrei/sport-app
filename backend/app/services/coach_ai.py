@@ -454,21 +454,31 @@ def messages_view(db: Session, user: User, limit: int = 40) -> list[dict[str, An
     """The conversation so far, oldest first. A proposal still waiting for an answer carries its card."""
     rows = list(db.scalars(select(CoachMessage).where(CoachMessage.user_id == user.id)
                            .order_by(CoachMessage.id.desc()).limit(limit)))[::-1]
-    out = []
+    out: list[dict[str, Any]] = []
+    card: dict[str, Any] = {}  # a waiting proposal is stored before the turn's texts: it goes on the coach's reply
     for r in rows:
         kind = (r.payload or {}).get("kind")
         if kind in PROPOSAL_KINDS:
             if r.payload.get("status", "pending") != "pending":
                 continue
             if kind == "plan_proposal":
-                out.append({"from": "claude", "text": "", "changes": r.payload.get("changes", [])})
+                card = {"changes": r.payload.get("changes", [])}
             elif kind == "profile_proposal":
-                out.append({"from": "claude", "text": "", "proposal": {"title": "Your profile, if you apply",
-                                                                       "items": r.payload.get("items", [])}})
+                card = {"proposal": {"title": "Your profile, if you apply", "items": r.payload.get("items", [])}}
+            elif act := r.payload.get("activity"):
+                card = {"proposal": {"title": "Your activity, if you apply", "items": [
+                    {"label": "Activity", "value": act.get("title", "")},
+                    {"label": "When", "value": profile_svc.schedule_text(act.get("schedule", {"type": "weekly", "days": []}))},
+                    {"label": "Length", "value": f"{act.get('minutes', 0)} min, {act.get('intensity', '')}"}]}}
             continue
         if kind or not r.text:
             continue
         out.append({"from": "you" if r.role == "user" else "claude", "text": r.text})
+        if card and r.role != "user":
+            out[-1] |= card
+            card = {}
+    if card:
+        out.append({"from": "claude", "text": "", **card})
     return out
 
 
@@ -503,7 +513,11 @@ def resolve_proposal(db: Session, user: User, apply: bool) -> dict[str, Any]:
     else:
         activities_svc.decline_proposal(db, user)
         what = ""
-    return {"ok": True, "message": f"Done. {what}" if apply else "Okay, nothing was changed."}
+    message = f"Done. {what}" if apply else "Okay, nothing was changed."
+    # kept in the conversation, so the chat shows it again later and the coach knows the answer
+    db.add(CoachMessage(user_id=user.id, role="coach", text=message))
+    db.commit()
+    return {"ok": True, "message": message}
 
 
 # ---- next weights after a finished session -----------------------------------------------------

@@ -27,7 +27,7 @@ from app.services.library import alternatives, muscle_text
 log = logging.getLogger(__name__)
 
 # Equipment that takes a weight. Everything else (bodyweight, bands, balls) is planned without one.
-LOADABLE = {"Barbell", "Dumbbells", "Kettlebell", "Cable machine", "Smith machine", "EZ bar", "T-bar row",
+LOADABLE = {"Barbell", "Trap bar", "Dumbbells", "Kettlebell", "Cable machine", "Smith machine", "EZ bar", "T-bar row",
             "Weight plate", "Medicine ball", "Dip bars", "Pull-up bar"}
 ASSISTED = {"Dip bars", "Pull-up bar"}  # weight optional: bodyweight unless the user adds some
 # Weekly sets per muscle group: a range that keeps what you have, and a higher one for groups in focus.
@@ -327,8 +327,7 @@ def save_plan(db: Session, user: User, args: Any, rows: list[dict[str, Any]], to
         p.items = [{"label": x.strip()} for x in args.understood if x.strip()]
     if args.focus_groups is not None or not p.muscle_targets:
         p.muscle_targets = muscle_targets(list(args.focus_groups or []))
-    p.updated_at = now
-    week.updated_at = now  # the plan is as new as the profile it was made from: not stale
+    week.updated_at = now  # newer than the profile's last change: not out of date
     db.commit()
     return {"saved": True, "sessions": len(rows), "week_start": args.week_start.isoformat()}
 

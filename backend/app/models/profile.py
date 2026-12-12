@@ -1,7 +1,7 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import Boolean, Date, Integer, String, Text
+from sqlalchemy import Boolean, Date, DateTime, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -19,6 +19,9 @@ class Profile(Timestamps, Base):
     availability: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)  # 7 days: on, slot
     # Weekly sets per muscle group, in display order: [{"label": "Core", "min": 8, "max": 14, "focus": true}]
     muscle_targets: Mapped[list[Any]] = mapped_column(JSONB, default=list)
+    # When the user last changed what a plan is made from (goal, days, notes, gyms, own activities).
+    # A plan saved before that is shown as out of date. Not `updated_at`: saving a plan writes the profile too.
+    changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class FocusNote(Timestamps, Base):

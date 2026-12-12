@@ -107,6 +107,17 @@
     <div class="row">
       <a class="btn" href="#/login" data-action="sign-out">Sign out</a>
     </div>
+    <details class="settings__reset">
+      <summary>Start over with an empty app</summary>
+      <form class="stack" data-region="reset-form">
+        <p class="card__meta">Deletes your goal, plans, logged sessions, activities, gyms, notes and coach chat (also the demo week, if it was loaded). Your sign-in, your AI settings and the Garmin connection stay. This cannot be undone.</p>
+        <div class="field">
+          <label class="field__label" for="reset-password">Your password, to confirm</label>
+          <input class="input" id="reset-password" type="password" autocomplete="current-password">
+        </div>
+        <button class="btn btn--danger" type="submit">Delete my training data</button>
+      </form>
+    </details>
   </section>
 </section>
 

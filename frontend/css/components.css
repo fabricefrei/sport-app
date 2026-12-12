@@ -245,3 +245,5 @@ textarea.input { padding: var(--s-3); min-height: 96px; resize: vertical; line-h
 .lf .lf-part, .lf .lf-eq { fill: var(--line-art-paper); stroke-width: 1.7; }
 .lf .lf-line, .lf .lf-eq-edge { fill: none; stroke-width: 1.05; }
 .lf .lf-cable { fill: none; stroke-width: 1.2; }
+.btn--danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+.btn--danger:hover { background: var(--danger); color: var(--on-accent); }

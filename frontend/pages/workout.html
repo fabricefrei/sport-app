@@ -55,16 +55,43 @@
       </section>
 
       <section class="card" data-region="notes" hidden>
-        <h2>Notes for this ride</h2>
+        <h2>Notes</h2>
         <ul class="workout__notes" data-region="note-list"></ul>
       </section>
 
-      <section class="card" data-region="planned-actions" hidden>
+      <section class="card" data-region="planned-actions" data-ai hidden>
         <h2>Before you go</h2>
         <div class="stack">
-          <button class="btn btn--block" type="button" data-action="short" data-ai>I only have 60 minutes</button>
-          <button class="btn btn--block" type="button" data-action="indoor" data-ai>Ride indoors instead</button>
+          <button class="btn btn--block" type="button" data-action="short">I have less time</button>
+          <button class="btn btn--block" type="button" data-action="indoor">Ride indoors instead</button>
         </div>
+      </section>
+
+      <section class="card stack" data-region="mark-done" hidden>
+        <div>
+          <h2>Done?</h2>
+          <p class="card__meta">A recording from Garmin or an uploaded file marks this done by itself. Without one, enter what you know.</p>
+        </div>
+        <div class="workout__done-fields">
+          <div class="field">
+            <label class="field__label" for="done-minutes">Minutes</label>
+            <input class="input" id="done-minutes" type="number" inputmode="numeric" min="1" max="1440">
+          </div>
+          <div class="field">
+            <label class="field__label" for="done-km">Distance (km)</label>
+            <input class="input" id="done-km" type="number" inputmode="decimal" min="0" max="1000" step="0.1" placeholder="optional">
+          </div>
+          <div class="field">
+            <label class="field__label" for="done-hr">Avg heart rate</label>
+            <input class="input" id="done-hr" type="number" inputmode="numeric" min="30" max="250" placeholder="optional">
+          </div>
+        </div>
+        <button class="btn btn--primary btn--block" type="button" data-action="mark-done">Mark as done</button>
+      </section>
+
+      <section class="card stack" data-region="by-hand" hidden>
+        <p class="card__meta">Marked as done by hand. A recording for this day replaces it.</p>
+        <button class="btn btn--block" type="button" data-action="undo-done">Not done after all</button>
       </section>
     </div>
   </div>

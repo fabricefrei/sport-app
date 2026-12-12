@@ -1,9 +1,9 @@
 <section class="page me">
   <header class="me__head" data-home>
-    <span class="me__avatar" aria-hidden="true">D</span>
+    <span class="me__avatar" aria-hidden="true" data-field="initial"></span>
     <div>
       <h1 data-field="name"></h1>
-      <p class="card__meta">2 years in the gym · cycling and running</p>
+      <p class="card__meta" data-field="subtitle"></p>
     </div>
     <a class="btn btn--ghost btn--icon me__settings" href="#/settings" aria-label="Settings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -39,30 +39,45 @@
   </header>
 
   <section class="card me__goal" data-section="goal" hidden>
-    <div class="section-title"><h2>Your goal</h2><button class="btn btn--ghost btn--small" type="button" data-action="edit-goal">Edit</button></div>
+    <div class="section-title"><h2>Your goal</h2><a class="btn btn--ghost btn--small" href="#/setup">Edit</a></div>
     <blockquote class="me__quote" data-field="statement"></blockquote>
     <div class="stack" data-ai>
       <span class="field__label">The coach understood</span>
       <div class="row" data-region="parsed"></div>
     </div>
-    <a class="btn" href="#/coach" data-ai>Change it by talking to the coach</a>
+    <button class="btn" type="button" data-action="edit-goal" data-ai>Change it by talking to the coach</button>
   </section>
 
   <section class="card" data-section="week" hidden>
-    <div class="section-title"><h2>Your week</h2><span class="card__meta">Tap a day to change it</span></div>
+    <div class="section-title"><h2>Your week</h2><a class="btn btn--ghost btn--small" href="#/setup">Change times</a></div>
     <ul class="me__days" data-region="days"></ul>
+    <p class="card__meta">Tap a day to switch it on or off.</p>
   </section>
 
   <section class="card" data-section="sports" hidden>
     <div class="section-title"><h2>Your sports and classes</h2><button class="btn btn--ghost btn--small" type="button" data-action="add-activity">Add</button></div>
     <ul class="me__notes" data-region="own"></ul>
+    <p class="card__meta" data-region="own-empty" hidden>Nothing yet. Add a class, a team sport or a hike you do anyway.</p>
     <p class="card__meta" data-ai>Fixed points. The coach counts them toward your load and plans around them.</p>
   </section>
 
   <section class="card" data-section="focus" hidden>
     <div class="section-title"><h2>Focus and complaints</h2><button class="btn btn--ghost btn--small" type="button" data-action="add-note">Add</button></div>
+    <form class="me__note-form" data-region="note-form" hidden>
+      <div class="row" role="group" aria-label="Kind of note">
+        <button class="chip is-selected" type="button" data-kind="focus" aria-pressed="true">Focus</button>
+        <button class="chip" type="button" data-kind="complaint" aria-pressed="false">Complaint</button>
+      </div>
+      <label class="visually-hidden" for="me-note-text">Your note</label>
+      <input class="input" id="me-note-text" maxlength="200" autocomplete="off" placeholder="e.g. More work for legs">
+      <div class="row">
+        <button class="btn btn--primary btn--small" type="submit">Save</button>
+        <button class="btn btn--small" type="button" data-action="cancel-note">Cancel</button>
+      </div>
+    </form>
     <ul class="me__notes" data-region="notes"></ul>
-    <p class="card__meta">No injuries entered, so none are assumed.</p>
+    <p class="card__meta" data-region="notes-empty" hidden>Nothing yet. A focus (“more legs”) or a complaint (“neck hurts on the bike”) shapes every plan until you drop it.</p>
+    <p class="card__meta" data-field="constraints"></p>
   </section>
 
   <section class="stack me__coach" data-section="coach" data-ai hidden>
@@ -91,6 +106,7 @@
   <section class="card" data-section="devices" hidden>
     <div class="section-title"><h2>Devices</h2></div>
     <ul class="me__devices" data-region="devices"></ul>
+    <p class="card__meta" data-region="devices-empty" hidden>No device yet. Connect Garmin under Settings, Connections; your watch shows here after the first import.</p>
   </section>
 
 </section>

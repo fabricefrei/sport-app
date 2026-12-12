@@ -1307,8 +1307,10 @@
   "secondary": [
    "forearms"
   ],
-  "equipment": "",
-  "gear": [],
+  "equipment": "Biceps curl machine",
+  "gear": [
+   "Biceps curl machine"
+  ],
   "what": "This exercise uses a machine to insure proper form.",
   "steps": [
    "Adjust the seat of the machine so your elbows are correctly aligned with the rotation axis.",
@@ -5172,8 +5174,10 @@
    "neck"
   ],
   "secondary": [],
-  "equipment": "",
-  "gear": [],
+  "equipment": "Weight plate",
+  "gear": [
+   "Weight plate"
+  ],
   "what": "",
   "steps": [
    "Lie face down with your whole body straight on a flat bench while holding a weight plate behind your head. Tip: You will need to position yourself so that your shoulders are slightly above the end of a flat bench in order for the upper chest, neck and face to be off the bench. This will be your starting position.",
@@ -5194,8 +5198,10 @@
    "neck"
   ],
   "secondary": [],
-  "equipment": "",
-  "gear": [],
+  "equipment": "Weight plate",
+  "gear": [
+   "Weight plate"
+  ],
   "what": "",
   "steps": [
    "Lie face up with your whole body straight on a flat bench while holding a weight plate on top of your forehead. Tip: You will need to position yourself so that your shoulders are slightly above the end of a flat bench in order for the traps, neck and head to be off the bench. This will be your starting position.",
@@ -10537,8 +10543,10 @@
    "glutes",
    "hamstrings"
   ],
-  "equipment": "",
-  "gear": [],
+  "equipment": "Trap bar",
+  "gear": [
+   "Trap bar"
+  ],
   "what": "",
   "steps": [
    "For this exercise load a trap bar, also known as a hex bar, to an appropriate weight resting on the ground. Stand in the center of the apparatus and grasp both handles.",

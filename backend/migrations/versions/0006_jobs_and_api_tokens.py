@@ -1,4 +1,4 @@
-"""jobs (long AI tasks) and api_tokens (MCP access)
+"""jobs (long AI tasks), api_tokens (MCP access), profiles.changed_at
 
 Revision ID: 0006
 Revises: 0005
@@ -39,8 +39,10 @@ def upgrade() -> None:
         sa.UniqueConstraint("token_hash", name="uq_api_tokens_token_hash"),
     )
     op.create_index("ix_api_tokens_user_id", "api_tokens", ["user_id"])
+    op.add_column("profiles", sa.Column("changed_at", sa.DateTime(timezone=True)))
 
 
 def downgrade() -> None:
+    op.drop_column("profiles", "changed_at")
     op.drop_table("api_tokens")
     op.drop_table("jobs")

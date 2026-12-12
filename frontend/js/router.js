@@ -16,6 +16,7 @@ const ROUTES = {
   profile: { title: 'Me' },
   gyms: { title: 'Gyms' },
   settings: { title: 'Settings' },
+  setup: { title: 'Set up your training' },
   login: { title: 'Sign in', bare: true },
 };
 

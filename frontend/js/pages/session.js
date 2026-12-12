@@ -26,12 +26,25 @@ export async function init(root, params) {
     meta: isGym ? `${session.minutes} min · ${session.exercises.length} exercises` : `${session.minutes} min · stretching`,
     summary: session.summary,
   });
-  $(root, '[data-region="gym"]').hidden = !isGym;
 
   const list = $(root, '[data-region="exercises"]');
   if (isGym) await renderGym(list, session);
   else renderMobility(list, session);
   const gyms = isGym ? await setupGymSelect(root, session) : [];
+  $(root, '[data-region="gym"]').hidden = !isGym || !gyms.length;
+
+  if (session.status === 'done') {
+    // A finished stretching session is shown as it was, without a clock or a Finish button.
+    $$(root, '.exercise-card--mobility').forEach((card) => {
+      card.classList.add('is-done');
+      $(card, '.sets__check').disabled = true;
+    });
+    updateProgress(root);
+    $(root, '[data-action="stop"]').hidden = true;
+    $(root, '[data-action="finish"]').hidden = true;
+    $(root, '[data-region="timer"]').textContent = 'Done';
+    return;
+  }
 
   updateProgress(root);
   const active = isGym ? startActive(session) : { startedAt: Date.now() };
@@ -90,12 +103,20 @@ async function setupGymSelect(root, session) {
 
 async function renderGym(list, session) {
   const [media, log] = await Promise.all([api.getAllExerciseMedia(session.exercises.map((ex) => ex.id)), api.getSessionLog(session.id)]);
+  // A hold (plank) has seconds instead of kg and reps. A weight of null means there is none to suggest yet:
+  // bodyweight, or the first time with this exercise.
+  const load = (ex) => (ex.weight != null ? formatWeight(ex.weight) : ex.bodyweight ? 'bodyweight' : 'find your weight');
   renderList(list, 'tpl-strength-exercise', session.exercises.map((ex) => ({
     ...ex,
-    target: `${ex.sets} × ${ex.reps}${ex.perSide ? '/side' : ''} · ${formatWeight(ex.weight)}`,
+    target: ex.hold ?? `${ex.sets} × ${ex.reps}${ex.perSide ? '/side' : ''} · ${load(ex)}`,
   })), (card, ex) => {
     card.dataset.id = ex.id;
     $(card, '[data-region="how"]').href = `#/exercise/${ex.id}`;
+    $(card, '[data-region="last-line"]').hidden = !ex.last;
+    $(card, '[data-region="first"]').hidden = !ex.first;
+    const timed = Boolean(ex.hold && ex.seconds);
+    if (ex.hold) card.classList.add('is-hold');
+    if (timed) $(card, '[data-region="reps-head"]').textContent = 'Seconds';
     const m = media[ex.id] ?? {};
     renderMuscleMap($(card, '[data-region="map"]'), { primary: m.primary ?? [], secondary: m.secondary ?? [] });
 
@@ -103,8 +124,9 @@ async function renderGym(list, session) {
     renderList($(card, '[data-region="sets"]'), 'tpl-set-row', rows, (row, { num }) => {
       const weight = $(row, '[data-input="weight"]');
       const reps = $(row, '[data-input="reps"]');
-      weight.value = ex.weight;
-      reps.value = ex.reps;
+      weight.value = ex.weight ?? '';
+      reps.value = (timed ? ex.seconds : ex.reps) ?? '';
+      if (timed) reps.setAttribute('aria-label', 'Seconds');
       const logged = log.sets.find((x) => x.exercise === ex.id && x.set === num);
       const button = $(row, '.sets__check');
       const save = () => enqueue(() => api.logSet(session.id, {
@@ -143,7 +165,8 @@ function showSwapped(card, exercise, name) {
 }
 
 function renderMobility(list, session) {
-  renderList(list, 'tpl-mobility-exercise', session.exercises, (card) => {
+  renderList(list, 'tpl-mobility-exercise', session.exercises, (card, ex) => {
+    $(card, '[data-region="how"]').href = `#/exercise/${ex.id}`;
     $(card, '.sets__check').addEventListener('click', (event) => {
       markDone(event.currentTarget, card, !card.classList.contains('is-done'));
     });
@@ -176,12 +199,14 @@ function updateProgress(root) {
 // so future plans leave it out there.
 function openSwap(card, exercise, sessionId) {
   const { root: sheet, close } = openSheet('tpl-swap-sheet');
-  const gym = document.getElementById('gym-select').selectedOptions[0].text;
+  const gym = document.getElementById('gym-select').selectedOptions[0]?.text ?? '';
   const missing = $(sheet, '[data-input="missing"]');
+  // Only equipment can be missing: a bodyweight exercise, or no gym at all, has nothing to mark.
+  missing.closest('label').hidden = !exercise.equipment || !gym;
 
   $(sheet, '[data-region="swap-intro"]').textContent =
     'Machine taken or not here? Pick what you do instead. Same training effect, and the log records what you actually did.';
-  $(sheet, '[data-region="missing-label"]').textContent = `${gym} has no ${exercise.equipment.toLowerCase()}: don’t plan it here again`;
+  $(sheet, '[data-region="missing-label"]').textContent = `${gym} has no ${(exercise.equipment ?? '').toLowerCase()}: don’t plan it here again`;
 
   const apply = async (newName) => {
     try {
@@ -198,7 +223,7 @@ function openSwap(card, exercise, sessionId) {
   };
 
   renderList($(sheet, '[data-region="swap-options"]'), 'tpl-swap-option',
-    exercise.swaps.map((name) => ({ name })),
+    (exercise.swaps ?? []).map((name) => ({ name })),
     (btn, option) => btn.addEventListener('click', () => apply(option.name)));
 
   $(sheet, '[data-action="swap-other"]').addEventListener('click', () => {

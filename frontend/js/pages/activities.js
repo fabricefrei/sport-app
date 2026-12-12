@@ -1,10 +1,13 @@
 // Activities: week totals, and each activity marked as matched to the plan or extra.
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
-import { $, $$, renderList } from '../utils/dom.js';
+import { $, $$, fill, renderList } from '../utils/dom.js';
 
 export async function init(root, params = []) {
-  const weeks = await api.getActivityWeeks();
+  let [weeks, integrations] = await Promise.all([api.getActivityWeeks(), api.getIntegrations()]);
+  const garmin = integrations.find((i) => i.id === 'garmin');
+  fill(root, { garminStatus: garmin?.ok ? `Garmin: ${garmin.detail || garmin.status}` : 'Garmin is not connected. Connect it in Settings, or upload a FIT file.' });
+  $(root, '[data-action="sync"]').hidden = !garmin?.ok;
   // Opened from Progress (#/activities/progress): the back link returns there instead of to Me.
   if (params[0] === 'progress') {
     const back = $(root, '.back-link');
@@ -13,7 +16,13 @@ export async function init(root, params = []) {
   }
   const container = $(root, '[data-region="weeks"]');
 
-  const render = (filter) => renderList(container, 'tpl-feed-week', weeks, (weekEl, week) => {
+  let shown = 'all';
+  const render = (filter) => {
+    shown = filter;
+    $(root, '[data-region="feed-empty"]').hidden = weeks.some((w) => w.items.length);
+    renderWeeks(filter);
+  };
+  const renderWeeks = (filter) => renderList(container, 'tpl-feed-week', weeks, (weekEl, week) => {
     const items = week.items.filter((a) => filter === 'all' || a.kind === filter);
     renderList($(weekEl, '[data-region="items"]'), 'tpl-feed-item',
       items.map((a) => ({ ...a, matchLabel: a.matched ? 'In plan' : 'Extra' })),
@@ -43,5 +52,26 @@ export async function init(root, params = []) {
       button.disabled = false;
     }
   });
-  $(root, '[data-action="upload"]').addEventListener('click', () => showToast('Uploading a FIT file by hand is not built yet. Garmin import works from Settings.'));
+  // A FIT file from the watch or bike computer (or the ZIP Garmin Connect exports), read on the server.
+  const file = $(root, '[data-region="file"]');
+  const uploadButton = $(root, '[data-action="upload"]');
+  uploadButton.addEventListener('click', () => file.click());
+  file.addEventListener('change', async () => {
+    const picked = file.files[0];
+    file.value = '';
+    if (!picked) return;
+    uploadButton.disabled = true;
+    uploadButton.textContent = 'Reading…';
+    try {
+      const result = await api.uploadActivityFile(picked);
+      showToast(result.message);
+      weeks = await api.getActivityWeeks();
+      render(shown);
+    } catch (error) {
+      showToast(error.message || 'Could not read that file.');
+    } finally {
+      uploadButton.disabled = false;
+      uploadButton.textContent = 'Upload FIT';
+    }
+  });
 }

@@ -51,3 +51,5 @@
 
 .settings__garmin-more { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-3); }
 .settings__garmin-more[hidden] { display: none; }
+.settings__reset summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; color: var(--muted); }
+.settings__reset .btn { align-self: flex-start; }

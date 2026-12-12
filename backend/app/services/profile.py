@@ -20,7 +20,7 @@ def touch(db: Session, user: User) -> Profile:
     if p is None:
         p = Profile(user_id=user.id, statement="", items=[], constraints=[], availability={}, muscle_targets=[])
         db.add(p)
-    p.updated_at = clock.now()
+    p.changed_at = clock.now()
     return p
 
 

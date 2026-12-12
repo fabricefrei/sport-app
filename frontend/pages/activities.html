@@ -6,11 +6,13 @@
         <span>Me</span>
       </a>
       <h1>Activities</h1>
-      <p class="card__meta">Garmin synced today 06:40</p>
+      <p class="card__meta" data-field="garminStatus"></p>
     </div>
     <div class="page__actions">
       <button class="btn" type="button" data-action="upload">Upload FIT</button>
-      <button class="btn btn--primary" type="button" data-action="sync">Sync now</button>
+      <label class="visually-hidden" for="feed-file">FIT file from your watch or bike computer</label>
+      <input class="visually-hidden" id="feed-file" type="file" accept=".fit,.zip,application/octet-stream,application/zip" data-region="file" tabindex="-1">
+      <button class="btn btn--primary" type="button" data-action="sync" hidden>Sync now</button>
     </div>
   </header>
 
@@ -21,6 +23,7 @@
     <button class="chip" type="button" data-filter="mobility">Stretching</button>
   </div>
 
+  <p class="card__meta" data-region="feed-empty" hidden>Nothing here yet. Sessions you log in the app, Garmin imports and uploaded FIT files all show up in this list.</p>
   <div class="feed__weeks" data-region="weeks"></div>
 </section>
 

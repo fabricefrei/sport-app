@@ -138,6 +138,12 @@ def test_generate_saves_a_checked_plan_the_screens_can_open(fresh, use, monday):
     core = next(m for m in fresh.get("/api/progress/goals").json()["muscles"] if m["label"] == "Core")
     assert core["focus"] is True
 
+    # planning another week leaves this one up to date
+    nxt = monday + dt.timedelta(days=7)
+    use([[call("propose_week_plan", good(nxt))], "Done."])
+    fresh.post("/api/plan/generate", json={"week": "next"})
+    assert fresh.get("/api/plan/week?offset=1").json()["planned"] and fresh.get("/api/plan/week").json()["stale"] is False
+
     # a change to the profile makes the plan out of date until the coach plans again
     fresh.post("/api/profile/focus-notes", json={"kind": "focus", "text": "More legs"})
     assert fresh.get("/api/plan/week").json()["stale"] is True
@@ -240,7 +246,9 @@ def test_chat_plan_change_is_shown_first_and_saved_on_apply(fresh, use, monday):
     assert "VO2max intervals" in seen and "barbell-squat" in seen
     assert len(sessions(fresh)) == 5  # nothing changed yet
     history = fresh.get("/api/coach/messages").json()
-    assert [m["from"] for m in history] == ["claude", "you", "claude"] and history[0]["changes"] == r["changes"]
+    # the card that waits for an answer sits on the coach's reply, after the user's message
+    assert [m["from"] for m in history] == ["you", "claude"] and history[1]["changes"] == r["changes"]
+    assert history[1]["text"] == "I moved Tuesday to a rest day."
     done = fresh.post("/api/coach/proposal/confirm").json()
     assert done["ok"] and "plan is updated" in done["message"] and len(sessions(fresh)) == 4
     assert all("changes" not in m for m in fresh.get("/api/coach/messages").json())

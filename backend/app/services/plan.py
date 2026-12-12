@@ -62,11 +62,11 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
     profile = db.scalar(select(Profile).where(Profile.user_id == user.id))
     ends = start + dt.timedelta(days=6)
     return {
-        "label": fmt.week_range(start), "offset": offset, "split": plan.split if plan else "",
+        "label": fmt.week_range(start), "offset": offset, "weekStart": start.isoformat(), "split": plan.split if plan else "",
         "splitWhy": plan.split_reason if plan else "", "days": days,
         "planned": plan is not None or bool(sessions),
         # the profile changed after this plan was made (only worth saying for a week that is not over)
-        "stale": bool(plan and profile and ends >= today and plan.updated_at < profile.updated_at),
+        "stale": bool(plan and profile and profile.changed_at and ends >= today and plan.updated_at < profile.changed_at),
         "canPlan": ends >= today and coach_ai.ai_on(db, user) and planning.ready(db, user),
         "setupDone": planning.ready(db, user),
         "job": planning.job_view(db, user),
@@ -177,4 +177,6 @@ def workout_view(db: Session, user: User, slug: str) -> dict[str, Any]:
     act = db.scalar(select(Activity).where(Activity.matched_session_id == s.id, Activity.user_id == user.id))
     if act is not None:
         out["actual"] = _actual(act)
+        if act.source == "manual":
+            out["byHand"] = True  # marked done in the app, no recording: can be taken back
     return out

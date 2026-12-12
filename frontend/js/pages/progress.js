@@ -18,7 +18,7 @@ export async function init(root) {
   });
 
   // One shared scale for all muscles, so bar lengths compare across groups.
-  const scale = Math.max(...g.muscles.map((m) => Math.max(m.sets, m.max))) + 1;
+  const scale = Math.max(1, ...g.muscles.map((m) => Math.max(m.sets, m.max))) + 1;
   const pct = (v) => `${((v / scale) * 100).toFixed(1)}%`;
 
   // Week figure: each muscle in the colour of its group's goal status (below, in range, over).
@@ -37,11 +37,12 @@ export async function init(root) {
     else if (m.sets > m.max) el.classList.add('is-over');
     if (m.focus) el.classList.add('is-focus');
   });
-  const under = g.muscles.filter((m) => m.sets < m.min).map((m) => `${m.label} is ${m.min - m.sets} sets short`);
-  const over = g.muscles.filter((m) => m.sets > m.max).map((m) => `${m.label} is ${m.sets - m.max} over (more fatigue, no extra gain)`);
+  const sets = (n) => `${n} ${n === 1 ? 'set' : 'sets'}`;
+  const under = g.muscles.filter((m) => m.sets < m.min).map((m) => `${m.label} is ${sets(m.min - m.sets)} short`);
+  const over = g.muscles.filter((m) => m.sets > m.max).map((m) => `${m.label} is ${sets(m.sets - m.max)} over (more fatigue, no extra gain)`);
   fill(root, {
-    focusNote: [
-      under.length ? `${under.join(', ')}; Friday moved, they come back next week.` : '',
+    focusNote: !g.muscles.length ? 'No weekly ranges yet. They are set with your first plan.' : [
+      under.length ? `So far this week: ${under.join(', ')}.` : '',
       over.length ? `${over.join(', ')}.` : '',
     ].filter(Boolean).join(' ') || 'Every muscle group is in its range this week.',
     consistency: g.consistency,
@@ -61,6 +62,8 @@ export async function init(root) {
     el.title = d.kinds.map((k) => LABEL[k] ?? k).join(' + ');
   });
 
+  // The weekly check only shows once there is one.
+  $(root, '[data-region="review-card"]').hidden = !p.review.points.length;
   renderList($(root, '[data-region="review"]'), 'tpl-goal-point', p.review.points.map((text) => ({ text })));
 
   // The last few workouts; "See all" opens the full history.

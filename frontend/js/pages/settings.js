@@ -89,6 +89,24 @@ export async function init(root) {
     }
   });
 
+  const reset = $(root, '[data-region="reset-form"]');
+  reset.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const password = $(reset, '#reset-password').value;
+    if (!password) { $(reset, '#reset-password').focus(); return; }
+    const button = $(reset, '[type="submit"]');
+    button.disabled = true;
+    try {
+      await api.clearMyData(password);
+    } catch (error) {
+      button.disabled = false;
+      showToast(error.status === 403 ? 'That password is not right. Nothing was deleted.' : (error.message || 'Could not delete. Try again.'));
+      return;
+    }
+    showToast('Your training data is deleted. Set up your training to begin again.');
+    location.hash = '#/setup';
+  });
+
   $(root, '[data-action="sign-out"]').addEventListener('click', async (event) => {
     event.preventDefault();
     await api.logout();
