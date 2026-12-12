@@ -22,6 +22,8 @@ const ownActivityFrom = (a) => ({
 });
 let proposedActivity = null;
 
+const aiSettings = { mode: 'ai', provider: 'anthropic', model: 'claude-opus-5-5', baseUrl: '' };
+
 export const mockApi = {
   login: (username) => delay({ user: { id: 1, username, displayName: username } }),
   logout: () => delay(null),
@@ -72,6 +74,7 @@ export const mockApi = {
   stopSession: (id) => { delete sessionLogs[id]; return delay(null); },
 
   submitCheckin: (optionId) => delay(mock.checkinResults[optionId] ?? mock.checkinResults.weak),
+  undoCheckin: () => delay(null),
 
   getExercise: (id) => delay(mock.exercises[id] ?? mock.exercises.squat),
   getExerciseMedia: (id) => delay(mock.exerciseMedia[id] ?? mock.exerciseMedia.squat),
@@ -112,6 +115,9 @@ export const mockApi = {
       text: `Sample reply. With the backend running, the coach reads your plan, logs and notes and answers “${text}”, and can change the plan through the same tools as the planner.`,
     }),
 
+  confirmCoachProposal: () => delay({ ok: true, message: 'Done. Sample data: nothing was saved.' }),
+  declineCoachProposal: () => delay({ ok: true, message: 'Okay, nothing was changed.' }),
+
   getGyms: () => delay(mock.gyms),
   setActiveGym: (gymId) => {
     mock.gyms.forEach((g) => { g.active = g.id === gymId; });
@@ -129,5 +135,7 @@ export const mockApi = {
   },
   getIntegrations: () => delay(mock.integrations),
   getAiProviders: () => delay(mock.aiProviders),
+  getAiSettings: () => delay(aiSettings),
+  saveAiSettings: (settings) => { Object.assign(aiSettings, settings); return delay(aiSettings); },
   testAiProvider: () => delay({ ok: true, message: 'Reached the server, model answered in 3.4 s.' }),
 };

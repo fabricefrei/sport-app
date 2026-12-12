@@ -75,6 +75,8 @@ class OpenAICompatibleProvider(Provider):
         model: str,
         base_url: str,
         api_key: str | None = None,
+        timeout: float | None = None,
+        max_retries: int | None = None,
         *,
         client: Any = None,
     ) -> None:
@@ -82,7 +84,8 @@ class OpenAICompatibleProvider(Provider):
             raise ProviderError("openai_compatible needs a model name", code="config")
         self.model = model
         # Local servers usually ignore the key, but the SDK insists on a non-empty one.
-        self.client = client or openai.OpenAI(base_url=base_url, api_key=api_key or "not-needed")
+        opts: dict[str, Any] = {k: v for k, v in (("timeout", timeout), ("max_retries", max_retries)) if v is not None}
+        self.client = client or openai.OpenAI(base_url=base_url, api_key=api_key or "not-needed", **opts)
 
     def complete(self, system, messages, tools, max_tokens=16000):
         kwargs: dict[str, Any] = {

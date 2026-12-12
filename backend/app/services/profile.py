@@ -127,3 +127,46 @@ def add_own_activity(db: Session, user: User, fields: dict[str, Any]) -> dict[st
     db.add(OwnActivity(user_id=user.id, **fields))
     db.commit()
     return profile_view(db, user)
+
+
+def proposal_items(fields: dict[str, Any]) -> list[dict[str, str]]:
+    """What the coach understood, as label/value rows for the confirm card."""
+    items: list[dict[str, str]] = []
+    if fields.get("goal"):
+        items.append({"label": "Goal", "value": fields["goal"]})
+    if fields.get("priorities"):
+        items.append({"label": "Priorities", "value": ", ".join(fields["priorities"])})
+    if fields.get("constraints"):
+        items.append({"label": "Constraints", "value": ", ".join(fields["constraints"])})
+    if fields.get("availability"):
+        parts = [f"{a['day'].capitalize()} " + (f"{a['minutes']} min" if a.get("minutes") else "free")
+                 if a["on"] else f"{a['day'].capitalize()} off" for a in fields["availability"]]
+        items.append({"label": "Time", "value": ", ".join(parts)})
+    for n in fields.get("focus_notes", []):
+        items.append({"label": "Complaint" if n["kind"] == "complaint" else "Focus", "value": n["text"]})
+    return items
+
+
+def apply_profile_fields(db: Session, user: User, fields: dict[str, Any]) -> None:
+    """Save a confirmed profile proposal (the update_profile tool's fields). Focus notes are added, never replaced."""
+    p = get_profile(db, user)
+    if p is None:
+        p = Profile(user_id=user.id)
+        db.add(p)
+    if fields.get("goal"):
+        p.statement = fields["goal"]
+    if fields.get("priorities") is not None:
+        p.items = [{"label": x} for x in fields["priorities"]]
+    if fields.get("constraints") is not None:
+        p.constraints = list(fields["constraints"])
+    if fields.get("availability"):
+        avail = {k: dict(v) for k, v in (p.availability or {}).items()}
+        for a in fields["availability"]:
+            day = a["day"].capitalize()
+            old = avail.get(day, {"slot": "", "minutes": 0})
+            minutes = a.get("minutes")
+            avail[day] = {**old, "on": a["on"], **({"minutes": minutes, "slot": f"{minutes} min"} if minutes else {})}
+        p.availability = avail
+    for n in fields.get("focus_notes", []):
+        db.add(FocusNote(user_id=user.id, kind=n["kind"], text=n["text"], since=clock.today(), effect=""))
+    db.commit()

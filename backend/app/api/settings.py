@@ -2,8 +2,9 @@
 from fastapi import APIRouter
 
 from app.api.deps import CurrentUser, DbDep
+from app.schemas.ai import AiSettingsIn
 from app.schemas.training import MissingIn
-from app.services import ai_settings, gyms, integrations
+from app.services import ai_settings, coach_ai, gyms, integrations
 
 router = APIRouter(tags=["settings"])
 
@@ -21,6 +22,22 @@ def get_integrations(db: DbDep, user: CurrentUser):
 @router.get("/ai/providers")
 def get_ai_providers(db: DbDep, user: CurrentUser):
     return ai_settings.providers_view(db, user)
+
+
+@router.get("/ai/settings")
+def get_ai_settings(db: DbDep, user: CurrentUser):
+    return ai_settings.settings_view(db, user)
+
+
+@router.put("/ai/settings")
+def put_ai_settings(body: AiSettingsIn, db: DbDep, user: CurrentUser):
+    return ai_settings.update_settings(db, user, mode=body.mode, provider=body.provider, model=body.model,
+                                       base_url=body.baseUrl)
+
+
+@router.post("/ai/providers/test")
+def test_ai_provider(db: DbDep, user: CurrentUser):
+    return coach_ai.test_provider(db, user)
 
 
 @router.put("/gyms/{gym_id}/active")
