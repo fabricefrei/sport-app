@@ -1,6 +1,6 @@
 # Sport App
 
-A self-hosted training planner for everything you do: gym, endurance and stretching in one place, with one plan. An AI coach plans the training, adapts it to how you are progressing, and rewrites today's session when you are tired, strong or short on time. The AI is swappable (Claude through its API, or a self-hosted model), and a manual mode runs the whole app without any AI.
+A self-hosted training planner for everything you do: gym, endurance and stretching in one place, with one plan. An AI coach plans the training, adapts it to how you are progressing, and rewrites today's session when you are tired, strong or short on time. The AI is swappable (Claude through its API, or a self-hosted model), and a manual mode without any AI is planned for later.
 
 It runs on a home NAS with Docker Compose and is reached privately over Tailscale. Garmin data is imported automatically, planned runs, rides and strength workouts are pushed to Garmin devices, and gym and stretching sessions are logged directly in the app.
 
@@ -28,7 +28,7 @@ It runs on a home NAS with Docker Compose and is reached privately over Tailscal
 | Garmin | Activities (including FIT files) and health data are imported; planned workouts are pushed to Garmin Connect, which syncs them to the watch and bike computer. |
 | Two planning modes | "Plan for me": the app asks the configured AI. "Plan with me": you talk to an AI in an MCP client (Claude Desktop, Claude Code or any other) and it reads and writes the plan through the app's MCP server. Both use the same tools and rules. |
 | Swappable AI | The AI sits behind one provider interface. Built in: Claude through the Anthropic API, and any self-hosted model with an OpenAI-compatible API (Ollama, llama.cpp server, vLLM, LM Studio). Chosen in Settings, per user. |
-| Manual mode | A setting that turns all AI off. You build the plan yourself from the exercise library and templates, set next weights yourself (the app shows last time and the trend), and log as usual. Garmin import and push, metrics and progress charts keep working. No data leaves the NAS. |
+| Manual mode (later) | Planned, not in the MVP: a setting that turns all AI off. It needs its own plan builder and editor with the exercise library, so it comes in a later phase. The MVP is built so it can be added without rework: AI features sit on top of plain plan data, and AI-only UI is marked. |
 | Several users | Separate accounts, profiles, plans and integrations, so a partner can use it too. |
 
 The planner gives training suggestions, not medical advice. No injuries are assumed unless they are entered as constraints.
@@ -76,7 +76,7 @@ The coach reads this as: priority health and VO2max; strength maintained, with e
 
 - The app computes the numbers (load, volume, trends, adherence); the AI reasons over clean data and returns structured plans that the app validates before saving.
 - The AI only touches data through a defined set of tools. The same tool layer backs the in-app planner and the MCP server, whichever model is behind it.
-- The app works fully without AI: every AI feature is an extra on top of a plan you can also build and edit by hand.
+- AI features sit on top of plain plan data, so a manual mode without AI can be added later without rework.
 - Everything runs on the NAS. With the Claude provider, planning requests go to the Anthropic API; with a self-hosted model or in manual mode, nothing leaves your network.
 
 ## Languages and tools
@@ -157,7 +157,7 @@ sport-app/
 │   │   ├── schemas/              Pydantic request and response models
 │   │   ├── api/                  Routers: auth, profile, plan, sessions, exercises, gyms, activities, checkins, progress
 │   │   ├── services/             Business logic: metrics, plan validation, progression caps, equipment
-│   │   ├── ai/                   Optional: skipped entirely in manual mode
+│   │   ├── ai/                   Optional: skipped entirely in manual mode (later phase)
 │   │   │   ├── planner.py        Provider-neutral tool loop: planning, check-ins, reviews
 │   │   │   ├── tools.py          Tool definitions shared by the planner and the MCP server
 │   │   │   ├── providers/
@@ -190,9 +190,9 @@ Frontend rules that keep this clean:
 ## Planned build order
 
 1. **Step 0, no code:** try an existing Garmin MCP server with Claude Desktop to seed the training rules.
-2. **MVP:** accounts and profiles from plain language; weekly plan down to the exercise through the AI provider layer (Claude first); manual mode; exercise library; gym logging with AI-set or manual next weights and focus notes; same-day check-in; Garmin import (Personal API, FIT upload as fallback); MCP server for "plan with me"; plan calendar with planned vs. done.
+2. **MVP:** accounts and profiles from plain language; weekly plan down to the exercise through the AI provider layer (Claude first); exercise library with pictures and muscle maps; gym logging with AI-set next weights and focus notes; same-day check-in; Garmin import (Personal API, FIT upload as fallback); MCP server for "plan with me"; plan calendar with planned vs. done.
 3. **Phase 2:** push run, bike and strength workouts to Garmin; 4-weekly progress review with trends; readiness from sleep and HRV; Withings import for the partner.
-4. **Phase 3:** history import from other apps, PWA polish, MCP access from the phone through Tailscale Funnel.
+4. **Phase 3:** manual mode (plan builder and editor, templates, no AI); history import from other apps; PWA polish; MCP access from the phone through Tailscale Funnel.
 
 Out of scope: maps, social features, nutrition.
 
@@ -202,7 +202,7 @@ Out of scope: maps, social features, nutrition.
 | --- | --- | --- |
 | AI: Claude | Claude through the Anthropic API | The data each planning call needs |
 | AI: self-hosted | Your own model through an OpenAI-compatible API | None, if the model runs in your network |
-| Manual | You. The app gives you the library, templates, your history and trends | None |
+| Manual (later phase) | You. The app gives you the library, templates, your history and trends | None |
 
 Switching mode never deletes anything: plans, logs and notes stay, and an AI can pick up a manually built plan later.
 

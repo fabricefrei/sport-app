@@ -4,7 +4,7 @@ Guidance for Claude Code working in this repository. Read [README.md](README.md)
 
 ## Project in one paragraph
 
-Self-hosted training planner for one to two users. Python FastAPI backend, PostgreSQL, a vanilla JavaScript frontend without a build step, an MCP server and a background worker, all in Docker Compose on a home NAS (OpenMediaVault, Intel N100, 16 GB RAM) reached over Tailscale. An AI (Claude or a self-hosted model, behind one provider interface) plans training through a fixed set of tools; the app stores data, computes metrics and validates everything the AI returns. A manual mode runs the app with no AI at all.
+Self-hosted training planner for one to two users. Python FastAPI backend, PostgreSQL, a vanilla JavaScript frontend without a build step, an MCP server and a background worker, all in Docker Compose on a home NAS (OpenMediaVault, Intel N100, 16 GB RAM) reached over Tailscale. An AI (Claude or a self-hosted model, behind one provider interface) plans training through a fixed set of tools; the app stores data, computes metrics and validates everything the AI returns. A manual mode with no AI at all is planned for a later phase; keep the design ready for it.
 
 ## Status
 
@@ -43,7 +43,7 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 - Providers: `anthropic.py` (Anthropic Python SDK, default model `claude-opus-5-5`, adaptive thinking) and `openai_compatible.py` (any self-hosted server with an OpenAI-compatible API). Check the current SDK docs before writing provider code; do not rely on memory.
 - Provider, model and base URL are per-user settings with defaults from `.env`. Keep prompts and tools provider-neutral; put provider quirks in the adapter.
 - Self-hosted models are weaker at tool use: validate harder, keep tool schemas small, and fall back to a clear error instead of saving a half-made plan.
-- Manual mode (a per-user setting) means no AI call of any kind: no planner, no check-in rewrite, no auto review, no AI-written explanations. Every screen must work in manual mode. Frontend: mark AI-only elements with `data-ai` and manual-only ones with `data-manual`; the shell hides them by mode.
+- Manual mode is a later phase, not MVP. It will mean no AI call of any kind and needs its own plan builder and editor. Build MVP features so it can be added without rework: plans, sessions and targets are plain data that AI writes but does not own; AI calls go only through `ai/planner.py` behind one mode check; frontend marks AI-only elements with `data-ai` (and manual-only ones with `data-manual`) so the shell can hide them by mode.
 - Switching modes never deletes data.
 - All data is per user. Every query filters by the current user; there is no shared data except the exercise library.
 
