@@ -89,7 +89,7 @@ async function setupGymSelect(root, session) {
 }
 
 async function renderGym(list, session) {
-  const [media, log] = await Promise.all([api.getAllExerciseMedia(), api.getSessionLog(session.id)]);
+  const [media, log] = await Promise.all([api.getAllExerciseMedia(session.exercises.map((ex) => ex.id)), api.getSessionLog(session.id)]);
   renderList(list, 'tpl-strength-exercise', session.exercises.map((ex) => ({
     ...ex,
     target: `${ex.sets} × ${ex.reps}${ex.perSide ? '/side' : ''} · ${formatWeight(ex.weight)}`,

@@ -46,10 +46,15 @@ def seed_sample(args: argparse.Namespace) -> int:
 
 
 def bootstrap(args: argparse.Namespace) -> int:
-    """First start in Docker: create the user from APP_USER / APP_PASSWORD if it does not exist yet,
-    and fill it with the sample data when SEED_SAMPLE_DATA is true. Does nothing on later starts."""
+    """Every start in Docker: load the exercise library (repeatable). First start only: create the user from
+    APP_USER / APP_PASSWORD, and fill it with the demo week when SEED_SAMPLE_DATA is true."""
     import os
 
+    from app.services.library import load_library
+
+    with SessionLocal() as db:
+        count = load_library(db)
+    print(f"Exercise library: {count} exercises")
     username = os.environ.get("APP_USER", "").strip().lower()
     password = os.environ.get("APP_PASSWORD", "")
     if not username or not password:

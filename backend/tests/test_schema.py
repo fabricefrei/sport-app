@@ -35,3 +35,27 @@ def test_database_address_built_from_postgres_values(monkeypatch):
     assert (url.host, url.port, url.username, url.database, url.password) == ("db", 5432, "sport", "sport", "p@ss/word:1")
     monkeypatch.delenv("POSTGRES_HOST")
     assert Settings(_env_file=None).db_url == "postgresql+psycopg://sport:old@localhost:5432/sport"
+
+
+def test_library_loads_and_is_repeatable(migrated):
+    """The seed file loads, a second load changes nothing, and text written later is kept."""
+    from sqlalchemy import func, select
+
+    from app.db import SessionLocal
+    from app.models import Exercise
+    from app.services.library import alternatives, load_library
+
+    with SessionLocal() as db:
+        count = load_library(db)
+        assert count > 400
+        bench = db.get(Exercise, "bench-press")
+        assert bench.everkinetic_id and bench.primary_muscles == ["chest"] and bench.equipment == "Barbell"
+        assert bench.how and bench.kind == "strength"
+        bench.what = "Written by the coach."
+        db.commit()
+        assert load_library(db) == count
+        assert db.get(Exercise, "bench-press").what == "Written by the coach."
+        assert db.scalar(select(func.count()).select_from(Exercise).where(Exercise.source != "sample")) == count
+        assert db.scalar(select(func.count()).select_from(Exercise).where(Exercise.kind == "mobility")) > 100
+        swaps = alternatives(db, bench, missing={"Dumbbells"})
+        assert swaps and "dumbbell" not in " ".join(swaps).lower()

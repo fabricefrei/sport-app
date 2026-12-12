@@ -20,8 +20,8 @@ def exercise_view(db: Session, user: User, slug: str) -> dict[str, Any]:
     rows = db.scalars(select(Metric).where(Metric.user_id == user.id, Metric.metric == f"e1rm:{slug}")
                       .order_by(Metric.measured_on, Metric.id))
     return {
-        "name": e.name, "muscles": e.muscles, "what": e.what, "how": e.how, "mistakes": e.mistakes,
-        "easier": e.easier, "harder": e.harder,
+        "name": e.name, "muscles": e.muscles, "what": e.what, "how": e.how or e.instructions, "mistakes": e.mistakes,
+        "easier": e.easier, "harder": e.harder, "kind": e.kind, "equipment": e.equipment,
         "history": [{"label": fmt.day_month(m.measured_on), "e1rm": m.value} for m in rows],
     }
 
@@ -41,7 +41,24 @@ def media_view(db: Session, slug: str) -> dict[str, Any]:
     return media_of(get_exercise(db, slug))
 
 
-def all_media_view(db: Session) -> dict[str, Any]:
-    rows = db.scalars(select(Exercise).where((Exercise.rig.is_not(None)) | (Exercise.everkinetic_id.is_not(None)))
-                      .order_by(Exercise.slug))
-    return {e.slug: media_of(e) for e in rows}
+def all_media_view(db: Session, slugs: list[str] | None = None) -> dict[str, Any]:
+    """Muscles and drawing ids by slug: for the given exercises, or (no list) for every exercise with a drawing."""
+    query = select(Exercise).order_by(Exercise.slug)
+    if slugs:
+        query = query.where(Exercise.slug.in_(slugs))
+    else:
+        query = query.where((Exercise.rig.is_not(None)) | (Exercise.everkinetic_id.is_not(None)))
+    return {e.slug: {k: v for k, v in media_of(e).items() if k != "instructions"} for e in db.scalars(query)}
+
+
+def search(db: Session, q: str = "", muscle: str = "", kind: str = "", limit: int = 40) -> list[dict[str, Any]]:
+    """Library search by words in the name, main muscle and kind. Small rows: slug, name, muscles, equipment."""
+    query = select(Exercise).order_by(Exercise.name)
+    for word in q.lower().split():
+        query = query.where(Exercise.name.ilike(f"%{word}%"))
+    if muscle:
+        query = query.where(Exercise.primary_muscles.contains([muscle.lower()]))
+    if kind:
+        query = query.where(Exercise.kind == kind)
+    return [{"id": e.slug, "name": e.name, "kind": e.kind, "primary": e.primary_muscles, "equipment": e.equipment,
+             "drawing": bool(e.everkinetic_id or e.rig)} for e in db.scalars(query.limit(limit))]
