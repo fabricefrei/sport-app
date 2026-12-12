@@ -85,7 +85,7 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 - Backend tests: `cd backend && .venv/bin/pytest -q` (starts its own PostgreSQL 16).
 - Backend setup: `cd backend && uv venv && uv pip install -e ".[dev]"`. Tests: `.venv/bin/pytest -q` (starts its own PostgreSQL 16 from `/usr/lib/postgresql/16/bin`, or uses `DATABASE_URL` if set).
 - Migrations: `DATABASE_URL=... .venv/bin/alembic upgrade head`; new one: `alembic revision --autogenerate -m "..."`, then review it.
-- Create a user: `.venv/bin/python -m app.cli create-user <name> --name "Dirk"`. Stack: `cp .env.example .env && docker compose up -d --build` (the api migrates, then `app.cli bootstrap` creates `APP_USER` on first start, seeded with the demo week when `SEED_SAMPLE_DATA=true`).
+- Create a user: `.venv/bin/python -m app.cli create-user <name> --name "Dirk"`. Stack: `cp .env.example .env && docker compose up -d --build` (the api migrates, then `app.cli bootstrap` creates `APP_USER` on first start, seeded with the demo week when `SEED_SAMPLE_DATA=true`). Caddy publishes `HTTP_BIND:HTTP_PORT` from `.env` (default `127.0.0.1:8080`). NAS deployment guide: `docs/deploy-nas.md`; keep it in step with `docker-compose.yml` and `.env.example`.
 - Not set up yet: frontend smoke tests (Playwright), lint (ruff, ESLint, Prettier). Document each here when it exists.
 
 ## Working style

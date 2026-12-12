@@ -139,6 +139,7 @@ sport-app/
 ├── Caddyfile
 │
 ├── docs/
+│   ├── deploy-nas.md             Step-by-step setup on the NAS (port, Tailscale HTTPS, updates, backups)
 │   ├── architecture.md           Components, data flow, data model
 │   ├── planning-rules.md         The training rules the AI always reads when planning
 │   └── decisions/                One short file per architecture decision (ADR)
@@ -300,8 +301,10 @@ The full stack:
 
 ```bash
 cp .env.example .env      # set passwords, APP_USER/APP_PASSWORD and an AI key
-docker compose up -d --build   # db, api, caddy on :8080
-tailscale serve --bg 443 http://localhost:8080
+docker compose up -d --build   # db, api, caddy on 127.0.0.1:${HTTP_PORT:-8080}
+tailscale serve --bg --https=443 http://127.0.0.1:8080
 ```
+
+Setting it up on the NAS, step by step (free port, HTTPS through Tailscale, updates, backups): [docs/deploy-nas.md](docs/deploy-nas.md).
 
 On start the api runs the migrations, then creates `APP_USER` if it does not exist yet (with the demo week when `SEED_SAMPLE_DATA=true`). Later starts leave the data alone. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`. Reset the demo week: `docker compose exec api python -m app.cli seed-sample <name>`.
