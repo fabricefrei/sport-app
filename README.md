@@ -137,7 +137,9 @@ sport-app/
 │   │   ├── settings.html
 │   │   └── login.html
 │   ├── css/
+│   │   ├── fonts.css             Bundled fonts (no font services)
 │   │   ├── tokens.css            Colours, spacing, type scale (CSS custom properties)
+│   │   ├── themes/               One file per extra theme, overrides tokens only (e.g. warm-paper.css)
 │   │   ├── base.css              Reset and element defaults
 │   │   ├── layout.css            Shell, navigation, grid
 │   │   ├── components.css        Buttons, cards, forms, chips, tables
@@ -151,6 +153,7 @@ sport-app/
 │   │   ├── pages/                One module per page, same names as pages/; exports init()
 │   │   └── utils/                Formatting (dates, weights, durations)
 │   └── assets/
+│       ├── fonts/            Inter, Fraunces (SIL Open Font License)
 │       ├── icons/
 │       └── svg/muscle-map.svg  Front and back body template, one region per muscle
 │
