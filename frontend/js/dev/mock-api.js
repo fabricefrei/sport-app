@@ -134,6 +134,15 @@ export const mockApi = {
     return delay(mock.gyms);
   },
   getIntegrations: () => delay(mock.integrations),
+  connectGarmin: () => {
+    Object.assign(mock.integrations[0], { status: 'Connected', detail: 'Key saved. First import running.', ok: true });
+    return delay(mock.integrations);
+  },
+  disconnectGarmin: () => {
+    Object.assign(mock.integrations[0], { status: 'Not connected', detail: 'Disconnected. Imported data is kept.', ok: false });
+    return delay(mock.integrations);
+  },
+  syncGarmin: () => delay({ detail: 'Import started' }),
   getAiProviders: () => delay(mock.aiProviders),
   getAiSettings: () => delay(aiSettings),
   saveAiSettings: (settings) => { Object.assign(aiSettings, settings); return delay(aiSettings); },

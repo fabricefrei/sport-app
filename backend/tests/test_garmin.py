@@ -1,0 +1,240 @@
+"""Garmin import: connect with a personal API key, sync with a fake Garmin, summaries for the coach."""
+import datetime as dt
+import io
+import json
+import stat
+import zipfile
+
+import pytest
+from app.integrations import garmin_api
+from app.services import clock, garmin_sync
+from sqlalchemy import select
+
+from tests.integrations.fit_builder import FitBuilder, fit_seconds
+
+START = dt.datetime.combine(clock.today() - dt.timedelta(days=1), dt.time(16, 0), tzinfo=dt.UTC)
+
+
+def ride_zip(minutes=40, watts=200, hr=140) -> bytes:
+    """A steady ride: 1 Hz records of HR, power and speed, one lap, one session."""
+    b = FitBuilder()
+    b.define(0, 0, [(1, 4), (2, 4), (4, 6)]).data(0, [1, 3843, fit_seconds(START)])
+    b.define(1, 20, [(253, 6), (3, 2), (7, 4), (6, 4), (0, 5), (1, 5)])
+    t0 = fit_seconds(START)
+    for i in range(minutes * 60):
+        b.data(1, [t0 + i, hr + i // 600, watts, 8000, 47_000_000, 8_000_000])  # lat/lon must never be read
+    b.define(2, 18, [(5, 2), (8, 6), (9, 6)]).data(2, [2, minutes * 60 * 1000, minutes * 60 * 800])
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("123_ACTIVITY.fit", b.build())
+    return out.getvalue()
+
+
+def item(gid=111, type_key="road_biking", start=START, **extra):
+    return {"activityId": gid, "activityName": "Evening ride", "startTimeGMT": start.strftime("%Y-%m-%d %H:%M:%S"),
+            "activityType": {"typeKey": type_key}, "distance": 32000.0, "duration": 2400.0,
+            "averageHR": 145, "activityTrainingLoad": 88.4, "deviceName": "Edge 840", **extra}
+
+
+class FakeGarmin:
+    def __init__(self, items=None, bad_key=False):
+        self.items = items if items is not None else [item()]
+        self.bad_key = bad_key
+        self.downloads = []
+
+    def token(self):
+        if self.bad_key:
+            raise garmin_api.GarminAuthError("refused", 401)
+        return "jwt"
+
+    def search_activities(self, start_date, end_date, *, start=0, limit=50):
+        return self.items[start:start + limit]
+
+    def download_activity(self, gid):
+        self.downloads.append(gid)
+        return ride_zip()
+
+    def heart_rate_zones(self):
+        return [{"sport": "DEFAULT", "zone1Floor": 100, "zone2Floor": 120, "zone3Floor": 140,
+                 "zone4Floor": 155, "zone5Floor": 170}]
+
+    def vo2max(self, lo, hi):
+        return [{"calendarDate": hi.isoformat(), "generic": {"vo2MaxPreciseValue": 47.3},
+                 "cycling": {"vo2MaxValue": 51}}]
+
+    def sleep_summaries(self, lo, hi):
+        return {"data": [{"calendarDate": hi.isoformat(), "sleepTimeSeconds": 27000,
+                          "sleepScores": {"overall": {"value": 81}}}]}
+
+    def hrv_summaries(self, lo, hi):
+        return {"hrvSummaries": [{"calendarDate": hi.isoformat(), "lastNightAvg": 52}]}
+
+    def daily_summaries(self, lo, hi):
+        return {"data": [{"calendarDate": hi.isoformat(), "restingHeartRate": 49}]}
+
+
+@pytest.fixture
+def garmin(tmp_path, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "garmin_data_dir", str(tmp_path))
+    fake = FakeGarmin()
+    monkeypatch.setattr(garmin_sync, "make_client", lambda key: fake)
+    return fake
+
+
+@pytest.fixture
+def user(client, make_user):
+    from app.db import SessionLocal
+    from app.models import User
+    username, password = make_user()
+    assert client.post("/api/auth/login", json={"username": username, "password": password}).status_code == 200
+    with SessionLocal() as db:
+        return db.scalar(select(User).where(User.username == username)).id
+
+
+def garmin_card(c):
+    return next(i for i in c.get("/api/integrations").json() if i["id"] == "garmin")
+
+
+def test_connect_rejects_a_refused_key(client, user, garmin, tmp_path):
+    garmin.bad_key = True
+    r = client.put("/api/integrations/garmin", json={"apiKey": "wrong-key-123"})
+    assert r.status_code == 400 and "did not accept" in r.json()["detail"]
+    assert not garmin_api.key_path(tmp_path, user).exists()
+    assert garmin_card(client)["ok"] is False
+
+
+def test_connect_saves_key_on_volume_and_imports(client, user, garmin, tmp_path):
+    r = client.put("/api/integrations/garmin", json={"apiKey": "  good-key-123 "})
+    assert r.status_code == 200
+    path = garmin_api.key_path(tmp_path, user)
+    assert path.read_text() == "good-key-123" and stat.S_IMODE(path.stat().st_mode) == 0o600
+    # the background import ran after the response (TestClient runs background tasks)
+    card = garmin_card(client)
+    assert card["ok"] is True and card["detail"].startswith("Last import")
+    weeks = client.get("/api/activities/weeks").json()
+    items = [i for w in weeks for i in w["items"]]
+    assert [i["title"] for i in items] == ["Evening ride"]
+    assert items[0]["source"] == "Garmin Edge 840" and "32.0 km" in items[0]["detail"]
+    # the key never appears in any response or in the database
+    from app.db import SessionLocal
+    from app.models import Integration
+    with SessionLocal() as db:
+        row = db.scalar(select(Integration).where(Integration.user_id == user, Integration.kind == "garmin"))
+        assert "good-key" not in json.dumps(row.data) + row.detail
+
+
+def test_sync_stores_raw_files_summaries_and_daily_metrics(client, user, garmin, tmp_path):
+    from app.db import SessionLocal
+    from app.models import Activity, Metric, User
+    with SessionLocal() as db:
+        u = db.get(User, user)
+        assert garmin_sync.sync(db, u, garmin)["activities"] == 1
+        a = db.scalar(select(Activity).where(Activity.user_id == user))
+        assert (a.kind, a.external_id, a.minutes, a.distance_km) == ("endurance", "111", 40, 32.0)
+        m = a.metrics
+        assert m["avg_power"] == 200 and m["normalized_power"] == 200 and m["training_load"] == 88.4
+        assert m["hr_zone_minutes"]["z3"] > 0 and "hr_drift_pct" in m
+        assert not any(k in json.dumps(m) for k in ("47000000", "position", "records"))  # no streams, no GPS
+        metrics = {x.metric: x.value for x in db.scalars(select(Metric).where(Metric.user_id == user))}
+        assert metrics == {"vo2max": 47.3, "vo2max_cycling": 51, "sleep_hours": 7.5, "sleep_score": 81,
+                           "hrv": 52, "resting_hr": 49}
+        # second run: nothing duplicated, recording not downloaded again
+        assert garmin_sync.sync(db, u, garmin)["activities"] == 0
+        assert garmin.downloads == ["111"]
+        days = [x.measured_on for x in db.scalars(select(Metric).where(Metric.user_id == user, Metric.metric == "vo2max"))]
+        assert len(days) == len(set(days))  # one value per day, updated in place
+    folder = tmp_path / str(user) / "activities"
+    assert (folder / "111.zip").read_bytes()[:2] == b"PK" and (folder / "111.json").exists()
+
+
+def test_missing_recording_keeps_the_json_summary(client, user, garmin):
+    from app.db import SessionLocal
+    from app.models import Activity, User
+
+    def broken(gid):
+        raise garmin_api.GarminError("not found", 404)
+    garmin.download_activity = broken
+    garmin.items = [item(gid=5, type_key="strength_training")]
+    with SessionLocal() as db:
+        garmin_sync.sync(db, db.get(User, user), garmin)
+        a = db.scalar(select(Activity).where(Activity.user_id == user))
+        assert a.kind == "strength" and a.metrics["recording"] == "missing" and a.metrics["avg_hr"] == 145
+
+
+def test_refused_key_during_sync_marks_error(client, user, garmin, tmp_path):
+    garmin_api.write_key(tmp_path, user, "k" * 10)
+    from app.db import SessionLocal
+    from app.jobs import worker
+    from app.models import User
+    with SessionLocal() as db:
+        garmin_sync.integration(db, db.get(User, user)).status = "connected"
+        db.commit()
+
+    def refused(*a, **k):
+        raise garmin_api.GarminAuthError("refused", 401)
+    garmin.heart_rate_zones = refused
+    worker.run_once()
+    card = garmin_card(client)
+    assert card["status"] == "Error" and "refused the API key" in card["detail"]
+
+
+def test_disconnect_forgets_key_keeps_data(client, user, garmin, tmp_path):
+    client.put("/api/integrations/garmin", json={"apiKey": "good-key-123"})
+    r = client.delete("/api/integrations/garmin")
+    assert r.status_code == 200 and not garmin_api.key_path(tmp_path, user).exists()
+    assert garmin_card(client)["ok"] is False
+    assert sum(len(w["items"]) for w in client.get("/api/activities/weeks").json()) == 1
+
+
+def test_coach_gets_summary_numbers_only(client, user, garmin):
+    client.put("/api/integrations/garmin", json={"apiKey": "good-key-123"})
+    from app.ai.context import build_context
+    from app.db import SessionLocal
+    from app.models import User
+    from app.services.coach import raw_context
+    with SessionLocal() as db:
+        ctx, _ = build_context(raw_context(db, db.get(User, user)))
+    ride = ctx["recent_activities"][0]
+    assert ride["sport"] == "road_biking" and ride["avg_power_w"] == 200 and ride["hr_zone_minutes"]["z3"] > 0
+    assert ctx["fitness"]["vo2max"] == 47.3
+    sent = json.dumps(ctx)
+    for never in ("sleep", "hrv", "resting_hr", "Edge", "47000000", "111"):
+        assert never not in sent
+    sees = client.get("/api/coach/view").json()
+    assert "road_biking" in sees["sample"]
+    assert any("Recorded workouts" in line for g in sees["sent"] for line in g["items"])
+
+
+def test_sync_endpoint_needs_login(client):
+    assert client.post("/api/integrations/garmin/sync").status_code == 401
+
+
+def test_client_token_and_retry_on_429(monkeypatch):
+    import base64
+    import urllib.error
+    payload = base64.urlsafe_b64encode(json.dumps({"exp": 9_999_999_999}).encode()).decode().rstrip("=")
+    jwt = f"x.{payload}.y"
+    calls = []
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def opener(req, timeout):
+        calls.append((req.get_method(), req.full_url, dict(req.header_items())))
+        if req.full_url.endswith("/token"):
+            return Resp(jwt.encode())
+        if len([c for c in calls if "activities" in c[1]]) == 1:
+            raise urllib.error.HTTPError(req.full_url, 429, "slow down", {}, None)
+        return Resp(b"[]")
+
+    monkeypatch.setattr(garmin_api.time, "sleep", lambda s: None)
+    c = garmin_api.GarminClient("secret-key", opener=opener, pause_s=0)
+    assert c.search_activities(dt.date(2026, 1, 1), dt.date(2026, 1, 2)) == []
+    assert calls[0][0] == "POST" and calls[0][2]["Authorization"] == "ApiKey secret-key"
+    assert calls[-1][2]["Authorization"] == f"Bearer {jwt}" and "startDate=2026-01-01" in calls[-1][1]
+    assert len(calls) == 3  # token, 429, retry

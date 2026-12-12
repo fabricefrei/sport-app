@@ -1,5 +1,6 @@
 """Gyms (read and equipment writes), integrations and AI provider cards."""
-from fastapi import APIRouter
+from fastapi import APIRouter, BackgroundTasks, HTTPException
+from pydantic import BaseModel, Field
 
 from app.api.deps import CurrentUser, DbDep
 from app.schemas.ai import AiSettingsIn
@@ -17,6 +18,32 @@ def get_gyms(db: DbDep, user: CurrentUser):
 @router.get("/integrations")
 def get_integrations(db: DbDep, user: CurrentUser):
     return integrations.integrations_view(db, user)
+
+
+class GarminKeyIn(BaseModel):
+    apiKey: str = Field(min_length=8, max_length=4096)
+
+
+@router.put("/integrations/garmin")
+def connect_garmin(body: GarminKeyIn, db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
+    try:
+        integrations.connect_garmin(db, user, body.apiKey)
+    except integrations.GarminKeyError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    tasks.add_task(integrations.garmin_sync_in_background, user.id)
+    return integrations.integrations_view(db, user)
+
+
+@router.delete("/integrations/garmin")
+def disconnect_garmin(db: DbDep, user: CurrentUser):
+    integrations.disconnect_garmin(db, user)
+    return integrations.integrations_view(db, user)
+
+
+@router.post("/integrations/garmin/sync", status_code=202)
+def sync_garmin(db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
+    tasks.add_task(integrations.garmin_sync_in_background, user.id)
+    return {"detail": "Import started"}
 
 
 @router.get("/ai/providers")

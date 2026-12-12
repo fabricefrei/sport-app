@@ -1,7 +1,7 @@
 import datetime as dt
 from typing import Any
 
-from sqlalchemy import Date, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -10,6 +10,7 @@ from app.models.base import Base, Timestamps, user_fk
 
 class Activity(Timestamps, Base):
     __tablename__ = "activities"
+    __table_args__ = (UniqueConstraint("user_id", "source", "external_id", name="uq_activities_user_source_external"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = user_fk()
@@ -20,6 +21,7 @@ class Activity(Timestamps, Base):
     distance_km: Mapped[float | None] = mapped_column(Float)
     metrics: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     source: Mapped[str] = mapped_column(String(16))  # garmin | fit | manual
+    external_id: Mapped[str | None] = mapped_column(String(64))  # e.g. the Garmin activity id
     matched_session_id: Mapped[int | None] = mapped_column(
         ForeignKey("planned_sessions.id", ondelete="SET NULL")
     )

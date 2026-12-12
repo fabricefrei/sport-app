@@ -1,0 +1,190 @@
+"""Per-workout summary numbers from decoded FIT data. Pure functions, no DB.
+
+Only small summary numbers are returned, never the raw streams. Keys are
+omitted when they cannot be computed.
+"""
+
+import math
+
+from app.integrations.fit import FitFile
+
+MAX_GAP_S = 5  # longer gaps between records are pauses
+_POWER_ZONE_EDGES = (0.55, 0.75, 0.90, 1.05, 1.20, 1.50)  # Coggan, fraction of FTP
+
+
+def _resample(records: list[dict]) -> list[dict]:
+    """1 Hz samples (hr, power, speed). Gaps up to 5 s are forward-filled, longer ones are pauses."""
+    recs = {}
+    for r in records:
+        if r.get("timestamp") is not None:
+            recs[r["timestamp"]] = r
+    times = sorted(recs)
+    samples, cur = [], {}
+    for i, t in enumerate(times):
+        cur.update({k: recs[t][k] for k in ("heart_rate", "power", "speed") if recs[t].get(k) is not None})
+        gap = (times[i + 1] - t).total_seconds() if i + 1 < len(times) else 1
+        fill = max(1, round(gap)) if gap <= MAX_GAP_S else 1
+        samples.extend({"hr": cur.get("heart_rate"), "power": cur.get("power"),
+                        "speed": cur.get("speed")} for _ in range(fill))
+        if gap > MAX_GAP_S:
+            cur = {}
+    return samples
+
+
+def _mean(values) -> float | None:
+    values = list(values)
+    return sum(values) / len(values) if values else None
+
+
+def _normalized_power(power: list[float]) -> float | None:
+    if len(power) < 300:
+        return None
+    csum = [0.0]
+    for p in power:
+        csum.append(csum[-1] + p)
+    rolling = [(csum[i + 30] - csum[i]) / 30 for i in range(len(power) - 29)]
+    return (sum(x**4 for x in rolling) / len(rolling)) ** 0.25
+
+
+def _trimp(hrs: list[float], max_hr: float, rest: float = 60) -> float | None:
+    if not hrs or max_hr <= rest:
+        return None
+    total = 0.0
+    for hr in hrs:
+        r = min(max((hr - rest) / (max_hr - rest), 0.0), 1.0)
+        total += (1 / 60) * r * 0.64 * math.exp(1.92 * r)
+    return total
+
+
+def _zone_minutes(values: list[float], floors: list[float]) -> dict:
+    out = {f"z{i + 1}": 0 for i in range(len(floors))}
+    out["below"] = 0
+    for v in values:
+        zone = sum(1 for f in floors if v >= f)
+        out[f"z{zone}" if zone else "below"] += 1
+    return {k: round(n / 60, 1) for k, n in out.items()}
+
+
+def _drift_pct(samples: list[dict]) -> float | None:
+    if len(samples) < 20 * 60:
+        return None
+    half = len(samples) // 2
+    for key in ("power", "speed"):
+        ratios = []
+        for part in (samples[:half], samples[half:]):
+            pairs = [(s[key], s["hr"]) for s in part if s[key] is not None and s["hr"]]
+            mean_out, mean_hr = _mean(p[0] for p in pairs), _mean(p[1] for p in pairs)
+            if len(pairs) < half / 2 or not mean_out or not mean_hr:
+                break
+            ratios.append(mean_out / mean_hr)
+        if len(ratios) == 2:
+            return round((ratios[0] - ratios[1]) / ratios[0] * 100, 1)
+    return None
+
+
+def _intervals(laps: list[dict]) -> list[dict]:
+    if not any(lap.get("intensity") == 1 for lap in laps):
+        return []
+    out = []
+    for lap in laps:
+        if lap.get("intensity") != 0:
+            continue
+        item = {"n": len(out) + 1}
+        dur = lap.get("total_timer_time") or lap.get("total_elapsed_time")
+        if dur is not None:
+            item["duration_s"] = round(dur)
+        for src, dst in (("avg_heart_rate", "avg_hr"), ("max_heart_rate", "max_hr"),
+                         ("avg_power", "avg_power")):
+            if lap.get(src) is not None:
+                item[dst] = lap[src]
+        if lap.get("avg_speed") is not None:
+            item["avg_speed_kmh"] = round(lap["avg_speed"] * 3.6, 1)
+        out.append(item)
+    return out[:30]
+
+
+def _elevation_gain(records: list[dict]) -> int | None:
+    alts = [r["altitude"] for r in records if r.get("altitude") is not None]
+    if not alts:
+        return None
+    ref, gain = alts[0], 0.0
+    for a in alts[1:]:
+        if a - ref >= 1:
+            gain += a - ref
+            ref = a
+        elif ref - a >= 1:
+            ref = a
+    return round(gain)
+
+
+def summarize(fit: FitFile, *, hr_zones: list[int] | None = None, ftp: float | None = None,
+              max_hr: int | None = None) -> dict:
+    out: dict = {}
+    session = fit.sessions[0] if fit.sessions else {}
+    samples = _resample(fit.records)
+    hrs = [s["hr"] for s in samples if s["hr"]]
+    powers = [s["power"] for s in samples if s["power"] is not None]
+
+    duration = session.get("total_timer_time") or session.get("total_elapsed_time") or len(samples)
+    if duration:
+        out["duration_s"] = round(duration)
+    distance = session.get("total_distance")
+    if distance is None:
+        dists = [r["distance"] for r in fit.records if r.get("distance") is not None]
+        distance = dists[-1] - dists[0] if len(dists) > 1 else None
+    if distance:
+        out["distance_km"] = round(distance / 1000, 1)
+
+    avg_hr = session.get("avg_heart_rate") or _mean(hrs)
+    rec_max_hr = session.get("max_heart_rate") or (max(hrs) if hrs else None)
+    if avg_hr:
+        out["avg_hr"] = round(avg_hr)
+    if rec_max_hr:
+        out["max_hr"] = round(rec_max_hr)
+    avg_power = session.get("avg_power") or _mean(powers)
+    if avg_power:
+        out["avg_power"] = round(avg_power)
+    if session.get("max_power") or powers:
+        out["max_power"] = round(session.get("max_power") or max(powers))
+
+    np_ = None
+    if powers:
+        np_ = _normalized_power([s["power"] or 0 for s in samples])
+    if np_:
+        out["normalized_power"] = round(np_)
+        if ftp:
+            intensity = np_ / ftp
+            out["intensity_factor"] = round(intensity, 2)
+            out["tss"] = round(out.get("duration_s", 0) * np_ * intensity / (ftp * 3600) * 100, 1)
+    if ftp and powers:
+        edges = [e * ftp for e in _POWER_ZONE_EDGES]
+        out["power_zone_minutes"] = _zone_minutes(powers, [0.0, *edges])
+        out["power_zone_minutes"].pop("below")
+
+    top_hr = max_hr or rec_max_hr
+    if hrs and top_hr:
+        load = _trimp(hrs, top_hr)
+        if load is not None:
+            out["hr_load"] = round(load, 1)
+            out["hr_load_method"] = "trimp"
+    if hrs and hr_zones:
+        out["hr_zone_minutes"] = _zone_minutes(hrs, hr_zones)
+
+    intervals = _intervals(fit.laps)
+    if intervals:
+        out["intervals"] = intervals
+    else:
+        drift = _drift_pct(samples)
+        if drift is not None:
+            out["hr_drift_pct"] = drift
+
+    dur = out.get("duration_s")
+    if avg_hr and dur:
+        if np_:
+            out["ef"] = round(np_ / avg_hr, 2)
+        elif distance:
+            out["ef"] = round(distance / dur * 60 / avg_hr, 2)
+    gain = _elevation_gain(fit.records)
+    if gain is not None:
+        out["elevation_gain_m"] = gain
+    return out

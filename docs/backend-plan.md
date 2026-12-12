@@ -51,4 +51,4 @@ Per-user tables carry `user_id` and every query filters by it. Only `exercises` 
 4. **Writes**: session logging (sets, swap, finish, stop, feel), gyms equipment, profile and own activities with confirm-first proposals; frontend wired to them and sample data switched off.
 5. **AI features**: check-ins, coach chat, next weights, weekly planning through the planner.
 6. **MCP server** on the same tools.
-7. **Worker and Garmin**: import (Personal API, FIT upload), weekly jobs; workout push later.
+7. **Worker and Garmin**: Garmin import through the Personal API is done (worker container, activities with summaries, daily VO2max, sleep, HRV, resting HR). Open: manual FIT upload, weekly jobs. Workout push postponed.

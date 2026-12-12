@@ -23,10 +23,18 @@ ALLOWED: dict[str, Any] = {
     "weekly_sets": "nums",  # muscle -> sets this week
     "recent_sessions": {"list": {"date": "str", "kind": "str", "title": "str", "minutes": "int",
                                  "feel": "str", "volume_kg": "num"}},
+    "recent_activities": {"list": {"date": "str", "kind": "str", "sport": "str", "minutes": "int",
+                                   "distance_km": "num", "avg_hr": "num", "max_hr": "num", "avg_power_w": "num",
+                                   "normalized_power_w": "num", "tss": "num", "hr_load": "num",
+                                   "hr_drift_pct": "num", "efficiency_factor": "num", "elevation_gain_m": "num",
+                                   "hr_zone_minutes": "nums", "power_zone_minutes": "nums",
+                                   "intervals": {"list": {"n": "int", "duration_s": "int", "avg_hr": "num",
+                                                          "avg_power": "num", "avg_speed_kmh": "num"}}}},
     "power_summary": {"obj": {"ftp_w": "num", "avg_power_w": "num", "normalized_power_w": "num",
                               "max_power_w": "num", "trend": "str"}},
     "hr_summary": {"obj": {"resting_hr": "num", "avg_hr": "num", "max_hr": "num", "trend": "str"}},
-    "fitness": {"obj": {"vo2max": "num", "strength_score": "num"}},
+    "fitness": {"obj": {"vo2max": "num", "vo2max_4_weeks_ago": "num", "vo2max_cycling": "num",
+                        "strength_score": "num"}},
 }
 
 LABELS = {
@@ -34,7 +42,9 @@ LABELS = {
     "constraints": "Constraints you entered", "equipment_missing": "Equipment marked missing",
     "availability": "Days and time available", "focus_notes": "Focus notes and complaints",
     "own_activities": "Your own activities", "weekly_sets": "Sets per muscle this week",
-    "recent_sessions": "Recent session summaries", "power_summary": "Power summary (no second-by-second data)",
+    "recent_sessions": "Recent session summaries",
+    "recent_activities": "Recorded workouts (summary numbers: zones, power, heart rate, load, drift, intervals)",
+    "power_summary": "Power summary (no second-by-second data)",
     "hr_summary": "Heart rate summary (no second-by-second data)", "fitness": "Fitness metrics (VO2max, strength score)",
 }
 

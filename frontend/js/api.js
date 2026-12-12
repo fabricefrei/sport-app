@@ -116,6 +116,10 @@ const httpApi = {
   markEquipmentMissing: (gymId, item) => post(`/gyms/${id(gymId)}/missing`, { item }),
   readdEquipment: (gymId, item) => del(`/gyms/${id(gymId)}/missing/${id(item)}`),
   getIntegrations: () => get('/integrations'),
+  // Garmin personal API key: checked with Garmin, kept on the server. Returns the integrations.
+  connectGarmin: (apiKey) => put('/integrations/garmin', { apiKey }),
+  disconnectGarmin: () => del('/integrations/garmin'),
+  syncGarmin: () => post('/integrations/garmin/sync'),
   getAiProviders: () => get('/ai/providers'),
   testAiProvider: () => post('/ai/providers/test'),
   // { mode: 'ai' | 'manual', provider: 'anthropic' | 'openai_compatible', model, baseUrl }. Never a key: keys live in .env.
