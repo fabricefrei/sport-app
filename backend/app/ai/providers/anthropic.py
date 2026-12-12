@@ -18,6 +18,9 @@ DEFAULT_MODEL = "claude-opus-5-5"
 # Server-side refusal fallback: when a safety classifier declines, the API re-runs the same
 # request on Anthropic's recommended fallback model inside the same call (beta header below).
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+# Only these models have a server-side fallback. Claude Haiku 5.5 has none: there the parameter
+# does nothing ("default") or is a 400 (a model list), so it is not sent for other models.
+FALLBACK_MODELS = ("claude-fable-5", "claude-mythos-5", "claude-opus-5", "claude-sonnet-5-5")
 
 _STOP = {
     "end_turn": "end_turn",
@@ -110,7 +113,7 @@ class AnthropicProvider(Provider):
         }
         if tools:
             kwargs["tools"] = to_api_tools(tools)
-        if self.fallback:
+        if self.fallback and self.model.startswith(FALLBACK_MODELS):
             kwargs["betas"] = [FALLBACK_BETA]
             kwargs["fallbacks"] = "default"
         try:
