@@ -4,7 +4,7 @@ A self-hosted training planner for everything you do: gym, endurance and stretch
 
 It runs on a home NAS with Docker Compose and is reached privately over Tailscale. Garmin data is imported automatically, planned runs, rides and strength workouts are pushed to Garmin devices, and gym and stretching sessions are logged directly in the app.
 
-> Status: planning. This README and [CLAUDE.md](CLAUDE.md) describe what will be built. No application code exists yet.
+> Status: the design was approved on 2026-12-12 and the frontend is built (`frontend/`). It runs on sample data until the backend exists; the backend, MCP server and worker are not started yet. See [Screens](#screens) for the approved design.
 
 ## Why
 
@@ -21,12 +21,14 @@ It runs on a home NAS with Docker Compose and is reached privately over Tailscal
 | Your own activities | Sports and classes the app does not plan but should count: a dance class every Monday, volleyball every Tuesday, a hike this Sunday. Added once or as weekly, through a short form, the coach chat or MCP ("volleyball every Tuesday 19:30, 90 min"). Each has a type, duration and how hard it is, and the AI estimates what it loads (legs, upper body, cardio, jumping). The plan treats them as fixed and builds around them: no hard leg day before a long hike, intervals not on volleyball day, and their load counts toward the weekly goal. If Garmin records them, the activity is matched to the entry. |
 | Exercise explanations | Every exercise links to a library entry: what it trains, how to do it, common mistakes, easier and harder variants. The AI writes missing explanations once and they are stored; in manual mode you can write your own. |
 | Exercise pictures | A start and an end line drawing per exercise that crossfade, from the open Everkinetic library or drawn by the AI in the same style, plus a muscle map. See [Exercise visuals](#exercise-visuals). |
-| Gym logging | Weight, reps and effort (reps in reserve) per set, logged on the phone in the gym. |
+| Gym logging | Weight and reps per set, logged on the phone in the gym. Effort (reps in reserve) is not tracked: training hard is a given. Each exercise is a collapsed card with a small muscle map; open it to log its sets. |
+| Running session | A started session keeps running when you leave the screen: a Resume strip sits above the tab bar (on the Coach screen, a Resume pill in the header). Stop discards the session without recording anything. Finishing a gym session opens a summary: time, sets and volume, a body map coloured by how hard each muscle worked, highlights, the coach's note and "How hard did it feel?". |
 | Adaptive progression | No fixed rule. The AI sets next-session weights from logged sets, recent trends and active focus notes ("focus on legs", "neck hurts on the bike"), and says why in one line. The app only caps extreme jumps. In manual mode you set them, with last time and the trend shown. |
 | Focus notes and complaints | Each becomes an active note on the profile that shapes volume, exercise choice and progression until it is dropped. |
-| Gyms and equipment | Each gym starts with full equipment. "We don't have that here" removes the item for that gym from then on. "This machine is taken" swaps the exercise on the spot, and the log records what was actually done. |
+| Gyms and equipment | Each gym starts with full equipment. One "Swap exercise" action covers both cases: pick what you do instead (the log records what was actually done), and tick "this gym doesn't have it" to remove the item for that gym from then on. |
 | Same-day check-in | "Feeling weak", "feeling strong", "only 20 minutes": the AI rewrites today's session and rebalances the rest of the week. |
-| Progress | Estimated max per lift, weekly sets per muscle group, pace or power at a given heart rate, adherence. Weekly check by the AI, deeper review every 4 weeks. |
+| Progress | Three small tiles for the goal: FTP, VO2max (Garmin's estimate) and a strength score. Sets per muscle group this week as bars against a minimum effective and a maximum useful range (green in range, orange below, violet over), with the same colours on a body map. A consistency calendar (several sessions on one day are split) and the latest workouts, linking to the full history. Weekly check by the AI, deeper review every 4 weeks. |
+| What the coach sees | A screen under Me that lists what each planning call sends (summaries such as weekly sets, power and heart-rate summaries, focus notes), what is never sent (name, birthday, location, GPS tracks, second-by-second heart rate and power), which provider is used, and the last request. |
 | Garmin | Activities (including FIT files) and health data are imported; planned workouts are pushed to Garmin Connect, which syncs them to the watch and bike computer. |
 | Two planning modes | "Plan for me": the app asks the configured AI. "Plan with me": you talk to an AI in an MCP client (Claude Desktop, Claude Code or any other) and it reads and writes the plan through the app's MCP server. Both use the same tools and rules. |
 | Swappable AI | The AI sits behind one provider interface. Built in: Claude through the Anthropic API, and any self-hosted model with an OpenAI-compatible API (Ollama, llama.cpp server, vLLM, LM Studio). Chosen in Settings, per user. |
@@ -47,9 +49,28 @@ Decided 2026-12-12 (revised): every exercise is shown as two black line drawings
 
 1. **Start and end drawings.**
    - **Everkinetic first.** [Everkinetic](https://github.com/everkinetic/data) (CC BY-SA 4.0) has 289 exercises, 269 of them with a start and an end drawing. They are seeded into the exercise library with a visible credit ("Drawing: Everkinetic, CC BY-SA 4.0"). The set is strong on classic gym lifts and weak on core, neck, mobility and functional exercises.
-   - **AI drawing for the rest.** For an exercise Everkinetic lacks, the AI writes a start and an end pose for one side-view figure template (`js/components/figure.js`): whether the figure stands or sits, joint angles, equipment. The app renders both poses as line art in the Everkinetic look. The poses are validated (angle ranges, two keyframes) and stored like any other exercise data, and are written once per exercise in use. Without AI, a person can enter or adjust them.
+   - **AI drawing for the rest.** For an exercise Everkinetic lacks, the AI writes a start and an end pose for one figure template (`frontend/js/components/line-figure.js`): a 3D body drawn as line art in a three-quarter front view, the same angle as Everkinetic's drawings. The pose says whether the figure stands, sits or lies, the joint angles and the equipment. The app renders both poses as line art in the Everkinetic look. The poses are validated (angle ranges, two keyframes) and stored like any other exercise data, and are written once per exercise in use. Without AI, a person can enter or adjust them.
 2. **Muscle map.** One SVG body template (front and back) with a shape per muscle. The exercise's primary and secondary muscles light up. No drawing per exercise.
 3. **Text.** Names, muscles and step-by-step instructions are seeded from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain); the AI writes the short "what it does" explanation once.
+
+## Screens
+
+Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Two themes, chosen per device in Settings: **Calm green** (default, light, sans-serif) and **Warm paper** (cream and terracotta, serif headings).
+
+| Screen | Design |
+| --- | --- |
+| Today | One fixed phone screen without scrolling: the week as a ring and day dots, the next session with Start (or Resume with its running time), and a "How do you feel?" row (Strong, Weak, Short on time, Sore). A tapped check-in can be tapped again to undo it. |
+| Plan | The week as a day-by-day timeline with daily load and the weekly mix; own sports shown as fixed points. |
+| Session (gym) | The header stays pinned while scrolling: back to Today, the workout's name, and a strip with Stop, time plus sets done, and Finish, with a thin progress line. Below it, one collapsed card per exercise (small muscle map, sets × reps · kg, sets done). An open card shows the coach's reason, last time, the set table (kg, reps, done) and two links: "How it's done" and "Swap exercise". |
+| Session done | Summary after a gym session (see Running session above). |
+| Workout (run, ride) | Steps with zones and targets; after the workout, heart rate and power against the plan. |
+| Exercise | Start and end drawings crossfading, the muscle map, what it does, how to do it, common mistakes, easier and harder variants. |
+| Coach | Header pinned at the top, message bubble resting at the bottom. Quick actions (change goal or time, plan around a trip, sick or hurt, why this weight, add a sport or class), and plan changes shown as before/after cards with Apply. |
+| Progress | Goal tiles, sets this week with ranges and body map, consistency calendar, past workouts. |
+| Me | A short menu of sub-screens: goal, week, sports and classes, focus notes, devices, activities, what the coach sees, gyms. Settings sit behind a gear at the top right. |
+| Settings | Planning mode, AI provider and model, connections, theme. |
+
+During a workout no tab in the bottom bar is highlighted.
 
 ## Users and devices
 
@@ -130,6 +151,7 @@ sport-app/
 │   │   ├── today.html
 │   │   ├── plan.html
 │   │   ├── session.html          Gym and stretching sessions (logging)
+│   │   ├── done.html             Summary after a gym session
 │   │   ├── workout.html          Run and ride workouts (zones, targets, results)
 │   │   ├── exercise.html
 │   │   ├── activities.html
@@ -151,13 +173,17 @@ sport-app/
 │   │   ├── app.js                Entry point: boots the shell and the router
 │   │   ├── router.js             Hash router: loads pages/<name>.html + js/pages/<name>.js
 │   │   ├── api.js                The only place that calls the backend (fetch wrapper)
-│   │   ├── state.js              Current user, active gym, small shared state
-│   │   ├── components/           Reusable UI pieces (set-row, check-in sheet, muscle-map, figure …)
+│   │   ├── config.js             USE_SAMPLE_DATA: run on sample data until the backend exists
+│   │   ├── state.js              Current user, active gym, AI mode, theme
+│   │   ├── active-session.js     The running session (kept when you leave the screen)
+│   │   ├── components/           Reusable UI: sheet, toast, muscle-map, line-figure, exercise-visual, mini-session, add-activity
 │   │   ├── pages/                One module per page, same names as pages/; exports init()
-│   │   └── utils/                Formatting (dates, weights, durations)
+│   │   ├── dev/                  Sample data and a stand-in API (mock-api.js) with the same function names
+│   │   └── utils/                DOM helpers, formatting (dates, weights, durations)
 │   └── assets/
 │       ├── fonts/            Inter, Fraunces (SIL Open Font License)
-│       ├── icons/
+│       ├── icons/                App icon
+│       ├── everkinetic/          Exercise drawings (CC BY-SA 4.0, see CREDITS.md)
 │       └── svg/muscle-map.svg  Front and back body template, one region per muscle
 │
 ├── backend/
@@ -194,7 +220,7 @@ sport-app/
 ├── data/
 │   └── seed/                     Exercise library seed (free-exercise-db text, Everkinetic drawings) and stretching routines
 │
-└── prototype/                    Clickable design prototype. Git-ignored, not on GitHub
+└── prototype/                    Clickable design prototype the frontend was built from. Git-ignored, not on GitHub
 ```
 
 Frontend rules that keep this clean:
@@ -222,6 +248,8 @@ Out of scope: maps, social features, nutrition.
 
 Switching mode never deletes anything: plans, logs and notes stay, and an AI can pick up a manually built plan later.
 
+Privacy: each planning call sends only what it needs, as summaries (weekly sets, power and heart-rate summaries, focus notes). Name, birthday, location, GPS tracks and second-by-second recordings are never sent; the "What the coach sees" screen shows exactly what goes out. The provider is a per-user setting, so a privacy-friendly or self-hosted model can be used instead of Claude (any OpenAI-compatible API with tool calling fits the provider layer, for example Proton Lumo or Ollama). Which provider is the default is still open.
+
 ## Garmin access
 
 | Route | Used for | Notes |
@@ -244,7 +272,16 @@ These are working assumptions. Each one can be changed before the code that depe
 
 ## Running it
 
-Not yet available. Once the first version exists:
+The frontend runs on its own with sample data (no backend needed):
+
+```bash
+cd frontend
+python3 -m http.server 8000   # then open http://localhost:8000
+```
+
+`frontend/js/config.js` switches between sample data and the real API (`USE_SAMPLE_DATA`).
+
+The full stack, once the backend exists:
 
 ```bash
 cp .env.example .env      # fill in secrets
