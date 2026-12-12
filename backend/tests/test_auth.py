@@ -46,3 +46,15 @@ def test_login_ignores_username_case(client, make_user):
     make_user("dirk", "pw-123456")
     r = client.post("/api/auth/login", json={"username": "Dirk", "password": "pw-123456"})
     assert r.status_code == 200
+
+
+def test_bootstrap_creates_app_user_once(client, monkeypatch):
+    from app.cli import main
+
+    monkeypatch.setenv("APP_USER", "Boot")
+    monkeypatch.setenv("APP_PASSWORD", "boot-pw-1")
+    monkeypatch.setenv("SEED_SAMPLE_DATA", "true")
+    assert main(["bootstrap"]) == 0
+    assert main(["bootstrap"]) == 0  # second start changes nothing
+    assert client.post("/api/auth/login", json={"username": "boot", "password": "boot-pw-1"}).status_code == 200
+    assert client.get("/api/plan/week").status_code == 200
