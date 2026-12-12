@@ -1,13 +1,21 @@
 from functools import lru_cache
 
 from pydantic import SecretStr
+from sqlalchemy import URL
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    # Outside Docker: the full address. In Docker, compose sets POSTGRES_HOST=db and the address is built
+    # from the POSTGRES_* values instead (see `db_url`), so a DATABASE_URL left over in .env cannot break it.
     database_url: str = "postgresql+psycopg://sport:sport@localhost:5432/sport"
+    postgres_host: str = ""
+    postgres_port: int = 5432
+    postgres_user: str = "sport"
+    postgres_password: SecretStr = SecretStr("")
+    postgres_db: str = "sport"
 
     # Time zone for "today", weekday labels and clock times shown to the user.
     timezone: str = "Europe/Zurich"
@@ -34,6 +42,15 @@ class Settings(BaseSettings):
     garmin_data_dir: str = "/srv/garmin"
     garmin_sync_minutes: int = 30  # worker interval
     garmin_history_days: int = 90  # how far back the first import reaches
+
+
+    @property
+    def db_url(self) -> URL | str:
+        """The database address the app uses. URL.create escapes any character in the password."""
+        if self.postgres_host:
+            return URL.create("postgresql+psycopg", self.postgres_user, self.postgres_password.get_secret_value(),
+                              self.postgres_host, self.postgres_port, self.postgres_db)
+        return self.database_url
 
 
 @lru_cache
