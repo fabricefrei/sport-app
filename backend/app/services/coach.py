@@ -1,0 +1,131 @@
+"""Coach screen data: quick actions, the last plan-change proposal, and "What the coach sees"."""
+import datetime as dt
+import ipaddress
+import json
+from typing import Any
+from urllib.parse import urlparse
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.ai.context import build_context
+from app.models import Activity, AiCall, Metric, PlannedSession, SessionResult, User
+from app.services import clock, fmt
+from app.services.activities import latest_payload
+from app.services.ai_settings import LABELS, effective_settings
+from app.services.profile import active_focus_notes, get_profile, own_activities
+from app.services.progress import sets_per_group
+
+QUICK_ACTIONS = [
+    {"id": "goal", "label": "Change my goal or time", "icon": "◎"},
+    {"id": "trip", "label": "Plan around a trip", "icon": "✈"},
+    {"id": "sick", "label": "I’m sick or hurt", "icon": "+"},
+    {"id": "why", "label": "Why this weight?", "icon": "?"},
+    {"id": "sport", "label": "Add a sport or class", "icon": "★"},
+]
+NEVER_SENT = [
+    "Your name, email and birthday",
+    "Where you trained: GPS tracks, places, gym names",
+    "The second-by-second heart rate and power recordings (the app works out the summaries from them at home)",
+    "Sleep and body measurements",
+    "Garmin and Withings logins",
+    "Other users' data",
+]
+PURPOSES = {"checkin": "Re-plan after check-in", "plan_week": "Weekly planning", "coach_chat": "Coach chat",
+            "profile": "Understand your profile", "weights": "Next weights"}
+GROUPS = [  # group title, context keys in it
+    ("Goal and week", ["today", "goal", "priorities", "constraints", "equipment_missing", "availability",
+                       "own_activities"]),
+    ("Focus and check-ins", ["focus_notes"]),
+    ("Training summaries", ["weekly_sets", "recent_sessions", "power_summary", "hr_summary", "fitness"]),
+]
+
+
+def extras_view(db: Session, user: User) -> dict[str, Any]:
+    msg, payload = latest_payload(db, user, "plan_change")
+    return {"actions": QUICK_ACTIONS,
+            "planChange": {"ask": payload.get("ask", ""), "intro": msg.text if msg else "",
+                           "changes": payload.get("changes", [])}}
+
+
+def raw_context(db: Session, user: User) -> dict[str, Any]:
+    """Everything a planning call may use, before the allow-list in ai/context.py filters it."""
+    from app.models import GymMissingEquipment  # local: keeps the import list short
+
+    today = clock.today()
+    p = get_profile(db, user)
+    items = [i["label"] for i in (p.items if p else []) if isinstance(i, dict) and "label" in i]
+    avail = p.availability if p else {}
+    last = lambda metric: db.scalar(select(Metric).where(  # noqa: E731
+        Metric.user_id == user.id, Metric.metric == metric).order_by(Metric.measured_on.desc(), Metric.id.desc()))
+    ftp, vo2, strength = last("ftp"), last("vo2max"), last("strength_score")
+    recent = db.execute(
+        select(PlannedSession, SessionResult.feel).outerjoin(SessionResult, SessionResult.session_id == PlannedSession.id)
+        .where(PlannedSession.user_id == user.id, PlannedSession.status == "done",
+               PlannedSession.date > today - dt.timedelta(days=14)).order_by(PlannedSession.date.desc())).all()
+    hrs = [a.metrics["avg_hr"] for a in db.scalars(select(Activity).where(
+        Activity.user_id == user.id, Activity.start >= clock.at(today - dt.timedelta(days=28), 0)))
+        if a.metrics.get("avg_hr")]
+    volumes = {r.session_id: r.volume for r in db.scalars(select(SessionResult).where(SessionResult.user_id == user.id))}
+    return {
+        "today": today.isoformat(),
+        "goal": p.statement if p else "",
+        "priorities": items,
+        "constraints": [c for c in (p.constraints if p else []) if isinstance(c, str)],
+        "equipment_missing": [m.item for m in db.scalars(select(GymMissingEquipment).where(
+            GymMissingEquipment.user_id == user.id))],
+        "availability": [{"day": d, "on": bool(avail[d].get("on")), "minutes": int(avail[d].get("minutes", 0))}
+                         for d in fmt.WEEKDAYS if d in avail],
+        "focus_notes": [{"kind": n.kind, "text": n.text, "since": n.since.isoformat()}
+                        for n in active_focus_notes(db, user)],
+        "own_activities": [{"title": a.title, "schedule": a.schedule.get("type", ""), "minutes": a.minutes,
+                            "intensity": a.intensity, "loads": a.loads,
+                            **({"date": a.schedule["date"]} if a.schedule.get("date") else {}),
+                            **({"weekday": ", ".join(a.schedule.get("days", []))} if a.schedule.get("days") else {})}
+                           for a in own_activities(db, user)],
+        "weekly_sets": sets_per_group(db, user, clock.monday(today)),
+        "recent_sessions": [{"date": s.date.isoformat(), "kind": s.kind, "title": s.title, "minutes": s.minutes,
+                             "feel": feel or "", "volume_kg": volumes.get(s.id) or 0} for s, feel in recent],
+        "power_summary": {"ftp_w": ftp.value} if ftp else {},
+        "hr_summary": {"avg_hr": round(sum(hrs) / len(hrs))} if hrs else {},
+        "fitness": {**({"vo2max": vo2.value} if vo2 else {}), **({"strength_score": strength.value} if strength else {})},
+    }
+
+
+def leaves_network(provider: str, base_url: str) -> bool:
+    """Claude always leaves the network; a self-hosted server only if its address is not private."""
+    if provider != "openai_compatible":
+        return True
+    host = urlparse(base_url).hostname or ""
+    if host in ("", "localhost") or host.endswith((".local", ".lan", ".internal", ".ts.net")) or "." not in host:
+        return False
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return True
+    return not (ip.is_private or ip.is_loopback)
+
+
+def view(db: Session, user: User) -> dict[str, Any]:
+    eff = effective_settings(db, user)
+    ctx, sent = build_context(raw_context(db, user))
+    sent_by_key = dict(zip(ctx, sent, strict=True))  # build_context returns one line per key, in order
+    groups = [{"group": title, "items": [sent_by_key[k] for k in keys if k in sent_by_key]} for title, keys in GROUPS]
+    manual = eff["mode"] == "manual"
+    call = None if manual else db.scalar(select(AiCall).where(AiCall.user_id == user.id)
+                                         .order_by(AiCall.created_at.desc(), AiCall.id.desc()).limit(1))
+    last_call = {"when": "No calls yet", "purpose": "", "size": ""}
+    if call is not None:
+        at = clock.local(call.created_at)
+        days = (clock.today() - at.date()).days
+        day = "Today" if days == 0 else "Yesterday" if days == 1 else fmt.day_month(at.date())
+        last_call = {"when": f"{day} {fmt.clock(at)}", "purpose": PURPOSES.get(call.purpose, call.purpose),
+                     "size": fmt.size(len(call.sent_summary.encode()))}
+    return {
+        "provider": "Manual mode (no AI)" if manual else LABELS.get(eff["provider"], eff["provider"]),
+        "leavesNetwork": False if manual else leaves_network(eff["provider"], eff["base_url"]),
+        "lastCall": last_call,
+        "sent": [] if manual else [g for g in groups if g["items"]],
+        "never": NEVER_SENT,
+        "sample": "" if manual else json.dumps(ctx, indent=2, ensure_ascii=False),
+    }

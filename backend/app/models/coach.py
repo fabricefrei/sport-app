@@ -25,6 +25,7 @@ class Integration(Timestamps, Base):
     kind: Mapped[str] = mapped_column(String(16))  # garmin | withings | ai
     status: Mapped[str] = mapped_column(String(16), default="off")
     detail: Mapped[str] = mapped_column(Text, default="")
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)  # e.g. Garmin devices
 
 
 class AiCall(Timestamps, Base):

@@ -17,6 +17,8 @@ class Profile(Timestamps, Base):
     items: Mapped[list[Any]] = mapped_column(JSONB, default=list)  # parsed goals and priorities
     constraints: Mapped[list[Any]] = mapped_column(JSONB, default=list)
     availability: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)  # 7 days: on, slot
+    # Weekly sets per muscle group, in display order: [{"label": "Core", "min": 8, "max": 14, "focus": true}]
+    muscle_targets: Mapped[list[Any]] = mapped_column(JSONB, default=list)
 
 
 class FocusNote(Timestamps, Base):
