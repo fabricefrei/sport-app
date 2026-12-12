@@ -66,6 +66,45 @@ def bootstrap(args: argparse.Namespace) -> int:
     return 0
 
 
+def wait_db(args: argparse.Namespace) -> int:
+    """Wait until the database answers. On failure say in plain words what to check, instead of a stack trace."""
+    import time
+
+    from sqlalchemy import make_url, text
+    from sqlalchemy.exc import OperationalError
+
+    from app.config import get_settings
+    from app.db import get_engine
+
+    url = make_url(get_settings().db_url) if isinstance(get_settings().db_url, str) else get_settings().db_url
+    where = f"{url.host}:{url.port or 5432}"
+    error = ""
+    for attempt in range(args.tries):
+        try:
+            with get_engine().connect() as conn:
+                conn.execute(text("select 1"))
+            if attempt:
+                print(f"Database at {where} is ready.")
+            return 0
+        except OperationalError as e:
+            error = str(e.orig).strip().splitlines()[0] if e.orig else str(e)
+            if "password authentication failed" in error or "no password supplied" in error:
+                break  # waiting does not help
+            if attempt == 0:
+                print(f"Waiting for the database at {where} ...", flush=True)
+            time.sleep(args.pause)
+    print(f"\nCANNOT START: no connection to the database at {where}.\n  Reason: {error}", file=sys.stderr)
+    if "password authentication failed" in error:
+        print("  The database was created with a different POSTGRES_PASSWORD than the one in .env now.\n"
+              "  Put the first password back into .env (the database keeps the one from its first start).", file=sys.stderr)
+    elif url.host in ("localhost", "127.0.0.1", "::1"):
+        print("  Inside Docker the database is the container 'db', not localhost.\n"
+              "  Use the current compose file (it sets POSTGRES_HOST=db); DATABASE_URL in .env is then ignored.", file=sys.stderr)
+    else:
+        print("  Check that the 'db' container is running and healthy, and that POSTGRES_PASSWORD is set in .env.", file=sys.stderr)
+    return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -75,6 +114,10 @@ def main(argv: list[str] | None = None) -> int:
     cu.add_argument("--password", help="Password (prompted if omitted)")
     cu.set_defaults(func=create_user)
     sub.add_parser("bootstrap", help="Create the APP_USER from the environment on first start").set_defaults(func=bootstrap)
+    wd = sub.add_parser("wait-db", help="Wait for the database; explain what is wrong if it never answers")
+    wd.add_argument("--tries", type=int, default=30)
+    wd.add_argument("--pause", type=float, default=2.0)
+    wd.set_defaults(func=wait_db)
     ss = sub.add_parser("seed-sample", help="Fill an existing user with the sample data (replaces their training data)")
     ss.add_argument("username", type=str.lower)
     ss.add_argument("--file", help="Sample data file (default: data/seed/sample-data.json)")

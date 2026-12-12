@@ -5,11 +5,11 @@ from app.config import get_settings
 from app.models import Base
 
 target_metadata = Base.metadata
-url = get_settings().database_url
+url = get_settings().db_url
 
 
 def run_migrations_offline() -> None:
-    context.configure(url=url, target_metadata=target_metadata, literal_binds=True)
+    context.configure(url=url if isinstance(url, str) else url.render_as_string(hide_password=False), target_metadata=target_metadata, literal_binds=True)
     with context.begin_transaction():
         context.run_migrations()
 
