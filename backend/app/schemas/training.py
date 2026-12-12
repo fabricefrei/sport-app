@@ -1,0 +1,51 @@
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Feel = Literal["easy", "just_right", "hard", "too_hard"]
+
+
+class SetIn(BaseModel):
+    exercise: str = Field(min_length=1, max_length=96)  # planned exercise slug
+    set: int = Field(ge=1, le=50)
+    weight: float = Field(ge=0, le=1000)
+    reps: int = Field(ge=0, le=1000)
+
+
+class SwapIn(BaseModel):
+    exercise: str = Field(min_length=1, max_length=96)  # planned exercise slug
+    name: str = Field(min_length=1, max_length=160)  # what was done instead
+    missing: bool = False  # the gym simply lacks the equipment: do not plan it there again
+
+
+class FinishIn(BaseModel):
+    durationSeconds: int | None = Field(default=None, ge=0, le=86400)
+    feel: Feel | None = None
+
+
+class FeelIn(BaseModel):
+    feel: Feel | None = None  # null clears the answer
+
+
+class MissingIn(BaseModel):
+    item: str = Field(min_length=1, max_length=64)
+
+
+class DayIn(BaseModel):
+    day: Literal["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    on: bool
+
+
+class AvailabilityIn(BaseModel):
+    days: list[DayIn] = Field(min_length=1, max_length=7)
+
+
+class OwnActivityIn(BaseModel):
+    title: str = Field(min_length=1, max_length=128)
+    repeat: Literal["weekly", "once"] = "weekly"
+    day: Literal["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun",
+                 "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    time: str | None = Field(default=None, pattern=r"^\d\d:\d\d$")
+    minutes: int = Field(ge=5, le=1440)
+    intensity: Literal["easy", "moderate", "hard"]
+    loads: list[str] = Field(default_factory=list, max_length=12)

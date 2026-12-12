@@ -7,15 +7,69 @@ const looksLikeOwnActivity = (text) => /\b(volleyball|dance|dancing|hike|hiking|
 
 const delay = (value) => new Promise((resolve) => setTimeout(() => resolve(structuredClone(value)), 80));
 
+// Writes only change this tab's copy of the sample data; a reload starts again.
+const sessionLogs = {};
+const logOf = (id) => (sessionLogs[id] ??= { sets: [], swaps: {} });
+const viewLog = (id) => delay(logOf(id));
+let pendingProposal = structuredClone(mock.activityProposal);
+const ownActivityFrom = (a) => ({
+  id: `own-${Date.now()}`,
+  title: a.title,
+  when: a.repeat === 'once' ? `Once · ${a.day}` : `Every ${a.day} ${a.time ?? ''}`.trim(),
+  minutes: a.minutes,
+  intensity: a.intensity[0].toUpperCase() + a.intensity.slice(1),
+  loads: (a.loads ?? []).join(', '),
+});
+let proposedActivity = null;
+
 export const mockApi = {
+  login: (username) => delay({ user: { id: 1, username, displayName: username } }),
+  logout: () => delay(null),
+  getMe: () => delay({ user: { id: 1, username: 'dirk', displayName: 'Dirk' } }),
+
   getProfile: () => delay(mock.profile),
   getAvailability: () => delay({ days: mock.availability, devices: mock.devices }),
+  saveAvailability: (days) => {
+    days.forEach(({ day, on }) => { const d = mock.availability.find((x) => x.day === day); if (d) d.on = on; });
+    return delay({ days: mock.availability, devices: mock.devices });
+  },
+  dropFocusNote: (noteId) => {
+    mock.profile.focusNotes = mock.profile.focusNotes.filter((n) => n.id !== noteId);
+    return delay(mock.profile);
+  },
+  addOwnActivity: (activity) => {
+    mock.profile.ownActivities.push(ownActivityFrom(activity));
+    return delay(mock.profile);
+  },
+  removeOwnActivity: (activityId) => {
+    mock.profile.ownActivities = mock.profile.ownActivities.filter((a) => a.id !== activityId);
+    return delay(mock.profile);
+  },
 
   getWeek: () => delay(mock.week),
   getNextWeek: () => delay(mock.nextWeek),
   getSession: (id) => delay(mock.sessions[id] ?? mock.sessions['gym-full']),
   getSessionResult: (id) => delay(mock.sessionResults[id] ?? mock.sessionResults['gym-full']),
   getWorkout: (id) => delay(mock.workouts[id] ?? mock.workouts['run-vo2']),
+
+  getSessionLog: (id) => viewLog(id),
+  logSet: (id, set) => {
+    const log = logOf(id);
+    log.sets = [...log.sets.filter((s) => !(s.exercise === set.exercise && s.set === set.set)), set];
+    return viewLog(id);
+  },
+  deleteSet: (id, exercise, set) => {
+    const log = logOf(id);
+    log.sets = log.sets.filter((s) => !(s.exercise === exercise && s.set === Number(set)));
+    return viewLog(id);
+  },
+  swapExercise: (id, { exercise, name }) => {
+    logOf(id).swaps[exercise] = name;
+    return viewLog(id);
+  },
+  finishSession: (id) => delay(mock.sessionResults[id] ?? mock.sessionResults['gym-full']),
+  setSessionFeel: (id, feel) => delay({ feel }),
+  stopSession: (id) => { delete sessionLogs[id]; return delay(null); },
 
   submitCheckin: (optionId) => delay(mock.checkinResults[optionId] ?? mock.checkinResults.weak),
 
@@ -24,7 +78,23 @@ export const mockApi = {
   getAllExerciseMedia: () => delay(mock.exerciseMedia),
 
   getActivityWeeks: () => delay(mock.activityWeeks),
-  getActivityProposal: () => delay(mock.activityProposal),
+  getActivityProposal: () => delay(pendingProposal),
+  proposeActivity: (activity) => {
+    proposedActivity = activity;
+    pendingProposal = { intro: `${activity.title} is a fixed point in your week.`, changes: mock.activityProposal.changes };
+    return delay(pendingProposal);
+  },
+  confirmActivityProposal: () => {
+    if (proposedActivity) mock.profile.ownActivities.push(ownActivityFrom(proposedActivity));
+    proposedActivity = null;
+    pendingProposal = { intro: '', changes: [] };
+    return delay(mock.profile);
+  },
+  declineActivityProposal: () => {
+    proposedActivity = null;
+    pendingProposal = { intro: '', changes: [] };
+    return delay(pendingProposal);
+  },
 
   getProgress: () => delay(mock.progress),
   getProgressGoals: () => delay(mock.progressGoals),
@@ -43,6 +113,20 @@ export const mockApi = {
     }),
 
   getGyms: () => delay(mock.gyms),
+  setActiveGym: (gymId) => {
+    mock.gyms.forEach((g) => { g.active = g.id === gymId; });
+    return delay(mock.gyms);
+  },
+  markEquipmentMissing: (gymId, item) => {
+    const gym = mock.gyms.find((g) => g.id === gymId);
+    if (gym && !gym.missing.includes(item)) gym.missing.push(item);
+    return delay(mock.gyms);
+  },
+  readdEquipment: (gymId, item) => {
+    const gym = mock.gyms.find((g) => g.id === gymId);
+    if (gym) gym.missing = gym.missing.filter((x) => x !== item);
+    return delay(mock.gyms);
+  },
   getIntegrations: () => delay(mock.integrations),
   getAiProviders: () => delay(mock.aiProviders),
   testAiProvider: () => delay({ ok: true, message: 'Reached the server, model answered in 3.4 s.' }),

@@ -17,7 +17,9 @@ class SetLog(Base):
         ForeignKey("planned_sessions.id", ondelete="CASCADE"), index=True
     )
     planned_exercise_slug: Mapped[str | None] = mapped_column(ForeignKey("exercises.slug"))
-    exercise_slug: Mapped[str] = mapped_column(ForeignKey("exercises.slug"))  # what was done
+    # What was actually done. A swap to something outside the library has no slug, only a name.
+    exercise_slug: Mapped[str | None] = mapped_column(ForeignKey("exercises.slug"))
+    exercise_name: Mapped[str | None] = mapped_column(String(160))
     set_number: Mapped[int] = mapped_column(Integer)
     weight: Mapped[float | None] = mapped_column(Float)
     reps: Mapped[int | None] = mapped_column(Integer)

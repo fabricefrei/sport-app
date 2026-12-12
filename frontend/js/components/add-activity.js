@@ -64,14 +64,28 @@ export async function openAddActivity(onSaved) {
       showToast('Give it a name, for example Volleyball.');
       return;
     }
-    close();
-    if (state.aiMode === 'manual') {
-      showToast(`${name} added to your plan.`);
-      onSaved?.();
-      return;
+    const activity = {
+      title: name,
+      repeat: $(repeat, '.is-selected')?.dataset.value ?? 'weekly',
+      day: $(sheet, '#activity-day').value,
+      time: $(sheet, '#activity-time').value || null,
+      minutes: Number($(sheet, '#activity-minutes').value) || 60,
+      intensity: $(intensity, '.is-selected')?.dataset.value ?? 'moderate',
+    };
+    try {
+      if (state.aiMode === 'manual') {
+        await api.addOwnActivity(activity);
+        close();
+        showToast(`${name} added to your plan.`);
+        onSaved?.();
+        return;
+      }
+      const proposal = await api.proposeActivity(activity);
+      close();
+      showProposal({ ...proposal, title: `${name}: how your week changes` }, onSaved);
+    } catch {
+      showToast('Could not save that. Check the fields and try again.');
     }
-    const proposal = await api.getActivityProposal();
-    showProposal({ ...proposal, title: `${name}: how your week changes` }, onSaved);
   });
 }
 
@@ -80,9 +94,11 @@ export async function showProposal(proposal, onApplied) {
   const { root: sheet, close } = openSheet('tpl-activity-proposal');
   fill(sheet, { title: proposal.title ?? 'How your week changes', intro: proposal.intro });
   renderList($(sheet, '[data-region="changes"]'), 'tpl-activity-change', proposal.changes);
-  $(sheet, '[data-action="apply-activity"]').addEventListener('click', () => {
+  $(sheet, '[data-action="apply-activity"]').addEventListener('click', async () => {
+    await api.confirmActivityProposal();
     close();
     showToast('Plan updated. Your activity stays fixed.');
     onApplied?.();
   });
+  $(sheet, '[data-action="decline-activity"]').addEventListener('click', () => api.declineActivityProposal());
 }

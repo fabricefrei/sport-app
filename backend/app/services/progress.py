@@ -34,10 +34,10 @@ def sets_per_group(db: Session, user: User, start: dt.date, days: int = 7) -> di
     logs = list(db.scalars(select(SetLog).where(SetLog.user_id == user.id, SetLog.done_at >= lo,
                                                 SetLog.done_at < hi)))
     muscles = {e.slug: e.primary_muscles for e in db.scalars(select(Exercise).where(
-        Exercise.slug.in_({log.exercise_slug for log in logs})))}
+        Exercise.slug.in_({log.exercise_slug or log.planned_exercise_slug for log in logs})))}
     counts: dict[str, int] = {}
     for log in logs:
-        for group in {MUSCLE_GROUPS[m.lower()] for m in muscles.get(log.exercise_slug, []) if m.lower() in MUSCLE_GROUPS}:
+        for group in {MUSCLE_GROUPS[m.lower()] for m in muscles.get(log.exercise_slug or log.planned_exercise_slug, []) if m.lower() in MUSCLE_GROUPS}:
             counts[group] = counts.get(group, 0) + 1
     return counts
 

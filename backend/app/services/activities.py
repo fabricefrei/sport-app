@@ -4,8 +4,10 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Activity, CoachMessage, PlannedSession, User
+from app.models import Activity, CoachMessage, OwnActivity, PlannedSession, User
 from app.services import clock, fmt
+from app.services import profile as profile_svc
+from app.services.plan import NotFound
 
 
 def detail_text(a: Activity) -> str:
@@ -61,7 +63,46 @@ def latest_payload(db: Session, user: User, kind: str) -> tuple[CoachMessage | N
     return msg, (msg.payload if msg and msg.payload else {})
 
 
-def proposal_view(db: Session, user: User) -> dict[str, Any]:
-    """The coach's latest proposal for an own activity; an empty one when there is none."""
+def _pending(db: Session, user: User) -> CoachMessage | None:
     msg, payload = latest_payload(db, user, "activity_proposal")
-    return {"intro": msg.text if msg else "", "changes": payload.get("changes", [])}
+    return msg if msg and payload.get("status", "pending") == "pending" else None
+
+
+def proposal_view(db: Session, user: User) -> dict[str, Any]:
+    """The coach's pending proposal for an own activity; an empty one when there is none."""
+    msg = _pending(db, user)
+    return {"intro": msg.text if msg else "", "changes": msg.payload.get("changes", []) if msg else []}
+
+
+def propose(db: Session, user: User, fields: dict[str, Any]) -> dict[str, Any]:
+    """Confirm-first: the activity is only stored as a pending proposal until the user applies it.
+    The list of plan changes is filled by the planner once the AI features exist."""
+    for old in db.scalars(select(CoachMessage).where(CoachMessage.user_id == user.id,
+                                                     CoachMessage.payload["kind"].astext == "activity_proposal")):
+        if old.payload.get("status", "pending") == "pending":
+            old.payload = {**old.payload, "status": "declined"}
+    db.add(CoachMessage(user_id=user.id, role="coach", payload={
+        "kind": "activity_proposal", "status": "pending", "activity": fields, "changes": []},
+        text=f"{fields['title']} is a fixed point in your week. Apply it to add it to your plan."))
+    db.commit()
+    return proposal_view(db, user)
+
+
+def confirm_proposal(db: Session, user: User) -> dict[str, Any]:
+    msg = _pending(db, user)
+    if msg is None:
+        raise NotFound("proposal")
+    if activity := msg.payload.get("activity"):
+        db.add(OwnActivity(user_id=user.id, **activity))
+    msg.payload = {**msg.payload, "status": "applied"}
+    db.commit()
+    return profile_svc.profile_view(db, user)
+
+
+def decline_proposal(db: Session, user: User) -> dict[str, Any]:
+    msg = _pending(db, user)
+    if msg is None:
+        raise NotFound("proposal")
+    msg.payload = {**msg.payload, "status": "declined"}
+    db.commit()
+    return proposal_view(db, user)

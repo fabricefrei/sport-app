@@ -40,3 +40,9 @@ def test_expired_session_rejected(client, make_user):
     with get_engine().begin() as c:
         c.execute(text("update auth_sessions set expires_at = now() - interval '1 day'"))
     assert client.get("/api/auth/me").status_code == 401
+
+
+def test_login_ignores_username_case(client, make_user):
+    make_user("dirk", "pw-123456")
+    r = client.post("/api/auth/login", json={"username": "Dirk", "password": "pw-123456"})
+    assert r.status_code == 200

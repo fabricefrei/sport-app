@@ -118,7 +118,12 @@ async function render() {
 
   const module = await import(`./pages/${name}.js`);
   if (id !== renderId) return;
-  await module.init(view, params);
+  try {
+    await module.init(view, params);
+  } catch (error) {
+    if (error?.status === 401) return; // api.js already sent the user to the sign-in screen
+    throw error;
+  }
   // Detail screens are named by their heading, so the next back button can say where it goes.
   const top = trail.at(-1);
   if (top && !top.title) top.title = view.querySelector('h1')?.textContent.trim() || route.title;

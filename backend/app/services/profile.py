@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.models import FocusNote, Integration, OwnActivity, Profile, User
 from app.services import clock, fmt
+from app.services.plan import NotFound
 
 
 def get_profile(db: Session, user: User) -> Profile | None:
@@ -69,3 +70,60 @@ def availability_view(db: Session, user: User) -> dict[str, Any]:
             status = f"Synced {fmt.clock(seen)}" if seen.date() == today else f"Synced {fmt.wd(seen.date())} {fmt.clock(seen)}"
         devices.append({"name": dev["name"], "role": dev.get("role", ""), "status": status})
     return {"days": days, "devices": devices}
+
+
+def set_availability(db: Session, user: User, days: list[tuple[str, bool]]) -> dict[str, Any]:
+    """Switch days on or off. A day's slot (e.g. 'After work · 60 min') is kept; only `on` changes."""
+    p = get_profile(db, user)
+    if p is None:
+        p = Profile(user_id=user.id)
+        db.add(p)
+    avail = {k: dict(v) for k, v in (p.availability or {}).items()}
+    for day, on in days:
+        avail[day] = {**avail.get(day, {"slot": "", "minutes": 0}), "on": on}
+    p.availability = avail
+    db.commit()
+    return availability_view(db, user)
+
+
+def drop_focus_note(db: Session, user: User, note_id: str) -> dict[str, Any]:
+    """Dropped notes stay in the table (history) but no longer shape the plan."""
+    n = db.scalar(select(FocusNote).where(FocusNote.user_id == user.id, FocusNote.id == int(note_id),
+                                          FocusNote.active)) if note_id.isdigit() else None
+    if n is None:
+        raise NotFound(note_id)
+    n.active = False
+    db.commit()
+    return profile_view(db, user)
+
+
+def remove_own_activity(db: Session, user: User, activity_id: str) -> dict[str, Any]:
+    a = db.scalar(select(OwnActivity).where(OwnActivity.user_id == user.id, OwnActivity.id == int(activity_id))
+                  ) if activity_id.isdigit() else None
+    if a is None:
+        raise NotFound(activity_id)
+    db.delete(a)
+    db.commit()
+    return profile_view(db, user)
+
+
+def activity_fields(data: dict[str, Any]) -> dict[str, Any]:
+    """Request body (title, repeat, day, time, minutes, intensity, loads) as OwnActivity columns."""
+    day = fmt.WEEKDAYS[[d[:3] for d in fmt.WEEKDAYS_LONG].index(data["day"][:3])]
+    schedule: dict[str, Any]
+    if data["repeat"] == "once":
+        today = clock.today()
+        date = today + dt.timedelta(days=(fmt.WEEKDAYS.index(day) - today.weekday()) % 7)
+        schedule = {"type": "once", "date": date.isoformat()}
+    else:
+        schedule = {"type": "weekly", "days": [day]}
+    if data.get("time"):
+        schedule["time"] = data["time"]
+    return {"title": data["title"].strip(), "schedule": schedule, "minutes": data["minutes"],
+            "intensity": data["intensity"], "loads": [x.strip().lower() for x in data.get("loads", []) if x.strip()]}
+
+
+def add_own_activity(db: Session, user: User, fields: dict[str, Any]) -> dict[str, Any]:
+    db.add(OwnActivity(user_id=user.id, **fields))
+    db.commit()
+    return profile_view(db, user)
