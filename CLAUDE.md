@@ -81,11 +81,11 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 ## Commands
 
 - Frontend alone, on sample data: set `USE_SAMPLE_DATA = true` in `frontend/js/config.js`, then `cd frontend && python3 -m http.server 8000` and open http://localhost:8000.
-- Frontend against the backend, one origin, no Caddy: start PostgreSQL, `cd backend && DATABASE_URL=... .venv/bin/alembic upgrade head`, `python -m app.cli create-user <name> --name <Name> --password <pw>`, optionally `python -m app.cli seed-sample <name>`, then `DATABASE_URL=... SERVE_FRONTEND_DIR=../frontend .venv/bin/uvicorn app.main:app --port 8000` and open http://localhost:8000 (`SERVE_FRONTEND_DIR` is dev only; Caddy serves the frontend in production). Sign in with the lowercase user name.
+- Frontend against the backend, one origin, no Caddy: start PostgreSQL, `cd backend && DATABASE_URL=... .venv/bin/alembic upgrade head`, `python -m app.cli create-user <name> --name <Name> --password <pw>`, optionally `python -m app.cli seed-sample <name>`, then `DATABASE_URL=... SERVE_FRONTEND_DIR=../frontend .venv/bin/uvicorn app.main:app --port 8000` and open http://localhost:8000 (`SERVE_FRONTEND_DIR` is dev only; Caddy serves the frontend in production).
 - Backend tests: `cd backend && .venv/bin/pytest -q` (starts its own PostgreSQL 16).
 - Backend setup: `cd backend && uv venv && uv pip install -e ".[dev]"`. Tests: `.venv/bin/pytest -q` (starts its own PostgreSQL 16 from `/usr/lib/postgresql/16/bin`, or uses `DATABASE_URL` if set).
 - Migrations: `DATABASE_URL=... .venv/bin/alembic upgrade head`; new one: `alembic revision --autogenerate -m "..."`, then review it.
-- Create a user: `.venv/bin/python -m app.cli create-user <name> --name "Dirk"`. Stack: `cp .env.example .env && docker compose up -d`.
+- Create a user: `.venv/bin/python -m app.cli create-user <name> --name "Dirk"`. Stack: `cp .env.example .env && docker compose up -d --build` (the api migrates, then `app.cli bootstrap` creates `APP_USER` on first start, seeded with the demo week when `SEED_SAMPLE_DATA=true`).
 - Not set up yet: frontend smoke tests (Playwright), lint (ruff, ESLint, Prettier). Document each here when it exists.
 
 ## Working style
