@@ -5,6 +5,8 @@
 
 @media (max-width: 600px) {
   .integration { flex-wrap: wrap; }
+  .integration .list__main { flex: 1 1 calc(100% - 22px); } /* the text gets the full row; status and button sit below */
+  .integration__status { margin-right: auto; }
   .integration__status { order: 3; padding-left: 22px; }
 }
 

@@ -1,5 +1,4 @@
 import { api } from '../api.js';
-import { showToast } from '../components/toast.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { formatDuration } from '../utils/format.js';
 
@@ -15,7 +14,7 @@ export async function init(root, params) {
     day: w.day,
     title: w.title,
     meta: `${w.sport} · ${formatDuration(total)} · ${done ? 'done' : 'planned'}`,
-    deviceStatus: w.deviceStatus,
+    deviceStatus: done ? w.deviceStatus : '', // sending workouts to a device is not built
     summary: w.summary,
   });
   $(root, '[data-region="chart-title"]').textContent = done ? 'Planned zones and your heart rate' : 'Structure';
@@ -40,11 +39,10 @@ export async function init(root, params) {
     $(root, '[data-region="notes"]').hidden = false;
     renderList($(root, '[data-region="note-list"]'), 'tpl-note', w.notes.map((text) => ({ text })));
     $(root, '[data-region="planned-actions"]').hidden = false;
-    $(root, '[data-action="short"]').addEventListener('click', () =>
-      showToast('Coach: 60 min in zone 2 with the neck break kept. The missing hour moves to Tuesday as a longer warm-up.'));
-    $(root, '[data-action="indoor"]').addEventListener('click', () =>
-      showToast('Changed to 75 min on the trainer at the same power. Sent to your Edge 840.'));
-    $(root, '[data-action="resend"]').addEventListener('click', () => showToast('Sent to your Edge 840.'));
+    // Changes go through the coach: the message is prepared there and sent when you tap Send.
+    const ask = (text) => { location.hash = `#/coach/ask/${encodeURIComponent(text)}`; };
+    $(root, '[data-action="short"]').addEventListener('click', () => ask(`I only have 60 minutes for “${w.title}”. Please shorten it.`));
+    $(root, '[data-action="indoor"]').addEventListener('click', () => ask(`I will do “${w.title}” indoors on the trainer. Please adapt it.`));
   }
 }
 

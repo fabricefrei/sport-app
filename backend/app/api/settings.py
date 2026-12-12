@@ -42,6 +42,8 @@ def disconnect_garmin(db: DbDep, user: CurrentUser):
 
 @router.post("/integrations/garmin/sync", status_code=202)
 def sync_garmin(db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
+    if not integrations.garmin_connected(user):
+        raise HTTPException(status_code=409, detail="Garmin is not connected. Paste your key in Settings, Connections.")
     tasks.add_task(integrations.garmin_sync_in_background, user.id)
     return {"detail": "Import started"}
 

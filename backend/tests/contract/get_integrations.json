@@ -2,16 +2,16 @@
   {
     "id": "garmin",
     "name": "Garmin Connect",
-    "status": "Connected",
-    "detail": "Personal API key valid for 182 more days. Last sync 06:40. Workouts pushed to Epix Gen 2 and Edge 840.",
-    "ok": true
+    "status": "Not connected",
+    "detail": "Paste your personal API key from Garmin Connect to import your activities.",
+    "ok": false
   },
   {
     "id": "mcp",
     "name": "MCP server (plan from an AI app)",
-    "status": "Running",
-    "detail": "For Claude Desktop or any MCP client in your tailnet: https://nas.tailnet.ts.net/mcp",
-    "ok": true,
+    "status": "Not connected",
+    "detail": "Not built yet. It will let an AI app plan with the same tools as the coach.",
+    "ok": false,
     "ai": true
   },
   {

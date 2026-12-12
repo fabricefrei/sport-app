@@ -46,7 +46,7 @@ export const week = {
       { id: 'dance', kind: 'other', title: 'Dance class', minutes: 60, status: 'done', fixed: true },
     ] },
     { id: 'tue', day: 'Tue', date: '8', sessions: [
-      { id: 'run-vo2', kind: 'endurance', title: 'VO2max intervals 5 × 4 min', minutes: 45, status: 'done', garmin: 'synced' },
+      { id: 'run-vo2', kind: 'endurance', title: 'VO2max intervals 5 × 4 min', minutes: 45, status: 'done', garmin: 'synced', detail: 'workout' },
       { id: 'stretch-tue', kind: 'mobility', title: 'Evening stretch', minutes: 10, status: 'done' },
     ] },
     { id: 'wed', day: 'Wed', date: '9', sessions: [] },
@@ -58,11 +58,11 @@ export const week = {
       { id: 'gym-b-fri', kind: 'strength', title: 'Full body B', minutes: 55, status: 'skipped', note: 'Moved to Saturday' },
     ] },
     { id: 'sat', day: 'Sat', date: '12', today: true, sessions: [
-      { id: 'gym-full', kind: 'strength', title: 'Full body B (from Fri)', minutes: 55, status: 'today', garmin: 'on device' },
+      { id: 'gym-full', kind: 'strength', title: 'Full body B (from Fri)', minutes: 55, status: 'today', garmin: 'on device', detail: 'session' },
     ] },
     { id: 'sun', day: 'Sun', date: '13', sessions: [
-      { id: 'ride-long', kind: 'endurance', title: 'Long ride · Zone 2', minutes: 105, status: 'planned', garmin: 'on device' },
-      { id: 'stretch-sun', kind: 'mobility', title: 'Post-ride stretch', minutes: 15, status: 'planned' },
+      { id: 'ride-long', kind: 'endurance', title: 'Long ride · Zone 2', minutes: 105, status: 'planned', garmin: 'on device', detail: 'workout' },
+      { id: 'stretch-sun', kind: 'mobility', title: 'Post-ride stretch', minutes: 15, status: 'planned', detail: 'session' },
     ] },
   ],
 };
@@ -84,6 +84,7 @@ export const sessions = {
     kind: 'strength',
     title: 'Full body B',
     day: 'Saturday 12 Dec · moved from Friday',
+    status: 'planned',
     minutes: 55,
     gym: 'City Gym',
     summary: 'Keeps your strength with the extra work you asked for: legs, core and neck. Kept to 55 min so Sunday’s long ride stays fresh.',
@@ -119,6 +120,7 @@ export const sessions = {
     kind: 'mobility',
     title: 'Post-ride stretch',
     day: 'Sunday 13 Dec',
+    status: 'planned',
     minutes: 15,
     summary: 'Opens the hips and chest after a long ride and eases the neck.',
     exercises: [
@@ -265,8 +267,8 @@ export const gyms = [
 ];
 
 export const integrations = [
-  { id: 'garmin', name: 'Garmin Connect', status: 'Connected', detail: 'Last import 12 Dec 06:40', ok: true },
-  { id: 'mcp', name: 'MCP server (plan from an AI app)', status: 'Running', detail: 'For Claude Desktop or any MCP client in your tailnet: https://nas.tailnet.ts.net/mcp', ok: true, ai: true },
+  { id: 'garmin', name: 'Garmin Connect', status: 'Not connected', detail: 'Paste your personal API key from Garmin Connect to import your activities.', ok: false },
+  { id: 'mcp', name: 'MCP server (plan from an AI app)', status: 'Not connected', detail: 'Not built yet. It will let an AI app plan with the same tools as the coach.', ok: false, ai: true },
   { id: 'withings', name: 'Withings (partner)', status: 'Not connected', detail: 'Reads steps, heart rate, sleep and workouts from a ScanWatch 2.', ok: false },
 ];
 

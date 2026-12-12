@@ -12,7 +12,7 @@ const STARTERS = {
   why: 'Why did my squat weight go up to 82.5 kg?',
 };
 
-export async function init(root) {
+export async function init(root, params = []) {
   showResume(root);
   const { actions, planChange } = await api.getCoachExtras();
   const thread = $(root, '[data-region="thread"]');
@@ -54,6 +54,9 @@ export async function init(root) {
     el.addEventListener('click', () => { input.value = STARTERS[a.id]; input.focus(); });
   });
 
+  // Opened from another screen with a prepared message (#/coach/ask/<text>): ready to send or edit.
+  if (params[0] === 'ask' && params[1]) { input.value = params[1]; input.focus(); }
+
   $(root, '[data-region="composer"]').addEventListener('submit', async (event) => {
     event.preventDefault();
     const text = input.value.trim();
@@ -84,7 +87,7 @@ export async function init(root) {
   });
 
   $(root, '[data-action="voice"]').addEventListener('click', () =>
-    showToast('Voice input: speak, the text appears in the box. Handy between sets.'));
+    showToast('Voice input is not built yet. Your keyboard’s microphone key works in the box.'));
 }
 
 // Running session: a small pill in the header, ticking while the coach is open.

@@ -36,6 +36,7 @@
           "title": "VO2max intervals 5 × 4 min",
           "minutes": 45,
           "status": "done",
+          "detail": "workout",
           "garmin": "synced"
         },
         {
@@ -102,6 +103,7 @@
           "title": "Full body B (from Fri)",
           "minutes": 55,
           "status": "today",
+          "detail": "session",
           "garmin": "on device"
         }
       ]
@@ -117,6 +119,7 @@
           "title": "Long ride · Zone 2",
           "minutes": 105,
           "status": "planned",
+          "detail": "workout",
           "garmin": "on device"
         },
         {
@@ -124,7 +127,8 @@
           "kind": "mobility",
           "title": "Post-ride stretch",
           "minutes": 15,
-          "status": "planned"
+          "status": "planned",
+          "detail": "session"
         }
       ]
     }

@@ -40,21 +40,35 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any] | list
     if offset != 0:
         return [{"day": fmt.wd(s.date), "kind": s.kind, "title": s.title} for s in sessions]
     plan = db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == start))
+    with_result = set(db.scalars(select(SessionResult.session_id).where(
+        SessionResult.user_id == user.id, SessionResult.session_id.in_([s.id for s in sessions]))))
     days = []
     for i in range(7):
         day = start + dt.timedelta(days=i)
         entry: dict[str, Any] = {"id": fmt.wd(day).lower(), "day": fmt.wd(day), "date": str(day.day)}
         if day == today:
             entry["today"] = True
-        entry["sessions"] = [_session_item(s, today) for s in sessions if s.date == day]
+        entry["sessions"] = [_session_item(s, today, s.id in with_result) for s in sessions if s.date == day]
         days.append(entry)
     return {"label": fmt.week_range(start), "split": plan.split if plan else "",
             "splitWhy": plan.split_reason if plan else "", "days": days}
 
 
-def _session_item(s: PlannedSession, today: dt.date) -> dict[str, Any]:
+def _detail(s: PlannedSession, has_result: bool) -> str | None:
+    """Which screen shows this session: the summary ("done"), the session to log, the endurance workout."""
+    if s.kind in ("endurance", "other"):
+        return "workout" if "steps" in s.content else None
+    if s.status == "done":
+        return "done" if s.kind == "strength" and has_result else None
+    return "session" if s.content.get("exercises") and s.status == "planned" else None
+
+
+def _session_item(s: PlannedSession, today: dt.date, has_result: bool = False) -> dict[str, Any]:
     item: dict[str, Any] = {"id": s.slug, "kind": s.kind, "title": s.title, "minutes": s.minutes,
                             "status": display_status(s, today)}
+    detail = _detail(s, has_result)
+    if detail:
+        item["detail"] = detail
     for key in ("garmin", "fixed", "note"):
         if s.content.get(key):
             item[key] = s.content[key]
@@ -75,7 +89,8 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
         entry = dict(x)
         entry["name"] = names.get(x["id"], x.get("name", x["id"]))
         exercises.append(entry)
-    out: dict[str, Any] = {"id": s.slug, "kind": s.kind, "title": s.title, "day": _day_line(s), "minutes": s.minutes}
+    out: dict[str, Any] = {"id": s.slug, "kind": s.kind, "title": s.title, "day": _day_line(s), "minutes": s.minutes,
+                           "status": s.status}
     if s.gym_id is not None:
         gym = db.scalar(select(Gym).where(Gym.id == s.gym_id, Gym.user_id == user.id))
         if gym:

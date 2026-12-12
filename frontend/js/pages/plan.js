@@ -6,7 +6,6 @@ import { $, fill, renderList } from '../utils/dom.js';
 import { formatDuration, KIND_LABEL } from '../utils/format.js';
 
 const STATUS = { done: ['Done', 'status--done'], today: ['Today', 'status--today'], skipped: ['Moved', 'status--skipped'], planned: ['Planned', ''] };
-const DETAIL = { 'gym-full': 'session', 'stretch-sun': 'session', 'run-vo2': 'workout', 'ride-long': 'workout' };
 
 export async function init(root) {
   const [week, next] = await Promise.all([api.getWeek(), api.getNextWeek()]);
@@ -33,24 +32,24 @@ export async function init(root) {
     renderList(list, 'tpl-tl-session', day.sessions.map((s) => ({
       ...s,
       kindLabel: KIND_LABEL[s.kind],
-      meta: [formatDuration(s.minutes), s.fixed ? 'Yours, fixed' : '', s.garmin ? `Garmin: ${s.garmin}` : '', s.note ?? ''].filter(Boolean).join(' · '),
+      meta: [formatDuration(s.minutes), s.fixed ? 'Yours, fixed' : '', s.garmin === 'synced' ? 'Garmin: synced' : '', s.note ?? ''].filter(Boolean).join(' · '),
       statusLabel: STATUS[s.status][0],
     })), (el, s) => {
       const link = $(el, '.timeline__session');
       link.classList.add(`timeline__session--${s.kind}`);
       if (s.status === 'skipped') link.classList.add('is-skipped');
       if (STATUS[s.status][1]) $(el, '.status').classList.add(STATUS[s.status][1]);
-      if (DETAIL[s.id]) link.href = `#/${DETAIL[s.id]}/${s.id}`;
+      if (s.detail) link.href = `#/${s.detail}/${s.id}`;
       else if (s.fixed) link.addEventListener('click', () => showToast(`${s.title} is your own activity. The coach plans around it and never moves it.`));
-      else link.addEventListener('click', () => showToast('Details for this day come with the backend.'));
+      else link.addEventListener('click', () => showToast('There are no details to show for this session.'));
     });
   });
 
   renderList($(root, '[data-region="next"]'), 'tpl-tl-next', next);
 
-  $(root, '[data-action="prev-week"]').addEventListener('click', () => showToast('Last week: 5 of 5 sessions done.'));
-  $(root, '[data-action="next-week"]').addEventListener('click', () => showToast('Next week is a draft until Sunday evening; see it at the bottom.'));
-  $(root, '[data-action="replan"]').addEventListener('click', () => showToast('The coach is re-planning the rest of the week from your logs and notes…'));
+  $(root, '[data-action="prev-week"]').addEventListener('click', () => showToast('Looking back at earlier weeks is not built yet. Past workouts are under Progress.'));
+  $(root, '[data-action="next-week"]').addEventListener('click', () => showToast('Next week is listed at the bottom of this screen.'));
+  $(root, '[data-action="replan"]').addEventListener('click', () => { location.hash = `#/coach/ask/${encodeURIComponent('Please re-plan the rest of this week from my logs and notes.')}`; });
   $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity());
-  $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Manual mode: pick a day and a session template.'));
+  $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Building sessions yourself comes with manual mode, in a later version.'));
 }

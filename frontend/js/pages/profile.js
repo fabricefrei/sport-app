@@ -1,6 +1,7 @@
 // Me: goal in your own words, the week as tappable days, notes and devices.
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
+import { state } from '../state.js';
 import { openAddActivity } from '../components/add-activity.js';
 import { formatDuration } from '../utils/format.js';
 import { $, fill, renderList } from '../utils/dom.js';
@@ -90,6 +91,12 @@ export async function init(root, params = []) {
     renderList($(root, '[data-region="never"]'), 'tpl-me-li', view.never.map((text) => ({ text })));
   }
 
-  $(root, '[data-action="edit-goal"]').addEventListener('click', () => showToast('Opens the goal text for editing.'));
-  $(root, '[data-action="add-note"]').addEventListener('click', () => showToast('Add a focus, like “more legs”, or a complaint, like “knee on lunges”.'));
+  $(root, '[data-action="edit-goal"]').addEventListener('click', () => askCoach('I want to change my goal: '));
+  $(root, '[data-action="add-note"]').addEventListener('click', () => askCoach('Please note this for my training: '));
+}
+
+// Goal and focus notes are changed by telling the coach, who shows what it understood before saving.
+function askCoach(text) {
+  if (state.aiMode === 'manual') showToast('Editing this without the coach comes with manual mode, in a later version.');
+  else location.hash = `#/coach/ask/${encodeURIComponent(text)}`;
 }

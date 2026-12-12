@@ -14,6 +14,10 @@ const enqueue = (task) => { writes = writes.then(task, task); return writes; };
 
 export async function init(root, params) {
   const session = await api.getSession(params[0]);
+  if (session.status === 'done' && session.kind === 'strength') {
+    location.replace(`#/done/${session.id}`); // finished: never start the clock on it again
+    return;
+  }
   const isGym = session.kind === 'strength';
 
   fill(root, {
