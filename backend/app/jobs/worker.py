@@ -1,11 +1,14 @@
 """Background worker: imports Garmin data for every connected user every GARMIN_SYNC_MINUTES.
 
 Run with `python -m app.jobs.worker` (the `worker` service in docker-compose.yml). `--once` runs one pass.
+`--check` tests each saved Garmin key against Garmin (read only, saves nothing) and prints what answered:
+`docker exec <worker container> python -m app.jobs.worker --check`.
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import logging
 import time
 
@@ -35,6 +38,50 @@ def run_once() -> None:
                 garmin_sync.record_error(db, user, exc)
 
 
+def check() -> None:
+    """Try every Garmin call the import uses, per connected user, and print the outcome. Saves nothing."""
+    today = dt.date.today()
+    week = today - dt.timedelta(days=6)
+    with SessionLocal() as db:
+        users = list(db.scalars(select(User).join(Integration, Integration.user_id == User.id).where(
+            Integration.kind == "garmin")))
+    if not users:
+        print("No user has Garmin set up. Paste a key in Settings > Connections > Garmin first.")
+    for user in users:
+        key = garmin_api.read_key(garmin_sync.data_dir(), user.id)
+        print(f"User {user.id} ({user.username}):")
+        if not key:
+            print("  no key saved on the garmin-data volume")
+            continue
+        client = garmin_sync.make_client(key)
+        calls = [
+            ("token exchange", lambda: client.token() and "ok"),
+            ("activities, last 7 days", lambda: f"{len(client.search_activities(week, today))} found"),
+            ("heart rate zones", lambda: "ok" if client.heart_rate_zones() is not None else "empty"),
+            ("VO2max", lambda: _size(client.vo2max(week, today))),
+            ("sleep", lambda: _size(client.sleep_summaries(week, today))),
+            ("HRV", lambda: _size(client.hrv_summaries(week, today))),
+            ("daily summaries", lambda: _size(client.daily_summaries(week, today))),
+        ]
+        for name, call in calls:
+            try:
+                print(f"  {name}: {call()}")
+            except garmin_api.GarminError as exc:
+                print(f"  {name}: FAILED, {exc}")
+                if isinstance(exc, garmin_api.GarminAuthError) or name == "token exchange":
+                    break
+
+
+def _size(payload) -> str:
+    if payload is None:
+        return "empty answer"
+    if isinstance(payload, list):
+        return f"{len(payload)} entries"
+    if isinstance(payload, dict):
+        return "object with " + ", ".join(sorted(payload)[:6])
+    return type(payload).__name__
+
+
 def wait_for_schema(tries: int = 60, pause: float = 2.0) -> None:
     """On a first start the api container is still creating the tables: wait instead of failing a pass."""
     for _ in range(tries):
@@ -49,8 +96,12 @@ def wait_for_schema(tries: int = 60, pause: float = 2.0) -> None:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true")
+    parser.add_argument("--check", action="store_true", help="test the saved Garmin keys, save nothing")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    if args.check:
+        check()
+        return
     interval = max(5, get_settings().garmin_sync_minutes) * 60
     wait_for_schema()
     while True:

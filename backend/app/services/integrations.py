@@ -49,11 +49,11 @@ class GarminKeyError(ValueError):
 
 def connect_garmin(db: Session, user: User, api_key: str) -> None:
     """Check the key with Garmin (one token exchange), then keep it on the volume, never in the database."""
-    key = api_key.strip()
+    key = garmin_api.clean_key(api_key)
     try:
         garmin_sync.make_client(key).token()
     except garmin_api.GarminAuthError as exc:
-        raise GarminKeyError("Garmin did not accept this key. Copy it again from Garmin Connect.") from exc
+        raise GarminKeyError(f"Garmin did not accept this key. Copy it again from Garmin Connect. ({exc})") from exc
     except garmin_api.GarminError as exc:
         raise GarminKeyError(f"Could not reach Garmin to check the key: {exc}") from exc
     garmin_api.write_key(garmin_sync.data_dir(), user.id, key)

@@ -91,6 +91,7 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 - Migrations: `DATABASE_URL=... .venv/bin/alembic upgrade head`; new one: `alembic revision --autogenerate -m "..."`, then review it.
 - Create a user: `.venv/bin/python -m app.cli create-user <name> --name "Dirk"`. Stack: `cp .env.example .env && docker compose up -d --build` (the api migrates, then `app.cli bootstrap` creates `APP_USER` on first start, seeded with the demo week when `SEED_SAMPLE_DATA=true`).
 - Database address: in Docker, compose sets `POSTGRES_HOST=db` and `config.Settings.db_url` builds the address from the `POSTGRES_*` values (password from `.env`); `DATABASE_URL` is only read outside Docker. The container starts with `python -m app.cli wait-db`, which waits for the database and prints what to check if it never answers.
+- Garmin check (read only, saves nothing): `docker exec <worker container> python -m app.jobs.worker --check` prints what Garmin answers for the token exchange and every import call.
 - Worker, one pass by hand: `docker compose exec worker python -m app.jobs.worker --once`.
 - Not set up yet: frontend smoke tests (Playwright), lint (ruff, ESLint, Prettier). Document each here when it exists.
 
