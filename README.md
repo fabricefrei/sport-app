@@ -1,0 +1,250 @@
+# Sport App
+
+A self-hosted training planner for everything you do: gym, endurance and stretching in one place, with one plan. An AI coach plans the training, adapts it to how you are progressing, and rewrites today's session when you are tired, strong or short on time. The AI is swappable (Claude through its API, or a self-hosted model), and a manual mode without any AI is planned for later.
+
+It runs on a home NAS with Docker Compose and is reached privately over Tailscale. Garmin data is imported automatically, planned runs, rides and strength workouts are pushed to Garmin devices, and gym and stretching sessions are logged directly in the app.
+
+> Status: planning. This README and [CLAUDE.md](CLAUDE.md) describe what will be built. No application code exists yet.
+
+## Why
+
+- Training is spread over several apps, and none of them holds a complete plan across strength, endurance and mobility.
+- There is plenty of training knowledge, but no plan that turns "I can train 5 times a week" into concrete sessions and keeps adjusting them.
+- A desk job means the plan has to fit real availability, and change when that changes.
+
+## What it does
+
+| Area | Behaviour |
+| --- | --- |
+| Profile and goal | Goal, weekly time and preferred days are stated in plain language and can be changed at any time, either in the profile form or simply by telling the AI coach (in the app's coach chat, or from an MCP client such as Claude Desktop). The coach shows what it understood (goal, priorities, sessions per week, focus areas) and applies it only after you confirm. Every change re-plans, so a current plan always exists. |
+| Weekly plan | Each day gets a session: gym (exercises, sets, reps, target weight), endurance (type, duration, heart-rate zone or power), or stretching (routine with exercises and hold times). The AI picks the gym split from the time available. |
+| Exercise explanations | Every exercise links to a library entry: what it trains, how to do it, common mistakes, easier and harder variants. The AI writes missing explanations once and they are stored; in manual mode you can write your own. |
+| Exercise pictures | One drawn, animated figure per exercise in a single consistent style, plus a muscle map. See [Exercise visuals](#exercise-visuals). |
+| Gym logging | Weight, reps and effort (reps in reserve) per set, logged on the phone in the gym. |
+| Adaptive progression | No fixed rule. The AI sets next-session weights from logged sets, recent trends and active focus notes ("focus on legs", "neck hurts on the bike"), and says why in one line. The app only caps extreme jumps. In manual mode you set them, with last time and the trend shown. |
+| Focus notes and complaints | Each becomes an active note on the profile that shapes volume, exercise choice and progression until it is dropped. |
+| Gyms and equipment | Each gym starts with full equipment. "We don't have that here" removes the item for that gym from then on. "This machine is taken" swaps the exercise on the spot, and the log records what was actually done. |
+| Same-day check-in | "Feeling weak", "feeling strong", "only 20 minutes": the AI rewrites today's session and rebalances the rest of the week. |
+| Progress | Estimated max per lift, weekly sets per muscle group, pace or power at a given heart rate, adherence. Weekly check by the AI, deeper review every 4 weeks. |
+| Garmin | Activities (including FIT files) and health data are imported; planned workouts are pushed to Garmin Connect, which syncs them to the watch and bike computer. |
+| Two planning modes | "Plan for me": the app asks the configured AI. "Plan with me": you talk to an AI in an MCP client (Claude Desktop, Claude Code or any other) and it reads and writes the plan through the app's MCP server. Both use the same tools and rules. |
+| Swappable AI | The AI sits behind one provider interface. Built in: Claude through the Anthropic API, and any self-hosted model with an OpenAI-compatible API (Ollama, llama.cpp server, vLLM, LM Studio). Chosen in Settings, per user. |
+| Manual mode (later) | Planned, not in the MVP: a setting that turns all AI off. It needs its own plan builder and editor with the exercise library, so it comes in a later phase. The MVP is built so it can be added without rework: AI features sit on top of plain plan data, and AI-only UI is marked. |
+| Several users | Separate accounts, profiles, plans and integrations, so a partner can use it too. |
+
+The planner gives training suggestions, not medical advice. No injuries are assumed unless they are entered as constraints.
+
+Example of a goal stated in your own words, which the AI coach turns into a profile:
+
+> I want to focus on health primarily, my VO2max is lacking. My general strength is fine with 2 years of gym experience; I need to keep it and maybe improve critical areas like core, neck and legs for cycling. I have time after work 4 times a week and on average once on the weekend.
+
+The coach reads this as: priority health and VO2max; strength maintained, with extra work for core, neck and legs; about 5 sessions a week (4 weekday evenings, 1 weekend session). From that it picks the mix, for example 1 hard interval session, 2 easy endurance sessions and 2 full-body gym sessions.
+
+## Exercise visuals
+
+Decided 2026-12-12: every exercise is drawn in one consistent style. No photos, no videos from other sites, no AI-generated images.
+
+1. **Animated figure.** One side-view figure template (`js/components/figure.js`) animated live in the browser. All exercises share the same body, colours and equipment drawings (barbell, dumbbell, cable, bench). An exercise stores only data: whether the figure stands or sits, two or three keyframes of joint angles, the equipment and the tempo. The worked muscles light up on the figure itself, and a faint line shows the path of the hands. The AI writes the keyframes once per exercise in use; they are validated (angle ranges, number of keyframes) and stored like any other exercise data. Without AI, a person can enter or adjust them.
+2. **Muscle map.** One SVG body template (front and back) with a shape per muscle. The exercise's primary and secondary muscles light up. No drawing per exercise.
+3. **Text.** Names, muscles and step-by-step instructions are seeded from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain); the AI writes the short "what it does" explanation once.
+
+## Users and devices
+
+| User | Devices | Integration |
+| --- | --- | --- |
+| Main user | Garmin Epix Gen 2 (non-Pro), Garmin Edge 840 | Garmin import and workout push |
+| Partner (optional) | Withings ScanWatch 2 | Withings Public API, read-only. Withings cannot receive workouts, so the plan is followed in the app |
+
+## Architecture
+
+```
+ Phone / laptop (browser, PWA)          MCP client (e.g. Claude Desktop)
+            |                                      |
+            | HTTPS over Tailscale                 | MCP (streamable HTTP)
+            v                                      v
+   +----------------------------------------------------------+
+   |  Caddy: serves frontend/, proxies /api and /mcp          |
+   +----------------------------------------------------------+
+            |                                      |
+            v                                      v
+   +------------------+                  +------------------+
+   |  API (FastAPI)   |                  |  MCP server      |
+   +------------------+                  +------------------+
+            \__________ shared services ___________/
+                    |            |             |
+                    v            v             v
+             PostgreSQL   AI provider    Garmin / Withings
+                        (Claude, self-hosted,
+                         or off: manual mode)
+                    ^
+                    |
+            +------------------+
+            |  Worker (jobs)   |  Garmin sync, weekly planning, reviews
+            +------------------+
+```
+
+- The app computes the numbers (load, volume, trends, adherence); the AI reasons over clean data and returns structured plans that the app validates before saving.
+- The AI only touches data through a defined set of tools. The same tool layer backs the in-app planner and the MCP server, whichever model is behind it.
+- AI features sit on top of plain plan data, so a manual mode without AI can be added later without rework.
+- Everything runs on the NAS. With the Claude provider, planning requests go to the Anthropic API; with a self-hosted model or in manual mode, nothing leaves your network.
+
+## Languages and tools
+
+| Part | Language / tool | Why |
+| --- | --- | --- |
+| Frontend | **JavaScript** (ES modules, no framework, no build step), HTML, CSS | Requested. Runs straight from static files, nothing to compile on the NAS, easy to read and change. A framework or bundler can be added later if the app outgrows this. |
+| Backend API | **Python 3.13**, FastAPI, Pydantic | The libraries this app depends on are Python first: [python-garminconnect](https://github.com/cyberjunky/python-garminconnect) (workout push), [fitdecode](https://github.com/polyvertex/fitdecode) (FIT files), the Anthropic SDK and the official MCP SDK. A Node backend would mean weaker or missing Garmin libraries. |
+| Database | PostgreSQL 17, SQLAlchemy 2, Alembic migrations | Relational data (users, plans, sets, activities) with real queries for trends. |
+| MCP server | Python, official MCP SDK | Shares the backend's services and tool definitions, so both planning modes behave the same. |
+| AI | Provider interface with two adapters: Anthropic Python SDK (default model `claude-opus-5-5`) and an OpenAI-compatible client for self-hosted models | Planning, check-ins, reviews, exercise explanations. Optional: manual mode needs neither. |
+| Background jobs | Python worker with APScheduler | Garmin sync, weekly plan, 4-weekly review. |
+| Web server | Caddy | Serves the static frontend and proxies the API and MCP server from one origin. |
+| Deployment | Docker Compose on OpenMediaVault (Intel N100, 16 GB RAM) | Four small containers; well within the hardware. |
+| Remote access | Tailscale (`tailscale serve` for HTTPS) | Private access from phone and laptop. HTTPS is needed for the app to install as a PWA. |
+| Tests | pytest (backend), Playwright (frontend smoke tests) | |
+| Linting | ruff (Python), Prettier and ESLint (JavaScript) | |
+
+## Folder structure
+
+```
+sport-app/
+├── README.md
+├── CLAUDE.md                     Instructions for Claude Code working in this repo
+├── docker-compose.yml
+├── .env.example                  Every setting, no real secrets
+├── Caddyfile
+│
+├── docs/
+│   ├── architecture.md           Components, data flow, data model
+│   ├── planning-rules.md         The training rules the AI always reads when planning
+│   └── decisions/                One short file per architecture decision (ADR)
+│
+├── frontend/                     Static files, served as-is by Caddy
+│   ├── index.html                App shell only: header, navigation, <main> outlet
+│   ├── manifest.webmanifest      PWA manifest
+│   ├── service-worker.js         Offline cache for the shell
+│   ├── pages/                    One HTML fragment per screen, loaded into index.html
+│   │   ├── today.html
+│   │   ├── plan.html
+│   │   ├── session.html          Gym and stretching sessions (logging)
+│   │   ├── workout.html          Run and ride workouts (zones, targets, results)
+│   │   ├── exercise.html
+│   │   ├── activities.html
+│   │   ├── progress.html
+│   │   ├── coach.html
+│   │   ├── profile.html
+│   │   ├── gyms.html
+│   │   ├── settings.html
+│   │   └── login.html
+│   ├── css/
+│   │   ├── fonts.css             Bundled fonts (no font services)
+│   │   ├── tokens.css            Colours, spacing, type scale (CSS custom properties)
+│   │   ├── themes/               One file per extra theme, overrides tokens only (e.g. warm-paper.css)
+│   │   ├── base.css              Reset and element defaults
+│   │   ├── layout.css            Shell, navigation, grid
+│   │   ├── components.css        Buttons, cards, forms, chips, tables
+│   │   └── pages/                One stylesheet per page, same names as pages/
+│   ├── js/
+│   │   ├── app.js                Entry point: boots the shell and the router
+│   │   ├── router.js             Hash router: loads pages/<name>.html + js/pages/<name>.js
+│   │   ├── api.js                The only place that calls the backend (fetch wrapper)
+│   │   ├── state.js              Current user, active gym, small shared state
+│   │   ├── components/           Reusable UI pieces (set-row, check-in sheet, muscle-map, figure …)
+│   │   ├── pages/                One module per page, same names as pages/; exports init()
+│   │   └── utils/                Formatting (dates, weights, durations)
+│   └── assets/
+│       ├── fonts/            Inter, Fraunces (SIL Open Font License)
+│       ├── icons/
+│       └── svg/muscle-map.svg  Front and back body template, one region per muscle
+│
+├── backend/
+│   ├── pyproject.toml
+│   ├── Dockerfile
+│   ├── alembic.ini
+│   ├── migrations/               Alembic migrations
+│   ├── app/
+│   │   ├── main.py               FastAPI app factory
+│   │   ├── config.py             Settings from environment variables
+│   │   ├── db.py                 Engine and session
+│   │   ├── models/               SQLAlchemy tables, one file per area
+│   │   ├── schemas/              Pydantic request and response models
+│   │   ├── api/                  Routers: auth, profile, plan, sessions, exercises, gyms, activities, checkins, progress
+│   │   ├── services/             Business logic: metrics, plan validation, progression caps, equipment
+│   │   ├── ai/                   Optional: skipped entirely in manual mode (later phase)
+│   │   │   ├── planner.py        Provider-neutral tool loop: planning, check-ins, reviews
+│   │   │   ├── tools.py          Tool definitions shared by the planner and the MCP server
+│   │   │   ├── providers/
+│   │   │   │   ├── base.py       The interface every provider implements
+│   │   │   │   ├── anthropic.py  Claude through the Anthropic API
+│   │   │   │   └── openai_compatible.py  Ollama, llama.cpp, vLLM, LM Studio
+│   │   │   └── prompts/          System prompts as text files
+│   │   ├── integrations/
+│   │   │   ├── garmin/           Import (Personal API, FIT) and workout push
+│   │   │   ├── withings/         Partner import (phase 2)
+│   │   │   └── fit/              FIT parsing
+│   │   ├── mcp/
+│   │   │   └── server.py         MCP server exposing the tools
+│   │   └── jobs/
+│   │       └── worker.py         Scheduled jobs
+│   └── tests/
+│
+├── data/
+│   └── seed/                     Exercise library seed (free-exercise-db: names, muscles, instructions) and stretching routines
+│
+└── prototype/                    Clickable design prototype. Git-ignored, not on GitHub
+```
+
+Frontend rules that keep this clean:
+
+- `index.html` is only the shell. Every screen lives in `pages/` as its own HTML file, with a matching `js/pages/` module and `css/pages/` stylesheet of the same name.
+- No inline `<script>` or `style=""`. HTML holds structure, CSS holds looks, JS holds behaviour.
+- Only `js/api.js` talks to the backend.
+
+## Planned build order
+
+1. **Step 0, no code:** try an existing Garmin MCP server with Claude Desktop to seed the training rules.
+2. **MVP:** accounts and profiles from plain language; weekly plan down to the exercise through the AI provider layer (Claude first); exercise library with pictures and muscle maps; gym logging with AI-set next weights and focus notes; same-day check-in; Garmin import (Personal API, FIT upload as fallback); MCP server for "plan with me"; plan calendar with planned vs. done.
+3. **Phase 2:** push run, bike and strength workouts to Garmin; 4-weekly progress review with trends; readiness from sleep and HRV; Withings import for the partner.
+4. **Phase 3:** manual mode (plan builder and editor, templates, no AI); history import from other apps; PWA polish; MCP access from the phone through Tailscale Funnel.
+
+Out of scope: maps, social features, nutrition.
+
+## AI modes
+
+| Mode | What plans | Data leaving the NAS |
+| --- | --- | --- |
+| AI: Claude | Claude through the Anthropic API | The data each planning call needs |
+| AI: self-hosted | Your own model through an OpenAI-compatible API | None, if the model runs in your network |
+| Manual (later phase) | You. The app gives you the library, templates, your history and trends | None |
+
+Switching mode never deletes anything: plans, logs and notes stay, and an AI can pick up a manually built plan later.
+
+## Garmin access
+
+| Route | Used for | Notes |
+| --- | --- | --- |
+| [Garmin Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) (official, since Oct 2026) | Reading activities, FIT files, health data | Personal API key created in Garmin Connect settings, valid 30 to 365 days. Exchanged for a 24 h access token. |
+| FIT file upload | Fallback import | Manual, always works. |
+| python-garminconnect (unofficial) | Pushing planned workouts | Needs Garmin login tokens on the NAS. Can break when Garmin changes its login. |
+
+## Assumptions not yet confirmed
+
+These are working assumptions. Each one can be changed before the code that depends on it is written.
+
+- Garmin login tokens for workout push are stored on the NAS, in a Docker volume, never in the repository.
+- The default AI provider is Claude with an Anthropic API key (pay-per-use), set in `.env`. A self-hosted model can replace it at any time.
+- With the Claude provider, the training and health data a planning call needs is sent to the Anthropic API; everything else stays on the NAS.
+- A self-hosted model needs its own hardware. The N100 has no GPU, so a model running on the NAS itself will be slow and noticeably weaker at multi-step planning; a GPU machine elsewhere in the tailnet works better.
+- "Plan with me" runs from an MCP client (such as Claude Desktop or Claude Code) on a device in the tailnet. Phone access to MCP waits for phase 3.
+- History from other apps is not imported in the MVP.
+- The training rules document starts from general best practice and is refined with your own notes.
+
+## Running it
+
+Not yet available. Once the first version exists:
+
+```bash
+cp .env.example .env      # fill in secrets
+docker compose up -d
+tailscale serve --bg 443 http://localhost:8080
+```
