@@ -16,7 +16,7 @@ It runs on a home NAS with Docker Compose and is reached privately over Tailscal
 
 | Area | Behaviour |
 | --- | --- |
-| Profile and goal | Goal, weekly time and preferred days are stated in plain language ("5 sessions a week, light stretching every other day") and can be changed at any time. Every change re-plans, so a current plan always exists. |
+| Profile and goal | Goal, weekly time and preferred days are stated in plain language and can be changed at any time, either in the profile form or simply by telling Claude (in the app's coach chat, or in Claude Desktop through MCP). Claude shows what it understood (goal, priorities, sessions per week, focus areas) and applies it only after you confirm. Every change re-plans, so a current plan always exists. |
 | Weekly plan | Each day gets a session: gym (exercises, sets, reps, target weight), endurance (type, duration, heart-rate zone or power), or stretching (routine with exercises and hold times). Claude picks the gym split from the time available. |
 | Exercise explanations | Every exercise links to a library entry: what it trains, how to do it, common mistakes, easier and harder variants. Seeded from [wger](https://github.com/wger-project/wger)'s Creative Commons exercise data; Claude writes missing explanations once and they are stored. |
 | Gym logging | Weight, reps and effort (reps in reserve) per set, logged on the phone in the gym. |
@@ -30,6 +30,12 @@ It runs on a home NAS with Docker Compose and is reached privately over Tailscal
 | Several users | Separate accounts, profiles, plans and integrations, so a partner can use it too. |
 
 The planner gives training suggestions, not medical advice. No injuries are assumed unless they are entered as constraints.
+
+Example of a goal stated in your own words, which Claude turns into a profile:
+
+> I want to focus on health primarily, my VO2max is lacking. My general strength is fine with 2 years of gym experience; I need to keep it and maybe improve critical areas like core, neck and legs for cycling. I have time after work 4 times a week and on average once on the weekend.
+
+Claude reads this as: priority health and VO2max; strength maintained, with extra work for core, neck and legs; about 5 sessions a week (4 weekday evenings, 1 weekend session). From that it picks the mix, for example 1 hard interval session, 2 easy endurance sessions and 2 full-body gym sessions.
 
 ## Users and devices
 

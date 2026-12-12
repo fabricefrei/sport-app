@@ -42,6 +42,7 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 ## Domain rules
 
 - Progression is adaptive, not rule-based. Claude decides next weights from logged sets, trends and active focus notes. The app only enforces safety caps on extreme jumps. Do not add a fixed progression formula.
+- The profile (goal, priorities, availability, focus areas) can be set three ways: the profile form, the in-app coach chat, and MCP. All three go through the same `update_profile` tool, which first returns what Claude understood and saves only after the user confirms.
 - Focus notes and complaints ("focus on legs", "neck hurts on the bike") stay active until the user drops them and must reach every planning call.
 - Gyms start with full equipment. Equipment marked missing is per gym and permanent until re-added. A swapped exercise is logged as what was actually done, not as the planned exercise.
 - Claude picks the gym split from available time. Assume no injuries unless entered as a constraint.
