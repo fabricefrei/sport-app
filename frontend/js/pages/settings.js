@@ -4,9 +4,15 @@ import { setAiMode, setAiProvider, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
 const DEFAULT_MODEL = { anthropic: 'claude-opus-5-5', 'self-hosted': 'qwen3:14b' };
+// The page calls the self-hosted provider 'self-hosted'; the backend calls it 'openai_compatible'.
+const toBackend = (key) => (key === 'self-hosted' ? 'openai_compatible' : key);
+const fromBackend = (name) => (name === 'openai_compatible' ? 'self-hosted' : name);
 
 export async function init(root) {
-  const [integrations, providers] = await Promise.all([api.getIntegrations(), api.getAiProviders()]);
+  const [integrations, providers, saved] = await Promise.all([api.getIntegrations(), api.getAiProviders(), api.getAiSettings()]);
+  setAiMode(saved.mode);
+  setAiProvider(fromBackend(saved.provider));
+  const save = (settings) => api.saveAiSettings(settings).catch((error) => showToast(error.message));
 
   renderList($(root, '[data-region="integrations"]'), 'tpl-integration', integrations, (el, item) => {
     el.classList.add(item.ok ? 'is-ok' : 'is-off');
@@ -25,6 +31,7 @@ export async function init(root) {
   });
   modeButtons.forEach((b) => b.addEventListener('click', () => {
     setAiMode(b.dataset.mode);
+    save({ mode: b.dataset.mode });
     showMode();
     showToast(state.aiMode === 'manual'
       ? 'Manual mode: all AI features are off. Coach, check-ins and suggestions are hidden.'
@@ -54,17 +61,28 @@ export async function init(root) {
     fill(root, { providerStatus: providers[key].status, providerDetail: providers[key].detail });
   };
   select.value = state.aiProvider;
-  $(root, '#model').value = DEFAULT_MODEL[state.aiProvider];
+  const model = $(root, '#model');
+  const baseUrl = $(root, '#base-url');
+  model.value = saved.model || DEFAULT_MODEL[state.aiProvider];
+  baseUrl.value = saved.baseUrl;
   showProvider();
   select.addEventListener('change', () => {
     setAiProvider(select.value);
-    $(root, '#model').value = DEFAULT_MODEL[select.value];
+    model.value = DEFAULT_MODEL[select.value];
     showProvider();
+    save({ provider: toBackend(select.value), model: model.value });
   });
+  model.addEventListener('change', () => save({ model: model.value }));
+  baseUrl.addEventListener('change', () => save({ baseUrl: baseUrl.value }));
 
   $(root, '[data-action="test"]').addEventListener('click', async () => {
-    const result = await api.testAiProvider();
-    showToast(result.message);
+    try {
+      showToast('Testing the connection…');
+      const result = await api.testAiProvider();
+      showToast(result.message);
+    } catch (error) {
+      showToast(error.message);
+    }
   });
 
   $(root, '[data-action="sign-out"]').addEventListener('click', async (event) => {

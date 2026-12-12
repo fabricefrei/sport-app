@@ -46,3 +46,31 @@ def providers_view(db: Session, user: User) -> dict[str, Any]:
         "self-hosted": {"label": LABELS["openai_compatible"],
                         "status": "Not tested" if configured else "Not set up", "detail": detail},
     }
+
+
+PROVIDERS = ("anthropic", "openai_compatible")
+
+
+def settings_view(db: Session, user: User) -> dict[str, str]:
+    """Mode, provider, model and server URL in force. Never any key: keys stay in the server's .env."""
+    eff = effective_settings(db, user)
+    return {"mode": eff["mode"], "provider": eff["provider"], "model": eff["model"], "baseUrl": eff["base_url"]}
+
+
+def update_settings(db: Session, user: User, *, mode: str | None, provider: str | None, model: str | None,
+                    base_url: str | None) -> dict[str, str]:
+    """Change only what is given. Switching mode never touches plans, logs or notes."""
+    row = db.scalar(select(UserSettings).where(UserSettings.user_id == user.id))
+    if row is None:
+        row = UserSettings(user_id=user.id, ai_mode="ai")
+        db.add(row)
+    if mode is not None:
+        row.ai_mode = mode
+    if provider is not None:
+        row.ai_provider = provider
+    if model is not None:
+        row.ai_model = model.strip() or None
+    if base_url is not None:
+        row.ai_base_url = base_url.strip() or None
+    db.commit()
+    return settings_view(db, user)

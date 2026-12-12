@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, BackgroundTasks, Response
 
 from app.api.deps import CurrentUser, DbDep
 from app.schemas.training import FeelIn, FinishIn, SetIn, SwapIn
+from app.services import coach_ai
 from app.services import plan as svc
 from app.services import training
 
@@ -49,8 +50,11 @@ def swap_exercise(slug: str, body: SwapIn, db: DbDep, user: CurrentUser):
 
 
 @router.post("/sessions/{slug}/finish")
-def finish_session(slug: str, body: FinishIn, db: DbDep, user: CurrentUser):
-    return training.finish(db, user, slug, body.durationSeconds, body.feel)
+def finish_session(slug: str, body: FinishIn, db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
+    training.finish(db, user, slug, body.durationSeconds, body.feel)
+    # After the response: the summary shows at once, the coach note appears once the AI is done.
+    tasks.add_task(coach_ai.next_weights_in_background, user.id, slug)
+    return svc.result_view(db, user, slug)
 
 
 @router.put("/sessions/{slug}/feel")

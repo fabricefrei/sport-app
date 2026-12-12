@@ -32,7 +32,7 @@ NEVER_SENT = [
     "Other users' data",
 ]
 PURPOSES = {"checkin": "Re-plan after check-in", "plan_week": "Weekly planning", "coach_chat": "Coach chat",
-            "profile": "Understand your profile", "weights": "Next weights"}
+            "profile": "Understand your profile", "weights": "Next weights", "provider_test": "Connection test"}
 GROUPS = [  # group title, context keys in it
     ("Goal and week", ["today", "goal", "priorities", "constraints", "equipment_missing", "availability",
                        "own_activities"]),
@@ -48,6 +48,16 @@ def extras_view(db: Session, user: User) -> dict[str, Any]:
                            "changes": payload.get("changes", [])}}
 
 
+def recent_sessions(db: Session, user: User, days: int) -> list[dict[str, Any]]:
+    """Finished sessions of the last `days` days: summaries only (date, kind, title, minutes, feel, volume)."""
+    rows = db.execute(
+        select(PlannedSession, SessionResult).outerjoin(SessionResult, SessionResult.session_id == PlannedSession.id)
+        .where(PlannedSession.user_id == user.id, PlannedSession.status == "done",
+               PlannedSession.date > clock.today() - dt.timedelta(days=days)).order_by(PlannedSession.date.desc())).all()
+    return [{"date": s.date.isoformat(), "kind": s.kind, "title": s.title, "minutes": s.minutes,
+             "feel": (r.feel if r else "") or "", "volume_kg": (r.volume if r else 0) or 0} for s, r in rows]
+
+
 def raw_context(db: Session, user: User) -> dict[str, Any]:
     """Everything a planning call may use, before the allow-list in ai/context.py filters it."""
     from app.models import GymMissingEquipment  # local: keeps the import list short
@@ -59,14 +69,9 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
     last = lambda metric: db.scalar(select(Metric).where(  # noqa: E731
         Metric.user_id == user.id, Metric.metric == metric).order_by(Metric.measured_on.desc(), Metric.id.desc()))
     ftp, vo2, strength = last("ftp"), last("vo2max"), last("strength_score")
-    recent = db.execute(
-        select(PlannedSession, SessionResult.feel).outerjoin(SessionResult, SessionResult.session_id == PlannedSession.id)
-        .where(PlannedSession.user_id == user.id, PlannedSession.status == "done",
-               PlannedSession.date > today - dt.timedelta(days=14)).order_by(PlannedSession.date.desc())).all()
     hrs = [a.metrics["avg_hr"] for a in db.scalars(select(Activity).where(
         Activity.user_id == user.id, Activity.start >= clock.at(today - dt.timedelta(days=28), 0)))
         if a.metrics.get("avg_hr")]
-    volumes = {r.session_id: r.volume for r in db.scalars(select(SessionResult).where(SessionResult.user_id == user.id))}
     return {
         "today": today.isoformat(),
         "goal": p.statement if p else "",
@@ -84,8 +89,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
                             **({"weekday": ", ".join(a.schedule.get("days", []))} if a.schedule.get("days") else {})}
                            for a in own_activities(db, user)],
         "weekly_sets": sets_per_group(db, user, clock.monday(today)),
-        "recent_sessions": [{"date": s.date.isoformat(), "kind": s.kind, "title": s.title, "minutes": s.minutes,
-                             "feel": feel or "", "volume_kg": volumes.get(s.id) or 0} for s, feel in recent],
+        "recent_sessions": recent_sessions(db, user, 14),
         "power_summary": {"ftp_w": ftp.value} if ftp else {},
         "hr_summary": {"avg_hr": round(sum(hrs) / len(hrs))} if hrs else {},
         "fitness": {**({"vo2max": vo2.value} if vo2 else {}), **({"strength_score": strength.value} if strength else {})},

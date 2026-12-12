@@ -15,18 +15,36 @@ const MOODS = [
 ];
 
 export async function init(root) {
-  const [session, week, profile] = await Promise.all([api.getSession('gym-full'), api.getWeek(), api.getProfile()]);
+  const [week, profile, me] = await Promise.all([api.getWeek(), api.getProfile(), api.getMe()]);
+
+  // Today's gym session; on a day without one, the next planned gym session this week.
+  const todayAt = Math.max(0, week.days.findIndex((d) => d.today));
+  const next = week.days.slice(todayAt).flatMap((d) => d.sessions)
+    .find((s) => s.kind === 'strength' && (s.status === 'today' || s.status === 'planned'))
+    ?? week.days[todayAt].sessions.find((s) => s.kind === 'strength');
+  const session = next ? await api.getSession(next.id) : null;
 
   const all = week.days.flatMap((d) => d.sessions.filter((s) => s.kind !== 'mobility'));
   const done = all.filter((s) => s.status === 'done').length;
+  const now = new Date();
+  const hour = now.getHours();
+  const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
   fill(root, {
+    date: now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
+    greeting: `Good ${part}, ${me.user.displayName}`,
     weekDone: `${done} of ${all.length} sessions done`,
-    weekNote: 'Friday moved to today. Sunday’s long ride is the key one.',
-    meta: `${session.minutes} min · ${session.gym}`,
-    title: session.title,
-    summary: session.summary,
-    list: session.exercises.map((e) => e.name).join(' · '),
+    weekNote: week.split,
+    meta: session ? `${session.minutes} min${session.gym ? ` · ${session.gym}` : ''}` : '',
+    title: session ? session.title : 'No gym session planned',
+    summary: session ? session.summary : 'Nothing to do in the gym today. Enjoy the rest.',
+    list: session ? session.exercises.map((e) => e.name).join(' · ') : '',
   });
+  const start0 = $(root, '[data-region="start"]');
+  if (session) start0.href = `#/session/${session.id}`;
+  else {
+    start0.hidden = true;
+    $(root, '.focus__checkin').hidden = true;
+  }
   $(root, '[data-region="ring-fill"]').style.setProperty('--done', String(Math.round((done / all.length) * 100)));
   $(root, '[data-region="ring"]').setAttribute('aria-label', `${done} of ${all.length} sessions done this week`);
 
@@ -43,7 +61,8 @@ export async function init(root) {
   // A minimised session shows here as Resume, with its running time, instead of a floating bar.
   const active = getActive();
   if (active) {
-    const start = $(root, '[data-region="start"]');
+    const start = start0;
+    start.hidden = false;
     start.href = `#/session/${active.id}`;
     const tickResume = () => { start.textContent = `Resume session · ${elapsed(active)}`; };
     tickResume();
@@ -68,12 +87,20 @@ export async function init(root) {
         showToast('Check-in removed. Today is back to the plan.');
         return;
       }
-      if (mood.id === 'short') askTime((minutes) => adjustForTime(minutes).then((r) => showAdjusted(el, r)));
-      else if (mood.id === 'sore') askSoreness((sore) => adjustForSoreness(sore).then((r) => showAdjusted(el, r)));
-      else showAdjusted(el, await api.submitCheckin(mood.id));
+      // The coach can take a while, or fail (no key, no connection): say so instead of doing nothing.
+      const send = (option, note) => {
+        api.submitCheckin(option, note)
+          .then((result) => showAdjusted(el, result))
+          .catch((error) => showToast(error.message));
+      };
+      if (mood.id === 'short') askTime((minutes) => send('short', `${minutes} minutes available`));
+      else if (mood.id === 'sore') askSoreness(({ groups, level, text }) => send('sore',
+        [groups.join(', '), level, text].filter(Boolean).join(' · ').slice(0, 200)));
+      else send(mood.id);
     });
   });
   $(root, '[data-action="undo"]').addEventListener('click', () => {
+    api.undoCheckin().catch((error) => showToast(error.message));
     $(root, '[data-region="adjusted"]').hidden = true;
     $(root, '.focus').classList.remove('is-adjusted');
     root.querySelectorAll('.focus__mood').forEach((m) => m.classList.remove('is-selected'));
@@ -121,25 +148,4 @@ function askSoreness(onDone) {
     close();
     onDone({ groups, level: $(level, '.is-selected').dataset.value, text });
   });
-}
-
-// The coach's answer comes from POST /api/checkins, which goes through the planner tools.
-async function adjustForTime(minutes) {
-  const base = await api.submitCheckin('short');
-  return { ...base, title: `${minutes}-minute version` };
-}
-
-async function adjustForSoreness({ groups, level, text }) {
-  if (groups.includes('Legs') || groups.includes('Glutes') || /leg|calf|calves|quad|hamstring/i.test(text)) {
-    return api.submitCheckin('sore');
-  }
-  const what = groups.length ? groups.join(', ').toLowerCase() : 'what you described';
-  return {
-    title: `Sparing your ${what}`,
-    changes: [
-      `Exercises that load your ${what} are ${level === 'very' ? 'swapped out' : 'about 10% lighter'}`,
-      'Legs, core and the rest of the session stay as planned',
-      'The coach asks again before your next session',
-    ],
-  };
 }

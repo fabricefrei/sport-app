@@ -25,7 +25,7 @@ export const profile = {
 };
 
 export const profileProposal = {
-  title: 'Here is what I understood',
+  title: 'Your profile, if you apply',
   items: [
     { label: 'Priority', value: 'Health first, raise VO2max' },
     { label: 'Strength', value: 'Keep what you have (2 years of gym), no big strength goals' },

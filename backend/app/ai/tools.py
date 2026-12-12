@@ -124,7 +124,15 @@ class AdjustTodayArgs(_Args):
     option: Literal["weak", "strong", "short", "sore", "poor-sleep"] = Field(
         description="The user's check-in answer"
     )
-    note: str | None = Field(default=None, max_length=200)
+    note: str | None = Field(default=None, max_length=200, description="Extra detail the user gave, if any")
+    title: str = Field(min_length=1, max_length=80, description="Short name of the adjusted session")
+    why: str = Field(min_length=1, max_length=300, description="One or two sentences: why this change")
+    changes: list[str] = Field(min_length=1, max_length=6, description="What changed, one short line each")
+    minutes: int | None = Field(default=None, ge=5, le=300, description="New session length, if it changed")
+    exercises: list[PlannedExercise] = Field(
+        min_length=1, max_length=14,
+        description="The complete adjusted exercise list for today (library slugs), replacing the planned one",
+    )
 
 
 class GetRecentTrainingArgs(_Args):
@@ -251,7 +259,8 @@ _TOOLS = [
     ),
     Tool(
         "adjust_today",
-        "Adapt today's session to the user's check-in answer: weak, strong, short, sore or poor-sleep.",
+        "Adapt today's session to the user's check-in answer (weak, strong, short, sore or poor-sleep): "
+        "give the complete adjusted exercise list plus a title, the changes and why.",
         AdjustTodayArgs,
     ),
     Tool("get_recent_training", "Summaries of recent training (no raw data): sessions, sets per muscle, feel.", GetRecentTrainingArgs),

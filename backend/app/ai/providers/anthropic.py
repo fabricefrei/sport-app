@@ -88,13 +88,17 @@ class AnthropicProvider(Provider):
         model: str | None = None,
         api_key: str | None = None,
         base_url: str | None = None,
+        timeout: float | None = None,
+        max_retries: int | None = None,
         *,
         client: Any = None,
         fallback: bool = True,
     ) -> None:
         self.model = model or DEFAULT_MODEL
         self.fallback = fallback
-        self.client = client or anthropic.Anthropic(api_key=api_key, base_url=base_url)
+        # Seconds; the SDK's default is 10 minutes and 2 retries, far too long for a request a user waits on.
+        opts: dict[str, Any] = {k: v for k, v in (("timeout", timeout), ("max_retries", max_retries)) if v is not None}
+        self.client = client or anthropic.Anthropic(api_key=api_key or None, base_url=base_url or None, **opts)
 
     def complete(self, system, messages, tools, max_tokens=16000):
         kwargs: dict[str, Any] = {

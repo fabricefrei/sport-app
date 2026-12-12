@@ -2,8 +2,9 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import activities, auth, coach, exercises, health, plan, profile, progress, settings
+from app.api import activities, auth, checkins, coach, exercises, health, plan, profile, progress, settings
 from app.config import get_settings
+from app.services.coach_ai import AiError
 from app.services.plan import NotFound
 from app.services.training import Conflict
 
@@ -19,8 +20,12 @@ def create_app() -> FastAPI:
     def conflict(_: Request, exc: Conflict) -> JSONResponse:
         return JSONResponse({"detail": str(exc)}, status_code=409)
 
+    @app.exception_handler(AiError)
+    def ai_error(_: Request, exc: AiError) -> JSONResponse:
+        return JSONResponse({"detail": str(exc)}, status_code=exc.status)
+
     api = APIRouter(prefix="/api")
-    for module in (health, auth, profile, plan, exercises, activities, progress, coach, settings):
+    for module in (health, auth, profile, plan, exercises, activities, progress, coach, checkins, settings):
         api.include_router(module.router)
     app.include_router(api)
     # Dev only: serve the static frontend from the same origin (in production Caddy does this).

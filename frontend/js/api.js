@@ -7,10 +7,21 @@ import { USE_SAMPLE_DATA } from './config.js';
 
 export class ApiError extends Error {
   constructor(status, detail) {
-    super(`API ${status}: ${detail}`);
+    super(detail);
     this.status = status;
     this.detail = detail;
   }
+}
+
+// The backend answers errors as {"detail": "..."}; pages show that text to the user.
+async function readableDetail(res) {
+  const text = await res.text();
+  try {
+    const { detail } = JSON.parse(text);
+    if (typeof detail === 'string') return detail;
+    if (Array.isArray(detail)) return 'Something in the request was not valid.';
+  } catch { /* not JSON */ }
+  return text || res.statusText;
 }
 
 async function request(method, path, body) {
@@ -21,7 +32,7 @@ async function request(method, path, body) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (res.status === 401 && !location.hash.startsWith('#/login')) location.hash = '#/login';
-  if (!res.ok) throw new ApiError(res.status, await res.text());
+  if (!res.ok) throw new ApiError(res.status, await readableDetail(res));
   return res.status === 204 ? null : res.json();
 }
 
@@ -68,7 +79,10 @@ const httpApi = {
   stopSession: (sessionId) => post(`/sessions/${id(sessionId)}/stop`),
 
   // Same-day check-in: the coach rewrites today's session (AI mode only)
-  submitCheckin: (optionId) => post('/checkins', { option: optionId }),
+// note: optional detail, e.g. '40 minutes' or 'left calf'. Returns { title, changes, why }.
+  submitCheckin: (optionId, note) => post('/checkins', note ? { option: optionId, note } : { option: optionId }),
+  // Puts today's session back as planned.
+  undoCheckin: () => del('/checkins/today'),
 
   // Exercise library
   getExercise: (exerciseId) => get(`/exercises/${id(exerciseId)}`),
@@ -91,6 +105,9 @@ const httpApi = {
   getCoachExtras: () => get('/coach/extras'),
   getCoachView: () => get('/coach/view'),
   sendCoachMessage: (text) => post('/coach/messages', { text }),
+  // The Apply / dismiss buttons under a proposal in the chat. Both return { ok, message }.
+  confirmCoachProposal: () => post('/coach/proposal/confirm'),
+  declineCoachProposal: () => post('/coach/proposal/decline'),
 
   // Gyms, integrations, AI settings
   getGyms: () => get('/gyms'),
@@ -101,6 +118,9 @@ const httpApi = {
   getIntegrations: () => get('/integrations'),
   getAiProviders: () => get('/ai/providers'),
   testAiProvider: () => post('/ai/providers/test'),
+  // { mode: 'ai' | 'manual', provider: 'anthropic' | 'openai_compatible', model, baseUrl }. Never a key: keys live in .env.
+  getAiSettings: () => get('/ai/settings'),
+  saveAiSettings: (settings) => put('/ai/settings', settings),
 };
 
 export const api = USE_SAMPLE_DATA ? (await import('./dev/mock-api.js')).mockApi : httpApi;

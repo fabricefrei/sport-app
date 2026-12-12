@@ -29,6 +29,7 @@ export async function init(root, params = []) {
 
   const chips = $$(root, '[data-region="feel"] .chip');
   $(root, '.done__coach').hidden = !result.coachNote;
+  if (!result.coachNote) waitForCoachNote(root, id);
   chips.forEach((chip) => chip.addEventListener('click', async () => {
     const on = !chip.classList.contains('is-selected');
     const before = chips.find((c) => c.classList.contains('is-selected'));
@@ -44,4 +45,18 @@ export async function init(root, params = []) {
     }
     if (on) showToast(`Noted: ${chip.textContent.toLowerCase()}. The coach uses it for the next session.`);
   }));
+}
+
+// The coach writes its note after the finish (it may take a while); show it once it is there.
+async function waitForCoachNote(root, id, tries = 12) {
+  for (let i = 0; i < tries; i += 1) {
+    await new Promise((done) => setTimeout(done, 5000));
+    if (!root.isConnected) return;
+    const { coachNote } = await api.getSessionResult(id).catch(() => ({}));
+    if (coachNote) {
+      fill(root, { coachNote });
+      $(root, '.done__coach').hidden = false;
+      return;
+    }
+  }
 }

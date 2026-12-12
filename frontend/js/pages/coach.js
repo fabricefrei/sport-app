@@ -28,19 +28,27 @@ export async function init(root) {
   const changeCard = (change) => {
     const card = clone('tpl-change-card');
     renderList($(card, '[data-region="rows"]'), 'tpl-change-row', change.changes);
-    $(card, '[data-action="apply"]').addEventListener('click', () => {
+    $(card, '[data-action="apply"]').addEventListener('click', async () => {
       $$(card, 'button').forEach((b) => { b.disabled = true; });
-      card.classList.add('is-applied');
-      bubble('coach', 'Done. Next week is updated and the new workouts are on your Epix and Edge.');
-      showToast('Plan updated.');
+      try {
+        const done = await api.confirmCoachProposal();
+        card.classList.add('is-applied');
+        bubble('coach', done.message);
+        showToast('Saved.');
+      } catch (error) {
+        $$(card, 'button').forEach((b) => { b.disabled = false; });
+        showToast(error.message);
+      }
     });
     $(card, '[data-action="tweak"]').addEventListener('click', () => { input.value = 'Keep Friday as planned, but '; input.focus(); });
     return card;
   };
 
-  // Sample conversation showing a structured plan change
-  bubble('user', planChange.ask);
-  bubble('coach', planChange.intro).append(changeCard(planChange));
+  // The latest plan change the coach proposed, if there is one
+  if (planChange.ask) {
+    bubble('user', planChange.ask);
+    bubble('coach', planChange.intro).append(changeCard(planChange));
+  }
 
   renderList($(root, '[data-region="actions"]'), 'tpl-action', actions, (el, a) => {
     el.addEventListener('click', () => { input.value = STARTERS[a.id]; input.focus(); });
@@ -52,11 +60,19 @@ export async function init(root) {
     if (!text) return;
     bubble('user', text);
     input.value = '';
-    const reply = await api.sendCoachMessage(text);
+    let reply;
+    try {
+      reply = await api.sendCoachMessage(text);
+    } catch (error) {
+      // No key, no connection or manual mode: show why, and give the text back to edit.
+      bubble('coach', error.message);
+      input.value = text;
+      return;
+    }
     const el = bubble('coach', reply.text);
     if (reply.proposal) {
       const card = changeCard({ changes: reply.proposal.items.map((i) => ({ day: i.label, from: '', to: i.value })) });
-      $(card, '.change-card__title').textContent = 'Your profile, if you apply';
+      $(card, '.change-card__title').textContent = reply.proposal.title ?? 'Your profile, if you apply';
       el.append(card);
     }
     if (reply.changes) {

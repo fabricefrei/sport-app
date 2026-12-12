@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     ai_provider: str = "anthropic"
     ai_model: str = "claude-opus-5-5"
     ai_base_url: str = ""
+    # Seconds a user waits at most: chat and check-ins, and the quick calls (connection test, next weights).
+    ai_timeout_seconds: float = 90.0
+    ai_quick_timeout_seconds: float = 25.0
     anthropic_api_key: SecretStr = SecretStr("")  # declared only; SecretStr keeps it out of logs
     # Key for the OpenAI-compatible provider (e.g. Infomaniak, Scaleway); local servers need none.
     openai_compatible_api_key: SecretStr = SecretStr("")

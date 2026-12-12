@@ -4,7 +4,7 @@ A self-hosted training planner for everything you do: gym, endurance and stretch
 
 It runs on a home NAS with Docker Compose and is reached privately over Tailscale. Garmin data is imported automatically, planned runs, rides and strength workouts are pushed to Garmin devices, and gym and stretching sessions are logged directly in the app.
 
-> Status: the design was approved on 2026-12-12 and the frontend is built (`frontend/`). It runs against the backend for everything that is not AI (sign in, plan, gym logging, gyms, profile, own activities). AI features, the MCP server and the worker are not started yet. See [Screens](#screens) for the approved design.
+> Status: the design was approved on 2026-12-12 and the frontend is built (`frontend/`). It runs against the backend for everything that is not AI (sign in, plan, gym logging, gyms, profile, own activities). The AI features that need no weekly planning work too (same-day check-in, coach chat with confirm-first proposals, next weights and coach note after a session, provider connection test); they need an API key in `.env` (`ANTHROPIC_API_KEY`) or a self-hosted server in Settings. Weekly planning through the AI, the MCP server and the worker are not started yet. See [Screens](#screens) for the approved design.
 
 ## Why
 
