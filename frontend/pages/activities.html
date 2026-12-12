@@ -1,0 +1,54 @@
+<section class="page feed">
+  <header class="page__header">
+    <div>
+      <a class="back-link back-link--phone" href="#/profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Me</span>
+      </a>
+      <h1>Activities</h1>
+      <p class="card__meta">Garmin synced today 06:40</p>
+    </div>
+    <div class="page__actions">
+      <button class="btn" type="button" data-action="upload">Upload FIT</button>
+      <button class="btn btn--primary" type="button" data-action="sync">Sync now</button>
+    </div>
+  </header>
+
+  <div class="row" role="group" aria-label="Filter">
+    <button class="chip is-selected" type="button" data-filter="all">All</button>
+    <button class="chip" type="button" data-filter="strength">Gym</button>
+    <button class="chip" type="button" data-filter="endurance">Endurance</button>
+    <button class="chip" type="button" data-filter="mobility">Stretching</button>
+  </div>
+
+  <div class="feed__weeks" data-region="weeks"></div>
+</section>
+
+<template id="tpl-feed-week">
+  <section class="feed__week">
+    <header class="feed__week-head">
+      <div>
+        <h2 class="feed__week-title" data-field="label"></h2>
+        <span class="card__meta" data-field="range"></span>
+      </div>
+      <strong class="feed__week-total" data-field="total"></strong>
+    </header>
+    <ul class="feed__list" data-region="items"></ul>
+  </section>
+</template>
+
+<template id="tpl-feed-item">
+  <li>
+    <a class="feed__item">
+      <span class="feed__icon" aria-hidden="true"></span>
+      <span class="feed__main">
+        <strong data-field="title"></strong>
+        <span class="card__meta" data-field="detail"></span>
+      </span>
+      <span class="feed__side">
+        <span class="feed__when" data-field="when"></span>
+        <span class="feed__match" data-field="matchLabel"></span>
+      </span>
+    </a>
+  </li>
+</template>

@@ -1,0 +1,20 @@
+/* Session summary */
+.done { max-width: 640px; }
+.done__head h1 { margin: 0; }
+.done__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+.done__stat {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--s-3) var(--s-1);
+  border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); text-align: center;
+}
+.done__stat strong { font-family: var(--font-display); font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
+.done__stat span { font-size: var(--fs-xs); color: var(--muted); }
+.done__muscles { gap: var(--s-2); }
+.done__map { max-width: 360px; margin: 0 auto; width: 100%; }
+.done__muscles .intensity-scale { justify-content: center; }
+.done__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.done__item { display: flex; gap: var(--s-3); align-items: flex-start; }
+.done__item-mark { width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+.done__item.is-up .done__item-mark { background: var(--accent); }
+.done__item-text { display: flex; flex-direction: column; }
+.done__coach p { margin: 0; }
+.done__feel { display: flex; flex-direction: column; gap: var(--s-2); }

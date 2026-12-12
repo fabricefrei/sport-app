@@ -1,0 +1,86 @@
+<section class="page goals">
+  <header class="page__header">
+    <div>
+      <p class="page__eyebrow">Measured against your goal</p>
+      <h1>Progress</h1>
+    </div>
+  </header>
+
+  <div class="goals__grid" data-region="goals"></div>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="section-title"><h2>Sets this week</h2><span class="card__meta">Goal: every bar in its box</span></div>
+      <div class="goals__map muscle-map" data-region="week-map"></div>
+      <div class="goals__status" aria-hidden="true">
+        <span class="s-under">Below</span><span class="s-good">In range</span><span class="s-over">Over</span>
+      </div>
+      <ul class="goals__bars" data-region="muscles"></ul>
+      <p class="card__meta" data-field="focusNote"></p>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><h2>Consistency</h2><span class="card__meta" data-field="consistency"></span></div>
+      <div class="goals__cal-head" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      <div class="goals__calendar" data-region="calendar" role="img" aria-label="Sessions over the last four weeks"></div>
+      <div class="goals__cal-legend">
+        <span class="goals__key goals__key--strength">Gym</span>
+        <span class="goals__key goals__key--endurance">Endurance</span>
+        <span class="goals__key goals__key--mobility">Stretch</span>
+        <span class="goals__key goals__key--other">Sports</span>
+        <span class="goals__key goals__key--missed">Missed</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="section-title"><h2>Past workouts</h2><a class="btn btn--ghost btn--small" href="#/activities/progress">See all</a></div>
+    <ul class="goals__past" data-region="past"></ul>
+  </section>
+
+  <section class="card" data-ai>
+    <div class="section-title"><h2>Coach’s weekly check</h2><span class="card__meta" data-field="reviewDate"></span></div>
+    <ul class="goals__review" data-region="review"></ul>
+  </section>
+</section>
+
+<template id="tpl-goal">
+  <article class="card goal">
+    <span class="goal__label" data-field="label"></span>
+    <div class="goal__value"><strong data-field="value"></strong> <span class="goal__unit" data-field="unit"></span></div>
+    <span class="goal__change" data-field="change"></span>
+    <span class="goal__note" data-field="note"></span>
+  </article>
+</template>
+
+<template id="tpl-muscle-bar">
+  <li class="mbar">
+    <span class="mbar__label" data-field="label"></span>
+    <span class="mbar__track">
+      <span class="mbar__range"></span>
+      <span class="mbar__fill"></span>
+    </span>
+    <strong class="mbar__value" data-field="sets"></strong>
+  </li>
+</template>
+
+<template id="tpl-cal-day">
+  <span class="goals__day"></span>
+</template>
+
+<template id="tpl-past">
+  <li>
+    <a class="goals__past-item" href="#/activities/progress">
+      <span class="goals__past-dot" aria-hidden="true"></span>
+      <span class="goals__past-text">
+        <strong data-field="title"></strong>
+        <span class="card__meta" data-field="detail"></span>
+      </span>
+      <span class="card__meta goals__past-when" data-field="when"></span>
+    </a>
+  </li>
+</template>
+
+<template id="tpl-goal-point">
+  <li data-field="text"></li>
+</template>

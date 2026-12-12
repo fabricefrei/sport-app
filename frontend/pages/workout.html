@@ -1,0 +1,107 @@
+<section class="page workout">
+  <header class="page__header">
+    <div>
+      <a class="back-link" href="#/plan" data-back>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span data-back-label>Plan</span>
+      </a>
+      <p class="page__eyebrow" data-field="day"></p>
+      <h1 data-field="title"></h1>
+      <p class="card__meta" data-field="meta"></p>
+    </div>
+    <div class="page__actions">
+      <span class="status status--done" data-field="deviceStatus"></span>
+    </div>
+  </header>
+
+  <p class="workout__summary why" data-ai>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+    <span data-field="summary"></span>
+  </p>
+
+  <section class="card">
+    <div class="section-title">
+      <h2 data-region="chart-title">Structure</h2>
+      <span class="workout__legend" data-region="legend"></span>
+    </div>
+    <figure class="workout__chart">
+      <svg viewBox="0 0 640 200" preserveAspectRatio="none" role="img" data-region="chart" aria-label="Workout structure by heart-rate zone over time">
+        <g data-region="bars"></g>
+        <polyline class="workout__hr" data-region="hr" points=""></polyline>
+      </svg>
+      <div class="workout__axis" data-region="axis"></div>
+    </figure>
+  </section>
+
+  <div class="workout__stats" data-region="stats" hidden></div>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Steps</h2>
+      <ol class="workout__steps" data-region="steps"></ol>
+    </section>
+
+    <div class="stack">
+      <section class="card" data-region="result" hidden>
+        <h2>How it went</h2>
+        <table class="workout__intervals">
+          <thead><tr><th scope="col">Interval</th><th scope="col">Pace /km</th><th scope="col">Avg HR</th><th scope="col">Zone 5</th></tr></thead>
+          <tbody data-region="intervals"></tbody>
+        </table>
+        <p class="why" data-ai>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+          <span data-field="coach"></span>
+        </p>
+      </section>
+
+      <section class="card" data-region="notes" hidden>
+        <h2>Notes for this ride</h2>
+        <ul class="workout__notes" data-region="note-list"></ul>
+      </section>
+
+      <section class="card" data-region="planned-actions" hidden>
+        <h2>Before you go</h2>
+        <div class="stack">
+          <button class="btn btn--block" type="button" data-action="short" data-ai>I only have 60 minutes</button>
+          <button class="btn btn--block" type="button" data-action="indoor">Ride indoors instead</button>
+          <button class="btn btn--block" type="button" data-action="resend">Send to Edge 840 again</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<template id="tpl-step">
+  <li class="workout__step">
+    <span class="workout__zone" data-field="zoneLabel"></span>
+    <div class="workout__step-body">
+      <strong data-field="label"></strong>
+      <span class="card__meta" data-field="target"></span>
+    </div>
+    <span class="workout__step-time" data-field="time"></span>
+  </li>
+</template>
+
+<template id="tpl-stat">
+  <div class="card stat">
+    <span class="stat__value" data-field="value"></span>
+    <span class="stat__label" data-field="label"></span>
+  </div>
+</template>
+
+<template id="tpl-interval">
+  <tr>
+    <td data-field="label"></td>
+    <td data-field="pace"></td>
+    <td data-field="hr"></td>
+    <td data-field="hitLabel"></td>
+  </tr>
+</template>
+
+<template id="tpl-note">
+  <li data-field="text"></li>
+</template>
+
+<template id="tpl-legend">
+  <span class="workout__legend-item" data-field="label"></span>
+</template>

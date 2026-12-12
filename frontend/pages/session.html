@@ -1,0 +1,148 @@
+<section class="page session">
+  <!-- Pinned to the top while scrolling: way back, the workout's name, stop, time, finish -->
+  <div class="session__top">
+  <header class="session__head">
+    <a class="back-link" href="#/today" data-back>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span data-back-label>Today</span>
+    </a>
+    <h1 class="session__title" data-field="title"></h1>
+  </header>
+
+  <!-- The thin line along the bottom edge fills as sets are ticked off. -->
+  <div class="session__controls">
+    <button class="btn btn--ghost btn--icon session__stop" type="button" data-action="stop" aria-label="Stop session" title="Stop session">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
+    </button>
+    <div class="session__status">
+      <span class="session__timer" aria-label="Session time" data-region="timer">00:00</span>
+      <span class="session__count" data-region="progress-text">0 of 0 done</span>
+    </div>
+    <button class="btn btn--primary btn--small session__finish" type="button" data-action="finish">Finish</button>
+    <span class="session__bar" aria-hidden="true"><span class="session__bar-fill" data-region="progress-bar"></span></span>
+  </div>
+  </div>
+
+  <p class="card__meta session__when"><span data-field="day"></span> · <span data-field="meta"></span></p>
+  <p class="session__summary" data-field="summary"></p>
+
+  <div class="session__gym row" data-region="gym">
+    <label class="field__label" for="gym-select">Gym</label>
+    <select class="input input--compact session__gym-select" id="gym-select">
+      <option value="city">City Gym</option>
+      <option value="home">Home</option>
+    </select>
+  </div>
+
+  <ol class="session__list" data-region="exercises"></ol>
+
+</section>
+
+<!-- Gym exercise card: closed by default, tap the head to open -->
+<template id="tpl-strength-exercise">
+  <li class="card exercise-card">
+    <details class="exercise-card__fold">
+      <summary class="exercise-card__head">
+        <span class="exercise-card__map" data-region="map" aria-hidden="true"></span>
+        <span class="stack exercise-card__title">
+          <span class="exercise-card__name" data-field="name"></span>
+          <span class="tag tag--warn exercise-card__swapped" data-field="swappedLabel" hidden></span>
+          <span class="exercise-card__target" data-field="target"></span>
+          <span class="card__meta exercise-card__done" data-field="done"></span>
+        </span>
+        <svg class="exercise-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+
+      <div class="exercise-card__body">
+        <p class="why" data-ai>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+          <span data-field="why"></span>
+        </p>
+        <p class="card__meta">Last time: <span data-field="last"></span></p>
+        <p class="card__meta" data-manual>Target set by you. Change the weights below if you want to go up.</p>
+
+        <table class="sets">
+          <thead>
+            <tr><th scope="col">Set</th><th scope="col">kg</th><th scope="col">Reps</th><th scope="col"><span class="visually-hidden">Done</span></th></tr>
+          </thead>
+          <tbody data-region="sets"></tbody>
+        </table>
+
+        <div class="exercise-card__links">
+          <a class="exercise-card__link" href="#/exercise/squat" data-region="how">How it’s done</a>
+          <button class="exercise-card__link" type="button" data-action="swap">Swap exercise</button>
+        </div>
+      </div>
+    </details>
+  </li>
+</template>
+
+<template id="tpl-set-row">
+  <tr class="sets__row">
+    <td class="sets__num" data-field="num"></td>
+    <td><input class="input input--compact sets__input" type="number" inputmode="decimal" step="0.5" aria-label="Weight in kg" data-input="weight"></td>
+    <td><input class="input input--compact sets__input" type="number" inputmode="numeric" aria-label="Reps" data-input="reps"></td>
+    <td><button class="btn btn--icon btn--small sets__check" type="button" aria-label="Mark set done">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+    </button></td>
+  </tr>
+</template>
+
+<!-- Stretching exercise card -->
+<template id="tpl-mobility-exercise">
+  <li class="card exercise-card exercise-card--mobility">
+    <div class="exercise-card__head">
+      <div class="stack exercise-card__title">
+        <span class="exercise-card__name" data-field="name"></span>
+        <span class="card__meta" data-field="hold"></span>
+      </div>
+      <button class="btn btn--icon sets__check" type="button" aria-label="Mark done">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+      </button>
+    </div>
+    <p class="why">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+      <span data-field="why"></span>
+    </p>
+  </li>
+</template>
+
+<template id="tpl-swap-sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="swap-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="swap-title">Swap exercise</h2>
+      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="card__meta" data-region="swap-intro"></p>
+    <label class="swap-missing">
+      <input type="checkbox" data-input="missing">
+      <span data-region="missing-label">We don’t have this here, don’t plan it again</span>
+    </label>
+    <div class="stack" data-region="swap-options"></div>
+    <div class="field">
+      <label class="field__label" for="swap-other">I did something else</label>
+      <input class="input" id="swap-other" placeholder="e.g. Smith machine squat">
+    </div>
+    <button class="btn btn--block" type="button" data-action="swap-other">Log what I did instead</button>
+  </div>
+</template>
+
+<template id="tpl-swap-option">
+  <button class="btn btn--block swap-option" type="button" data-field="name"></button>
+</template>
+
+<template id="tpl-stop-sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="stop-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="stop-title">Stop this session?</h2>
+    </div>
+    <p class="card__meta">Nothing from it is saved: the sets you ticked off are discarded and the session stays open in your plan.</p>
+    <button class="btn btn--block session__discard" type="button" data-action="discard">Stop and don’t record</button>
+    <button class="btn btn--primary btn--block" type="button" data-close>Keep going</button>
+    <p class="card__meta">Want a break instead? Just leave this page: the session keeps running and you can carry on later.</p>
+  </div>
+</template>

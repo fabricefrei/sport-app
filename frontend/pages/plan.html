@@ -1,0 +1,69 @@
+<section class="page timeline">
+  <header class="timeline__head">
+    <h1>Plan</h1>
+    <button class="btn btn--small" type="button" data-action="add-activity">+ Your activity</button>
+    <button class="btn btn--small btn--primary" type="button" data-action="add-session" data-manual>Add session</button>
+  </header>
+
+  <section class="card timeline__week">
+    <div class="timeline__week-nav">
+      <button class="btn btn--icon btn--ghost" type="button" data-action="prev-week" aria-label="Previous week">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <strong class="timeline__week-label" data-field="weekLabel"></strong>
+      <button class="btn btn--icon btn--ghost" type="button" data-action="next-week" aria-label="Next week">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <p class="timeline__progress-text"><strong data-field="doneCount"></strong> <span class="card__meta" data-field="doneTime"></span></p>
+    <div class="timeline__progress" aria-hidden="true"><span class="timeline__progress-fill" data-region="progress-fill"></span></div>
+    <div class="timeline__tools" data-ai>
+      <details class="timeline__why">
+        <summary>Why the week looks like this</summary>
+        <p data-field="splitWhy"></p>
+      </details>
+      <button class="btn btn--ghost btn--small" type="button" data-action="replan">Re-plan</button>
+    </div>
+  </section>
+
+  <ol class="timeline__days" data-region="days"></ol>
+
+  <details class="card timeline__next">
+    <summary><strong>Next week</strong> <span class="card__meta">draft, re-planned on Sunday evening</span></summary>
+    <ul class="timeline__next-list" data-region="next"></ul>
+  </details>
+</section>
+
+<template id="tpl-tl-day">
+  <li class="timeline__day">
+    <div class="timeline__date">
+      <span class="timeline__dow" data-field="day"></span>
+      <span class="timeline__dom" data-field="date"></span>
+    </div>
+    <div class="timeline__rail" aria-hidden="true"><span class="timeline__node"></span></div>
+    <div class="timeline__body">
+      <ul class="timeline__sessions" data-region="sessions"></ul>
+    </div>
+  </li>
+</template>
+
+<template id="tpl-tl-session">
+  <li>
+    <a class="timeline__session">
+      <span class="timeline__kind" data-field="kindLabel"></span>
+      <span class="timeline__main">
+        <strong data-field="title"></strong>
+        <span class="card__meta" data-field="meta"></span>
+      </span>
+      <span class="status" data-field="statusLabel"></span>
+    </a>
+  </li>
+</template>
+
+<template id="tpl-tl-rest">
+  <li class="timeline__rest">Rest day</li>
+</template>
+
+<template id="tpl-tl-next">
+  <li><span class="timeline__next-day" data-field="day"></span> <span data-field="title"></span></li>
+</template>

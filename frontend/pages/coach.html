@@ -1,0 +1,70 @@
+<section class="page coachx">
+  <header class="page__header">
+    <div>
+      <p class="page__eyebrow">Plan together</p>
+      <h1>Coach</h1>
+    </div>
+    <!-- A running session shows here instead of the bar above the tab bar, which would cover the message box. -->
+    <a class="resume-pill" href="#/session/gym-full" data-region="resume" hidden>
+      <span class="resume-pill__dot" aria-hidden="true"></span>
+      <span data-field="resumeTime">00:00</span>
+      <strong>Resume</strong>
+    </a>
+  </header>
+
+  <div class="coachx__context">
+    <span class="card__meta">The coach sees</span>
+    <a class="chip" href="#/profile">Your goal</a>
+    <a class="chip" href="#/profile">3 focus notes</a>
+    <a class="chip" href="#/plan">This week’s plan</a>
+    <a class="chip" href="#/activities">4 weeks of Garmin data</a>
+  </div>
+
+  <div class="coachx__actions" data-region="actions"></div>
+
+  <ol class="coachx__thread" data-region="thread" aria-live="polite"></ol>
+
+  <p class="card__meta coachx__disclaimer">Training suggestions, not medical advice. Changes only happen after you tap Apply.</p>
+
+  <!-- Glued to the bottom edge (above the tab bar; on the keyboard while typing) -->
+  <form class="coachx__composer" data-region="composer">
+    <label class="visually-hidden" for="coachx-input">Message the coach</label>
+    <input class="input coachx__input" id="coachx-input" placeholder="Tell the coach anything" autocomplete="off">
+    <button class="btn btn--icon coachx__mic" type="button" data-action="voice" aria-label="Speak instead of typing">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <button class="btn btn--primary" type="submit">Send</button>
+  </form>
+</section>
+
+<template id="tpl-action">
+  <button class="coachx__action" type="button">
+    <span class="coachx__action-icon" aria-hidden="true" data-field="icon"></span>
+    <span data-field="label"></span>
+  </button>
+</template>
+
+<template id="tpl-bubble">
+  <li class="bubble">
+    <p class="bubble__text" data-field="text"></p>
+  </li>
+</template>
+
+<template id="tpl-change-card">
+  <div class="change-card">
+    <p class="change-card__title">Next week, if you apply</p>
+    <ul class="change-card__list" data-region="rows"></ul>
+    <div class="row">
+      <button class="btn btn--primary btn--small" type="button" data-action="apply">Apply</button>
+      <button class="btn btn--small" type="button" data-action="tweak">Change something</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-change-row">
+  <li class="change-card__row">
+    <span class="change-card__day" data-field="day"></span>
+    <span class="change-card__from" data-field="from"></span>
+    <span class="change-card__to" data-field="to"></span>
+  </li>
+</template>
