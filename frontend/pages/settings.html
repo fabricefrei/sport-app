@@ -144,6 +144,63 @@
   </div>
 </template>
 
+<template id="tpl-mcp-sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mcp-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="mcp-title">Plan from an AI app</h2>
+      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="card__meta">An AI app you run yourself, such as Claude Code on your PC, can read your plan and training summaries and propose changes, with the same tools and the same checks as the coach. A change is saved only after you agreed, there or in the Coach screen here.</p>
+    <div class="field">
+      <label class="field__label" for="mcp-url">Server address (MCP over HTTP)</label>
+      <div class="settings__copy">
+        <input class="input" id="mcp-url" readonly>
+        <button class="btn" type="button" data-copy="mcp-url">Copy</button>
+      </div>
+    </div>
+    <div class="settings__new-key" data-region="mcp-new" hidden>
+      <div class="field">
+        <label class="field__label" for="mcp-key">Your new access key</label>
+        <div class="settings__copy">
+          <input class="input" id="mcp-key" readonly spellcheck="false">
+          <button class="btn" type="button" data-copy="mcp-key">Copy</button>
+        </div>
+        <span class="field__hint">Shown this one time. Give it to the AI app as the header <code>Authorization: Bearer &lt;key&gt;</code>. Treat it like a password.</span>
+      </div>
+      <div class="field">
+        <label class="field__label" for="mcp-command">For Claude Code, run this once</label>
+        <div class="settings__copy">
+          <input class="input" id="mcp-command" readonly spellcheck="false">
+          <button class="btn" type="button" data-copy="mcp-command">Copy</button>
+        </div>
+      </div>
+    </div>
+    <div class="section-title"><h3>Access keys</h3></div>
+    <p class="card__meta" data-region="mcp-empty" hidden>No access key yet. Make one for each AI app, so you can remove them one by one.</p>
+    <ul class="list" data-region="mcp-keys"></ul>
+    <form class="settings__key-form" data-region="mcp-form">
+      <div class="field">
+        <label class="field__label" for="mcp-name">Name of the AI app</label>
+        <input class="input" id="mcp-name" maxlength="64" placeholder="Claude Code on my PC" autocomplete="off">
+      </div>
+      <button class="btn btn--primary btn--block" type="submit">Make access key</button>
+    </form>
+  </div>
+</template>
+
+<template id="tpl-mcp-key">
+  <li class="list__item">
+    <div class="list__main">
+      <span class="integration__name" data-field="name"></span>
+      <span class="list__sub" data-field="used"></span>
+    </div>
+    <button class="btn btn--small" type="button" data-action="remove">Remove</button>
+  </li>
+</template>
+
 <template id="tpl-integration">
   <li class="list__item integration">
     <span class="integration__dot" aria-hidden="true"></span>

@@ -4,7 +4,7 @@ A self-hosted training planner for everything you do: gym, endurance and stretch
 
 It runs on a home NAS with Docker Compose and is reached privately over Tailscale. Garmin data is imported automatically, planned runs, rides and strength workouts are pushed to Garmin devices, and gym and stretching sessions are logged directly in the app.
 
-> Status: the design was approved on 2026-12-12 and the frontend is built (`frontend/`). It runs against the backend for everything that is not AI (sign in, plan, gym logging, gyms, profile, own activities). The AI features that need no weekly planning work too (same-day check-in, coach chat with confirm-first proposals, next weights and coach note after a session, provider connection test); they need an API key in `.env` (`ANTHROPIC_API_KEY`) or a self-hosted server in Settings. Garmin import works (official Personal API, read only; the worker imports every 30 minutes once a key is pasted in Settings › Connections). Weekly planning through the AI and the MCP server are not started yet; pushing workouts to Garmin devices is postponed. See [Screens](#screens) for the approved design.
+> Status: the design was approved on 2026-12-12 and the app is built end to end: a new user starts empty, sets a goal and training days, gets a week planned by the AI down to the exercise, logs gym sessions, marks endurance and stretching done, uploads or imports recordings and sees progress. AI features (weekly planning, same-day check-in, coach chat with confirm-first proposals, next weights and coach note) need an API key in `.env` (`ANTHROPIC_API_KEY`) or a self-hosted server in Settings. Garmin import uses the official Personal API (read only; the worker imports every 30 minutes once a key is pasted in Settings › Connections). The MCP server is built too: an AI app you run yourself plans with the same tools as the coach (see [Plan with me (MCP)](#plan-with-me-mcp)). Not tested against a live AI provider or live Garmin yet; pushing workouts to Garmin devices is postponed; the weekly review and the manual-mode plan builder are not built. See [Screens](#screens) for the approved design.
 
 ## Why
 
@@ -92,10 +92,10 @@ During a workout no tab in the bottom bar is highlighted.
    +----------------------------------------------------------+
             |                                      |
             v                                      v
-   +------------------+                  +------------------+
-   |  API (FastAPI)   |                  |  MCP server      |
-   +------------------+                  +------------------+
-            \__________ shared services ___________/
+   +----------------------------------------------------------+
+   |  api container (FastAPI): /api for the app, /mcp for AI  |
+   |  apps. One set of services and tools behind both.        |
+   +----------------------------------------------------------+
                     |            |             |
                     v            v             v
              PostgreSQL   AI provider    Garmin / Withings
@@ -214,7 +214,7 @@ sport-app/
 │   │   │   ├── fit.py            FIT decoder (records, laps, sessions; GPS never decoded)
 │   │   │   └── workout_metrics.py  Per-workout summaries: zones, NP, TSS, TRIMP, HR drift, intervals
 │   │   ├── mcp/
-│   │   │   └── server.py         MCP server exposing the tools
+│   │   │   └── server.py         MCP server at /mcp: the coach chat's tools for an AI app, behind an access key
 │   │   └── jobs/
 │   │       └── worker.py         Background loop: Garmin import for every connected user
 │   └── tests/
@@ -239,6 +239,20 @@ Frontend rules that keep this clean:
 4. **Phase 3:** manual mode (plan builder and editor, templates, no AI); history import from other apps; PWA polish; MCP access from the phone through Tailscale Funnel.
 
 Out of scope: maps, social features, nutrition.
+
+## Plan with me (MCP)
+
+The app has an MCP server at `<the app's address>/mcp` (inside the api container, no extra container). An AI app you run yourself connects to it and gets the coach chat's seven tools: read the profile, a week's plan, recent training and the exercise library; propose a profile change, an own activity or a week plan. It is the same code as the in-app coach (`services/coach_ai.chat_tools`), so the same checks, the same minimised summaries and the same confirm-first rule apply: a proposal is saved only after you agreed in the AI app (it calls again with `confirm=true`) or tapped Apply in the Coach screen. In manual mode the server shares nothing.
+
+1. In the app: Settings › Connections › MCP server › **Make access key**. The key is shown once; only its hash is stored. Make one per AI app and remove it there when you no longer need it.
+2. Give the AI app the address and the key as the header `Authorization: Bearer <key>`. Claude Code: `claude mcp add --transport http sport-app https://<your address>/mcp --header "Authorization: Bearer <key>"`. Other apps: add a remote (HTTP) MCP server with that address and header.
+3. Ask it, for example, "look at my week and my last sessions, and propose next week".
+
+Notes:
+
+- The AI app must be able to reach the address. Behind Tailscale that means an app on a device in your tailnet, such as Claude Code on your PC. Connectors added on claude.ai or in the phone app connect from Anthropic's servers and cannot reach a tailnet address; that would need Tailscale Funnel and is not set up.
+- What the AI app reads goes to that app's AI provider. Every call is listed under Me › What the coach sees as "Request from your AI app (MCP)".
+- Protocol: MCP over HTTP, stateless, on the official Python SDK (`mcp`); it answers the 2026-07-28 revision and apps that still open with the older handshake. `backend/app/mcp/server.py`, access keys in `services/mcp_tokens.py`, tests in `tests/test_mcp.py`.
 
 ## AI modes
 
@@ -270,7 +284,7 @@ These are working assumptions. Each one can be changed before the code that depe
 - The default AI provider is Claude with an Anthropic API key (pay-per-use), set in `.env`. A self-hosted model can replace it at any time.
 - With the Claude provider, the training and health data a planning call needs is sent to the Anthropic API; everything else stays on the NAS.
 - A self-hosted model needs its own hardware. The N100 has no GPU, so a model running on the NAS itself will be slow and noticeably weaker at multi-step planning; a GPU machine elsewhere in the tailnet works better.
-- "Plan with me" runs from an MCP client (such as Claude Desktop or Claude Code) on a device in the tailnet. Phone access to MCP waits for phase 3.
+- "Plan with me" runs from an MCP client (such as Claude Desktop or Claude Code) on a device in the tailnet. Phone access to MCP waits for phase 3 (Tailscale Funnel).
 - History from other apps is not imported in the MVP.
 - The training rules document starts from general best practice and is refined with your own notes.
 

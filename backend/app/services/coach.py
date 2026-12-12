@@ -32,7 +32,8 @@ NEVER_SENT = [
     "Other users' data",
 ]
 PURPOSES = {"checkin": "Re-plan after check-in", "plan_week": "Weekly planning", "coach_chat": "Coach chat",
-            "profile": "Understand your profile", "weights": "Next weights", "provider_test": "Connection test"}
+            "profile": "Understand your profile", "weights": "Next weights", "provider_test": "Connection test",
+            "mcp": "Request from your AI app (MCP)"}
 GROUPS = [  # group title, context keys in it
     ("Goal and week", ["today", "goal", "priorities", "constraints", "equipment_missing", "availability",
                        "own_activities"]),

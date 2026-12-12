@@ -171,6 +171,16 @@ export const mockApi = {
     return delay(mock.integrations);
   },
   syncGarmin: () => delay({ detail: 'Import started' }),
+  getMcpKeys: () => delay(mock.mcpKeys),
+  addMcpKey: (name) => {
+    mock.mcpKeys.push({ id: String(Date.now()), name: name.trim() || 'AI app', created: 'just now', lastUsed: '' });
+    return delay({ key: 'sport_sample-key-shown-once', keys: mock.mcpKeys });
+  },
+  removeMcpKey: (keyId) => {
+    const at = mock.mcpKeys.findIndex((k) => k.id === keyId);
+    if (at >= 0) mock.mcpKeys.splice(at, 1);
+    return delay(mock.mcpKeys);
+  },
   getAiProviders: () => delay(mock.aiProviders),
   getAiSettings: () => delay(aiSettings),
   saveAiSettings: (settings) => { Object.assign(aiSettings, settings); return delay(aiSettings); },

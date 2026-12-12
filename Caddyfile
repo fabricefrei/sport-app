@@ -4,7 +4,9 @@
 }
 
 :8080 {
-	handle /api/* {
+	# The app's API, and the MCP server for AI apps (same container).
+	@backend path /api/* /mcp
+	handle @backend {
 		reverse_proxy api:8000
 	}
 	handle {

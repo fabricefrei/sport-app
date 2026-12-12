@@ -269,9 +269,11 @@ export const gyms = [
 
 export const integrations = [
   { id: 'garmin', name: 'Garmin Connect', status: 'Not connected', detail: 'Paste your personal API key from Garmin Connect to import your activities.', ok: false },
-  { id: 'mcp', name: 'MCP server (plan from an AI app)', status: 'Not connected', detail: 'Not built yet. It will let an AI app plan with the same tools as the coach.', ok: false, ai: true },
+  { id: 'mcp', name: 'MCP server (plan from an AI app)', status: 'Ready', detail: '1 access key, last used 9 Dec 20:14.', ok: true, ai: true },
   { id: 'withings', name: 'Withings (partner)', status: 'Not connected', detail: 'Reads steps, heart rate, sleep and workouts from a ScanWatch 2.', ok: false },
 ];
+
+export const mcpKeys = [{ id: '1', name: 'Claude Desktop', created: '2 Dec 18:40', lastUsed: '9 Dec 20:14' }];
 
 // Exercise media: photos from free-exercise-db (public domain, Unlicense), muscles from the same dataset.
 // rig = keyframes for the drawn-figure template; only some exercises have one in the sample data.
