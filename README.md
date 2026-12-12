@@ -19,7 +19,7 @@ It runs on a home NAS with Docker Compose and is reached privately over Tailscal
 | Profile and goal | Goal, weekly time and preferred days are stated in plain language and can be changed at any time, either in the profile form or simply by telling the AI coach (in the app's coach chat, or from an MCP client such as Claude Desktop). The coach shows what it understood (goal, priorities, sessions per week, focus areas) and applies it only after you confirm. Every change re-plans, so a current plan always exists. |
 | Weekly plan | Each day gets a session: gym (exercises, sets, reps, target weight), endurance (type, duration, heart-rate zone or power), or stretching (routine with exercises and hold times). The AI picks the gym split from the time available. |
 | Exercise explanations | Every exercise links to a library entry: what it trains, how to do it, common mistakes, easier and harder variants. The AI writes missing explanations once and they are stored; in manual mode you can write your own. |
-| Exercise pictures | Three layers per gym exercise, see [Exercise visuals](#exercise-visuals). |
+| Exercise pictures | One drawn, animated figure per exercise in a single consistent style, plus a muscle map. See [Exercise visuals](#exercise-visuals). |
 | Gym logging | Weight, reps and effort (reps in reserve) per set, logged on the phone in the gym. |
 | Adaptive progression | No fixed rule. The AI sets next-session weights from logged sets, recent trends and active focus notes ("focus on legs", "neck hurts on the bike"), and says why in one line. The app only caps extreme jumps. In manual mode you set them, with last time and the trend shown. |
 | Focus notes and complaints | Each becomes an active note on the profile that shapes volume, exercise choice and progression until it is dropped. |
@@ -42,13 +42,11 @@ The coach reads this as: priority health and VO2max; strength maintained, with e
 
 ## Exercise visuals
 
-Chosen 2026-12-12. Every gym exercise shows up to three things, all from templates, no big media database and no AI-generated images:
+Decided 2026-12-12: every exercise is drawn in one consistent style. No photos, no videos from other sites, no AI-generated images.
 
-1. **Photos.** Start and end photo, shown as a loop. Taken from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain, about 880 exercises), only for exercises in use, stored under `frontend/assets/img/exercises/`. Popular animated GIF sets are copyrighted and are not used.
-2. **Muscle map.** One SVG body template (front and back) with a region per muscle. The exercise's primary and secondary muscles (from the dataset, or set by the AI or the user) light up. No drawing per exercise.
-3. **Drawn figure.** One side-view figure template (`js/components/figure.js`) animated in the browser. An exercise stores only a few keyframes of joint angles, a load type and the tempo. The AI writes these once for exercises that have no photo; they are validated (angle ranges, segment count) and stored like any other exercise data. In manual mode the figure is simply missing for exercises without keyframes.
-
-Direct AI image or GIF generation was rejected: frames are not consistent and the shown form can be wrong.
+1. **Animated figure.** One side-view figure template (`js/components/figure.js`) animated live in the browser. All exercises share the same body, colours and equipment drawings (barbell, dumbbell, cable, bench). An exercise stores only data: whether the figure stands or sits, two or three keyframes of joint angles, the equipment and the tempo. The worked muscles light up on the figure itself, and a faint line shows the path of the hands. The AI writes the keyframes once per exercise in use; they are validated (angle ranges, number of keyframes) and stored like any other exercise data. Without AI, a person can enter or adjust them.
+2. **Muscle map.** One SVG body template (front and back) with a shape per muscle. The exercise's primary and secondary muscles light up. No drawing per exercise.
+3. **Text.** Names, muscles and step-by-step instructions are seeded from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain); the AI writes the short "what it does" explanation once.
 
 ## Users and devices
 
@@ -128,7 +126,8 @@ sport-app/
 │   ├── pages/                    One HTML fragment per screen, loaded into index.html
 │   │   ├── today.html
 │   │   ├── plan.html
-│   │   ├── session.html
+│   │   ├── session.html          Gym and stretching sessions (logging)
+│   │   ├── workout.html          Run and ride workouts (zones, targets, results)
 │   │   ├── exercise.html
 │   │   ├── activities.html
 │   │   ├── progress.html
@@ -153,7 +152,6 @@ sport-app/
 │   │   └── utils/                Formatting (dates, weights, durations)
 │   └── assets/
 │       ├── icons/
-│       ├── img/exercises/    Start and end photos from free-exercise-db (public domain)
 │       └── svg/muscle-map.svg  Front and back body template, one region per muscle
 │
 ├── backend/
@@ -188,7 +186,7 @@ sport-app/
 │   └── tests/
 │
 ├── data/
-│   └── seed/                     Exercise library seed (free-exercise-db: names, muscles, instructions, photos) and stretching routines
+│   └── seed/                     Exercise library seed (free-exercise-db: names, muscles, instructions) and stretching routines
 │
 └── prototype/                    Clickable design prototype. Git-ignored, not on GitHub
 ```
