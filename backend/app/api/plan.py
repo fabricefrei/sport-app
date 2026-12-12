@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, BackgroundTasks, Response
 
 from app.api.deps import CurrentUser, DbDep
 from app.schemas.training import FeelIn, FinishIn, SetIn, SwapIn
@@ -50,9 +50,10 @@ def swap_exercise(slug: str, body: SwapIn, db: DbDep, user: CurrentUser):
 
 
 @router.post("/sessions/{slug}/finish")
-def finish_session(slug: str, body: FinishIn, db: DbDep, user: CurrentUser):
+def finish_session(slug: str, body: FinishIn, db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
     training.finish(db, user, slug, body.durationSeconds, body.feel)
-    coach_ai.next_weights(db, user, slug)  # best effort: never fails the finish
+    # After the response: the summary shows at once, the coach note appears once the AI is done.
+    tasks.add_task(coach_ai.next_weights_in_background, user.id, slug)
     return svc.result_view(db, user, slug)
 
 

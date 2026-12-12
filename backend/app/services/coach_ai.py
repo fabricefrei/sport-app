@@ -404,6 +404,16 @@ def next_weights(db: Session, user: User, slug: str) -> None:
         log.warning("next weights skipped for %s: %s", slug, clean(str(e)))
 
 
+def next_weights_in_background(user_id: int, slug: str) -> None:
+    """Runs after the finish response, in its own database session."""
+    from app.db import SessionLocal
+
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        if user is not None:
+            next_weights(db, user, slug)
+
+
 def _next_weights(db: Session, user: User, slug: str) -> None:
     s = db.scalar(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.slug == slug))
     result = db.scalar(select(SessionResult).where(SessionResult.user_id == user.id, SessionResult.session_id == s.id)) if s else None

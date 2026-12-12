@@ -15,7 +15,7 @@ const MOODS = [
 ];
 
 export async function init(root) {
-  const [week, profile] = await Promise.all([api.getWeek(), api.getProfile()]);
+  const [week, profile, me] = await Promise.all([api.getWeek(), api.getProfile(), api.getMe()]);
 
   // Today's gym session; on a day without one, the next planned gym session this week.
   const todayAt = Math.max(0, week.days.findIndex((d) => d.today));
@@ -26,7 +26,12 @@ export async function init(root) {
 
   const all = week.days.flatMap((d) => d.sessions.filter((s) => s.kind !== 'mobility'));
   const done = all.filter((s) => s.status === 'done').length;
+  const now = new Date();
+  const hour = now.getHours();
+  const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
   fill(root, {
+    date: now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
+    greeting: `Good ${part}, ${me.user.displayName}`,
     weekDone: `${done} of ${all.length} sessions done`,
     weekNote: week.split,
     meta: session ? `${session.minutes} min${session.gym ? ` · ${session.gym}` : ''}` : '',

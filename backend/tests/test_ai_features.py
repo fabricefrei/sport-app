@@ -245,7 +245,7 @@ def test_finish_writes_coach_note_and_sets_next_weight_within_the_cap(demo, use)
     add_upcoming_squat_session()
     r = finish_with_sets(demo)
     assert next_target()["weight"] == 85 and next_target()["why"] == "All sets solid."  # 130 kg was refused
-    assert r.status_code == 200 and r.json()["coachNote"] == "Solid session. Squat goes up a little."
+    assert r.status_code == 200  # the note is written after the response (background task)
     assert len(calls(purpose="weights")) == 3
     assert demo.get("/api/sessions/gym-full/result").json()["coachNote"].startswith("Solid")
 
