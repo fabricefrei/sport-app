@@ -138,6 +138,9 @@ sport-app/
 ├── .env.example                  Every setting, no real secrets
 ├── Caddyfile
 │
+├── deploy/
+│   └── omv-compose.yml           The same stack with full paths, for the OpenMediaVault compose plugin
+│
 ├── docs/
 │   ├── deploy-nas.md             Step-by-step setup on the NAS (port, Tailscale HTTPS, updates, backups)
 │   ├── architecture.md           Components, data flow, data model

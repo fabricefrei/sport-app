@@ -1,0 +1,60 @@
+# Sport App for the OMV compose plugin. Paste this into Services > Compose > Files.
+# The plugin keeps this file in its own folder, so every path points to the app folder in full.
+# Replace the folder path in all places if your folder is somewhere else.
+name: sport-app
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    env_file: "/srv/dev-disk-by-uuid-e108c2e5-68de-40b6-8f65-71fbb99cdfe4/Sport App/.env"   # POSTGRES_PASSWORD
+    environment:
+      POSTGRES_USER: sport
+      POSTGRES_DB: sport
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sport -d sport"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: "/srv/dev-disk-by-uuid-e108c2e5-68de-40b6-8f65-71fbb99cdfe4/Sport App/backend"
+    image: sport-app-api
+    pull_policy: build   # "Up" rebuilds from the files, so copying a new version over is enough
+    restart: unless-stopped
+    env_file: "/srv/dev-disk-by-uuid-e108c2e5-68de-40b6-8f65-71fbb99cdfe4/Sport App/.env"   # DATABASE_URL must point at db
+    volumes:
+      - "/srv/dev-disk-by-uuid-e108c2e5-68de-40b6-8f65-71fbb99cdfe4/Sport App/data:/srv/data:ro"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Garmin import (once it is merged): remove the # in front of these lines, of garmin-data at the
+  # bottom, and add "- garmin-data:/srv/garmin" under the api's volumes.
+  # worker:
+  #   image: sport-app-api
+  #   restart: unless-stopped
+  #   env_file: "/srv/dev-disk-by-uuid-e108c2e5-68de-40b6-8f65-71fbb99cdfe4/Sport App/.env"
+  #   volumes:
+  #     - garmin-data:/srv/garmin
+  #   command: ["python", "-m", "app.jobs.worker"]
+  #   depends_on:
+  #     - api
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"   # change the FIRST 8080 to a free port on the NAS
+    volumes:
+      - "/srv/dev-disk-by-uuid-e108c2e5-68de-40b6-8f65-71fbb99cdfe4/Sport App/Caddyfile:/etc/caddy/Caddyfile:ro"
+      - "/srv/dev-disk-by-uuid-e108c2e5-68de-40b6-8f65-71fbb99cdfe4/Sport App/frontend:/srv/frontend:ro"
+      - caddy-data:/data
+    depends_on:
+      - api
+
+volumes:
+  db-data:
+  caddy-data:
+  # garmin-data:   # remove the # together with the worker
