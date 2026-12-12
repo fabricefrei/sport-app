@@ -6,44 +6,53 @@ import { $, fill, renderList } from '../utils/dom.js';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export async function init(root, params) {
-  const id = params[0] ?? 'squat';
+  const id = params[0];
   const [media, details] = await Promise.all([api.getExerciseMedia(id), api.getExercise(id)]);
-  const full = id === 'squat'; // only Back squat has a full written entry in the sample data
 
-  fill(root, { name: media.name });
+  fill(root, { name: media.name, eyebrow: details.equipment ? `Exercise library · ${details.equipment}` : 'Exercise library' });
 
   // Muscle map from the SVG template
   await renderMuscleMap($(root, '[data-region="muscle-map"]'), media);
 
   // Start and end drawing, crossfading: Everkinetic where it exists, otherwise drawn by the coach.
+  // An exercise without either shows the muscle map and the steps only.
   const player = renderExerciseVisual($(root, '[data-region="figure"]'), media);
-  $(root, '[data-region="figure-caption"]').textContent = media.everkinetic
-    ? 'Start and end position. Worked muscles are on the map.'
-    : 'Start and end position, drawn by the coach because Everkinetic has no picture for this exercise.';
-  const toggle = $(root, '[data-action="toggle-figure"]');
-  const label = () => {
-    toggle.textContent = player.paused ? 'Play' : 'Pause';
-    toggle.setAttribute('aria-pressed', String(player.paused));
-  };
-  label();
-  toggle.addEventListener('click', () => { player.toggle(); label(); });
+  if (!player) {
+    $(root, '[data-region="figure-panel"]').hidden = true;
+  } else {
+    $(root, '[data-region="figure-caption"]').textContent = media.everkinetic
+      ? 'Start and end position. Worked muscles are on the map.'
+      : 'Start and end position, drawn by the coach because Everkinetic has no picture for this exercise.';
+    const toggle = $(root, '[data-action="toggle-figure"]');
+    const label = () => {
+      toggle.textContent = player.paused ? 'Play' : 'Pause';
+      toggle.setAttribute('aria-pressed', String(player.paused));
+    };
+    label();
+    toggle.addEventListener('click', () => { player.toggle(); label(); });
+  }
 
   renderList($(root, '[data-region="muscles"]'), 'tpl-muscle',
     [...media.primary, ...media.secondary].map((muscle) => ({ muscle })),
     (el, m) => { if (media.primary.includes(m.muscle)) el.classList.add('is-selected'); });
 
-  if (full) {
-    fill(root, { what: details.what, easier: details.easier, harder: details.harder });
-    renderList($(root, '[data-region="how"]'), 'tpl-text-item', details.how.map((text) => ({ text })));
-    renderList($(root, '[data-region="mistakes"]'), 'tpl-text-item', details.mistakes.map((text) => ({ text })));
+  // Text: what is written is shown; empty parts are left out instead of filled with placeholders.
+  fill(root, { what: details.what, easier: details.easier, harder: details.harder });
+  $(root, '[data-region="what"]').hidden = !details.what;
+  renderList($(root, '[data-region="how"]'), 'tpl-text-item', details.how.map((text) => ({ text })));
+  renderList($(root, '[data-region="mistakes"]'), 'tpl-text-item', details.mistakes.map((text) => ({ text })));
+  $(root, '[data-region="mistakes-card"]').hidden = !details.mistakes.length;
+  $(root, '[data-region="variants-card"]').hidden = !details.easier && !details.harder;
+  $(root, '[data-region="extra"]').hidden = !details.mistakes.length && !details.easier && !details.harder;
+
+  // Estimated max from your own logged sets: needs at least two sessions to draw a line.
+  if (details.history.length >= 2) {
     const first = details.history[0].e1rm;
     const last = details.history.at(-1).e1rm;
-    fill(root, { trend: `${last} kg now, +${last - first} kg since ${details.history[0].label}` });
+    const diff = Math.round((last - first) * 10) / 10;
+    fill(root, { trend: `${last} kg now, ${diff >= 0 ? '+' : ''}${diff} kg since ${details.history[0].label}` });
     drawChart(root, details.history);
   } else {
-    fill(root, { what: 'A written explanation like the one for Back squat would go here.' });
-    renderList($(root, '[data-region="how"]'), 'tpl-text-item', media.instructions.map((text) => ({ text })));
-    $(root, '[data-region="extra"]').hidden = true;
     $(root, '[data-region="history"]').hidden = true;
   }
 }

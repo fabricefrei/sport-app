@@ -30,14 +30,14 @@ def test_log_set_rejects_bad_input(demo, body):
 
 def test_swap_logs_what_was_actually_done_and_can_mark_equipment_missing(demo):
     gym_before = next(g for g in demo.get("/api/gyms").json() if g["active"])
-    r = demo.post("/api/sessions/gym-full/swap", json={"exercise": "squat", "name": "Goblet squat", "missing": True})
-    assert r.status_code == 200 and r.json()["swaps"] == {"squat": "Goblet squat"}
+    r = demo.post("/api/sessions/gym-full/swap", json={"exercise": "squat", "name": "Sandbag squat", "missing": True})
+    assert r.status_code == 200 and r.json()["swaps"] == {"squat": "Sandbag squat"}
     demo.post("/api/sessions/gym-full/sets", json=set_body(w=30, reps=10))
     from app.db import SessionLocal
     from app.models import SetLog
     from sqlalchemy import select
     with SessionLocal() as db:
-        log = db.scalar(select(SetLog).where(SetLog.exercise_name == "Goblet squat"))
+        log = db.scalar(select(SetLog).where(SetLog.exercise_name == "Sandbag squat"))
         assert log.planned_exercise_slug == "squat" and log.exercise_slug is None
     gym_after = next(g for g in demo.get("/api/gyms").json() if g["id"] == gym_before["id"])
     assert "Squat rack" in gym_after["missing"] and "Squat rack" not in gym_before["missing"]

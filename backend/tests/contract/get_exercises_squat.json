@@ -50,5 +50,7 @@
       "label": "10 Dec",
       "e1rm": 99
     }
-  ]
+  ],
+  "kind": "strength",
+  "equipment": "Barbell"
 }

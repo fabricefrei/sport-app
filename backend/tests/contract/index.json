@@ -11,7 +11,7 @@
   "POST /api/checkins": "post_checkins.json",
   "GET /api/exercises/squat": "get_exercises_squat.json",
   "GET /api/exercises/squat/media": "get_exercises_squat_media.json",
-  "GET /api/exercises/media": "get_exercises_media.json",
+  "GET /api/exercises/media?ids=squat,rdl,row,incline,pallof,facepull": "get_exercises_media.json",
   "GET /api/activities/weeks": "get_activities_weeks.json",
   "GET /api/activities/proposal": "get_activities_proposal.json",
   "GET /api/progress": "get_progress.json",

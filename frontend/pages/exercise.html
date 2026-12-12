@@ -1,17 +1,17 @@
 <section class="page exercise">
   <header class="page__header">
     <div>
-      <a class="back-link" href="#/session/gym-full" data-back>
+      <a class="back-link" href="#/plan" data-back>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        <span data-back-label>Full body B</span>
+        <span data-back-label>Plan</span>
       </a>
-      <p class="page__eyebrow">Exercise library</p>
+      <p class="page__eyebrow" data-field="eyebrow">Exercise library</p>
       <h1 data-field="name"></h1>
     </div>
   </header>
 
   <div class="exercise__media">
-    <figure class="card exercise__panel exercise__panel--figure">
+    <figure class="card exercise__panel exercise__panel--figure" data-region="figure-panel">
       <div class="figure" data-region="figure"></div>
       <figcaption class="exercise__figure-bar">
         <span class="card__meta" data-region="figure-caption"></span>
@@ -31,18 +31,20 @@
 
   <div class="grid-2">
     <section class="card">
-      <h2 data-region="what-title">What it does</h2>
-      <p data-field="what"></p>
+      <div data-region="what">
+        <h2>What it does</h2>
+        <p data-field="what"></p>
+      </div>
       <h2>How to do it</h2>
       <ol class="exercise__steps" data-region="how"></ol>
     </section>
 
     <div class="stack" data-region="extra">
-      <section class="card">
+      <section class="card" data-region="mistakes-card">
         <h2>Common mistakes</h2>
         <ul class="exercise__mistakes" data-region="mistakes"></ul>
       </section>
-      <section class="card">
+      <section class="card" data-region="variants-card">
         <h2>Variants</h2>
         <dl class="exercise__variants">
           <dt>Easier</dt><dd data-field="easier"></dd>
@@ -55,7 +57,7 @@
   <section class="card" data-region="history">
     <div class="section-title"><h2>Your estimated max</h2><span class="card__meta" data-field="trend"></span></div>
     <figure class="exercise__chart">
-      <svg viewBox="0 0 640 220" role="img" aria-label="Estimated one-rep max over the last six weeks" data-region="chart">
+      <svg viewBox="0 0 640 220" role="img" aria-label="Estimated one-rep max over time" data-region="chart">
         <g class="chart__grid" data-region="grid"></g>
         <polyline class="chart__line" data-region="line" points=""></polyline>
         <g data-region="dots"></g>

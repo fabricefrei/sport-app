@@ -87,7 +87,10 @@ const httpApi = {
   // Exercise library
   getExercise: (exerciseId) => get(`/exercises/${id(exerciseId)}`),
   getExerciseMedia: (exerciseId) => get(`/exercises/${id(exerciseId)}/media`),
-  getAllExerciseMedia: () => get('/exercises/media'),
+  // Muscles and drawing ids by exercise id, for the given exercises (a session's list).
+  getAllExerciseMedia: (ids = []) => get(`/exercises/media${ids.length ? `?ids=${ids.map(id).join(',')}` : ''}`),
+  // Library search: { q, muscle, kind } → [{ id, name, kind, primary, equipment, drawing }]
+  searchExercises: (query = {}) => get(`/exercises?${new URLSearchParams(query)}`),
 
   // Activities and own sports
   getActivityWeeks: () => get('/activities/weeks'),

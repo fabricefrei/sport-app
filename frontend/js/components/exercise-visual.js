@@ -2,10 +2,15 @@
 // - Everkinetic drawings (CC BY-SA 4.0) where the library has the exercise.
 // - Otherwise the coach's own drawing: the same figure template posed from the AI-written
 //   start and end keyframes, seen at an angle and drawn as black line art like Everkinetic.
+// - Neither: no drawing yet. Returns null; the page shows the muscle map and the steps only.
 // Returns { toggle, paused } so pages can pause the crossfade.
 import { renderLineFigure } from './line-figure.js';
 
 export function renderExerciseVisual(container, media) {
+  if (!media.everkinetic && !media.rig) {
+    container.replaceChildren();
+    return null;
+  }
   const wrap = document.createElement('div');
   wrap.className = 'ek';
   const frames = ['start', 'end'].map((phase) => {
@@ -21,7 +26,7 @@ export function renderExerciseVisual(container, media) {
   if (media.everkinetic) {
     ['relaxation', 'tension'].forEach((phase, i) => {
       const img = document.createElement('img');
-      img.src = `assets/everkinetic/${media.everkinetic.id}-${phase}.png`;
+      img.src = `assets/everkinetic/${media.everkinetic.id}-${phase}.svg`;
       img.alt = `${media.name}, ${i ? 'end' : 'start'} position`;
       frames[i].append(img);
     });

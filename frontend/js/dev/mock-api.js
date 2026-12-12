@@ -79,6 +79,7 @@ export const mockApi = {
   getExercise: (id) => delay(mock.exercises[id] ?? mock.exercises.squat),
   getExerciseMedia: (id) => delay(mock.exerciseMedia[id] ?? mock.exerciseMedia.squat),
   getAllExerciseMedia: () => delay(mock.exerciseMedia),
+  searchExercises: () => delay(Object.entries(mock.exerciseMedia).map(([id, m]) => ({ id, name: m.name, kind: 'strength', primary: m.primary, equipment: '', drawing: true }))),
 
   getActivityWeeks: () => delay(mock.activityWeeks),
   getActivityProposal: () => delay(pendingProposal),

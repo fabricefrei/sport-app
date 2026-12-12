@@ -91,7 +91,7 @@ def seed_sample(db: Session, user: User, today: dt.date | None = None, path: Pat
     for slug, m in data["exerciseMedia"].items():
         names[slug] = m["name"]
     for slug, name in names.items():
-        e = db.get(Exercise, slug) or Exercise(slug=slug)
+        e = db.get(Exercise, slug) or Exercise(slug=slug, source="sample")
         e.name = name
         info, media = data["exercises"].get(slug), data["exerciseMedia"].get(slug)
         if info:

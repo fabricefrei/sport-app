@@ -5,10 +5,9 @@ import { showToast } from '../components/toast.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
 export async function init(root, params = []) {
-  const id = params[0] ?? 'gym-full';
-  const [session, result, media, log] = await Promise.all([
-    api.getSession(id), api.getSessionResult(id), api.getAllExerciseMedia(), api.getSessionLog(id),
-  ]);
+  const id = params[0];
+  const [session, result, log] = await Promise.all([api.getSession(id), api.getSessionResult(id), api.getSessionLog(id)]);
+  const media = await api.getAllExerciseMedia(session.exercises.map((ex) => ex.id));
 
   fill(root, {
     day: result.when,
