@@ -151,6 +151,11 @@ const httpApi = {
   connectGarmin: (apiKey) => put('/integrations/garmin', { apiKey }),
   disconnectGarmin: () => del('/integrations/garmin'),
   syncGarmin: () => post('/integrations/garmin/sync'),
+  // Access keys for the MCP server (an AI app the user runs). [{ id, name, created, lastUsed }]; a key itself is
+  // returned once, by addMcpKey: { key, keys }.
+  getMcpKeys: () => get('/mcp/keys'),
+  addMcpKey: (name) => post('/mcp/keys', { name }),
+  removeMcpKey: (keyId) => del(`/mcp/keys/${id(keyId)}`),
   getAiProviders: () => get('/ai/providers'),
   testAiProvider: () => post('/ai/providers/test'),
   // { mode: 'ai' | 'manual', provider: 'anthropic' | 'openai_compatible', model, baseUrl }. Never a key: keys live in .env.

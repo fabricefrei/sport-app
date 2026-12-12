@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from app.api.deps import CurrentUser, DbDep
 from app.schemas.ai import AiSettingsIn
 from app.schemas.training import GymIn, MissingIn
-from app.services import ai_settings, coach_ai, gyms, integrations
+from app.services import ai_settings, coach_ai, gyms, integrations, mcp_tokens
 
 router = APIRouter(tags=["settings"])
 
@@ -56,6 +56,25 @@ def sync_garmin(db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
         raise HTTPException(status_code=409, detail="Garmin is not connected. Paste your key in Settings, Connections.")
     tasks.add_task(integrations.garmin_sync_in_background, user.id)
     return {"detail": "Import started"}
+
+
+class McpKeyIn(BaseModel):
+    name: str = Field(default="", max_length=64)
+
+
+@router.get("/mcp/keys")
+def get_mcp_keys(db: DbDep, user: CurrentUser):
+    return mcp_tokens.keys_view(db, user)
+
+
+@router.post("/mcp/keys")
+def add_mcp_key(body: McpKeyIn, db: DbDep, user: CurrentUser):
+    return mcp_tokens.create(db, user, body.name)
+
+
+@router.delete("/mcp/keys/{key_id}")
+def remove_mcp_key(key_id: str, db: DbDep, user: CurrentUser):
+    return mcp_tokens.remove(db, user, key_id)
 
 
 @router.get("/ai/providers")

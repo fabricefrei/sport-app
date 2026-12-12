@@ -6,15 +6,15 @@ from sqlalchemy.orm import Session
 from app.db import SessionLocal
 from app.integrations import garmin_api
 from app.models import Integration, User
-from app.services import garmin_sync
+from app.services import garmin_sync, mcp_tokens
 
 KINDS = {  # kind -> name shown, in display order
     "garmin": "Garmin Connect",
     "mcp": "MCP server (plan from an AI app)",
     "withings": "Withings (partner)",
 }
-STATUS_LABELS = {"connected": "Connected", "running": "Running", "off": "Not connected", "error": "Error"}
-OK_STATUSES = {"connected", "running"}
+STATUS_LABELS = {"connected": "Connected", "running": "Running", "ready": "Ready", "off": "Not connected", "error": "Error"}
+OK_STATUSES = {"connected", "running", "ready"}
 
 
 def integrations_view(db: Session, user: User) -> list[dict[str, Any]]:
@@ -27,8 +27,10 @@ def integrations_view(db: Session, user: User) -> list[dict[str, Any]]:
         if kind == "garmin" and status != "off" and not garmin_connected(user):
             # No key on this server (for example only the demo data says "connected"): say so.
             status, detail = "off", "Paste your personal API key from Garmin Connect to import your activities."
-        if kind == "mcp":  # there is no MCP server yet, whatever a stored row says
-            status, detail = "off", "Not built yet. It will let an AI app plan with the same tools as the coach."
+        if kind == "mcp":  # it runs inside the app; what counts is whether an AI app has a key
+            detail = mcp_tokens.status_text(db, user)
+            status = "ready" if detail else "off"
+            detail = detail or "Make an access key to plan from Claude or another AI app, with the same tools as the coach."
         item: dict[str, Any] = {
             "id": kind, "name": name, "status": STATUS_LABELS.get(status, status),
             "detail": detail, "ok": status in OK_STATUSES,

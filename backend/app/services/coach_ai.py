@@ -344,14 +344,17 @@ def _apply_plan(db: Session, user: User, msg: CoachMessage) -> dict[str, Any]:
     return out
 
 
-def send_message(db: Session, user: User, text: str) -> dict[str, Any]:
-    """Coach chat. Profile and own-activity changes become pending proposals; the user applies them."""
-    from app.services import planning  # late: it imports this module
+def pending_proposals(db: Session, user: User) -> dict[str, CoachMessage | None]:
+    return {k: _pending(db, user, k) for k in PROPOSAL_KINDS}
 
-    if not ai_on(db, user):
-        raise AiOff("The coach is switched off (manual mode).")
-    pending_before = {k: _pending(db, user, k) for k in PROPOSAL_KINDS}
-    shown: list[dict[str, Any]] = []  # proposals created in this turn, for the reply
+
+def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage | None],
+               shown: list[dict[str, Any]]) -> dict[str, planner.Handler]:
+    """The tools of the coach chat, also served by the MCP server: one set of handlers for both.
+
+    `pending_before` are the proposals that existed before this turn (only those can be confirmed);
+    `shown` collects the proposals made in this turn."""
+    from app.services import planning  # late: it imports this module
 
     def raw() -> dict[str, Any]:
         ctx, _ = build_context(coach_svc.raw_context(db, user))
@@ -434,9 +437,18 @@ def send_message(db: Session, user: User, text: str) -> dict[str, Any]:
         shown.append({"title": "Your activity, if you apply", "items": items})
         return {"saved": False, "shown_to_user": items, "next": "Ask the user to check it and apply it."}
 
-    handlers = {"get_profile": get_profile, "get_week_plan": get_week_plan, "get_recent_training": get_recent_training,
-                "search_exercises": search_exercises, "update_profile": update_profile,
-                "add_own_activity": add_own_activity, "propose_week_plan": propose_week_plan}
+    return {"get_profile": get_profile, "get_week_plan": get_week_plan, "get_recent_training": get_recent_training,
+            "search_exercises": search_exercises, "update_profile": update_profile,
+            "add_own_activity": add_own_activity, "propose_week_plan": propose_week_plan}
+
+
+def send_message(db: Session, user: User, text: str) -> dict[str, Any]:
+    """Coach chat. Profile, own-activity and plan changes become pending proposals; the user applies them."""
+    if not ai_on(db, user):
+        raise AiOff("The coach is switched off (manual mode).")
+    pending_before = pending_proposals(db, user)
+    shown: list[dict[str, Any]] = []  # proposals created in this turn, for the reply
+    handlers = chat_tools(db, user, pending_before, shown)
     turns, lead = _history(db, user)
     res = _run(db, user, "coach_chat", lead + text, handlers, system=planner.load_prompt("coach_chat"),
                timeout=get_settings().ai_timeout_seconds, history=turns, max_rounds=8, max_tokens=16000)

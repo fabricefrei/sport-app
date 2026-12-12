@@ -20,9 +20,12 @@ export async function init(root) {
     if (item.ai) el.setAttribute('data-ai', '');
     const button = $(el, '[data-action="manage"]');
     if (!item.ok) button.textContent = 'Connect';
-    button.addEventListener('click', () => (item.id === 'garmin'
-      ? manageGarmin(item, showIntegrations)
-      : showToast(`${item.name}: connection settings come later.`)));
+    if (item.id === 'mcp') button.textContent = item.ok ? 'Manage' : 'Set up';
+    button.addEventListener('click', () => {
+      if (item.id === 'garmin') manageGarmin(item, showIntegrations);
+      else if (item.id === 'mcp') manageMcp(() => api.getIntegrations().then(showIntegrations));
+      else showToast(`${item.name} is not built yet.`);
+    });
   });
   showIntegrations(integrations);
 
@@ -131,5 +134,59 @@ function manageGarmin(item, onChange) {
   });
   $(sheet, '[data-action="garmin-disconnect"]').addEventListener('click', () => {
     api.disconnectGarmin().then((items) => done(items, 'Garmin disconnected. Imported data is kept.')).catch(fail);
+  });
+}
+
+// MCP server: the address, and access keys for the AI apps that may use it. A key is shown once, when it is made.
+async function manageMcp(onChange) {
+  let keys;
+  try { keys = await api.getMcpKeys(); } catch (error) { showToast(error.message); return; }
+  const { root: sheet } = openSheet('tpl-mcp-sheet');
+  const url = `${location.origin}/mcp`;
+  $(sheet, '#mcp-url').value = url;
+  const fail = (error) => showToast(error.message);
+  const show = (items) => {
+    $(sheet, '[data-region="mcp-empty"]').hidden = items.length > 0;
+    renderList($(sheet, '[data-region="mcp-keys"]'), 'tpl-mcp-key', items, (el, key) => {
+      fill(el, { name: key.name, used: `Made ${key.created} · ${key.lastUsed ? `last used ${key.lastUsed}` : 'not used yet'}` });
+      const remove = $(el, '[data-action="remove"]');
+      remove.addEventListener('click', () => {
+        // Two taps: an AI app with this key stops working at once.
+        if (!remove.classList.contains('btn--danger')) {
+          remove.classList.add('btn--danger');
+          remove.textContent = 'Really remove';
+          return;
+        }
+        api.removeMcpKey(key.id).then((left) => { show(left); onChange(); showToast(`"${key.name}" can no longer connect.`); }).catch(fail);
+      });
+    });
+  };
+  show(keys);
+  $$(sheet, '[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+    const input = $(sheet, `#${button.dataset.copy}`);
+    input.select();
+    try {
+      await navigator.clipboard.writeText(input.value);
+      showToast('Copied.');
+    } catch {
+      showToast('Marked. Copy it with your keyboard or the menu.');
+    }
+  }));
+  const form = $(sheet, '[data-region="mcp-form"]');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = $(form, '#mcp-name');
+    try {
+      const made = await api.addMcpKey(name.value.trim());
+      name.value = '';
+      $(sheet, '#mcp-key').value = made.key;
+      $(sheet, '#mcp-command').value = `claude mcp add --transport http sport-app ${url} --header "Authorization: Bearer ${made.key}"`;
+      $(sheet, '[data-region="mcp-new"]').hidden = false;
+      show(made.keys);
+      onChange();
+      $(sheet, '#mcp-key').select();
+    } catch (error) {
+      fail(error);
+    }
   });
 }
