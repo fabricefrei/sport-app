@@ -1,0 +1,211 @@
+# Sport App
+
+A self-hosted training planner for everything you do: gym, endurance and stretching in one place, with one plan. Claude plans the training, adapts it to how you are progressing, and rewrites today's session when you are tired, strong or short on time.
+
+It runs on a home NAS with Docker Compose and is reached privately over Tailscale. Garmin data is imported automatically, planned runs, rides and strength workouts are pushed to Garmin devices, and gym and stretching sessions are logged directly in the app.
+
+> Status: planning. This README and [CLAUDE.md](CLAUDE.md) describe what will be built. No application code exists yet.
+
+## Why
+
+- Training is spread over several apps, and none of them holds a complete plan across strength, endurance and mobility.
+- There is plenty of training knowledge, but no plan that turns "I can train 5 times a week" into concrete sessions and keeps adjusting them.
+- A desk job means the plan has to fit real availability, and change when that changes.
+
+## What it does
+
+| Area | Behaviour |
+| --- | --- |
+| Profile and goal | Goal, weekly time and preferred days are stated in plain language ("5 sessions a week, light stretching every other day") and can be changed at any time. Every change re-plans, so a current plan always exists. |
+| Weekly plan | Each day gets a session: gym (exercises, sets, reps, target weight), endurance (type, duration, heart-rate zone or power), or stretching (routine with exercises and hold times). Claude picks the gym split from the time available. |
+| Exercise explanations | Every exercise links to a library entry: what it trains, how to do it, common mistakes, easier and harder variants. Seeded from [wger](https://github.com/wger-project/wger)'s Creative Commons exercise data; Claude writes missing explanations once and they are stored. |
+| Gym logging | Weight, reps and effort (reps in reserve) per set, logged on the phone in the gym. |
+| Adaptive progression | No fixed rule. Claude sets next-session weights from logged sets, recent trends and active focus notes ("focus on legs", "neck hurts on the bike"), and says why in one line. The app only caps extreme jumps. |
+| Focus notes and complaints | Each becomes an active note on the profile that shapes volume, exercise choice and progression until it is dropped. |
+| Gyms and equipment | Each gym starts with full equipment. "We don't have that here" removes the item for that gym from then on. "This machine is taken" swaps the exercise on the spot, and the log records what was actually done. |
+| Same-day check-in | "Feeling weak", "feeling strong", "only 20 minutes": Claude rewrites today's session and rebalances the rest of the week. |
+| Progress | Estimated max per lift, weekly sets per muscle group, pace or power at a given heart rate, adherence. Weekly check by Claude, deeper review every 4 weeks. |
+| Garmin | Activities (including FIT files) and health data are imported; planned workouts are pushed to Garmin Connect, which syncs them to the watch and bike computer. |
+| Two planning modes | "Plan for me": the app asks Claude through the API. "Plan with me": you talk to Claude (Claude Desktop or Claude Code) and it reads and writes the plan through the app's MCP server. Both use the same tools and rules. |
+| Several users | Separate accounts, profiles, plans and integrations, so a partner can use it too. |
+
+The planner gives training suggestions, not medical advice. No injuries are assumed unless they are entered as constraints.
+
+## Users and devices
+
+| User | Devices | Integration |
+| --- | --- | --- |
+| Main user | Garmin Epix Gen 2 (non-Pro), Garmin Edge 840 | Garmin import and workout push |
+| Partner (optional) | Withings ScanWatch 2 | Withings Public API, read-only. Withings cannot receive workouts, so the plan is followed in the app |
+
+## Architecture
+
+```
+ Phone / laptop (browser, PWA)          Claude Desktop / Claude Code
+            |                                      |
+            | HTTPS over Tailscale                 | MCP (streamable HTTP)
+            v                                      v
+   +----------------------------------------------------------+
+   |  Caddy: serves frontend/, proxies /api and /mcp          |
+   +----------------------------------------------------------+
+            |                                      |
+            v                                      v
+   +------------------+                  +------------------+
+   |  API (FastAPI)   |                  |  MCP server      |
+   +------------------+                  +------------------+
+            \__________ shared services ___________/
+                    |            |             |
+                    v            v             v
+             PostgreSQL     Claude API    Garmin / Withings
+                    ^
+                    |
+            +------------------+
+            |  Worker (jobs)   |  Garmin sync, weekly planning, reviews
+            +------------------+
+```
+
+- The app computes the numbers (load, volume, trends, adherence); Claude reasons over clean data and returns structured plans that the app validates before saving.
+- Claude only touches data through a defined set of tools. The same tool layer backs the in-app planner and the MCP server.
+- Everything runs on the NAS. Only planning requests leave it, to the Claude API.
+
+## Languages and tools
+
+| Part | Language / tool | Why |
+| --- | --- | --- |
+| Frontend | **JavaScript** (ES modules, no framework, no build step), HTML, CSS | Requested. Runs straight from static files, nothing to compile on the NAS, easy to read and change. A framework or bundler can be added later if the app outgrows this. |
+| Backend API | **Python 3.13**, FastAPI, Pydantic | The libraries this app depends on are Python first: [python-garminconnect](https://github.com/cyberjunky/python-garminconnect) (workout push), [fitdecode](https://github.com/polyvertex/fitdecode) (FIT files), the Anthropic SDK and the official MCP SDK. A Node backend would mean weaker or missing Garmin libraries. |
+| Database | PostgreSQL 17, SQLAlchemy 2, Alembic migrations | Relational data (users, plans, sets, activities) with real queries for trends. |
+| MCP server | Python, official MCP SDK | Shares the backend's services and tool definitions, so both planning modes behave the same. |
+| AI | Claude API through the Anthropic Python SDK, model `claude-opus-5-5` | Planning, check-ins, reviews, exercise explanations. |
+| Background jobs | Python worker with APScheduler | Garmin sync, weekly plan, 4-weekly review. |
+| Web server | Caddy | Serves the static frontend and proxies the API and MCP server from one origin. |
+| Deployment | Docker Compose on OpenMediaVault (Intel N100, 16 GB RAM) | Four small containers; well within the hardware. |
+| Remote access | Tailscale (`tailscale serve` for HTTPS) | Private access from phone and laptop. HTTPS is needed for the app to install as a PWA. |
+| Tests | pytest (backend), Playwright (frontend smoke tests) | |
+| Linting | ruff (Python), Prettier and ESLint (JavaScript) | |
+
+## Folder structure
+
+```
+sport-app/
+├── README.md
+├── CLAUDE.md                     Instructions for Claude Code working in this repo
+├── docker-compose.yml
+├── .env.example                  Every setting, no real secrets
+├── Caddyfile
+│
+├── docs/
+│   ├── architecture.md           Components, data flow, data model
+│   ├── planning-rules.md         The training rules Claude always reads when planning
+│   └── decisions/                One short file per architecture decision (ADR)
+│
+├── frontend/                     Static files, served as-is by Caddy
+│   ├── index.html                App shell only: header, navigation, <main> outlet
+│   ├── manifest.webmanifest      PWA manifest
+│   ├── service-worker.js         Offline cache for the shell
+│   ├── pages/                    One HTML fragment per screen, loaded into index.html
+│   │   ├── today.html
+│   │   ├── plan.html
+│   │   ├── session.html
+│   │   ├── exercise.html
+│   │   ├── activities.html
+│   │   ├── progress.html
+│   │   ├── coach.html
+│   │   ├── profile.html
+│   │   ├── gyms.html
+│   │   ├── settings.html
+│   │   └── login.html
+│   ├── css/
+│   │   ├── tokens.css            Colours, spacing, type scale (CSS custom properties)
+│   │   ├── base.css              Reset and element defaults
+│   │   ├── layout.css            Shell, navigation, grid
+│   │   ├── components.css        Buttons, cards, forms, chips, tables
+│   │   └── pages/                One stylesheet per page, same names as pages/
+│   ├── js/
+│   │   ├── app.js                Entry point: boots the shell and the router
+│   │   ├── router.js             Hash router: loads pages/<name>.html + js/pages/<name>.js
+│   │   ├── api.js                The only place that calls the backend (fetch wrapper)
+│   │   ├── state.js              Current user, active gym, small shared state
+│   │   ├── components/           Reusable UI pieces (set-row, session-card, check-in sheet …)
+│   │   ├── pages/                One module per page, same names as pages/; exports init()
+│   │   └── utils/                Formatting (dates, weights, durations)
+│   └── assets/
+│       ├── icons/
+│       └── img/
+│
+├── backend/
+│   ├── pyproject.toml
+│   ├── Dockerfile
+│   ├── alembic.ini
+│   ├── migrations/               Alembic migrations
+│   ├── app/
+│   │   ├── main.py               FastAPI app factory
+│   │   ├── config.py             Settings from environment variables
+│   │   ├── db.py                 Engine and session
+│   │   ├── models/               SQLAlchemy tables, one file per area
+│   │   ├── schemas/              Pydantic request and response models
+│   │   ├── api/                  Routers: auth, profile, plan, sessions, exercises, gyms, activities, checkins, progress
+│   │   ├── services/             Business logic: metrics, plan validation, progression caps, equipment
+│   │   ├── ai/
+│   │   │   ├── client.py         Claude API client and tool loop
+│   │   │   ├── tools.py          Tool definitions shared by the planner and the MCP server
+│   │   │   └── prompts/          System prompts as text files
+│   │   ├── integrations/
+│   │   │   ├── garmin/           Import (Personal API, FIT) and workout push
+│   │   │   ├── withings/         Partner import (phase 2)
+│   │   │   └── fit/              FIT parsing
+│   │   ├── mcp/
+│   │   │   └── server.py         MCP server exposing the tools
+│   │   └── jobs/
+│   │       └── worker.py         Scheduled jobs
+│   └── tests/
+│
+├── data/
+│   └── seed/                     Exercise library seed (from wger) and stretching routines
+│
+└── prototype/                    Clickable design prototype. Git-ignored, not on GitHub
+```
+
+Frontend rules that keep this clean:
+
+- `index.html` is only the shell. Every screen lives in `pages/` as its own HTML file, with a matching `js/pages/` module and `css/pages/` stylesheet of the same name.
+- No inline `<script>` or `style=""`. HTML holds structure, CSS holds looks, JS holds behaviour.
+- Only `js/api.js` talks to the backend.
+
+## Planned build order
+
+1. **Step 0, no code:** try an existing Garmin MCP server with Claude Desktop to seed the training rules.
+2. **MVP:** accounts and profiles from plain language; weekly plan down to the exercise through the Claude API; exercise library; gym logging with Claude-set next weights and focus notes; same-day check-in; Garmin import (Personal API, FIT upload as fallback); MCP server for "plan with me"; plan calendar with planned vs. done.
+3. **Phase 2:** push run, bike and strength workouts to Garmin; 4-weekly progress review with trends; readiness from sleep and HRV; Withings import for the partner.
+4. **Phase 3:** history import from other apps, PWA polish, MCP access from the phone through Tailscale Funnel.
+
+Out of scope: maps, social features, nutrition.
+
+## Garmin access
+
+| Route | Used for | Notes |
+| --- | --- | --- |
+| [Garmin Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) (official, since Oct 2026) | Reading activities, FIT files, health data | Personal API key created in Garmin Connect settings, valid 30 to 365 days. Exchanged for a 24 h access token. |
+| FIT file upload | Fallback import | Manual, always works. |
+| python-garminconnect (unofficial) | Pushing planned workouts | Needs Garmin login tokens on the NAS. Can break when Garmin changes its login. |
+
+## Assumptions not yet confirmed
+
+These are working assumptions. Each one can be changed before the code that depends on it is written.
+
+- Garmin login tokens for workout push are stored on the NAS, in a Docker volume, never in the repository.
+- The in-app planner uses an Anthropic API key with pay-per-use billing, set in `.env`.
+- Training and health data needed for planning is sent to the Claude API; everything else stays on the NAS.
+- "Plan with me" runs from Claude Desktop or Claude Code on a device in the tailnet. Phone access to MCP waits for phase 3.
+- History from other apps is not imported in the MVP.
+- The training rules document starts from general best practice and is refined with your own notes.
+
+## Running it
+
+Not yet available. Once the first version exists:
+
+```bash
+cp .env.example .env      # fill in secrets
+docker compose up -d
+tailscale serve --bg 443 http://localhost:8080
+```

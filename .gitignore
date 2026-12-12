@@ -1,0 +1,21 @@
+# Secrets
+.env
+*.env.local
+
+# Design prototype (local only for now)
+prototype/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / tooling
+node_modules/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
