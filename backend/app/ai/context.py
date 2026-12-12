@@ -1,0 +1,93 @@
+"""Builds the minimised context sent to the AI. Allow-list only: anything not listed here
+(name, birthday, location, GPS, raw heart-rate or power streams, ...) is dropped, at any depth."""
+
+from __future__ import annotations
+
+from typing import Any
+
+MAX_TEXT = 500
+MAX_ITEMS = 50
+
+# spec: "str" | "int" | "num" | "bool" | "strs" (list of str) | "nums" (map str -> number)
+#       | {"list": {field: spec}} | {"obj": {field: spec}}
+ALLOWED: dict[str, Any] = {
+    "today": "str",
+    "goal": "str",
+    "priorities": "strs",
+    "constraints": "strs",
+    "equipment_missing": "strs",
+    "availability": {"list": {"day": "str", "on": "bool", "minutes": "int"}},
+    "focus_notes": {"list": {"kind": "str", "text": "str", "since": "str"}},
+    "own_activities": {"list": {"title": "str", "schedule": "str", "weekday": "str", "date": "str",
+                                "minutes": "int", "intensity": "str", "loads": "strs"}},
+    "weekly_sets": "nums",  # muscle -> sets this week
+    "recent_sessions": {"list": {"date": "str", "kind": "str", "title": "str", "minutes": "int",
+                                 "feel": "str", "volume_kg": "num"}},
+    "power_summary": {"obj": {"ftp_w": "num", "avg_power_w": "num", "normalized_power_w": "num",
+                              "max_power_w": "num", "trend": "str"}},
+    "hr_summary": {"obj": {"resting_hr": "num", "avg_hr": "num", "max_hr": "num", "trend": "str"}},
+    "fitness": {"obj": {"vo2max": "num", "strength_score": "num"}},
+}
+
+LABELS = {
+    "today": "Today's date", "goal": "Your goal (your own words)", "priorities": "Priorities",
+    "constraints": "Constraints you entered", "equipment_missing": "Equipment marked missing",
+    "availability": "Days and time available", "focus_notes": "Focus notes and complaints",
+    "own_activities": "Your own activities", "weekly_sets": "Sets per muscle this week",
+    "recent_sessions": "Recent session summaries", "power_summary": "Power summary (no second-by-second data)",
+    "hr_summary": "Heart rate summary (no second-by-second data)", "fitness": "Fitness metrics (VO2max, strength score)",
+}
+
+
+def _scalar(v: Any, kind: str) -> Any:
+    ok = {"str": str, "bool": bool, "int": int, "num": (int, float)}[kind]
+    if isinstance(v, bool) and kind in ("int", "num"):
+        return None
+    if not isinstance(v, ok):
+        v = str(v) if kind == "str" and v is not None and isinstance(v, (int, float)) else v
+        if not isinstance(v, ok):
+            return None
+    return v[:MAX_TEXT] if isinstance(v, str) else v
+
+
+def _apply(value: Any, spec: Any) -> Any:
+    if isinstance(spec, str):
+        if spec == "strs":
+            if not isinstance(value, (list, tuple)):
+                return None
+            return [s[:MAX_TEXT] for s in value[:MAX_ITEMS] if isinstance(s, str)]
+        if spec == "nums":
+            if not isinstance(value, dict):
+                return None
+            return {str(k): v for k, v in list(value.items())[:MAX_ITEMS]
+                    if isinstance(v, (int, float)) and not isinstance(v, bool)}
+        return _scalar(value, spec)
+    if "list" in spec:
+        if not isinstance(value, (list, tuple)):
+            return None
+        rows = (_apply(r, {"obj": spec["list"]}) for r in value[:MAX_ITEMS])
+        return [r for r in rows if r]
+    if not isinstance(value, dict):
+        return None
+    out = {k: _apply(value[k], s) for k, s in spec["obj"].items() if k in value}
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def build_context(raw: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    """Return (context for the AI, human-readable list of what is sent)."""
+    ctx: dict[str, Any] = {}
+    sent: list[str] = []
+    for key, spec in ALLOWED.items():
+        if key not in raw:
+            continue
+        val = _apply(raw[key], spec)
+        if val in (None, [], {}, ""):
+            continue
+        ctx[key] = val
+        if isinstance(val, list):
+            sent.append(f"{LABELS[key]}: {len(val)} item{'s' if len(val) != 1 else ''}")
+        elif isinstance(val, dict):
+            sent.append(f"{LABELS[key]}: {', '.join(val)}")
+        else:
+            sent.append(f"{LABELS[key]}: {val}")
+    return ctx, sent

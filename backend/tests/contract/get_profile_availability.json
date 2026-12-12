@@ -1,0 +1,51 @@
+{
+  "days": [
+    {
+      "day": "Mon",
+      "on": true,
+      "slot": "After work · 60 min"
+    },
+    {
+      "day": "Tue",
+      "on": true,
+      "slot": "After work · 60 min"
+    },
+    {
+      "day": "Wed",
+      "on": false,
+      "slot": "Usually busy"
+    },
+    {
+      "day": "Thu",
+      "on": true,
+      "slot": "After work · 60 min"
+    },
+    {
+      "day": "Fri",
+      "on": true,
+      "slot": "After work · 60 min"
+    },
+    {
+      "day": "Sat",
+      "on": true,
+      "slot": "Flexible · up to 2 h"
+    },
+    {
+      "day": "Sun",
+      "on": false,
+      "slot": "Family day, sometimes free"
+    }
+  ],
+  "devices": [
+    {
+      "name": "Garmin Epix Gen 2",
+      "role": "Watch: runs, gym, sleep, HRV",
+      "status": "Synced 06:40"
+    },
+    {
+      "name": "Garmin Edge 840",
+      "role": "Bike computer: rides, power",
+      "status": "Synced 06:40"
+    }
+  ]
+}

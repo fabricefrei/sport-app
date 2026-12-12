@@ -281,10 +281,22 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 `frontend/js/config.js` switches between sample data and the real API (`USE_SAMPLE_DATA`).
 
-The full stack, once the backend exists:
+Backend (Python 3.13, PostgreSQL; tests start their own throwaway PostgreSQL 16):
+
+```bash
+cd backend
+uv venv && uv pip install -e ".[dev]"
+.venv/bin/pytest -q                                   # tests
+DATABASE_URL=postgresql+psycopg://... .venv/bin/alembic upgrade head   # migrations
+.venv/bin/python -m app.cli create-user dirk --name "Dirk"             # prompts for password
+.venv/bin/uvicorn app.main:app --reload               # API on :8000
+```
+
+The full stack:
 
 ```bash
 cp .env.example .env      # fill in secrets
-docker compose up -d
+docker compose up -d      # db, api (migrates on start), caddy on :8080
+docker compose exec api python -m app.cli create-user dirk --name "Dirk"
 tailscale serve --bg 443 http://localhost:8080
 ```

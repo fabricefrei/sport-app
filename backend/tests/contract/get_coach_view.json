@@ -1,0 +1,44 @@
+{
+  "provider": "Claude (Anthropic API)",
+  "leavesNetwork": true,
+  "lastCall": {
+    "when": "Today 07:02",
+    "purpose": "Re-plan after check-in “Sore”",
+    "size": "2.1 kB"
+  },
+  "sent": [
+    {
+      "group": "Goal and week",
+      "items": [
+        "Your goal text and what the coach understood",
+        "Available days and time windows",
+        "Your sports and classes: type, length, intensity, loaded areas"
+      ]
+    },
+    {
+      "group": "Focus and check-ins",
+      "items": [
+        "Active focus notes and complaints",
+        "Today’s check-in (strong, weak, short on time, sore)"
+      ]
+    },
+    {
+      "group": "Training summaries",
+      "items": [
+        "Last 4 weeks: sessions, minutes and load per day",
+        "Endurance per workout: time in heart-rate and power zones, average and normalized power, average heart rate, each interval’s power and heart rate, training load",
+        "Trends: FTP, threshold heart rate, VO2max estimate, heart-rate drift on long rides, easy pace",
+        "Gym: exercise, sets, reps and weight of the last 3 sessions"
+      ]
+    }
+  ],
+  "never": [
+    "Your name, email and birthday",
+    "Where you trained: GPS tracks, places, gym names",
+    "The second-by-second heart rate and power recordings (the app works out the numbers above from them at home)",
+    "Sleep and body measurements",
+    "Garmin and Withings logins",
+    "Your partner’s data"
+  ],
+  "sample": "{\n  \"user\": \"u1\",\n  \"goal\": \"Health first, raise VO2max; keep strength; improve core, neck, legs for cycling\",\n  \"week\": { \"available\": [\"Mon 17-20\", \"Tue 17-20\", \"Wed 17-20\", \"Thu 17-20\", \"Sat or Sun\"] },\n  \"fixed\": [{ \"type\": \"volleyball\", \"min\": 90, \"intensity\": \"hard\", \"loads\": [\"legs\", \"shoulders\"] }],\n  \"focus\": [\"core, neck, legs\", \"complaint: neck stiff on long rides\"],\n  \"checkin\": { \"today\": \"sore\", \"areas\": [\"legs\"], \"level\": \"quite\" },\n  \"last4Weeks\": { \"sessions\": 19, \"zoneMinutes\": { \"z1z2\": 412, \"z3\": 38, \"z4z5\": 46 }, \"vo2max\": 46, \"ftp\": 238 },\n  \"lastIntervals\": { \"type\": \"5 x 4 min run\", \"hrAvg\": [161, 164, 166, 167, 168], \"hrMax\": 176, \"paceAvg\": \"4:12\" },\n  \"lastLongRide\": { \"min\": 112, \"np\": 196, \"avgHr\": 131, \"hrDriftPct\": 3.1, \"load\": 118 },\n  \"gym\": [{ \"exercise\": \"back squat\", \"sets\": [[5, 80], [5, 80], [5, 82.5]] }]\n}"
+}

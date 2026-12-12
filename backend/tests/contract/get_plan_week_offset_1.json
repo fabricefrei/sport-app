@@ -1,0 +1,42 @@
+[
+  {
+    "day": "Mon",
+    "kind": "strength",
+    "title": "Full body A (short, before dance class)"
+  },
+  {
+    "day": "Mon",
+    "kind": "other",
+    "title": "Dance class 18:00"
+  },
+  {
+    "day": "Tue",
+    "kind": "other",
+    "title": "Volleyball 19:30 (counts as the hard day)"
+  },
+  {
+    "day": "Wed",
+    "kind": "endurance",
+    "title": "VO2max intervals 6 × 3 min (bike), moved from Tue"
+  },
+  {
+    "day": "Thu",
+    "kind": "endurance",
+    "title": "Easy run · Zone 2, 50 min"
+  },
+  {
+    "day": "Fri",
+    "kind": "strength",
+    "title": "Full body B"
+  },
+  {
+    "day": "Sat",
+    "kind": "mobility",
+    "title": "Stretch 15 min, legs fresh for the hike"
+  },
+  {
+    "day": "Sun",
+    "kind": "other",
+    "title": "Hike with friends, about 4 h (replaces the long ride)"
+  }
+]

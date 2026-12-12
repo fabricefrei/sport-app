@@ -1,0 +1,136 @@
+import json
+from types import SimpleNamespace as NS
+
+import pytest
+
+from app.ai.providers import get_provider
+from app.ai.providers import anthropic as anth
+from app.ai.providers import openai_compatible as oai
+from app.ai.providers.base import Message, ProviderError, ToolCall, ToolDef, ToolResult
+
+TOOL = ToolDef("set_next_weights", "d", {"type": "object", "properties": {}})
+
+
+class Block(NS):
+    def model_dump(self, **kw):
+        return {k: v for k, v in vars(self).items() if v is not None}
+
+
+def test_factory():
+    assert get_provider("anthropic", api_key="k").model == "claude-opus-5-5"
+    p = get_provider("openai_compatible", "llama3", "http://localhost:11434/v1")
+    assert p.model == "llama3"
+    with pytest.raises(ProviderError):
+        get_provider("openai_compatible", "m")
+    with pytest.raises(ProviderError):
+        get_provider("nope")
+
+
+# ---- Anthropic -----------------------------------------------------------------------------
+def anthropic_client(content, stop="tool_use", **extra):
+    seen = {}
+
+    def create(**kw):
+        seen.update(kw)
+        return NS(content=content, stop_reason=stop, model="claude-opus-5-5", stop_details=extra.get("details"),
+                  usage=NS(input_tokens=100, output_tokens=20, cache_read_input_tokens=5, cache_creation_input_tokens=0))
+
+    return NS(beta=NS(messages=NS(create=create))), seen
+
+
+def test_anthropic_request_and_response_mapping():
+    content = [Block(type="thinking", thinking="hm", signature="sig"),
+               Block(type="text", text="ok"),
+               Block(type="tool_use", id="tu1", name="set_next_weights", input={"reps": 5})]
+    client, seen = anthropic_client(content)
+    p = anth.AnthropicProvider(client=client)
+    r = p.complete("sys", [Message("user", text="hi")], [TOOL], 1000)
+    assert seen["model"] == "claude-opus-5-5" and seen["thinking"] == {"type": "adaptive"}
+    for banned in ("temperature", "top_p", "top_k", "tool_choice"):
+        assert banned not in seen
+    assert seen["fallbacks"] == "default" and anth.FALLBACK_BETA in seen["betas"]
+    assert seen["tools"][0]["input_schema"] == TOOL.input_schema
+    assert r.stop_reason == "tool_use" and r.text == "ok"
+    assert r.tool_calls == [ToolCall("tu1", "set_next_weights", {"reps": 5})]
+    assert (r.usage.input_tokens, r.usage.output_tokens) == (105, 20)
+    # follow-up turn: thinking block replayed unchanged, tool_result first
+    client2, seen2 = anthropic_client([Block(type="text", text="done")], "end_turn")
+    p.client = client2
+    p.complete("sys", [Message("user", text="hi"), r.message,
+                       Message("user", text="extra", tool_results=[ToolResult("tu1", "{}"), ToolResult("x", "bad", True)])], [TOOL])
+    msgs = seen2["messages"]
+    assert msgs[1]["content"][0] == {"type": "thinking", "thinking": "hm", "signature": "sig"}
+    assert [b["type"] for b in msgs[2]["content"]] == ["tool_result", "tool_result", "text"]
+    assert msgs[2]["content"][1]["is_error"] is True
+
+
+def test_anthropic_refusal_and_error():
+    client, _ = anthropic_client([], "refusal", details=NS(category="cyber"))
+    r = anth.AnthropicProvider(client=client).complete("s", [Message("user", text="x")], [])
+    assert r.stop_reason == "refusal" and r.stop_detail == "cyber"
+
+    import anthropic
+    def boom(**kw):
+        raise anthropic.APIError("down", None, body=None)
+    with pytest.raises(ProviderError):
+        anth.AnthropicProvider(client=NS(beta=NS(messages=NS(create=boom)))).complete("s", [Message("user", text="x")], [])
+
+
+def test_anthropic_merges_consecutive_user_turns_and_fallback_echo():
+    out = anth.to_api_messages([Message("user", text="a"), Message("user", text="b")])
+    assert len(out) == 1 and len(out[0]["content"]) == 2
+    blocks = [{"type": "thinking"}, {"type": "text", "text": "t"}, {"type": "fallback"}, {"type": "thinking"}]
+    echoed = anth._echo_blocks(blocks)
+    assert [b["type"] for b in echoed] == ["text", "fallback", "thinking"]
+
+
+# ---- OpenAI-compatible -----------------------------------------------------------------------
+def openai_client(message, finish="stop"):
+    seen = {}
+
+    def create(**kw):
+        seen.update(kw)
+        return NS(model="llama3", choices=[NS(message=message, finish_reason=finish)],
+                  usage=NS(prompt_tokens=11, completion_tokens=7))
+
+    return NS(chat=NS(completions=NS(create=create))), seen
+
+
+def tc(args, id="t1"):
+    return NS(id=id, function=NS(name="set_next_weights", arguments=args))
+
+
+def test_openai_mapping_roundtrip():
+    client, seen = openai_client(NS(content=None, refusal=None, tool_calls=[tc('{"reps": 5}')]), "stop")
+    p = oai.OpenAICompatibleProvider("llama3", "http://x/v1", client=client)
+    r = p.complete("sys", [Message("user", text="hi")], [TOOL], 500)
+    assert seen["tools"] == [{"type": "function", "function": {"name": "set_next_weights", "description": "d",
+                                                                 "parameters": TOOL.input_schema}}]
+    assert r.stop_reason == "tool_use" and r.tool_calls[0].arguments == {"reps": 5}
+    assert (r.usage.input_tokens, r.usage.output_tokens) == (11, 7)
+    p.complete("sys", [Message("user", text="hi"), r.message, Message("user", tool_results=[ToolResult("t1", "{}")])], [TOOL])
+    m = seen["messages"]
+    assert m[0] == {"role": "system", "content": "sys"}
+    assert m[2]["tool_calls"][0]["function"]["arguments"] == json.dumps({"reps": 5})
+    assert m[3] == {"role": "tool", "tool_call_id": "t1", "content": "{}"}
+
+
+def test_openai_invalid_json_is_retryable_error():
+    client, _ = openai_client(NS(content="", refusal=None, tool_calls=[tc('{"reps": 5')]), "tool_calls")
+    p = oai.OpenAICompatibleProvider("m", "http://x/v1", client=client)
+    with pytest.raises(ProviderError) as e:
+        p.complete("s", [Message("user", text="x")], [TOOL])
+    assert e.value.retryable and e.value.code == "invalid_tool_arguments"
+
+
+def test_openai_text_only_and_sdk_error():
+    client, _ = openai_client(NS(content="hello", refusal=None, tool_calls=None), "length")
+    r = oai.OpenAICompatibleProvider("m", "http://x/v1", client=client).complete("s", [Message("user", text="x")], [])
+    assert r.text == "hello" and r.stop_reason == "max_tokens"
+
+    import openai
+    def boom(**kw):
+        raise openai.APIError("down", NS(headers={}), body=None)
+    bad = NS(chat=NS(completions=NS(create=boom)))
+    with pytest.raises(ProviderError):
+        oai.OpenAICompatibleProvider("m", "http://x/v1", client=bad).complete("s", [Message("user", text="x")], [])

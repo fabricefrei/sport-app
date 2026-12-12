@@ -1,0 +1,24 @@
+[
+  {
+    "id": "garmin",
+    "name": "Garmin Connect",
+    "status": "Connected",
+    "detail": "Personal API key valid for 182 more days. Last sync 06:40. Workouts pushed to Epix Gen 2 and Edge 840.",
+    "ok": true
+  },
+  {
+    "id": "mcp",
+    "name": "MCP server (plan from an AI app)",
+    "status": "Running",
+    "detail": "For Claude Desktop or any MCP client in your tailnet: https://nas.tailnet.ts.net/mcp",
+    "ok": true,
+    "ai": true
+  },
+  {
+    "id": "withings",
+    "name": "Withings (partner)",
+    "status": "Not connected",
+    "detail": "Reads steps, heart rate, sleep and workouts from a ScanWatch 2.",
+    "ok": false
+  }
+]

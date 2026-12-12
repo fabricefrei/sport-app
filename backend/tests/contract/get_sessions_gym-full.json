@@ -1,0 +1,112 @@
+{
+  "id": "gym-full",
+  "kind": "strength",
+  "title": "Full body B",
+  "day": "Saturday 12 Dec · moved from Friday",
+  "minutes": 55,
+  "gym": "City Gym",
+  "summary": "Keeps your strength with the extra work you asked for: legs, core and neck. Kept to 55 min so Sunday’s long ride stays fresh.",
+  "exercises": [
+    {
+      "id": "squat",
+      "name": "Back squat",
+      "muscles": "Quads, glutes, core",
+      "sets": 4,
+      "reps": 6,
+      "weight": 82.5,
+      "rest": 150,
+      "equipment": "Squat rack",
+      "last": "80 kg × 6, 6, 6, 5",
+      "why": "+2.5 kg: all sets were solid, and leg strength carries over to climbing on the bike.",
+      "swaps": [
+        "Hack squat (machine)",
+        "Leg press",
+        "Goblet squat"
+      ]
+    },
+    {
+      "id": "rdl",
+      "name": "Romanian deadlift",
+      "muscles": "Hamstrings, glutes, lower back",
+      "sets": 3,
+      "reps": 8,
+      "weight": 70,
+      "rest": 120,
+      "equipment": "Barbell",
+      "last": "70 kg × 8, 8, 7",
+      "why": "Same weight: the last set fell short, so we aim to own all 24 reps first.",
+      "swaps": [
+        "Dumbbell RDL",
+        "Seated leg curl",
+        "Cable pull-through"
+      ]
+    },
+    {
+      "id": "row",
+      "name": "Seated cable row",
+      "muscles": "Mid back, lats, rear shoulders",
+      "sets": 3,
+      "reps": 10,
+      "weight": 55,
+      "rest": 90,
+      "equipment": "Cable row",
+      "last": "52.5 kg × 10, 10, 10",
+      "why": "+2.5 kg: easy last time. Mid-back strength helps hold your head up on the bike.",
+      "swaps": [
+        "Chest-supported dumbbell row",
+        "Machine row",
+        "Inverted row"
+      ]
+    },
+    {
+      "id": "incline",
+      "name": "Incline dumbbell press",
+      "muscles": "Upper chest, front shoulders, triceps",
+      "sets": 3,
+      "reps": 10,
+      "weight": 22,
+      "rest": 90,
+      "equipment": "Dumbbells + bench",
+      "last": "22 kg × 10, 9, 8",
+      "why": "Maintenance: same weight, upper body is not a priority right now.",
+      "swaps": [
+        "Incline machine press",
+        "Push-ups (feet raised)"
+      ]
+    },
+    {
+      "id": "pallof",
+      "name": "Pallof press",
+      "muscles": "Deep core, obliques",
+      "sets": 3,
+      "reps": 10,
+      "weight": 15,
+      "rest": 60,
+      "equipment": "Cable station",
+      "perSide": true,
+      "last": "12.5 kg × 10, 10, 10 per side",
+      "why": "+2.5 kg: anti-rotation core strength keeps your upper body quiet on the bike.",
+      "swaps": [
+        "Band Pallof press",
+        "Side plank",
+        "Dead bug"
+      ]
+    },
+    {
+      "id": "facepull",
+      "name": "Face pull",
+      "muscles": "Rear shoulders, upper back, neck support",
+      "sets": 3,
+      "reps": 15,
+      "weight": 20,
+      "rest": 60,
+      "equipment": "Cable + rope",
+      "last": "17.5 kg × 15, 15, 15",
+      "why": "Neck and upper back, one of your focus areas: strengthens what holds your shoulders and head on the bike.",
+      "swaps": [
+        "Band pull-apart",
+        "Reverse fly (dumbbells)"
+      ]
+    }
+  ]
+}

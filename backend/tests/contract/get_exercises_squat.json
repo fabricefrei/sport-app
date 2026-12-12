@@ -1,0 +1,54 @@
+{
+  "name": "Back squat",
+  "muscles": [
+    "Quadriceps",
+    "Glutes",
+    "Adductors",
+    "Core"
+  ],
+  "what": "The main lower-body strength exercise. It builds the leg strength that also carries you up climbs on the bike, and loads the bones and core.",
+  "how": [
+    "Bar on the upper back, hands just outside the shoulders.",
+    "Feet shoulder-width, toes slightly out. Brace your belly as if about to be punched.",
+    "Sit down between your heels, knees tracking over the toes.",
+    "Go as deep as you can with a neutral back, then drive up through the whole foot."
+  ],
+  "mistakes": [
+    "Knees collapsing inwards",
+    "Heels lifting",
+    "Lower back rounding at the bottom",
+    "Holding your breath without bracing"
+  ],
+  "easier": "Goblet squat",
+  "harder": "Pause squat",
+  "history": [
+    {
+      "label": "2 Nov",
+      "e1rm": 88
+    },
+    {
+      "label": "9 Nov",
+      "e1rm": 90
+    },
+    {
+      "label": "16 Nov",
+      "e1rm": 90
+    },
+    {
+      "label": "23 Nov",
+      "e1rm": 93
+    },
+    {
+      "label": "30 Nov",
+      "e1rm": 94
+    },
+    {
+      "label": "7 Dec",
+      "e1rm": 97
+    },
+    {
+      "label": "10 Dec",
+      "e1rm": 99
+    }
+  ]
+}

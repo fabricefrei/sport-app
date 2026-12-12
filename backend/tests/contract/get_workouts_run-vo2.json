@@ -1,0 +1,197 @@
+{
+  "id": "run-vo2",
+  "sport": "Run",
+  "title": "VO2max intervals 5 × 4 min",
+  "day": "Tuesday 8 Dec",
+  "status": "done",
+  "minutes": 45,
+  "device": "Epix Gen 2",
+  "deviceStatus": "Synced from Garmin",
+  "summary": "Your one hard session of the week. Four-minute efforts near your maximum heart rate are the most direct way to raise VO2max.",
+  "steps": [
+    {
+      "label": "Warm-up",
+      "minutes": 12,
+      "zone": 2,
+      "target": "Easy jog, HR below 140",
+      "kind": "warmup"
+    },
+    {
+      "label": "Interval 1",
+      "minutes": 4,
+      "zone": 5,
+      "target": "HR 166–176 · pace 4:05–4:15 /km",
+      "kind": "work"
+    },
+    {
+      "label": "Recovery",
+      "minutes": 3,
+      "zone": 1,
+      "target": "Walk or very easy jog",
+      "kind": "recover"
+    },
+    {
+      "label": "Interval 2",
+      "minutes": 4,
+      "zone": 5,
+      "target": "HR 166–176 · pace 4:05–4:15 /km",
+      "kind": "work"
+    },
+    {
+      "label": "Recovery",
+      "minutes": 3,
+      "zone": 1,
+      "target": "Walk or very easy jog",
+      "kind": "recover"
+    },
+    {
+      "label": "Interval 3",
+      "minutes": 4,
+      "zone": 5,
+      "target": "HR 166–176 · pace 4:05–4:15 /km",
+      "kind": "work"
+    },
+    {
+      "label": "Recovery",
+      "minutes": 3,
+      "zone": 1,
+      "target": "Walk or very easy jog",
+      "kind": "recover"
+    },
+    {
+      "label": "Interval 4",
+      "minutes": 4,
+      "zone": 5,
+      "target": "HR 166–176 · pace 4:05–4:15 /km",
+      "kind": "work"
+    },
+    {
+      "label": "Recovery",
+      "minutes": 3,
+      "zone": 1,
+      "target": "Walk or very easy jog",
+      "kind": "recover"
+    },
+    {
+      "label": "Interval 5",
+      "minutes": 4,
+      "zone": 5,
+      "target": "HR 166–176 · pace 4:05–4:15 /km",
+      "kind": "work"
+    },
+    {
+      "label": "Cool-down",
+      "minutes": 8,
+      "zone": 1,
+      "target": "Easy jog, then walk",
+      "kind": "cooldown"
+    }
+  ],
+  "actual": {
+    "hr": [
+      107,
+      115,
+      123,
+      125,
+      128,
+      129,
+      132,
+      132,
+      131,
+      131,
+      133,
+      134,
+      150,
+      160,
+      166,
+      166,
+      151,
+      140,
+      134,
+      149,
+      158,
+      163,
+      168,
+      151,
+      141,
+      132,
+      149,
+      160,
+      163,
+      168,
+      150,
+      139,
+      131,
+      149,
+      157,
+      163,
+      166,
+      147,
+      137,
+      129,
+      150,
+      161,
+      166,
+      167,
+      148,
+      139,
+      131,
+      127,
+      124,
+      121,
+      121,
+      118
+    ],
+    "stats": [
+      {
+        "label": "Distance",
+        "value": "8.9 km"
+      },
+      {
+        "label": "Time",
+        "value": "47:12"
+      },
+      {
+        "label": "Avg heart rate",
+        "value": "148"
+      },
+      {
+        "label": "Time in zone 5",
+        "value": "14:20"
+      }
+    ],
+    "intervals": [
+      {
+        "label": "1",
+        "pace": "4:14",
+        "hr": 165,
+        "hit": false
+      },
+      {
+        "label": "2",
+        "pace": "4:09",
+        "hr": 170,
+        "hit": true
+      },
+      {
+        "label": "3",
+        "pace": "4:08",
+        "hr": 172,
+        "hit": true
+      },
+      {
+        "label": "4",
+        "pace": "4:10",
+        "hr": 173,
+        "hit": true
+      },
+      {
+        "label": "5",
+        "pace": "4:12",
+        "hr": 174,
+        "hit": true
+      }
+    ],
+    "coach": "Four of five intervals reached zone 5. The first one always lags because heart rate takes about two minutes to climb, so that is fine. Next week: 6 × 3 min on the bike to spare your legs before Friday’s gym session."
+  }
+}
