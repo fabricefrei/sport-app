@@ -22,14 +22,15 @@ from .base import Message, Provider, ProviderError, ProviderResponse, ToolCall, 
 DEFAULT_MODEL = "claude-sonnet-5-5"
 # Server-side refusal fallback: when a safety classifier declines, the API re-runs the same
 # request on Anthropic's recommended fallback model inside the same call (beta header below).
-# Only these model families take it; Haiku 5.5 has no server-side fallback.
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
-FALLBACK_MODELS = ("claude-fable-5-1", "claude-fable-5-2", "claude-opus-5", "claude-sonnet-5-5")
+# Only these models have a server-side fallback. Claude Haiku 5.5 has none: there the parameter
+# does nothing ("default") or is a 400 (a model list), so it is not sent for other models.
+FALLBACK_MODELS = ("claude-fable-5", "claude-mythos-5", "claude-opus-5", "claude-sonnet-5-5")
 # How hard the model works. Set explicitly because the default differs by model (high on Sonnet,
 # medium on Opus 5.5 and Haiku 5.5); medium is plenty for planning a training week.
 EFFORT = "medium"
-EFFORT_MODELS = ("claude-fable-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6",
-                 "claude-sonnet-5", "claude-sonnet-4-6", "claude-haiku-5-5")
+EFFORT_MODELS = ("claude-fable-5", "claude-mythos-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-7",
+                 "claude-opus-4-6", "claude-sonnet-5", "claude-sonnet-4-6", "claude-haiku-5-5")
 
 _STOP = {
     "end_turn": "end_turn",
@@ -107,7 +108,7 @@ class AnthropicProvider(Provider):
         fallback: bool = True,
     ) -> None:
         self.model = model or DEFAULT_MODEL
-        self.fallback = fallback and self.model.startswith(FALLBACK_MODELS)
+        self.fallback = fallback
         self.timeout = timeout
         # Seconds; the SDK's default is 10 minutes and 2 retries, far too long for a request a user waits on.
         opts: dict[str, Any] = {k: v for k, v in (("timeout", timeout), ("max_retries", max_retries)) if v is not None}
@@ -125,7 +126,7 @@ class AnthropicProvider(Provider):
             kwargs["output_config"] = {"effort": EFFORT}
         if tools:
             kwargs["tools"] = to_api_tools(tools)
-        if self.fallback:
+        if self.fallback and self.model.startswith(FALLBACK_MODELS):
             kwargs["betas"] = [FALLBACK_BETA]
             kwargs["fallbacks"] = "default"
         deadline = time.monotonic() + self.timeout if self.timeout else None

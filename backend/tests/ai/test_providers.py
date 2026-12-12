@@ -87,6 +87,14 @@ def test_anthropic_request_and_response_mapping():
     assert msgs[2]["content"][1]["is_error"] is True
 
 
+def test_anthropic_fallback_only_where_the_model_has_one():
+    for model, expected in (("claude-opus-5-5", True), ("claude-sonnet-5-5", True), ("claude-fable-5-2", True),
+                            ("claude-haiku-5-5", False), ("claude-sonnet-4-6", False)):
+        client, seen = anthropic_client([Block(type="text", text="ok")], "end_turn")
+        anth.AnthropicProvider(model=model, client=client).complete("s", [Message("user", text="x")], [])
+        assert ("fallbacks" in seen) is expected and ("betas" in seen) is expected, model
+
+
 def test_anthropic_refusal_and_error():
     client, _ = anthropic_client([], "refusal", details=NS(category="cyber"))
     r = anth.AnthropicProvider(client=client).complete("s", [Message("user", text="x")], [])
