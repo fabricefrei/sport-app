@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { setAiMode, setAiProvider, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
@@ -14,13 +15,16 @@ export async function init(root) {
   setAiProvider(fromBackend(saved.provider));
   const save = (settings) => api.saveAiSettings(settings).catch((error) => showToast(error.message));
 
-  renderList($(root, '[data-region="integrations"]'), 'tpl-integration', integrations, (el, item) => {
+  const showIntegrations = (items) => renderList($(root, '[data-region="integrations"]'), 'tpl-integration', items, (el, item) => {
     el.classList.add(item.ok ? 'is-ok' : 'is-off');
     if (item.ai) el.setAttribute('data-ai', '');
     const button = $(el, '[data-action="manage"]');
     if (!item.ok) button.textContent = 'Connect';
-    button.addEventListener('click', () => showToast(`${item.name}: connection settings come with the backend.`));
+    button.addEventListener('click', () => (item.id === 'garmin'
+      ? manageGarmin(item, showIntegrations)
+      : showToast(`${item.name}: connection settings come later.`)));
   });
+  showIntegrations(integrations);
 
   // Planning mode
   const modeButtons = $$(root, '[data-mode]');
@@ -89,5 +93,25 @@ export async function init(root) {
     event.preventDefault();
     await api.logout();
     location.hash = '#/login';
+  });
+}
+
+// Garmin: paste a personal API key (kept on the server's volume, never shown again), import, disconnect.
+function manageGarmin(item, onChange) {
+  const { root: sheet, close } = openSheet('tpl-garmin-sheet');
+  const connected = item.status !== 'Not connected';
+  $(sheet, '[data-region="garmin-connected"]').hidden = !connected;
+  const done = (items, message) => { close(); onChange(items); showToast(message); };
+  const fail = (error) => showToast(error.message);
+  $(sheet, '[data-action="garmin-save"]').addEventListener('click', () => {
+    const key = $(sheet, '#garmin-key').value.trim();
+    if (!key) { showToast('Paste the key from Garmin Connect first.'); return; }
+    api.connectGarmin(key).then((items) => done(items, 'Key saved. The first import runs now and can take a few minutes.')).catch(fail);
+  });
+  $(sheet, '[data-action="garmin-sync"]').addEventListener('click', () => {
+    api.syncGarmin().then(() => { close(); showToast('Import started.'); }).catch(fail);
+  });
+  $(sheet, '[data-action="garmin-disconnect"]').addEventListener('click', () => {
+    api.disconnectGarmin().then((items) => done(items, 'Garmin disconnected. Imported data is kept.')).catch(fail);
   });
 }

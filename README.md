@@ -4,7 +4,7 @@ A self-hosted training planner for everything you do: gym, endurance and stretch
 
 It runs on a home NAS with Docker Compose and is reached privately over Tailscale. Garmin data is imported automatically, planned runs, rides and strength workouts are pushed to Garmin devices, and gym and stretching sessions are logged directly in the app.
 
-> Status: the design was approved on 2026-12-12 and the frontend is built (`frontend/`). It runs against the backend for everything that is not AI (sign in, plan, gym logging, gyms, profile, own activities). The AI features that need no weekly planning work too (same-day check-in, coach chat with confirm-first proposals, next weights and coach note after a session, provider connection test); they need an API key in `.env` (`ANTHROPIC_API_KEY`) or a self-hosted server in Settings. Weekly planning through the AI, the MCP server and the worker are not started yet. See [Screens](#screens) for the approved design.
+> Status: the design was approved on 2026-12-12 and the frontend is built (`frontend/`). It runs against the backend for everything that is not AI (sign in, plan, gym logging, gyms, profile, own activities). The AI features that need no weekly planning work too (same-day check-in, coach chat with confirm-first proposals, next weights and coach note after a session, provider connection test); they need an API key in `.env` (`ANTHROPIC_API_KEY`) or a self-hosted server in Settings. Garmin import works (official Personal API, read only; the worker imports every 30 minutes once a key is pasted in Settings › Connections). Weekly planning through the AI and the MCP server are not started yet; pushing workouts to Garmin devices is postponed. See [Screens](#screens) for the approved design.
 
 ## Why
 
@@ -117,11 +117,11 @@ During a workout no tab in the bottom bar is highlighted.
 | Part | Language / tool | Why |
 | --- | --- | --- |
 | Frontend | **JavaScript** (ES modules, no framework, no build step), HTML, CSS | Requested. Runs straight from static files, nothing to compile on the NAS, easy to read and change. A framework or bundler can be added later if the app outgrows this. |
-| Backend API | **Python 3.13**, FastAPI, Pydantic | The libraries this app depends on are Python first: [python-garminconnect](https://github.com/cyberjunky/python-garminconnect) (workout push), [fitdecode](https://github.com/polyvertex/fitdecode) (FIT files), the Anthropic SDK and the official MCP SDK. A Node backend would mean weaker or missing Garmin libraries. |
+| Backend API | **Python 3.13**, FastAPI, Pydantic | The libraries this app depends on are Python first: [python-garminconnect](https://github.com/cyberjunky/python-garminconnect) (workout push), FIT files are read by a small decoder of our own (standard library only), the Anthropic SDK and the official MCP SDK. A Node backend would mean weaker or missing Garmin libraries. |
 | Database | PostgreSQL 17, SQLAlchemy 2, Alembic migrations | Relational data (users, plans, sets, activities) with real queries for trends. |
 | MCP server | Python, official MCP SDK | Shares the backend's services and tool definitions, so both planning modes behave the same. |
 | AI | Provider interface with two adapters: Anthropic Python SDK (default model `claude-opus-5-5`) and an OpenAI-compatible client for self-hosted models | Planning, check-ins, reviews, exercise explanations. Optional: manual mode needs neither. |
-| Background jobs | Python worker with APScheduler | Garmin sync, weekly plan, 4-weekly review. |
+| Background jobs | Python worker (`app/jobs/worker.py`, a simple loop in its own container) | Garmin import every `GARMIN_SYNC_MINUTES`; weekly plan and 4-weekly review later. |
 | Web server | Caddy | Serves the static frontend and proxies the API and MCP server from one origin. |
 | Deployment | Docker Compose on OpenMediaVault (Intel N100, 16 GB RAM) | Four small containers; well within the hardware. |
 | Remote access | Tailscale (`tailscale serve` for HTTPS) | Private access from phone and laptop. HTTPS is needed for the app to install as a PWA. |
@@ -208,13 +208,13 @@ sport-app/
 │   │   │   │   └── openai_compatible.py  Ollama, llama.cpp, vLLM, LM Studio
 │   │   │   └── prompts/          System prompts as text files
 │   │   ├── integrations/
-│   │   │   ├── garmin/           Import (Personal API, FIT) and workout push
-│   │   │   ├── withings/         Partner import (phase 2)
-│   │   │   └── fit/              FIT parsing
+│   │   │   ├── garmin_api.py     Garmin Personal API client (read only, stdlib HTTP)
+│   │   │   ├── fit.py            FIT decoder (records, laps, sessions; GPS never decoded)
+│   │   │   └── workout_metrics.py  Per-workout summaries: zones, NP, TSS, TRIMP, HR drift, intervals
 │   │   ├── mcp/
 │   │   │   └── server.py         MCP server exposing the tools
 │   │   └── jobs/
-│   │       └── worker.py         Scheduled jobs
+│   │       └── worker.py         Background loop: Garmin import for every connected user
 │   └── tests/
 │
 ├── data/
@@ -254,15 +254,17 @@ Privacy: each planning call sends only what it needs, as summaries (weekly sets,
 
 | Route | Used for | Notes |
 | --- | --- | --- |
-| [Garmin Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) (official, since Oct 2026) | Reading activities, FIT files, health data | Personal API key created in Garmin Connect settings, valid 30 to 365 days. Exchanged for a 24 h access token. |
+| [Garmin Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) (official, since Oct 2026) | Reading activities, FIT files, health data | **Built.** Each user creates a personal API key in Garmin Connect on the web ([Settings › Personal API token](https://connect.garmin.com/app/settings/personalApiToken), valid 30 to 365 days, no approval) and pastes it in Settings › Connections. The app checks it with Garmin, keeps it in the `garmin-data` volume (never in the database), and exchanges it for a 24 h token per run. |
 | FIT file upload | Fallback import | Manual, always works. |
-| python-garminconnect (unofficial) | Pushing planned workouts | Needs Garmin login tokens on the NAS. Can break when Garmin changes its login. |
+| python-garminconnect (unofficial) | Pushing planned workouts | Postponed (Dirk, 2026-12-12: gym workouts don't suit the watch, endurance is done freely). Would need Garmin login tokens on the NAS and can break when Garmin changes its login. |
+
+What the import does (`services/garmin_sync.py`): the first run reaches back `GARMIN_HISTORY_DAYS` (90), later runs start two days before the last one. For each new activity it stores Garmin's JSON and the original recording (ZIP with the FIT file) under `garmin-data/<user id>/activities/`, then saves one activity row with summary numbers only: duration, distance, average and max heart rate and power, normalized power, TSS (when an FTP is known), TRIMP heart-rate load, time in heart-rate zones (Garmin's zones) and power zones, aerobic decoupling (HR drift), work intervals, efficiency factor, elevation gain, plus Garmin's own training load and training effect. Activities are matched to a planned session of the same kind on the same day. Daily VO2max (general and cycling), sleep duration and score, HRV and resting heart rate go into `metrics`; their raw JSON is kept under `daily/`. The coach gets recent workouts as summary numbers and the VO2max trend; sleep, HRV and resting heart rate stay on the NAS (listed under "never sent"). Errors show on the Connections card; a refused key asks for a new one.
 
 ## Assumptions not yet confirmed
 
 These are working assumptions. Each one can be changed before the code that depends on it is written.
 
-- Garmin login tokens for workout push are stored on the NAS, in a Docker volume, never in the repository.
+- If workout push comes back: Garmin login tokens are stored on the NAS, in a Docker volume, never in the repository.
 - The default AI provider is Claude with an Anthropic API key (pay-per-use), set in `.env`. A self-hosted model can replace it at any time.
 - With the Claude provider, the training and health data a planning call needs is sent to the Anthropic API; everything else stays on the NAS.
 - A self-hosted model needs its own hardware. The N100 has no GPU, so a model running on the NAS itself will be slow and noticeably weaker at multi-step planning; a GPU machine elsewhere in the tailnet works better.
@@ -300,7 +302,7 @@ The full stack:
 
 ```bash
 cp .env.example .env      # set passwords, APP_USER/APP_PASSWORD and an AI key
-docker compose up -d --build   # db, api, caddy on :8080
+docker compose up -d --build   # db, api, worker, caddy on :8080
 tailscale serve --bg 443 http://localhost:8080
 ```
 

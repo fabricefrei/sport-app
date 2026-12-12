@@ -9,7 +9,7 @@ Self-hosted training planner for one to two users. Python FastAPI backend, Postg
 ## Status
 
 - Design approved by Dirk on 2026-12-12. `frontend/` is built from the approved prototype and talks to the real backend (`js/config.js` → `USE_SAMPLE_DATA = false`). Setting it to `true` runs the app on sample data from `js/dev/mock-api.js` with no network.
-- Backend foundation exists (settings, all tables, migration, auth, health, Docker). All GET endpoints and all non-AI writes exist (session logging, gyms, profile availability, own activities with confirm-first proposals) and the frontend uses them. AI features exist except weekly planning: `services/coach_ai.py` runs check-ins (`POST /api/checkins`, undo `DELETE /api/checkins/today`), coach chat (`POST /api/coach/messages`; profile and own-activity changes are pending proposals the user applies with `POST /api/coach/proposal/confirm`), the connection test, `GET/PUT /api/ai/settings` (never a key) and, after a finished gym session, next weights plus the coach note (best effort, 25 s timeout; manual mode and AI errors never fail the finish). Safety cap on weights the AI sets, in `coach_ai.py`: a rise over 10 % is refused (up to 2.5 kg always passes, never more than 10 kg), a drop over 50 % is refused. Not started: weekly planning through the AI, MCP server, worker, Garmin. New endpoints keep the response shape of the sample data; every new `api.js` function gets the same name in `js/dev/mock-api.js`.
+- Backend foundation exists (settings, all tables, migration, auth, health, Docker). All GET endpoints and all non-AI writes exist (session logging, gyms, profile availability, own activities with confirm-first proposals) and the frontend uses them. AI features exist except weekly planning: `services/coach_ai.py` runs check-ins (`POST /api/checkins`, undo `DELETE /api/checkins/today`), coach chat (`POST /api/coach/messages`; profile and own-activity changes are pending proposals the user applies with `POST /api/coach/proposal/confirm`), the connection test, `GET/PUT /api/ai/settings` (never a key) and, after a finished gym session, next weights plus the coach note (best effort, 25 s timeout; manual mode and AI errors never fail the finish). Safety cap on weights the AI sets, in `coach_ai.py`: a rise over 10 % is refused (up to 2.5 kg always passes, never more than 10 kg), a drop over 50 % is refused. Garmin import exists (official Personal API, read only): `integrations/garmin_api.py` (stdlib HTTP), `integrations/fit.py` (own FIT decoder, never decodes GPS), `integrations/workout_metrics.py` (summaries), `services/garmin_sync.py` (import), `jobs/worker.py` (the `worker` container, every `GARMIN_SYNC_MINUTES`); key via `PUT/DELETE /api/integrations/garmin`, `POST /api/integrations/garmin/sync`. Workout push to devices is postponed by Dirk. Not started: weekly planning through the AI, MCP server. New endpoints keep the response shape of the sample data; every new `api.js` function gets the same name in `js/dev/mock-api.js`.
 - `prototype/` is the git-ignored design prototype: never commit it. Design changes now go into `frontend/` directly.
 
 ## Folder map
@@ -75,7 +75,8 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 ## Secrets and privacy
 
 - Never commit secrets. Keys and passwords come from `.env` (git-ignored); `.env.example` lists every variable with a placeholder.
-- Garmin tokens live in a Docker volume, never in the repo or the database in plain text.
+- Garmin tokens live in a Docker volume, never in the repo or the database in plain text. The personal API key is the file `garmin-data/<user id>/api-key` (mode 600); no endpoint ever returns it.
+- Raw Garmin data (original recordings, JSON) stays in the `garmin-data` volume. The AI gets workout summaries and the VO2max trend only; sleep, HRV and resting heart rate are never sent unless Dirk decides otherwise.
 - Send the AI only the data a planning call needs, as summaries. Never send name, birthday, location, GPS tracks or second-by-second heart rate and power. The "What the coach sees" screen (Me) must show exactly what goes out. A self-hosted provider or manual mode keeps all data in the user's network.
 
 ## Commands
@@ -86,6 +87,7 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 - Backend setup: `cd backend && uv venv && uv pip install -e ".[dev]"`. Tests: `.venv/bin/pytest -q` (starts its own PostgreSQL 16 from `/usr/lib/postgresql/16/bin`, or uses `DATABASE_URL` if set).
 - Migrations: `DATABASE_URL=... .venv/bin/alembic upgrade head`; new one: `alembic revision --autogenerate -m "..."`, then review it.
 - Create a user: `.venv/bin/python -m app.cli create-user <name> --name "Dirk"`. Stack: `cp .env.example .env && docker compose up -d --build` (the api migrates, then `app.cli bootstrap` creates `APP_USER` on first start, seeded with the demo week when `SEED_SAMPLE_DATA=true`).
+- Worker, one pass by hand: `docker compose exec worker python -m app.jobs.worker --once`.
 - Not set up yet: frontend smoke tests (Playwright), lint (ruff, ESLint, Prettier). Document each here when it exists.
 
 ## Working style

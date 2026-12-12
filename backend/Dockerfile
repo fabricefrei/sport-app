@@ -7,6 +7,8 @@ COPY app ./app
 RUN pip install --no-cache-dir .
 COPY alembic.ini ./
 COPY migrations ./migrations
+# Garmin keys, original recordings and raw JSON (named volume; Docker copies this ownership to it)
+RUN mkdir -p /srv/garmin && chown app:app /srv/garmin && chmod 700 /srv/garmin
 USER app
 EXPOSE 8000
 CMD ["sh", "-c", "alembic upgrade head && python -m app.cli bootstrap && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]

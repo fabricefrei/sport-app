@@ -37,7 +37,7 @@ GROUPS = [  # group title, context keys in it
     ("Goal and week", ["today", "goal", "priorities", "constraints", "equipment_missing", "availability",
                        "own_activities"]),
     ("Focus and check-ins", ["focus_notes"]),
-    ("Training summaries", ["weekly_sets", "recent_sessions", "power_summary", "hr_summary", "fitness"]),
+    ("Training summaries", ["weekly_sets", "recent_sessions", "recent_activities", "power_summary", "hr_summary", "fitness"]),
 ]
 
 
@@ -58,6 +58,31 @@ def recent_sessions(db: Session, user: User, days: int) -> list[dict[str, Any]]:
              "feel": (r.feel if r else "") or "", "volume_kg": (r.volume if r else 0) or 0} for s, r in rows]
 
 
+ACTIVITY_FIELDS = {  # context field -> key in Activity.metrics (summaries only, never streams)
+    "avg_hr": "avg_hr", "max_hr": "max_hr", "avg_power_w": "avg_power", "normalized_power_w": "normalized_power",
+    "tss": "tss", "hr_load": "hr_load", "hr_drift_pct": "hr_drift_pct", "efficiency_factor": "ef",
+    "elevation_gain_m": "elevation_gain_m", "hr_zone_minutes": "hr_zone_minutes",
+    "power_zone_minutes": "power_zone_minutes", "intervals": "intervals",
+}
+
+
+def recent_activities(db: Session, user: User, days: int) -> list[dict[str, Any]]:
+    """Recorded workouts (Garmin, FIT) of the last `days` days as summary numbers."""
+    acts = db.scalars(select(Activity).where(
+        Activity.user_id == user.id, Activity.source != "manual",
+        Activity.start >= clock.at(clock.today() - dt.timedelta(days=days), 0)).order_by(Activity.start.desc()))
+    out = []
+    for a in acts:
+        m = a.metrics or {}
+        row: dict[str, Any] = {"date": clock.local(a.start).date().isoformat(), "kind": a.kind,
+                               "sport": m.get("sport", ""), "minutes": a.minutes}
+        if a.distance_km is not None:
+            row["distance_km"] = a.distance_km
+        row.update({k: m[src] for k, src in ACTIVITY_FIELDS.items() if m.get(src) not in (None, [], {})})
+        out.append(row)
+    return out
+
+
 def raw_context(db: Session, user: User) -> dict[str, Any]:
     """Everything a planning call may use, before the allow-list in ai/context.py filters it."""
     from app.models import GymMissingEquipment  # local: keeps the import list short
@@ -69,6 +94,10 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
     last = lambda metric: db.scalar(select(Metric).where(  # noqa: E731
         Metric.user_id == user.id, Metric.metric == metric).order_by(Metric.measured_on.desc(), Metric.id.desc()))
     ftp, vo2, strength = last("ftp"), last("vo2max"), last("strength_score")
+    vo2_cycling = last("vo2max_cycling")
+    vo2_before = db.scalar(select(Metric).where(
+        Metric.user_id == user.id, Metric.metric == "vo2max", Metric.measured_on <= today - dt.timedelta(days=28))
+        .order_by(Metric.measured_on.desc(), Metric.id.desc()).limit(1))
     hrs = [a.metrics["avg_hr"] for a in db.scalars(select(Activity).where(
         Activity.user_id == user.id, Activity.start >= clock.at(today - dt.timedelta(days=28), 0)))
         if a.metrics.get("avg_hr")]
@@ -90,9 +119,13 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
                            for a in own_activities(db, user)],
         "weekly_sets": sets_per_group(db, user, clock.monday(today)),
         "recent_sessions": recent_sessions(db, user, 14),
+        "recent_activities": recent_activities(db, user, 14),
         "power_summary": {"ftp_w": ftp.value} if ftp else {},
         "hr_summary": {"avg_hr": round(sum(hrs) / len(hrs))} if hrs else {},
-        "fitness": {**({"vo2max": vo2.value} if vo2 else {}), **({"strength_score": strength.value} if strength else {})},
+        "fitness": {**({"vo2max": vo2.value} if vo2 else {}),
+                    **({"vo2max_4_weeks_ago": vo2_before.value} if vo2_before else {}),
+                    **({"vo2max_cycling": vo2_cycling.value} if vo2_cycling else {}),
+                    **({"strength_score": strength.value} if strength else {})},
     }
 
 

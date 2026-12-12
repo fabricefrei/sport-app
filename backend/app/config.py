@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     # Key for the OpenAI-compatible provider (e.g. Infomaniak, Scaleway); local servers need none.
     openai_compatible_api_key: SecretStr = SecretStr("")
 
+    # Garmin import (Personal API). Keys, original recordings and raw JSON live here (a Docker volume).
+    garmin_data_dir: str = "/srv/garmin"
+    garmin_sync_minutes: int = 30  # worker interval
+    garmin_history_days: int = 90  # how far back the first import reaches
+
 
 @lru_cache
 def get_settings() -> Settings:

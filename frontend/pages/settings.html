@@ -110,6 +110,29 @@
   </section>
 </section>
 
+<template id="tpl-garmin-sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="garmin-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="garmin-title">Garmin Connect</h2>
+      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="card__meta">Read only. The app imports your activities with their recordings, VO2max, sleep and HRV. The recordings stay on your server; the coach only gets summary numbers.</p>
+    <p class="card__meta">Create a personal API key in Garmin Connect on the web: <a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener">Settings › Personal API token</a>. Then paste it here.</p>
+    <div class="field">
+      <label class="field__label" for="garmin-key">Personal API key</label>
+      <input class="input" id="garmin-key" type="password" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="btn btn--primary btn--block" type="button" data-action="garmin-save">Save key and import</button>
+    <div class="settings__garmin-more" data-region="garmin-connected">
+      <button class="btn btn--block" type="button" data-action="garmin-sync">Import now</button>
+      <button class="btn btn--ghost btn--block" type="button" data-action="garmin-disconnect">Disconnect (keeps imported data)</button>
+    </div>
+  </div>
+</template>
+
 <template id="tpl-integration">
   <li class="list__item integration">
     <span class="integration__dot" aria-hidden="true"></span>
