@@ -1,0 +1,123 @@
+<section class="page settings">
+  <header class="page__header">
+    <div>
+      <a class="back-link back-link--phone" href="#/profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Me</span>
+      </a>
+      <p class="page__eyebrow">AI, connections and account</p>
+      <h1>Settings</h1>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="section-title"><h2>Planning mode</h2></div>
+    <div class="settings__modes" role="radiogroup" aria-label="Planning mode">
+      <button class="settings__mode" type="button" role="radio" data-mode="ai">
+        <span class="settings__mode-title">AI coach</span>
+        <span class="card__meta">The AI plans your week, sets weights, adapts to check-ins and reviews your progress.</span>
+      </button>
+      <button class="settings__mode" type="button" role="radio" data-mode="manual">
+        <span class="settings__mode-title">Manual, no AI (later phase)</span>
+        <span class="card__meta">You plan and set weights yourself. Logging, Garmin, charts and the library keep working. Nothing is sent to any AI.</span>
+      </button>
+    </div>
+    <p class="card__meta">Switching never deletes anything. Plans, logs and notes stay as they are.</p>
+  </section>
+
+  <section class="card" data-ai>
+    <div class="section-title"><h2>AI provider</h2><span class="card__meta" data-field="providerStatus"></span></div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field__label" for="provider">Provider</label>
+        <select class="input" id="provider">
+          <option value="anthropic">Claude (Anthropic API)</option>
+          <option value="self-hosted">Self-hosted (OpenAI-compatible)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="model">Model</label>
+        <input class="input" id="model" value="claude-opus-5-5">
+      </div>
+      <div class="field" data-region="base-url" hidden>
+        <label class="field__label" for="base-url">Server URL</label>
+        <input class="input" id="base-url" value="http://gpu-box.tailnet.ts.net:11434/v1">
+        <span class="field__hint">For example an Ollama server elsewhere in your tailnet.</span>
+      </div>
+      <div class="field" data-region="api-key">
+        <label class="field__label" for="api-key">API key</label>
+        <input class="input" id="api-key" type="password" value="stored on the NAS">
+        <span class="field__hint">Kept in the server’s environment, never shown again.</span>
+      </div>
+    </div>
+    <p class="card__meta" data-field="providerDetail"></p>
+    <div class="row">
+      <button class="btn" type="button" data-action="test">Test connection</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><h2>Look</h2><span class="card__meta">Saved on this device</span></div>
+    <div class="settings__design">
+      <div class="field">
+        <span class="field__label">Theme</span>
+        <div class="settings__choices" role="radiogroup" aria-label="Theme">
+          <button class="settings__choice" type="button" role="radio" data-theme-choice data-value="calm-green">
+            <span class="settings__swatch settings__swatch--calm-green" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="settings__choice-title">Calm green</span>
+            <span class="card__meta">Clean and light, sans-serif.</span>
+          </button>
+          <button class="settings__choice" type="button" role="radio" data-theme-choice data-value="warm-paper">
+            <span class="settings__swatch settings__swatch--warm-paper" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="settings__choice-title settings__choice-title--serif">Warm paper</span>
+            <span class="card__meta">Cream and terracotta, serif headings.</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><h2>Connections</h2></div>
+    <ul class="list" data-region="integrations"></ul>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><h2>Preferences</h2></div>
+    <div class="grid-2">
+      <div class="field" data-ai>
+        <label class="field__label" for="auto-plan">Automatic planning</label>
+        <select class="input" id="auto-plan">
+          <option>Every Sunday evening, plus after each change</option>
+          <option>Only when I ask</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="units">Units</label>
+        <select class="input" id="units">
+          <option>Metric (kg, km)</option>
+          <option>Imperial (lb, mi)</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><h2>Account</h2></div>
+    <div class="row">
+      <a class="btn" href="#/login">Sign out</a>
+    </div>
+  </section>
+</section>
+
+<template id="tpl-integration">
+  <li class="list__item integration">
+    <span class="integration__dot" aria-hidden="true"></span>
+    <div class="list__main">
+      <span class="integration__name" data-field="name"></span>
+      <span class="list__sub" data-field="detail"></span>
+    </div>
+    <span class="integration__status" data-field="status"></span>
+    <button class="btn btn--small" type="button" data-action="manage">Manage</button>
+  </li>
+</template>

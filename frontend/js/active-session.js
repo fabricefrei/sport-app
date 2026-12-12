@@ -1,0 +1,24 @@
+// The session in progress, if any. It survives leaving the screen (and a reload), so a session can be
+// minimised and resumed later. Finishing saves it; stopping discards it.
+const KEY = 'sport-app-active-session';
+
+export function getActive() {
+  try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
+}
+
+export function startActive(session) {
+  const current = getActive();
+  if (current?.id === session.id) return current;
+  const active = { id: session.id, title: session.title, startedAt: Date.now() };
+  localStorage.setItem(KEY, JSON.stringify(active));
+  return active;
+}
+
+export function clearActive() {
+  localStorage.removeItem(KEY);
+}
+
+export function elapsed(active) {
+  const s = Math.max(0, Math.floor((Date.now() - active.startedAt) / 1000));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}

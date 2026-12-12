@@ -1,0 +1,43 @@
+<section class="page gyms">
+  <header class="page__header">
+    <div>
+      <a class="back-link back-link--phone" href="#/profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Me</span>
+      </a>
+      <p class="page__eyebrow">Where you train</p>
+      <h1>Gyms</h1>
+    </div>
+    <div class="page__actions">
+      <button class="btn btn--primary" type="button" data-action="add-gym">Add gym</button>
+    </div>
+  </header>
+
+  <p class="card__meta">A new gym starts with full equipment. When you tap “We don’t have this” during a session, the item is removed here for that gym.</p>
+
+  <div class="grid-2" data-region="gyms"></div>
+</section>
+
+<template id="tpl-gym">
+  <article class="card gym">
+    <div class="row row--between">
+      <h2 class="gym__name" data-field="name"></h2>
+      <span class="tag tag--strength gym__active" hidden>Active</span>
+    </div>
+    <p class="card__meta" data-field="note"></p>
+    <div class="stack">
+      <span class="field__label">Missing equipment</span>
+      <div class="row" data-region="missing"></div>
+    </div>
+    <div class="row">
+      <button class="btn btn--small" type="button" data-action="activate">Train here</button>
+    </div>
+  </article>
+</template>
+
+<template id="tpl-missing">
+  <button class="chip gym__missing" type="button">
+    <span data-field="item"></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+</template>

@@ -1,0 +1,22 @@
+.exercise__steps, .exercise__mistakes { padding-left: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); }
+.exercise__variants { display: grid; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-4); margin: 0; }
+.exercise__variants dt { font-weight: 600; color: var(--muted); }
+.exercise__variants dd { margin: 0; }
+
+.exercise__chart { margin: 0; }
+.exercise__chart svg { width: 100%; height: auto; display: block; }
+
+/* Media row: animated figure and muscle map */
+.exercise__media { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s-4); }
+.exercise__panel { margin: 0; display: flex; flex-direction: column; gap: var(--s-3); }
+.exercise__figure-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+
+.exercise__legend { display: flex; flex-wrap: wrap; gap: var(--s-3); font-size: var(--fs-sm); }
+.legend { display: inline-flex; align-items: center; gap: var(--s-1); }
+.legend::before { content: ""; width: 12px; height: 12px; border-radius: 3px; }
+.legend--primary::before { background: var(--muscle-primary); }
+.legend--secondary::before { background: var(--muscle-secondary); }
+
+@media (max-width: 1000px) {
+  .exercise__media { grid-template-columns: minmax(0, 1fr); }
+}

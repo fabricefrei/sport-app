@@ -1,0 +1,53 @@
+.timeline { max-width: 760px; }
+
+.timeline__head { display: flex; align-items: center; gap: var(--s-3); }
+.timeline__head h1 { margin-right: auto; }
+.timeline__week { display: flex; flex-direction: column; gap: var(--s-2); }
+.timeline__tools { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
+.timeline__tools .btn { flex: none; margin-top: 6px; }
+.timeline__week-nav { display: flex; align-items: center; gap: var(--s-2); margin-left: calc(-1 * var(--s-2)); }
+.timeline__week-label { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: var(--display-weight); }
+.timeline__progress { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.timeline__progress-fill { display: block; height: 100%; width: calc(var(--done, 0) * 100%); background: var(--accent); border-radius: 4px; }
+.timeline__why summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; color: var(--accent-strong); font-weight: 600; font-size: var(--fs-sm); }
+.timeline__why p { color: var(--muted); font-size: var(--fs-sm); max-width: 65ch; }
+
+.timeline__days { list-style: none; display: flex; flex-direction: column; }
+.timeline__day { display: grid; grid-template-columns: 48px 20px 1fr; gap: var(--s-3); }
+.timeline__date { display: flex; flex-direction: column; align-items: center; padding-top: var(--s-2); }
+.timeline__dow { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.timeline__dom { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: var(--display-weight); }
+.timeline__day.is-today .timeline__dow, .timeline__day.is-today .timeline__dom { color: var(--accent-strong); }
+
+.timeline__rail { position: relative; display: flex; justify-content: center; }
+.timeline__rail::before { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.timeline__node { position: relative; margin-top: 16px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--rest); }
+.timeline__day.is-done .timeline__node { background: var(--accent); border-color: var(--accent); }
+.timeline__day.is-today .timeline__node { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-weak); }
+
+.timeline__body { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-2) 0 var(--s-4); min-width: 0; }
+.timeline__sessions { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
+.timeline__session {
+  display: flex; align-items: center; gap: var(--s-3); min-height: var(--tap); padding: var(--s-3);
+  background: var(--surface); border: 1px solid var(--line); border-left-width: 5px; border-radius: var(--radius-sm);
+  color: var(--text); text-decoration: none; cursor: pointer;
+}
+.timeline__session:hover { color: var(--text); border-color: var(--accent); }
+.timeline__session--strength { border-left-color: var(--strength); }
+.timeline__session--endurance { border-left-color: var(--endurance); }
+.timeline__session--other { border-left-color: var(--other); border-left-style: dashed; }
+.timeline__session--mobility { border-left-color: var(--mobility); }
+.timeline__session.is-skipped { opacity: 0.55; }
+.timeline__session.is-skipped strong { text-decoration: line-through; }
+.timeline__kind { width: 78px; flex: none; font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.timeline__main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.timeline__rest { color: var(--muted); font-size: var(--fs-sm); padding: var(--s-2) 0; }
+
+.timeline__next summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; gap: var(--s-2); }
+.timeline__next-list { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-2); }
+.timeline__next-day { display: inline-block; width: 40px; font-weight: 700; color: var(--muted); }
+
+@media (max-width: 600px) {
+  .timeline__day { grid-template-columns: 40px 14px 1fr; gap: var(--s-2); }
+  .timeline__kind { display: none; }
+}

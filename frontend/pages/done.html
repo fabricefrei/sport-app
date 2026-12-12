@@ -1,0 +1,51 @@
+<section class="page done">
+  <header class="done__head">
+    <p class="page__eyebrow" data-field="day"></p>
+    <h1><span data-field="title"></span> done</h1>
+  </header>
+
+  <div class="done__stats">
+    <div class="done__stat"><strong data-field="duration"></strong><span>time</span></div>
+    <div class="done__stat"><strong data-field="sets"></strong><span>sets</span></div>
+    <div class="done__stat"><strong data-field="volume"></strong><span>lifted</span></div>
+    <div class="done__stat"><strong data-field="ups"></strong><span>weights up</span></div>
+  </div>
+
+  <section class="card done__muscles">
+    <div class="section-title"><h2>Muscles worked</h2></div>
+    <div class="done__map muscle-map" data-region="map"></div>
+    <div class="intensity-scale" aria-hidden="true">
+      <span>Light</span>
+      <span class="intensity-scale__steps"><span></span><span></span><span></span><span></span></span>
+      <span>Very hard</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title"><h2>Highlights</h2></div>
+    <ul class="done__list" data-region="highlights"></ul>
+  </section>
+
+  <section class="card done__coach" data-ai>
+    <p data-field="coachNote"></p>
+  </section>
+
+  <div class="done__feel">
+    <span class="field__label">How hard did it feel?</span>
+    <div class="row" role="group" aria-label="How hard did it feel" data-region="feel">
+      <button class="chip" type="button">Easy</button>
+      <button class="chip" type="button">Just right</button>
+      <button class="chip" type="button">Hard</button>
+      <button class="chip" type="button">Too hard</button>
+    </div>
+  </div>
+
+  <a class="btn btn--primary btn--block" href="#/today">Done</a>
+</section>
+
+<template id="tpl-done-highlight">
+  <li class="done__item">
+    <span class="done__item-mark" aria-hidden="true"></span>
+    <span class="done__item-text"><strong data-field="title"></strong><span class="card__meta" data-field="detail"></span></span>
+  </li>
+</template>

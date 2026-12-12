@@ -1,0 +1,69 @@
+.me { max-width: 760px; }
+.me__head { display: flex; align-items: center; gap: var(--s-4); }
+.me__avatar {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 700;
+}
+
+.me__goal { gap: var(--s-3); }
+.me__quote {
+  margin: 0; padding-left: var(--s-4); border-left: 3px solid var(--accent);
+  font-family: var(--font-display); font-size: 1.125rem; line-height: 1.45;
+}
+
+.me__days { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-2); }
+.me__day {
+  width: 100%; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--s-1);
+  padding: var(--s-2) var(--s-1); cursor: pointer; text-align: center;
+  background: var(--surface-2); border: 2px solid transparent; border-radius: var(--radius); color: var(--muted);
+}
+.me__day.is-on { background: var(--accent-weak); border-color: var(--accent); color: var(--accent-strong); }
+.me__day-name { font-weight: 700; }
+.me__day-slot { font-size: var(--fs-xs); line-height: 1.3; }
+
+.me__notes, .me__devices { list-style: none; display: flex; flex-direction: column; }
+.me__note, .me__device { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
+.me__note:last-child, .me__device:last-child { border-bottom: 0; }
+.me__note-body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.me__note-mark { width: 10px; align-self: stretch; border-radius: 5px; background: var(--strength); }
+.me__note--complaint .me__note-mark { background: var(--warn); }
+.me__device-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.me__device-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--text); stroke-width: 1.8; }
+
+@media (min-width: 821px) {
+  .me__more { display: none; }
+}
+@media (max-width: 600px) {
+  .me__days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.me__note--other .me__note-mark { background: var(--other); }
+.me__settings { margin-left: auto; align-self: flex-start; }
+.me__settings svg { width: 24px; height: 24px; }
+.me__menu { padding-top: var(--s-1); padding-bottom: var(--s-1); }
+.me__menu .more-list a { min-height: 64px; gap: var(--s-3); }
+.me__menu-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.me__menu-text .card__meta { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me__chev { flex: none; }
+/* In a detail screen the page heading already names the section. */
+[data-section] .section-title h2 { display: none; }
+[data-section] .section-title { justify-content: flex-end; }
+[data-section] .section-title:empty { display: none; }
+
+/* What the coach sees */
+.me__coach-head { gap: var(--s-2); }
+.me__coach-head p { margin: 0; }
+.me__coach-head .btn { align-self: flex-start; }
+.me__coach-badge {
+  align-self: flex-start; padding: 2px var(--s-2); border-radius: 999px; font-size: var(--fs-xs); font-weight: 700;
+  background: var(--surface-2); color: var(--warn);
+}
+.me__coach-badge.is-local { color: var(--accent-strong); background: var(--accent-weak); }
+.me__sent { display: flex; flex-direction: column; gap: var(--s-1); }
+.me__sent-list, .me__never { margin: 0; padding-left: var(--s-5); display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-sm); }
+.me__never li::marker { content: "✕  "; color: var(--muted); }
+.me__sample summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.me__json {
+  margin: var(--s-2) 0 0; padding: var(--s-3); overflow-x: auto; border-radius: var(--radius-sm);
+  background: var(--surface-2); font-size: var(--fs-xs); line-height: 1.5; white-space: pre;
+}
+.me__sub { margin: 0; font-size: var(--fs-md); }

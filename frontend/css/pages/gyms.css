@@ -1,0 +1,2 @@
+.gym__name { font-size: var(--fs-lg); }
+.gym__missing svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }

@@ -1,0 +1,247 @@
+/* Reusable components: buttons, cards, chips, forms, sheet, toast. */
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: var(--tap); padding: 0 var(--s-4);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text);
+  font-weight: 600; font-size: var(--fs-sm);
+  text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: var(--surface-2); color: var(--text); }
+.btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn--primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn--primary:hover { background: var(--accent-strong); color: var(--on-accent); }
+.btn--ghost { background: transparent; border-color: transparent; color: var(--accent-strong); }
+.btn--ghost:hover { background: var(--accent-weak); }
+.btn--block { width: 100%; }
+.btn--small { min-height: 36px; padding: 0 var(--s-3); }
+.btn--icon { width: var(--tap); padding: 0; }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--s-4);
+  display: flex; flex-direction: column; gap: var(--s-3);
+}
+.card--link { color: inherit; text-decoration: none; }
+.card--link:hover { border-color: var(--accent); color: inherit; }
+.card__title { font-size: var(--fs-md); font-weight: 650; }
+.card__meta { font-size: var(--fs-sm); color: var(--muted); }
+.card--hero { padding: var(--s-5); box-shadow: var(--shadow); border: 0; }
+
+/* Chips and tags */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--s-1);
+  min-height: 28px; padding: 0 var(--s-3);
+  border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); font-size: var(--fs-sm); font-weight: 500;
+}
+button.chip { cursor: pointer; min-height: 36px; }
+button.chip:hover { border-color: var(--accent); }
+.chip.is-selected { background: var(--accent-weak); border-color: var(--accent); color: var(--accent-strong); }
+
+.tag {
+  display: inline-flex; align-items: center; gap: var(--s-1);
+  padding: 2px var(--s-2); border-radius: 6px;
+  font-size: var(--fs-xs); font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.tag--strength { background: var(--strength-weak); color: var(--strength); }
+.tag--endurance { background: var(--endurance-weak); color: var(--endurance); }
+.tag--mobility { background: var(--mobility-weak); color: var(--mobility); }
+.tag--other { background: var(--other-weak); color: var(--other); }
+.tag--rest { background: var(--rest-weak); color: var(--muted); }
+.tag--warn { background: var(--warn-weak); color: var(--warn); }
+.tag--neutral { background: var(--surface-2); color: var(--muted); }
+
+/* Status dots */
+.status { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--fs-sm); color: var(--muted); }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rest); }
+.status--done::before { background: var(--accent); }
+.status--today::before { background: var(--warn); }
+.status--skipped::before { background: transparent; border: 2px solid var(--rest); width: 6px; height: 6px; }
+
+/* Forms */
+.field { display: flex; flex-direction: column; gap: var(--s-1); }
+.field__label { font-size: var(--fs-sm); font-weight: 600; }
+.field__hint { font-size: var(--fs-xs); color: var(--muted); }
+.input {
+  min-height: var(--tap); padding: 0 var(--s-3);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); width: 100%;
+}
+.input--compact { min-height: 36px; }
+textarea.input { padding: var(--s-3); min-height: 96px; resize: vertical; line-height: 1.5; }
+
+/* Lists */
+.list { list-style: none; display: flex; flex-direction: column; }
+.list__item {
+  display: flex; align-items: center; gap: var(--s-3);
+  padding: var(--s-3) 0; border-bottom: 1px solid var(--line);
+}
+.list__item:last-child { border-bottom: 0; }
+.list__main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.list__sub { font-size: var(--fs-sm); color: var(--muted); }
+
+/* Callout for Claude's reasoning */
+.why {
+  display: flex; gap: var(--s-2); align-items: flex-start;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-sm);
+  background: var(--accent-weak); color: var(--accent-strong);
+  font-size: var(--fs-sm);
+}
+.why svg { width: 16px; height: 16px; margin-top: 3px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+/* Section heading */
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
+.section-title h2 { font-family: var(--font); font-weight: 700; font-size: var(--section-size); text-transform: var(--section-transform); letter-spacing: var(--section-tracking); color: var(--section-color); }
+
+/* Bottom sheet (check-in, swap) */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(21, 32, 27, 0.4);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet {
+  width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+  background: var(--surface);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: var(--s-5) var(--s-5) calc(var(--s-5) + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: var(--s-4);
+}
+.sheet__header { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.sheet__grip { width: 40px; height: 4px; border-radius: 2px; background: var(--line); align-self: center; }
+@media (min-width: 821px) {
+  .sheet-backdrop { align-items: center; }
+  .sheet { border-radius: var(--radius-lg); }
+}
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: 88px; z-index: 50;
+  transform: translate(-50%, 20px); opacity: 0;
+  max-width: calc(100vw - 32px);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius-sm);
+  background: var(--text); color: var(--surface);
+  font-size: var(--fs-sm); font-weight: 500;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* Simple stat */
+.stat { display: flex; flex-direction: column; gap: 2px; }
+.stat__value { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: var(--display-weight); letter-spacing: -0.02em; }
+.stat__label { font-size: var(--fs-sm); color: var(--muted); }
+
+/* Segmented control */
+.segmented { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-2); border-radius: var(--radius-sm); }
+.segmented button {
+  min-height: 36px; padding: 0 var(--s-3); border: 0; border-radius: 6px;
+  background: transparent; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.segmented button.is-selected { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+/* Charts */
+.chart__grid line { stroke: var(--line); stroke-width: 1; }
+.chart__grid text { fill: var(--muted); font-size: 12px; font-family: var(--font); }
+.chart__line { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.chart__dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
+
+/* Muscle map (assets/svg/muscle-map.svg) */
+.muscle-map__svg { width: 100%; height: auto; display: block; }
+.muscle-map__body * { fill: var(--surface-2); }
+.muscle-map__regions [data-muscle] { fill: var(--muscle-base); stroke: var(--surface); stroke-width: 1.5; }
+.muscle-map__regions .is-secondary { fill: var(--muscle-secondary); }
+.muscle-map__regions .is-primary { fill: var(--muscle-primary); }
+.muscle-map__regions .is-level-1 { fill: var(--heat-1); }
+.muscle-map__regions .is-level-2 { fill: var(--heat-2); }
+.muscle-map__regions .is-level-3 { fill: var(--heat-3); }
+.muscle-map__regions .is-level-4 { fill: var(--heat-4); }
+/* Intensity scale under a levels map */
+.intensity-scale { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-xs); color: var(--muted); }
+.intensity-scale__steps { display: flex; gap: 2px; }
+.intensity-scale__steps span { width: 18px; height: 10px; border-radius: 2px; }
+.intensity-scale__steps span:nth-child(1) { background: var(--heat-1); }
+.intensity-scale__steps span:nth-child(2) { background: var(--heat-2); }
+.intensity-scale__steps span:nth-child(3) { background: var(--heat-3); }
+.intensity-scale__steps span:nth-child(4) { background: var(--heat-4); }
+.muscle-map__labels text { fill: var(--muted); font-size: 13px; font-family: var(--font); }
+
+/* Exercise picture container */
+.figure { aspect-ratio: 15 / 14; background: var(--figure-bg); border-radius: var(--radius-sm); overflow: hidden; }
+.figure svg { width: 100%; height: 100%; display: block; }
+
+/* Back button on detail screens (wired up by js/router.js) */
+.back-link {
+  display: inline-flex; align-items: center; gap: var(--s-1);
+  min-height: var(--tap); margin-left: calc(-1 * var(--s-2)); padding: 0 var(--s-3) 0 var(--s-1);
+  border-radius: var(--radius-sm); color: var(--accent-strong); font-weight: 600; text-decoration: none;
+}
+.back-link:hover { background: var(--accent-weak); color: var(--accent-strong); }
+.back-link svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.back-link--compact { margin-left: calc(-1 * var(--s-2)); }
+
+/* "More" links on the Me screen: the phone tab bar has no room for Activities, Gyms and Settings */
+.more-list { list-style: none; display: flex; flex-direction: column; }
+.more-list a {
+  display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 var(--s-1);
+  border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; font-weight: 600;
+}
+.more-list li:last-child a { border-bottom: 0; }
+.more-list a:hover { color: var(--accent-strong); }
+.more-list svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; }
+
+/* Add your own activity (sheet + coach proposal) */
+.add-activity__when { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s-2); }
+.add-activity__changes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.add-activity__change {
+  display: grid; grid-template-columns: 3rem 1fr; gap: 2px var(--s-3);
+  padding: var(--s-3); background: var(--surface-2); border-radius: var(--radius-sm);
+}
+.add-activity__day { grid-row: span 2; font-weight: 600; color: var(--other); }
+.add-activity__from { color: var(--muted); text-decoration: line-through; font-size: 0.875rem; }
+.add-activity__from:empty { display: none; }
+.add-activity__to { font-weight: 500; }
+
+/* Everkinetic start/end drawings, crossfading (js/components/exercise-visual.js) */
+.ek { position: relative; width: 100%; height: 100%; background: var(--figure-bg); }
+.ek__frame {
+  position: absolute; inset: 4% 4% 10%; width: 92%; height: 86%; object-fit: contain;
+  mix-blend-mode: multiply; /* drops the white paper so the theme background shows */
+}
+.ek__frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ek__credit a { color: inherit; }
+
+/* The coach's own drawing in Everkinetic's look: black line art on white, no colour, no guides. */
+.ek__frame--tension { animation: ek-fade 3.2s ease-in-out infinite; }
+.ek.is-paused .ek__frame--tension { animation-play-state: paused; }
+@keyframes ek-fade {
+  0%, 30% { opacity: 0; }
+  50%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.ek__frame--relaxation { animation: ek-fade-out 3.2s ease-in-out infinite; }
+.ek.is-paused .ek__frame--relaxation { animation-play-state: paused; }
+@keyframes ek-fade-out {
+  0%, 30% { opacity: 1; }
+  50%, 80% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.ek__credit { position: absolute; right: var(--s-2); bottom: var(--s-1); font-size: var(--fs-xs); color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .ek__frame--tension, .ek__frame--relaxation { animation: none; }
+}
+.ek--generated .ek__frame { inset: 6% 8% 12%; width: 84%; height: 82%; }
+/* The coach's line drawing (js/components/line-figure.js): paper-filled shapes with black outlines,
+   stacked back to front, so nearer parts cover farther ones like in a hand drawing. */
+.lf { width: 100%; height: 100%; display: block; }
+.lf path { stroke: var(--line-art); stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.lf .lf-part, .lf .lf-eq { fill: var(--line-art-paper); stroke-width: 1.7; }
+.lf .lf-line, .lf .lf-eq-edge { fill: none; stroke-width: 1.05; }
+.lf .lf-cable { fill: none; stroke-width: 1.2; }

@@ -1,0 +1,121 @@
+/* App shell: sidebar on wide screens, bottom tab bar on phones. */
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: var(--s-5);
+  padding: var(--s-5) var(--s-4);
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+
+.brand {
+  display: flex; align-items: center; gap: var(--s-2);
+  font-weight: 700; font-size: var(--fs-lg);
+  color: var(--text); text-decoration: none;
+  padding: 0 var(--s-2);
+}
+.brand__mark { width: 28px; height: 28px; fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav--secondary { padding-top: var(--s-4); border-top: 1px solid var(--line); }
+
+.nav__link {
+  display: flex; align-items: center; gap: var(--s-3);
+  min-height: var(--tap); padding: 0 var(--s-3);
+  border-radius: var(--radius-sm);
+  color: var(--muted); text-decoration: none; font-weight: 500;
+}
+.nav__link svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) {
+  .nav__link:hover { background: var(--surface-2); color: var(--text); }
+}
+.nav__link.is-active { background: var(--accent-weak); color: var(--accent-strong); }
+
+
+.view {
+  width: 100%; max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--s-6) var(--s-5) 96px;
+  outline: none;
+}
+
+.page { display: flex; flex-direction: column; gap: var(--s-5); }
+.page__header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-3); }
+.page__header .back-link { align-self: flex-start; }
+.page__eyebrow { font-size: var(--fs-sm); color: var(--muted); font-weight: 500; }
+.page__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+.stack { display: flex; flex-direction: column; gap: var(--s-3); }
+.row { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.row--between { justify-content: space-between; }
+
+/* Login screen hides the shell chrome */
+.shell.is-bare { grid-template-columns: minmax(0, 1fr); }
+.shell.is-bare .sidebar { display: none; }
+
+@media (max-width: 820px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+
+  .sidebar {
+    position: fixed; inset: auto 0 0 0; top: auto; height: auto; z-index: 20;
+    flex-direction: row; gap: 0;
+    padding: 0 0 env(safe-area-inset-bottom);
+    border-right: 0; border-top: 1px solid var(--line);
+  }
+  .brand, .nav--secondary { display: none; }
+  .nav { flex-direction: row; width: 100%; }
+  .nav__link {
+    flex: 1; flex-direction: column; justify-content: center; gap: 2px;
+    min-height: 60px; padding: var(--s-1); border-radius: 0;
+    font-size: var(--fs-xs);
+  }
+  .nav__link.is-active { background: transparent; }
+  .nav__link.is-parent { color: var(--accent-strong); }
+
+  .view { padding: var(--s-5) var(--s-4) 104px; }
+  .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* AI mode switches: elements marked data-ai only exist with AI on, data-manual only in manual mode. */
+.is-manual [data-ai] { display: none !important; }
+body:not(.is-manual) [data-manual] { display: none !important; }
+
+/* Back to Me, only where the tab bar hides these screens */
+.back-link--phone { display: none; }
+@media (max-width: 820px) {
+  .back-link--phone { display: inline-flex; }
+}
+
+/* Full screen height, used by the one-screen Today page. */
+:root { --screen-h: 100dvh; }
+
+/* Minimised session bar (js/components/mini-session.js): above the tab bar on phones, bottom right on desktop. */
+.mini-session {
+  position: fixed; z-index: 25; right: var(--s-4); bottom: var(--s-4);
+  display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: var(--s-2) var(--s-4);
+  border-radius: var(--radius); background: var(--text); color: var(--bg); text-decoration: none;
+  box-shadow: var(--shadow);
+}
+.mini-session[hidden] { display: none; }
+.mini-session__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: mini-pulse 1.6s ease-in-out infinite; flex: none; }
+.mini-session__text { display: flex; flex-direction: column; line-height: 1.2; font-size: var(--fs-sm); flex: 1; }
+.mini-session__text span { font-variant-numeric: tabular-nums; opacity: 0.75; font-size: var(--fs-xs); }
+.mini-session__resume { font-weight: 700; font-size: var(--fs-sm); }
+@keyframes mini-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .mini-session__dot { animation: none; } }
+@media (max-width: 820px) {
+  /* On phones: a flat strip joined to the top of the tab bar, like a music mini-player. */
+  .mini-session {
+    left: 0; right: 0; bottom: calc(61px + env(safe-area-inset-bottom));
+    min-height: 44px; padding: var(--s-1) var(--s-4); border-radius: 0; box-shadow: none;
+  }
+  .has-mini-session .view { padding-bottom: calc(104px + 44px); }
+}
+@media (min-width: 821px) { .has-mini-session .view { padding-bottom: calc(96px + 64px); } }

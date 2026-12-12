@@ -1,0 +1,156 @@
+<section class="page me">
+  <header class="me__head" data-home>
+    <span class="me__avatar" aria-hidden="true">D</span>
+    <div>
+      <h1 data-field="name"></h1>
+      <p class="card__meta">2 years in the gym · cycling and running</p>
+    </div>
+    <a class="btn btn--ghost btn--icon me__settings" href="#/settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </a>
+  </header>
+
+  <nav class="card me__menu" data-home aria-label="Your profile">
+    <ul class="more-list">
+      <li><a href="#/profile/goal"><span class="me__menu-text"><span>Your goal</span><span class="card__meta" data-field="sumGoal"></span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/profile/week"><span class="me__menu-text"><span>Your week</span><span class="card__meta" data-field="sumWeek"></span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/profile/sports"><span class="me__menu-text"><span>Your sports and classes</span><span class="card__meta" data-field="sumSports"></span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/profile/focus"><span class="me__menu-text"><span>Focus and complaints</span><span class="card__meta" data-field="sumFocus"></span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/profile/devices"><span class="me__menu-text"><span>Devices</span><span class="card__meta" data-field="sumDevices"></span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+    </ul>
+  </nav>
+
+  <nav class="card me__menu" data-home aria-label="More">
+    <ul class="more-list">
+      <li><a href="#/activities"><span class="me__menu-text"><span>Activities</span><span class="card__meta">Everything you did, from Garmin and the app</span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li data-ai><a href="#/profile/coach"><span class="me__menu-text"><span>What the coach sees</span><span class="card__meta">The data sent to the AI, and what never is</span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/gyms"><span class="me__menu-text"><span>Gyms and equipment</span><span class="card__meta">What each gym has</span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+    </ul>
+  </nav>
+
+  <header class="page__header me__detail-head" data-detail hidden>
+    <div>
+      <a class="back-link" href="#/profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Me</span>
+      </a>
+      <h1 data-field="detailTitle"></h1>
+    </div>
+  </header>
+
+  <section class="card me__goal" data-section="goal" hidden>
+    <div class="section-title"><h2>Your goal</h2><button class="btn btn--ghost btn--small" type="button" data-action="edit-goal">Edit</button></div>
+    <blockquote class="me__quote" data-field="statement"></blockquote>
+    <div class="stack" data-ai>
+      <span class="field__label">The coach understood</span>
+      <div class="row" data-region="parsed"></div>
+    </div>
+    <a class="btn" href="#/coach" data-ai>Change it by talking to the coach</a>
+  </section>
+
+  <section class="card" data-section="week" hidden>
+    <div class="section-title"><h2>Your week</h2><span class="card__meta">Tap a day to change it</span></div>
+    <ul class="me__days" data-region="days"></ul>
+  </section>
+
+  <section class="card" data-section="sports" hidden>
+    <div class="section-title"><h2>Your sports and classes</h2><button class="btn btn--ghost btn--small" type="button" data-action="add-activity">Add</button></div>
+    <ul class="me__notes" data-region="own"></ul>
+    <p class="card__meta" data-ai>Fixed points. The coach counts them toward your load and plans around them.</p>
+  </section>
+
+  <section class="card" data-section="focus" hidden>
+    <div class="section-title"><h2>Focus and complaints</h2><button class="btn btn--ghost btn--small" type="button" data-action="add-note">Add</button></div>
+    <ul class="me__notes" data-region="notes"></ul>
+    <p class="card__meta">No injuries entered, so none are assumed.</p>
+  </section>
+
+  <section class="stack me__coach" data-section="coach" data-ai hidden>
+    <div class="card me__coach-head">
+      <span class="me__coach-badge" data-field="networkBadge"></span>
+      <p><strong data-field="coachProvider"></strong></p>
+      <p class="card__meta" data-field="coachLast"></p>
+      <a class="btn btn--ghost btn--small" href="#/settings">Change the AI provider</a>
+    </div>
+    <section class="card">
+      <h2 class="me__sub">Sent with each planning call</h2>
+      <div class="stack" data-region="sent"></div>
+    </section>
+    <section class="card">
+      <h2 class="me__sub">Never sent</h2>
+      <p class="card__meta">The app keeps these out of every planning call by itself. You don’t have to do anything.</p>
+      <ul class="me__never" data-region="never"></ul>
+      <p class="card__meta">One exception: what you type into the coach chat is sent as you wrote it.</p>
+    </section>
+    <details class="card me__sample">
+      <summary>Show the last request</summary>
+      <pre class="me__json" data-field="sample"></pre>
+    </details>
+  </section>
+
+  <section class="card" data-section="devices" hidden>
+    <div class="section-title"><h2>Devices</h2></div>
+    <ul class="me__devices" data-region="devices"></ul>
+  </section>
+
+</section>
+
+<template id="tpl-me-sent">
+  <div class="me__sent">
+    <span class="field__label" data-field="group"></span>
+    <ul class="me__sent-list" data-region="items"></ul>
+  </div>
+</template>
+
+<template id="tpl-me-li">
+  <li data-field="text"></li>
+</template>
+
+<template id="tpl-me-parsed">
+  <span class="chip" data-field="label"></span>
+</template>
+
+<template id="tpl-me-day">
+  <li>
+    <button class="me__day" type="button" aria-pressed="true">
+      <span class="me__day-name" data-field="day"></span>
+      <span class="me__day-slot" data-field="slot"></span>
+    </button>
+  </li>
+</template>
+
+<template id="tpl-me-note">
+  <li class="me__note">
+    <span class="me__note-mark" aria-hidden="true"></span>
+    <div class="me__note-body">
+      <strong data-field="text"></strong>
+      <span class="card__meta" data-field="effect" data-ai></span>
+    </div>
+    <button class="btn btn--small btn--ghost" type="button" data-action="drop">Drop</button>
+  </li>
+</template>
+
+<template id="tpl-me-own">
+  <li class="me__note me__note--other">
+    <span class="me__note-mark" aria-hidden="true"></span>
+    <div class="me__note-body">
+      <strong data-field="title"></strong>
+      <span class="card__meta" data-field="when"></span>
+      <span class="card__meta" data-field="detail"></span>
+    </div>
+    <button class="btn btn--small btn--ghost" type="button" data-action="remove">Remove</button>
+  </li>
+</template>
+
+<template id="tpl-me-device">
+  <li class="me__device">
+    <span class="me__device-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="4"/><path d="M9 4V2h6v2M9 20v2h6v-2"/></svg>
+    </span>
+    <div class="me__note-body">
+      <strong data-field="name"></strong>
+      <span class="card__meta" data-field="role"></span>
+    </div>
+    <span class="status status--done" data-field="status"></span>
+  </li>
+</template>

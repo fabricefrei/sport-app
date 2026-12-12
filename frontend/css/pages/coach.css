@@ -1,0 +1,73 @@
+.coachx { max-width: 760px; padding-bottom: var(--s-6); }
+.coachx__context { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.coachx__context .chip { text-decoration: none; color: var(--text); }
+
+.coachx__actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+.coachx__action {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2);
+  min-height: 84px; padding: var(--s-3); text-align: left; cursor: pointer; font-weight: 600; font-size: var(--fs-sm);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.coachx__action:hover { border-color: var(--accent); }
+.coachx__action-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-weak); color: var(--accent-strong); font-weight: 700; }
+
+.coachx__thread { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
+.bubble { max-width: 85%; padding: var(--s-3) var(--s-4); border-radius: var(--radius-lg); }
+.bubble--user { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: var(--radius-sm); }
+.bubble--coach { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: var(--radius-sm); display: flex; flex-direction: column; gap: var(--s-3); }
+
+.change-card { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3); background: var(--bg); border-radius: var(--radius); }
+.change-card.is-applied { opacity: 0.7; }
+.change-card__title { font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
+.change-card__list { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
+.change-card__row { display: grid; grid-template-columns: 44px 1fr; gap: 0 var(--s-2); font-size: var(--fs-sm); }
+.change-card__day { grid-row: span 2; font-weight: 700; }
+.change-card__from { color: var(--muted); text-decoration: line-through; }
+.change-card__from:empty { display: none; }
+.change-card__to { font-weight: 600; }
+
+/* The floating bubble, always resting at the bottom: the page ends right below it,
+   so it never drifts up above empty space. */
+.coachx__composer {
+  position: sticky; bottom: var(--s-3); z-index: 5;
+  display: flex; gap: var(--s-2); padding: var(--s-2);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow);
+}
+.coachx__input { flex: 1; border: 0; background: transparent; min-height: var(--tap); }
+.view:has(.coachx) { padding-bottom: var(--s-3); }
+.coachx { padding-bottom: 0; }
+.coachx__mic { border-radius: 50%; }
+.coachx__composer .btn--primary { border-radius: 999px; }
+.coachx__disclaimer { text-align: center; }
+
+@media (max-width: 820px) {
+  .coachx__actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .coachx__composer { bottom: calc(61px + var(--s-2) + env(safe-area-inset-bottom)); }
+  .view:has(.coachx) { padding-bottom: calc(61px + var(--s-2) + env(safe-area-inset-bottom)); }
+  /* Typing: the keyboard takes the tab bar's place, so the composer sits right on top of it. */
+  body:has(.coachx__input:focus) .sidebar { display: none; }
+  body:has(.coachx__input:focus) .coachx__composer { bottom: var(--s-2); }
+  body:has(.coachx__input:focus) .view:has(.coachx) { padding-bottom: var(--s-2); }
+}
+
+.resume-pill {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-height: 40px; padding: 0 var(--s-4); border-radius: 999px;
+  background: var(--text); color: var(--bg); text-decoration: none;
+  font-size: var(--fs-sm); font-variant-numeric: tabular-nums;
+}
+.resume-pill[hidden] { display: none; }
+.resume-pill:hover { color: var(--bg); }
+.resume-pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+/* The header stays pinned at the top while the conversation scrolls. */
+.coachx > .page__header {
+  position: sticky; top: 0; z-index: 6;
+  margin: calc(-1 * var(--s-6)) calc(-1 * var(--s-5)) 0;
+  padding: var(--s-4) var(--s-5) var(--s-3);
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  align-items: center;
+}
+@media (max-width: 820px) {
+  .coachx > .page__header { margin: calc(-1 * var(--s-5)) calc(-1 * var(--s-4)) 0; padding-inline: var(--s-4); }
+}

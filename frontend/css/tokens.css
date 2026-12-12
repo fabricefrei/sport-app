@@ -1,0 +1,108 @@
+/* Design tokens: the only place colours, spacing and type sizes are defined. */
+:root {
+  color-scheme: light;
+  /* Colour */
+  --bg: #F4F6F4;
+  --surface: #FFFFFF;
+  --surface-2: #EEF1EF;
+  --text: #15201B;
+  --muted: #56625C;
+  --line: #DDE3DF;
+  /* Session intensity on the muscle map: four clearly different steps, light to very hard */
+  --heat-1: #FCE38A;
+  --heat-2: #F9A03F;
+  --heat-3: #E4502A;
+  --heat-4: #8E1B3A;
+  /* Goal range status: below, in range, over */
+  --range-under: #D97706;
+  --range-good: #0E9F6E;
+  --range-good-weak: #E3F5EC;
+  --range-over: #7C3AED;
+  --accent: #0E7C66;
+  --accent-strong: #0A5E4D;
+  --accent-weak: #E1F2ED;
+  --on-accent: #FFFFFF;
+  --warn: #A64B00;
+  --warn-weak: #FDEEDC;
+  --danger: #B42318;
+
+  /* Discipline colours (also told apart by label and icon) */
+  --strength: #0E7C66;
+  --strength-weak: #E1F2ED;
+  --endurance: #1D4ED8;
+  --endurance-weak: #E3EAFC;
+  --mobility: #7E3AF2;
+  --mobility-weak: #EFE7FE;
+  --other: #B45309;
+  --other-weak: #FBEBD6;
+  --rest: #8A948F;
+  --rest-weak: #ECEFED;
+
+  /* Type */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Headings and big numbers; themes may swap in a display face */
+  --font-display: var(--font);
+  --display-weight: 700;
+  --display-tracking: -0.01em;
+  /* Small section titles */
+  --section-transform: uppercase;
+  --section-tracking: 0.06em;
+  --section-size: var(--fs-md);
+  --section-color: var(--muted);
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: 2.125rem;
+
+  /* Space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow: 0 1px 2px rgba(21, 32, 27, 0.06), 0 4px 16px rgba(21, 32, 27, 0.06);
+  --tap: 44px;
+
+  --sidebar-w: 232px;
+}
+
+/* Muscle highlighting (muscle map and drawn figure) */
+:root {
+  --muscle-base: #D9DFDB;
+  --muscle-primary: #C2410C;
+  --muscle-secondary: #F5B183;
+  /* Drawn exercise figure */
+  --figure-bg: #F3F5F4;
+  --figure-body: #2B3A33;
+  --figure-far: #EEF2EF;
+  --figure-far-line: #B5C0BA;
+  --figure-line: #2B3A33;
+  --line-art: #1E1E1E;      /* exercise line drawings (matches Everkinetic) */
+  --line-art-paper: #FFFFFF;
+  --figure-skin: #E3E9E5;
+  --figure-muscle: #3D4F46;
+  --figure-equipment: #5D6964;
+  --figure-equipment-weak: #DCE2DF;
+  --figure-floor: #D3DAD6;
+  --figure-trail: #9AA7A0;
+  /* Training zones (endurance charts) */
+  --zone-1: #B9C7D9;
+  --zone-2: #6E9BD1;
+  --zone-3: #2F6FCB;
+  --zone-4: #E08A2C;
+  --zone-5: #C2410C;
+  --hr-line: #15201B;
+  /* Fixed previews of each theme (Settings > Design options), the same in every theme */
+  --preview-calm-1: #F4F6F4; --preview-calm-2: #0E7C66; --preview-calm-3: #15201B;
+  --preview-paper-1: #F6F1E7; --preview-paper-2: #B4532A; --preview-paper-3: #2F6B7A;
+  --preview-paper-font: "Fraunces", Georgia, serif;
+}

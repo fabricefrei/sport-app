@@ -1,0 +1,89 @@
+.focus { max-width: 600px; margin: 0 auto; gap: var(--s-5); }
+.focus__greeting { font-size: var(--fs-xl); }
+.focus__label { font-family: var(--font); font-size: var(--fs-sm); font-weight: 700; color: var(--muted); margin-bottom: var(--s-2); }
+
+.focus__week {
+  display: grid; grid-template-columns: 64px 1fr; gap: var(--s-1) var(--s-3); align-items: center;
+  padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.focus__ring { width: 64px; height: 64px; grid-row: span 1; transform: rotate(-90deg); }
+.focus__ring-track { fill: none; stroke: var(--surface-2); stroke-width: 7; }
+.focus__ring-fill { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; stroke-dasharray: var(--done, 0) 100; }
+.focus__week-text { display: flex; flex-direction: column; gap: 2px; }
+.focus__strip { grid-column: 1 / -1; list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--s-1); margin-top: var(--s-2); }
+.focus__day { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); padding: var(--s-1) 0; border-radius: var(--radius-sm); font-size: var(--fs-xs); color: var(--muted); }
+.focus__day.is-today { background: var(--accent-weak); color: var(--accent-strong); font-weight: 700; }
+.focus__day-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--rest); }
+.focus__day-dot--strength { border-color: var(--strength); }
+.focus__day-dot--endurance { border-color: var(--endurance); }
+.focus__day-dot--other { border-color: var(--other); }
+.focus__day-dot--other.is-done { background: var(--other); }
+.focus__day-dot--rest { border-style: dashed; }
+.focus__day-dot--strength.is-done { background: var(--strength); }
+.focus__day-dot--endurance.is-done { background: var(--endurance); }
+.focus__day-dot.is-skipped { opacity: 0.4; }
+
+.focus__next {
+  display: flex; flex-direction: column; gap: var(--s-3);
+  padding: var(--s-5); background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.focus__title { font-size: var(--fs-2xl); line-height: 1.1; }
+.focus__why { color: var(--muted); }
+.focus__list { font-size: var(--fs-sm); font-weight: 600; }
+.focus__start { min-height: 56px; font-size: var(--fs-lg); }
+
+.focus__adjusted { padding: var(--s-3); background: var(--accent-weak); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: var(--s-2); }
+.focus__changes { padding-left: var(--s-5); font-size: var(--fs-sm); display: flex; flex-direction: column; gap: var(--s-1); }
+
+.focus__moods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+.focus__mood {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-1);
+  min-height: 72px; padding: var(--s-2) var(--s-1); cursor: pointer; text-align: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-size: var(--fs-xs); font-weight: 600;
+}
+.focus__mood:hover { border-color: var(--accent); }
+.focus__mood.is-selected { border-color: var(--accent); background: var(--accent-weak); color: var(--accent-strong); }
+.focus__mood-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); font-size: var(--fs-md); font-weight: 700; }
+
+.focus__time-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+.focus__time-options .chip { justify-content: center; }
+.focus__time-window { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+
+/* Phone: one fixed screen, no scrolling. The next-session card takes the free space
+   and its text gives way first; after a check-in the changes replace the description. */
+@media (max-width: 820px) {
+  .focus {
+    height: calc(var(--screen-h) - var(--s-5) - 104px);
+    gap: var(--s-4); overflow: hidden;
+  }
+  .focus__greeting { font-size: var(--fs-lg); }
+  .focus__week { padding: var(--s-3) var(--s-4); }
+  .focus__strip { margin-top: 0; }
+  .focus__next { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: var(--s-4); }
+  .focus__next > * { flex: none; }
+  .focus__title { font-size: var(--fs-xl); }
+  .focus__why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+  .focus__list { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .focus__start { margin-top: auto; flex: none; }
+  .focus.is-adjusted .focus__why, .focus.is-adjusted .focus__list { display: none; }
+  .focus__next > .focus__adjusted { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+  .focus__checkin { flex: none; }
+  .focus__mood { min-height: 64px; }
+}
+
+/* Short phones: drop the extra lines so the screen still fits. */
+@media (max-width: 820px) and (max-height: 740px) {
+  .focus .page__eyebrow, .focus__week-text .card__meta, .focus__list { display: none; }
+  .focus__why { -webkit-line-clamp: 2; line-clamp: 2; }
+  .focus__mood { min-height: 56px; }
+  .focus__start { min-height: 48px; }
+  .focus__next { gap: var(--s-2); }
+}
+
+/* After a check-in the week overview steps aside so the adjusted session fits without scrolling. */
+.focus.is-adjusted .focus__week { display: none; }
+.focus.is-adjusted .focus__next > .focus__adjusted { overflow-y: visible; }
+.focus__adjusted > .row { flex-wrap: nowrap; align-items: flex-start; }
+.focus__adjusted-why { font-size: var(--fs-sm); color: var(--muted); }
+.focus__adjusted-why:empty { display: none; }
