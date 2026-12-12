@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     session_days: int = 30
 
+    # Dev only: a folder (e.g. ../frontend) to serve at / so API and frontend share one origin.
+    serve_frontend_dir: str = ""
+
     # AI defaults; each user can override provider, model and base URL in settings.
     ai_provider: str = "anthropic"
     ai_model: str = "claude-opus-5-5"

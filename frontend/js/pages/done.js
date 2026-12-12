@@ -6,13 +6,16 @@ import { $, $$, fill, renderList } from '../utils/dom.js';
 
 export async function init(root, params = []) {
   const id = params[0] ?? 'gym-full';
-  const [session, result, media] = await Promise.all([api.getSession(id), api.getSessionResult(id), api.getAllExerciseMedia()]);
+  const [session, result, media, log] = await Promise.all([
+    api.getSession(id), api.getSessionResult(id), api.getAllExerciseMedia(), api.getSessionLog(id),
+  ]);
 
   fill(root, {
     day: result.when,
     title: session.title,
     duration: result.duration,
-    sets: String(session.exercises.reduce((n, ex) => n + ex.sets, 0)),
+    // What was logged; a result without logged sets (sample data) falls back to the plan.
+    sets: String(log.sets.length || session.exercises.reduce((n, ex) => n + ex.sets, 0)),
     volume: result.volume,
     ups: String(result.highlights.filter((h) => h.up).length),
     coachNote: result.coachNote,
@@ -25,10 +28,20 @@ export async function init(root, params = []) {
   });
 
   const chips = $$(root, '[data-region="feel"] .chip');
-  chips.forEach((chip) => chip.addEventListener('click', () => {
+  $(root, '.done__coach').hidden = !result.coachNote;
+  chips.forEach((chip) => chip.addEventListener('click', async () => {
     const on = !chip.classList.contains('is-selected');
+    const before = chips.find((c) => c.classList.contains('is-selected'));
     chips.forEach((c) => c.classList.remove('is-selected'));
     chip.classList.toggle('is-selected', on);
+    try {
+      await api.setSessionFeel(id, on ? chip.dataset.value : null);
+    } catch {
+      chip.classList.remove('is-selected');
+      before?.classList.add('is-selected');
+      showToast('Could not save your answer. Try again.');
+      return;
+    }
     if (on) showToast(`Noted: ${chip.textContent.toLowerCase()}. The coach uses it for the next session.`);
   }));
 }

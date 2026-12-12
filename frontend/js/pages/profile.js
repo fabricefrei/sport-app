@@ -37,8 +37,15 @@ export async function init(root, params = []) {
       btn.setAttribute('aria-pressed', String(on));
     };
     show(d.on);
-    btn.addEventListener('click', () => {
-      d.on = !d.on;
+    btn.addEventListener('click', async () => {
+      const on = !d.on;
+      try {
+        await api.saveAvailability([{ day: d.day, on }]);
+      } catch {
+        showToast('Could not save that day. Try again.');
+        return;
+      }
+      d.on = on;
       show(d.on);
       showToast(`${d.day} ${d.on ? 'added' : 'removed'}. The coach re-plans from tomorrow.`);
     });
@@ -46,22 +53,25 @@ export async function init(root, params = []) {
 
   renderList($(root, '[data-region="notes"]'), 'tpl-me-note', profile.focusNotes, (el, n) => {
     el.classList.add(`me__note--${n.kind}`);
-    $(el, '[data-action="drop"]').addEventListener('click', () => {
+    $(el, '[data-action="drop"]').addEventListener('click', async () => {
+      await api.dropFocusNote(n.id);
       el.remove();
       showToast(`Dropped “${n.text}”. It no longer shapes the plan.`);
     });
   });
 
-  renderList($(root, '[data-region="own"]'), 'tpl-me-own', profile.ownActivities.map((a) => ({
+  const renderOwn = (activities) => renderList($(root, '[data-region="own"]'), 'tpl-me-own', activities.map((a) => ({
     ...a,
     detail: `${formatDuration(a.minutes)} · ${a.intensity} · ${a.loads}`,
   })), (el, a) => {
-    $(el, '[data-action="remove"]').addEventListener('click', () => {
+    $(el, '[data-action="remove"]').addEventListener('click', async () => {
+      await api.removeOwnActivity(a.id);
       el.remove();
       showToast(`Removed ${a.title}. The coach can use that time again from next week.`);
     });
   });
-  $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity());
+  renderOwn(profile.ownActivities);
+  $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity(async () => renderOwn((await api.getProfile()).ownActivities)));
 
   renderList($(root, '[data-region="devices"]'), 'tpl-me-device', extra.devices);
 

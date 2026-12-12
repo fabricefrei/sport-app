@@ -66,4 +66,10 @@ export async function init(root) {
     const result = await api.testAiProvider();
     showToast(result.message);
   });
+
+  $(root, '[data-action="sign-out"]').addEventListener('click', async (event) => {
+    event.preventDefault();
+    await api.logout();
+    location.hash = '#/login';
+  });
 }

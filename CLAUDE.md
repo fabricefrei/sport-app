@@ -8,8 +8,8 @@ Self-hosted training planner for one to two users. Python FastAPI backend, Postg
 
 ## Status
 
-- Design approved by Dirk on 2026-12-12. `frontend/` is built from the approved prototype and runs on sample data (`js/config.js` → `USE_SAMPLE_DATA = true`, served by `js/dev/mock-api.js`).
-- Backend foundation exists (settings, all tables, migration, auth, health, Docker). Feature endpoints, MCP server and worker are not started yet. When an endpoint exists, implement it with the response shape the sample data already has, then turn sample data off.
+- Design approved by Dirk on 2026-12-12. `frontend/` is built from the approved prototype and talks to the real backend (`js/config.js` → `USE_SAMPLE_DATA = false`). Setting it to `true` runs the app on sample data from `js/dev/mock-api.js` with no network.
+- Backend foundation exists (settings, all tables, migration, auth, health, Docker). All GET endpoints and all non-AI writes exist (session logging, gyms, profile availability, own activities with confirm-first proposals) and the frontend uses them. Not started: AI features (check-in, coach chat, next weights, weekly planning), MCP server, worker, Garmin. New endpoints keep the response shape of the sample data; every new `api.js` function gets the same name in `js/dev/mock-api.js`.
 - `prototype/` is the git-ignored design prototype: never commit it. Design changes now go into `frontend/` directly.
 
 ## Folder map
@@ -80,7 +80,9 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 
 ## Commands
 
-- Frontend alone, on sample data: `cd frontend && python3 -m http.server 8000`, then open http://localhost:8000.
+- Frontend alone, on sample data: set `USE_SAMPLE_DATA = true` in `frontend/js/config.js`, then `cd frontend && python3 -m http.server 8000` and open http://localhost:8000.
+- Frontend against the backend, one origin, no Caddy: start PostgreSQL, `cd backend && DATABASE_URL=... .venv/bin/alembic upgrade head`, `python -m app.cli create-user <name> --name <Name> --password <pw>`, optionally `python -m app.cli seed-sample <name>`, then `DATABASE_URL=... SERVE_FRONTEND_DIR=../frontend .venv/bin/uvicorn app.main:app --port 8000` and open http://localhost:8000 (`SERVE_FRONTEND_DIR` is dev only; Caddy serves the frontend in production). Sign in with the lowercase user name.
+- Backend tests: `cd backend && .venv/bin/pytest -q` (starts its own PostgreSQL 16).
 - Backend setup: `cd backend && uv venv && uv pip install -e ".[dev]"`. Tests: `.venv/bin/pytest -q` (starts its own PostgreSQL 16 from `/usr/lib/postgresql/16/bin`, or uses `DATABASE_URL` if set).
 - Migrations: `DATABASE_URL=... .venv/bin/alembic upgrade head`; new one: `alembic revision --autogenerate -m "..."`, then review it.
 - Create a user: `.venv/bin/python -m app.cli create-user <name> --name "Dirk"`. Stack: `cp .env.example .env && docker compose up -d`.

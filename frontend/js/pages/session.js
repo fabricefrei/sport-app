@@ -8,6 +8,9 @@ import { formatWeight } from '../utils/format.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
 
 let timerHandle;
+// Set ticks, swaps and finish are sent in order, so a quick Finish never overtakes the last set.
+let writes = Promise.resolve();
+const enqueue = (task) => { writes = writes.then(task, task); return writes; };
 
 export async function init(root, params) {
   const session = await api.getSession(params[0]);
@@ -24,6 +27,7 @@ export async function init(root, params) {
   const list = $(root, '[data-region="exercises"]');
   if (isGym) await renderGym(list, session);
   else renderMobility(list, session);
+  const gyms = isGym ? await setupGymSelect(root, session) : [];
 
   updateProgress(root);
   const active = isGym ? startActive(session) : { startedAt: Date.now() };
@@ -31,22 +35,39 @@ export async function init(root, params) {
 
   $(root, '[data-action="stop"]').addEventListener('click', () => {
     const sheet = openSheet('tpl-stop-sheet');
-    $(sheet.root, '[data-action="discard"]').addEventListener('click', () => {
+    $(sheet.root, '[data-action="discard"]').addEventListener('click', async () => {
       sheet.close();
       clearInterval(timerHandle);
+      try {
+        await enqueue(() => api.stopSession(session.id));
+      } catch { /* already finished or gone: nothing left to discard */ }
       clearActive();
       showToast('Session stopped. Nothing was recorded.');
       location.hash = '#/today';
     });
   });
 
-  $(root, '#gym-select').addEventListener('change', (event) => {
-    showToast(event.target.value === 'home'
-      ? 'At Home there is no barbell or cable: squats, rows and face pulls would need swaps.'
-      : 'Back at City Gym.');
+  $(root, '#gym-select').addEventListener('change', async (event) => {
+    const gym = gyms.find((g) => g.id === event.target.value);
+    if (!gym) return;
+    await api.setActiveGym(gym.id);
+    showToast(gym.missing.length
+      ? `${gym.name} has no ${gym.missing.join(', ').toLowerCase()}: those exercises would need swaps.`
+      : `Training at ${gym.name}.`);
   });
 
-  $(root, '[data-action="finish"]').addEventListener('click', () => {
+  $(root, '[data-action="finish"]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      // Mobility has no timer worth recording: the server then uses the planned minutes.
+      const durationSeconds = isGym ? Math.round((Date.now() - active.startedAt) / 1000) : undefined;
+      await enqueue(() => api.finishSession(session.id, { durationSeconds }));
+    } catch {
+      button.disabled = false;
+      showToast('Could not save the session. Try again.');
+      return;
+    }
     clearInterval(timerHandle);
     clearActive();
     showToast(state.aiMode === 'manual' ? 'Session saved. Set next week’s weights in the plan when you like.' : 'Session saved. The coach sets next week’s weights from what you logged.');
@@ -54,8 +75,17 @@ export async function init(root, params) {
   });
 }
 
+// Gym picker: the user's gyms, the session's own gym preselected. Missing equipment feeds the swap sheet.
+async function setupGymSelect(root, session) {
+  const gyms = await api.getGyms();
+  const select = $(root, '#gym-select');
+  select.replaceChildren(...gyms.map((g) => new Option(g.name, g.id)));
+  select.value = (gyms.find((g) => g.name === session.gym) ?? gyms.find((g) => g.active) ?? gyms[0])?.id ?? '';
+  return gyms;
+}
+
 async function renderGym(list, session) {
-  const media = await api.getAllExerciseMedia();
+  const [media, log] = await Promise.all([api.getAllExerciseMedia(), api.getSessionLog(session.id)]);
   renderList(list, 'tpl-strength-exercise', session.exercises.map((ex) => ({
     ...ex,
     target: `${ex.sets} × ${ex.reps}${ex.perSide ? '/side' : ''} · ${formatWeight(ex.weight)}`,
@@ -66,24 +96,57 @@ async function renderGym(list, session) {
     renderMuscleMap($(card, '[data-region="map"]'), { primary: m.primary ?? [], secondary: m.secondary ?? [] });
 
     const rows = Array.from({ length: ex.sets }, (_, i) => ({ num: i + 1 }));
-    renderList($(card, '[data-region="sets"]'), 'tpl-set-row', rows, (row) => {
-      $(row, '[data-input="weight"]').value = ex.weight;
-      $(row, '[data-input="reps"]').value = ex.reps;
-      $(row, '.sets__check').addEventListener('click', (event) => toggleDone(event.currentTarget, row));
+    renderList($(card, '[data-region="sets"]'), 'tpl-set-row', rows, (row, { num }) => {
+      const weight = $(row, '[data-input="weight"]');
+      const reps = $(row, '[data-input="reps"]');
+      weight.value = ex.weight;
+      reps.value = ex.reps;
+      const logged = log.sets.find((x) => x.exercise === ex.id && x.set === num);
+      const button = $(row, '.sets__check');
+      const save = () => enqueue(() => api.logSet(session.id, {
+        exercise: ex.id, set: num, weight: Number(weight.value) || 0, reps: Number(reps.value) || 0,
+      }));
+      if (logged) {
+        weight.value = logged.weight;
+        reps.value = logged.reps;
+        markDone(button, row, true);
+      }
+      button.addEventListener('click', async () => {
+        const done = !row.classList.contains('is-done');
+        markDone(button, row, done);
+        try {
+          await (done ? save() : enqueue(() => api.deleteSet(session.id, ex.id, num)));
+        } catch {
+          markDone(button, row, !done);
+          showToast('Could not save that set. Try again.');
+        }
+      });
+      // A correction after ticking is saved too.
+      [weight, reps].forEach((input) => input.addEventListener('change', () => {
+        if (row.classList.contains('is-done')) save().catch(() => showToast('Could not save that set.'));
+      }));
     });
 
-    $(card, '[data-action="swap"]').addEventListener('click', () => openSwap(card, ex));
+    const swapped = log.swaps[ex.id];
+    if (swapped) showSwapped(card, ex, swapped);
+    $(card, '[data-action="swap"]').addEventListener('click', () => openSwap(card, ex, session.id));
   });
+}
+
+function showSwapped(card, exercise, name) {
+  fill(card, { name, swappedLabel: `Instead of ${exercise.name}` });
+  $(card, '.exercise-card__swapped').hidden = false;
 }
 
 function renderMobility(list, session) {
   renderList(list, 'tpl-mobility-exercise', session.exercises, (card) => {
-    $(card, '.sets__check').addEventListener('click', (event) => toggleDone(event.currentTarget, card));
+    $(card, '.sets__check').addEventListener('click', (event) => {
+      markDone(event.currentTarget, card, !card.classList.contains('is-done'));
+    });
   });
 }
 
-function toggleDone(button, item) {
-  const done = !item.classList.contains('is-done');
+function markDone(button, item, done) {
   item.classList.toggle('is-done', done);
   button.classList.toggle('btn--primary', done);
   button.setAttribute('aria-pressed', String(done));
@@ -107,7 +170,7 @@ function updateProgress(root) {
 
 // One way in: pick what you did instead. Tick the box when the gym simply lacks the equipment,
 // so future plans leave it out there.
-function openSwap(card, exercise) {
+function openSwap(card, exercise, sessionId) {
   const { root: sheet, close } = openSheet('tpl-swap-sheet');
   const gym = document.getElementById('gym-select').selectedOptions[0].text;
   const missing = $(sheet, '[data-input="missing"]');
@@ -116,9 +179,14 @@ function openSwap(card, exercise) {
     'Machine taken or not here? Pick what you do instead. Same training effect, and the log records what you actually did.';
   $(sheet, '[data-region="missing-label"]').textContent = `${gym} has no ${exercise.equipment.toLowerCase()}: don’t plan it here again`;
 
-  const apply = (newName) => {
-    fill(card, { name: newName, swappedLabel: `Instead of ${exercise.name}` });
-    $(card, '.exercise-card__swapped').hidden = false;
+  const apply = async (newName) => {
+    try {
+      await enqueue(() => api.swapExercise(sessionId, { exercise: exercise.id, name: newName, missing: missing.checked }));
+    } catch {
+      showToast('Could not save the swap. Try again.');
+      return;
+    }
+    showSwapped(card, exercise, newName);
     close();
     showToast(missing.checked
       ? `Noted: no ${exercise.equipment.toLowerCase()} at ${gym}. Logging ${newName}.`

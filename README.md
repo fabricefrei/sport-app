@@ -4,7 +4,7 @@ A self-hosted training planner for everything you do: gym, endurance and stretch
 
 It runs on a home NAS with Docker Compose and is reached privately over Tailscale. Garmin data is imported automatically, planned runs, rides and strength workouts are pushed to Garmin devices, and gym and stretching sessions are logged directly in the app.
 
-> Status: the design was approved on 2026-12-12 and the frontend is built (`frontend/`). It runs on sample data until the backend exists; the backend, MCP server and worker are not started yet. See [Screens](#screens) for the approved design.
+> Status: the design was approved on 2026-12-12 and the frontend is built (`frontend/`). It runs against the backend for everything that is not AI (sign in, plan, gym logging, gyms, profile, own activities). AI features, the MCP server and the worker are not started yet. See [Screens](#screens) for the approved design.
 
 ## Why
 
@@ -173,7 +173,7 @@ sport-app/
 │   │   ├── app.js                Entry point: boots the shell and the router
 │   │   ├── router.js             Hash router: loads pages/<name>.html + js/pages/<name>.js
 │   │   ├── api.js                The only place that calls the backend (fetch wrapper)
-│   │   ├── config.js             USE_SAMPLE_DATA: run on sample data until the backend exists
+│   │   ├── config.js             USE_SAMPLE_DATA: false = real API, true = sample data
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
 │   │   ├── components/           Reusable UI: sheet, toast, muscle-map, line-figure, exercise-visual, mini-session, add-activity
@@ -272,14 +272,18 @@ These are working assumptions. Each one can be changed before the code that depe
 
 ## Running it
 
-The frontend runs on its own with sample data (no backend needed):
+The frontend needs the backend. For local development without Caddy, let the API serve the frontend on the same origin (dev only):
 
 ```bash
-cd frontend
-python3 -m http.server 8000   # then open http://localhost:8000
+cd backend
+export DATABASE_URL=postgresql+psycopg://...
+.venv/bin/alembic upgrade head
+.venv/bin/python -m app.cli create-user dirk --name Dirk --password ...
+.venv/bin/python -m app.cli seed-sample dirk              # optional demo data
+SERVE_FRONTEND_DIR=../frontend .venv/bin/uvicorn app.main:app --port 8000   # open http://localhost:8000
 ```
 
-`frontend/js/config.js` switches between sample data and the real API (`USE_SAMPLE_DATA`).
+To work on screens without a backend, set `USE_SAMPLE_DATA = true` in `frontend/js/config.js` and run `python3 -m http.server 8000` in `frontend/`.
 
 Backend (Python 3.13, PostgreSQL; tests start their own throwaway PostgreSQL 16):
 

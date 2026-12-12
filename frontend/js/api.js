@@ -1,8 +1,8 @@
 // The only module that talks to the backend: the FastAPI app under /api on the same origin
 // (Caddy proxies it). Pages call these functions and never fetch() themselves.
 //
-// Until the backend endpoints exist, config.js switches the whole app to sample data
-// (js/dev/mock-api.js), with the same function names and the same response shapes.
+// config.js can switch the whole app to sample data (js/dev/mock-api.js, no network), with the same
+// function names and the same response shapes. Write calls return the updated resource where there is one.
 import { USE_SAMPLE_DATA } from './config.js';
 
 export class ApiError extends Error {
@@ -27,12 +27,25 @@ async function request(method, path, body) {
 
 const get = (path) => request('GET', path);
 const post = (path, body = {}) => request('POST', path, body);
+const put = (path, body = {}) => request('PUT', path, body);
+const del = (path) => request('DELETE', path);
 const id = (value) => encodeURIComponent(value);
 
 const httpApi = {
+  // Sign in
+  login: (username, password) => post('/auth/login', { username, password }),
+  logout: () => post('/auth/logout'),
+  getMe: () => get('/auth/me'),
+
   // Profile and availability
   getProfile: () => get('/profile'),
   getAvailability: () => get('/profile/availability'),
+  // days: [{ day: 'Mon', on: true }]. Returns the availability.
+  saveAvailability: (days) => put('/profile/availability', { days }),
+  dropFocusNote: (noteId) => del(`/profile/focus-notes/${id(noteId)}`),
+  // activity: { title, repeat: 'weekly' | 'once', day, time, minutes, intensity, loads }
+  addOwnActivity: (activity) => post('/profile/own-activities', activity),
+  removeOwnActivity: (activityId) => del(`/profile/own-activities/${id(activityId)}`),
 
   // Plan, sessions and workouts
   getWeek: () => get('/plan/week'),
@@ -40,6 +53,19 @@ const httpApi = {
   getSession: (sessionId) => get(`/sessions/${id(sessionId)}`),
   getSessionResult: (sessionId) => get(`/sessions/${id(sessionId)}/result`),
   getWorkout: (workoutId) => get(`/workouts/${id(workoutId)}`),
+
+  // Gym session logging. A set is { exercise: planned exercise id, set: number, weight, reps }.
+  getSessionLog: (sessionId) => get(`/sessions/${id(sessionId)}/log`),
+  logSet: (sessionId, set) => post(`/sessions/${id(sessionId)}/sets`, set),
+  deleteSet: (sessionId, exerciseId, setNumber) => del(`/sessions/${id(sessionId)}/sets/${id(exerciseId)}/${setNumber}`),
+  // swap: { exercise: planned exercise id, name: what was done instead, missing: gym lacks the equipment }
+  swapExercise: (sessionId, swap) => post(`/sessions/${id(sessionId)}/swap`, swap),
+  // Returns the session result (the same shape as getSessionResult).
+  finishSession: (sessionId, { durationSeconds } = {}) => post(`/sessions/${id(sessionId)}/finish`, { durationSeconds }),
+  // feel: 'easy' | 'just_right' | 'hard' | 'too_hard' | null
+  setSessionFeel: (sessionId, feel) => put(`/sessions/${id(sessionId)}/feel`, { feel }),
+  // Discards the running session: logged sets are deleted, nothing is recorded.
+  stopSession: (sessionId) => post(`/sessions/${id(sessionId)}/stop`),
 
   // Same-day check-in: the coach rewrites today's session (AI mode only)
   submitCheckin: (optionId) => post('/checkins', { option: optionId }),
@@ -52,6 +78,10 @@ const httpApi = {
   // Activities and own sports
   getActivityWeeks: () => get('/activities/weeks'),
   getActivityProposal: () => get('/activities/proposal'),
+  // Confirm-first: the activity is only stored when the proposal is confirmed.
+  proposeActivity: (activity) => post('/activities/proposal', activity),
+  confirmActivityProposal: () => post('/activities/proposal/confirm'),
+  declineActivityProposal: () => post('/activities/proposal/decline'),
 
   // Progress
   getProgress: () => get('/progress'),
@@ -64,6 +94,10 @@ const httpApi = {
 
   // Gyms, integrations, AI settings
   getGyms: () => get('/gyms'),
+  // The three gym calls return the updated gym list.
+  setActiveGym: (gymId) => put(`/gyms/${id(gymId)}/active`),
+  markEquipmentMissing: (gymId, item) => post(`/gyms/${id(gymId)}/missing`, { item }),
+  readdEquipment: (gymId, item) => del(`/gyms/${id(gymId)}/missing/${id(item)}`),
   getIntegrations: () => get('/integrations'),
   getAiProviders: () => get('/ai/providers'),
   testAiProvider: () => post('/ai/providers/test'),
