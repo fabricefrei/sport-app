@@ -23,14 +23,24 @@ def integrations_view(db: Session, user: User) -> list[dict[str, Any]]:
     for kind, name in KINDS.items():
         row = rows.get(kind)
         status = row.status if row else "off"
+        detail = row.detail if row else ""
+        if kind == "garmin" and status != "off" and not garmin_connected(user):
+            # No key on this server (for example only the demo data says "connected"): say so.
+            status, detail = "off", "Paste your personal API key from Garmin Connect to import your activities."
+        if kind == "mcp":  # there is no MCP server yet, whatever a stored row says
+            status, detail = "off", "Not built yet. It will let an AI app plan with the same tools as the coach."
         item: dict[str, Any] = {
             "id": kind, "name": name, "status": STATUS_LABELS.get(status, status),
-            "detail": row.detail if row else "", "ok": status in OK_STATUSES,
+            "detail": detail, "ok": status in OK_STATUSES,
         }
         if kind == "mcp":
             item["ai"] = True  # shown only in AI mode
         out.append(item)
     return out
+
+
+def garmin_connected(user: User) -> bool:
+    return bool(garmin_api.read_key(garmin_sync.data_dir(), user.id))
 
 
 class GarminKeyError(ValueError):

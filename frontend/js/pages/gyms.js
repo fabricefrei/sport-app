@@ -32,5 +32,5 @@ export async function init(root) {
   const active = gyms.find((g) => g.active);
   if (active) setActiveGym(active.id);
   $(root, '[data-action="add-gym"]').addEventListener('click', () =>
-    showToast('In the app you name the gym and it starts with full equipment.'));
+    showToast('Adding a gym is not built yet.'));
 }

@@ -9,10 +9,10 @@ import argparse
 import logging
 import time
 
-from sqlalchemy import select
+from sqlalchemy import inspect, select
 
 from app.config import get_settings
-from app.db import SessionLocal
+from app.db import SessionLocal, get_engine
 from app.integrations import garmin_api
 from app.models import Integration, User
 from app.services import garmin_sync
@@ -35,12 +35,24 @@ def run_once() -> None:
                 garmin_sync.record_error(db, user, exc)
 
 
+def wait_for_schema(tries: int = 60, pause: float = 2.0) -> None:
+    """On a first start the api container is still creating the tables: wait instead of failing a pass."""
+    for _ in range(tries):
+        try:
+            if inspect(get_engine()).has_table("integrations"):
+                return
+        except Exception:  # database not reachable yet
+            pass
+        time.sleep(pause)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     interval = max(5, get_settings().garmin_sync_minutes) * 60
+    wait_for_schema()
     while True:
         try:
             run_once()

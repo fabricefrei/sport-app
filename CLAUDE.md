@@ -32,6 +32,8 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 - Themes (default Calm green, plus Warm paper) are `css/themes/<name>.css` files that only override tokens under `:root[data-theme="<name>"]`. A page must look right in every theme. Fonts are bundled in `assets/fonts/`; no font CDNs.
 - Mobile first: the gym and check-in screens are used one-handed on a phone. Large tap targets, works on a 375 px wide screen. The phone layout is approved; the desktop layout gets its own pass later.
 - Only `js/api.js` calls `fetch`. With `USE_SAMPLE_DATA` on it hands every call to `js/dev/mock-api.js`; both must keep the same function names and response shapes. Nothing else imports from `js/dev/`.
+- A week item from `/plan/week` carries `detail` (`session`, `workout` or `done`) when it has a screen to open; the Plan links by that, never by a fixed list of ids. A finished gym session always opens its summary (`done`).
+- A button whose feature is not built says so in plain words ("… is not built yet") or hands a prepared message to the coach (`#/coach/ask/<text>`). Never a toast that pretends something happened.
 - The router has one screen per route (no design variants). Screens hidden from the tab bar during a workout: `session`, `workout`, `done` (no tab highlighted).
 - Approved screen decisions, keep them unless Dirk changes them:
   - Today is one fixed phone screen without scrolling; check-in chips can be tapped again to undo.

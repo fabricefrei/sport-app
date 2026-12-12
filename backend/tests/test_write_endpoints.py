@@ -70,6 +70,8 @@ def test_finish_creates_result_from_logged_sets(demo):
     assert demo.get("/api/plan/week").json()  # still answers
     s = next(x for d in demo.get("/api/plan/week").json()["days"] for x in d["sessions"] if x["id"] == "gym-full")
     assert s["status"] == "done"
+    assert s["detail"] == "done"  # the plan now opens the summary, not a new session
+    assert demo.get("/api/sessions/gym-full").json()["status"] == "done"
     assert demo.put("/api/sessions/gym-full/feel", json={"feel": "just_right"}).json() == {"feel": "just_right"}
     assert demo.put("/api/sessions/gym-full/feel", json={"feel": None}).json() == {"feel": None}
     assert demo.put("/api/sessions/gym-full/feel", json={"feel": "meh"}).status_code == 422
@@ -227,3 +229,11 @@ def test_other_user_has_no_proposal_to_confirm(demo):
     login_other(demo)
     assert demo.post("/api/activities/proposal/confirm").status_code == 404
     assert demo.post("/api/activities/proposal/decline").status_code == 404
+
+
+def test_demo_data_does_not_claim_garmin_or_mcp_are_connected(demo):
+    """The sample says "connected", but no key is on this server and there is no MCP server yet."""
+    items = {i["id"]: i for i in demo.get("/api/integrations").json()}
+    assert items["garmin"]["ok"] is False and items["garmin"]["status"] == "Not connected"
+    assert items["mcp"]["ok"] is False
+    assert demo.post("/api/integrations/garmin/sync").status_code == 409  # nothing to import from

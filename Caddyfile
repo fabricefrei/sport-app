@@ -9,6 +9,8 @@
 	}
 	handle {
 		root * /srv/frontend
+		# Always ask whether a file changed, so an update shows up without clearing the browser.
+		header Cache-Control no-cache
 		try_files {path} /index.html
 		file_server
 	}

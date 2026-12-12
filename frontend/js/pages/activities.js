@@ -22,7 +22,7 @@ export async function init(root, params = []) {
         if (!a.matched) el.classList.add('is-extra');
         const link = $(el, '.feed__item');
         if (a.href) link.href = a.href;
-        else link.addEventListener('click', () => showToast('Activity details come with the backend.'));
+        else link.addEventListener('click', () => showToast('There are no details to show for this activity.'));
       });
   });
   render('all');
@@ -31,6 +31,17 @@ export async function init(root, params = []) {
     $$(root, '[data-filter]').forEach((c) => c.classList.toggle('is-selected', c === chip));
     render(chip.dataset.filter);
   }));
-  $(root, '[data-action="sync"]').addEventListener('click', () => showToast('Garmin is up to date.'));
-  $(root, '[data-action="upload"]').addEventListener('click', () => showToast('Pick a .fit file; it is matched to the plan automatically.'));
+  $(root, '[data-action="sync"]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await api.syncGarmin();
+      showToast('Import started. New activities appear here in a minute.');
+    } catch (error) {
+      showToast(error.message || 'Could not start the import. Connect Garmin in Settings first.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+  $(root, '[data-action="upload"]').addEventListener('click', () => showToast('Uploading a FIT file by hand is not built yet. Garmin import works from Settings.'));
 }

@@ -14,6 +14,7 @@ export function openSheet(templateId) {
   function close() {
     backdrop.remove();
     document.removeEventListener('keydown', onKey);
+    window.removeEventListener('hashchange', close);
     previousFocus?.focus?.();
   }
 
@@ -26,6 +27,7 @@ export function openSheet(templateId) {
   });
   sheet.querySelectorAll('[data-close]').forEach((btn) => btn.addEventListener('click', close));
   document.addEventListener('keydown', onKey);
+  window.addEventListener('hashchange', close); // a sheet belongs to its screen
   sheet.querySelector('button, input, textarea')?.focus();
 
   return { root: sheet, close };

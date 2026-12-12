@@ -40,7 +40,13 @@ export async function init(root) {
     list: session ? session.exercises.map((e) => e.name).join(' · ') : '',
   });
   const start0 = $(root, '[data-region="start"]');
-  if (session) start0.href = `#/session/${session.id}`;
+  if (session && next.status === 'done') {
+    // Today's session is finished: show it as done, with its summary, instead of offering to start it again.
+    $(root, '[data-region="next-tag"]').textContent = 'Done · Gym';
+    start0.textContent = 'See summary';
+    start0.href = `#/done/${session.id}`;
+    $(root, '.focus__checkin').hidden = true;
+  } else if (session) start0.href = `#/session/${session.id}`;
   else {
     start0.hidden = true;
     $(root, '.focus__checkin').hidden = true;

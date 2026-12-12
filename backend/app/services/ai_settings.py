@@ -23,6 +23,11 @@ def effective_settings(db: Session, user: User) -> dict[str, str]:
     }
 
 
+def _real_key(value: str) -> bool:
+    """The placeholder from .env.example is not a key."""
+    return bool(value) and not value.startswith("your-")
+
+
 def providers_view(db: Session, user: User) -> dict[str, Any]:
     s = get_settings()
     eff = effective_settings(db, user)
@@ -32,7 +37,7 @@ def providers_view(db: Session, user: User) -> dict[str, Any]:
     a_model = eff["model"] if eff["provider"] == "anthropic" else s.ai_model
     anthropic = {
         "label": LABELS["anthropic"],
-        "status": "Key set" if s.anthropic_api_key.get_secret_value() else "No API key",
+        "status": "Key set" if _real_key(s.anthropic_api_key.get_secret_value()) else "No API key",
         "detail": f"Model: {fmt.model_name(a_model)} · {calls} call{"" if calls == 1 else "s"} this month · "
                   "the data each planning call needs is sent to Anthropic.",
     }
