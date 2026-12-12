@@ -9,7 +9,7 @@ export function init(root) {
     const button = $(root, 'button[type="submit"]');
     button.disabled = true;
     try {
-      await api.login($(root, '#login-user').value.trim().toLowerCase(), $(root, '#login-pass').value);
+      await api.login($(root, '#login-user').value.trim(), $(root, '#login-pass').value);
       navigate('today');
     } catch (error) {
       showToast(error.status === 401 ? 'Wrong name or password.' : 'Could not sign in. Is the server running?');
