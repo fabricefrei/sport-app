@@ -274,3 +274,48 @@ def test_fit_upload_imports_once_and_matches_the_plan(client, user, garmin, tmp_
     assert bad.status_code == 409 and "not a readable FIT file" in bad.json()["detail"]
     client.post("/api/auth/logout")
     assert client.post("/api/activities/upload", content=b"x").status_code == 401
+
+
+def test_clean_key_drops_paste_noise():
+    assert garmin_api.clean_key("  abc.def\n") == "abc.def"
+    assert garmin_api.clean_key('"abc def"') == "abcdef"
+    assert garmin_api.clean_key("ApiKey abc123") == "abc123"
+    assert garmin_api.clean_key("apikeyabc") == "apikeyabc"
+
+
+def _opener_failing_with(code, body, headers=None):
+    import urllib.error
+
+    def opener(req, timeout):
+        if headers is not None:
+            headers.update(dict(req.header_items()))
+        raise urllib.error.HTTPError(req.full_url, code, "no", {}, io.BytesIO(body))
+    return opener
+
+
+def test_client_names_itself_and_reports_garmins_answer():
+    seen = {}
+    c = garmin_api.GarminClient("k", opener=_opener_failing_with(401, b'{"message":"Invalid API key"}', seen),
+                                pause_s=0)
+    with pytest.raises(garmin_api.GarminAuthError) as err:
+        c.token()
+    assert seen["User-agent"].startswith("sport-app/")
+    assert "401" in str(err.value) and "Invalid API key" in str(err.value)
+
+
+def test_html_403_is_a_block_not_a_bad_key():
+    c = garmin_api.GarminClient("k", opener=_opener_failing_with(403, b"<!DOCTYPE html><html>blocked</html>"),
+                                pause_s=0)
+    with pytest.raises(garmin_api.GarminError) as err:
+        c.token()
+    assert not isinstance(err.value, garmin_api.GarminAuthError)
+    assert "firewall" in str(err.value)
+
+
+def test_worker_check_prints_each_call(client, user, garmin, capsys):
+    from app.jobs import worker
+    assert client.put("/api/integrations/garmin", json={"apiKey": "ApiKey  my-personal-key"}).status_code == 200
+    worker.check()
+    out = capsys.readouterr().out
+    assert "token exchange: ok" in out and "activities, last 7 days: 1 found" in out
+    assert "my-personal-key" not in out

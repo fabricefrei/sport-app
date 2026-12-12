@@ -12,6 +12,7 @@ from __future__ import annotations
 import base64
 import datetime as dt
 import json
+import logging
 import os
 import time
 import urllib.error
@@ -23,7 +24,10 @@ from typing import Any
 BASE_URL = "https://personal.connectapi.garmin.com"
 TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token"
 TIMEOUT_S = 30.0
+log = logging.getLogger(__name__)
 PAUSE_S = 0.5  # between calls; Garmin publishes no rate limit and may throttle without notice
+# urllib's default "Python-urllib/3.x" is refused by many bot filters in front of web APIs; name the app instead.
+USER_AGENT = "sport-app/1.0 (self-hosted training planner; Garmin Personal API)"
 
 
 class GarminError(Exception):
@@ -34,6 +38,26 @@ class GarminError(Exception):
 
 class GarminAuthError(GarminError):
     """The key was refused (expired, revoked or wrong)."""
+
+
+def clean_key(raw: str) -> str:
+    """The key as pasted: drop whitespace, line breaks, quotes and a copied "ApiKey " prefix."""
+    parts = (raw or "").split()
+    if len(parts) > 1 and parts[0].lower() == "apikey":
+        parts = parts[1:]
+    return "".join(parts).strip("\"'")
+
+
+def _body_hint(exc: urllib.error.HTTPError) -> str:
+    """A short, single-line excerpt of Garmin's error answer for the log and the Settings card."""
+    try:
+        text = (exc.read() or b"").decode("utf-8", "replace")
+    except Exception:  # the body is optional
+        return ""
+    text = " ".join(text.split())
+    if text.lower().startswith(("<!doctype", "<html")):
+        return "an HTML page (a firewall or bot filter, not the API)"
+    return text[:200]
 
 
 def key_path(data_dir: str | Path, user_id: int) -> Path:
@@ -71,7 +95,7 @@ class GarminClient:
     """One client per user and sync run. `opener` is replaceable for tests."""
 
     def __init__(self, api_key: str, *, base_url: str = BASE_URL, opener=None, pause_s: float = PAUSE_S):
-        self._key = api_key.strip()
+        self._key = clean_key(api_key)
         self.base_url = base_url.rstrip("/")
         self._open = opener or urllib.request.urlopen
         self._pause = pause_s
@@ -82,7 +106,7 @@ class GarminClient:
         url = f"{self.base_url}{path}"
         if params:
             url += "?" + urllib.parse.urlencode(params, doseq=True)
-        req = urllib.request.Request(url, method=method, headers=headers)
+        req = urllib.request.Request(url, method=method, headers={"User-Agent": USER_AGENT, **headers})
         for attempt in range(3):
             try:
                 with self._open(req, timeout=TIMEOUT_S) as resp:
@@ -94,9 +118,12 @@ class GarminClient:
                 if exc.code == 429 and attempt < 2:
                     time.sleep(30 * (attempt + 1))
                     continue
-                if exc.code in (401, 403):
-                    raise GarminAuthError("Garmin refused the API key (expired or revoked?)", exc.code) from exc
-                raise GarminError(f"Garmin answered {exc.code} for {path}", exc.code) from exc
+                hint = _body_hint(exc)
+                detail = f"Garmin answered {exc.code} for {path.split('?')[0]}" + (f": {hint}" if hint else "")
+                log.warning(detail)
+                if exc.code == 401 or (exc.code == 403 and not hint.startswith("an HTML page")):
+                    raise GarminAuthError(f"Garmin refused the API key ({detail})", exc.code) from exc
+                raise GarminError(detail, exc.code) from exc
             except (urllib.error.URLError, TimeoutError, OSError) as exc:
                 if attempt < 2:
                     time.sleep(5)
@@ -107,7 +134,7 @@ class GarminClient:
     def token(self) -> str:
         if self._token is None or self._exp - time.time() < 3600:
             body = self._request("POST", TOKEN_PATH, {"Accept": "*/*", "Authorization": f"ApiKey {self._key}"})
-            self._token = body.decode().strip()
+            self._token = body.decode().strip().strip('"')
             self._exp = _jwt_exp(self._token)
         return self._token
 
@@ -122,6 +149,8 @@ class GarminClient:
         out = self.get("/activitylist-service/activities/search/activities",
                        {"start": start, "limit": limit, "startDate": start_date.isoformat(),
                         "endDate": end_date.isoformat()})
+        if isinstance(out, dict):  # tolerate a wrapped list
+            out = next((v for k in ("activityList", "activities", "data") if isinstance(v := out.get(k), list)), [])
         return out if isinstance(out, list) else []
 
     def download_activity(self, activity_id: int | str) -> bytes:
