@@ -1,0 +1,12 @@
+{
+  "anthropic": {
+    "label": "Claude (Anthropic API)",
+    "status": "Connected",
+    "detail": "Model: Claude Opus 5.5 · 41 calls this month · the data each planning call needs is sent to Anthropic."
+  },
+  "self-hosted": {
+    "label": "Self-hosted (OpenAI-compatible)",
+    "status": "Not tested",
+    "detail": "Ollama, llama.cpp server, vLLM or LM Studio in your network. Nothing leaves your network. Small models on the NAS CPU are slow and weaker at planning."
+  }
+}

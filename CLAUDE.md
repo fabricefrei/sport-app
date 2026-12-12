@@ -9,7 +9,7 @@ Self-hosted training planner for one to two users. Python FastAPI backend, Postg
 ## Status
 
 - Design approved by Dirk on 2026-12-12. `frontend/` is built from the approved prototype and runs on sample data (`js/config.js` → `USE_SAMPLE_DATA = true`, served by `js/dev/mock-api.js`).
-- Backend, MCP server and worker are not started yet. When an endpoint exists, implement it with the response shape the sample data already has, then turn sample data off.
+- Backend foundation exists (settings, all tables, migration, auth, health, Docker). Feature endpoints, MCP server and worker are not started yet. When an endpoint exists, implement it with the response shape the sample data already has, then turn sample data off.
 - `prototype/` is the git-ignored design prototype: never commit it. Design changes now go into `frontend/` directly.
 
 ## Folder map
@@ -81,7 +81,10 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 ## Commands
 
 - Frontend alone, on sample data: `cd frontend && python3 -m http.server 8000`, then open http://localhost:8000.
-- Not set up yet: start the stack, backend tests (pytest), frontend smoke tests (Playwright), lint (ruff, ESLint, Prettier), migrations (Alembic). Document each here when it exists.
+- Backend setup: `cd backend && uv venv && uv pip install -e ".[dev]"`. Tests: `.venv/bin/pytest -q` (starts its own PostgreSQL 16 from `/usr/lib/postgresql/16/bin`, or uses `DATABASE_URL` if set).
+- Migrations: `DATABASE_URL=... .venv/bin/alembic upgrade head`; new one: `alembic revision --autogenerate -m "..."`, then review it.
+- Create a user: `.venv/bin/python -m app.cli create-user <name> --name "Dirk"`. Stack: `cp .env.example .env && docker compose up -d`.
+- Not set up yet: frontend smoke tests (Playwright), lint (ruff, ESLint, Prettier). Document each here when it exists.
 
 ## Working style
 

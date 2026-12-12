@@ -1,0 +1,53 @@
+{
+  "id": "ride-long",
+  "sport": "Ride",
+  "title": "Long ride · Zone 2",
+  "day": "Sunday 13 Dec",
+  "status": "planned",
+  "minutes": 105,
+  "device": "Edge 840",
+  "deviceStatus": "On your Edge 840",
+  "summary": "Long, easy riding builds the aerobic base that your intervals sit on. Easy means you could still talk in full sentences.",
+  "steps": [
+    {
+      "label": "Warm-up",
+      "minutes": 15,
+      "zone": 1,
+      "target": "120–150 W · cadence 85–95",
+      "kind": "warmup"
+    },
+    {
+      "label": "Endurance block 1",
+      "minutes": 40,
+      "zone": 2,
+      "target": "165–190 W · HR below 140",
+      "kind": "work"
+    },
+    {
+      "label": "Change hand position, stretch neck",
+      "minutes": 2,
+      "zone": 1,
+      "target": "Easy spin, sit up, roll the shoulders",
+      "kind": "recover"
+    },
+    {
+      "label": "Endurance block 2",
+      "minutes": 38,
+      "zone": 2,
+      "target": "165–190 W · HR below 140",
+      "kind": "work"
+    },
+    {
+      "label": "Cool-down",
+      "minutes": 10,
+      "zone": 1,
+      "target": "Easy spin under 140 W",
+      "kind": "cooldown"
+    }
+  ],
+  "notes": [
+    "Neck: the coach added a short break at 57 min to sit up and change hand position, because your neck stiffens on long rides.",
+    "Fuel: eat 40–60 g of carbohydrate per hour and drink about 500 ml per hour.",
+    "If it rains: 75 min on the trainer at the same power is enough."
+  ]
+}

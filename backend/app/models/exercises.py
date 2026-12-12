@@ -1,0 +1,27 @@
+from typing import Any
+
+from sqlalchemy import String, Text
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.models.base import Base, Timestamps
+
+
+class Exercise(Timestamps, Base):
+    """Exercise library. The only table shared by all users."""
+
+    __tablename__ = "exercises"
+
+    slug: Mapped[str] = mapped_column(String(96), primary_key=True)
+    name: Mapped[str] = mapped_column(String(128))
+    muscles: Mapped[list[Any]] = mapped_column(JSONB, default=list)
+    primary_muscles: Mapped[list[Any]] = mapped_column(JSONB, default=list)
+    secondary_muscles: Mapped[list[Any]] = mapped_column(JSONB, default=list)
+    what: Mapped[str] = mapped_column(Text, default="")
+    how: Mapped[list[Any]] = mapped_column(JSONB, default=list)
+    mistakes: Mapped[list[Any]] = mapped_column(JSONB, default=list)
+    easier: Mapped[str] = mapped_column(Text, default="")
+    harder: Mapped[str] = mapped_column(Text, default="")
+    instructions: Mapped[list[Any]] = mapped_column(JSONB, default=list)
+    everkinetic_id: Mapped[str | None] = mapped_column(String(64))
+    rig: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # AI pose data

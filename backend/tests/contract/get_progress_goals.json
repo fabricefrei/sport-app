@@ -1,0 +1,137 @@
+{
+  "goals": [
+    {
+      "id": "ftp",
+      "label": "FTP",
+      "value": "238",
+      "unit": "W",
+      "change": "+9 W",
+      "good": true,
+      "note": "Since Oct · 3.1 W/kg"
+    },
+    {
+      "id": "vo2",
+      "label": "VO2max",
+      "value": "46",
+      "unit": "ml/kg/min",
+      "change": "+1",
+      "good": true,
+      "note": "In 6 weeks · main goal"
+    },
+    {
+      "id": "strength",
+      "label": "Strength",
+      "value": "72",
+      "unit": "/ 100",
+      "change": "+2",
+      "good": true,
+      "note": "Score: best lifts vs. body weight"
+    }
+  ],
+  "muscles": [
+    {
+      "label": "Core",
+      "sets": 6,
+      "min": 8,
+      "max": 14,
+      "focus": true
+    },
+    {
+      "label": "Neck",
+      "sets": 9,
+      "min": 6,
+      "max": 12,
+      "focus": true
+    },
+    {
+      "label": "Quads",
+      "sets": 15,
+      "min": 8,
+      "max": 14,
+      "focus": true
+    },
+    {
+      "label": "Hamstrings",
+      "sets": 7,
+      "min": 6,
+      "max": 12,
+      "focus": true
+    },
+    {
+      "label": "Glutes",
+      "sets": 8,
+      "min": 6,
+      "max": 12,
+      "focus": true
+    },
+    {
+      "label": "Upper back",
+      "sets": 8,
+      "min": 6,
+      "max": 12
+    },
+    {
+      "label": "Chest",
+      "sets": 4,
+      "min": 4,
+      "max": 10
+    },
+    {
+      "label": "Shoulders",
+      "sets": 4,
+      "min": 4,
+      "max": 10
+    },
+    {
+      "label": "Arms",
+      "sets": 3,
+      "min": 2,
+      "max": 8
+    }
+  ],
+  "calendar": [
+    [
+      "strength",
+      "other",
+      null,
+      "endurance",
+      "strength",
+      null,
+      "endurance"
+    ],
+    [
+      "strength",
+      "endurance",
+      "mobility",
+      "endurance",
+      "missed",
+      "strength",
+      "other"
+    ],
+    [
+      [
+        "strength",
+        "mobility"
+      ],
+      "endurance",
+      "mobility",
+      "endurance",
+      [
+        "strength",
+        "mobility"
+      ],
+      null,
+      "endurance"
+    ],
+    [
+      "strength",
+      "endurance",
+      null,
+      "endurance",
+      "moved",
+      "strength",
+      "planned"
+    ]
+  ],
+  "consistency": "19 of 22 in 4 weeks"
+}

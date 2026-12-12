@@ -1,0 +1,132 @@
+{
+  "label": "7 – 13 Dec",
+  "split": "Endurance first + 2 full-body gym days",
+  "splitWhy": "VO2max needs one hard interval session and plenty of easy aerobic work. Two full-body sessions keep your strength and add core, neck and leg work.",
+  "days": [
+    {
+      "id": "mon",
+      "day": "Mon",
+      "date": "7",
+      "sessions": [
+        {
+          "id": "gym-a",
+          "kind": "strength",
+          "title": "Full body A",
+          "minutes": 55,
+          "status": "done"
+        },
+        {
+          "id": "dance",
+          "kind": "other",
+          "title": "Dance class",
+          "minutes": 60,
+          "status": "done",
+          "fixed": true
+        }
+      ]
+    },
+    {
+      "id": "tue",
+      "day": "Tue",
+      "date": "8",
+      "sessions": [
+        {
+          "id": "run-vo2",
+          "kind": "endurance",
+          "title": "VO2max intervals 5 × 4 min",
+          "minutes": 45,
+          "status": "done",
+          "garmin": "synced"
+        },
+        {
+          "id": "stretch-tue",
+          "kind": "mobility",
+          "title": "Evening stretch",
+          "minutes": 10,
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "wed",
+      "day": "Wed",
+      "date": "9",
+      "sessions": []
+    },
+    {
+      "id": "thu",
+      "day": "Thu",
+      "date": "10",
+      "sessions": [
+        {
+          "id": "ride-z2",
+          "kind": "endurance",
+          "title": "Easy ride · Zone 2",
+          "minutes": 60,
+          "status": "done",
+          "garmin": "synced"
+        },
+        {
+          "id": "stretch-thu",
+          "kind": "mobility",
+          "title": "Hips and upper back",
+          "minutes": 12,
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "fri",
+      "day": "Fri",
+      "date": "11",
+      "sessions": [
+        {
+          "id": "gym-b-fri",
+          "kind": "strength",
+          "title": "Full body B",
+          "minutes": 55,
+          "status": "skipped",
+          "note": "Moved to Saturday"
+        }
+      ]
+    },
+    {
+      "id": "sat",
+      "day": "Sat",
+      "date": "12",
+      "today": true,
+      "sessions": [
+        {
+          "id": "gym-full",
+          "kind": "strength",
+          "title": "Full body B (from Fri)",
+          "minutes": 55,
+          "status": "today",
+          "garmin": "on device"
+        }
+      ]
+    },
+    {
+      "id": "sun",
+      "day": "Sun",
+      "date": "13",
+      "sessions": [
+        {
+          "id": "ride-long",
+          "kind": "endurance",
+          "title": "Long ride · Zone 2",
+          "minutes": 105,
+          "status": "planned",
+          "garmin": "on device"
+        },
+        {
+          "id": "stretch-sun",
+          "kind": "mobility",
+          "title": "Post-ride stretch",
+          "minutes": 15,
+          "status": "planned"
+        }
+      ]
+    }
+  ]
+}

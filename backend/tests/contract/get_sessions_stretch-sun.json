@@ -1,0 +1,46 @@
+{
+  "id": "stretch-sun",
+  "kind": "mobility",
+  "title": "Post-ride stretch",
+  "day": "Sunday 13 Dec",
+  "minutes": 15,
+  "summary": "Opens the hips and chest after a long ride and eases the neck.",
+  "exercises": [
+    {
+      "id": "hipflexor",
+      "name": "Kneeling hip-flexor stretch",
+      "hold": "2 × 45 s per side",
+      "why": "Hip flexors shorten in the saddle and at the desk."
+    },
+    {
+      "id": "pigeon",
+      "name": "Pigeon pose",
+      "hold": "2 × 45 s per side",
+      "why": "Releases glutes and outer hip after pedalling."
+    },
+    {
+      "id": "thoracic",
+      "name": "Open-book thoracic rotation",
+      "hold": "8 slow reps per side",
+      "why": "Gets the upper back moving so the neck does not have to."
+    },
+    {
+      "id": "chin",
+      "name": "Chin tucks",
+      "hold": "2 × 10 reps, 3 s hold",
+      "why": "Trains the deep neck muscles; directly targets your neck complaint."
+    },
+    {
+      "id": "pec",
+      "name": "Doorway chest stretch",
+      "hold": "2 × 30 s",
+      "why": "Counters the rounded riding position."
+    },
+    {
+      "id": "child",
+      "name": "Child’s pose with side reach",
+      "hold": "60 s",
+      "why": "Lats and lower back, a calm finish."
+    }
+  ]
+}

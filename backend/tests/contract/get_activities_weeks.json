@@ -1,0 +1,81 @@
+[
+  {
+    "label": "This week",
+    "range": "7 – 13 Dec",
+    "total": "3 h 2 min",
+    "items": [
+      {
+        "kind": "mobility",
+        "title": "Hips and upper back",
+        "when": "Thu",
+        "detail": "12 min",
+        "source": "App",
+        "matched": true
+      },
+      {
+        "kind": "endurance",
+        "title": "Easy ride · Zone 2",
+        "when": "Thu",
+        "detail": "31.0 km · 1:01 · 165 W · HR 128",
+        "source": "Edge 840",
+        "matched": true
+      },
+      {
+        "kind": "mobility",
+        "title": "Evening stretch",
+        "when": "Tue",
+        "detail": "10 min",
+        "source": "App",
+        "matched": true
+      },
+      {
+        "kind": "endurance",
+        "title": "VO2max intervals 5 × 4 min",
+        "when": "Tue",
+        "detail": "8.9 km · 47:12 · HR 148 avg",
+        "source": "Epix",
+        "matched": true,
+        "href": "#/workout/run-vo2"
+      },
+      {
+        "kind": "strength",
+        "title": "Full body A",
+        "when": "Mon",
+        "detail": "56 min · 17 sets · 5.1 t",
+        "source": "App",
+        "matched": true
+      }
+    ]
+  },
+  {
+    "label": "Last week",
+    "range": "30 Nov – 6 Dec",
+    "total": "5 h 41 min",
+    "items": [
+      {
+        "kind": "endurance",
+        "title": "Long ride",
+        "when": "Sun",
+        "detail": "52.4 km · 1:52 · 189 W · HR 131",
+        "source": "Edge 840",
+        "matched": true
+      },
+      {
+        "kind": "endurance",
+        "title": "Walk with the dog",
+        "when": "Sat",
+        "detail": "6.1 km · 1:05",
+        "source": "Epix",
+        "matched": false
+      },
+      {
+        "kind": "strength",
+        "title": "Full body B",
+        "when": "Fri",
+        "detail": "54 min · 18 sets · 5.4 t",
+        "source": "App",
+        "matched": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "intro": "Volleyball is hard work: jumps, sprints and a high heart rate. I would count it as your hard day and build the week around it:",
+  "changes": [
+    {
+      "day": "Tue",
+      "from": "VO2max intervals",
+      "to": "Volleyball 19:30 (your hard day)"
+    },
+    {
+      "day": "Wed",
+      "from": "Rest",
+      "to": "VO2max intervals 6 × 3 min on the bike"
+    },
+    {
+      "day": "Mon",
+      "from": "Full body A, heavy legs",
+      "to": "Full body A, lighter legs (fresh for volleyball)"
+    },
+    {
+      "day": "All",
+      "from": "",
+      "to": "Extra shoulder warm-up in gym sessions for blocking and serving"
+    }
+  ]
+}

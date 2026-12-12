@@ -1,0 +1,83 @@
+"""Test database: DATABASE_URL if set, else a throwaway PostgreSQL 16 from local binaries."""
+import os
+import pwd
+import shutil
+import socket
+import subprocess
+import tempfile
+from pathlib import Path
+
+import pytest
+
+PG_BIN = Path(os.environ.get("PG_BIN", "/usr/lib/postgresql/16/bin"))
+BACKEND = Path(__file__).resolve().parents[1]
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def _run(cmd: list[str], as_user: str | None) -> None:
+    if as_user:
+        cmd = ["runuser", "-u", as_user, "--", *cmd]
+    subprocess.run(cmd, check=True, capture_output=True, text=True)
+
+
+@pytest.fixture(scope="session")
+def database_url():
+    if url := os.environ.get("DATABASE_URL"):
+        yield url
+        return
+    as_user = "postgres" if os.geteuid() == 0 else None  # postgres refuses to run as root
+    tmp = Path(tempfile.mkdtemp(prefix="sportapp-pg-"))
+    if as_user:
+        os.chown(tmp, pwd.getpwnam(as_user).pw_uid, pwd.getpwnam(as_user).pw_gid)
+    data, port = tmp / "data", _free_port()
+    _run([str(PG_BIN / "initdb"), "-D", str(data), "-A", "trust", "-U", "sport", "-E", "UTF8", "--locale=C.UTF-8"], as_user)
+    _run([str(PG_BIN / "pg_ctl"), "-D", str(data), "-w", "-l", str(tmp / "log"),
+          "-o", f"-p {port} -k {tmp} -c listen_addresses=127.0.0.1 -c fsync=off", "start"], as_user)
+    try:
+        _run([str(PG_BIN / "createdb"), "-h", "127.0.0.1", "-p", str(port), "-U", "sport", "sport_test"], as_user)
+        yield f"postgresql+psycopg://sport@127.0.0.1:{port}/sport_test"
+    finally:
+        subprocess.run(["runuser", "-u", as_user, "--"] * bool(as_user)
+                       + [str(PG_BIN / "pg_ctl"), "-D", str(data), "-m", "immediate", "stop"],
+                       capture_output=True)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+@pytest.fixture(scope="session")
+def migrated(database_url):
+    os.environ["DATABASE_URL"] = database_url
+    from app.config import get_settings
+    get_settings.cache_clear()
+    subprocess.run([str(BACKEND / ".venv/bin/alembic"), "upgrade", "head"], cwd=BACKEND,
+                   check=True, env={**os.environ, "DATABASE_URL": database_url})
+    return database_url
+
+
+@pytest.fixture
+def client(migrated):
+    from fastapi.testclient import TestClient
+    from sqlalchemy import text
+
+    from app.db import get_engine
+    from app.main import create_app
+
+    with get_engine().begin() as conn:
+        conn.execute(text("truncate users cascade"))
+    with TestClient(create_app()) as c:
+        yield c
+
+
+@pytest.fixture
+def make_user(migrated):
+    from app.cli import main
+
+    def _make(username="dirk", password="secret-pw", name="Dirk"):
+        assert main(["create-user", username, "--name", name, "--password", password]) == 0
+        return username, password
+
+    return _make

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "city",
+    "name": "City Gym",
+    "note": "Near the office",
+    "missing": [
+      "Hack squat",
+      "Reverse hyper"
+    ],
+    "active": true
+  },
+  {
+    "id": "home",
+    "name": "Home",
+    "note": "Dumbbells up to 24 kg, bench, bands",
+    "missing": [
+      "Barbell",
+      "Cable station",
+      "Leg press",
+      "Squat rack"
+    ],
+    "active": false
+  }
+]

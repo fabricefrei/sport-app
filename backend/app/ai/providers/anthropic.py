@@ -1,0 +1,140 @@
+"""Anthropic adapter (official `anthropic` SDK).
+
+Follows the current API per the claude-api skill (2026-12): model `claude-opus-5-5`,
+`thinking={"type": "adaptive"}` (budget_tokens, temperature, top_p, top_k and forced
+tool_choice are rejected on current models, so none are sent), `refusal` stop reason handled,
+thinking blocks replayed unchanged on follow-up turns.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import anthropic
+
+from .base import Message, Provider, ProviderError, ProviderResponse, ToolCall, ToolDef, Usage
+
+DEFAULT_MODEL = "claude-opus-5-5"
+# Server-side refusal fallback: when a safety classifier declines, the API re-runs the same
+# request on Anthropic's recommended fallback model inside the same call (beta header below).
+FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+_STOP = {
+    "end_turn": "end_turn",
+    "stop_sequence": "end_turn",
+    "tool_use": "tool_use",
+    "max_tokens": "max_tokens",
+    "refusal": "refusal",
+}
+
+
+def _dump(block: Any) -> dict[str, Any]:
+    return block.model_dump(mode="json", exclude_none=True)
+
+
+def _echo_blocks(blocks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Blocks to send back. After a mid-output fallback, thinking/tool_use blocks before the
+    last `fallback` block are omitted, the fallback block itself stays where it was."""
+    last = max((i for i, b in enumerate(blocks) if b.get("type") == "fallback"), default=-1)
+    if last < 0:
+        return blocks
+    drop = {"thinking", "redacted_thinking", "tool_use"}
+    return [b for i, b in enumerate(blocks) if not (i < last and b.get("type") in drop)]
+
+
+def to_api_messages(messages: list[Message]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for m in messages:
+        if m.role == "assistant":
+            if m.provider_data is not None:
+                content = _echo_blocks(list(m.provider_data))
+            else:
+                content = [{"type": "text", "text": m.text}] if m.text else []
+                content += [
+                    {"type": "tool_use", "id": c.id, "name": c.name, "input": c.arguments}
+                    for c in m.tool_calls
+                ]
+        else:
+            # tool_result blocks must come first in the user turn
+            content = [
+                {
+                    "type": "tool_result",
+                    "tool_use_id": r.tool_call_id,
+                    "content": r.content,
+                    **({"is_error": True} if r.is_error else {}),
+                }
+                for r in m.tool_results
+            ]
+            if m.text:
+                content.append({"type": "text", "text": m.text})
+        if not content:
+            continue
+        if out and out[-1]["role"] == m.role:  # the API wants alternating roles
+            out[-1]["content"] += content
+        else:
+            out.append({"role": m.role, "content": content})
+    return out
+
+
+def to_api_tools(tools: list[ToolDef]) -> list[dict[str, Any]]:
+    return [{"name": t.name, "description": t.description, "input_schema": t.input_schema} for t in tools]
+
+
+class AnthropicProvider(Provider):
+    name = "anthropic"
+
+    def __init__(
+        self,
+        model: str | None = None,
+        api_key: str | None = None,
+        base_url: str | None = None,
+        *,
+        client: Any = None,
+        fallback: bool = True,
+    ) -> None:
+        self.model = model or DEFAULT_MODEL
+        self.fallback = fallback
+        self.client = client or anthropic.Anthropic(api_key=api_key, base_url=base_url)
+
+    def complete(self, system, messages, tools, max_tokens=16000):
+        kwargs: dict[str, Any] = {
+            "model": self.model,
+            "max_tokens": max_tokens,
+            "system": system,
+            "messages": to_api_messages(messages),
+            "thinking": {"type": "adaptive"},
+        }
+        if tools:
+            kwargs["tools"] = to_api_tools(tools)
+        if self.fallback:
+            kwargs["betas"] = [FALLBACK_BETA]
+            kwargs["fallbacks"] = "default"
+        try:
+            resp = self.client.beta.messages.create(**kwargs)
+        except anthropic.APIError as e:
+            raise ProviderError(f"Anthropic request failed: {e}", code=type(e).__name__) from e
+
+        blocks = [_dump(b) for b in resp.content]  # thinking blocks included, unchanged
+        text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
+        calls = [
+            ToolCall(id=b["id"], name=b["name"], arguments=b.get("input") or {})
+            for b in blocks
+            if b.get("type") == "tool_use"
+        ]
+        u = resp.usage
+        usage = Usage(
+            input_tokens=(getattr(u, "input_tokens", 0) or 0)
+            + (getattr(u, "cache_creation_input_tokens", 0) or 0)
+            + (getattr(u, "cache_read_input_tokens", 0) or 0),
+            output_tokens=getattr(u, "output_tokens", 0) or 0,
+        )
+        details = getattr(resp, "stop_details", None)
+        return ProviderResponse(
+            text=text,
+            tool_calls=calls,
+            stop_reason=_STOP.get(resp.stop_reason or "", "other"),
+            usage=usage,
+            message=Message("assistant", text=text, tool_calls=calls, provider_data=blocks),
+            model=getattr(resp, "model", self.model) or self.model,
+            stop_detail=getattr(details, "category", None) if details else None,
+        )

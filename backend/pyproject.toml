@@ -1,0 +1,28 @@
+[project]
+name = "sport-app-backend"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi>=0.168",
+  "uvicorn[standard]>=0.56",
+  "sqlalchemy>=2.1",
+  "psycopg[binary]>=3.3",
+  "alembic>=1.20",
+  "pydantic>=2.14",
+  "pydantic-settings>=2.16",
+  "anthropic>=2.20",
+  "openai>=3.68",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "httpx>=0.29"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

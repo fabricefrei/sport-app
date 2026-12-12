@@ -1,0 +1,71 @@
+{
+  "name": "Dirk",
+  "statement": "I want to focus on health primarily, my VO2max is lacking. My general strength is fine with 2 years of gym experience; I need to keep it and maybe improve critical areas like core, neck and legs for cycling. I have time after work 4 times a week and on average once on the weekend.",
+  "parsed": [
+    {
+      "label": "Priority: health and VO2max"
+    },
+    {
+      "label": "Strength: keep (2 years experience)"
+    },
+    {
+      "label": "Improve: core, neck, legs for cycling"
+    },
+    {
+      "label": "4 weekday evenings + 1 weekend session"
+    },
+    {
+      "label": "≈ 5 sessions / week"
+    }
+  ],
+  "focusNotes": [
+    {
+      "id": "vo2",
+      "kind": "focus",
+      "text": "Raise VO2max",
+      "since": "12 Dec",
+      "effect": "One hard interval session a week plus two easy aerobic sessions; endurance gets priority when time is short."
+    },
+    {
+      "id": "core-neck-legs",
+      "kind": "focus",
+      "text": "Core, neck and legs for cycling",
+      "since": "12 Dec",
+      "effect": "Extra core and neck work in every gym session; legs progress, upper body is kept at maintenance."
+    },
+    {
+      "id": "neck",
+      "kind": "complaint",
+      "text": "Neck gets stiff on long bike rides",
+      "since": "5 Dec",
+      "effect": "Neck and upper-back strength, thoracic mobility, bike-fit hint."
+    }
+  ],
+  "constraints": "No injuries.",
+  "ownActivities": [
+    {
+      "id": "dance",
+      "title": "Dance class",
+      "when": "Every Monday 18:00",
+      "minutes": 60,
+      "intensity": "Moderate",
+      "loads": "Legs, cardio, coordination"
+    },
+    {
+      "id": "volleyball",
+      "title": "Volleyball",
+      "when": "Every Tuesday 19:30",
+      "minutes": 90,
+      "intensity": "Hard",
+      "loads": "Jumping, legs, shoulders, cardio"
+    },
+    {
+      "id": "hike",
+      "title": "Hike with friends",
+      "when": "Once · Sunday 20 Dec",
+      "minutes": 240,
+      "intensity": "Moderate",
+      "loads": "Legs, long easy cardio"
+    }
+  ]
+}

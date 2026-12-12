@@ -1,0 +1,68 @@
+{
+  "adherence": {
+    "value": "86%",
+    "label": "Sessions done, last 4 weeks",
+    "note": "19 of 22"
+  },
+  "weeklyHours": {
+    "value": "46",
+    "label": "VO2max (Garmin estimate)",
+    "note": "+1 in 6 weeks"
+  },
+  "squat": {
+    "value": "99 kg",
+    "label": "Squat, estimated max",
+    "note": "Strength held and rising"
+  },
+  "aerobic": {
+    "value": "5:48 /km",
+    "label": "Easy pace at 138 bpm",
+    "note": "14 s faster than in October"
+  },
+  "setsPerMuscle": [
+    {
+      "muscle": "Quads",
+      "sets": 10,
+      "target": 10
+    },
+    {
+      "muscle": "Glutes",
+      "sets": 10,
+      "target": 10
+    },
+    {
+      "muscle": "Core",
+      "sets": 6,
+      "target": 9
+    },
+    {
+      "muscle": "Neck / upper back",
+      "sets": 9,
+      "target": 9
+    },
+    {
+      "muscle": "Hamstrings",
+      "sets": 6,
+      "target": 6
+    },
+    {
+      "muscle": "Back",
+      "sets": 8,
+      "target": 8
+    },
+    {
+      "muscle": "Chest",
+      "sets": 6,
+      "target": 6
+    }
+  ],
+  "review": {
+    "date": "Weekly check, 7 Dec",
+    "points": [
+      "VO2max estimate is up from 45 to 46. Tuesday intervals are working; next block moves to 6 × 3 min on the bike.",
+      "Strength is held: squat estimated max is still rising on two gym days a week.",
+      "Core is under target because Friday’s session moved. Pallof press gets a 4th set next week.",
+      "Neck: you reported no stiffness on the last ride. Keep the face pulls."
+    ]
+  }
+}
