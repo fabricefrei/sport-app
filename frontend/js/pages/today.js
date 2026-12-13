@@ -25,6 +25,14 @@ const byKind = (x, y) => (KIND_ORDER[x.kind] ?? 3) - (KIND_ORDER[y.kind] ?? 3);
 // Shows the screen again from fresh data (after planning finished) without leaving it.
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
+// The card never scrolls and its button must stay whole: when the text does not fit, shorten it step by
+// step (see .fit-1 … .fit-5 in today.css) until it does. Runs again whenever the card changes size.
+const FIT_STEPS = 5;
+function fitCard(card) {
+  for (let i = 1; i <= FIT_STEPS; i += 1) card.classList.remove(`fit-${i}`);
+  for (let i = 1; i <= FIT_STEPS && card.scrollHeight > card.clientHeight + 1; i += 1) card.classList.add(`fit-${i}`);
+}
+
 export async function init(root) {
   const [week, me] = await Promise.all([api.getWeek(), api.getMe()]);
   const card = $(root, '.focus__next');
@@ -172,6 +180,7 @@ export async function init(root) {
     renderList($(region, '[data-region="changes"]'), 'tpl-change-item', result.changes.map((text) => ({ text })));
     region.hidden = false;
     $(root, '.focus').classList.add('is-adjusted');
+    fitCard(card);
     showToast('The coach adjusted today’s session.');
   };
 
@@ -200,7 +209,13 @@ export async function init(root) {
     $(root, '[data-region="adjusted"]').hidden = true;
     $(root, '.focus').classList.remove('is-adjusted');
     root.querySelectorAll('.focus__mood').forEach((m) => m.classList.remove('is-selected'));
+    fitCard(card);
   });
+
+  fitCard(card);
+  document.fonts?.ready.then(() => { if (alive()) fitCard(card); });
+  const watcher = new ResizeObserver(() => { if (alive()) fitCard(card); else watcher.disconnect(); });
+  watcher.observe(card);
 }
 
 function askTime(onDone) {

@@ -10,7 +10,7 @@
   --range-under: #E58A00;
   --range-good: #10A06A;
   --range-good-weak: #D9F4E8;
-  --range-over: #7C3AED;
+  --range-over: #A8154F;
   --accent: #D61F69;
   --accent-strong: #A8154F;
   --accent-weak: #FFE0EC;
@@ -20,10 +20,10 @@
   --strength-weak: #FFE0EC;
   --endurance: #2563EB;
   --endurance-weak: #E0E9FD;
-  --mobility: #7C3AED;
-  --mobility-weak: #EDE4FD;
-  --other: #E08600;
-  --other-weak: #FDEDCC;
+  --mobility: #E0602A;
+  --mobility-weak: #FDE7DB;
+  --other: #0E8F86;
+  --other-weak: #D6F1EE;
   --rest-weak: #FFE0EC;
 
   --font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

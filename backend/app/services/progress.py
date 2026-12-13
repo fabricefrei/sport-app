@@ -178,4 +178,4 @@ def goals_view(db: Session, user: User) -> dict[str, Any]:
         muscles.append(item)
     done, total = _adherence(db, user)
     return {"goals": _goals(db, user), "muscles": muscles, "calendar": _calendar(db, user),
-            "consistency": f"{done} of {total} in 4 weeks"}
+            "consistency": f"{done} of {total} in 4 weeks" if total else "No sessions yet"}

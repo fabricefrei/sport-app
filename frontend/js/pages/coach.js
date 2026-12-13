@@ -116,9 +116,6 @@ export async function init(root, params = []) {
     // Long answers: show where the answer starts, not its last line.
     scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
   });
-
-  $(root, '[data-action="voice"]').addEventListener('click', () =>
-    showToast('Voice input is not built yet. Your keyboard’s microphone key works in the box.'));
 }
 
 // While the box has the focus the tab bar is hidden and the message bar sits lower. A tap on a button must

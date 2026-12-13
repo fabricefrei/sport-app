@@ -47,7 +47,7 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 - A button whose feature is not built says so in plain words ("… is not built yet") or hands a prepared message to the coach (`#/coach/ask/<text>`). Never a toast that pretends something happened.
 - The router has one screen per route (no design variants). Screens hidden from the tab bar during a workout: `session`, `workout`, `done` (no tab highlighted).
 - Approved screen decisions, keep them unless the owner changes them:
-  - Today is one fixed phone screen without scrolling; check-in chips can be tapped again to undo.
+  - Today is one fixed phone screen without scrolling (the page itself never scrolls or bounces); when the session card is too full, `fitCard` in `js/pages/today.js` shortens its text step by step (`.fit-1` … `.fit-5`) so the button always stays whole. Check-in chips can be tapped again to undo.
   - Me is a short menu of sub-screens; the settings gear is at the top right of Me.
   - Gym session: header pinned at the top (back, name, Stop / time and sets / Finish strip with a thin progress line); exercises are collapsed cards with a small muscle map; an open card ends in two links, "How it's done" and "Swap exercise". There is no separate one-set-at-a-time screen.
   - Leaving a running session keeps it running: Resume strip above the tab bar on phones, a Resume pill in the Coach header (the strip would cover the message bubble). Stop discards it without recording.

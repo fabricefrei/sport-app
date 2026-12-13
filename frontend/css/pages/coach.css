@@ -39,7 +39,6 @@ textarea.coachx__input {
   flex: 1; border: 0; background: transparent; min-height: var(--tap); max-height: 160px;
   resize: none; overflow-y: auto; line-height: 1.4; padding: 10px var(--s-3); box-shadow: none; outline: none;
 }
-.coachx__mic { border-radius: 50%; flex: none; }
 .coachx__composer .btn--primary { border-radius: 999px; flex: none; }
 
 @media (max-width: 820px) {
