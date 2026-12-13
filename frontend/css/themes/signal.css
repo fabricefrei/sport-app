@@ -1,0 +1,44 @@
+/* Theme "Signal": after Awwwards 2025 honourees (Readymag #FF5500 on #F4F4F4, KWP + Partners) and Strava orange: neutral grey, near-black text, one loud orange. Space Grotesk throughout.
+   Active when <html data-theme="signal">. Only overrides tokens. */
+:root[data-theme="signal"] {
+  --bg: #F4F4F4;
+  --surface: #FFFFFF;
+  --surface-2: #E9E9E9;
+  --text: #111111;
+  --muted: #5C5C5C;
+  --line: #DEDEDE;
+  --range-under: #E58A00;
+  --range-good: #12A150;
+  --range-good-weak: #DCF4E5;
+  --range-over: #7A5AF8;
+  --accent: #E54B00;
+  --accent-strong: #B83C00;
+  --accent-weak: #FFE7DA;
+  --on-accent: #FFFFFF;
+
+  --strength: #E54B00;
+  --strength-weak: #FFE7DA;
+  --endurance: #1F1F1F;
+  --endurance-weak: #E6E6E6;
+  --mobility: #7A5AF8;
+  --mobility-weak: #EEE9FE;
+  --other: #B98500;
+  --other-weak: #F7EDCC;
+  --rest-weak: #E9E9E9;
+
+  --font: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.03em;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  --muscle-base: #DEDEDE;
+  --muscle-primary: #FF5500;
+  --muscle-secondary: #FFB48C;
+  --figure-bg: #F4F4F4;
+  --figure-far: #E9E9E9;
+  --figure-floor: #DEDEDE;
+  --hr-line: #111111;
+}

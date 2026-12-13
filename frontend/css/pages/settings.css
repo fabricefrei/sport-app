@@ -85,3 +85,19 @@
 .settings__swatch--lagoon span:nth-child(1) { background: var(--preview-lagoon-1); }
 .settings__swatch--lagoon span:nth-child(2) { background: var(--preview-lagoon-2); }
 .settings__swatch--lagoon span:nth-child(3) { background: var(--preview-lagoon-3); }
+.settings__choice-title--signal { font-family: var(--preview-signal-font); font-weight: 700; }
+.settings__swatch--signal span:nth-child(1) { background: var(--preview-signal-1); }
+.settings__swatch--signal span:nth-child(2) { background: var(--preview-signal-2); }
+.settings__swatch--signal span:nth-child(3) { background: var(--preview-signal-3); }
+.settings__choice-title--tide { font-family: var(--preview-tide-font); font-weight: 800; }
+.settings__swatch--tide span:nth-child(1) { background: var(--preview-tide-1); }
+.settings__swatch--tide span:nth-child(2) { background: var(--preview-tide-2); }
+.settings__swatch--tide span:nth-child(3) { background: var(--preview-tide-3); }
+.settings__choice-title--court { font-family: var(--preview-court-font); font-weight: 700; }
+.settings__swatch--court span:nth-child(1) { background: var(--preview-court-1); }
+.settings__swatch--court span:nth-child(2) { background: var(--preview-court-2); }
+.settings__swatch--court span:nth-child(3) { background: var(--preview-court-3); }
+.settings__choice-title--gentle { font-family: var(--preview-gentle-font); font-weight: 800; }
+.settings__swatch--gentle span:nth-child(1) { background: var(--preview-gentle-1); }
+.settings__swatch--gentle span:nth-child(2) { background: var(--preview-gentle-2); }
+.settings__swatch--gentle span:nth-child(3) { background: var(--preview-gentle-3); }

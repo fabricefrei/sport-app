@@ -115,4 +115,12 @@
   --preview-tangerine-font: "Instrument Serif", Georgia, serif;
   --preview-lagoon-1: #EFF9FB; --preview-lagoon-2: #0A7C9E; --preview-lagoon-3: #E0337A;
   --preview-lagoon-font: "DM Sans", system-ui, sans-serif;
+  --preview-signal-1: #F4F4F4; --preview-signal-2: #E54B00; --preview-signal-3: #111111;
+  --preview-signal-font: "Space Grotesk", system-ui, sans-serif;
+  --preview-tide-1: #EDF5FA; --preview-tide-2: #0062C4; --preview-tide-3: #00A6C0;
+  --preview-tide-font: "Figtree", system-ui, sans-serif;
+  --preview-court-1: #F3F5F9; --preview-court-2: #1D428A; --preview-court-3: #C8102E;
+  --preview-court-font: "Barlow Semi Condensed", system-ui, sans-serif;
+  --preview-gentle-1: #FFF8EF; --preview-gentle-2: #E8590C; --preview-gentle-3: #2F80ED;
+  --preview-gentle-font: "Nunito", system-ui, sans-serif;
 }

@@ -1,0 +1,44 @@
+/* Theme "Tide": after Tide Guide (Apple Design Award 2026, Visuals and Graphics): sea-tinted paper, ocean blue, bright aqua. Figtree throughout.
+   Active when <html data-theme="tide">. Only overrides tokens. */
+:root[data-theme="tide"] {
+  --bg: #EDF5FA;
+  --surface: #FFFFFF;
+  --surface-2: #DCEBF5;
+  --text: #0A1E33;
+  --muted: #4B6178;
+  --line: #CCDFEC;
+  --range-under: #E58A00;
+  --range-good: #0E9F6E;
+  --range-good-weak: #DAF4EA;
+  --range-over: #7C3AED;
+  --accent: #0062C4;
+  --accent-strong: #004C99;
+  --accent-weak: #DDEBFA;
+  --on-accent: #FFFFFF;
+
+  --strength: #0062C4;
+  --strength-weak: #DDEBFA;
+  --endurance: #00899A;
+  --endurance-weak: #D3F0F3;
+  --mobility: #E0457B;
+  --mobility-weak: #FCE2EC;
+  --other: #E08A00;
+  --other-weak: #FCEDCC;
+  --rest-weak: #DCEBF5;
+
+  --font: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display-weight: 800;
+  --display-tracking: -0.015em;
+
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 22px;
+
+  --muscle-base: #CCDFEC;
+  --muscle-primary: #00A6C0;
+  --muscle-secondary: #8EDCE8;
+  --figure-bg: #EDF5FA;
+  --figure-far: #DCEBF5;
+  --figure-floor: #CCDFEC;
+  --hr-line: #0A1E33;
+}

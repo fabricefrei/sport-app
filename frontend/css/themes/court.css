@@ -1,0 +1,44 @@
+/* Theme "Court": after the NBA app (Apple Design Award 2026, Innovation) and sports broadcast graphics: white, royal blue, signal red, condensed headings. Barlow Semi Condensed headings, Inter text.
+   Active when <html data-theme="court">. Only overrides tokens. */
+:root[data-theme="court"] {
+  --bg: #F3F5F9;
+  --surface: #FFFFFF;
+  --surface-2: #E6EBF3;
+  --text: #0D1830;
+  --muted: #526079;
+  --line: #D7DEEA;
+  --range-under: #E08A00;
+  --range-good: #15965A;
+  --range-good-weak: #DAF2E5;
+  --range-over: #C8102E;
+  --accent: #1D428A;
+  --accent-strong: #132E63;
+  --accent-weak: #E0E7F5;
+  --on-accent: #FFFFFF;
+
+  --strength: #1D428A;
+  --strength-weak: #E0E7F5;
+  --endurance: #C8102E;
+  --endurance-weak: #FBE0E4;
+  --mobility: #0F8A7E;
+  --mobility-weak: #D7F1EE;
+  --other: #D98A00;
+  --other-weak: #FBEDCC;
+  --rest-weak: #E6EBF3;
+
+  --font-display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: 0;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+
+  --muscle-base: #D7DEEA;
+  --muscle-primary: #C8102E;
+  --muscle-secondary: #F29AA8;
+  --figure-bg: #F3F5F9;
+  --figure-far: #E6EBF3;
+  --figure-floor: #D7DEEA;
+  --hr-line: #0D1830;
+}
