@@ -37,17 +37,16 @@
       </div>
       <div class="field">
         <label class="field__label" for="model">Model</label>
-        <input class="input" id="model" value="claude-sonnet-5-5">
+        <input class="input" id="model" placeholder="claude-sonnet-5-5">
       </div>
       <div class="field" data-region="base-url" hidden>
         <label class="field__label" for="base-url">Server URL</label>
-        <input class="input" id="base-url" value="http://gpu-box.tailnet.ts.net:11434/v1">
+        <input class="input" id="base-url" type="url" placeholder="http://your-server:11434/v1">
         <span class="field__hint">For example an Ollama server elsewhere in your tailnet.</span>
       </div>
       <div class="field" data-region="api-key">
-        <label class="field__label" for="api-key">API key</label>
-        <input class="input" id="api-key" type="password" value="stored on the NAS">
-        <span class="field__hint">Kept in the server’s environment, never shown again.</span>
+        <span class="field__label">API key</span>
+        <span class="card__meta">Set in the server’s .env file on the NAS. It is never shown or sent to this screen.</span>
       </div>
     </div>
     <p class="card__meta" data-field="providerDetail"></p>

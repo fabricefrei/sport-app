@@ -99,6 +99,21 @@ def test_a_new_user_starts_empty_and_setup_makes_planning_possible(fresh):
     assert w["setupDone"] and w["canPlan"] and not w["planned"]
 
 
+def test_an_empty_week_before_the_plan_says_when_it_starts_and_what_setup_lacks(fresh, use, monday):
+    w = fresh.get("/api/plan/week").json()
+    assert w["setupMissing"] == ["goal", "days"] and w["planStarts"] == ""
+    setup(fresh)
+    nxt = monday + dt.timedelta(weeks=1)
+    use([[call("propose_week_plan", good(nxt))], "Done."])
+    assert fresh.post("/api/plan/generate", json={"week": "next"}).status_code == 202
+    assert fresh.get("/api/plan/job").json()["status"] == "done"
+    # the days were told to the coach but never set: the plan exists, setup still lacks the days
+    fresh.put("/api/profile/availability", json={"days": [{"day": d, "on": False} for d in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")]})
+    w = fresh.get("/api/plan/week").json()
+    assert not w["planned"] and not w["setupDone"] and w["setupMissing"] == ["days"] and w["planStarts"] == nxt.isoformat()
+    assert fresh.get("/api/plan/week?offset=1").json()["planStarts"] == ""
+
+
 def test_goal_notes_and_gyms_can_be_edited_directly(fresh):
     setup(fresh)
     p = fresh.post("/api/profile/focus-notes", json={"kind": "complaint", "text": "Neck hurts on the bike"}).json()

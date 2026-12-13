@@ -34,6 +34,34 @@
       <p class="focus__adjusted-why" data-field="adjustedWhy"></p>
     </div>
 
+    <!-- Nothing to show: a calm resting figure fills the free space instead of an empty card. -->
+    <svg class="focus__rest" data-region="rest" viewBox="0 0 240 150" role="img" aria-label="Someone resting in a hammock" hidden>
+      <g class="rest__ink">
+        <path d="M14 136 H226"/>
+        <path d="M62 136 q4 -6 8 0 M118 136 q3 -5 6 0 M172 136 q4 -6 8 0" stroke-width="1.6"/>
+        <path d="M40 136 C39 112 41 86 43 60"/>
+        <path d="M200 136 C201 112 199 86 197 60"/>
+        <path d="M43 68 L62 80 M197 68 L178 80" stroke-width="1.6"/>
+      </g>
+      <g class="rest__leaf">
+        <circle cx="43" cy="40" r="22"/>
+        <circle cx="197" cy="40" r="22"/>
+      </g>
+      <path class="rest__accent" d="M33 36 q6 -8 14 -6 M187 36 q6 -8 14 -6" stroke-width="1.6"/>
+      <path class="rest__accent" d="M62 80 Q120 124 178 80"/>
+      <defs>
+        <path id="rest-limbs" d="M128 98 L150 76 L170 90 M128 98 Q150 100 172 96 M96 90 L86 70 L76 74"/>
+        <path id="rest-torso" d="M95 90 Q112 100 128 98"/>
+      </defs>
+      <use class="rest__ink" href="#rest-limbs" stroke-width="11"/>
+      <use class="rest__body" href="#rest-limbs" stroke-width="6.6"/>
+      <use class="rest__ink" href="#rest-torso" stroke-width="17"/>
+      <use class="rest__body" href="#rest-torso" stroke-width="12.6"/>
+      <circle class="rest__ink rest__head" cx="82" cy="82" r="9"/>
+      <path class="rest__leaf" d="M62 80 Q120 128 178 80 Q120 112 62 80 Z"/>
+      <path class="rest__accent" d="M98 58 h7 l-7 8 h7 M110 44 h9 l-9 10 h9 M124 26 h11 l-11 12 h11" stroke-width="1.8"/>
+    </svg>
+
     <a class="btn btn--primary btn--block focus__start" data-region="start" href="#/plan">Start session</a>
     <button class="btn btn--primary btn--block focus__start" type="button" data-action="plan" hidden>Plan my week</button>
   </article>
@@ -82,11 +110,11 @@
     <div class="focus__time-window">
       <div class="field">
         <label class="field__label" for="time-from">Or a window: from</label>
-        <input class="input" id="time-from" type="time" value="18:15">
+        <input class="input" id="time-from" type="time">
       </div>
       <div class="field">
         <label class="field__label" for="time-to">to</label>
-        <input class="input" id="time-to" type="time" value="19:00">
+        <input class="input" id="time-to" type="time">
       </div>
     </div>
     <button class="btn btn--primary btn--block" type="button" data-action="fit-time">Fit today into it</button>

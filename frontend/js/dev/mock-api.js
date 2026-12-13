@@ -60,7 +60,7 @@ export const mockApi = {
   getWeek: (offset = 0) => delay({
     ...(offset === 0 ? mock.week : { label: offset > 0 ? 'A later week' : 'An earlier week', split: '', splitWhy: '',
       days: mock.week.days.map((d) => ({ id: d.id, day: d.day, date: d.date, sessions: [] })) }),
-    offset, weekStart: '', planned: offset === 0, stale: false, canPlan: offset >= 0, setupDone: true, job: null,
+    offset, weekStart: '', planned: offset === 0, stale: false, canPlan: offset >= 0, setupDone: true, setupMissing: [], planStarts: '', job: null,
   }),
   generatePlan: () => delay({ id: 1, status: 'done', message: 'Sample data: the plan stays as it is.', weekStart: '' }),
   getPlanJob: () => delay({ id: 1, status: 'done', message: 'Sample data: the plan stays as it is.', weekStart: '' }),
