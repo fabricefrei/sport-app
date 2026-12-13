@@ -1,12 +1,15 @@
+# Build context: the repository root (docker-compose.yml sets it), so the image also carries data/seed.
 FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 RUN useradd --create-home --uid 1000 app
 WORKDIR /srv/backend
-COPY pyproject.toml ./
-COPY app ./app
+COPY backend/pyproject.toml ./
+COPY backend/app ./app
 RUN pip install --no-cache-dir .
-COPY alembic.ini ./
-COPY migrations ./migrations
+COPY backend/alembic.ini ./
+COPY backend/migrations ./migrations
+# Exercise library and the opt-in demo week (the app reads /srv/data/seed)
+COPY data/seed /srv/data/seed
 # Garmin keys, original recordings and raw JSON (named volume; Docker copies this ownership to it)
 RUN mkdir -p /srv/garmin && chown app:app /srv/garmin && chmod 700 /srv/garmin
 USER app

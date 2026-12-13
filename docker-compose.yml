@@ -14,20 +14,25 @@ services:
       retries: 10
 
   api:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: sport-app-api
     restart: unless-stopped
     env_file: .env
     environment:
       POSTGRES_HOST: db   # the app builds the database address from this and POSTGRES_PASSWORD in .env
     volumes:
-      - ./data:/srv/data:ro   # sample data for SEED_SAMPLE_DATA / seed-sample
       - garmin-data:/srv/garmin   # Garmin API keys, original recordings, raw JSON
     depends_on:
       db:
         condition: service_healthy
 
   worker:   # background jobs: Garmin import every GARMIN_SYNC_MINUTES
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: sport-app-api   # same image as the api
     restart: unless-stopped
     env_file: .env
     environment:
@@ -40,13 +45,13 @@ services:
         condition: service_started   # the api runs the migrations
 
   caddy:
-    image: caddy:2
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./frontend:/srv/frontend:ro
       - caddy-data:/data
     depends_on:
       - api

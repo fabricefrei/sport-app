@@ -1,0 +1,12 @@
+# Build context is the repository root: send only what the images need.
+**
+!backend/pyproject.toml
+!backend/app
+!backend/alembic.ini
+!backend/migrations
+!data/seed
+!Caddyfile
+!frontend
+**/__pycache__
+**/*.pyc
+frontend/Dockerfile
