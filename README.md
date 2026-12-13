@@ -71,7 +71,7 @@ Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile firs
 | Me | A short menu of sub-screens: goal (Edit opens Setup), week (tap a day on or off, change times in Setup), sports and classes, focus notes and complaints (typed in directly or told to the coach), devices, activities (with FIT upload), what the coach sees, gyms (add, remove, equipment). Settings sit behind a gear at the top right. |
 | Log in / Sign up | Two tabs on the start screen. A wrong password says so and creates nothing. Sign-up works only while the app has no account (the first start); after that a signed-in person adds others under Me › Accounts. |
 | Accounts | Under Me: who can log in. Add a person (name, user name, password), or delete another account with all its data after typing your own password. |
-| Settings | Planning mode, AI provider and model, connections, theme, and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
+| Settings | Planning mode, AI provider and model, connections, theme, your account (name, user name, change password; no email, the app sends no mail), and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
 
 During a workout no tab in the bottom bar is highlighted.
 

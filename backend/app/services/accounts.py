@@ -53,6 +53,41 @@ def create(db: Session, username: str, password: str, display_name: str = "") ->
     return user
 
 
+def update(db: Session, user: User, username: str | None = None, display_name: str | None = None) -> User:
+    """Change your own user name and/or display name."""
+    if username is not None:
+        name = normalize(username)
+        if not USERNAME_RE.fullmatch(name):
+            raise AccountError("Use 2 to 32 letters or digits for the user name (dot, dash and underscore are fine too).")
+        other = find(db, name)
+        if other is not None and other.id != user.id:
+            raise AccountError(f"There is already an account called {name}.")
+        user.username = name
+    if display_name is not None:
+        if not display_name.strip():
+            raise AccountError("Your name must not be empty.")
+        user.display_name = display_name.strip()[:128]
+    db.commit()
+    return user
+
+
+def change_password(db: Session, user: User, current: str, new: str, keep_token: str | None) -> None:
+    """New password after checking the current one. Every other login of this account is signed out."""
+    from app.models import AuthSession
+    from app.services.auth import _hash_token, verify_password
+
+    if not verify_password(current, user.password_hash):
+        raise PermissionError("Your current password is wrong. Nothing was changed.")
+    if len(new) < MIN_PASSWORD:
+        raise AccountError(f"Use a password with at least {MIN_PASSWORD} characters.")
+    user.password_hash = hash_password(new)
+    q = delete(AuthSession).where(AuthSession.user_id == user.id)
+    if keep_token:
+        q = q.where(AuthSession.token_hash != _hash_token(keep_token))
+    db.execute(q)
+    db.commit()
+
+
 def list_all(db: Session) -> list[User]:
     return list(db.scalars(select(User).order_by(User.id)))
 

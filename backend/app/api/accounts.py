@@ -1,9 +1,11 @@
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, Cookie, HTTPException, Response
 
 from app.api.deps import CurrentUser, DbDep
-from app.schemas.auth import AccountIn, AccountOut, PasswordIn
+from app.schemas.auth import AccountIn, AccountOut, AccountUpdateIn, AuthOut, PasswordChangeIn, PasswordIn, UserOut
 from app.services import accounts as svc
-from app.services.auth import verify_password
+from app.services.auth import COOKIE_NAME, verify_password
 
 router = APIRouter(prefix="/accounts", tags=["accounts"])
 
@@ -38,3 +40,28 @@ def delete_account(account_id: int, body: PasswordIn, db: DbDep, user: CurrentUs
         raise HTTPException(status_code=404, detail="Not found")
     svc.remove(db, account_id)
     return _out(svc.list_all(db), user)
+
+
+@router.put("/me", response_model=AuthOut, response_model_by_alias=True)
+def update_me(body: AccountUpdateIn, db: DbDep, user: CurrentUser):
+    """Your own account: user name and the name the app shows."""
+    try:
+        svc.update(db, user, body.username, body.display_name)
+    except svc.AccountError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    return AuthOut(user=UserOut.model_validate(user))
+
+
+@router.post("/me/password", status_code=204)
+def change_password(
+    body: PasswordChangeIn, db: DbDep, user: CurrentUser,
+    session: Annotated[str | None, Cookie(alias=COOKIE_NAME)] = None,
+):
+    """New password. This login stays; every other login of the account is signed out."""
+    try:
+        svc.change_password(db, user, body.current_password, body.new_password, session)
+    except PermissionError as e:
+        raise HTTPException(status_code=403, detail=str(e)) from e
+    except svc.AccountError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    return Response(status_code=204)

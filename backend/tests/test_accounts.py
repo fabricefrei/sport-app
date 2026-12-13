@@ -96,3 +96,38 @@ def test_bootstrap_adds_no_second_account(client, make_user, monkeypatch):
     monkeypatch.setenv("APP_PASSWORD", "other-pw-1")
     assert main(["bootstrap"]) == 0
     assert login(client, "other", "other-pw-1").status_code == 401
+
+
+def test_edit_own_account(client, make_user):
+    make_user()
+    make_user("sam", "long-enough", "Sam")
+    login(client, "alex", "secret-pw")
+    r = client.put("/api/accounts/me", json={"displayName": "Alexandra", "username": "Alexa"})
+    assert r.status_code == 200 and r.json()["user"] == {**r.json()["user"], "username": "alexa", "displayName": "Alexandra"}
+    assert client.get("/api/auth/me").json()["user"]["username"] == "alexa"
+    assert client.put("/api/accounts/me", json={"username": "sam"}).status_code == 400
+    assert client.put("/api/accounts/me", json={"displayName": "  "}).status_code == 400
+    client.post("/api/auth/logout")
+    assert login(client, "alexa", "secret-pw").status_code == 200
+
+
+def test_change_password_signs_out_other_logins(client, make_user):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    make_user()
+    other = TestClient(create_app())
+    assert login(other, "alex", "secret-pw").status_code == 200
+    login(client, "alex", "secret-pw")
+    body = {"currentPassword": "nope", "newPassword": "brand-new-pw"}
+    assert client.post("/api/accounts/me/password", json=body).status_code == 403
+    body = {"currentPassword": "secret-pw", "newPassword": "short"}
+    assert client.post("/api/accounts/me/password", json=body).status_code == 400
+    body = {"currentPassword": "secret-pw", "newPassword": "brand-new-pw"}
+    assert client.post("/api/accounts/me/password", json=body).status_code == 204
+    assert client.get("/api/auth/me").status_code == 200  # this login stays
+    assert other.get("/api/auth/me").status_code == 401  # the other one is signed out
+    client.post("/api/auth/logout")
+    assert login(client, "alex", "secret-pw").status_code == 401
+    assert login(client, "alex", "brand-new-pw").status_code == 200

@@ -32,6 +32,11 @@ export const mockApi = {
   getSignupStatus: () => delay({ open: false }),
   signUp: (username, password, displayName) => delay({ user: { id: 1, username, displayName: displayName || username } }),
   getAccounts: () => delay(mockAccounts),
+  updateMyAccount: (changes) => {
+    Object.assign(mockAccounts[0], Object.fromEntries(Object.entries(changes).filter(([, v]) => v)));
+    return delay({ user: { id: 1, username: mockAccounts[0].username, displayName: mockAccounts[0].displayName } });
+  },
+  changePassword: () => delay(null),
   addAccount: (username, password, displayName) => {
     mockAccounts.push({ id: mockAccounts.length + 1, username, displayName: displayName || username, isMe: false });
     return delay(mockAccounts);

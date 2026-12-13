@@ -43,3 +43,15 @@ class AccountOut(BaseModel):
     username: str
     display_name: str
     is_me: bool
+
+
+class AccountUpdateIn(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+    username: str | None = None
+    display_name: str | None = None
+
+
+class PasswordChangeIn(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+    current_password: str
+    new_password: str

@@ -104,7 +104,43 @@
 
   <section class="card">
     <div class="section-title"><h2>Account</h2></div>
+    <form class="stack" data-region="account-form">
+      <div class="grid-2">
+        <div class="field">
+          <label class="field__label" for="account-name">Your name</label>
+          <input class="input" id="account-name" autocomplete="name" maxlength="128" required>
+        </div>
+        <div class="field">
+          <label class="field__label" for="account-user">User name, for logging in</label>
+          <input class="input" id="account-user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required>
+        </div>
+      </div>
+      <p class="card__meta">There is no email address: the app sends no mail.</p>
+      <div class="row">
+        <button class="btn btn--primary" type="submit">Save</button>
+      </div>
+    </form>
+    <details class="settings__reset">
+      <summary>Change password</summary>
+      <form class="stack" data-region="password-form">
+        <div class="field">
+          <label class="field__label" for="pw-current">Current password</label>
+          <input class="input" id="pw-current" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+          <label class="field__label" for="pw-new">New password</label>
+          <input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="8" required>
+          <span class="field__hint">At least 8 characters. Other phones and computers logged in to this account are logged out.</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="pw-new2">New password again</label>
+          <input class="input" id="pw-new2" type="password" autocomplete="new-password" minlength="8" required>
+        </div>
+        <button class="btn btn--primary" type="submit">Change password</button>
+      </form>
+    </details>
     <div class="row">
+      <a class="btn" href="#/accounts">Other accounts</a>
       <a class="btn" href="#/login" data-action="sign-out">Sign out</a>
     </div>
     <details class="settings__reset">
