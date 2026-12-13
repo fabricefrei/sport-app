@@ -24,9 +24,27 @@ let proposedActivity = null;
 
 const aiSettings = { mode: 'ai', provider: 'anthropic', model: 'claude-sonnet-5-5', baseUrl: '' };
 
+const mockAccounts = [{ id: 1, username: 'alex', displayName: 'Alex', isMe: true }];
+
 export const mockApi = {
   login: (username) => delay({ user: { id: 1, username, displayName: username } }),
   logout: () => delay(null),
+  getSignupStatus: () => delay({ open: false }),
+  signUp: (username, password, displayName) => delay({ user: { id: 1, username, displayName: displayName || username } }),
+  getAccounts: () => delay(mockAccounts),
+  updateMyAccount: (changes) => {
+    Object.assign(mockAccounts[0], Object.fromEntries(Object.entries(changes).filter(([, v]) => v)));
+    return delay({ user: { id: 1, username: mockAccounts[0].username, displayName: mockAccounts[0].displayName } });
+  },
+  changePassword: () => delay(null),
+  addAccount: (username, password, displayName) => {
+    mockAccounts.push({ id: mockAccounts.length + 1, username, displayName: displayName || username, isMe: false });
+    return delay(mockAccounts);
+  },
+  deleteAccount: (accountId) => {
+    mockAccounts.splice(mockAccounts.findIndex((a) => a.id === accountId), 1);
+    return delay(mockAccounts);
+  },
   getMe: () => delay({ user: { id: 1, username: 'alex', displayName: 'Alex' } }),
   clearMyData: () => delay(null),
 
@@ -60,7 +78,7 @@ export const mockApi = {
   getWeek: (offset = 0) => delay({
     ...(offset === 0 ? mock.week : { label: offset > 0 ? 'A later week' : 'An earlier week', split: '', splitWhy: '',
       days: mock.week.days.map((d) => ({ id: d.id, day: d.day, date: d.date, sessions: [] })) }),
-    offset, weekStart: '', planned: offset === 0, stale: false, canPlan: offset >= 0, setupDone: true, job: null,
+    offset, weekStart: '', planned: offset === 0, stale: false, canPlan: offset >= 0, setupDone: true, setupMissing: [], planStarts: '', job: null,
   }),
   generatePlan: () => delay({ id: 1, status: 'done', message: 'Sample data: the plan stays as it is.', weekStart: '' }),
   getPlanJob: () => delay({ id: 1, status: 'done', message: 'Sample data: the plan stays as it is.', weekStart: '' }),

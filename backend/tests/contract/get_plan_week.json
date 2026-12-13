@@ -151,5 +151,7 @@
   "stale": false,
   "canPlan": true,
   "setupDone": true,
+  "setupMissing": [],
+  "planStarts": "",
   "job": null
 }

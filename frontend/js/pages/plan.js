@@ -5,7 +5,7 @@ import { showToast } from '../components/toast.js';
 import { openAddActivity } from '../components/add-activity.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { $, fill, renderList } from '../utils/dom.js';
-import { formatDuration, KIND_LABEL } from '../utils/format.js';
+import { formatDay, formatDuration, KIND_LABEL, setupHint, weeksAfter } from '../utils/format.js';
 
 const STATUS = { done: ['Done', 'status--done'], today: ['Today', 'status--today'], skipped: ['Moved', 'status--skipped'], planned: ['Planned', ''] };
 const OLDEST = -26;
@@ -100,12 +100,26 @@ export async function init(root, params = []) {
   replan.addEventListener('click', () => go(replan));
 
   replan.hidden = !(week.canPlan && week.planned && offset >= 0);
-  if (!week.setupDone) {
-    showBox('Tell the app your goal and your training days first. Then the coach can plan.');
+  const setupLink = () => {
     const link = $(root, '[data-region="planbox-link"]');
     link.hidden = false;
-  } else if (forThisScreen && week.job.status === 'running') {
+    if (week.setupMissing?.length === 1) link.textContent = 'Finish setup';
+  };
+  // An empty week before the first planned one (the plan starts next week): say when, not "set up".
+  const startsLater = !week.planned && week.planStarts && week.planStarts > week.weekStart && offset >= 0;
+  if (forThisScreen && week.job.status === 'running') {
     planning();
+  } else if (startsLater) {
+    const ahead = offset + weeksAfter(week.weekStart, week.planStarts);
+    showBox(`Your plan starts on ${formatDay(week.planStarts)}.${week.setupDone ? '' : ` ${setupHint(week.setupMissing)}`}`);
+    const later = $(root, '[data-region="planbox-later"]');
+    later.hidden = ahead > NEWEST;
+    later.href = `#/plan/${ahead}`;
+    later.textContent = ahead === 1 ? 'See next week' : 'See that week';
+    if (!week.setupDone) { later.classList.remove('btn--primary'); setupLink(); }
+  } else if (!week.setupDone) {
+    showBox(setupHint(week.setupMissing));
+    setupLink();
   } else if (offset < 0) {
     if (!week.planned) showBox('There was no plan in this week.');
   } else if (state.aiMode === 'manual') {

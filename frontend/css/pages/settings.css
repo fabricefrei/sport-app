@@ -34,16 +34,18 @@
 .settings__choice:hover { border-color: var(--accent); }
 .settings__choice.is-selected { border-color: var(--accent); background: var(--accent-weak); }
 .settings__choice-title { font-weight: 700; }
-/* Previews show each theme's own font and colours, whatever theme is active */
-.settings__choice-title--serif { font-family: var(--preview-paper-font); font-weight: 650; }
-.settings__swatch { display: flex; gap: 3px; margin-bottom: var(--s-1); }
-.settings__swatch span { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); }
-.settings__swatch--calm-green span:nth-child(1) { background: var(--preview-calm-1); }
-.settings__swatch--calm-green span:nth-child(2) { background: var(--preview-calm-2); }
-.settings__swatch--calm-green span:nth-child(3) { background: var(--preview-calm-3); }
-.settings__swatch--warm-paper span:nth-child(1) { background: var(--preview-paper-1); }
-.settings__swatch--warm-paper span:nth-child(2) { background: var(--preview-paper-2); }
-.settings__swatch--warm-paper span:nth-child(3) { background: var(--preview-paper-3); }
+/* Previews show each theme's own font and colours, whatever theme is active: a small bird drawn in the palette */
+.settings__choice:has(.theme-bird) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); align-items: center; }
+.settings__choice .theme-bird { grid-row: span 2; width: 56px; height: 42px; }
+.theme-bird { stroke: var(--line-art); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.theme-bird__body { fill: var(--bird-main); }
+.theme-bird__wing { fill: var(--bird-second); }
+.theme-bird__belly { fill: var(--bird-light); }
+.theme-bird__beak { fill: var(--bird-second); }
+.theme-bird__eye-white { fill: var(--surface); stroke: none; }
+.theme-bird__eye { fill: var(--line-art); stroke: none; }
+.theme-bird__legs { fill: none; }
+[data-value="calm-green"] .theme-bird { --bird-light: var(--preview-calm-1); --bird-main: var(--preview-calm-2); --bird-second: var(--preview-calm-3); }
 
 @media (max-width: 600px) {
   .settings__choices { grid-template-columns: minmax(0, 1fr); }
@@ -62,3 +64,13 @@
 }
 .settings__new-key[hidden] { display: none; }
 .settings__key-form { display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-3); }
+
+/* Extra theme previews */
+.settings__choice-title--iris { font-family: var(--preview-iris-font); font-weight: 600; }
+.settings__choice-title--tide { font-family: var(--preview-tide-font); font-weight: 800; }
+.settings__choice-title--peony { font-family: var(--preview-peony-font); font-weight: 750; }
+.settings__choice-title--mono { font-family: var(--preview-mono-font); font-weight: 600; }
+[data-value="iris"] .theme-bird { --bird-light: var(--preview-iris-1); --bird-main: var(--preview-iris-2); --bird-second: var(--preview-iris-3); }
+[data-value="tide"] .theme-bird { --bird-light: var(--preview-tide-1); --bird-main: var(--preview-tide-2); --bird-second: var(--preview-tide-3); }
+[data-value="peony"] .theme-bird { --bird-light: var(--preview-peony-1); --bird-main: var(--preview-peony-2); --bird-second: var(--preview-peony-3); }
+[data-value="mono"] .theme-bird { --bird-light: var(--preview-mono-1); --bird-main: var(--preview-mono-2); --bird-second: var(--preview-mono-3); }

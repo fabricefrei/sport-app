@@ -55,6 +55,14 @@ const httpApi = {
   // Sign in
   login: (username, password) => post('/auth/login', { username, password }),
   logout: () => post('/auth/logout'),
+  // Sign-up is open only while the app has no account; later accounts are added under Me › Accounts.
+  getSignupStatus: () => get('/auth/signup'),
+  signUp: (username, password, displayName) => post('/auth/signup', { username, password, displayName }),
+  getAccounts: () => get('/accounts'),
+  updateMyAccount: (changes) => put('/accounts/me', changes),
+  changePassword: (currentPassword, newPassword) => post('/accounts/me/password', { currentPassword, newPassword }),
+  addAccount: (username, password, displayName) => post('/accounts', { username, password, displayName }),
+  deleteAccount: (accountId, password) => post(`/accounts/${id(accountId)}/delete`, { password }),
   getMe: () => get('/auth/me'),
   // Start over: deletes everything planned and logged, keeps the login and settings. Asks for the password again.
   clearMyData: (password) => post('/auth/clear-data', { password }),

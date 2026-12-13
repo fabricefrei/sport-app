@@ -17,8 +17,9 @@ const ROUTES = {
   profile: { title: 'Me' },
   gyms: { title: 'Gyms' },
   settings: { title: 'Settings' },
+  accounts: { title: 'Accounts' },
   setup: { title: 'Set up your training' },
-  login: { title: 'Sign in', bare: true },
+  login: { title: 'Log in', bare: true },
 };
 
 const DEFAULT_ROUTE = 'today';

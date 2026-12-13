@@ -64,6 +64,11 @@ export async function openAddActivity(onSaved) {
       showToast('Give it a name, for example Volleyball.');
       return;
     }
+    if (!$(sheet, '#activity-day').value) {
+      showToast('Pick the day it happens on.');
+      $(sheet, '#activity-day').focus();
+      return;
+    }
     const activity = {
       title: name,
       repeat: $(repeat, '.is-selected')?.dataset.value ?? 'weekly',

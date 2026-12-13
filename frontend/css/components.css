@@ -69,12 +69,24 @@ button.chip:hover { border-color: var(--accent); }
 .field__label { font-size: var(--fs-sm); font-weight: 600; }
 .field__hint { font-size: var(--fs-xs); color: var(--muted); }
 .input {
-  min-height: var(--tap); padding: 0 var(--s-3);
+  min-height: var(--tap); height: var(--tap); padding: 0 var(--s-3);
   border: 1px solid var(--line); border-radius: var(--radius-sm);
-  background: var(--surface); width: 100%;
+  background: var(--surface); width: 100%; font-size: var(--fs-md); line-height: normal;
+  -webkit-appearance: none; appearance: none;
 }
-.input--compact { min-height: 36px; }
-textarea.input { padding: var(--s-3); min-height: 96px; resize: vertical; line-height: 1.5; }
+/* Phones draw time, date and number fields their own way (taller, centred): make them match a text field. */
+input.input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+input.input::-webkit-datetime-edit { padding: 0; }
+input[type="time"].input, input[type="date"].input { display: flex; align-items: center; }
+select.input {
+  padding-right: calc(var(--s-3) + 16px); cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - var(--s-3) - 6px) 50%, calc(100% - var(--s-3)) 50%;
+  background-size: 6px 6px; background-repeat: no-repeat;
+}
+select.input:invalid, select.input option[value=""] { color: var(--muted); }
+.input--compact { min-height: 36px; height: 36px; }
+textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: vertical; line-height: 1.5; }
 
 /* Lists */
 .list { list-style: none; display: flex; flex-direction: column; }
@@ -146,6 +158,9 @@ textarea.input { padding: var(--s-3); min-height: 96px; resize: vertical; line-h
   background: transparent; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); cursor: pointer;
 }
 .segmented button.is-selected { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+/* In a form: as tall as a text field, full width, equal parts. */
+.segmented--block { display: flex; }
+.segmented--block button { flex: 1; min-height: calc(var(--tap) - 6px); }
 
 /* Charts */
 .chart__grid line { stroke: var(--line); stroke-width: 1; }
@@ -198,7 +213,8 @@ textarea.input { padding: var(--s-3); min-height: 96px; resize: vertical; line-h
 .more-list svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; }
 
 /* Add your own activity (sheet + coach proposal) */
-.add-activity__when { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s-2); }
+.add-activity__when { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2); }
+.add-activity__when .input { min-width: 0; }
 .add-activity__changes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .add-activity__change {
   display: grid; grid-template-columns: 3rem 1fr; gap: 2px var(--s-3);
