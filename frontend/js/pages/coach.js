@@ -1,29 +1,24 @@
-// Coach: quick actions first, plan changes as before/after cards.
+// Coach: one conversation that fills the screen, plan changes as before/after cards.
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { getActive, elapsed } from '../active-session.js';
-import { $, $$, clone, fill, renderList } from '../utils/dom.js';
-
-// Quick actions put the start of a sentence in the box; the user finishes it.
-const STARTERS = {
-  goal: 'I want to change my goal or my available time: ',
-  sport: 'I also do this every week (what, which day, what time, how long): ',
-  trip: 'I am away and cannot train as planned (when, and what is possible there): ',
-  sick: 'I am sick or something hurts: ',
-  why: 'Why did you choose this weight for ',
-};
+import { $, $$, clone, renderList } from '../utils/dom.js';
+import { renderRichText } from '../utils/rich-text.js';
 
 export async function init(root, params = []) {
   showResume(root);
-  const [{ actions, planChange, context }, history] = await Promise.all([api.getCoachExtras(), api.getCoachMessages()]);
-  const notes = context?.focusNotes ?? 0;
-  fill(root, { chipNotes: notes === 1 ? '1 focus note' : `${notes} focus notes` });
-  $(root, '[data-region="chip-garmin"]').hidden = !context?.garmin;
+  const history = await api.getCoachMessages();
+  const scroller = $(root, '[data-region="scroll"]');
   const thread = $(root, '[data-region="thread"]');
   const input = $(root, '#coachx-input');
+  const toEnd = (smooth) => scroller.scrollTo({ top: scroller.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
 
   const bubble = (from, text) => {
-    const el = fill(clone('tpl-bubble'), { text });
+    const el = clone('tpl-bubble');
+    const body = $(el, '.bubble__text');
+    // The coach writes light Markdown; your own words stay exactly as typed.
+    if (from === 'coach') renderRichText(body, text);
+    else body.textContent = text;
     el.classList.add(`bubble--${from}`);
     thread.append(el);
     return el;
@@ -45,7 +40,7 @@ export async function init(root, params = []) {
         showToast(error.message);
       }
     });
-    $(card, '[data-action="tweak"]').addEventListener('click', () => { input.value = 'Almost. Please change this: '; input.focus(); });
+    $(card, '[data-action="tweak"]').addEventListener('click', () => { setInput('Almost. Please change this: '); input.focus(); });
     return card;
   };
 
@@ -66,30 +61,41 @@ export async function init(root, params = []) {
     const el = !m.text && last?.classList.contains('bubble--coach') ? last : bubble('coach', m.text);
     attach(el, m);
   });
-  // Sample data only: the plan change shown as an example
-  if (!history.length && planChange.ask) {
-    bubble('user', planChange.ask);
-    bubble('coach', planChange.intro).append(changeCard(planChange));
-  }
-  thread.lastElementChild?.scrollIntoView({ block: 'end' });
+  toEnd();
 
-  renderList($(root, '[data-region="actions"]'), 'tpl-action', actions, (el, a) => {
-    el.addEventListener('click', () => { input.value = STARTERS[a.id]; input.focus(); });
+  // The box grows with the text (up to about six lines, then it scrolls inside), so a long message stays readable.
+  function grow() {
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
+  }
+  function setInput(text) { input.value = text; grow(); }
+  input.addEventListener('input', grow);
+  grow();
+  // With a real keyboard Enter sends and Shift+Enter starts a new line; on a phone Enter is a new line and Send sends.
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || !matchMedia('(pointer: fine)').matches) return;
+    event.preventDefault();
+    $(root, '[data-region="composer"]').requestSubmit();
   });
+  // Keyboard up or down: keep the latest message in view.
+  const keepEnd = () => { if (document.body.contains(scroller)) toEnd(); };
+  window.visualViewport?.addEventListener('resize', keepEnd);
+  window.addEventListener('hashchange', () => window.visualViewport?.removeEventListener('resize', keepEnd), { once: true });
 
   // Opened from another screen with a prepared message (#/coach/ask/<text>): ready to send or edit.
-  if (params[0] === 'ask' && params[1]) { input.value = params[1]; input.focus(); }
+  if (params[0] === 'ask' && params[1]) { setInput(params[1]); input.focus(); }
 
   $$(root, '[data-region="composer"] button').forEach(keepFocus);
   $(root, '[data-region="composer"]').addEventListener('submit', async (event) => {
     event.preventDefault();
     const text = input.value.trim();
     if (!text) return;
-    bubble('user', text).scrollIntoView({ behavior: 'smooth', block: 'end' });
-    input.value = '';
+    bubble('user', text);
+    setInput('');
     const send = $(root, '[data-region="composer"] [type="submit"]');
     const waiting = bubble('coach', 'Thinking…');
     waiting.classList.add('is-waiting');
+    toEnd(true);
     send.disabled = true;
     let reply;
     try {
@@ -99,14 +105,16 @@ export async function init(root, params = []) {
       waiting.remove();
       send.disabled = false;
       bubble('coach', error.message);
-      input.value = text;
+      setInput(text);
+      toEnd(true);
       return;
     }
     waiting.remove();
     send.disabled = false;
     const el = bubble('coach', reply.text);
     attach(el, reply);
-    el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    // Long answers: show where the answer starts, not its last line.
+    scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
   });
 
   $(root, '[data-action="voice"]').addEventListener('click', () =>

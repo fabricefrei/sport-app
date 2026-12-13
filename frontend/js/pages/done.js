@@ -13,7 +13,7 @@ export async function init(root, params = []) {
     day: result.when,
     title: session.title,
     duration: result.duration,
-    // What was logged; a result without logged sets (sample data) falls back to the plan.
+    // What was logged; a result without logged sets falls back to the plan.
     sets: String(log.sets.length || session.exercises.reduce((n, ex) => n + ex.sets, 0)),
     volume: result.volume,
     ups: String(result.highlights.filter((h) => h.up).length),

@@ -19,7 +19,7 @@ from app.config import get_settings
 from app.models import (
     Exercise, Gym, GymMissingEquipment, Job, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User,
 )
-from app.services import clock, fmt
+from app.services import body_weight, clock, fmt
 from app.services import coach_ai
 from app.services import profile as profile_svc
 from app.services.library import alternatives, muscle_text
@@ -90,15 +90,17 @@ def last_lifts(db: Session, user: User, weeks: int = 10) -> dict[str, dict[str, 
     return out
 
 
-def last_text(sets: list[tuple[float, int]]) -> str:
-    """'80 kg × 6, 6, 6, 5' when every set had the same weight, else '80 × 6, 82.5 × 5'."""
+def last_text(sets: list[tuple[float, int]], added: bool = False) -> str:
+    """'80 kg × 6, 6, 6, 5' when every set had the same weight, else '80 × 6, 82.5 × 5'.
+    With `added` (pull-ups, dips) the weight is on top of body weight: '+10 kg × 6, 6', '+0 × 8, +5 × 6'."""
     if not sets:
         return ""
+    plus = "+" if added else ""
     if len({w for w, _ in sets}) == 1:
         w = sets[0][0]
         reps = ", ".join(str(r) for _, r in sets)
-        return f"{fmt.number(w)} kg × {reps}" if w else f"{reps} reps"
-    return ", ".join(f"{fmt.number(w)} × {r}" for w, r in sets)
+        return f"{plus}{fmt.number(w)} kg × {reps}" if w else f"{reps} reps"
+    return ", ".join(f"{plus}{fmt.number(w)} × {r}" for w, r in sets)
 
 
 def _missing_equipment(db: Session, user: User) -> tuple[Gym | None, set[str]]:
@@ -113,6 +115,7 @@ def _missing_equipment(db: Session, user: User) -> tuple[Gym | None, set[str]]:
 def catalogue(db: Session, missing: set[str]) -> str:
     """The library as compact lines, without what the gym lacks: id | name | main muscles | equipment."""
     lines = {"strength": [], "mobility": []}
+    # "sample": rows left by the old demo week or written by the test fixture, not real library entries
     for e in db.scalars(select(Exercise).where(Exercise.source != "sample").order_by(Exercise.slug)):
         if e.equipment in missing:
             continue
@@ -159,7 +162,7 @@ def build_request(db: Session, user: User, week_start: dt.date, today: dt.date, 
         "already_done_or_started_this_week": [_session_brief(s) for s in this_week
                                               if s.status == "done" or _started(db, s)],
         "last_week": [_session_brief(s) for s in before],
-        "last_logged_sets": {slug: {"date": v["date"].isoformat(), "sets": last_text(v["sets"])}
+        "last_logged_sets": {slug: {"date": v["date"].isoformat(), "sets": last_text(v["sets"], body_weight.share(slug) > 0)}
                              for slug, v in lifts.items()},
         "gym": {"name": gym.name if gym else "", "missing_equipment": sorted(missing)},
         "note_from_user": note,
@@ -174,7 +177,7 @@ def _started(db: Session, s: PlannedSession) -> bool:
 
 
 # ---- checking a proposed plan --------------------------------------------------------------------
-def _hold_text(sets: int, seconds: int | None, reps: int | None) -> str:
+def hold_text(sets: int, seconds: int | None, reps: int | None) -> str:
     return f"{sets} × {seconds} s" if seconds else f"{sets} × {reps}"
 
 
@@ -184,7 +187,7 @@ def exercise_entry(db: Session, e: Exercise, x: Any, lifts: dict[str, dict[str, 
     if e.equipment and e.equipment in missing:
         raise ToolRejected(f"{e.slug} needs {e.equipment.lower()}, which {gym_name} lacks.")
     if e.kind == "mobility" or x.hold_seconds:
-        return {"id": e.slug, "sets": x.sets, "hold": _hold_text(x.sets, x.hold_seconds, x.reps),
+        return {"id": e.slug, "sets": x.sets, "hold": hold_text(x.sets, x.hold_seconds, x.reps),
                 **({"seconds": x.hold_seconds} if x.hold_seconds else {"reps": x.reps}), "why": x.why.strip()}
     weight, first = None, False
     if takes_weight(e):
@@ -333,10 +336,20 @@ def save_plan(db: Session, user: User, args: Any, rows: list[dict[str, Any]], to
 
 
 # ---- the AI call ----------------------------------------------------------------------------------
+def missing(db: Session, user: User) -> list[str]:
+    """What planning still needs: "goal" (in the user's words) and/or "days" (at least one training day)."""
+    p = profile_svc.get_profile(db, user)
+    gaps = []
+    if not (p and p.statement.strip()):
+        gaps.append("goal")
+    if not (p and any(v.get("on") for v in (p.availability or {}).values())):
+        gaps.append("days")
+    return gaps
+
+
 def ready(db: Session, user: User) -> bool:
     """Enough is known to plan: a goal in the user's words and at least one training day."""
-    p = profile_svc.get_profile(db, user)
-    return bool(p and p.statement.strip() and any(v.get("on") for v in (p.availability or {}).values()))
+    return not missing(db, user)
 
 
 def generate(db: Session, user: User, week_start: dt.date, note: str = "") -> dict[str, Any]:

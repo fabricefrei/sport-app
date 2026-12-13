@@ -53,7 +53,6 @@ def test_bootstrap_creates_app_user_once(client, monkeypatch):
 
     monkeypatch.setenv("APP_USER", "Boot")
     monkeypatch.setenv("APP_PASSWORD", "boot-pw-1")
-    monkeypatch.setenv("SEED_SAMPLE_DATA", "true")
     assert main(["bootstrap"]) == 0
     assert main(["bootstrap"]) == 0  # second start changes nothing
     assert client.post("/api/auth/login", json={"username": "boot", "password": "boot-pw-1"}).status_code == 200

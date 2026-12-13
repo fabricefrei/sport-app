@@ -1,5 +1,6 @@
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
+import { bindStepper } from '../components/stepper.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { formatDuration } from '../utils/format.js';
 
@@ -53,6 +54,7 @@ export async function init(root, params) {
       }
     });
   } else {
+    setupEdit(root, w, refresh);
     const notes = w.notes ?? [];
     $(root, '[data-region="notes"]').hidden = !notes.length;
     renderList($(root, '[data-region="note-list"]'), 'tpl-note', notes.map((text) => ({ text })));
@@ -80,6 +82,98 @@ export async function init(root, params) {
       }
     });
   }
+}
+
+// ---- changing the steps before the workout --------------------------------------------------------
+// The editor works on blocks: single steps, and one block for repeated hard/easy intervals.
+function toBlocks(steps) {
+  const blocks = [];
+  for (let i = 0; i < steps.length; i += 1) {
+    const s = steps[i];
+    // the same intervals the step list groups: hard parts named "Interval …" with recoveries between
+    if (s.kind === 'work' && (s.label ?? '').startsWith('Interval') && steps[i + 1]?.kind === 'recover' && steps[i + 2]?.kind === 'work') {
+      let end = i;
+      while (steps[end + 1]?.kind === 'recover' && steps[end + 2]?.kind === 'work') end += 2;
+      blocks.push({ type: 'intervals', work: { ...s }, rest: { ...steps[i + 1] }, reps: (end - i) / 2 + 1 });
+      i = end;
+      continue;
+    }
+    blocks.push({ type: 'step', step: { ...s } });
+  }
+  return blocks;
+}
+
+function toSteps(blocks) {
+  return blocks.flatMap((b) => {
+    if (b.type === 'step') return [b.step];
+    return Array.from({ length: b.reps }, (_, n) => [
+      { ...b.work, label: `Interval ${n + 1}` },
+      ...(n < b.reps - 1 ? [b.rest] : []),
+    ]).flat();
+  }).map(({ kind, label, minutes, zone, target }) => ({ kind, label: label ?? '', minutes, zone, target: target ?? '' }));
+}
+
+function setupEdit(root, w, refresh) {
+  const button = $(root, '[data-action="edit-steps"]');
+  const view = $(root, '[data-region="steps"]');
+  const editor = $(root, '[data-region="edit"]');
+  const list = $(root, '[data-region="edit-steps"]');
+  const total = $(root, '[data-region="edit-total"]');
+  button.hidden = false;
+  let blocks = [];
+  const minutes = (n) => `${n} min`;
+  const showTotal = () => { total.textContent = `Total ${formatDuration(toSteps(blocks).reduce((sum, s) => sum + s.minutes, 0))}`; };
+
+  const draw = () => {
+    list.replaceChildren(...blocks.map((b, index) => {
+      const el = document.getElementById(b.type === 'step' ? 'tpl-edit-step' : 'tpl-edit-intervals').content.firstElementChild.cloneNode(true);
+      const zone = b.type === 'step' ? b.step.zone : b.work.zone;
+      $(el, '.workout__zone').classList.add(`workout__zone--${zone}`);
+      if (b.type === 'step') {
+        fill(el, { zoneLabel: `Z${zone}`, label: b.step.label, target: b.step.target ?? '' });
+        bindStepper($(el, '[data-region="minutes"]'), { value: b.step.minutes, min: 1, max: 300, format: minutes, label: 'minutes',
+          onChange: (v) => { b.step.minutes = v; showTotal(); } });
+        $(el, '[data-action="remove"]').addEventListener('click', () => {
+          if (blocks.length === 1) { showToast('A workout needs at least one step.'); return; }
+          blocks = blocks.filter((_, i) => i !== index);
+          draw();
+        });
+      } else {
+        fill(el, { zoneLabel: `Z${zone}`, target: b.work.target ?? '' });
+        bindStepper($(el, '[data-region="reps"]'), { value: b.reps, min: 1, max: 20, label: 'repeats', format: (v) => `${v} ×`,
+          onChange: (v) => { b.reps = v; showTotal(); } });
+        bindStepper($(el, '[data-region="work"]'), { value: b.work.minutes, min: 1, max: 60, format: minutes, label: 'minutes hard',
+          onChange: (v) => { b.work.minutes = v; showTotal(); } });
+        bindStepper($(el, '[data-region="rest"]'), { value: b.rest.minutes, min: 1, max: 30, format: minutes, label: 'minutes easy',
+          onChange: (v) => { b.rest.minutes = v; showTotal(); } });
+      }
+      return el;
+    }));
+    showTotal();
+  };
+
+  const toggle = (editing) => {
+    editor.hidden = !editing;
+    view.hidden = editing;
+    button.hidden = editing;
+  };
+  button.addEventListener('click', () => {
+    blocks = toBlocks(w.steps);
+    draw();
+    toggle(true);
+  });
+  $(root, '[data-action="edit-cancel"]').addEventListener('click', () => toggle(false));
+  $(root, '[data-action="edit-save"]').addEventListener('click', async (event) => {
+    event.currentTarget.disabled = true;
+    try {
+      await api.editWorkout(w.id, toSteps(blocks));
+      showToast('Workout changed.');
+      refresh();
+    } catch (error) {
+      event.currentTarget.disabled = false;
+      showToast(error.message);
+    }
+  });
 }
 
 function groupSteps(steps) {

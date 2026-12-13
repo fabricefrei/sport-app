@@ -22,7 +22,7 @@ from app.ai.tools import tool_defs
 from app.config import get_settings
 from app.models import AiCall, Checkin, CoachMessage, Exercise, PlannedSession, SessionResult, User
 from app.services import activities as activities_svc
-from app.services import clock, fmt
+from app.services import body_weight, clock, fmt
 from app.services import coach as coach_svc
 from app.services import profile as profile_svc
 from app.services.ai_settings import effective_settings
@@ -226,7 +226,7 @@ def submit_checkin(db: Session, user: User, option: str, note: str | None) -> di
                 entry = planning.exercise_entry(db, lib, pe, lifts, missing, gym.name if gym else "the gym")
             elif "hold" in old or pe.hold_seconds:
                 entry = {k: v for k, v in old.items() if k not in ("seconds", "reps")} | {
-                    "sets": pe.sets, "hold": planning._hold_text(pe.sets, pe.hold_seconds, pe.reps), "why": pe.why,
+                    "sets": pe.sets, "hold": planning.hold_text(pe.sets, pe.hold_seconds, pe.reps), "why": pe.why,
                     **({"seconds": pe.hold_seconds} if pe.hold_seconds else {"reps": pe.reps})}
             else:
                 if pe.reps is None:
@@ -362,7 +362,8 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
         return ctx
 
     def get_profile(_: Any) -> dict[str, Any]:
-        keys = ("goal", "priorities", "constraints", "availability", "focus_notes", "own_activities", "equipment_missing")
+        keys = ("goal", "priorities", "constraints", "availability", "focus_notes", "own_activities", "equipment_missing",
+                "body_weight")
         return {k: v for k, v in raw().items() if k in keys}
 
     def get_week_plan(a: Any) -> list[dict[str, Any]]:
@@ -372,7 +373,8 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
         return {"sessions": coach_svc.recent_sessions(db, user, a.days),
                 "recorded_workouts": coach_svc.recent_activities(db, user, a.days),
                 "sets_per_muscle_this_week": raw().get("weekly_sets", {}),
-                "last_logged_sets": {slug: {"date": v["date"].isoformat(), "sets": planning.last_text(v["sets"])}
+                "last_logged_sets": {slug: {"date": v["date"].isoformat(),
+                                            "sets": planning.last_text(v["sets"], body_weight.share(slug) > 0)}
                                      for slug, v in planning.last_lifts(db, user).items()}}
 
     def search_exercises(a: Any) -> list[dict[str, Any]]:
@@ -569,7 +571,8 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
         if mine and x["id"] not in swaps:
             done[x["id"]] = {"exercise": x["id"], "name": names.get(x["id"], x["id"]),
                              "planned": {"sets": x.get("sets"), "reps": x.get("reps"), "weight_kg": x.get("weight")},
-                             "logged": [{"weight_kg": g.weight, "reps": g.reps} for g in sorted(mine, key=lambda g: g.set_number)]}
+                             "logged": [{"weight_kg": g.weight, "reps": g.reps} for g in sorted(mine, key=lambda g: g.set_number)],
+                             **({"body_weight_share": body_weight.share(x["id"])} if body_weight.share(x["id"]) else {})}
     if not done:
         return
     upcoming = list(db.scalars(select(PlannedSession).where(
@@ -593,7 +596,9 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
     request = json.dumps({
         "task": "A gym session just finished. For each exercise decide the next weight and reps with set_next_weights "
                 "(one call per exercise, only for exercises in 'finished'). Then reply with one or two plain sentences "
-                "for the user about how the session went and what comes next. Training suggestion, not medical advice.",
+                "for the user about how the session went and what comes next. Training suggestion, not medical advice. "
+                "For an exercise with body_weight_share, weight_kg is what is added on top of body weight (0 = body "
+                "weight only); the load moved is body_weight_share × the body weight in the context plus weight_kg.",
         "finished": {"title": s.title, "date": s.date.isoformat(), "feel": result.feel or "", "exercises": list(done.values())},
         "upcoming_sessions": [{"date": n.date.isoformat(), "exercises": [
             {"exercise": x["id"], "sets": x.get("sets"), "reps": x.get("reps"), "weight_kg": x.get("weight")}

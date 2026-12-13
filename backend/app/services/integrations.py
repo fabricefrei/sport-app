@@ -25,7 +25,7 @@ def integrations_view(db: Session, user: User) -> list[dict[str, Any]]:
         status = row.status if row else "off"
         detail = row.detail if row else ""
         if kind == "garmin" and status != "off" and not garmin_connected(user):
-            # No key on this server (for example only the demo data says "connected"): say so.
+            # No key on this server (for example a row left from an old import or a test says "connected"): say so.
             status, detail = "off", "Paste your personal API key from Garmin Connect to import your activities."
         if kind == "mcp":  # it runs inside the app; what counts is whether an AI app has a key
             detail = mcp_tokens.status_text(db, user)

@@ -270,13 +270,15 @@ def test_finish_when_no_key_is_set_still_works(demo, monkeypatch):
 
 
 # ---- privacy ---------------------------------------------------------------------------------
-def test_context_sent_to_the_provider_has_no_name_or_username(client, make_user, use):
+def test_context_sent_to_the_provider_has_no_name_or_username(client, make_user, use, monkeypatch):
     from app.db import SessionLocal
     from app.models import User
-    from app.services.seed import seed_sample
+    from tests.fixtures.training_week import fill_week, pin_today
+
+    pin_today(monkeypatch)
     user, pw = make_user("zorbax9", "pw-secret-1", "Quentin Zorbax")
     with SessionLocal() as db:
-        seed_sample(db, db.scalar(select(User).where(User.username == user)))
+        fill_week(db, db.scalar(select(User).where(User.username == user)))
     client.post("/api/auth/login", json={"username": user, "password": pw})
     fake = use([[call("adjust_today", adjust())], "ok", "Fine.", "ok"])
     assert client.post("/api/checkins", json={"option": "weak"}).status_code == 200

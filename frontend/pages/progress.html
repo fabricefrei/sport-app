@@ -8,6 +8,20 @@
 
   <div class="goals__grid" data-region="goals"></div>
 
+  <section class="card bw" data-region="body-weight">
+    <div class="section-title"><h2>Body weight</h2><button class="btn btn--ghost btn--small" type="button" data-action="bw-open">Add or edit</button></div>
+    <div class="bw__now" data-region="bw-now" hidden>
+      <strong class="bw__value"><span data-field="kg"></span> <span class="bw__unit">kg</span></strong>
+      <span class="card__meta" data-field="when"></span>
+      <span class="bw__change" data-field="change"></span>
+    </div>
+    <div class="bw__chart" data-region="bw-chart" hidden>
+      <p class="bw__readout card__meta" data-region="bw-readout" aria-live="polite"></p>
+      <svg class="bw__svg" data-region="bw-svg" role="img" aria-label="Body weight over time"></svg>
+    </div>
+    <p class="card__meta" data-region="bw-empty" hidden>Optional. Add your weight to follow it over time. Pull-ups, dips and push-ups then count it in your training load.</p>
+  </section>
+
   <div class="grid-2">
     <section class="card">
       <div class="section-title"><h2>Sets this week</h2><span class="card__meta">Goal: every bar in its box</span></div>
@@ -83,4 +97,42 @@
 
 <template id="tpl-goal-point">
   <li data-field="text"></li>
+</template>
+
+<template id="tpl-bw-sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bw-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="bw-title">Body weight</h2>
+      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form class="bw__form" data-region="bw-form" novalidate>
+      <div class="field">
+        <label class="field__label" for="bw-kg">Weight in kg</label>
+        <input class="input" id="bw-kg" type="number" inputmode="decimal" step="0.1" min="25" max="300" required data-input="kg">
+      </div>
+      <div class="field">
+        <label class="field__label" for="bw-date">Day</label>
+        <input class="input" id="bw-date" type="date" required data-input="date">
+      </div>
+      <p class="field__hint bw__error" data-region="bw-error" hidden></p>
+      <div class="bw__actions">
+        <button class="btn btn--primary" type="submit" data-region="bw-submit">Save</button>
+        <button class="btn btn--ghost" type="button" data-action="bw-cancel" hidden>Cancel</button>
+      </div>
+    </form>
+    <p class="field__hint">One entry per day: saving a day again replaces it.<span data-ai> Only your latest weight goes to the coach.</span></p>
+    <ul class="bw__list" data-region="bw-list"></ul>
+  </div>
+</template>
+
+<template id="tpl-bw-entry">
+  <li class="bw__entry">
+    <span class="bw__entry-date" data-field="label"></span>
+    <strong class="bw__entry-kg" data-field="kgText"></strong>
+    <button class="btn btn--ghost btn--small" type="button" data-action="edit">Edit</button>
+    <button class="btn btn--ghost btn--small bw__delete" type="button" data-action="delete">Delete</button>
+  </li>
 </template>

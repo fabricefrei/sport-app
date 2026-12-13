@@ -1,3 +1,4 @@
+import datetime as dt
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -76,3 +77,34 @@ class OwnActivityIn(BaseModel):
     minutes: int = Field(ge=5, le=1440)
     intensity: Literal["easy", "moderate", "hard"]
     loads: list[str] = Field(default_factory=list, max_length=12)
+
+
+class BodyWeightIn(BaseModel):
+    kg: float = Field(gt=0, le=1000)  # the service checks the sensible range and answers in words
+    date: dt.date | None = None  # today when left out
+
+
+class PlannedExerciseIn(BaseModel):
+    """One exercise of a planned session as the user changed it before starting. A known id keeps what the coach
+    wrote about it; a new id must be in the library."""
+    id: str = Field(min_length=1, max_length=96)
+    sets: int = Field(ge=1, le=10)
+    reps: int | None = Field(default=None, ge=1, le=100)
+    seconds: int | None = Field(default=None, ge=5, le=600)  # a hold (plank, stretch)
+    weight: float | None = Field(default=None, ge=0, le=500)  # null: no weight (bodyweight, or find it on the day)
+
+
+class SessionEditIn(BaseModel):
+    exercises: list[PlannedExerciseIn] = Field(min_length=1, max_length=20)
+
+
+class WorkoutStepIn(BaseModel):
+    kind: Literal["warmup", "work", "recover", "cooldown"]
+    label: str = Field(default="", max_length=80)
+    minutes: int = Field(ge=1, le=300)
+    zone: int = Field(ge=1, le=5)
+    target: str = Field(default="", max_length=200)
+
+
+class WorkoutEditIn(BaseModel):
+    steps: list[WorkoutStepIn] = Field(min_length=1, max_length=60)

@@ -17,7 +17,7 @@ class Exercise(Timestamps, Base):
     kind: Mapped[str] = mapped_column(String(16), default="strength", server_default="strength")  # strength | mobility
     # The item a gym can lack ("Barbell", "Leg press machine"); empty for bodyweight exercises.
     equipment: Mapped[str] = mapped_column(String(64), default="", server_default="")
-    source: Mapped[str] = mapped_column(String(32), default="", server_default="")  # everkinetic | free-exercise-db | sample | coach
+    source: Mapped[str] = mapped_column(String(32), default="", server_default="")  # everkinetic | free-exercise-db | coach | sample (old demo-week rows, test fixture; never planned)
     muscles: Mapped[list[Any]] = mapped_column(JSONB, default=list)
     primary_muscles: Mapped[list[Any]] = mapped_column(JSONB, default=list)
     secondary_muscles: Mapped[list[Any]] = mapped_column(JSONB, default=list)

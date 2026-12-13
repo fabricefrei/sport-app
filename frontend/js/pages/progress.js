@@ -1,5 +1,6 @@
 // Progress: each card answers "am I getting closer to what I asked for?"
 import { api } from '../api.js';
+import { renderBodyWeight } from '../components/body-weight.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
 import { $, fill, renderList } from '../utils/dom.js';
 
@@ -13,6 +14,8 @@ const MAP_MUSCLES = {
 export async function init(root) {
   const [g, p, weeks] = await Promise.all([api.getProgressGoals(), api.getProgress(), api.getActivityWeeks()]);
 
+  renderBodyWeight($(root, '[data-region="body-weight"]'));
+
   renderList($(root, '[data-region="goals"]'), 'tpl-goal', g.goals, (el, goal) => {
     if (goal.good) el.classList.add('is-good');
   });
@@ -24,6 +27,7 @@ export async function init(root) {
   // Week figure: each muscle in the colour of its group's goal status (below, in range, over).
   const status = {};
   g.muscles.forEach((m) => {
+    if (!m.sets) return; // not trained yet: the muscle stays uncoloured
     const st = m.sets < m.min ? 'under' : m.sets > m.max ? 'over' : 'good';
     (MAP_MUSCLES[m.label] ?? []).forEach((mu) => { status[mu] = st; });
   });
@@ -33,7 +37,7 @@ export async function init(root) {
     el.style.setProperty('--min', pct(m.min));
     el.style.setProperty('--max', pct(m.max));
     el.title = `${m.label}: ${m.sets} sets done, goal ${m.min}–${m.max} this week`;
-    if (m.sets < m.min) el.classList.add('is-under');
+    if (m.sets && m.sets < m.min) el.classList.add('is-under');
     else if (m.sets > m.max) el.classList.add('is-over');
     if (m.focus) el.classList.add('is-focus');
   });
