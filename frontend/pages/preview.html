@@ -1,0 +1,107 @@
+<section class="page preview">
+  <header class="page__header">
+    <div>
+      <a class="back-link" href="#/plan" data-back>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span data-back-label>Plan</span>
+      </a>
+      <p class="page__eyebrow" data-field="day"></p>
+      <h1 data-field="title"></h1>
+      <p class="card__meta" data-field="meta"></p>
+    </div>
+  </header>
+
+  <p class="why preview__summary" data-ai>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+    <span data-field="summary"></span>
+  </p>
+
+  <div class="stack">
+    <ol class="session__list" data-region="exercises"></ol>
+    <button class="btn btn--block preview__add" type="button" data-action="add">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span data-region="add-label">Add exercise</span>
+    </button>
+    <p class="card__meta preview__hint">Tap an exercise to change it. Changes are saved right away; nothing starts until you tap Start. Planning the week again replaces them.</p>
+  </div>
+
+  <div class="preview__start">
+    <button class="btn btn--primary btn--block preview__start-btn" type="button" data-action="start">Start session</button>
+  </div>
+</section>
+
+<!-- One exercise: closed it shows what is planned; open it can be changed -->
+<template id="tpl-preview-exercise">
+  <li class="card exercise-card">
+    <details class="exercise-card__fold">
+      <summary class="exercise-card__head">
+        <span class="exercise-card__map" data-region="map" aria-hidden="true"></span>
+        <span class="stack exercise-card__title">
+          <span class="exercise-card__name" data-field="name"></span>
+          <span class="exercise-card__target" data-field="target"></span>
+        </span>
+        <svg class="exercise-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+
+      <div class="exercise-card__body">
+        <p class="why" data-region="why" data-ai>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+          <span data-field="why"></span>
+        </p>
+        <p class="card__meta" data-region="last-line">Last time: <span data-field="last"></span></p>
+
+        <div class="preview__fields">
+          <div class="preview__field">
+            <span class="field__label">Sets</span>
+            <div class="stepper" data-region="sets">
+              <button class="stepper__btn" type="button" data-step="-1">−</button>
+              <output class="stepper__value"></output>
+              <button class="stepper__btn" type="button" data-step="1">+</button>
+            </div>
+          </div>
+          <div class="preview__field" data-region="reps-field">
+            <span class="field__label" data-region="reps-label">Reps</span>
+            <div class="stepper" data-region="reps">
+              <button class="stepper__btn" type="button" data-step="-1">−</button>
+              <output class="stepper__value"></output>
+              <button class="stepper__btn" type="button" data-step="1">+</button>
+            </div>
+          </div>
+          <div class="preview__field" data-region="weight-field">
+            <label class="field__label">kg</label>
+            <input class="input preview__weight" type="number" inputmode="decimal" step="0.5" min="0" max="500" data-input="weight">
+          </div>
+        </div>
+
+        <div class="exercise-card__links">
+          <a class="exercise-card__link" href="#/plan" data-region="how">How it’s done</a>
+          <button class="exercise-card__link" type="button" data-action="swap">Swap</button>
+          <button class="exercise-card__link preview__remove" type="button" data-action="remove">Remove</button>
+        </div>
+      </div>
+    </details>
+  </li>
+</template>
+
+<!-- Pick an exercise from the library: to add one, or to replace one -->
+<template id="tpl-pick-sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pick-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="pick-title" data-region="pick-title">Add exercise</h2>
+      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <input class="input" type="search" placeholder="Search, e.g. squat, plank, hip" aria-label="Search exercises" data-input="q">
+    <p class="card__meta" data-region="pick-intro"></p>
+    <div class="stack preview__options" data-region="pick-options"></div>
+  </div>
+</template>
+
+<template id="tpl-pick-option">
+  <button class="btn btn--block preview__option" type="button">
+    <span class="preview__option-name" data-field="name"></span>
+    <span class="card__meta" data-field="meta"></span>
+  </button>
+</template>

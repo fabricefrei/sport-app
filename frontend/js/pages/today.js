@@ -18,7 +18,8 @@ const MOODS = [
 ];
 
 const KIND_ORDER = { strength: 0, endurance: 1, mobility: 2 };
-const START = { strength: 'Start session', mobility: 'Start stretching', endurance: 'Open workout' };
+// Opens a look at the session first (#/preview): it starts only from there, with its own Start button.
+const START = { strength: 'Open session', mobility: 'Open stretching', endurance: 'Open workout' };
 const open = (s) => s.status === 'today' || s.status === 'planned';
 const byKind = (x, y) => (KIND_ORDER[x.kind] ?? 3) - (KIND_ORDER[y.kind] ?? 3);
 // Shows the screen again from fresh data (after planning finished) without leaving it.
@@ -138,7 +139,7 @@ export async function init(root) {
       start.href = `#/${shown.detail}/${shown.id}`;
     } else {
       start.textContent = START[shown.kind] ?? 'Open';
-      start.href = `#/${shown.detail}/${shown.id}`;
+      start.href = `#/${shown.detail === 'session' ? 'preview' : shown.detail}/${shown.id}`;
     }
     // A check-in adjusts today's session; it makes no sense for tomorrow's or for a finished one.
     checkin.hidden = isDone || !nextDay?.today;

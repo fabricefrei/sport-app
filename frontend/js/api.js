@@ -82,7 +82,12 @@ const httpApi = {
   getPlanJob: () => get('/plan/job'),
   getSession: (sessionId) => get(`/sessions/${id(sessionId)}`),
   getSessionResult: (sessionId) => get(`/sessions/${id(sessionId)}/result`),
+  // Change a gym or stretching session before it starts. exercises: [{ id, sets, reps, seconds, weight }] in order;
+  // a new id comes from the library. Returns the session as getSession does.
+  editSession: (sessionId, exercises) => put(`/sessions/${id(sessionId)}/plan`, { exercises }),
   getWorkout: (workoutId) => get(`/workouts/${id(workoutId)}`),
+  // Change an endurance workout before it is done. steps: [{ kind, label, minutes, zone, target }]. Returns the workout.
+  editWorkout: (workoutId, steps) => put(`/workouts/${id(workoutId)}/plan`, { steps }),
   // An endurance or stretching session done without a recording. done: { minutes, distanceKm, avgHr } (all optional).
   markWorkoutDone: (sessionId, done = {}) => post(`/workouts/${id(sessionId)}/done`, done),
   undoWorkoutDone: (sessionId) => del(`/workouts/${id(sessionId)}/done`),
