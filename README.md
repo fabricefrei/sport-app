@@ -134,6 +134,7 @@ During a workout no tab in the bottom bar is highlighted.
 ```
 sport-app/
 ├── README.md
+├── LICENSE                       MIT for the code; drawings, texts and fonts keep their own licences
 ├── CLAUDE.md                     Instructions for Claude Code working in this repo
 ├── docker-compose.yml
 ├── .env.example                  Every setting, no real secrets
@@ -323,3 +324,7 @@ tailscale serve --bg 443 http://localhost:8080
 ```
 
 On start the api runs the migrations, then creates `APP_USER` if it does not exist yet. The user starts empty: the first screen asks for the goal and the training days, and the coach plans from that. `SEED_SAMPLE_DATA=true` loads a demo week instead, for looking around; "Start over" in Settings (or `docker compose exec api python -m app.cli clear-data <user>`) removes it again. Later starts leave the data alone. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`. Reset the demo week: `docker compose exec api python -m app.cli seed-sample <name>`.
+
+## Licence
+
+The code is MIT licensed, see [LICENSE](LICENSE). The Everkinetic drawings and texts stay CC BY-SA 4.0, free-exercise-db texts are public domain, and the fonts are under the SIL Open Font License.
