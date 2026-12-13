@@ -61,8 +61,27 @@ class Message:
 
 @dataclass(frozen=True)
 class Usage:
+    """`input_tokens` counts every input token, cached or not. The cache fields say how many of them
+    were read from or written to a provider's prompt cache (0 where the provider does not report it)."""
+
     input_tokens: int = 0
     output_tokens: int = 0
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
+
+
+class SystemPrompt(str):
+    """System text in two parts: `stable` (the fixed instructions) first, then `context` (the user's
+    data for this call). It is the plain joined string to every provider; an adapter that can cache a
+    prompt prefix (Anthropic) uses the parts to put a cache boundary after each of them."""
+
+    stable: str
+    context: str
+
+    def __new__(cls, stable: str, context: str = "") -> SystemPrompt:
+        obj = super().__new__(cls, f"{stable}\n\n{context}" if context else stable)
+        obj.stable, obj.context = stable, context
+        return obj
 
 
 @dataclass
@@ -83,7 +102,7 @@ class Provider(ABC):
     @abstractmethod
     def complete(
         self,
-        system: str,
+        system: str,  # may be a SystemPrompt
         messages: list[Message],
         tools: list[ToolDef],
         max_tokens: int = 16000,

@@ -6,6 +6,12 @@ none are sent), effort set explicitly, `refusal` stop reason handled, thinking b
 unchanged on follow-up turns. Requests are streamed and collected (`get_final_message()`): a week
 plan is a long answer, and a plain request of that size can run into HTTP timeouts.
 
+Prompt caching: up to three cache breakpoints per request. The fixed instructions (tools render
+before the system prompt, so they are inside this prefix), the user's data block, and the last turn of
+the conversation, so each tool round of one chat message reads everything before it from the cache.
+Below the model's minimum prefix length (512 tokens on current models) the API silently does not
+cache; nothing fails. Cache reads cost a small fraction of normal input, a 5-minute write 1.25 times.
+
 Models: any current Claude model works (the model is a setting). Sonnet 5.5 is the default for the
 coach, Haiku 5.5 the cheap choice, Opus 5.5 the strongest of the three.
 """
@@ -17,7 +23,7 @@ from typing import Any
 
 import anthropic
 
-from .base import Message, Provider, ProviderError, ProviderResponse, ToolCall, ToolDef, Usage
+from .base import Message, Provider, ProviderError, ProviderResponse, SystemPrompt, ToolCall, ToolDef, Usage
 
 DEFAULT_MODEL = "claude-sonnet-5-5"
 # Server-side refusal fallback: when a safety classifier declines, the API re-runs the same
@@ -31,6 +37,9 @@ FALLBACK_MODELS = ("claude-fable-5", "claude-mythos-5", "claude-opus-5", "claude
 EFFORT = "medium"
 EFFORT_MODELS = ("claude-fable-5", "claude-mythos-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-7",
                  "claude-opus-4-6", "claude-sonnet-5", "claude-sonnet-4-6", "claude-haiku-5-5")
+
+CACHE = {"type": "ephemeral"}  # 5-minute cache, refreshed on every hit
+_CACHEABLE = {"text", "tool_result", "tool_use", "image", "document"}
 
 _STOP = {
     "end_turn": "end_turn",
@@ -89,6 +98,22 @@ def to_api_messages(messages: list[Message]) -> list[dict[str, Any]]:
     return out
 
 
+def to_api_system(system: str) -> list[dict[str, Any]]:
+    """The system prompt as text blocks, each ending a cached prefix: instructions, then the user's data."""
+    parts = [system.stable, system.context] if isinstance(system, SystemPrompt) else [system]
+    return [{"type": "text", "text": t, "cache_control": CACHE} for t in parts if t]
+
+
+def mark_last_turn(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Cache breakpoint on the last block of the last turn: the next tool round reuses the whole
+    conversation so far. The block is copied, so replayed `provider_data` is never changed."""
+    if messages and messages[-1]["content"] and messages[-1]["content"][-1].get("type") in _CACHEABLE:
+        content = list(messages[-1]["content"])
+        content[-1] = {**content[-1], "cache_control": CACHE}
+        messages[-1] = {**messages[-1], "content": content}
+    return messages
+
+
 def to_api_tools(tools: list[ToolDef]) -> list[dict[str, Any]]:
     return [{"name": t.name, "description": t.description, "input_schema": t.input_schema} for t in tools]
 
@@ -118,8 +143,8 @@ class AnthropicProvider(Provider):
         kwargs: dict[str, Any] = {
             "model": self.model,
             "max_tokens": max_tokens,
-            "system": system,
-            "messages": to_api_messages(messages),
+            "system": to_api_system(system),
+            "messages": mark_last_turn(to_api_messages(messages)),
         }
         if self.model.startswith(EFFORT_MODELS):  # current models; an older one named in Settings gets a plain request
             kwargs["thinking"] = {"type": "adaptive"}
@@ -147,11 +172,13 @@ class AnthropicProvider(Provider):
             if b.get("type") == "tool_use"
         ]
         u = resp.usage
+        read = getattr(u, "cache_read_input_tokens", 0) or 0
+        write = getattr(u, "cache_creation_input_tokens", 0) or 0
         usage = Usage(
-            input_tokens=(getattr(u, "input_tokens", 0) or 0)
-            + (getattr(u, "cache_creation_input_tokens", 0) or 0)
-            + (getattr(u, "cache_read_input_tokens", 0) or 0),
+            input_tokens=(getattr(u, "input_tokens", 0) or 0) + read + write,  # input_tokens alone is only the uncached tail
             output_tokens=getattr(u, "output_tokens", 0) or 0,
+            cache_read_tokens=read,
+            cache_write_tokens=write,
         )
         details = getattr(resp, "stop_details", None)
         return ProviderResponse(

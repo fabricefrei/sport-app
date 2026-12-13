@@ -40,8 +40,10 @@ class AiCall(Timestamps, Base):
     provider: Mapped[str] = mapped_column(String(32))
     model: Mapped[str] = mapped_column(String(128))
     purpose: Mapped[str] = mapped_column(String(64))
-    tokens_in: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_in: Mapped[int] = mapped_column(Integer, default=0)  # all input tokens, cached ones included
     tokens_out: Mapped[int] = mapped_column(Integer, default=0)
+    cache_read_tokens: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # of tokens_in
+    cache_write_tokens: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # of tokens_in
     outcome: Mapped[str] = mapped_column(String(32))
     error: Mapped[str | None] = mapped_column(Text)
     sent_summary: Mapped[str] = mapped_column(Text, default="")

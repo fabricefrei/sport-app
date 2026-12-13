@@ -119,7 +119,8 @@ def make_provider(db: Session, user: User, timeout: float) -> Provider:
 def _recorder(db: Session, user: User, summary: str) -> Callable[[CallRecord], None]:
     def record(r: CallRecord) -> None:
         db.add(AiCall(user_id=user.id, provider=r.provider, model=r.model, purpose=r.purpose, tokens_in=r.input_tokens,
-                      tokens_out=r.output_tokens, outcome=r.outcome, error=clean(r.error) if r.error else None,
+                      tokens_out=r.output_tokens, cache_read_tokens=r.cache_read_tokens,
+                      cache_write_tokens=r.cache_write_tokens, outcome=r.outcome, error=clean(r.error) if r.error else None,
                       sent_summary=summary))
         db.commit()
     return record
