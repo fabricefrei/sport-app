@@ -35,14 +35,6 @@
   src: url("../assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Instrument Serif";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  size-adjust: 118%; /* a small face: match the other headings' size */
-  src: url("../assets/fonts/instrument-serif-latin.woff2") format("woff2");
-}
-@font-face {
   font-family: "Outfit";
   font-style: normal;
   font-weight: 100 900;
@@ -50,25 +42,11 @@
   src: url("../assets/fonts/outfit-latin.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Space Grotesk";
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-  src: url("../assets/fonts/space-grotesk-latin.woff2") format("woff2");
-}
-@font-face {
   font-family: "Figtree";
   font-style: normal;
   font-weight: 300 900;
   font-display: swap;
   src: url("../assets/fonts/figtree-latin.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Barlow Semi Condensed";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("../assets/fonts/barlow-semi-condensed-latin-700.woff2") format("woff2");
 }
 @font-face {
   font-family: "Nunito";

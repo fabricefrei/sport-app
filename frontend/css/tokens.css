@@ -107,20 +107,14 @@
   --preview-paper-font: "Fraunces", Georgia, serif;
   --preview-iris-1: #F5F4FB; --preview-iris-2: #5847C2; --preview-iris-3: #C04F8A;
   --preview-iris-font: "Outfit", system-ui, sans-serif;
-  --preview-cobalt-1: #F1F4FE; --preview-cobalt-2: #2A50E0; --preview-cobalt-3: #FF5A4E;
-  --preview-cobalt-font: "Manrope", system-ui, sans-serif;
-  --preview-berry-1: #FDF2F6; --preview-berry-2: #C2185B; --preview-berry-3: #1D4ED8;
-  --preview-berry-font: "Bricolage Grotesque", system-ui, sans-serif;
-  --preview-tangerine-1: #FFF5EC; --preview-tangerine-2: #D2470C; --preview-tangerine-3: #0E8C8C;
-  --preview-tangerine-font: "Instrument Serif", Georgia, serif;
-  --preview-lagoon-1: #EFF9FB; --preview-lagoon-2: #0A7C9E; --preview-lagoon-3: #E0337A;
-  --preview-lagoon-font: "DM Sans", system-ui, sans-serif;
-  --preview-signal-1: #F4F4F4; --preview-signal-2: #E54B00; --preview-signal-3: #111111;
-  --preview-signal-font: "Space Grotesk", system-ui, sans-serif;
   --preview-tide-1: #EDF5FA; --preview-tide-2: #0062C4; --preview-tide-3: #00A6C0;
   --preview-tide-font: "Figtree", system-ui, sans-serif;
-  --preview-court-1: #F3F5F9; --preview-court-2: #1D428A; --preview-court-3: #C8102E;
-  --preview-court-font: "Barlow Semi Condensed", system-ui, sans-serif;
-  --preview-gentle-1: #FFF8EF; --preview-gentle-2: #E8590C; --preview-gentle-3: #2F80ED;
-  --preview-gentle-font: "Nunito", system-ui, sans-serif;
+  --preview-rose-quartz-1: #FBF3F5; --preview-rose-quartz-2: #B5446E; --preview-rose-quartz-3: #3E6FA8;
+  --preview-rose-quartz-font: "Nunito", system-ui, sans-serif;
+  --preview-peony-1: #FFF1F6; --preview-peony-2: #D61F69; --preview-peony-3: #2563EB;
+  --preview-peony-font: "Bricolage Grotesque", system-ui, sans-serif;
+  --preview-blush-wine-1: #FAF0F0; --preview-blush-wine-2: #9E2A55; --preview-blush-wine-3: #3C7A73;
+  --preview-blush-wine-font: "Fraunces", Georgia, serif;
+  --preview-flamingo-1: #FFF4F3; --preview-flamingo-2: #D63C63; --preview-flamingo-3: #23407A;
+  --preview-flamingo-font: "Manrope", system-ui, sans-serif;
 }
