@@ -136,7 +136,8 @@ sport-app/
 ├── README.md
 ├── LICENSE                       MIT for the code; drawings, texts and fonts keep their own licences
 ├── CLAUDE.md                     Instructions for Claude Code working in this repo
-├── docker-compose.yml
+├── docker-compose.yml            Builds the images from this folder (frontend and data are baked in)
+├── .dockerignore                 The build context is the repo root; only what the images need
 ├── .env.example                  Every setting, no real secrets
 ├── Caddyfile
 │
@@ -145,7 +146,7 @@ sport-app/
 │   ├── planning-rules.md         The training rules the AI always reads when planning
 │   └── decisions/                One short file per architecture decision (ADR)
 │
-├── frontend/                     Static files, served as-is by Caddy
+├── frontend/                     Static files, served as-is by Caddy (Dockerfile bakes them into the Caddy image)
 │   ├── index.html                App shell only: header, navigation, <main> outlet
 │   ├── manifest.webmanifest      PWA manifest
 │   ├── service-worker.js         Offline cache for the shell
@@ -191,7 +192,7 @@ sport-app/
 │
 ├── backend/
 │   ├── pyproject.toml
-│   ├── Dockerfile
+│   ├── Dockerfile                api and worker image (build context: repo root, includes data/seed)
 │   ├── alembic.ini
 │   ├── migrations/               Alembic migrations
 │   ├── app/
@@ -324,6 +325,19 @@ tailscale serve --bg 443 http://localhost:8080
 ```
 
 On start the api runs the migrations, then creates `APP_USER` if it does not exist yet. The user starts empty: the first screen asks for the goal and the training days, and the coach plans from that. `SEED_SAMPLE_DATA=true` loads a demo week instead, for looking around; "Start over" in Settings (or `docker compose exec api python -m app.cli clear-data <user>`) removes it again. Later starts leave the data alone. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`. Reset the demo week: `docker compose exec api python -m app.cli seed-sample <name>`.
+
+### Straight from GitHub, without copying files
+
+Docker can build the images from the repository itself, so a NAS needs only a compose file and a `.env`. In `docker-compose.yml`, replace each `context: .` with the repository address and branch, and keep the rest:
+
+```yaml
+    build:
+      context: https://github.com/fabricefrei/sport-app.git#main
+      dockerfile: backend/Dockerfile     # frontend/Dockerfile for caddy
+    pull_policy: build                   # every "up" fetches main and rebuilds what changed
+```
+
+An update is then `docker compose up -d` (or Up in a compose GUI). The host needs `git` for Docker to fetch the repository.
 
 ## Licence
 
