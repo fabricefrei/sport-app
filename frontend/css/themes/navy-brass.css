@@ -1,0 +1,51 @@
+/* Theme "Navy and brass": stone grey paper, deep navy accent, brass details.
+   Instrument Serif headings, Inter text. Active when <html data-theme="navy-brass">. */
+:root[data-theme="navy-brass"] {
+  --bg: #F2F1EC;
+  --surface: #FFFFFF;
+  --surface-2: #E9E7E0;
+  --text: #19212E;
+  --muted: #65666A;
+  --line: #DFDCD2;
+  --range-under: #B9811C;
+  --range-good: #3E7D5C;
+  --range-good-weak: #E2EEE6;
+  --range-over: #6F4E9A;
+  --accent: #1F3A5F;
+  --accent-strong: #142843;
+  --accent-weak: #E2E8F1;
+  --on-accent: #FFFFFF;
+  --warn: #9A6200;
+  --warn-weak: #F6EBD2;
+
+  --strength: #1F3A5F;
+  --strength-weak: #E2E8F1;
+  --endurance: #2A7A86;
+  --endurance-weak: #DCEDEF;
+  --mobility: #8A5A9E;
+  --mobility-weak: #EFE5F3;
+  --other: #A9781B;
+  --other-weak: #F4EAD1;
+  --rest-weak: #E9E7E0;
+
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --display-weight: 400;
+  --display-tracking: 0;
+  --section-transform: none;
+  --section-tracking: 0;
+  --section-size: var(--fs-lg);
+  --section-color: var(--text);
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 0 rgba(25, 33, 46, 0.06), 0 2px 10px rgba(25, 33, 46, 0.04);
+
+  --muscle-base: #E0DED6;
+  --muscle-primary: #B5832A;
+  --muscle-secondary: #E6CB96;
+  --figure-bg: #EFEEE8;
+  --figure-far: #E8E6DF;
+  --figure-floor: #D6D3C8;
+  --hr-line: #19212E;
+}

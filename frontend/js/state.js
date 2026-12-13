@@ -10,12 +10,19 @@ export const state = {
   aiProvider: 'anthropic',
   // Text handed from another page to the coach composer (e.g. the profile statement).
   coachDraft: '',
-  // 'calm-green' (default) or 'warm-paper'
+  // 'calm-green' (default) or one of THEMES
   theme: 'calm-green',
 };
 
-export const THEMES = ['calm-green', 'warm-paper'];
-const THEME_COLOUR = { 'calm-green': '#0E7C66', 'warm-paper': '#B4532A' };
+export const THEMES = ['calm-green', 'warm-paper', 'alpine-lake', 'plum-apricot', 'navy-brass', 'iris'];
+const THEME_COLOUR = {
+  'calm-green': '#0E7C66',
+  'warm-paper': '#B4532A',
+  'alpine-lake': '#1F5F8B',
+  'plum-apricot': '#7A3B69',
+  'navy-brass': '#1F3A5F',
+  iris: '#5847C2',
+};
 
 export function setUser(user) {
   state.user = user;

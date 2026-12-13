@@ -1,0 +1,49 @@
+/* Theme "Iris": soft lilac paper, violet accent, rounded Outfit throughout.
+   Active when <html data-theme="iris">. Only overrides tokens. */
+:root[data-theme="iris"] {
+  --bg: #F5F4FB;
+  --surface: #FFFFFF;
+  --surface-2: #ECEAF7;
+  --text: #1C1A2E;
+  --muted: #5F5C76;
+  --line: #E0DDF0;
+  --range-under: #D07A12;
+  --range-good: #23936B;
+  --range-good-weak: #DFF3EB;
+  --range-over: #C04F8A;
+  --accent: #5847C2;
+  --accent-strong: #44359E;
+  --accent-weak: #ECE9FB;
+  --on-accent: #FFFFFF;
+
+  --strength: #5847C2;
+  --strength-weak: #ECE9FB;
+  --endurance: #2878BD;
+  --endurance-weak: #E0ECF8;
+  --mobility: #C04F8A;
+  --mobility-weak: #F8E4EF;
+  --other: #BF760D;
+  --other-weak: #FBECD3;
+  --rest-weak: #ECEAF7;
+
+  --font: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display-weight: 600;
+  --display-tracking: -0.01em;
+  --section-transform: none;
+  --section-tracking: 0;
+  --section-size: var(--fs-lg);
+  --section-color: var(--text);
+
+  --radius-sm: 12px;
+  --radius: 20px;
+  --radius-lg: 26px;
+  --shadow: 0 2px 4px rgba(28, 26, 46, 0.04), 0 8px 24px rgba(88, 71, 194, 0.08);
+
+  --muscle-base: #E1DEF0;
+  --muscle-primary: #C04F8A;
+  --muscle-secondary: #EBB0CF;
+  --figure-bg: #F1F0F9;
+  --figure-far: #EBE9F5;
+  --figure-floor: #D9D6EA;
+  --hr-line: #1C1A2E;
+}

@@ -1,0 +1,42 @@
+/* Theme "Alpine lake": cool grey-blue paper, lake blue accent, Manrope throughout.
+   Active when <html data-theme="alpine-lake">. Only overrides tokens. */
+:root[data-theme="alpine-lake"] {
+  --bg: #F1F4F7;
+  --surface: #FFFFFF;
+  --surface-2: #E7EDF2;
+  --text: #15202A;
+  --muted: #56636F;
+  --line: #D8E0E7;
+  --range-under: #C7771A;
+  --range-good: #2B8A5E;
+  --range-good-weak: #E1F1E8;
+  --range-over: #6D52C2;
+  --accent: #1F5F8B;
+  --accent-strong: #164A6D;
+  --accent-weak: #E0ECF5;
+  --on-accent: #FFFFFF;
+
+  --strength: #1F5F8B;
+  --strength-weak: #E0ECF5;
+  --endurance: #0C8277;
+  --endurance-weak: #DDF1EE;
+  --mobility: #6D52C2;
+  --mobility-weak: #ECE7FA;
+  --other: #B7701A;
+  --other-weak: #F8EAD5;
+  --rest-weak: #E7EDF2;
+
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display-weight: 800;
+  --display-tracking: -0.02em;
+
+  --shadow: 0 1px 2px rgba(21, 32, 42, 0.06), 0 6px 18px rgba(21, 32, 42, 0.06);
+
+  --muscle-base: #D6DEE5;
+  --muscle-primary: #1F5F8B;
+  --muscle-secondary: #9CC0DA;
+  --figure-bg: #EFF3F6;
+  --figure-far: #E8EEF2;
+  --figure-floor: #D0D9E0;
+  --hr-line: #15202A;
+}
