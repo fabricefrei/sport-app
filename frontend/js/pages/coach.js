@@ -7,7 +7,7 @@ import { renderRichText } from '../utils/rich-text.js';
 
 export async function init(root, params = []) {
   showResume(root);
-  const [{ planChange }, history] = await Promise.all([api.getCoachExtras(), api.getCoachMessages()]);
+  const history = await api.getCoachMessages();
   const scroller = $(root, '[data-region="scroll"]');
   const thread = $(root, '[data-region="thread"]');
   const input = $(root, '#coachx-input');
@@ -61,11 +61,6 @@ export async function init(root, params = []) {
     const el = !m.text && last?.classList.contains('bubble--coach') ? last : bubble('coach', m.text);
     attach(el, m);
   });
-  // Sample data only: the plan change shown as an example
-  if (!history.length && planChange.ask) {
-    bubble('user', planChange.ask);
-    bubble('coach', planChange.intro).append(changeCard(planChange));
-  }
   toEnd();
 
   // The box grows with the text (up to about six lines, then it scrolls inside), so a long message stays readable.

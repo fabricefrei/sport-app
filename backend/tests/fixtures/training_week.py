@@ -1,6 +1,8 @@
-"""Fill a user with the sample data (data/seed/sample-data.json) so the app is usable before
-Garmin and the AI are connected. All dates are shifted by whole weeks so the sample's week
-(7 - 13 Dec 2026) becomes the real current week; "today" is derived from the real clock."""
+"""Test fixture: fill a user with a realistic training week (training_week.json next to this file).
+All dates are shifted by whole weeks so the fixture's week (7 - 13 Dec 2026) becomes the current week.
+
+Test-only, never part of the app or its images. For screenshots of a filled app, run it against a dev
+database from backend/:  DATABASE_URL=... .venv/bin/python -m tests.fixtures.training_week <username>"""
 import datetime as dt
 import json
 import re
@@ -16,25 +18,20 @@ from app.models import (
     OwnActivity, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User,
 )
 from app.services import clock, fmt
+from app.services.start_over import PER_USER_TABLES
 
-SAMPLE_FILE = Path(__file__).resolve().parents[3] / "data" / "seed" / "sample-data.json"
+SAMPLE_FILE = Path(__file__).with_name("training_week.json")
 SAMPLE_MONDAY = dt.date(2026, 12, 7)  # first day of the sample's current week
 SAMPLE_YEAR = 2026
 STATUS = {"Connected": "connected", "Running": "running", "Not connected": "off"}
-PER_USER_TABLES = [SetLog, SessionResult, Activity, PlannedSession, PlanWeek, GymMissingEquipment, Gym, Profile,
-                   FocusNote, OwnActivity, CoachMessage, Metric, Integration, AiCall]  # delete order
 
 
-def clear_user_data(db: Session, user: User) -> None:
-    """Start over: everything the user planned, logged and told the coach is deleted. The login, the settings and
-    the connections stay; a connected Garmin account is read again from the start at the next import."""
-    from app.models import Checkin, Job
-
-    for model in [Checkin, Job, *[m for m in PER_USER_TABLES if m is not Integration]]:
-        db.execute(delete(model).where(model.user_id == user.id))
-    for row in db.scalars(select(Integration).where(Integration.user_id == user.id)):
-        row.data = {k: v for k, v in (row.data or {}).items() if k != "synced_until"}
-    db.commit()
+def pin_today(monkeypatch) -> dt.date:
+    """Make "today" the Saturday of the current week: the fixture's open gym session is on that day."""
+    real = clock.today()
+    day = clock.monday(real) + dt.timedelta(days=5)
+    monkeypatch.setattr(clock, "today", lambda: day)
+    return day
 
 
 def _day(text: str) -> dt.date:
@@ -82,8 +79,9 @@ def _clock_to_s(text: str) -> int:
     return int(a) * 60 + int(b)
 
 
-def seed_sample(db: Session, user: User, today: dt.date | None = None, path: Path | None = None) -> None:
-    """Replace the user's training data with the sample data. Exercises are upserted by slug."""
+def fill_week(db: Session, user: User, today: dt.date | None = None, path: Path | None = None) -> None:
+    """Replace the user's training data with the fixture week. Exercises are upserted by slug (source \"sample\",
+    which planning never offers)."""
     data = json.loads((path or SAMPLE_FILE).read_text(encoding="utf-8"))
     today = today or clock.today()
     cur = clock.monday(today)
@@ -282,13 +280,34 @@ def seed_sample(db: Session, user: User, today: dt.date | None = None, path: Pat
     # --- coach: conversation, proposals, weekly review, one recorded AI call ---
     for m in data["coachConversation"]:
         db.add(CoachMessage(user_id=user.id, role="user" if m["from"] == "user" else "coach", text=m["text"]))
-    p, c = data["activityProposal"], data["coachPlanChange"]
+    p = data["activityProposal"]
     db.add(CoachMessage(user_id=user.id, role="coach", text=p["intro"],
                         payload={"kind": "activity_proposal", "changes": p["changes"]}))
-    db.add(CoachMessage(user_id=user.id, role="coach", text=c["intro"],
-                        payload={"kind": "plan_change", "ask": c["ask"], "changes": c["changes"]}))
     db.add(CoachMessage(user_id=user.id, role="coach", text="Weekly check",
                         payload={"kind": "weekly_review", "date": cur.isoformat(), "points": data["progress"]["review"]["points"]}))
     db.add(AiCall(user_id=user.id, provider="anthropic", model=get_settings().ai_model, purpose="checkin",
                   outcome="ok", sent_summary=data["coachView"]["sample"], created_at=clock.at(today, 7, 2)))
     db.commit()
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    import sys
+
+    from app.db import SessionLocal
+
+    parser = argparse.ArgumentParser(description="Fill an existing user with the test week (replaces their data)")
+    parser.add_argument("username")
+    args = parser.parse_args(argv)
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.username == args.username.lower()))
+        if user is None:
+            print(f"No user {args.username}; create it first", file=sys.stderr)
+            return 1
+        fill_week(db, user)
+    print(f"Filled {args.username} with the test week")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
