@@ -56,21 +56,24 @@ Decided 2026-12-12 (revised): every exercise is shown as two black line drawings
 
 ## Screens
 
-Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Two themes, chosen per device in Settings: **Calm green** (default, light, sans-serif) and **Warm paper** (cream and terracotta, serif headings).
+Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings and named after birds: **Lilac-breasted roller** (default, violet, Outfit), **Green woodpecker** (calm green, Inter), **Kingfisher** (ocean blue, Figtree), **Flamingo** (hot pink, Bricolage Grotesque and DM Sans) and **Magpie** (black and white with one colour per training type, Inter). They change only colours and type; Settings shows each one as a small bird in its colours.
 
 | Screen | Design |
 | --- | --- |
-| Today | One fixed phone screen without scrolling: the week as a ring and day dots, the next session of any kind with Start (or Resume with its running time), and a "How do you feel?" row (Strong, Weak, Short on time, Sore) for today's open session. A tapped check-in can be tapped again to undo it. A new user sees "Set up your training" here; while the coach plans, the screen says so and fills in by itself. |
+| Today | One fixed phone screen without scrolling: the week as a ring and day dots, the next session of any kind with Open (it opens the preview; or Resume with its running time), and a "How do you feel?" row (Strong, Weak, Short on time, Sore) for today's open session. A tapped check-in can be tapped again to undo it. A new user sees "Set up your training" here; while the coach plans, the screen says so and fills in by itself. |
 | Setup | Shown first to a new user and opened again from Me: the goal in your own words, the days you can train with a length each, and optionally the gym. Saving plans the week when the coach is on. |
 | Plan | The week as a day-by-day timeline; own sports shown as fixed points. Arrows browse earlier weeks and the next one. "Plan this week", "Plan next week now" and "Re-plan" ask the coach; a note says when the goal, days or notes changed after the week was planned. |
+| Session preview | Tapping a gym or stretching session (on Plan or Today) opens it first without starting anything: the coach's reason and one collapsed card per exercise. An open card changes sets, reps or seconds and the weight, and offers "How it's done", Swap (pick from the library, same main muscle first) and Remove; "Add exercise" searches the library. Changes are saved right away; planning the week again replaces them. Start at the bottom starts the session. |
 | Session (gym) | The header stays pinned while scrolling: back to Today, the workout's name, and a strip with Stop, time plus sets done, and Finish, with a thin progress line. Below it, one collapsed card per exercise (small muscle map, sets × reps · kg, sets done). An open card shows the coach's reason, last time, the set table (kg, reps, done) and two links: "How it's done" and "Swap exercise". |
 | Session done | Summary after a gym session (see Running session above). |
-| Workout (run, ride) | Steps with zones and targets; after the workout, heart rate and power against the plan. Without a recording it can be marked as done by hand (minutes, optional distance and heart rate) and unmarked again; a recording that arrives later replaces the hand entry. |
+| Workout (run, ride) | Steps with zones and targets; after the workout, heart rate and power against the plan. Before it is done, Change edits the steps: minutes per step, remove a step, and repeats, hard and easy minutes of the intervals. Without a recording it can be marked as done by hand (minutes, optional distance and heart rate) and unmarked again; a recording that arrives later replaces the hand entry. |
 | Exercise | Start and end drawings crossfading, the muscle map, what it does, how to do it, common mistakes, easier and harder variants. |
-| Coach | Header pinned at the top, message bubble resting at the bottom. The conversation so far is shown again when you come back. Quick actions (change goal or time, plan around a trip, sick or hurt, why this weight, add a sport or class), and changes to the profile or the week shown as cards with Apply: nothing changes before that. |
+| Coach | One screen the size of the display: header at the top, the conversation scrolls in between, the message box at the bottom (on the keyboard while typing; the tab bar comes back as soon as the keyboard closes). The box grows with the text. Coach answers show lists and bold text. The conversation so far is shown again when you come back. Changes to the profile or the week are shown as cards with Apply: nothing changes before that. |
 | Progress | Goal tiles, body weight (optional, line over time, entries edited in a sheet), sets this week with ranges and body map, consistency calendar, past workouts. |
 | Me | A short menu of sub-screens: goal (Edit opens Setup), week (tap a day on or off, change times in Setup), sports and classes, focus notes and complaints (typed in directly or told to the coach), devices, activities (with FIT upload), what the coach sees, gyms (add, remove, equipment). Settings sit behind a gear at the top right. |
-| Settings | Planning mode, AI provider and model, connections, theme, and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
+| Log in / Sign up | Two tabs on the start screen. A wrong password says so and creates nothing. Sign-up works only while the app has no account (the first start); after that a signed-in person adds others under Me › Accounts. |
+| Accounts | Under Me: who can log in. Add a person (name, user name, password), or delete another account with all its data after typing your own password. |
+| Settings | Planning mode, AI provider and model, connections, theme, your account (name, user name, change password; no email, the app sends no mail), and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
 
 During a workout no tab in the bottom bar is highlighted.
 
@@ -155,6 +158,7 @@ sport-app/
 │   │   ├── today.html
 │   │   ├── setup.html            Goal and training days: first use, and editing later
 │   │   ├── plan.html
+│   │   ├── preview.html          A gym or stretching session before it starts: look, change, Start
 │   │   ├── session.html          Gym and stretching sessions (logging)
 │   │   ├── done.html             Summary after a gym session
 │   │   ├── workout.html          Run and ride workouts (zones, targets, results)
@@ -165,11 +169,12 @@ sport-app/
 │   │   ├── profile.html
 │   │   ├── gyms.html
 │   │   ├── settings.html
+│   │   ├── accounts.html
 │   │   └── login.html
 │   ├── css/
 │   │   ├── fonts.css             Bundled fonts (no font services)
 │   │   ├── tokens.css            Colours, spacing, type scale (CSS custom properties)
-│   │   ├── themes/               One file per extra theme, overrides tokens only (e.g. warm-paper.css)
+│   │   ├── themes/               One file per extra theme, overrides tokens only (e.g. tide.css)
 │   │   ├── base.css              Reset and element defaults
 │   │   ├── layout.css            Shell, navigation, grid
 │   │   ├── components.css        Buttons, cards, forms, chips, tables
@@ -178,15 +183,14 @@ sport-app/
 │   │   ├── app.js                Entry point: boots the shell and the router
 │   │   ├── router.js             Hash router: loads pages/<name>.html + js/pages/<name>.js
 │   │   ├── api.js                The only place that calls the backend (fetch wrapper)
-│   │   ├── config.js             USE_SAMPLE_DATA: false = real API, true = sample data
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
-│   │   ├── components/           Reusable UI: sheet, toast, muscle-map, line-figure, exercise-visual, mini-session, add-activity, plan-job
+│   │   ├── keyboard.js           Visible screen height and whether the phone keyboard is open
+│   │   ├── components/           Reusable UI: sheet, toast, muscle-map, line-figure, exercise-visual, mini-session, add-activity, plan-job, stepper
 │   │   ├── pages/                One module per page, same names as pages/; exports init()
-│   │   ├── dev/                  Sample data and a stand-in API (mock-api.js) with the same function names
-│   │   └── utils/                DOM helpers, formatting (dates, weights, durations)
+│   │   └── utils/                DOM helpers, formatting (dates, weights, durations), coach text (light Markdown)
 │   └── assets/
-│       ├── fonts/            Inter, Fraunces (SIL Open Font License)
+│       ├── fonts/            Inter, Outfit, Figtree, DM Sans, Bricolage Grotesque (SIL Open Font License)
 │       ├── icons/                App icon
 │       ├── everkinetic/          Exercise drawings (CC BY-SA 4.0, see CREDITS.md)
 │       └── svg/muscle-map.svg  Front and back body template, one region per muscle
@@ -220,7 +224,7 @@ sport-app/
 │   │   │   └── server.py         MCP server at /mcp: the coach chat's tools for an AI app, behind an access key
 │   │   └── jobs/
 │   │       └── worker.py         Background loop: Garmin import for every connected user
-│   └── tests/
+│   └── tests/                    pytest; contract/ holds the response shapes, fixtures/ a realistic test week
 │
 ├── data/
 │   └── seed/                     Exercise library seed (free-exercise-db text, Everkinetic drawings) and stretching routines
@@ -300,11 +304,10 @@ cd backend
 export DATABASE_URL=postgresql+psycopg://...
 .venv/bin/alembic upgrade head
 .venv/bin/python -m app.cli create-user alex --name Alex --password ...
-.venv/bin/python -m app.cli seed-sample alex              # optional demo data
 SERVE_FRONTEND_DIR=../frontend .venv/bin/uvicorn app.main:app --port 8000   # open http://localhost:8000
 ```
 
-To work on screens without a backend, set `USE_SAMPLE_DATA = true` in `frontend/js/config.js` and run `python3 -m http.server 8000` in `frontend/`.
+To see the screens filled (for example for screenshots), fill a dev user with the realistic week the tests use: `DATABASE_URL=... .venv/bin/python -m tests.fixtures.training_week alex` in `backend/`. It replaces that user's data and is never part of the app or its images.
 
 Backend (Python 3.13, PostgreSQL; tests start their own throwaway PostgreSQL 16):
 
@@ -325,7 +328,7 @@ docker compose up -d --build   # db, api, worker, caddy on :8080
 tailscale serve --bg 443 http://localhost:8080
 ```
 
-On start the api runs the migrations, then creates `APP_USER` if it does not exist yet. The user starts empty: the first screen asks for the goal and the training days, and the coach plans from that. `SEED_SAMPLE_DATA=true` loads a demo week instead, for looking around; "Start over" in Settings (or `docker compose exec api python -m app.cli clear-data <user>`) removes it again. Later starts leave the data alone. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`. Reset the demo week: `docker compose exec api python -m app.cli seed-sample <name>`.
+On start the api runs the migrations, then creates `APP_USER` if the app has no account at all yet (a changed `APP_USER` later adds nothing; without it, the start screen offers Sign up once). The user starts empty: the first screen asks for the goal and the training days, and the coach plans from that. "Start over" in Settings (or `docker compose exec api python -m app.cli clear-data <user>`) deletes a user's training data. Later starts leave the data alone. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: Me › Accounts in the app, or `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`. List and delete accounts: `python -m app.cli list-users`, `python -m app.cli delete-user <name>` (asks to type the name again; deletes the account with all its data).
 
 ### Straight from GitHub, without copying files
 

@@ -1,12 +1,14 @@
 """Logging a gym session: sets, swaps, finish, stop. Everything is scoped to the current user."""
 import datetime as dt
 import re
+from types import SimpleNamespace
 from typing import Any
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models import Activity, Exercise, GymMissingEquipment, Metric, PlannedSession, SessionResult, SetLog, User
+from app.ai.planner import ToolRejected
 from app.services import body_weight, clock, fmt
 from app.services.plan import NotFound, find_session, result_view
 
@@ -258,3 +260,89 @@ def stop(db: Session, user: User, slug: str) -> None:
                                       Activity.matched_session_id == s.id))
     s.content = {k: v for k, v in s.content.items() if k != "swaps"}
     db.commit()
+
+
+# ---- changing a planned session before it starts ----------------------------------------------------
+def _not_started(db: Session, user: User, s: PlannedSession) -> None:
+    if s.status != "planned":
+        raise Conflict("This session is not open any more, so it cannot be changed.")
+    if db.scalar(select(SetLog.id).where(SetLog.user_id == user.id, SetLog.session_id == s.id).limit(1)):
+        raise Conflict("This session has started. Change it in the session itself (Swap exercise).")
+    if db.scalar(select(Activity.id).where(Activity.user_id == user.id, Activity.matched_session_id == s.id).limit(1)):
+        raise Conflict("This session is already recorded.")
+
+
+def edit_session(db: Session, user: User, slug: str, items: list[Any]) -> dict[str, Any]:
+    """The user's own version of a planned gym or stretching session: exercises in order, with sets, reps or
+    seconds and weight. Kept exercises keep the coach's notes; new ones come from the library. The user's
+    weights are taken as they are: the safety cap is for weights the AI sets."""
+    from app.services import planning  # late: it imports this module's neighbours
+    from app.services.plan import session_view
+
+    s = find_session(db, user, slug)
+    if s.kind not in ("strength", "mobility"):
+        raise NotFound(slug)
+    _not_started(db, user, s)
+    ids = [x.id for x in items]
+    if len(set(ids)) != len(ids):
+        raise Conflict("An exercise can only be in a session once. Add a set instead.")
+    current = {x["id"]: x for x in s.content.get("exercises", [])}
+    new = [i for i in ids if i not in current]
+    library = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(new)))} if new else {}
+    missing: set[str] = set()
+    if s.gym_id is not None:
+        missing = {m.item for m in db.scalars(select(GymMissingEquipment).where(
+            GymMissingEquipment.user_id == user.id, GymMissingEquipment.gym_id == s.gym_id))}
+    lifts = planning.last_lifts(db, user) if new else {}
+    entries = []
+    for x in items:
+        if x.id in current:
+            entry = dict(current[x.id])
+        else:
+            e = library.get(x.id)
+            if e is None or (s.kind == "mobility" and e.kind != "mobility"):
+                raise Conflict(f"{x.id} is not an exercise this session can have.")
+            spec = SimpleNamespace(sets=x.sets, reps=x.reps or 10, hold_seconds=x.seconds, weight_kg=None,
+                                   why="Added by you.")
+            try:
+                entry = planning.exercise_entry(db, e, spec, lifts, missing, "this gym")
+            except ToolRejected as err:
+                raise Conflict(str(err)) from err
+        entry["sets"] = x.sets
+        if "hold" in entry:  # a hold or a stretch: sets of seconds, or sets of reps
+            if entry.get("seconds") and x.seconds:
+                entry["seconds"] = x.seconds
+            elif "reps" in entry and x.reps:
+                entry["reps"] = x.reps
+            if entry.get("seconds") or entry.get("reps"):
+                entry["hold"] = planning.hold_text(entry["sets"], entry.get("seconds"), entry.get("reps"))
+        else:
+            if x.reps:
+                entry["reps"] = x.reps
+            if x.weight:
+                entry["weight"] = x.weight
+                entry.pop("first", None)  # the user gave the weight: nothing to find on the day
+            elif x.id in current:
+                entry["weight"] = None  # cleared: bodyweight, or found on the day
+        entries.append(entry)
+    swaps = {k: v for k, v in s.content.get("swaps", {}).items() if k in ids}
+    s.content = {**s.content, "exercises": entries, "swaps": swaps, "edited": True}
+    db.commit()  # not profile.touch: the user's own change to one session does not make the week stale
+    return session_view(db, user, slug)
+
+
+def edit_workout(db: Session, user: User, slug: str, steps: list[Any]) -> dict[str, Any]:
+    """The user's own version of a planned endurance workout: its steps, in order. The time is their sum."""
+    from app.services.plan import workout_view
+
+    s = find_session(db, user, slug)
+    if s.kind not in ("endurance", "other") or "steps" not in s.content:
+        raise NotFound(slug)
+    _not_started(db, user, s)
+    s.content = {**s.content, "edited": True, "steps": [
+        {"label": st.label.strip() or {"warmup": "Warm-up", "work": "Main part", "recover": "Recovery",
+                                       "cooldown": "Cool-down"}[st.kind],
+         "minutes": st.minutes, "zone": st.zone, "target": st.target.strip(), "kind": st.kind} for st in steps]}
+    s.minutes = sum(st.minutes for st in steps)
+    db.commit()
+    return workout_view(db, user, slug)

@@ -55,3 +55,12 @@
 }
 
 .workout__done-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+
+/* Changing the steps before the workout */
+.workout__edit-step { align-items: flex-start; }
+.workout__edit-step .stepper { align-self: flex-start; margin-top: var(--s-2); }
+.workout__edit-remove { flex: none; color: var(--muted); }
+.workout__edit-fields { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-2); }
+.workout__edit-field { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.workout__edit-step .workout__edit-field .stepper { margin-top: 0; }
+.workout__edit-actions { display: flex; justify-content: flex-end; gap: var(--s-2); }

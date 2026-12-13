@@ -8,7 +8,7 @@ COPY backend/app ./app
 RUN pip install --no-cache-dir .
 COPY backend/alembic.ini ./
 COPY backend/migrations ./migrations
-# Exercise library and the opt-in demo week (the app reads /srv/data/seed)
+# Exercise library (the app reads /srv/data/seed)
 COPY data/seed /srv/data/seed
 # Garmin keys, original recordings and raw JSON (named volume; Docker copies this ownership to it)
 RUN mkdir -p /srv/garmin && chown app:app /srv/garmin && chmod 700 /srv/garmin

@@ -27,6 +27,7 @@ export async function init(root) {
   // Week figure: each muscle in the colour of its group's goal status (below, in range, over).
   const status = {};
   g.muscles.forEach((m) => {
+    if (!m.sets) return; // not trained yet: the muscle stays uncoloured
     const st = m.sets < m.min ? 'under' : m.sets > m.max ? 'over' : 'good';
     (MAP_MUSCLES[m.label] ?? []).forEach((mu) => { status[mu] = st; });
   });
@@ -36,7 +37,7 @@ export async function init(root) {
     el.style.setProperty('--min', pct(m.min));
     el.style.setProperty('--max', pct(m.max));
     el.title = `${m.label}: ${m.sets} sets done, goal ${m.min}–${m.max} this week`;
-    if (m.sets < m.min) el.classList.add('is-under');
+    if (m.sets && m.sets < m.min) el.classList.add('is-under');
     else if (m.sets > m.max) el.classList.add('is-over');
     if (m.focus) el.classList.add('is-focus');
   });

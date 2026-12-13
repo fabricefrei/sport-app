@@ -284,32 +284,6 @@
    "text": "Added as an active note. Each gym session now includes face pulls and neck work, and stretching includes chin tucks and thoracic rotations. If it persists after 3–4 weeks, a bike fit check is worth it. This is training advice, not a medical assessment."
   }
  ],
- "coachPlanChange": {
-  "ask": "I’m skiing in Zermatt next Saturday and Sunday.",
-  "intro": "Skiing is great leg and endurance work. Here is how I would shift next week:",
-  "changes": [
-   {
-    "day": "Fri",
-    "from": "Full body B",
-    "to": "Upper body and core only (keep legs fresh)"
-   },
-   {
-    "day": "Sat",
-    "from": "Long ride 2 h",
-    "to": "Skiing (logged as endurance)"
-   },
-   {
-    "day": "Sun",
-    "from": "Stretch 15 min",
-    "to": "Skiing, then 10 min hip stretch"
-   },
-   {
-    "day": "Thu",
-    "from": "Easy run 50 min",
-    "to": "Easy run 40 min"
-   }
-  ]
- },
  "coachQuickActions": [
   {
    "id": "goal",

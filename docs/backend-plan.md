@@ -4,11 +4,11 @@ How the backend is built, in the order it is built. Read with [CLAUDE.md](../CLA
 
 ## The contract
 
-The frontend already exists and runs on sample data. **Its calls are the API contract**:
+The frontend already exists. **Its calls are the API contract**:
 
 - Function list and paths: `frontend/js/api.js` (all under `/api`).
-- Response shapes: `backend/tests/contract/*.json`, one file per call, generated from the frontend's sample data (`index.json` maps `"GET /api/profile"` to its file). A backend response must have the same keys, nesting and value types. Text and numbers may differ.
-- `data/seed/sample-data.json` is the same sample data as one file; it seeds a demo user so the app is usable before Garmin and the AI are connected.
+- Response shapes: `backend/tests/contract/*.json`, one file per call, first generated from the prototype's data (`index.json` maps `"GET /api/profile"` to its file). A backend response must have the same keys, nesting and value types. Text and numbers may differ.
+- `backend/tests/fixtures/training_week.json` is a realistic week as one file; tests fill a user with it (`tests/fixtures/training_week.py`). There is no demo data in the app.
 
 Display strings in the contract (`"when": "Yesterday"`, `"detail": "8.9 km · 47:12"`) are built by the backend from stored values, in `services/`, not stored as text, wherever the stored value exists. Where the value is AI-written prose (a reason, a coach note), it is stored as text.
 
@@ -47,8 +47,8 @@ Per-user tables carry `user_id` and every query filters by it. Only `exercises` 
 
 1. **Foundation**: package layout, settings, database, all tables above with the first Alembic migration, auth (login, logout, me), CLI to create a user, `/api/health`, Dockerfile, `docker-compose.yml` (db, api, caddy), `Caddyfile`, `.env.example`, tests.
 2. **AI layer** (in parallel with 1, only `app/ai/`): provider interface, Anthropic and OpenAI-compatible adapters, tool definitions, planner loop with call recording, tests with a fake provider.
-3. **Read endpoints**: every GET in the contract from the database, plus `seed-sample` CLI; contract tests.
-4. **Writes**: session logging (sets, swap, finish, stop, feel), gyms equipment, profile and own activities with confirm-first proposals; frontend wired to them and sample data switched off.
+3. **Read endpoints**: every GET in the contract from the database; contract tests.
+4. **Writes**: session logging (sets, swap, finish, stop, feel), gyms equipment, profile and own activities with confirm-first proposals; frontend wired to them.
 5. **AI features**: check-ins, coach chat, next weights, weekly planning through the planner.
 6. **MCP server** on the same tools.
 7. **Worker and Garmin**: Garmin import through the Personal API is done (worker container, activities with summaries, daily VO2max, sleep, HRV, resting HR). Open: manual FIT upload, weekly jobs. Workout push postponed.

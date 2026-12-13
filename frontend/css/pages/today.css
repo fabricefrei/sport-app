@@ -33,6 +33,18 @@
 .focus__list { font-size: var(--fs-sm); font-weight: 600; }
 .focus__start { min-height: 56px; font-size: var(--fs-lg); }
 
+/* Resting figure for a card with nothing planned: line art in the app's colours, sized to the free space. */
+.focus__rest {
+  display: block; width: 100%; max-width: 320px; margin: auto; flex: 1 1 auto; min-height: 0; max-height: 220px;
+  fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+.focus__rest[hidden] { display: none; }
+.focus__rest .rest__ink { stroke: var(--text); }
+.focus__rest .rest__body, .focus__rest .rest__head { fill: var(--surface); }
+.focus__rest .rest__body { stroke: var(--surface); }
+.focus__rest .rest__leaf { fill: var(--accent-weak); stroke: var(--accent); }
+.focus__rest .rest__accent { stroke: var(--accent); }
+
 .focus__adjusted { padding: var(--s-3); background: var(--accent-weak); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: var(--s-2); }
 .focus__changes { padding-left: var(--s-5); font-size: var(--fs-sm); display: flex; flex-direction: column; gap: var(--s-1); }
 
@@ -54,7 +66,7 @@
    and its text gives way first; after a check-in the changes replace the description. */
 @media (max-width: 820px) {
   .focus {
-    height: calc(var(--screen-h) - var(--s-5) - 104px);
+    height: calc(var(--screen-h) - var(--s-5) - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     gap: var(--s-4); overflow: hidden;
   }
   .focus__greeting { font-size: var(--fs-lg); }
@@ -62,6 +74,7 @@
   .focus__strip { margin-top: 0; }
   .focus__next { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: var(--s-4); }
   .focus__next > * { flex: none; }
+  .focus__next > .focus__rest { flex: 1 1 auto; }
   .focus__title { font-size: var(--fs-xl); }
   .focus__why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
   .focus__list { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }

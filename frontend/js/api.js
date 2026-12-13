@@ -1,9 +1,7 @@
 // The only module that talks to the backend: the FastAPI app under /api on the same origin
 // (Caddy proxies it). Pages call these functions and never fetch() themselves.
 //
-// config.js can switch the whole app to sample data (js/dev/mock-api.js, no network), with the same
-// function names and the same response shapes. Write calls return the updated resource where there is one.
-import { USE_SAMPLE_DATA } from './config.js';
+// Write calls return the updated resource where there is one.
 
 export class ApiError extends Error {
   constructor(status, detail) {
@@ -51,10 +49,18 @@ const put = (path, body = {}) => request('PUT', path, body);
 const del = (path) => request('DELETE', path);
 const id = (value) => encodeURIComponent(value);
 
-const httpApi = {
+export const api = {
   // Sign in
   login: (username, password) => post('/auth/login', { username, password }),
   logout: () => post('/auth/logout'),
+  // Sign-up is open only while the app has no account; later accounts are added under Me › Accounts.
+  getSignupStatus: () => get('/auth/signup'),
+  signUp: (username, password, displayName) => post('/auth/signup', { username, password, displayName }),
+  getAccounts: () => get('/accounts'),
+  updateMyAccount: (changes) => put('/accounts/me', changes),
+  changePassword: (currentPassword, newPassword) => post('/accounts/me/password', { currentPassword, newPassword }),
+  addAccount: (username, password, displayName) => post('/accounts', { username, password, displayName }),
+  deleteAccount: (accountId, password) => post(`/accounts/${id(accountId)}/delete`, { password }),
   getMe: () => get('/auth/me'),
   // Start over: deletes everything planned and logged, keeps the login and settings. Asks for the password again.
   clearMyData: (password) => post('/auth/clear-data', { password }),
@@ -82,7 +88,12 @@ const httpApi = {
   getPlanJob: () => get('/plan/job'),
   getSession: (sessionId) => get(`/sessions/${id(sessionId)}`),
   getSessionResult: (sessionId) => get(`/sessions/${id(sessionId)}/result`),
+  // Change a gym or stretching session before it starts. exercises: [{ id, sets, reps, seconds, weight }] in order;
+  // a new id comes from the library. Returns the session as getSession does.
+  editSession: (sessionId, exercises) => put(`/sessions/${id(sessionId)}/plan`, { exercises }),
   getWorkout: (workoutId) => get(`/workouts/${id(workoutId)}`),
+  // Change an endurance workout before it is done. steps: [{ kind, label, minutes, zone, target }]. Returns the workout.
+  editWorkout: (workoutId, steps) => put(`/workouts/${id(workoutId)}/plan`, { steps }),
   // An endurance or stretching session done without a recording. done: { minutes, distanceKm, avgHr } (all optional).
   markWorkoutDone: (sessionId, done = {}) => post(`/workouts/${id(sessionId)}/done`, done),
   undoWorkoutDone: (sessionId) => del(`/workouts/${id(sessionId)}/done`),
@@ -169,4 +180,3 @@ const httpApi = {
   saveAiSettings: (settings) => put('/ai/settings', settings),
 };
 
-export const api = USE_SAMPLE_DATA ? (await import('./dev/mock-api.js')).mockApi : httpApi;

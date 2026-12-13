@@ -5,7 +5,7 @@ import { showToast } from '../components/toast.js';
 import { openAddActivity } from '../components/add-activity.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { $, fill, renderList } from '../utils/dom.js';
-import { formatDuration, KIND_LABEL } from '../utils/format.js';
+import { formatDay, formatDuration, KIND_LABEL, setupHint, weeksAfter } from '../utils/format.js';
 
 const STATUS = { done: ['Done', 'status--done'], today: ['Today', 'status--today'], skipped: ['Moved', 'status--skipped'], planned: ['Planned', ''] };
 const OLDEST = -26;
@@ -18,14 +18,12 @@ export async function init(root, params = []) {
   const week = await api.getWeek(offset);
   const sessions = week.days.flatMap((d) => d.sessions).filter((s) => s.status !== 'skipped');
   const done = sessions.filter((s) => s.status === 'done');
-  const minutes = (list) => list.reduce((sum, s) => sum + s.minutes, 0);
   const which = offset === 0 ? 'This week' : offset === 1 ? 'Next week' : offset === -1 ? 'Last week' : '';
 
   fill(root, {
     weekLabel: week.label,
     weekWhich: which,
     doneCount: sessions.length ? `${done.length} of ${sessions.length} sessions done` : 'No sessions',
-    doneTime: sessions.length ? `${formatDuration(minutes(done))} of ${formatDuration(minutes(sessions))}` : '',
     splitWhy: week.splitWhy,
   });
   $(root, '[data-region="progress-fill"]').style.setProperty('--done', String(sessions.length ? done.length / sessions.length : 0));
@@ -51,7 +49,8 @@ export async function init(root, params = []) {
       link.classList.add(`timeline__session--${s.kind}`);
       if (s.status === 'skipped') link.classList.add('is-skipped');
       if (STATUS[s.status][1]) $(el, '.status').classList.add(STATUS[s.status][1]);
-      if (s.detail) link.href = `#/${s.detail}/${s.id}`;
+      // A session to do opens its preview first; it starts only from there (a started one opens the session).
+      if (s.detail) link.href = `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}`;
       else if (s.fixed) link.addEventListener('click', () => showToast(`${s.title} is your own activity. The coach plans around it and never moves it.`));
       else link.addEventListener('click', () => showToast('There are no details to show for this session.'));
     });
@@ -101,12 +100,26 @@ export async function init(root, params = []) {
   replan.addEventListener('click', () => go(replan));
 
   replan.hidden = !(week.canPlan && week.planned && offset >= 0);
-  if (!week.setupDone) {
-    showBox('Tell the app your goal and your training days first. Then the coach can plan.');
+  const setupLink = () => {
     const link = $(root, '[data-region="planbox-link"]');
     link.hidden = false;
-  } else if (forThisScreen && week.job.status === 'running') {
+    if (week.setupMissing?.length === 1) link.textContent = 'Finish setup';
+  };
+  // An empty week before the first planned one (the plan starts next week): say when, not "set up".
+  const startsLater = !week.planned && week.planStarts && week.planStarts > week.weekStart && offset >= 0;
+  if (forThisScreen && week.job.status === 'running') {
     planning();
+  } else if (startsLater) {
+    const ahead = offset + weeksAfter(week.weekStart, week.planStarts);
+    showBox(`Your plan starts on ${formatDay(week.planStarts)}.${week.setupDone ? '' : ` ${setupHint(week.setupMissing)}`}`);
+    const later = $(root, '[data-region="planbox-later"]');
+    later.hidden = ahead > NEWEST;
+    later.href = `#/plan/${ahead}`;
+    later.textContent = ahead === 1 ? 'See next week' : 'See that week';
+    if (!week.setupDone) { later.classList.remove('btn--primary'); setupLink(); }
+  } else if (!week.setupDone) {
+    showBox(setupHint(week.setupMissing));
+    setupLink();
   } else if (offset < 0) {
     if (!week.planned) showBox('There was no plan in this week.');
   } else if (state.aiMode === 'manual') {

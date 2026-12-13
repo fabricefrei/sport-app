@@ -1,18 +1,56 @@
 <section class="login">
-  <form class="card card--hero login__card" data-region="form">
+  <div class="card card--hero login__card">
     <div class="login__brand">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
       <h1>Sport App</h1>
     </div>
     <p class="card__meta">Your training, planned. Runs on your NAS.</p>
-    <div class="field">
-      <label class="field__label" for="login-user">Name</label>
-      <input class="input" id="login-user" autocomplete="username">
+
+    <div class="segmented login__switch" role="tablist" aria-label="Log in or sign up">
+      <button type="button" role="tab" data-tab="login">Log in</button>
+      <button type="button" role="tab" data-tab="signup">Sign up</button>
     </div>
-    <div class="field">
-      <label class="field__label" for="login-pass">Password</label>
-      <input class="input" id="login-pass" type="password" autocomplete="current-password">
+
+    <form class="stack" data-panel="login">
+      <div class="field">
+        <label class="field__label" for="login-user">User name</label>
+        <input class="input" id="login-user" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="login-pass">Password</label>
+        <input class="input" id="login-pass" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="login__error" data-region="login-error" role="alert" hidden></p>
+      <button class="btn btn--primary btn--block" type="submit">Log in</button>
+    </form>
+
+    <form class="stack" data-panel="signup" hidden>
+      <p class="card__meta">This app has no account yet. The first account is yours; you can add one more person later under Me › Accounts.</p>
+      <div class="field">
+        <label class="field__label" for="signup-name">Your name</label>
+        <input class="input" id="signup-name" autocomplete="name" maxlength="128">
+      </div>
+      <div class="field">
+        <label class="field__label" for="signup-user">User name, for logging in</label>
+        <input class="input" id="signup-user" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required>
+        <span class="field__hint">Letters and digits, 2 to 32 characters.</span>
+      </div>
+      <div class="field">
+        <label class="field__label" for="signup-pass">Password</label>
+        <input class="input" id="signup-pass" type="password" autocomplete="new-password" minlength="8" required>
+        <span class="field__hint">At least 8 characters.</span>
+      </div>
+      <div class="field">
+        <label class="field__label" for="signup-pass2">Password again</label>
+        <input class="input" id="signup-pass2" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <p class="login__error" data-region="signup-error" role="alert" hidden></p>
+      <button class="btn btn--primary btn--block" type="submit">Create account</button>
+    </form>
+
+    <div class="stack" data-panel="signup-closed" hidden>
+      <p class="card__meta">Sign-up is closed, because this app already has an account. So nobody can make one just by reaching the address.</p>
+      <p class="card__meta">To get an account, ask the person who runs the app: they add you under Me › Accounts.</p>
     </div>
-    <button class="btn btn--primary btn--block" type="submit">Sign in</button>
-  </form>
+  </div>
 </section>
