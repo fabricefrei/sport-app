@@ -24,6 +24,9 @@ def test_happy_path():
     assert res.executions[0].result == {"saved": True}
     # context reached the model, only handled tools were offered
     assert "get stronger" in p.calls[0]["system"]
+    # fixed instructions first, the user's data after them (cache boundary for providers that cache)
+    assert "get stronger" not in p.calls[0]["system"].stable
+    assert p.calls[0]["system"].context.startswith("User context (JSON):")
     assert [t.name for t in p.calls[0]["tools"]] == ["set_next_weights"]
 
 
@@ -108,3 +111,16 @@ def test_max_rounds():
     p = FakeProvider([[call("get_profile", {}, f"c{i}")] for i in range(4)])
     with pytest.raises(PlannerError):
         run(p, {"get_profile": lambda a: {}}, Rec(), max_rounds=3)
+
+
+def test_cache_tokens_reach_the_recorder():
+    resp = ProviderResponse("hi", [], "end_turn", Usage(100, 5, cache_read_tokens=80, cache_write_tokens=15),
+                            Message("assistant", "hi"), "fake-1")
+
+    class P(FakeProvider):
+        def complete(self, *a, **k):
+            return resp
+
+    rec = Rec()
+    run(P([]), {"set_next_weights": lambda a: {}}, rec)
+    assert (rec[0].input_tokens, rec[0].cache_read_tokens, rec[0].cache_write_tokens) == (100, 80, 15)

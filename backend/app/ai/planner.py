@@ -14,7 +14,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from .providers.base import Message, Provider, ProviderError, ToolCall, ToolResult, ToolDef
+from .providers.base import Message, Provider, ProviderError, SystemPrompt, ToolCall, ToolResult, ToolDef, Usage
 from .tools import ToolArgumentError, tool_defs, validate_args
 
 PROMPT_DIR = Path(__file__).parent / "prompts"
@@ -45,10 +45,12 @@ class CallRecord:
     model: str
     purpose: str
     user_id: int | str
-    input_tokens: int
+    input_tokens: int  # all input tokens, cached ones included
     output_tokens: int
     outcome: str  # ok | tool_use | max_tokens | refusal | error
     error: str | None = None
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
 
 
 Recorder = Callable[[CallRecord], None]
@@ -100,17 +102,22 @@ def run(
         raise ManualModeError("AI is switched off for this user (manual mode)")
 
     offered = tools if tools is not None else tool_defs(list(tool_handlers))
-    system = system if system is not None else load_prompt("planner")
-    if user_context.data:
-        system += "\n\nUser context (JSON):\n" + json.dumps(user_context.data, ensure_ascii=False, default=str)
+    # Fixed instructions first, the user's data after them: a provider that caches prompt prefixes
+    # (Anthropic) reuses the instructions across users and days, and the data across the tool rounds.
+    stable = system if system is not None else load_prompt("planner")
+    context = ("User context (JSON):\n" + json.dumps(user_context.data, ensure_ascii=False, default=str)
+               if user_context.data else "")
+    system = SystemPrompt(stable, context)
     messages = [*(history or []), Message("user", text=request)]
     executions: list[ToolExecution] = []
     invalid_in_a_row = 0
 
     for round_no in range(1, max_rounds + 1):
-        def record(outcome: str, usage=(0, 0), model: str = "", error: str | None = None) -> None:
+        def record(outcome: str, usage: Usage | None = None, model: str = "", error: str | None = None) -> None:
+            u = usage or Usage()
             recorder(CallRecord(provider.name, model or provider.model, purpose, user_context.user_id,
-                                usage[0], usage[1], outcome, error))
+                                u.input_tokens, u.output_tokens, outcome, error, u.cache_read_tokens,
+                                u.cache_write_tokens))
 
         try:
             resp = provider.complete(system, messages, offered, max_tokens)
@@ -125,7 +132,7 @@ def run(
                                                  "Call the tool again with valid JSON arguments."))
             continue
 
-        record(_OUTCOME.get(resp.stop_reason, "ok"), (resp.usage.input_tokens, resp.usage.output_tokens), resp.model)
+        record(_OUTCOME.get(resp.stop_reason, "ok"), resp.usage, resp.model)
 
         if resp.stop_reason == "refusal":
             raise PlannerError("The AI declined this request" + (f" ({resp.stop_detail})" if resp.stop_detail else ""))

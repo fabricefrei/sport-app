@@ -6,7 +6,7 @@ import pytest
 from app.ai.providers import get_provider
 from app.ai.providers import anthropic as anth
 from app.ai.providers import openai_compatible as oai
-from app.ai.providers.base import Message, ProviderError, ToolCall, ToolDef, ToolResult
+from app.ai.providers.base import Message, ProviderError, SystemPrompt, ToolCall, ToolDef, ToolResult
 
 TOOL = ToolDef("set_next_weights", "d", {"type": "object", "properties": {}})
 
@@ -121,6 +121,37 @@ def test_anthropic_request_differs_by_model_and_the_whole_answer_has_a_deadline(
     with pytest.raises(ProviderError) as e:
         anth.AnthropicProvider(client=slow, timeout=-1).complete("s", [Message("user", text="x")], [])
     assert e.value.code == "APITimeoutError"
+
+
+def test_anthropic_prompt_caching_breakpoints_and_usage():
+    content = [Block(type="thinking", thinking="hm", signature="sig"),
+               Block(type="tool_use", id="tu1", name="set_next_weights", input={})]
+    client, seen = anthropic_client(content)
+    p = anth.AnthropicProvider(client=client)
+    r = p.complete(SystemPrompt("rules", "User context (JSON):\n{}"), [Message("user", text="hi")], [TOOL])
+    # instructions and user data are separate cached blocks; together they are the same text as before
+    assert seen["system"] == [{"type": "text", "text": "rules", "cache_control": anth.CACHE},
+                              {"type": "text", "text": "User context (JSON):\n{}", "cache_control": anth.CACHE}]
+    assert seen["messages"][-1]["content"][-1] == {"type": "text", "text": "hi", "cache_control": anth.CACHE}
+    assert (r.usage.input_tokens, r.usage.cache_read_tokens, r.usage.cache_write_tokens) == (105, 5, 0)
+    # next tool round: the marker moves to the newest turn, earlier turns and replayed blocks stay unmarked
+    p.complete("rules", [Message("user", text="hi"), r.message, Message("user", tool_results=[ToolResult("tu1", "{}")])], [TOOL])
+    assert seen["system"] == [{"type": "text", "text": "rules", "cache_control": anth.CACHE}]
+    msgs = seen["messages"]
+    assert "cache_control" not in msgs[0]["content"][-1]
+    assert all("cache_control" not in b for b in msgs[1]["content"]) and "cache_control" not in r.message.provider_data[-1]
+    assert msgs[2]["content"][-1]["type"] == "tool_result" and msgs[2]["content"][-1]["cache_control"] == anth.CACHE
+    assert len([b for m in msgs for b in m["content"] if "cache_control" in b]) + len(seen["system"]) <= 4
+
+
+def test_system_prompt_is_the_joined_text_for_every_provider():
+    s = SystemPrompt("rules", "ctx")
+    assert s == "rules\n\nctx" and (s.stable, s.context) == ("rules", "ctx")
+    assert SystemPrompt("rules") == "rules"
+    client, seen = openai_client(NS(content="ok", refusal=None, tool_calls=None))
+    oai.OpenAICompatibleProvider("llama3", "http://x/v1", client=client).complete(s, [Message("user", text="hi")], [])
+    assert seen["messages"][0] == {"role": "system", "content": "rules\n\nctx"}
+    assert "cache_control" not in json.dumps(seen["messages"])
 
 
 def test_anthropic_merges_consecutive_user_turns_and_fallback_echo():

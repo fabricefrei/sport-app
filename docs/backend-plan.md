@@ -41,7 +41,7 @@ Per-user tables carry `user_id` and every query filters by it. Only `exercises` 
 | `coach_messages` | role, text, payload JSONB (proposal, plan change) |
 | `metrics` | metric (`ftp`, `vo2max`, `strength_score`, `e1rm:<exercise>`), value, measured_on, source |
 | `integrations` | kind (garmin, withings, ai), status, detail |
-| `ai_calls` | provider, model, purpose, tokens in/out, outcome, error, summary of what was sent |
+| `ai_calls` | provider, model, purpose, tokens in/out (in counts cached tokens too), prompt-cache read/write tokens, outcome, error, summary of what was sent |
 
 ## Order of work (one PR each)
 
