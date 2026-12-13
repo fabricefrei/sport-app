@@ -29,31 +29,5 @@
   "context": {
     "focusNotes": 3,
     "garmin": true
-  },
-  "planChange": {
-    "ask": "I’m skiing in Zermatt next Saturday and Sunday.",
-    "intro": "Skiing is great leg and endurance work. Here is how I would shift next week:",
-    "changes": [
-      {
-        "to": "Upper body and core only (keep legs fresh)",
-        "day": "Fri",
-        "from": "Full body B"
-      },
-      {
-        "to": "Skiing (logged as endurance)",
-        "day": "Sat",
-        "from": "Long ride 2 h"
-      },
-      {
-        "to": "Skiing, then 10 min hip stretch",
-        "day": "Sun",
-        "from": "Stretch 15 min"
-      },
-      {
-        "to": "Easy run 40 min",
-        "day": "Thu",
-        "from": "Easy run 50 min"
-      }
-    ]
   }
 }

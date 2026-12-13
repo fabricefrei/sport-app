@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session
 from app.ai.context import build_context
 from app.models import Activity, AiCall, Metric, PlannedSession, SessionResult, User
 from app.services import clock, fmt
-from app.services.activities import latest_payload
 from app.services.ai_settings import LABELS, effective_settings
 from app.services.profile import active_focus_notes, get_profile, own_activities
 from app.services.progress import sets_per_group
@@ -43,12 +42,9 @@ GROUPS = [  # group title, context keys in it
 
 
 def extras_view(db: Session, user: User) -> dict[str, Any]:
-    msg, payload = latest_payload(db, user, "plan_change")
     garmin = db.scalar(select(Activity.id).where(Activity.user_id == user.id, Activity.source == "garmin").limit(1))
     return {"actions": QUICK_ACTIONS,
-            "context": {"focusNotes": len(active_focus_notes(db, user)), "garmin": garmin is not None},
-            "planChange": {"ask": payload.get("ask", ""), "intro": msg.text if msg else "",
-                           "changes": payload.get("changes", [])}}
+            "context": {"focusNotes": len(active_focus_notes(db, user)), "garmin": garmin is not None}}
 
 
 def recent_sessions(db: Session, user: User, days: int) -> list[dict[str, Any]]:

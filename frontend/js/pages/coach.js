@@ -15,7 +15,7 @@ const STARTERS = {
 
 export async function init(root, params = []) {
   showResume(root);
-  const [{ actions, planChange, context }, history] = await Promise.all([api.getCoachExtras(), api.getCoachMessages()]);
+  const [{ actions, context }, history] = await Promise.all([api.getCoachExtras(), api.getCoachMessages()]);
   const notes = context?.focusNotes ?? 0;
   fill(root, { chipNotes: notes === 1 ? '1 focus note' : `${notes} focus notes` });
   $(root, '[data-region="chip-garmin"]').hidden = !context?.garmin;
@@ -66,11 +66,6 @@ export async function init(root, params = []) {
     const el = !m.text && last?.classList.contains('bubble--coach') ? last : bubble('coach', m.text);
     attach(el, m);
   });
-  // Sample data only: the plan change shown as an example
-  if (!history.length && planChange.ask) {
-    bubble('user', planChange.ask);
-    bubble('coach', planChange.intro).append(changeCard(planChange));
-  }
   thread.lastElementChild?.scrollIntoView({ block: 'end' });
 
   renderList($(root, '[data-region="actions"]'), 'tpl-action', actions, (el, a) => {

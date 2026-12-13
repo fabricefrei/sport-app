@@ -40,7 +40,7 @@ def me(user: CurrentUser):
 @router.post("/clear-data", status_code=204)
 def clear_data(body: PasswordIn, db: DbDep, user: CurrentUser):
     """Start over with an empty app (asks for the password again). Login, settings and connections stay."""
-    from app.services.seed import clear_user_data
+    from app.services.start_over import clear_user_data
 
     if not svc.verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=403, detail="Wrong password. Nothing was deleted.")

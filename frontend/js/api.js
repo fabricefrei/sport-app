@@ -1,9 +1,7 @@
 // The only module that talks to the backend: the FastAPI app under /api on the same origin
 // (Caddy proxies it). Pages call these functions and never fetch() themselves.
 //
-// config.js can switch the whole app to sample data (js/dev/mock-api.js, no network), with the same
-// function names and the same response shapes. Write calls return the updated resource where there is one.
-import { USE_SAMPLE_DATA } from './config.js';
+// Write calls return the updated resource where there is one.
 
 export class ApiError extends Error {
   constructor(status, detail) {
@@ -51,7 +49,7 @@ const put = (path, body = {}) => request('PUT', path, body);
 const del = (path) => request('DELETE', path);
 const id = (value) => encodeURIComponent(value);
 
-const httpApi = {
+export const api = {
   // Sign in
   login: (username, password) => post('/auth/login', { username, password }),
   logout: () => post('/auth/logout'),
@@ -163,4 +161,3 @@ const httpApi = {
   saveAiSettings: (settings) => put('/ai/settings', settings),
 };
 
-export const api = USE_SAMPLE_DATA ? (await import('./dev/mock-api.js')).mockApi : httpApi;

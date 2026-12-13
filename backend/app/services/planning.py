@@ -113,6 +113,7 @@ def _missing_equipment(db: Session, user: User) -> tuple[Gym | None, set[str]]:
 def catalogue(db: Session, missing: set[str]) -> str:
     """The library as compact lines, without what the gym lacks: id | name | main muscles | equipment."""
     lines = {"strength": [], "mobility": []}
+    # "sample": rows left by the old demo week or written by the test fixture, not real library entries
     for e in db.scalars(select(Exercise).where(Exercise.source != "sample").order_by(Exercise.slug)):
         if e.equipment in missing:
             continue

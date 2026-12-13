@@ -177,12 +177,10 @@ sport-app/
 │   │   ├── app.js                Entry point: boots the shell and the router
 │   │   ├── router.js             Hash router: loads pages/<name>.html + js/pages/<name>.js
 │   │   ├── api.js                The only place that calls the backend (fetch wrapper)
-│   │   ├── config.js             USE_SAMPLE_DATA: false = real API, true = sample data
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
 │   │   ├── components/           Reusable UI: sheet, toast, muscle-map, line-figure, exercise-visual, mini-session, add-activity, plan-job
 │   │   ├── pages/                One module per page, same names as pages/; exports init()
-│   │   ├── dev/                  Sample data and a stand-in API (mock-api.js) with the same function names
 │   │   └── utils/                DOM helpers, formatting (dates, weights, durations)
 │   └── assets/
 │       ├── fonts/            Inter, Fraunces (SIL Open Font License)
@@ -219,7 +217,7 @@ sport-app/
 │   │   │   └── server.py         MCP server at /mcp: the coach chat's tools for an AI app, behind an access key
 │   │   └── jobs/
 │   │       └── worker.py         Background loop: Garmin import for every connected user
-│   └── tests/
+│   └── tests/                    pytest; contract/ holds the response shapes, fixtures/ a realistic test week
 │
 ├── data/
 │   └── seed/                     Exercise library seed (free-exercise-db text, Everkinetic drawings) and stretching routines
@@ -299,11 +297,10 @@ cd backend
 export DATABASE_URL=postgresql+psycopg://...
 .venv/bin/alembic upgrade head
 .venv/bin/python -m app.cli create-user alex --name Alex --password ...
-.venv/bin/python -m app.cli seed-sample alex              # optional demo data
 SERVE_FRONTEND_DIR=../frontend .venv/bin/uvicorn app.main:app --port 8000   # open http://localhost:8000
 ```
 
-To work on screens without a backend, set `USE_SAMPLE_DATA = true` in `frontend/js/config.js` and run `python3 -m http.server 8000` in `frontend/`.
+To see the screens filled (for example for screenshots), fill a dev user with the realistic week the tests use: `DATABASE_URL=... .venv/bin/python -m tests.fixtures.training_week alex` in `backend/`. It replaces that user's data and is never part of the app or its images.
 
 Backend (Python 3.13, PostgreSQL; tests start their own throwaway PostgreSQL 16):
 
@@ -324,7 +321,7 @@ docker compose up -d --build   # db, api, worker, caddy on :8080
 tailscale serve --bg 443 http://localhost:8080
 ```
 
-On start the api runs the migrations, then creates `APP_USER` if it does not exist yet. The user starts empty: the first screen asks for the goal and the training days, and the coach plans from that. `SEED_SAMPLE_DATA=true` loads a demo week instead, for looking around; "Start over" in Settings (or `docker compose exec api python -m app.cli clear-data <user>`) removes it again. Later starts leave the data alone. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`. Reset the demo week: `docker compose exec api python -m app.cli seed-sample <name>`.
+On start the api runs the migrations, then creates `APP_USER` if it does not exist yet. The user starts empty: the first screen asks for the goal and the training days, and the coach plans from that. Later starts leave the data alone. "Start over" in Settings (or `docker compose exec api python -m app.cli clear-data <user>`) deletes a user's training data. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`.
 
 ### Straight from GitHub, without copying files
 

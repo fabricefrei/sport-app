@@ -84,7 +84,7 @@ def test_feel_needs_a_finished_session(demo):
 def test_stop_discards_sets_result_and_swaps(demo):
     demo.post("/api/sessions/gym-full/swap", json={"exercise": "squat", "name": "Leg press"})
     demo.post("/api/sessions/gym-full/sets", json=set_body())
-    assert demo.get("/api/sessions/gym-full/result").status_code == 200  # the sample has one
+    assert demo.get("/api/sessions/gym-full/result").status_code == 200  # the test week has one
     assert demo.post("/api/sessions/gym-full/stop").status_code == 204
     assert demo.get("/api/sessions/gym-full/log").json() == {"sets": [], "swaps": {}}
     assert demo.get("/api/sessions/gym-full/result").status_code == 404
@@ -201,7 +201,7 @@ def test_add_own_activity_directly(demo):
 
 def test_proposal_confirm_applies_and_clears(demo):
     pending = demo.get("/api/activities/proposal").json()
-    assert pending["changes"]  # the sample's volleyball proposal
+    assert pending["changes"]  # the test week's volleyball proposal
     own_before = demo.get("/api/profile").json()["ownActivities"]
     r = demo.post("/api/activities/proposal", json=ACTIVITY)
     assert r.json()["changes"] == [] and "Climbing" in r.json()["intro"]
@@ -232,7 +232,7 @@ def test_other_user_has_no_proposal_to_confirm(demo):
 
 
 def test_demo_data_does_not_claim_garmin_or_mcp_are_connected(demo):
-    """The sample says "connected", but no key is on this server and there is no MCP server yet."""
+    """The test week says "connected", but no key is on this server and there is no MCP server yet."""
     items = {i["id"]: i for i in demo.get("/api/integrations").json()}
     assert items["garmin"]["ok"] is False and items["garmin"]["status"] == "Not connected"
     assert items["mcp"]["ok"] is False

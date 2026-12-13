@@ -30,23 +30,8 @@ def create_user(args: argparse.Namespace) -> int:
     return 0
 
 
-def seed_sample(args: argparse.Namespace) -> int:
-    from pathlib import Path
-
-    from app.services.seed import seed_sample as run
-
-    with SessionLocal() as db:
-        user = db.scalar(select(User).where(User.username == args.username))
-        if user is None:
-            print(f"No user {args.username}; create it first", file=sys.stderr)
-            return 1
-        run(db, user, path=Path(args.file) if args.file else None)
-    print(f"Loaded the sample data for {args.username}")
-    return 0
-
-
 def clear_data(args: argparse.Namespace) -> int:
-    from app.services.seed import clear_user_data
+    from app.services.start_over import clear_user_data
 
     with SessionLocal() as db:
         user = db.scalar(select(User).where(User.username == args.username))
@@ -60,7 +45,7 @@ def clear_data(args: argparse.Namespace) -> int:
 
 def bootstrap(args: argparse.Namespace) -> int:
     """Every start in Docker: load the exercise library (repeatable). First start only: create the user from
-    APP_USER / APP_PASSWORD, and fill it with the demo week when SEED_SAMPLE_DATA is true."""
+    APP_USER / APP_PASSWORD (it starts empty)."""
     import os
 
     from app.services.library import load_library
@@ -77,11 +62,7 @@ def bootstrap(args: argparse.Namespace) -> int:
         if db.scalar(select(User).where(User.username == username)):
             return 0
     ns = argparse.Namespace(username=username, password=password, name=os.environ.get("APP_DISPLAY_NAME") or username)
-    if create_user(ns):
-        return 1
-    if os.environ.get("SEED_SAMPLE_DATA", "").lower() in ("1", "true", "yes"):
-        return seed_sample(argparse.Namespace(username=username, file=None))
-    return 0
+    return 1 if create_user(ns) else 0
 
 
 def wait_db(args: argparse.Namespace) -> int:
@@ -136,10 +117,6 @@ def main(argv: list[str] | None = None) -> int:
     wd.add_argument("--tries", type=int, default=30)
     wd.add_argument("--pause", type=float, default=2.0)
     wd.set_defaults(func=wait_db)
-    ss = sub.add_parser("seed-sample", help="Fill an existing user with the sample data (replaces their training data)")
-    ss.add_argument("username", type=str.lower)
-    ss.add_argument("--file", help="Sample data file (default: data/seed/sample-data.json)")
-    ss.set_defaults(func=seed_sample)
     cd = sub.add_parser("clear-data", help="Delete a user's training data (plan, logs, profile); keeps the login")
     cd.add_argument("username", type=str.lower)
     cd.set_defaults(func=clear_data)

@@ -53,16 +53,18 @@ def check(actual, node, path="$"):
 
 
 @pytest.fixture
-def demo(client, make_user):
-    """A logged-in user with the sample data, plus a second user with nothing."""
+def demo(client, make_user, monkeypatch):
+    """A logged-in user with the test week (tests/fixtures), plus a second user with nothing. Today is the
+    week's Saturday, the day of its open gym session, whatever the real weekday is."""
     from app.db import SessionLocal
     from app.models import User
-    from app.services.seed import seed_sample
+    from tests.fixtures.training_week import fill_week, pin_today
     from sqlalchemy import select
 
+    pin_today(monkeypatch)
     username, password = make_user()
     with SessionLocal() as db:
-        seed_sample(db, db.scalar(select(User).where(User.username == username)))
+        fill_week(db, db.scalar(select(User).where(User.username == username)))
     make_user("other", "other-pw", "Other")
     assert client.post("/api/auth/login", json={"username": username, "password": password}).status_code == 200
     return client
@@ -119,7 +121,7 @@ def test_plan_week_is_the_real_current_week(demo):
 def test_seed_twice_replaces_instead_of_duplicating(demo):
     from app.db import SessionLocal
     from app.models import User
-    from app.services.seed import seed_sample
+    from tests.fixtures.training_week import fill_week
     from sqlalchemy import select
 
     def week():  # own activities get new row ids with a new seed; everything else must be the same
@@ -131,16 +133,8 @@ def test_seed_twice_replaces_instead_of_duplicating(demo):
 
     before = week()
     with SessionLocal() as db:
-        seed_sample(db, db.scalar(select(User).where(User.username == "alex")))
+        fill_week(db, db.scalar(select(User).where(User.username == "alex")))
     assert week() == before
-
-
-def test_seed_sample_cli(client, make_user):
-    from app.cli import main
-
-    assert main(["seed-sample", "nobody"]) == 1
-    make_user()
-    assert main(["seed-sample", "alex"]) == 0
 
 
 def test_coach_view_shows_what_would_be_sent(demo):
@@ -181,16 +175,24 @@ def test_contract_holds_on_every_weekday(client, make_user, monkeypatch, weekday
     from app.db import SessionLocal
     from app.models import User
     from app.services import clock
-    from app.services.seed import seed_sample
+    from tests.fixtures.training_week import fill_week
     from sqlalchemy import select
 
     fake = dt.date(2027, 3, 1) + dt.timedelta(days=weekday)
     monkeypatch.setattr(clock, "today", lambda: fake)
     username, password = make_user()
     with SessionLocal() as db:
-        seed_sample(db, db.scalar(select(User).where(User.username == username)), today=fake)
+        fill_week(db, db.scalar(select(User).where(User.username == username)), today=fake)
     client.post("/api/auth/login", json={"username": username, "password": password})
     for path in ("/api/plan/week", "/api/progress", "/api/progress/goals", "/api/profile", "/api/coach/view"):
         r = client.get(path)
         assert r.status_code == 200, path
         check(r.json(), schema([json.loads((CONTRACT / GETS[path]).read_text())]))
+
+
+def test_fill_week_script_for_screenshots(client, make_user):
+    from tests.fixtures.training_week import main
+
+    assert main(["nobody"]) == 1
+    make_user()
+    assert main(["alex"]) == 0
