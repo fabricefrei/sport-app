@@ -16,7 +16,7 @@ ALLOWED: dict[str, Any] = {
     "priorities": "strs",
     "constraints": "strs",
     "equipment_missing": "strs",
-    "availability": {"list": {"day": "str", "on": "bool", "minutes": "int"}},
+    "availability": {"list": {"day": "str", "on": "bool", "max_minutes": "int"}},  # no max_minutes: the coach decides
     "focus_notes": {"list": {"kind": "str", "text": "str", "since": "str"}},
     "own_activities": {"list": {"title": "str", "schedule": "str", "weekday": "str", "date": "str",
                                 "minutes": "int", "intensity": "str", "loads": "strs"}},
@@ -41,7 +41,7 @@ ALLOWED: dict[str, Any] = {
 LABELS = {
     "today": "Today's date", "goal": "Your goal (your own words)", "priorities": "Priorities",
     "constraints": "Constraints you entered", "equipment_missing": "Equipment marked missing",
-    "availability": "Days and time available", "focus_notes": "Focus notes and complaints",
+    "availability": "Training days (and a time limit where you set one)", "focus_notes": "Focus notes and complaints",
     "own_activities": "Your own activities", "weekly_sets": "Sets per muscle this week",
     "recent_sessions": "Recent session summaries",
     "recent_activities": "Recorded workouts (summary numbers: zones, power, heart rate, load, drift, intervals)",

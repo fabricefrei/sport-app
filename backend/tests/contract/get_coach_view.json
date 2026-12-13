@@ -1,10 +1,26 @@
 {
   "provider": "Claude (Anthropic API)",
   "leavesNetwork": true,
+  "model": "Claude Sonnet 5.5",
+  "usage": {
+    "month": "Dec so far: 7 calls, about $0.41",
+    "models": "Claude Sonnet 5.5 (6), Claude Opus 5.5 (1)",
+    "calls": [
+      {
+        "when": "Today 07:02",
+        "purpose": "Weekly planning",
+        "model": "Claude Sonnet 5.5",
+        "outcome": "tool_use",
+        "tokens": "9.8k in · 4.1k out",
+        "cost": "$0.06"
+      }
+    ]
+  },
   "lastCall": {
     "when": "Today 07:02",
     "purpose": "Re-plan after check-in “Sore”",
-    "size": "2.1 kB"
+    "size": "2.1 kB",
+    "model": "Claude Sonnet 5.5"
   },
   "sent": [
     {

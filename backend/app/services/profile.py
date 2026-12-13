@@ -85,20 +85,18 @@ def availability_view(db: Session, user: User) -> dict[str, Any]:
     return {"days": days, "devices": devices}
 
 
-DEFAULT_MINUTES = 60
-
-
 def set_availability(db: Session, user: User, days: list[tuple[str, bool, int | None]]) -> dict[str, Any]:
-    """Switch days on or off and set how long each can be. A day switched on without a time gets 60 minutes."""
+    """Switch days on or off and, if the user wants one, set an upper limit for each. 0 minutes = no limit:
+    the coach picks the length from training logic. Omitted minutes keep the day's limit."""
     p = touch(db, user)
     avail = {k: dict(v) for k, v in (p.availability or {}).items()}
     for day, on, minutes in days:
         old = avail.get(day, {"slot": "", "minutes": 0})
         before = int(old.get("minutes") or 0)
         if minutes is None:
-            minutes = before or (DEFAULT_MINUTES if on else 0)
+            minutes = before
         slot = old.get("slot", "")
-        if minutes != before or (on and not slot):  # a slot text from an older plan is kept while it still fits
+        if minutes != before or (on and not slot) or not minutes:  # a slot text from an older plan is kept while it still fits
             slot = f"{minutes} min" if minutes else ""
         avail[day] = {**old, "on": on, "minutes": minutes, "slot": slot}
     p.availability = avail
@@ -180,7 +178,7 @@ def proposal_items(fields: dict[str, Any]) -> list[dict[str, str]]:
     if fields.get("constraints"):
         items.append({"label": "Constraints", "value": ", ".join(fields["constraints"])})
     if fields.get("availability"):
-        parts = [f"{a['day'].capitalize()} " + (f"{a['minutes']} min" if a.get("minutes") else "free")
+        parts = [f"{a['day'].capitalize()} " + (f"up to {a['minutes']} min" if a.get("minutes") else "free")
                  if a["on"] else f"{a['day'].capitalize()} off" for a in fields["availability"]]
         items.append({"label": "Time", "value": ", ".join(parts)})
     for n in fields.get("focus_notes", []):
@@ -202,10 +200,9 @@ def apply_profile_fields(db: Session, user: User, fields: dict[str, Any]) -> Non
         for a in fields["availability"]:
             day = a["day"].capitalize()
             old = avail.get(day, {"slot": "", "minutes": 0})
-            minutes = a.get("minutes")
-            if not minutes and a["on"] and not old.get("minutes"):
-                minutes = DEFAULT_MINUTES
-            avail[day] = {**old, "on": a["on"], **({"minutes": minutes, "slot": f"{minutes} min"} if minutes else {})}
+            minutes = a.get("minutes")  # None keeps the day's limit, 0 removes it
+            avail[day] = {**old, "on": a["on"], **({"minutes": minutes, "slot": f"{minutes} min" if minutes else ""}
+                                                   if minutes is not None else {})}
         p.availability = avail
     for n in fields.get("focus_notes", []):
         db.add(FocusNote(user_id=user.id, kind=n["kind"], text=n["text"], since=clock.today(), effect=""))

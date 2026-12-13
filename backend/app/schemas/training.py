@@ -35,7 +35,8 @@ class MissingIn(BaseModel):
 class DayIn(BaseModel):
     day: Literal["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
     on: bool
-    minutes: int | None = Field(default=None, ge=10, le=600)  # how long that day can be; kept when omitted
+    # An upper limit for that day; 0 = no limit, the coach picks the length. Kept when omitted.
+    minutes: int | None = Field(default=None, ge=0, le=600)
 
 
 class StatementIn(BaseModel):

@@ -43,8 +43,13 @@ def sets_per_group(db: Session, user: User, start: dt.date, days: int = 7) -> di
 
 
 def _targets(db: Session, user: User) -> list[dict[str, Any]]:
+    from app.services.planning import GROUPS, muscle_targets  # late: planning imports this module
+
     p = get_profile(db, user)
-    return [t for t in (p.muscle_targets if p else []) if isinstance(t, dict) and "label" in t]
+    saved = [t for t in (p.muscle_targets if p else []) if isinstance(t, dict) and "label" in t]
+    if saved and {t["label"] for t in saved} == set(GROUPS):  # ranges follow the current rules, not the saved numbers
+        return muscle_targets([t["label"] for t in saved if t.get("focus")])
+    return saved
 
 
 def _adherence(db: Session, user: User) -> tuple[int, int]:

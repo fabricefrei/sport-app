@@ -104,9 +104,11 @@ export async function init(root, params = []) {
   if (section === 'coach') {
     const view = await api.getCoachView();
     fill(root, {
-      coachProvider: `Your coach runs on ${view.provider}.`,
+      coachProvider: `Your coach runs on ${view.provider}${view.model ? `, model ${view.model}` : ''}.`,
       networkBadge: view.leavesNetwork ? 'Leaves your network' : 'Stays in your network',
-      coachLast: `Last call: ${[view.lastCall.when, view.lastCall.purpose, view.lastCall.size].filter(Boolean).join(' · ')}`,
+      coachLast: `Last call: ${[view.lastCall.when, view.lastCall.purpose, view.lastCall.model, view.lastCall.size].filter(Boolean).join(' · ')}`,
+      usageMonth: view.usage.month,
+      usageModels: view.usage.models ? `Models that answered: ${view.usage.models}` : '',
       sample: view.sample,
     });
     $(root, '.me__coach-badge').classList.toggle('is-local', !view.leavesNetwork);
@@ -114,6 +116,13 @@ export async function init(root, params = []) {
       renderList($(el, '[data-region="items"]'), 'tpl-me-li', g.items.map((text) => ({ text })));
     });
     renderList($(root, '[data-region="never"]'), 'tpl-me-li', view.never.map((text) => ({ text })));
+    // Every call with the model that really answered, so a model set in Settings can be checked here.
+    renderList($(root, '[data-region="calls"]'), 'tpl-me-call', view.usage.calls.map((c) => ({
+      purpose: c.purpose,
+      cost: c.cost,
+      line: [c.when, c.model, c.tokens, ['ok', 'tool_use'].includes(c.outcome) ? '' : c.outcome].filter(Boolean).join(' · '),
+    })));
+    $(root, '[data-region="calls-empty"]').hidden = view.usage.calls.length > 0;
   }
 
   // The goal can also be changed by telling the coach, who shows what it understood before saving.

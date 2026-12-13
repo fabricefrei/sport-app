@@ -23,6 +23,7 @@ from app.services import body_weight, clock, fmt
 from app.services import coach_ai
 from app.services import profile as profile_svc
 from app.services.library import alternatives, muscle_text
+from app.services.progress import MUSCLE_GROUPS
 
 log = logging.getLogger(__name__)
 
@@ -36,8 +37,14 @@ KEEP_RANGE = {"Neck": (2, 8), "Arms": (2, 8)}
 FOCUS_RANGE = {"Neck": (6, 12), "Arms": (6, 12)}
 DEFAULT_KEEP, DEFAULT_FOCUS = (4, 10), (8, 14)
 SHORT = {"strength": "gym", "mobility": "stretch", "endurance": "cardio"}
+# Training-science limits a plan must keep (zones as in the prompt: 4 hard, 5 very hard / VO2max).
+MAX_HARD_PER_WEEK = 2        # interval or tempo sessions plus own activities marked hard
+MAX_HARD_SESSION_MINUTES = 75  # a session with zone 4-5 work, warm-up and cool-down included
+MAX_ZONE5_WORK_MINUTES = 30    # VO2max intervals add up to about 12-30 min of work
+LEGS = {"Quads", "Hamstrings", "Glutes"}  # "legs" means all three: a focus on one is a focus on the three
 STRETCH_ON_OFF_DAY_MINUTES = 20  # a short stretch is fine on a day marked "off"
 OVER_TIME_MINUTES = 15           # a day may run this much over the time the user gave
+MAX_DAY_MINUTES = 240            # no day gets more than this, limit or not
 JOB_TIMEOUT_MINUTES = 12
 
 
@@ -46,6 +53,7 @@ def takes_weight(e: Exercise) -> bool:
 
 
 def muscle_targets(focus: list[str]) -> list[dict[str, Any]]:
+    focus = list(focus) + (sorted(LEGS) if LEGS & set(focus) else [])  # never quads without hamstrings
     out = []
     for g in GROUPS:
         lo, hi = (FOCUS_RANGE.get(g, DEFAULT_FOCUS) if g in focus else KEEP_RANGE.get(g, DEFAULT_KEEP))
@@ -113,16 +121,22 @@ def _missing_equipment(db: Session, user: User) -> tuple[Gym | None, set[str]]:
 
 
 def catalogue(db: Session, missing: set[str]) -> str:
-    """The library as compact lines, without what the gym lacks: id | name | main muscles | equipment."""
-    lines = {"strength": [], "mobility": []}
+    """The library, compact: exercise ids grouped by main muscle, the equipment in brackets (none = bodyweight),
+    without what the gym lacks. Ids are readable names, so the name column is left out: it halves the tokens."""
+    groups: dict[tuple[str, str], list[str]] = {}
     # "sample": rows left by the old demo week or written by the test fixture, not real library entries
     for e in db.scalars(select(Exercise).where(Exercise.source != "sample").order_by(Exercise.slug)):
         if e.equipment in missing:
             continue
-        lines.setdefault(e.kind, []).append(
-            f"{e.slug} | {e.name} | {', '.join(e.primary_muscles)} | {e.equipment or 'bodyweight'}")
-    return ("STRENGTH (id | name | main muscles | equipment)\n" + "\n".join(lines["strength"])
-            + "\n\nMOBILITY AND STRETCHING\n" + "\n".join(lines["mobility"]))
+        muscle = (e.primary_muscles or ["other"])[0].lower()
+        groups.setdefault((e.kind, muscle), []).append(f"{e.slug} ({e.equipment.lower()})" if e.equipment else e.slug)
+    out = []
+    for kind, title in (("strength", "STRENGTH, by main muscle: id (equipment; none = bodyweight)"),
+                        ("mobility", "MOBILITY AND STRETCHING, by main muscle")):
+        out.append(title)
+        out += [f"{m}: {', '.join(ids)}" for (k, m), ids in sorted(groups.items()) if k == kind]
+        out.append("")
+    return "\n".join(out).strip()
 
 
 def _session_brief(s: PlannedSession) -> dict[str, Any]:
@@ -156,7 +170,7 @@ def build_request(db: Session, user: User, week_start: dt.date, today: dt.date, 
         "week_start": week_start.isoformat(),
         "plan_days": [{"date": d.isoformat(), "weekday": fmt.wd(d),
                        "available": bool(avail.get(fmt.wd(d), {}).get("on")),
-                       "minutes": int(avail.get(fmt.wd(d), {}).get("minutes") or 0),
+                       **({"max_minutes": m} if (m := int(avail.get(fmt.wd(d), {}).get("minutes") or 0)) else {}),
                        "own_activities": [{k: v for k, v in a.items() if k != "id" and v not in ("", [])}
                                           for a in own_on(db, user, d)]} for d in days],
         "already_done_or_started_this_week": [_session_brief(s) for s in this_week
@@ -249,6 +263,8 @@ def check_plan(db: Session, user: User, args: Any, today: dt.date, must_list: li
                                     f"only a stretch of up to {STRETCH_ON_OFF_DAY_MINUTES} min fits there.")
             elif day.get("minutes") and total > int(day["minutes"]) + OVER_TIME_MINUTES:
                 problems.append(f"{d.date}: {total} min planned but only {day['minutes']} min are available.")
+            elif total > MAX_DAY_MINUTES:
+                problems.append(f"{d.date}: {total} min is more than a day of training should be (at most {MAX_DAY_MINUTES}).")
         for s in d.sessions:
             row: dict[str, Any] = {"date": d.date, "kind": s.kind, "sport": s.sport or "", "title": s.title.strip(),
                                    "minutes": s.minutes, "summary": s.summary.strip(),
@@ -275,11 +291,89 @@ def check_plan(db: Session, user: User, args: Any, today: dt.date, must_list: li
                     problems.append(str(err))
             row["content"] = {"exercises": entries}
             out.append(row)
+    problems += week_rules(db, user, args.week_start, out, listed)
     if not problems and must_list and not out:
         problems.append("The plan has no session at all. Plan at least the days the user can train.")
     if problems:
         raise ToolRejected("The plan was not saved. Fix this and call propose_week_plan again:\n- " + "\n- ".join(problems[:10]))
     return out
+
+
+def _hard(steps: list[dict[str, Any]]) -> bool:
+    """Interval or tempo work: a main-part step in zone 4 or 5."""
+    return any((st.get("zone") or 0) >= 4 and st.get("kind") not in ("warmup", "cooldown") for st in steps)
+
+
+def _intensity_problems(r: dict[str, Any]) -> list[str]:
+    """One endurance session: a hard session stays short, a long one stays easy, and the title says what it is."""
+    steps, title, when = r["content"].get("steps", []), r["title"].lower(), f"{r['date']} {r['title']!r}"
+    zone5 = sum(st["minutes"] for st in steps if st.get("zone") == 5 and st.get("kind") not in ("warmup", "cooldown"))
+    out = []
+    if _hard(steps) and r["minutes"] > MAX_HARD_SESSION_MINUTES:
+        out.append(f"{when} has zone 4-5 work and lasts {r['minutes']} min: an interval session lasts at most "
+                   f"{MAX_HARD_SESSION_MINUTES} min with warm-up and cool-down. Make a long session easy (zone 1-2, "
+                   "call it an endurance or Z2 session) and keep the intervals for a short one.")
+    if zone5 > MAX_ZONE5_WORK_MINUTES:
+        out.append(f"{when} has {zone5} min in zone 5: VO2max work adds up to about 12-{MAX_ZONE5_WORK_MINUTES} min.")
+    if ("vo2" in title and not zone5) or (any(w in title for w in ("interval", "hiit", "threshold", "tempo"))
+                                          and not _hard(steps)):
+        out.append(f"{when}: the title promises hard work the steps do not have. Name it after what it is "
+                   "(an easy or long session is 'Endurance' or 'Z2').")
+    return out
+
+
+def _sets_by_group(db: Session, sessions: list[dict[str, Any]]) -> dict[str, int]:
+    """Strength sets per muscle group (main muscles only) over the sessions."""
+    slugs = {x["id"] for r in sessions if r["kind"] == "strength" for x in r["content"].get("exercises", [])}
+    lib = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))} if slugs else {}
+    out: dict[str, int] = {}
+    for r in sessions:
+        if r["kind"] != "strength":
+            continue
+        for x in r["content"].get("exercises", []):
+            e = lib.get(x["id"])
+            for g in {MUSCLE_GROUPS[m.lower()] for m in (e.primary_muscles if e else []) if m.lower() in MUSCLE_GROUPS}:
+                out[g] = out.get(g, 0) + int(x.get("sets") or 0)
+    return out
+
+
+def week_rules(db: Session, user: User, week_start: dt.date, rows: list[dict[str, Any]], listed: set[dt.date]
+               ) -> list[str]:
+    """Rules for the whole week: the proposed sessions plus what stays (done, started or on days not listed)."""
+    kept = [{"date": s.date, "kind": s.kind, "title": s.title, "minutes": s.minutes, "content": s.content or {}}
+            for s in db.scalars(select(PlannedSession).where(
+                PlannedSession.user_id == user.id, PlannedSession.status != "moved",
+                PlannedSession.date >= week_start, PlannedSession.date < week_start + dt.timedelta(days=7)))
+            if s.date not in listed or s.status != "planned" or _started(db, s)]
+    week = rows + kept
+    problems = [p for r in rows if r["kind"] == "endurance" for p in _intensity_problems(r)]
+
+    hard: dict[dt.date, list[str]] = {}
+    for r in week:
+        if r["kind"] == "endurance" and _hard(r["content"].get("steps", [])):
+            hard.setdefault(r["date"], []).append(r["title"])
+    for i in range(7):
+        d = week_start + dt.timedelta(days=i)
+        for a in own_on(db, user, d):
+            if a["intensity"] == "hard":
+                hard.setdefault(d, []).append(f"{a['title']} (own activity)")
+    if len(hard) > MAX_HARD_PER_WEEK:
+        problems.append(f"{len(hard)} hard days this week ({'; '.join(f'{d}: ' + ', '.join(t) for d, t in sorted(hard.items()))}). "
+                        f"At most {MAX_HARD_PER_WEEK} sessions a week may have zone 4-5 work (hard own activities count); "
+                        "make the others easy zone 1-2 sessions.")
+    for d in sorted(hard):
+        if d + dt.timedelta(days=1) in hard:
+            nxt = d + dt.timedelta(days=1)
+            problems.append(f"Hard days back to back: {d} ({', '.join(hard[d])}) and {nxt} ({', '.join(hard[nxt])}). "
+                            "Leave at least one easier day between hard sessions.")
+
+    sets = _sets_by_group(db, week)
+    quads, hams = sets.get("Quads", 0), sets.get("Hamstrings", 0)
+    if quads >= 4 and hams * 2 < quads:
+        problems.append(f"The week has {quads} quad sets but only {hams} hamstring sets. Keep the legs balanced: "
+                        "at least half as many hamstring sets as quad sets (Romanian deadlift, leg curl, hip hinge); "
+                        "cyclists need the hamstrings and glutes too.")
+    return problems
 
 
 def preview(db: Session, user: User, args: Any, rows: list[dict[str, Any]]) -> list[dict[str, str]]:
