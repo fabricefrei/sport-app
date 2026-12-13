@@ -76,7 +76,7 @@ def week(monday, **days):
 
 
 def good(monday):
-    return week(monday, mon=[gym()], tue=[run()], thu=[gym("Full body B", [ex("leg-press"), ex("pull-ups"), ex("side-plank", hold=30)])],
+    return week(monday, mon=[gym()], tue=[run()], thu=[gym("Full body B", [ex("romanian-dead-lift"), ex("pull-ups"), ex("side-plank", hold=30)])],
                 sat=[run(60)], sun=[STRETCH])
 
 
@@ -135,7 +135,7 @@ def test_generate_saves_a_checked_plan_the_screens_can_open(fresh, use, monday):
     job = fresh.get("/api/plan/job").json()  # the test client runs the background task before answering
     assert job["status"] == "done" and "5 sessions" in job["message"]
     request = fake.calls[0]["messages"][-1].text
-    assert "Easy start please" in request and "barbell-squat | Barbell squat" in request and "Alex" not in request
+    assert "Easy start please" in request and "barbell-squat (barbell)" in request and "Alex" not in request
     assert [t.name for t in fake.calls[0]["tools"]] == ["propose_week_plan"]
 
     w = fresh.get("/api/plan/week").json()
@@ -201,11 +201,11 @@ def test_weights_follow_the_log_and_missing_equipment_is_refused(fresh, use, mon
 
     thu = lambda squat: week(monday, thu=[gym("Full body B", [ex("barbell-squat", 3, 6, squat), ex("leg-press")])])  # noqa: E731
     fake = use([[call("propose_week_plan", thu(100))], [call("propose_week_plan", week(
-        monday, thu=[gym("Full body B", [ex("barbell-squat", 3, 6, 82.5), ex("pull-ups")])]), "c2")], "Done."])
+        monday, thu=[gym("Full body B", [ex("barbell-squat", 3, 6, 82.5), ex("romanian-dead-lift"), ex("pull-ups")])]), "c2")], "Done."])
     fresh.post("/api/plan/generate", json={})
     feedback = fake.calls[1]["messages"][-1].tool_results[0].content
     assert "too big a jump from 80 kg" in feedback and "leg-press needs leg press machine" in feedback
-    assert "leg-press |" not in fake.calls[0]["messages"][-1].text  # the catalogue leaves out what the gym lacks
+    assert "leg-press" not in fake.calls[0]["messages"][-1].text  # the catalogue leaves out what the gym lacks
     got = sessions(fresh)
     assert got[0]["status"] == "done" and got[0]["id"] == first  # a finished session is never replanned
     b = fresh.get(f"/api/sessions/{next(s['id'] for s in got if s['title'] == 'Full body B')}").json()

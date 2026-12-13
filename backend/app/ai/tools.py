@@ -30,7 +30,9 @@ class GetProfileArgs(_Args):
 class DayAvailability(_Args):
     day: Weekday
     on: bool = Field(description="Can the user train this day?")
-    minutes: int | None = Field(default=None, ge=0, le=600, description="Time available that day")
+    minutes: int | None = Field(default=None, ge=0, le=600,
+                                description="Only if the user names a limit for that day; 0 removes a limit. Omit otherwise: "
+                                            "the coach picks the length")
 
 
 class FocusNoteIn(_Args):

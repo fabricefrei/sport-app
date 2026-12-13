@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.context import build_context
 from app.models import Activity, AiCall, Metric, PlannedSession, SessionResult, User
-from app.services import body_weight, clock, fmt
+from app.services import ai_usage, body_weight, clock, fmt
 from app.services.ai_settings import LABELS, effective_settings
 from app.services.profile import active_focus_notes, get_profile, own_activities
 from app.services.progress import sets_per_group
@@ -109,7 +109,8 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
         "constraints": [c for c in (p.constraints if p else []) if isinstance(c, str)],
         "equipment_missing": [m.item for m in db.scalars(select(GymMissingEquipment).where(
             GymMissingEquipment.user_id == user.id))],
-        "availability": [{"day": d, "on": bool(avail[d].get("on")), "minutes": int(avail[d].get("minutes", 0))}
+        "availability": [{"day": d, "on": bool(avail[d].get("on")),
+                          **({"max_minutes": m} if (m := int(avail[d].get("minutes") or 0)) else {})}
                          for d in fmt.WEEKDAYS if d in avail],
         "focus_notes": [{"kind": n.kind, "text": n.text, "since": n.since.isoformat()}
                         for n in active_focus_notes(db, user)],
@@ -159,10 +160,13 @@ def view(db: Session, user: User) -> dict[str, Any]:
         days = (clock.today() - at.date()).days
         day = "Today" if days == 0 else "Yesterday" if days == 1 else fmt.day_month(at.date())
         last_call = {"when": f"{day} {fmt.clock(at)}", "purpose": PURPOSES.get(call.purpose, call.purpose),
-                     "size": fmt.size(len(call.sent_summary.encode()))}
+                     "size": fmt.size(len(call.sent_summary.encode())),
+                     "model": fmt.model_name(call.model) if call.model else ""}
     return {
         "provider": "Manual mode (no AI)" if manual else LABELS.get(eff["provider"], eff["provider"]),
         "leavesNetwork": False if manual else leaves_network(eff["provider"], eff["base_url"]),
+        "model": "" if manual else fmt.model_name(eff["model"] or ""),
+        "usage": ai_usage.usage_view(db, user, PURPOSES) if not manual else {"month": "", "models": "", "calls": []},
         "lastCall": last_call,
         "sent": [] if manual else [g for g in groups if g["items"]],
         "never": NEVER_SENT,

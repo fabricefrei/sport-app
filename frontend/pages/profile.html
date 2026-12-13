@@ -88,6 +88,14 @@
       <p class="card__meta" data-field="coachLast"></p>
       <a class="btn btn--ghost btn--small" href="#/settings">Change the AI provider</a>
     </div>
+    <section class="card stack">
+      <h2 class="me__sub">Model and cost</h2>
+      <p class="card__meta" data-field="usageMonth"></p>
+      <p class="card__meta" data-field="usageModels"></p>
+      <ul class="me__calls" data-region="calls"></ul>
+      <p class="card__meta" data-region="calls-empty" hidden>No calls yet.</p>
+      <p class="card__meta">Costs are estimates from Anthropic’s price list; your Anthropic console has the bill.</p>
+    </section>
     <section class="card">
       <h2 class="me__sub">Sent with each planning call</h2>
       <div class="stack" data-region="sent"></div>
@@ -117,6 +125,13 @@
     <span class="field__label" data-field="group"></span>
     <ul class="me__sent-list" data-region="items"></ul>
   </div>
+</template>
+
+<template id="tpl-me-call">
+  <li class="me__call">
+    <span class="me__call-head"><strong data-field="purpose"></strong><span data-field="cost"></span></span>
+    <span class="card__meta" data-field="line"></span>
+  </li>
 </template>
 
 <template id="tpl-me-li">

@@ -33,11 +33,11 @@ export async function init(root) {
     minutes.id = selectId;
     const label = $(el, '[data-region="minutes-label"]');
     label.htmlFor = selectId;
-    label.textContent = `Time on ${d.name}`;
+    label.textContent = `Time limit on ${d.name}`;
     if (d.minutes && ![...minutes.options].some((o) => Number(o.value) === d.minutes)) {
-      minutes.add(new Option(`${d.minutes} min`, String(d.minutes)));
+      minutes.add(new Option(`Max ${d.minutes} min`, String(d.minutes)));
     }
-    if (d.minutes) minutes.value = String(d.minutes);
+    minutes.value = String(d.minutes || 0); // 0: no limit, the coach decides
     const show = () => {
       toggle.setAttribute('aria-pressed', String(d.on));
       minutes.disabled = !d.on;

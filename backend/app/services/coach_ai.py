@@ -170,7 +170,7 @@ def test_provider(db: Session, user: User) -> dict[str, Any]:
                           outcome="error", error=message, sent_summary=""))
             db.commit()
         return {"ok": False, "message": message}
-    return {"ok": True, "message": f"Reached the server, model answered in {time.monotonic() - started:.1f} s."}
+    return {"ok": True, "message": f"Reached the server, {effective_settings(db, user)['model']} answered in {time.monotonic() - started:.1f} s."}
 
 
 # ---- check-in --------------------------------------------------------------------------------

@@ -79,7 +79,16 @@ export async function init(root) {
     showProvider();
     save({ provider: toBackend(select.value), model: model.value });
   });
-  model.addEventListener('change', () => save({ model: model.value }));
+  // Say which model the coach uses now, so a typo or a setting that did not save is visible at once.
+  const showInUse = (value) => fill(root, { modelInUse: value ? `In use: ${value}. Me › What the coach sees lists the model of every call.` : '' });
+  showInUse(saved.model);
+  model.addEventListener('change', async () => {
+    const result = await api.saveAiSettings({ model: model.value.trim() }).catch((error) => { showToast(error.message); return null; });
+    if (!result) return;
+    model.value = result.model;
+    showInUse(result.model);
+    showToast(`Model saved: ${result.model}`);
+  });
   baseUrl.addEventListener('change', () => save({ baseUrl: baseUrl.value }));
 
   $(root, '[data-action="test"]').addEventListener('click', async () => {

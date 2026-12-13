@@ -37,7 +37,13 @@
       </div>
       <div class="field">
         <label class="field__label" for="model">Model</label>
-        <input class="input" id="model" placeholder="claude-sonnet-5-5">
+        <input class="input" id="model" placeholder="claude-sonnet-5-5" list="model-list" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <datalist id="model-list">
+          <option value="claude-sonnet-5-5">
+          <option value="claude-haiku-5-5">
+          <option value="claude-opus-5-5">
+        </datalist>
+        <span class="field__hint" data-field="modelInUse"></span>
       </div>
       <div class="field" data-region="base-url" hidden>
         <label class="field__label" for="base-url">Server URL</label>

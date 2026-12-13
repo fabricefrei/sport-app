@@ -70,7 +70,7 @@ export const api = {
   getAvailability: () => get('/profile/availability'),
   // The goal in the user's own words. Returns the profile.
   saveProfile: (statement) => put('/profile', { statement }),
-  // days: [{ day: 'Mon', on: true, minutes: 60 }] (minutes optional). Returns the availability.
+  // days: [{ day: 'Mon', on: true, minutes: 60 }]: minutes is an optional upper limit, 0 = the coach decides.
   saveAvailability: (days) => put('/profile/availability', { days }),
   // kind: 'focus' | 'complaint'. Returns the profile.
   addFocusNote: (kind, text) => post('/profile/focus-notes', { kind, text }),
