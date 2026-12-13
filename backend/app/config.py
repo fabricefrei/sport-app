@@ -39,6 +39,13 @@ class Settings(BaseSettings):
     # Key for the OpenAI-compatible provider (e.g. Infomaniak, Scaleway); local servers need none.
     openai_compatible_api_key: SecretStr = SecretStr("")
 
+    # Voice input in the coach (optional): any server with the OpenAI-compatible /audio/transcriptions
+    # endpoint, e.g. a self-hosted Whisper on the NAS or a Swiss/EU host. Empty VOICE_BASE_URL = off.
+    voice_base_url: str = ""
+    voice_model: str = ""
+    voice_api_key: SecretStr = SecretStr("")
+    voice_timeout_seconds: float = 30.0
+
     # Garmin import (Personal API). Keys, original recordings and raw JSON live here (a Docker volume).
     garmin_data_dir: str = "/srv/garmin"
     garmin_sync_minutes: int = 30  # worker interval

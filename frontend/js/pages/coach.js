@@ -2,7 +2,8 @@
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { getActive, elapsed } from '../active-session.js';
-import { $, $$, clone, renderList } from '../utils/dom.js';
+import { $, $$, clone, fill, renderList } from '../utils/dom.js';
+import { canRecord, startRecording } from '../components/voice-input.js';
 import { renderRichText } from '../utils/rich-text.js';
 
 export async function init(root, params = []) {
@@ -122,8 +123,66 @@ export async function init(root, params = []) {
     scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
   });
 
-  $(root, '[data-action="voice"]').addEventListener('click', () =>
-    showToast('Voice input is not built yet. Your keyboard’s microphone key works in the box.'));
+  setupVoice(root, input, setInput);
+}
+
+// Voice input: tap the mic, speak, tap again. The text lands in the box to read and send; nothing is sent by itself.
+function setupVoice(root, input, setInput) {
+  const composer = $(root, '[data-region="composer"]');
+  const mic = $(root, '[data-action="voice"]');
+  const send = $(composer, '[type="submit"]');
+  const line = $(root, '[data-region="voice-status"]');
+  const say = (text, busy = false) => {
+    line.hidden = !text;
+    line.classList.toggle('is-busy', busy);
+    fill(line, { voiceText: text });
+  };
+  let status = null;   // what the server says (asked once, on the first tap)
+  let recording = null;
+  const reset = () => {
+    recording = null;
+    composer.classList.remove('is-recording', 'is-transcribing');
+    mic.setAttribute('aria-label', 'Speak instead of typing');
+    mic.disabled = false;
+    send.disabled = false;
+    say('');
+  };
+
+  async function start() {
+    status ??= await api.getVoiceStatus().catch((error) => ({ available: false, reason: error.message }));
+    if (!status.available) { showToast(status.reason); status = null; return; }
+    if (!canRecord()) { showToast('This browser cannot record audio. Your keyboard’s microphone key works in the box.'); return; }
+    try {
+      recording = await startRecording({
+        onTick: (s) => say(`Listening ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · tap ■ to stop`),
+        onLimit: () => finish(),
+      });
+    } catch (error) { showToast(error.message); return; }
+    composer.classList.add('is-recording');
+    mic.setAttribute('aria-label', 'Stop and turn into text');
+    send.disabled = true;
+    window.addEventListener('hashchange', () => recording?.cancel(), { once: true });
+  }
+
+  async function finish() {
+    const current = recording;
+    if (!current) return;
+    recording = null;
+    composer.classList.replace('is-recording', 'is-transcribing');
+    mic.disabled = true;
+    say('Turning your words into text…', true);
+    try {
+      const text = await current.stop();
+      if (text) setInput(input.value.trim() ? `${input.value.trimEnd()} ${text}` : text);
+    } catch (error) {
+      showToast(error.message);
+    }
+    reset();
+  }
+
+  mic.addEventListener('click', () => (recording ? finish() : start()));
+  $(line, '[data-action="voice-cancel"]').addEventListener('click', () => { recording?.cancel(); reset(); });
+  keepFocus($(line, '[data-action="voice-cancel"]'));
 }
 
 // While the box has the focus the tab bar is hidden and the message bar sits lower. A tap on a button must

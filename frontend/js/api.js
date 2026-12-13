@@ -37,9 +37,9 @@ async function request(method, path, body) {
 }
 
 // A file as the raw request body (the backend reads the bytes; no form encoding).
-async function upload(path, file) {
+async function upload(path, file, type = 'application/octet-stream') {
   const res = await fetch(`/api${path}`, {
-    method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream' }, body: file,
+    method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': type }, body: file,
   });
   if (!res.ok) throw new ApiError(res.status, await readableDetail(res));
   return res.json();
@@ -134,6 +134,11 @@ const httpApi = {
   // The conversation so far, oldest first: [{ from: 'you' | 'claude', text, proposal?, changes? }]
   getCoachMessages: () => get('/coach/messages'),
   sendCoachMessage: (text) => post('/coach/messages', { text }),
+  // Voice input: { available, reason } or { available, model, leavesNetwork }.
+  getVoiceStatus: () => get('/coach/voice'),
+  // A recording (Blob) to text for the message box: { text }. language '' (detect), 'de' or 'en'.
+  transcribeVoice: (blob, language = '') =>
+    upload(`/coach/voice${language ? `?language=${id(language)}` : ''}`, blob, blob.type || 'audio/mp4'),
   // The Apply / dismiss buttons under a proposal in the chat. Both return { ok, message }.
   confirmCoachProposal: () => post('/coach/proposal/confirm'),
   declineCoachProposal: () => post('/coach/proposal/decline'),

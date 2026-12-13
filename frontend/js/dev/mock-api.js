@@ -135,6 +135,10 @@ export const mockApi = {
       text: `Sample reply. With the backend running, the coach reads your plan, logs and notes and answers “${text}”, and can change the plan through the same tools as the planner.`,
     }),
 
+  getVoiceStatus: () => delay({ available: true, model: 'sample', leavesNetwork: false }),
+  transcribeVoice: (blob, language) => delay({ text: language === 'de'
+    ? 'Beispiel: Heute habe ich nur 20 Minuten.' : 'Sample data: I only have 20 minutes today.' }),
+
   confirmCoachProposal: () => delay({ ok: true, message: 'Done. Sample data: nothing was saved.' }),
   declineCoachProposal: () => delay({ ok: true, message: 'Okay, nothing was changed.' }),
 

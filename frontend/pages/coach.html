@@ -19,11 +19,17 @@
   </div>
 
   <!-- At the bottom edge: above the tab bar, on the keyboard while typing -->
+  <p class="coachx__voice" data-region="voice-status" aria-live="polite" hidden>
+    <span class="coachx__voice-dot" aria-hidden="true"></span>
+    <span data-field="voiceText"></span>
+    <button class="coachx__voice-cancel" type="button" data-action="voice-cancel">Cancel</button>
+  </p>
   <form class="coachx__composer" data-region="composer">
     <label class="visually-hidden" for="coachx-input">Message the coach</label>
     <textarea class="input coachx__input" id="coachx-input" rows="1" placeholder="Tell the coach anything" autocomplete="off"></textarea>
-    <button class="btn btn--icon coachx__mic" type="button" data-action="voice" aria-label="Speak instead of typing">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <button class="btn btn--icon coachx__mic" type="button" data-action="voice" aria-label="Speak instead of typing" data-ai>
+      <svg class="coachx__mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      <svg class="coachx__stop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
     </button>
     <button class="btn btn--primary" type="submit">Send</button>
   </form>

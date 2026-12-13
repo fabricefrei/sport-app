@@ -165,3 +165,19 @@ def _execute(call: ToolCall, handlers: dict[str, Handler]) -> ToolExecution | To
         return ToolExecution(call.name, args, handler(args))
     except ToolRejected as e:
         return ToolResult(call.id, str(e), True)
+
+
+def transcribe(user_context: UserContext, audio: bytes, filename: str, mime: str, language: str | None,
+               recorder: Recorder, *, transcriber: Any) -> str:
+    """Voice input for the coach: audio in, text out. The text is only put in the message box; the user
+    reads it and sends it. Manual mode makes no call. The audio is never stored."""
+    if user_context.ai_mode != "ai":
+        raise ManualModeError("AI is switched off for this user (manual mode)")
+    try:
+        text = transcriber.transcribe(audio, filename, mime, language)
+    except ProviderError as e:
+        recorder(CallRecord(transcriber.name, transcriber.model, "voice", user_context.user_id, 0, 0, "error",
+                            f"{e.code}: {e}"))
+        raise PlannerError(f"Voice input failed: {e}") from e
+    recorder(CallRecord(transcriber.name, transcriber.model, "voice", user_context.user_id, 0, 0, "ok"))
+    return text

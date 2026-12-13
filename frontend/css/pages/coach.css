@@ -40,6 +40,29 @@ textarea.coachx__input {
   resize: none; overflow-y: auto; line-height: 1.4; padding: 10px var(--s-3); box-shadow: none; outline: none;
 }
 .coachx__mic { border-radius: 50%; flex: none; }
+.coachx__stop-icon { display: none; }
+.coachx__stop-icon rect { fill: currentColor; stroke: none; }
+
+/* Voice input: the mic turns into a red stop button while it listens; a line above the box says what happens. */
+.coachx__composer.is-recording .coachx__mic { background: var(--danger); border-color: var(--danger); color: var(--on-accent); }
+.coachx__composer.is-recording .coachx__mic-icon { display: none; }
+.coachx__composer.is-recording .coachx__stop-icon { display: block; }
+.coachx__composer.is-transcribing .coachx__mic { opacity: 0.5; }
+.coachx__voice {
+  flex: none; display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-2) var(--s-3); font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.coachx__voice[hidden] { display: none; }
+.coachx__voice-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); animation: coachx-pulse 1.2s ease-in-out infinite; }
+.coachx__voice.is-busy .coachx__voice-dot { background: var(--accent); }
+.coachx__voice-cancel {
+  margin-left: auto; min-height: var(--tap); padding: 0 var(--s-3);
+  background: none; border: 0; color: var(--text); font: inherit; font-weight: 600; text-decoration: underline;
+}
+
+.coachx__voice.is-busy .coachx__voice-cancel { display: none; }
+@keyframes coachx-pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .coachx__voice-dot { animation: none; } }
 .coachx__composer .btn--primary { border-radius: 999px; flex: none; }
 
 @media (max-width: 820px) {

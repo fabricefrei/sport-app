@@ -66,7 +66,7 @@ Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile firs
 | Session done | Summary after a gym session (see Running session above). |
 | Workout (run, ride) | Steps with zones and targets; after the workout, heart rate and power against the plan. Without a recording it can be marked as done by hand (minutes, optional distance and heart rate) and unmarked again; a recording that arrives later replaces the hand entry. |
 | Exercise | Start and end drawings crossfading, the muscle map, what it does, how to do it, common mistakes, easier and harder variants. |
-| Coach | One screen the size of the display: header at the top, the conversation scrolls in between, the message box at the bottom (on the keyboard while typing; the tab bar comes back as soon as the keyboard closes). The box grows with the text. Coach answers show lists and bold text. The conversation so far is shown again when you come back. Changes to the profile or the week are shown as cards with Apply: nothing changes before that. |
+| Coach | One screen the size of the display: header at the top, the conversation scrolls in between, the message box at the bottom (on the keyboard while typing; the tab bar comes back as soon as the keyboard closes). The box grows with the text. Coach answers show lists and bold text. The mic next to the box records what you say and puts it in the box as text to read and send ([Voice input](#voice-input)). The conversation so far is shown again when you come back. Changes to the profile or the week are shown as cards with Apply: nothing changes before that. |
 | Progress | Goal tiles, sets this week with ranges and body map, consistency calendar, past workouts. |
 | Me | A short menu of sub-screens: goal (Edit opens Setup), week (tap a day on or off, change times in Setup), sports and classes, focus notes and complaints (typed in directly or told to the coach), devices, activities (with FIT upload), what the coach sees, gyms (add, remove, equipment). Settings sit behind a gear at the top right. |
 | Settings | Planning mode, AI provider and model, connections, theme, and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
@@ -210,7 +210,8 @@ sport-app/
 │   │   │   ├── providers/
 │   │   │   │   ├── base.py       The interface every provider implements
 │   │   │   │   ├── anthropic.py  Claude through the Anthropic API
-│   │   │   │   └── openai_compatible.py  Ollama, llama.cpp, vLLM, LM Studio
+│   │   │   │   ├── openai_compatible.py  Ollama, llama.cpp, vLLM, LM Studio
+│   │   │   │   └── speech.py     Voice input: any OpenAI-compatible /audio/transcriptions server
 │   │   │   └── prompts/          System prompts as text files
 │   │   ├── integrations/
 │   │   │   ├── garmin_api.py     Garmin Personal API client (read only, stdlib HTTP)
@@ -256,6 +257,28 @@ Notes:
 - The AI app must be able to reach the address. Behind Tailscale that means an app on a device in your tailnet, such as Claude Code on your PC. Connectors added on claude.ai or in the phone app connect from Anthropic's servers and cannot reach a tailnet address; that would need Tailscale Funnel and is not set up.
 - What the AI app reads goes to that app's AI provider. Every call is listed under Me › What the coach sees as "Request from your AI app (MCP)".
 - Protocol: MCP over HTTP, stateless, on the official Python SDK (`mcp`); it answers the 2026-07-28 revision and apps that still open with the older handshake. `backend/app/mcp/server.py`, access keys in `services/mcp_tokens.py`, tests in `tests/test_mcp.py`.
+
+## Voice input
+
+The mic in the Coach's message box: tap, speak (German or English), tap again; the words appear in the box, and you read and send them yourself. It is optional and off until the server has a speech-to-text address in `.env`:
+
+```bash
+VOICE_BASE_URL=http://speaches:8000/v1   # any server with the OpenAI-compatible /audio/transcriptions endpoint
+VOICE_MODEL=Systran/faster-whisper-small
+VOICE_API_KEY=                           # only for a hosted service
+```
+
+The phone records the clip (Safari on iPhone records AAC, Chrome WebM/Opus), the api container passes it on to that server and keeps nothing: the audio is never stored, only one line per call under Me › What the coach sees ("Voice input"). Manual mode makes no call. The language is a setting on each device (Settings › Preferences: detect, Deutsch or English). Code: `ai/providers/speech.py`, `services/voice.py`, `js/components/voice-input.js`.
+
+Where the audio can go, all through the same setting:
+
+| Option | Privacy | Notes |
+| --- | --- | --- |
+| Whisper on the NAS ([speaches](https://github.com/speaches-ai/speaches), CPU image) | Stays in your network | Recommended. Small model, multilingual, about 1 GB of RAM. On the N100 a 10-second clip should take a few seconds (not measured yet). |
+| A hosted Whisper (Swiss/EU host or OpenAI) | The clip goes to that host | Same setting, plus `VOICE_API_KEY`. |
+| The browser's own speech recognition | On iPhone the audio goes to Apple | Not used: it does not work in a web app added to the Home Screen, and it cannot be pointed at your own server. The keyboard's own dictation key still works in the box. |
+
+Running Whisper on the NAS (an extra container, not part of `docker-compose.yml`): start `ghcr.io/speaches-ai/speaches:latest-cpu` on the app's Docker network with a volume for `/home/ubuntu/.cache/huggingface/hub`, download the model once with `curl -X POST http://<speaches>:8000/v1/models/Systran/faster-whisper-small`, then set the three lines above and restart the api.
 
 ## AI modes
 

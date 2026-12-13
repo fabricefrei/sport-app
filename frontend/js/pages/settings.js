@@ -1,6 +1,7 @@
 import { api } from '../api.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
+import { getVoiceLanguage, setVoiceLanguage } from '../components/voice-input.js';
 import { setAiMode, setAiProvider, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
@@ -91,6 +92,14 @@ export async function init(root) {
       showToast(error.message);
     }
   });
+
+  // Voice input: language on this device; where the audio goes is set on the server.
+  const voiceLanguage = $(root, '#voice-language');
+  voiceLanguage.value = getVoiceLanguage();
+  voiceLanguage.addEventListener('change', () => setVoiceLanguage(voiceLanguage.value));
+  api.getVoiceStatus().then((v) => fill(root, { voiceHint: v.available
+    ? `The mic in the Coach. Audio goes to ${v.leavesNetwork ? 'the voice service set on the server' : 'your own server'} (${v.model}) and is not stored.`
+    : v.reason })).catch(() => {});
 
   const reset = $(root, '[data-region="reset-form"]');
   reset.addEventListener('submit', async (event) => {
