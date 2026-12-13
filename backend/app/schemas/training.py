@@ -1,3 +1,4 @@
+import datetime as dt
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -76,3 +77,8 @@ class OwnActivityIn(BaseModel):
     minutes: int = Field(ge=5, le=1440)
     intensity: Literal["easy", "moderate", "hard"]
     loads: list[str] = Field(default_factory=list, max_length=12)
+
+
+class BodyWeightIn(BaseModel):
+    kg: float = Field(gt=0, le=1000)  # the service checks the sensible range and answers in words
+    date: dt.date | None = None  # today when left out

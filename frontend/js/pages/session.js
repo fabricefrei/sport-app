@@ -104,8 +104,11 @@ async function setupGymSelect(root, session) {
 async function renderGym(list, session) {
   const [media, log] = await Promise.all([api.getAllExerciseMedia(session.exercises.map((ex) => ex.id)), api.getSessionLog(session.id)]);
   // A hold (plank) has seconds instead of kg and reps. A weight of null means there is none to suggest yet:
-  // bodyweight, or the first time with this exercise.
-  const load = (ex) => (ex.weight != null ? formatWeight(ex.weight) : ex.bodyweight ? 'bodyweight' : 'find your weight');
+  // bodyweight, or the first time with this exercise. On pull-ups, dips and the like the weight is added on top.
+  const load = (ex) => {
+    if (ex.bodyweight) return ex.weight ? `bodyweight + ${formatWeight(ex.weight)}` : 'bodyweight';
+    return ex.weight != null ? formatWeight(ex.weight) : 'find your weight';
+  };
   renderList(list, 'tpl-strength-exercise', session.exercises.map((ex) => ({
     ...ex,
     target: ex.hold ?? `${ex.sets} × ${ex.reps}${ex.perSide ? '/side' : ''} · ${load(ex)}`,
@@ -125,6 +128,10 @@ async function renderGym(list, session) {
       const weight = $(row, '[data-input="weight"]');
       const reps = $(row, '[data-input="reps"]');
       weight.value = ex.weight ?? '';
+      if (ex.bodyweight) {
+        weight.placeholder = '+0';
+        weight.setAttribute('aria-label', 'Weight added to your body weight, in kg');
+      }
       reps.value = (timed ? ex.seconds : ex.reps) ?? '';
       if (timed) reps.setAttribute('aria-label', 'Seconds');
       const logged = log.sets.find((x) => x.exercise === ex.id && x.set === num);

@@ -35,6 +35,7 @@ ALLOWED: dict[str, Any] = {
     "hr_summary": {"obj": {"resting_hr": "num", "avg_hr": "num", "max_hr": "num", "trend": "str"}},
     "fitness": {"obj": {"vo2max": "num", "vo2max_4_weeks_ago": "num", "vo2max_cycling": "num",
                         "strength_score": "num"}},
+    "body_weight": {"obj": {"kg": "num", "date": "str"}},  # the latest entry only, never the history
 }
 
 LABELS = {
@@ -46,6 +47,7 @@ LABELS = {
     "recent_activities": "Recorded workouts (summary numbers: zones, power, heart rate, load, drift, intervals)",
     "power_summary": "Power summary (no second-by-second data)",
     "hr_summary": "Heart rate summary (no second-by-second data)", "fitness": "Fitness metrics (VO2max, strength score)",
+    "body_weight": "Body weight (latest entry only, for pull-ups, dips and push-ups)",
 }
 
 

@@ -93,3 +93,30 @@
 .goals__status .s-under::before { background: var(--range-under); }
 .goals__status .s-good::before { background: var(--range-good); }
 .goals__status .s-over::before { background: var(--range-over); }
+
+/* Body weight (optional): latest value, a thin line over time, entries in a sheet */
+.bw { display: flex; flex-direction: column; gap: var(--s-2); }
+.bw__now { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
+.bw__value { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: var(--display-weight); letter-spacing: -0.02em; line-height: 1.1; }
+.bw__unit { font-family: var(--font); font-size: var(--fs-sm); font-weight: 400; color: var(--muted); letter-spacing: 0; }
+.bw__change { padding: 1px var(--s-2); border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; background: var(--surface-2); color: var(--muted); }
+.bw__chart { position: relative; }
+.bw__readout { min-height: 1.3em; margin: 0; font-variant-numeric: tabular-nums; }
+.bw__svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
+.bw__grid { stroke: var(--line); stroke-width: 1; }
+.bw__axis { fill: var(--muted); font-size: 10px; font-family: var(--font); font-variant-numeric: tabular-nums; }
+.bw__line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.bw__dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.bw__dot.is-latest, .bw__dot.is-active { fill: var(--accent); }
+.bw__dot.is-active { r: 5; }
+.bw__form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-3); }
+.bw__form .bw__error, .bw__actions { grid-column: 1 / -1; }
+.bw__error { color: var(--danger); }
+.bw__actions { display: flex; gap: var(--s-2); }
+.bw__actions .btn--primary { flex: 1; }
+.bw__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.bw__entry { display: flex; align-items: center; gap: var(--s-2); min-height: 48px; }
+.bw__entry + .bw__entry { border-top: 1px solid var(--line); }
+.bw__entry-date { flex: 1; color: var(--muted); font-size: var(--fs-sm); }
+.bw__entry-kg { font-variant-numeric: tabular-nums; }
+.bw__delete { color: var(--danger); }

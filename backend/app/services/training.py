@@ -7,7 +7,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models import Activity, Exercise, GymMissingEquipment, Metric, PlannedSession, SessionResult, SetLog, User
-from app.services import clock, fmt
+from app.services import body_weight, clock, fmt
 from app.services.plan import NotFound, find_session, result_view
 
 
@@ -105,14 +105,19 @@ def _highlights(db: Session, user: User, s: PlannedSession, logs: list[SetLog]) 
     for group in groups.values():
         group.sort(key=lambda g: g.set_number)
         name = _name_of(db, group[0], names)
+        plus = "+" if body_weight.share(group[0].exercise_slug) else ""  # weight added on top of body weight
+
+        def kg(w: float | None) -> str:
+            return f"{plus}{fmt.number(w)}" if w or not plus else "body weight"
+
         weights = {g.weight or 0 for g in group}
         reps = ", ".join(str(g.reps or 0) for g in group)
         if weights == {0}:  # bodyweight or a hold: no "0 kg"
             title = f"{name} {reps} s" if (group[0].planned_exercise_slug or group[0].exercise_slug) in holds else f"{name} × {reps}"
         elif len(weights) == 1:
-            title = f"{name} {fmt.number(group[0].weight or 0)} kg × {reps}"
+            title = f"{name} {plus}{fmt.number(group[0].weight or 0)} kg × {reps}"
         else:
-            title = f"{name} " + ", ".join(f"{fmt.number(g.weight or 0)} × {g.reps or 0}" for g in group)
+            title = f"{name} " + ", ".join(f"{kg(g.weight)} × {g.reps or 0}" for g in group)
         best = max(weights)
         first = group[0]
         same = SetLog.exercise_name == first.exercise_name if first.exercise_name else SetLog.exercise_slug == first.exercise_slug
@@ -146,7 +151,8 @@ def finish(db: Session, user: User, slug: str, duration_seconds: int | None, fee
     result.started_at = now - dt.timedelta(seconds=seconds)
     result.finished_at = now
     result.duration_seconds = seconds
-    result.volume = sum((log.weight or 0) * (log.reps or 0) for log in logs)
+    body = body_weight.on(db, user, now.date())
+    result.volume = sum(body_weight.load(log.exercise_slug, log.weight, body) * (log.reps or 0) for log in logs)
     result.highlights = _highlights(db, user, s, logs)
     result.coach_note = ""  # written by the coach once the AI features exist
     if feel is not None:
@@ -154,7 +160,7 @@ def finish(db: Session, user: User, slug: str, duration_seconds: int | None, fee
     s.status = "done"
     _record_activity(db, user, s, result.started_at, seconds, {
         **({"sets": len(logs), "volume_kg": round(result.volume)} if logs else {}), "duration_s": seconds})
-    _record_e1rm(db, user, logs, now.date())
+    _record_e1rm(db, user, logs, now.date(), body)
     db.commit()
     return result_view(db, user, slug)
 
@@ -176,13 +182,19 @@ def _record_activity(db: Session, user: User, s: PlannedSession, start: dt.datet
     return act
 
 
-def _record_e1rm(db: Session, user: User, logs: list[SetLog], day: dt.date) -> None:
+def _record_e1rm(db: Session, user: User, logs: list[SetLog], day: dt.date, body: float | None = None) -> None:
     """Estimated one-rep max per exercise from the best set of the session (Epley: weight x (1 + reps / 30)).
-    A description of what was lifted for the exercise chart and the strength tile, not a progression rule."""
+    A description of what was lifted for the exercise chart and the strength tile, not a progression rule.
+    Pull-ups, dips and push-ups count the body weight share plus what was added, so only with a body weight:
+    the added weight alone says nothing about the lift."""
     best: dict[str, float] = {}
     for g in logs:
-        if g.exercise_slug and g.weight and g.reps:
-            value = g.weight * (1 + min(g.reps, 15) / 30) if g.reps > 1 else g.weight
+        bw_share = body_weight.share(g.exercise_slug)
+        if bw_share and not body:
+            continue
+        weight = body_weight.load(g.exercise_slug, g.weight, body)
+        if g.exercise_slug and weight and g.reps:
+            value = weight * (1 + min(g.reps, 15) / 30) if g.reps > 1 else weight
             best[g.exercise_slug] = max(best.get(g.exercise_slug, 0), value)
     for slug, value in best.items():
         name = f"e1rm:{slug}"

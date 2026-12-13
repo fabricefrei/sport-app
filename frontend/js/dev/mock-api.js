@@ -22,6 +22,27 @@ const ownActivityFrom = (a) => ({
 });
 let proposedActivity = null;
 
+// Body weight: a few sample entries over the last weeks, one per day, newest first in the view.
+const isoDaysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const dayLabel = (iso) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+let bodyWeights = [[63, 79.6], [49, 79.1], [35, 79.3], [21, 78.6], [10, 78.4], [2, 78.1]]
+  .map(([days, kg], i) => ({ id: i + 1, date: isoDaysAgo(days), kg, source: 'manual' }));
+function bodyWeightView() {
+  const entries = [...bodyWeights].sort((a, b) => b.date.localeCompare(a.date)).map((e) => ({ ...e, label: dayLabel(e.date) }));
+  if (!entries.length) return { latest: null, entries };
+  const [now, first] = [entries[0], entries.at(-1)];
+  const diff = Math.round((now.kg - first.kg) * 10) / 10;
+  const change = entries.length > 1 ? `${diff < 0 ? '-' : '+'}${Math.abs(diff)} kg since ${first.label}` : '';
+  return { latest: { kg: now.kg, date: now.date, label: now.label, change }, entries };
+}
+function saveBodyWeight(entryId, kg, date = isoDaysAgo(0)) {
+  bodyWeights = bodyWeights.filter((e) => e.date !== date || e.id === Number(entryId));
+  const entry = bodyWeights.find((e) => e.id === Number(entryId));
+  if (entry) Object.assign(entry, { kg, date });
+  else bodyWeights.push({ id: Date.now(), date, kg, source: 'manual' });
+  return delay(bodyWeightView());
+}
+
 const aiSettings = { mode: 'ai', provider: 'anthropic', model: 'claude-sonnet-5-5', baseUrl: '' };
 
 export const mockApi = {
@@ -119,6 +140,13 @@ export const mockApi = {
 
   getProgress: () => delay(mock.progress),
   getProgressGoals: () => delay(mock.progressGoals),
+  getBodyWeight: () => delay(bodyWeightView()),
+  addBodyWeight: ({ kg, date }) => saveBodyWeight(null, kg, date),
+  updateBodyWeight: (entryId, { kg, date }) => saveBodyWeight(entryId, kg, date),
+  deleteBodyWeight: (entryId) => {
+    bodyWeights = bodyWeights.filter((e) => e.id !== Number(entryId));
+    return delay(bodyWeightView());
+  },
 
   getCoachExtras: () => delay({ actions: mock.coachQuickActions, planChange: mock.coachPlanChange,
     context: { focusNotes: mock.profile.focusNotes.length, garmin: true } }),

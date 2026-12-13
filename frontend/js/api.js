@@ -127,6 +127,12 @@ const httpApi = {
   // Progress
   getProgress: () => get('/progress'),
   getProgressGoals: () => get('/progress/goals'),
+  // Body weight, optional: { latest: { kg, date, label, change } | null, entries: [{ id, date, label, kg, source }] }
+  // newest first, one entry per day. Every write returns that same shape.
+  getBodyWeight: () => get('/body-weight'),
+  addBodyWeight: (entry) => post('/body-weight', entry), // { kg, date? } (today when no date)
+  updateBodyWeight: (entryId, entry) => put(`/body-weight/${id(entryId)}`, entry),
+  deleteBodyWeight: (entryId) => del(`/body-weight/${id(entryId)}`),
 
   // Coach (AI mode only)
   getCoachExtras: () => get('/coach/extras'),
