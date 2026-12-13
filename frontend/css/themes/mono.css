@@ -1,4 +1,4 @@
-/* Theme "Mono": pure black, white and greys; no colour except the status and muscle colours that carry meaning. Inter throughout.
+/* Theme "Mono muted": black, white and greys; each training type keeps one muted colour so they stay easy to tell apart. Inter throughout.
    Active when <html data-theme="mono">. Only overrides tokens. */
 :root[data-theme="mono"] {
   --bg: #FFFFFF;
@@ -16,14 +16,14 @@
   --accent-weak: #F0F0F0;
   --on-accent: #FFFFFF;
 
-  --strength: #111111;
-  --strength-weak: #F0F0F0;
-  --endurance: #5C5C5C;
-  --endurance-weak: #EDEDED;
-  --mobility: #9A9A9A;
-  --mobility-weak: #F3F3F3;
-  --other: #7A7A7A;
-  --other-weak: #F0F0F0;
+  --strength: #4A5A73;
+  --strength-weak: #E9ECF1;
+  --endurance: #3F7F78;
+  --endurance-weak: #E3EFED;
+  --mobility: #8A6A9E;
+  --mobility-weak: #EFEAF3;
+  --other: #A27A45;
+  --other-weak: #F3EDE3;
   --rest-weak: #F2F2F2;
 
   --display-weight: 600;

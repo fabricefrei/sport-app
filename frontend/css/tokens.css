@@ -111,10 +111,8 @@
   --preview-tide-font: "Figtree", system-ui, sans-serif;
   --preview-peony-1: #FFF1F6; --preview-peony-2: #D61F69; --preview-peony-3: #2563EB;
   --preview-peony-font: "Bricolage Grotesque", system-ui, sans-serif;
-  --preview-mono-1: #FFFFFF; --preview-mono-2: #111111; --preview-mono-3: #9A9A9A;
+  --preview-mono-1: #FFFFFF; --preview-mono-2: #111111; --preview-mono-3: #3F7F78;
   --preview-mono-font: "Inter", system-ui, sans-serif;
-  --preview-paper-ink-1: #F7F6F2; --preview-paper-ink-2: #1A1A1A; --preview-paper-ink-3: #E5484D;
-  --preview-paper-ink-font: "Fraunces", Georgia, serif;
-  --preview-graphite-1: #F5F6F7; --preview-graphite-2: #2563EB; --preview-graphite-3: #2563EB;
-  --preview-graphite-font: "DM Sans", system-ui, sans-serif;
+  --preview-mono-color-1: #FFFFFF; --preview-mono-color-2: #111111; --preview-mono-color-3: #2F6FB5;
+  --preview-mono-color-font: "Inter", system-ui, sans-serif;
 }
