@@ -1,0 +1,4 @@
+.accounts__item { flex-wrap: wrap; }
+.accounts__name { font-weight: 600; }
+.accounts__confirm { flex-basis: 100%; padding-top: var(--s-3); }
+.accounts__error { color: var(--danger); font-size: var(--fs-sm); font-weight: 600; }
