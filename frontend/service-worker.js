@@ -1,7 +1,7 @@
-// Offline cache for the app shell. Static files are served from the cache and refreshed in the
-// background (stale-while-revalidate); /api is never cached, so data is always fresh.
-// Bump CACHE when the file list changes.
-const CACHE = 'sport-app-shell-v1';
+// Offline cache for the app shell. Static files come from the network first, so an update shows up
+// on the next load; the cache is only used when the NAS cannot be reached. /api is never cached.
+// Bump CACHE when the file list changes; the old cache is deleted on activate.
+const CACHE = 'sport-app-shell-v2';
 const SHELL = [
   './',
   'index.html',
@@ -40,11 +40,15 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api')) return;
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      const cached = await cache.match(event.request);
-      const fresh = fetch(event.request)
-        .then((res) => { if (res.ok) cache.put(event.request, res.clone()); return res; })
-        .catch(() => cached);
-      return cached ?? fresh;
+      try {
+        const res = await fetch(event.request, { cache: 'no-cache' });
+        if (res.ok) cache.put(event.request, res.clone());
+        return res;
+      } catch (err) {
+        const cached = await cache.match(event.request);
+        if (cached) return cached;
+        throw err;
+      }
     }),
   );
 });
