@@ -19,7 +19,7 @@ from app.config import get_settings
 from app.models import (
     Exercise, Gym, GymMissingEquipment, Job, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User,
 )
-from app.services import clock, fmt
+from app.services import body_weight, clock, fmt
 from app.services import coach_ai
 from app.services import profile as profile_svc
 from app.services.library import alternatives, muscle_text
@@ -90,15 +90,17 @@ def last_lifts(db: Session, user: User, weeks: int = 10) -> dict[str, dict[str, 
     return out
 
 
-def last_text(sets: list[tuple[float, int]]) -> str:
-    """'80 kg × 6, 6, 6, 5' when every set had the same weight, else '80 × 6, 82.5 × 5'."""
+def last_text(sets: list[tuple[float, int]], added: bool = False) -> str:
+    """'80 kg × 6, 6, 6, 5' when every set had the same weight, else '80 × 6, 82.5 × 5'.
+    With `added` (pull-ups, dips) the weight is on top of body weight: '+10 kg × 6, 6', '+0 × 8, +5 × 6'."""
     if not sets:
         return ""
+    plus = "+" if added else ""
     if len({w for w, _ in sets}) == 1:
         w = sets[0][0]
         reps = ", ".join(str(r) for _, r in sets)
-        return f"{fmt.number(w)} kg × {reps}" if w else f"{reps} reps"
-    return ", ".join(f"{fmt.number(w)} × {r}" for w, r in sets)
+        return f"{plus}{fmt.number(w)} kg × {reps}" if w else f"{reps} reps"
+    return ", ".join(f"{plus}{fmt.number(w)} × {r}" for w, r in sets)
 
 
 def _missing_equipment(db: Session, user: User) -> tuple[Gym | None, set[str]]:
@@ -160,7 +162,7 @@ def build_request(db: Session, user: User, week_start: dt.date, today: dt.date, 
         "already_done_or_started_this_week": [_session_brief(s) for s in this_week
                                               if s.status == "done" or _started(db, s)],
         "last_week": [_session_brief(s) for s in before],
-        "last_logged_sets": {slug: {"date": v["date"].isoformat(), "sets": last_text(v["sets"])}
+        "last_logged_sets": {slug: {"date": v["date"].isoformat(), "sets": last_text(v["sets"], body_weight.share(slug) > 0)}
                              for slug, v in lifts.items()},
         "gym": {"name": gym.name if gym else "", "missing_equipment": sorted(missing)},
         "note_from_user": note,

@@ -1,5 +1,6 @@
 // Progress: each card answers "am I getting closer to what I asked for?"
 import { api } from '../api.js';
+import { renderBodyWeight } from '../components/body-weight.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
 import { $, fill, renderList } from '../utils/dom.js';
 
@@ -12,6 +13,8 @@ const MAP_MUSCLES = {
 
 export async function init(root) {
   const [g, p, weeks] = await Promise.all([api.getProgressGoals(), api.getProgress(), api.getActivityWeeks()]);
+
+  renderBodyWeight($(root, '[data-region="body-weight"]'));
 
   renderList($(root, '[data-region="goals"]'), 'tpl-goal', g.goals, (el, goal) => {
     if (goal.good) el.classList.add('is-good');

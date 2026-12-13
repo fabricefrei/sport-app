@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.context import build_context
 from app.models import Activity, AiCall, Metric, PlannedSession, SessionResult, User
-from app.services import clock, fmt
+from app.services import body_weight, clock, fmt
 from app.services.ai_settings import LABELS, effective_settings
 from app.services.profile import active_focus_notes, get_profile, own_activities
 from app.services.progress import sets_per_group
@@ -26,7 +26,7 @@ NEVER_SENT = [
     "Your name, email and birthday",
     "Where you trained: GPS tracks, places, gym names",
     "The second-by-second heart rate and power recordings (the app works out the summaries from them at home)",
-    "Sleep and body measurements",
+    "Sleep, body measurements and your body weight history (only the latest weight goes out)",
     "Garmin and Withings logins",
     "Other users' data",
 ]
@@ -37,7 +37,8 @@ GROUPS = [  # group title, context keys in it
     ("Goal and week", ["today", "goal", "priorities", "constraints", "equipment_missing", "availability",
                        "own_activities"]),
     ("Focus and check-ins", ["focus_notes"]),
-    ("Training summaries", ["weekly_sets", "recent_sessions", "recent_activities", "power_summary", "hr_summary", "fitness"]),
+    ("Training summaries", ["weekly_sets", "recent_sessions", "recent_activities", "power_summary", "hr_summary", "fitness",
+                             "body_weight"]),
 ]
 
 
@@ -94,6 +95,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
         Metric.user_id == user.id, Metric.metric == metric).order_by(Metric.measured_on.desc(), Metric.id.desc()))
     ftp, vo2, strength = last("ftp"), last("vo2max"), last("strength_score")
     vo2_cycling = last("vo2max_cycling")
+    bw = last(body_weight.METRIC)
     vo2_before = db.scalar(select(Metric).where(
         Metric.user_id == user.id, Metric.metric == "vo2max", Metric.measured_on <= today - dt.timedelta(days=28))
         .order_by(Metric.measured_on.desc(), Metric.id.desc()).limit(1))
@@ -125,6 +127,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
                     **({"vo2max_4_weeks_ago": vo2_before.value} if vo2_before else {}),
                     **({"vo2max_cycling": vo2_cycling.value} if vo2_cycling else {}),
                     **({"strength_score": strength.value} if strength else {})},
+        "body_weight": {"kg": bw.value, "date": bw.measured_on.isoformat()} if bw else {},
     }
 
 
