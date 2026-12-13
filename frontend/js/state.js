@@ -2,7 +2,7 @@
 // User and AI settings come from the backend once it exists; the theme is a per-device choice.
 
 export const state = {
-  user: 'dirk',
+  user: 'alex',
   activeGymId: 'city',
   // 'ai' or 'manual'. Manual means no AI call of any kind (later phase).
   aiMode: 'ai',

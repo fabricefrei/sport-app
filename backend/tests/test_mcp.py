@@ -72,11 +72,11 @@ def test_a_removed_key_stops_working_and_keys_are_per_user(demo, key):
     assert demo.delete(f"/api/mcp/keys/{key_id}").status_code == 404
     other_key = demo.post("/api/mcp/keys", json={}).json()
     assert other_key["keys"][0]["name"] == "AI app"
-    # the other user's key reads the other user's (empty) data, never Dirk's
+    # the other user's key reads the other user's (empty) data, never Alex's
     assert tool(demo, other_key["key"], "get_profile")[0].get("goal", "") == ""
     assert "VO2max" in json.dumps(tool(demo, key, "get_profile")[0])
     demo.post("/api/auth/logout")
-    assert demo.post("/api/auth/login", json={"username": "dirk", "password": "secret-pw"}).status_code == 200
+    assert demo.post("/api/auth/login", json={"username": "alex", "password": "secret-pw"}).status_code == 200
     assert demo.delete(f"/api/mcp/keys/{key_id}").json() == []
     assert rpc(demo, key, "tools/list").status_code == 401
 
@@ -133,7 +133,7 @@ def test_the_mcp_server_has_exactly_the_coach_chats_tools(demo):
     from app.models import User
     from app.services import coach_ai
     with SessionLocal() as db:
-        user = db.query(User).filter_by(username="dirk").one()
+        user = db.query(User).filter_by(username="alex").one()
         assert set(coach_ai.chat_tools(db, user, coach_ai.pending_proposals(db, user), [])) == set(TOOL_NAMES)
 
 
@@ -143,7 +143,7 @@ def test_reads_are_minimised_summaries_and_every_call_is_recorded(demo, key):
     training, is_error = tool(demo, key, "get_recent_training", {"days": 14})
     assert not is_error and {"sessions", "recorded_workouts", "last_logged_sets"} <= set(training)
     sent = json.dumps([tool(demo, key, "get_profile")[0], training])
-    assert "Dirk" not in sent and "dirk" not in sent  # no name leaves the app
+    assert "Alex" not in sent and "alex" not in sent  # no name leaves the app
     found, _ = tool(demo, key, "search_exercises", {"query": "squat"})
     assert found and {"id", "name", "main_muscles", "equipment"} == set(found[0])
     rows = calls(purpose="mcp")[before:]

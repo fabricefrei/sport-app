@@ -76,7 +76,7 @@ def client(migrated):
 def make_user(migrated):
     from app.cli import main
 
-    def _make(username="dirk", password="secret-pw", name="Dirk"):
+    def _make(username="alex", password="secret-pw", name="Alex"):
         assert main(["create-user", username, "--name", name, "--password", password]) == 0
         return username, password
 

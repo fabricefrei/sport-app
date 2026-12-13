@@ -150,7 +150,7 @@ def test_coach_can_read_tools(demo, use):
     assert demo.post("/api/coach/messages", json={"text": "How am I doing?"}).status_code == 200
     results = [r.content for r in fake.calls[1]["messages"][-1].tool_results]
     assert not any(r.is_error for r in fake.calls[1]["messages"][-1].tool_results)
-    assert "goal" in results[0] and "Dirk" not in results[0]
+    assert "goal" in results[0] and "Alex" not in results[0]
 
 
 def test_profile_proposal_is_not_saved_until_confirmed(demo, use):

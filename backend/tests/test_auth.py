@@ -9,18 +9,18 @@ def test_login_me_logout(client, make_user):
     r = client.post("/api/auth/login", json={"username": username, "password": password})
     assert r.status_code == 200
     body = r.json()["user"]
-    assert body["username"] == "dirk" and body["displayName"] == "Dirk" and "id" in body
+    assert body["username"] == "alex" and body["displayName"] == "Alex" and "id" in body
     cookie = r.headers["set-cookie"].lower()
     assert "httponly" in cookie and "samesite=lax" in cookie
 
-    assert client.get("/api/auth/me").json()["user"]["username"] == "dirk"
+    assert client.get("/api/auth/me").json()["user"]["username"] == "alex"
     assert client.post("/api/auth/logout").status_code == 204
     assert client.get("/api/auth/me").status_code == 401
 
 
 def test_wrong_password(client, make_user):
     make_user()
-    r = client.post("/api/auth/login", json={"username": "dirk", "password": "nope"})
+    r = client.post("/api/auth/login", json={"username": "alex", "password": "nope"})
     assert r.status_code == 401
     assert "set-cookie" not in r.headers
     assert client.post("/api/auth/login", json={"username": "x", "password": "y"}).status_code == 401
@@ -36,15 +36,15 @@ def test_expired_session_rejected(client, make_user):
     from app.db import get_engine
 
     make_user()
-    client.post("/api/auth/login", json={"username": "dirk", "password": "secret-pw"})
+    client.post("/api/auth/login", json={"username": "alex", "password": "secret-pw"})
     with get_engine().begin() as c:
         c.execute(text("update auth_sessions set expires_at = now() - interval '1 day'"))
     assert client.get("/api/auth/me").status_code == 401
 
 
 def test_login_ignores_username_case(client, make_user):
-    make_user("dirk", "pw-123456")
-    r = client.post("/api/auth/login", json={"username": "Dirk", "password": "pw-123456"})
+    make_user("alex", "pw-123456")
+    r = client.post("/api/auth/login", json={"username": "Alex", "password": "pw-123456"})
     assert r.status_code == 200
 
 
