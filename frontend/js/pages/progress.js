@@ -41,14 +41,14 @@ export async function init(root) {
     else if (m.sets > m.max) el.classList.add('is-over');
     if (m.focus) el.classList.add('is-focus');
   });
-  const sets = (n) => `${n} ${n === 1 ? 'set' : 'sets'}`;
-  const under = g.muscles.filter((m) => m.sets < m.min).map((m) => `${m.label} is ${sets(m.min - m.sets)} short`);
-  const over = g.muscles.filter((m) => m.sets > m.max).map((m) => `${m.label} is ${sets(m.sets - m.max)} over (more fatigue, no extra gain)`);
+  // One short line: the bars already show each muscle group.
+  const inRange = g.muscles.filter((m) => m.sets >= m.min && m.sets <= m.max).length;
+  const overCount = g.muscles.filter((m) => m.sets > m.max).length;
+  const anySets = g.muscles.some((m) => m.sets > 0);
   fill(root, {
-    focusNote: !g.muscles.length ? 'No weekly ranges yet. They are set with your first plan.' : [
-      under.length ? `So far this week: ${under.join(', ')}.` : '',
-      over.length ? `${over.join(', ')}.` : '',
-    ].filter(Boolean).join(' ') || 'Every muscle group is in its range this week.',
+    focusNote: !g.muscles.length ? 'Ranges come with your first plan.'
+      : !anySets ? 'No gym sets logged this week yet.'
+        : `${inRange} of ${g.muscles.length} muscle groups in range${overCount ? ` · ${overCount} over` : ''}.`,
     consistency: g.consistency,
     reviewDate: p.review.date,
   });
