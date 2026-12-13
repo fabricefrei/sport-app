@@ -13,6 +13,12 @@
 		root * /srv/frontend
 		# Always ask whether a file changed, so an update shows up without clearing the browser.
 		header Cache-Control no-cache
+		# The installed app's colours follow the chosen theme: js/state.js keeps a `theme` cookie.
+		@themedManifest {
+			path /manifest.webmanifest
+			header_regexp theme Cookie (?:^|;\s*)theme=(calm-green|iris|tide|peony|mono)(?:;|$)
+		}
+		rewrite @themedManifest /manifests/{re.theme.1}.webmanifest
 		try_files {path} /index.html
 		file_server
 	}

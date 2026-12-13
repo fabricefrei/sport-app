@@ -15,12 +15,14 @@ export const state = {
 };
 
 export const THEMES = ['iris', 'calm-green', 'tide', 'peony', 'mono'];
+// Phone bars (status bar on top, Android navigation bar at the bottom) take the page background,
+// so they blend in. Keep in step with --bg in each theme and with manifests/<theme>.webmanifest.
 const THEME_COLOUR = {
-  'calm-green': '#0E7C66',
-  iris: '#5847C2',
-  tide: '#0062C4',
-  peony: '#D61F69',
-  mono: '#111111',
+  'calm-green': '#F4F6F4',
+  iris: '#F5F4FB',
+  tide: '#EDF5FA',
+  peony: '#FFF1F6',
+  mono: '#FFFFFF',
 };
 
 export function setUser(user) {
@@ -63,4 +65,8 @@ function applyTheme() {
   document.documentElement.dataset.theme = state.theme;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = THEME_COLOUR[state.theme];
+  // An installed app on Android colours its navigation bar from the manifest, which cannot change from JS.
+  // Caddy reads this cookie and serves manifests/<theme>.webmanifest instead, so the next manifest check
+  // (Chrome does one when the app opens) picks up the theme.
+  document.cookie = `theme=${state.theme}; path=/; max-age=31536000; SameSite=Lax`;
 }
