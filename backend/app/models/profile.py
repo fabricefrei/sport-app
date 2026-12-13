@@ -14,6 +14,8 @@ class Profile(Timestamps, Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = user_fk()
     statement: Mapped[str] = mapped_column(Text, default="")  # goal in own words
+    # When the goal text last changed: "today" or "the first week" in it are read from that day.
+    statement_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     items: Mapped[list[Any]] = mapped_column(JSONB, default=list)  # parsed goals and priorities
     constraints: Mapped[list[Any]] = mapped_column(JSONB, default=list)
     availability: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)  # 7 days: on, slot

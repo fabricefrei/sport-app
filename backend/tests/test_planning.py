@@ -71,7 +71,7 @@ def week(monday, **days):
     """days: mon=[sessions], ...; days not given are rest days."""
     names = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
     return {"week_start": monday.isoformat(), "split": "2 gym days + 2 endurance", "split_reason": "Health and VO2max first.",
-            "understood": ["Health first", "Raise VO2max"], "focus_groups": ["Core"], "confirm": True,
+            "understood": ["Health first", "Raise VO2max"], "focus_groups": ["Core"], "limits": {}, "confirm": True,
             "days": [{"date": (monday + dt.timedelta(days=i)).isoformat(), "sessions": days.get(n, [])} for i, n in enumerate(names)]}
 
 

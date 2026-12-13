@@ -41,7 +41,7 @@ class FocusNoteIn(_Args):
 
 
 class UpdateProfileArgs(_Args):
-    goal: str | None = Field(default=None, max_length=500, description="Goal in the user's own words")
+    goal: str | None = Field(default=None, max_length=2000, description="Goal in the user's own words")
     priorities: list[str] | None = Field(default=None, max_length=8)
     constraints: list[str] | None = Field(default=None, max_length=8, description="Only if the user states one")
     availability: list[DayAvailability] | None = Field(default=None, max_length=7)
@@ -117,6 +117,25 @@ class PlanDay(_Args):
     sessions: list[PlannedSession] = Field(max_length=3, description="Empty list = rest day")
 
 
+class DayRule(_Args):
+    date: dt.date
+    allow: Literal["nothing", "stretch", "easy"] = Field(
+        description="nothing: no session (trip, can't train); stretch: only a short stretch; "
+        "easy: no zone 4-5 work and no leg strength (for example the days before a trip, to arrive fresh)")
+    why: str = Field(min_length=1, max_length=80, description="The user's words this comes from, short")
+
+
+class PlanLimits(_Args):
+    rest_days_per_week: int | None = Field(
+        default=None, ge=0, le=7, description="Days a week without training (a short stretch is fine) the user asked for; "
+        "null if they did not say")
+    ramp_up: bool = Field(default=False, description="true if the user is returning or asked to start gently: "
+                          "this week has at most one hard session and no session over 90 min")
+    day_rules: list[DayRule] = Field(default_factory=list, max_length=21,
+                                     description="Dated wishes from the goal, notes or note_from_user: trips, days off, "
+                                     "'only a stretch today'")
+
+
 class ProposeWeekPlanArgs(_Args):
     week_start: dt.date = Field(description="Monday of the week")
     split: str = Field(min_length=1, max_length=60, description="The week in a few words, e.g. '2 full-body gym days + 3 endurance'")
@@ -127,6 +146,9 @@ class ProposeWeekPlanArgs(_Args):
                                          description="What you understood of the goal, short phrases shown to the user")
     focus_groups: list[MuscleGroup] | None = Field(default=None, max_length=9,
                                                    description="Muscle groups the user's goal and notes emphasise")
+    limits: PlanLimits | None = Field(
+        default=None, description="What the user's words ask of this week: rest days, a gentle start, dated days off. "
+        "The app checks the plan against it.")
     confirm: bool = Field(
         default=False,
         description="false: check the plan and show it to the user, save nothing. true: save it "

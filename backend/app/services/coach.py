@@ -34,7 +34,7 @@ PURPOSES = {"checkin": "Re-plan after check-in", "plan_week": "Weekly planning",
             "profile": "Understand your profile", "weights": "Next weights", "provider_test": "Connection test",
             "mcp": "Request from your AI app (MCP)"}
 GROUPS = [  # group title, context keys in it
-    ("Goal and week", ["today", "goal", "priorities", "constraints", "equipment_missing", "availability",
+    ("Goal and week", ["today", "goal", "goal_written", "priorities", "constraints", "equipment_missing", "availability",
                        "own_activities"]),
     ("Focus and check-ins", ["focus_notes"]),
     ("Training summaries", ["weekly_sets", "recent_sessions", "recent_activities", "power_summary", "hr_summary", "fitness",
@@ -105,6 +105,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
     return {
         "today": today.isoformat(),
         "goal": p.statement if p else "",
+        "goal_written": clock.local(p.statement_at).date().isoformat() if p and p.statement_at else "",
         "priorities": items,
         "constraints": [c for c in (p.constraints if p else []) if isinstance(c, str)],
         "equipment_missing": [m.item for m in db.scalars(select(GymMissingEquipment).where(
