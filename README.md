@@ -55,7 +55,7 @@ Decided 2026-12-12 (revised): every exercise is shown as two black line drawings
 
 ## Screens
 
-Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings: **Calm green** (default, light, sans-serif) and **Warm paper** (cream and terracotta, serif headings), plus **Iris** (violet, Outfit) and **Tide** (ocean blue, Figtree), **Peony** (hot pink, Bricolage Grotesque and DM Sans), and **Mono** (black and white with one colour per training type, Inter). They change only colours and type.
+Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings and named after birds: **Green woodpecker** (default, calm green, Inter), **Lilac-breasted roller** (violet, Outfit), **Kingfisher** (ocean blue, Figtree), **Flamingo** (hot pink, Bricolage Grotesque and DM Sans) and **Magpie** (black and white with one colour per training type, Inter). They change only colours and type.
 
 | Screen | Design |
 | --- | --- |
@@ -168,7 +168,7 @@ sport-app/
 │   ├── css/
 │   │   ├── fonts.css             Bundled fonts (no font services)
 │   │   ├── tokens.css            Colours, spacing, type scale (CSS custom properties)
-│   │   ├── themes/               One file per extra theme, overrides tokens only (e.g. warm-paper.css)
+│   │   ├── themes/               One file per extra theme, overrides tokens only (e.g. tide.css)
 │   │   ├── base.css              Reset and element defaults
 │   │   ├── layout.css            Shell, navigation, grid
 │   │   ├── components.css        Buttons, cards, forms, chips, tables
@@ -186,7 +186,7 @@ sport-app/
 │   │   ├── dev/                  Sample data and a stand-in API (mock-api.js) with the same function names
 │   │   └── utils/                DOM helpers, formatting (dates, weights, durations), coach text (light Markdown)
 │   └── assets/
-│       ├── fonts/            Inter, Fraunces, Outfit, Figtree, DM Sans, Bricolage Grotesque (SIL Open Font License)
+│       ├── fonts/            Inter, Outfit, Figtree, DM Sans, Bricolage Grotesque (SIL Open Font License)
 │       ├── icons/                App icon
 │       ├── everkinetic/          Exercise drawings (CC BY-SA 4.0, see CREDITS.md)
 │       └── svg/muscle-map.svg  Front and back body template, one region per muscle

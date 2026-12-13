@@ -103,8 +103,6 @@
   --hr-line: #15201B;
   /* Fixed previews of each theme (Settings > Design options), the same in every theme */
   --preview-calm-1: #F4F6F4; --preview-calm-2: #0E7C66; --preview-calm-3: #15201B;
-  --preview-paper-1: #F6F1E7; --preview-paper-2: #B4532A; --preview-paper-3: #2F6B7A;
-  --preview-paper-font: "Fraunces", Georgia, serif;
   --preview-iris-1: #F5F4FB; --preview-iris-2: #5847C2; --preview-iris-3: #C04F8A;
   --preview-iris-font: "Outfit", system-ui, sans-serif;
   --preview-tide-1: #EDF5FA; --preview-tide-2: #0062C4; --preview-tide-3: #00A6C0;

@@ -1,4 +1,4 @@
-/* Theme "Tide": after Tide Guide (Apple Design Award 2026, Visuals and Graphics): sea-tinted paper, ocean blue, bright aqua. Figtree throughout.
+/* Theme "Kingfisher": after Tide Guide (Apple Design Award 2026, Visuals and Graphics): sea-tinted paper, ocean blue, bright aqua. Figtree throughout.
    Active when <html data-theme="tide">. Only overrides tokens. */
 :root[data-theme="tide"] {
   --bg: #EDF5FA;

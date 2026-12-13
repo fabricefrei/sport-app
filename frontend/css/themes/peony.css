@@ -1,4 +1,4 @@
-/* Theme "Peony": pink paper, vivid peony pink, clear blue endurance. Bricolage Grotesque headings, DM Sans text.
+/* Theme "Flamingo": pink paper, vivid peony pink, clear blue endurance. Bricolage Grotesque headings, DM Sans text.
    Active when <html data-theme="peony">. Only overrides tokens. */
 :root[data-theme="peony"] {
   --bg: #FFF1F6;

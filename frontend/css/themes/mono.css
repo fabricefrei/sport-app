@@ -1,4 +1,4 @@
-/* Theme "Mono": black, white and greys; gym is black, and endurance, stretching and other sessions each get one clear colour. Inter throughout.
+/* Theme "Magpie": black, white and greys; gym is black, and endurance, stretching and other sessions each get one clear colour. Inter throughout.
    Active when <html data-theme="mono">. Only overrides tokens. */
 :root[data-theme="mono"] {
   --bg: #FFFFFF;

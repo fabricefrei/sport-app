@@ -35,15 +35,11 @@
 .settings__choice.is-selected { border-color: var(--accent); background: var(--accent-weak); }
 .settings__choice-title { font-weight: 700; }
 /* Previews show each theme's own font and colours, whatever theme is active */
-.settings__choice-title--serif { font-family: var(--preview-paper-font); font-weight: 650; }
 .settings__swatch { display: flex; gap: 3px; margin-bottom: var(--s-1); }
 .settings__swatch span { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); }
 .settings__swatch--calm-green span:nth-child(1) { background: var(--preview-calm-1); }
 .settings__swatch--calm-green span:nth-child(2) { background: var(--preview-calm-2); }
 .settings__swatch--calm-green span:nth-child(3) { background: var(--preview-calm-3); }
-.settings__swatch--warm-paper span:nth-child(1) { background: var(--preview-paper-1); }
-.settings__swatch--warm-paper span:nth-child(2) { background: var(--preview-paper-2); }
-.settings__swatch--warm-paper span:nth-child(3) { background: var(--preview-paper-3); }
 
 @media (max-width: 600px) {
   .settings__choices { grid-template-columns: minmax(0, 1fr); }

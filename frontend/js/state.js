@@ -14,10 +14,9 @@ export const state = {
   theme: 'calm-green',
 };
 
-export const THEMES = ['calm-green', 'warm-paper', 'iris', 'tide', 'peony', 'mono'];
+export const THEMES = ['calm-green', 'iris', 'tide', 'peony', 'mono'];
 const THEME_COLOUR = {
   'calm-green': '#0E7C66',
-  'warm-paper': '#B4532A',
   iris: '#5847C2',
   tide: '#0062C4',
   peony: '#D61F69',
