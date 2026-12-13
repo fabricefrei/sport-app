@@ -137,6 +137,7 @@ sport-app/
 ├── LICENSE                       MIT for the code; drawings, texts and fonts keep their own licences
 ├── CLAUDE.md                     Instructions for Claude Code working in this repo
 ├── docker-compose.yml            Builds the images from this folder (frontend and data are baked in)
+├── .github/workflows/images.yml  Builds and publishes both images on every change to main
 ├── .dockerignore                 The build context is the repo root; only what the images need
 ├── .env.example                  Every setting, no real secrets
 ├── Caddyfile
@@ -326,18 +327,20 @@ tailscale serve --bg 443 http://localhost:8080
 
 On start the api runs the migrations, then creates `APP_USER` if it does not exist yet. The user starts empty: the first screen asks for the goal and the training days, and the coach plans from that. `SEED_SAMPLE_DATA=true` loads a demo week instead, for looking around; "Start over" in Settings (or `docker compose exec api python -m app.cli clear-data <user>`) removes it again. Later starts leave the data alone. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`. Reset the demo week: `docker compose exec api python -m app.cli seed-sample <name>`.
 
-### Straight from GitHub, without copying files
+### Ready-made images, without copying files
 
-Docker can build the images from the repository itself, so a NAS needs only a compose file and a `.env`. In `docker-compose.yml`, replace each `context: .` with the repository address and branch, and keep the rest:
+On every change to `main`, a GitHub Action (`.github/workflows/images.yml`) builds both images and publishes them as `ghcr.io/fabricefrei/sport-app-api:latest` and `ghcr.io/fabricefrei/sport-app-web:latest`. A NAS then needs only a compose file and a `.env`: in `docker-compose.yml`, replace each `build:` block with the image and let every start look for a newer one:
 
 ```yaml
-    build:
-      context: https://github.com/fabricefrei/sport-app.git#main
-      dockerfile: backend/Dockerfile     # frontend/Dockerfile for caddy
-    pull_policy: build                   # every "up" fetches main and rebuilds what changed
+  api:      # and worker
+    image: ghcr.io/fabricefrei/sport-app-api:latest
+    pull_policy: always
+  caddy:
+    image: ghcr.io/fabricefrei/sport-app-web:latest
+    pull_policy: always
 ```
 
-An update is then `docker compose up -d` (or Up in a compose GUI). The host needs `git` for Docker to fetch the repository.
+An update is then `docker compose up -d` (or Up in a compose GUI).
 
 ## Licence
 
