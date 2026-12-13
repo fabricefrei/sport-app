@@ -66,7 +66,7 @@ Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile firs
 | Session done | Summary after a gym session (see Running session above). |
 | Workout (run, ride) | Steps with zones and targets; after the workout, heart rate and power against the plan. Without a recording it can be marked as done by hand (minutes, optional distance and heart rate) and unmarked again; a recording that arrives later replaces the hand entry. |
 | Exercise | Start and end drawings crossfading, the muscle map, what it does, how to do it, common mistakes, easier and harder variants. |
-| Coach | Header pinned at the top, message bubble resting at the bottom. The conversation so far is shown again when you come back. Quick actions (change goal or time, plan around a trip, sick or hurt, why this weight, add a sport or class), and changes to the profile or the week shown as cards with Apply: nothing changes before that. |
+| Coach | One screen the size of the display: header at the top, the conversation scrolls in between, the message box at the bottom (on the keyboard while typing; the tab bar comes back as soon as the keyboard closes). The box grows with the text. Coach answers show lists and bold text. The conversation so far is shown again when you come back. Changes to the profile or the week are shown as cards with Apply: nothing changes before that. |
 | Progress | Goal tiles, sets this week with ranges and body map, consistency calendar, past workouts. |
 | Me | A short menu of sub-screens: goal (Edit opens Setup), week (tap a day on or off, change times in Setup), sports and classes, focus notes and complaints (typed in directly or told to the coach), devices, activities (with FIT upload), what the coach sees, gyms (add, remove, equipment). Settings sit behind a gear at the top right. |
 | Settings | Planning mode, AI provider and model, connections, theme, and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
@@ -180,10 +180,11 @@ sport-app/
 │   │   ├── config.js             USE_SAMPLE_DATA: false = real API, true = sample data
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
+│   │   ├── keyboard.js           Visible screen height and whether the phone keyboard is open
 │   │   ├── components/           Reusable UI: sheet, toast, muscle-map, line-figure, exercise-visual, mini-session, add-activity, plan-job
 │   │   ├── pages/                One module per page, same names as pages/; exports init()
 │   │   ├── dev/                  Sample data and a stand-in API (mock-api.js) with the same function names
-│   │   └── utils/                DOM helpers, formatting (dates, weights, durations)
+│   │   └── utils/                DOM helpers, formatting (dates, weights, durations), coach text (light Markdown)
 │   └── assets/
 │       ├── fonts/            Inter, Fraunces (SIL Open Font License)
 │       ├── icons/                App icon
