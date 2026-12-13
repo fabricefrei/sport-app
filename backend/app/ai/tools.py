@@ -169,6 +169,30 @@ class ProposeWeekPlanArgs(_Args):
         return self
 
 
+class ApproachLine(_Args):
+    kind: Literal["strength", "endurance", "mobility", "rest"]
+    per_week: int = Field(ge=0, le=14, description="Sessions (or rest days) a week")
+    minutes: str = Field(default="", max_length=30, description="Typical length, e.g. '45-60 min'; empty for rest")
+    detail: str = Field(min_length=1, max_length=160, description="What it contains, e.g. 'full body + core and neck'")
+    why: str = Field(min_length=1, max_length=200, description="One plain sentence: why, for this user")
+
+
+class ProposeApproachArgs(_Args):
+    summary: str = Field(min_length=1, max_length=300, description="One or two sentences that open the card")
+    understood: list[str] = Field(min_length=1, max_length=6,
+                                  description="What you understood from the user's words: goals, priorities, limits")
+    week: list[ApproachLine] = Field(min_length=1, max_length=6, description="The weekly structure you suggest")
+    questions: list[str] = Field(default_factory=list, max_length=2,
+                                 description="Only what is open and changes the week; usually none")
+    focus_groups: list[MuscleGroup] = Field(default_factory=list, max_length=9,
+                                            description="Muscle groups the goal emphasises")
+    confirm: bool = Field(
+        default=False,
+        description="false: show it to the user as a card, save nothing. true: save the approach the user has seen "
+        "and agreed to (only after they agreed).",
+    )
+
+
 class SetNextWeightsArgs(_Args):
     exercise: str = Field(min_length=1, max_length=80)
     weight_kg: float = Field(ge=0, le=MAX_WEIGHT_KG)
@@ -322,6 +346,13 @@ _TOOLS = [
         "Own activities are fixed: plan around them, never move them. With confirm=false the app checks the plan "
         "and shows it, saving nothing; confirm=true saves it.",
         ProposeWeekPlanArgs,
+    ),
+    Tool(
+        "propose_approach",
+        "Show the user what you understood of their goal and the weekly structure you suggest (how often strength, "
+        "endurance, mobility and rest, with reasons), before any plan is made. Weekly plans follow the agreed "
+        "approach. With confirm=false the app shows it as a card; confirm=true saves the one the user agreed to.",
+        ProposeApproachArgs,
     ),
     Tool(
         "set_next_weights",

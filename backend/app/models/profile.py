@@ -21,6 +21,9 @@ class Profile(Timestamps, Base):
     availability: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)  # 7 days: on, slot
     # Weekly sets per muscle group, in display order: [{"label": "Core", "min": 8, "max": 14, "focus": true}]
     muscle_targets: Mapped[list[Any]] = mapped_column(JSONB, default=list)
+    # The weekly structure the user agreed with the coach before planning (services/approach.py); weekly plans
+    # follow it, so a replan does not work it out again. None until agreed. Plain data: manual mode can write it too.
+    approach: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     # When the user last changed what a plan is made from (goal, days, notes, gyms, own activities).
     # A plan saved before that is shown as out of date. Not `updated_at`: saving a plan writes the profile too.
     changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

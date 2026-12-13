@@ -74,3 +74,7 @@
 .me__call { display: grid; gap: 2px; padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
 .me__call:last-child { border-bottom: 0; padding-bottom: 0; }
 .me__call-head { display: flex; justify-content: space-between; gap: var(--s-2); }
+/* The weekly approach agreed with the coach */
+.me__agreed { font-weight: 400; color: var(--muted); }
+.me__approach { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
+.me__approach-line { display: flex; flex-direction: column; gap: 2px; padding-left: var(--s-3); border-left: 3px solid var(--accent); font-size: var(--fs-sm); }

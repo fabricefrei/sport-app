@@ -38,6 +38,9 @@ ALLOWED: dict[str, Any] = {
     "fitness": {"obj": {"vo2max": "num", "vo2max_4_weeks_ago": "num", "vo2max_cycling": "num",
                         "strength_score": "num"}},
     "body_weight": {"obj": {"kg": "num", "date": "str"}},  # the latest entry only, never the history
+    # the weekly structure the user agreed with the coach (services/approach.py)
+    "approach": {"obj": {"agreed": "str", "week": {"list": {"kind": "str", "per_week": "int", "minutes": "str",
+                                                           "detail": "str"}}}},
 }
 
 LABELS = {
@@ -51,6 +54,7 @@ LABELS = {
     "power_summary": "Power summary (no second-by-second data)",
     "hr_summary": "Heart rate summary (no second-by-second data)", "fitness": "Fitness metrics (VO2max, strength score)",
     "body_weight": "Body weight (latest entry only, for pull-ups, dips and push-ups)",
+    "approach": "The weekly approach you agreed with the coach",
 }
 
 

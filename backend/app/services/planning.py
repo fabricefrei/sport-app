@@ -466,9 +466,10 @@ def save_plan(db: Session, user: User, args: Any, rows: list[dict[str, Any]], to
     if p is None:
         p = Profile(user_id=user.id)
         db.add(p)
-    if args.understood:
+    # With an agreed approach, what was understood and the focus groups come from it, not from each plan.
+    if args.understood and not p.approach:
         p.items = [{"label": x.strip()} for x in args.understood if x.strip()]
-    if args.focus_groups is not None or not p.muscle_targets:
+    if (args.focus_groups is not None and not p.approach) or not p.muscle_targets:
         p.muscle_targets = muscle_targets(list(args.focus_groups or []))
     week.updated_at = now  # newer than the profile's last change: not out of date
     db.commit()
@@ -514,7 +515,7 @@ def generate(db: Session, user: User, week_start: dt.date, note: str = "") -> di
 
     coach_ai._run(db, user, "plan_week", request, {"propose_week_plan": propose}, system=planner.load_prompt("plan_week"),
                   timeout=get_settings().ai_plan_timeout_seconds, tools=tool_defs(["propose_week_plan"]), max_rounds=5,
-                  max_invalid_rounds=4, max_tokens=32000)
+                  max_invalid_rounds=4, max_tokens=32000, stop_after=frozenset({"propose_week_plan"}))
     if not saved:
         raise coach_ai.AiUnavailable("The coach answered without a plan, so nothing was saved. Try again.")
     return saved
@@ -585,6 +586,9 @@ def auto_plan(db: Session, user: User, now: dt.datetime | None = None) -> str | 
     today = now.date()
     if not coach_ai.ai_on(db, user) or not ready(db, user):
         return None
+    from app.services import approach
+    if approach.pending(db, user) is not None:
+        return None  # the coach's suggestion waits for the user's answer: no plan over their head
     cur = clock.monday(today)
     wanted = [cur] + ([cur + dt.timedelta(weeks=1)] if today.weekday() == 6 and now.hour >= 16 else [])
     for week_start in wanted:
@@ -600,6 +604,17 @@ def auto_plan(db: Session, user: User, now: dt.datetime | None = None) -> str | 
             run_job(job_id)
             return week_start.isoformat()
     return None
+
+
+def plan_after_approach(db: Session, user: User) -> tuple[dict[str, Any] | None, int | None]:
+    """The user agreed an approach: plan this week from today (on a Sunday the coming week) in the background.
+    Returns (job view, job id to run) like start_job; (None, None) when planning cannot start."""
+    today = clock.today()
+    week_start = clock.monday(today) + dt.timedelta(weeks=1 if today.weekday() == 6 else 0)
+    try:
+        return start_job(db, user, week_start)
+    except coach_ai.AiError:
+        return None, None
 
 
 def delete_plan(db: Session, user: User, week_start: dt.date) -> None:

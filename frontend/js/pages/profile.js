@@ -35,6 +35,16 @@ export async function init(root, params = []) {
   $(root, '[data-detail]').hidden = !section;
   root.querySelectorAll('[data-section]').forEach((el) => { el.hidden = el.dataset.section !== section; });
   renderList($(root, '[data-region="parsed"]'), 'tpl-me-parsed', profile.parsed);
+  // The weekly structure agreed with the coach before planning; every weekly plan follows it.
+  const approach = profile.approach;
+  $(root, '[data-region="approach-box"]').hidden = !approach;
+  if (approach) {
+    fill(root, { agreedOn: approach.agreedOn ? `(${approach.agreedOn})` : '' });
+    renderList($(root, '[data-region="approach"]'), 'tpl-me-approach', approach.week.map((w) => ({
+      head: [w.label, w.times, w.minutes].filter(Boolean).join(' · '),
+      detail: w.detail,
+    })));
+  }
 
   renderList($(root, '[data-region="days"]'), 'tpl-me-day', extra.days, (el, d) => {
     const btn = $(el, '.me__day');

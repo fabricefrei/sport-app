@@ -69,3 +69,14 @@ textarea.coachx__input {
   .coachx > .page__header { margin: calc(-1 * var(--s-5)) calc(-1 * var(--s-4)) 0; padding-inline: var(--s-4); }
 }
 .bubble.is-waiting { color: var(--muted); font-style: italic; }
+
+/* The coach's suggestion before planning: understood, the week line by line with its reason, open questions. */
+.approach-card__understood { list-style: disc; padding-left: var(--s-5); display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--fs-sm); }
+.approach-card__week { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
+.approach-line { display: flex; flex-direction: column; gap: 2px; padding-left: var(--s-3); border-left: 3px solid var(--accent); font-size: var(--fs-sm); }
+.approach-line[data-kind="rest"] { border-left-color: var(--line); }
+.approach-line__head { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); }
+.approach-line__minutes { color: var(--muted); }
+.approach-line__minutes:empty { display: none; }
+.approach-line__why { color: var(--muted); }
+.bubble--coach:has(.approach-card) { max-width: 100%; } /* the suggestion is read line by line: give it the width */
