@@ -55,7 +55,7 @@ Decided 2026-12-12 (revised): every exercise is shown as two black line drawings
 
 ## Screens
 
-Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings and named after birds: **Green woodpecker** (default, calm green, Inter), **Lilac-breasted roller** (violet, Outfit), **Kingfisher** (ocean blue, Figtree), **Flamingo** (hot pink, Bricolage Grotesque and DM Sans) and **Magpie** (black and white with one colour per training type, Inter). They change only colours and type.
+Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings and named after birds: **Lilac-breasted roller** (default, violet, Outfit), **Green woodpecker** (calm green, Inter), **Kingfisher** (ocean blue, Figtree), **Flamingo** (hot pink, Bricolage Grotesque and DM Sans) and **Magpie** (black and white with one colour per training type, Inter). They change only colours and type; Settings shows each one as a small bird in its colours.
 
 | Screen | Design |
 | --- | --- |
