@@ -6,13 +6,15 @@ from __future__ import annotations
 from typing import Any
 
 MAX_TEXT = 500
+MAX_GOAL = 2000  # the goal text is the user's whole brief (setup allows 2000 characters): never cut it
 MAX_ITEMS = 50
 
-# spec: "str" | "int" | "num" | "bool" | "strs" (list of str) | "nums" (map str -> number)
+# spec: "str" | "text" (long str, up to MAX_GOAL) | "int" | "num" | "bool" | "strs" (list of str) | "nums" (map str -> number)
 #       | {"list": {field: spec}} | {"obj": {field: spec}}
 ALLOWED: dict[str, Any] = {
     "today": "str",
-    "goal": "str",
+    "goal": "text",
+    "goal_written": "str",  # the day the goal text was written: "today" or "this week" in it mean that day
     "priorities": "strs",
     "constraints": "strs",
     "equipment_missing": "strs",
@@ -39,7 +41,8 @@ ALLOWED: dict[str, Any] = {
 }
 
 LABELS = {
-    "today": "Today's date", "goal": "Your goal (your own words)", "priorities": "Priorities",
+    "today": "Today's date", "goal": "Your goal (your own words)",
+    "goal_written": "The day you wrote your goal", "priorities": "Priorities",
     "constraints": "Constraints you entered", "equipment_missing": "Equipment marked missing",
     "availability": "Training days (and a time limit where you set one)", "focus_notes": "Focus notes and complaints",
     "own_activities": "Your own activities", "weekly_sets": "Sets per muscle this week",
@@ -52,6 +55,8 @@ LABELS = {
 
 
 def _scalar(v: Any, kind: str) -> Any:
+    if kind == "text":
+        return v[:MAX_GOAL] if isinstance(v, str) else None
     ok = {"str": str, "bool": bool, "int": int, "num": (int, float)}[kind]
     if isinstance(v, bool) and kind in ("int", "num"):
         return None

@@ -291,7 +291,7 @@ def check_plan(db: Session, user: User, args: Any, today: dt.date, must_list: li
                     problems.append(str(err))
             row["content"] = {"exercises": entries}
             out.append(row)
-    problems += week_rules(db, user, args.week_start, out, listed)
+    problems += week_rules(db, user, args.week_start, out, listed, getattr(args, "limits", None), today)
     if not problems and must_list and not out:
         problems.append("The plan has no session at all. Plan at least the days the user can train.")
     if problems:
@@ -337,8 +337,8 @@ def _sets_by_group(db: Session, sessions: list[dict[str, Any]]) -> dict[str, int
     return out
 
 
-def week_rules(db: Session, user: User, week_start: dt.date, rows: list[dict[str, Any]], listed: set[dt.date]
-               ) -> list[str]:
+def week_rules(db: Session, user: User, week_start: dt.date, rows: list[dict[str, Any]], listed: set[dt.date],
+               limits: Any = None, today: dt.date | None = None) -> list[str]:
     """Rules for the whole week: the proposed sessions plus what stays (done, started or on days not listed)."""
     kept = [{"date": s.date, "kind": s.kind, "title": s.title, "minutes": s.minutes, "content": s.content or {}}
             for s in db.scalars(select(PlannedSession).where(
@@ -373,7 +373,53 @@ def week_rules(db: Session, user: User, week_start: dt.date, rows: list[dict[str
         problems.append(f"The week has {quads} quad sets but only {hams} hamstring sets. Keep the legs balanced: "
                         "at least half as many hamstring sets as quad sets (Romanian deadlift, leg curl, hip hinge); "
                         "cyclists need the hamstrings and glutes too.")
+    if limits is not None:
+        problems += limit_problems(db, user, week_start, rows, week, hard, limits, today or clock.today())
     return problems
+
+
+def limit_problems(db: Session, user: User, week_start: dt.date, rows: list[dict[str, Any]], week: list[dict[str, Any]],
+                   hard: dict[dt.date, list[str]], limits: Any, today: dt.date) -> list[str]:
+    """The plan keeps what the coach itself read from the user's words (the `limits` of propose_week_plan):
+    dated days off, rest days a week and a gentle start."""
+    out: list[str] = []
+    days = [d for d in (week_start + dt.timedelta(days=i) for i in range(7)) if d >= today]
+    by_day: dict[dt.date, list[dict[str, Any]]] = {}
+    for r in week:
+        by_day.setdefault(r["date"], []).append(r)
+
+    def leg_sets(rs: list[dict[str, Any]]) -> int:
+        g = _sets_by_group(db, rs)
+        return sum(g.get(m, 0) for m in LEGS)
+
+    for rule in limits.day_rules:
+        if rule.date not in days:
+            continue
+        mine = [r for r in rows if r["date"] == rule.date]
+        when = f"{rule.date} ({rule.why.strip()})"
+        if rule.allow == "nothing" and mine:
+            out.append(f"{when}: the user cannot train that day, so leave it without sessions.")
+        elif rule.allow == "stretch" and (any(r["kind"] != "mobility" for r in mine)
+                                          or sum(r["minutes"] for r in mine) > STRETCH_ON_OFF_DAY_MINUTES):
+            out.append(f"{when}: only a stretch of up to {STRETCH_ON_OFF_DAY_MINUTES} min that day.")
+        elif rule.allow == "easy" and (any(r["kind"] == "endurance" and _hard(r["content"].get("steps", [])) for r in mine)
+                                       or leg_sets([r for r in mine if r["kind"] == "strength"])):
+            out.append(f"{when}: keep that day easy, no zone 4-5 work and no leg strength.")
+
+    if limits.rest_days_per_week:
+        need = int(limits.rest_days_per_week * len(days) / 7 + 0.5)
+        own = {d for d in days if own_on(db, user, d)}
+        rest = [d for d in days if d not in own and all(r["kind"] == "mobility" for r in by_day.get(d, []))]
+        if len(rest) < need:
+            out.append(f"The user wants {limits.rest_days_per_week} rest days a week: {need} of the days from {days[0]} "
+                       f"need to be rest days (no session or only a stretch), the plan has {len(rest)}.")
+
+    if limits.ramp_up:
+        if len(hard) > 1:
+            out.append(f"The user asked to start gently: at most one hard session this week, the plan has {len(hard)}.")
+        out += [f"{r['date']} {r['title']!r} lasts {r['minutes']} min: in a gentle start no session is over 90 min."
+                for r in rows if r["minutes"] > 90]
+    return out
 
 
 def preview(db: Session, user: User, args: Any, rows: list[dict[str, Any]]) -> list[dict[str, str]]:
@@ -459,6 +505,9 @@ def generate(db: Session, user: User, week_start: dt.date, note: str = "") -> di
     def propose(a: Any) -> dict[str, Any]:
         if a.week_start != week_start:
             raise ToolRejected(f"week_start must be {week_start.isoformat()}.")
+        if a.limits is None:
+            raise ToolRejected("Fill 'limits' from the user's words (rest days a week, a gentle start, dated days off; "
+                               "empty values if they said nothing) and call propose_week_plan again.")
         rows = check_plan(db, user, a, today, must_list=days)
         saved.update(save_plan(db, user, a, rows, today))
         return saved

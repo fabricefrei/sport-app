@@ -110,6 +110,7 @@ def set_statement(db: Session, user: User, statement: str) -> dict[str, Any]:
     p = touch(db, user)
     if statement.strip() != (p.statement or "").strip():
         p.items = []
+        p.statement_at = clock.now()
     p.statement = statement.strip()
     db.commit()
     return profile_view(db, user)
@@ -190,6 +191,8 @@ def apply_profile_fields(db: Session, user: User, fields: dict[str, Any]) -> Non
     """Save a confirmed profile proposal (the update_profile tool's fields). Focus notes are added, never replaced."""
     p = touch(db, user)
     if fields.get("goal"):
+        if fields["goal"].strip() != (p.statement or "").strip():
+            p.statement_at = clock.now()
         p.statement = fields["goal"]
     if fields.get("priorities") is not None:
         p.items = [{"label": x} for x in fields["priorities"]]
