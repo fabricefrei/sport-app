@@ -54,7 +54,7 @@
    and its text gives way first; after a check-in the changes replace the description. */
 @media (max-width: 820px) {
   .focus {
-    height: calc(var(--screen-h) - var(--s-5) - 104px);
+    height: calc(var(--screen-h) - var(--s-5) - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     gap: var(--s-4); overflow: hidden;
   }
   .focus__greeting { font-size: var(--fs-lg); }
