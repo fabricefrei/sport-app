@@ -1,0 +1,45 @@
+/* Theme "Graphite": cool greys and graphite text; one blue only for buttons and links. DM Sans throughout.
+   Active when <html data-theme="graphite">. Only overrides tokens. */
+:root[data-theme="graphite"] {
+  --bg: #F5F6F7;
+  --surface: #FFFFFF;
+  --surface-2: #ECEEF0;
+  --text: #1C1F23;
+  --muted: #676D75;
+  --line: #E1E4E8;
+  --range-under: #C9821A;
+  --range-good: #2E8B57;
+  --range-good-weak: #E3F1E8;
+  --range-over: #2563EB;
+  --accent: #2563EB;
+  --accent-strong: #1D4ED8;
+  --accent-weak: #E8EEFC;
+  --on-accent: #FFFFFF;
+
+  --strength: #3A3F46;
+  --strength-weak: #ECEEF0;
+  --endurance: #6B727B;
+  --endurance-weak: #ECEEF0;
+  --mobility: #9AA0A8;
+  --mobility-weak: #F1F2F4;
+  --other: #80868E;
+  --other-weak: #ECEEF0;
+  --rest-weak: #ECEEF0;
+
+  --font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.02em;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 2px rgba(28, 31, 35, 0.05);
+
+  --muscle-base: #E1E4E8;
+  --muscle-primary: #2563EB;
+  --muscle-secondary: #A9C1F5;
+  --figure-bg: #F5F6F7;
+  --figure-far: #ECEEF0;
+  --figure-floor: #E1E4E8;
+  --hr-line: #1C1F23;
+}

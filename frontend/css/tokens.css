@@ -109,12 +109,12 @@
   --preview-iris-font: "Outfit", system-ui, sans-serif;
   --preview-tide-1: #EDF5FA; --preview-tide-2: #0062C4; --preview-tide-3: #00A6C0;
   --preview-tide-font: "Figtree", system-ui, sans-serif;
-  --preview-rose-quartz-1: #FBF3F5; --preview-rose-quartz-2: #B5446E; --preview-rose-quartz-3: #3E6FA8;
-  --preview-rose-quartz-font: "Nunito", system-ui, sans-serif;
   --preview-peony-1: #FFF1F6; --preview-peony-2: #D61F69; --preview-peony-3: #2563EB;
   --preview-peony-font: "Bricolage Grotesque", system-ui, sans-serif;
-  --preview-blush-wine-1: #FAF0F0; --preview-blush-wine-2: #9E2A55; --preview-blush-wine-3: #3C7A73;
-  --preview-blush-wine-font: "Fraunces", Georgia, serif;
-  --preview-flamingo-1: #FFF4F3; --preview-flamingo-2: #D63C63; --preview-flamingo-3: #23407A;
-  --preview-flamingo-font: "Manrope", system-ui, sans-serif;
+  --preview-mono-1: #FFFFFF; --preview-mono-2: #111111; --preview-mono-3: #9A9A9A;
+  --preview-mono-font: "Inter", system-ui, sans-serif;
+  --preview-paper-ink-1: #F7F6F2; --preview-paper-ink-2: #1A1A1A; --preview-paper-ink-3: #E5484D;
+  --preview-paper-ink-font: "Fraunces", Georgia, serif;
+  --preview-graphite-1: #F5F6F7; --preview-graphite-2: #2563EB; --preview-graphite-3: #2563EB;
+  --preview-graphite-font: "DM Sans", system-ui, sans-serif;
 }

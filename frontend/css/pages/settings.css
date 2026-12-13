@@ -72,19 +72,19 @@
 .settings__swatch--tide span:nth-child(1) { background: var(--preview-tide-1); }
 .settings__swatch--tide span:nth-child(2) { background: var(--preview-tide-2); }
 .settings__swatch--tide span:nth-child(3) { background: var(--preview-tide-3); }
-.settings__choice-title--rose-quartz { font-family: var(--preview-rose-quartz-font); font-weight: 800; }
-.settings__swatch--rose-quartz span:nth-child(1) { background: var(--preview-rose-quartz-1); }
-.settings__swatch--rose-quartz span:nth-child(2) { background: var(--preview-rose-quartz-2); }
-.settings__swatch--rose-quartz span:nth-child(3) { background: var(--preview-rose-quartz-3); }
 .settings__choice-title--peony { font-family: var(--preview-peony-font); font-weight: 750; }
 .settings__swatch--peony span:nth-child(1) { background: var(--preview-peony-1); }
 .settings__swatch--peony span:nth-child(2) { background: var(--preview-peony-2); }
 .settings__swatch--peony span:nth-child(3) { background: var(--preview-peony-3); }
-.settings__choice-title--blush-wine { font-family: var(--preview-blush-wine-font); font-weight: 650; }
-.settings__swatch--blush-wine span:nth-child(1) { background: var(--preview-blush-wine-1); }
-.settings__swatch--blush-wine span:nth-child(2) { background: var(--preview-blush-wine-2); }
-.settings__swatch--blush-wine span:nth-child(3) { background: var(--preview-blush-wine-3); }
-.settings__choice-title--flamingo { font-family: var(--preview-flamingo-font); font-weight: 800; }
-.settings__swatch--flamingo span:nth-child(1) { background: var(--preview-flamingo-1); }
-.settings__swatch--flamingo span:nth-child(2) { background: var(--preview-flamingo-2); }
-.settings__swatch--flamingo span:nth-child(3) { background: var(--preview-flamingo-3); }
+.settings__choice-title--mono { font-family: var(--preview-mono-font); font-weight: 600; }
+.settings__swatch--mono span:nth-child(1) { background: var(--preview-mono-1); }
+.settings__swatch--mono span:nth-child(2) { background: var(--preview-mono-2); }
+.settings__swatch--mono span:nth-child(3) { background: var(--preview-mono-3); }
+.settings__choice-title--paper-ink { font-family: var(--preview-paper-ink-font); font-weight: 600; }
+.settings__swatch--paper-ink span:nth-child(1) { background: var(--preview-paper-ink-1); }
+.settings__swatch--paper-ink span:nth-child(2) { background: var(--preview-paper-ink-2); }
+.settings__swatch--paper-ink span:nth-child(3) { background: var(--preview-paper-ink-3); }
+.settings__choice-title--graphite { font-family: var(--preview-graphite-font); font-weight: 700; }
+.settings__swatch--graphite span:nth-child(1) { background: var(--preview-graphite-1); }
+.settings__swatch--graphite span:nth-child(2) { background: var(--preview-graphite-2); }
+.settings__swatch--graphite span:nth-child(3) { background: var(--preview-graphite-3); }

@@ -14,16 +14,16 @@ export const state = {
   theme: 'calm-green',
 };
 
-export const THEMES = ['calm-green', 'warm-paper', 'iris', 'tide', 'rose-quartz', 'peony', 'blush-wine', 'flamingo'];
+export const THEMES = ['calm-green', 'warm-paper', 'iris', 'tide', 'peony', 'mono', 'paper-ink', 'graphite'];
 const THEME_COLOUR = {
   'calm-green': '#0E7C66',
   'warm-paper': '#B4532A',
   iris: '#5847C2',
   tide: '#0062C4',
-  'rose-quartz': '#B5446E',
   peony: '#D61F69',
-  'blush-wine': '#9E2A55',
-  flamingo: '#D63C63',
+  mono: '#111111',
+  'paper-ink': '#1A1A1A',
+  graphite: '#2563EB',
 };
 
 export function setUser(user) {

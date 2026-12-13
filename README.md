@@ -55,7 +55,7 @@ Decided 2026-12-12 (revised): every exercise is shown as two black line drawings
 
 ## Screens
 
-Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings: **Calm green** (default, light, sans-serif) and **Warm paper** (cream and terracotta, serif headings), plus **Iris** (violet, Outfit) and **Tide** (ocean blue, Figtree), and four rose and pink candidates to choose from: **Rose quartz** (Nunito), **Peony** (Bricolage Grotesque and DM Sans), **Blush and wine** (Fraunces headings) and **Flamingo** (Manrope). They change only colours and type.
+Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings: **Calm green** (default, light, sans-serif) and **Warm paper** (cream and terracotta, serif headings), plus **Iris** (violet, Outfit) and **Tide** (ocean blue, Figtree), **Peony** (hot pink, Bricolage Grotesque and DM Sans), and three minimalist candidates to choose from: **Mono** (black and white, Inter), **Paper and ink** (off-white, black, one red; Fraunces headings) and **Graphite** (greys with one blue; DM Sans). They change only colours and type.
 
 | Screen | Design |
 | --- | --- |
@@ -186,7 +186,7 @@ sport-app/
 │   │   ├── dev/                  Sample data and a stand-in API (mock-api.js) with the same function names
 │   │   └── utils/                DOM helpers, formatting (dates, weights, durations), coach text (light Markdown)
 │   └── assets/
-│       ├── fonts/            Inter, Fraunces, Outfit, Figtree, Nunito, DM Sans, Bricolage Grotesque, Manrope (SIL Open Font License)
+│       ├── fonts/            Inter, Fraunces, Outfit, Figtree, DM Sans, Bricolage Grotesque (SIL Open Font License)
 │       ├── icons/                App icon
 │       ├── everkinetic/          Exercise drawings (CC BY-SA 4.0, see CREDITS.md)
 │       └── svg/muscle-map.svg  Front and back body template, one region per muscle
