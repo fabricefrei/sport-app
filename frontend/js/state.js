@@ -14,7 +14,7 @@ export const state = {
   theme: 'calm-green',
 };
 
-export const THEMES = ['calm-green', 'warm-paper', 'iris', 'tide', 'peony', 'mono', 'mono-color'];
+export const THEMES = ['calm-green', 'warm-paper', 'iris', 'tide', 'peony', 'mono'];
 const THEME_COLOUR = {
   'calm-green': '#0E7C66',
   'warm-paper': '#B4532A',
@@ -22,7 +22,6 @@ const THEME_COLOUR = {
   tide: '#0062C4',
   peony: '#D61F69',
   mono: '#111111',
-  'mono-color': '#111111',
 };
 
 export function setUser(user) {

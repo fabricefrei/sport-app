@@ -1,4 +1,4 @@
-/* Theme "Mono muted": black, white and greys; each training type keeps one muted colour so they stay easy to tell apart. Inter throughout.
+/* Theme "Mono": black, white and greys; gym is black, and endurance, stretching and other sessions each get one clear colour. Inter throughout.
    Active when <html data-theme="mono">. Only overrides tokens. */
 :root[data-theme="mono"] {
   --bg: #FFFFFF;
@@ -16,14 +16,14 @@
   --accent-weak: #F0F0F0;
   --on-accent: #FFFFFF;
 
-  --strength: #4A5A73;
-  --strength-weak: #E9ECF1;
-  --endurance: #3F7F78;
-  --endurance-weak: #E3EFED;
-  --mobility: #8A6A9E;
-  --mobility-weak: #EFEAF3;
-  --other: #A27A45;
-  --other-weak: #F3EDE3;
+  --strength: #111111;
+  --strength-weak: #EEEEEE;
+  --endurance: #2F6FB5;
+  --endurance-weak: #E3ECF7;
+  --mobility: #C2577A;
+  --mobility-weak: #F8E6EC;
+  --other: #D08A2B;
+  --other-weak: #FAEEDC;
   --rest-weak: #F2F2F2;
 
   --display-weight: 600;

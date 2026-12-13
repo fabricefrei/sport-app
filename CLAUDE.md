@@ -38,7 +38,7 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 - A new screen means three files with the same name: `pages/x.html`, `js/pages/x.js` (exports `init(root, params)`), `css/pages/x.css`, plus one route entry in `js/router.js`.
 - Only `js/api.js` calls `fetch` against the backend.
 - Design tokens live in `css/tokens.css` as custom properties. Use them; no hard-coded colours or spacing in page styles.
-- Themes (default Calm green, plus Warm paper, Iris, Tide, Peony, and the minimalist candidates Mono muted and Mono colour; the list is `THEMES` in `js/state.js`) are `css/themes/<name>.css` files that only override tokens under `:root[data-theme="<name>"]`. A page must look right in every theme. Fonts are bundled in `assets/fonts/`; no font CDNs.
+- Themes (default Calm green, plus Warm paper, Iris, Tide, Peony, Mono; the list is `THEMES` in `js/state.js`) are `css/themes/<name>.css` files that only override tokens under `:root[data-theme="<name>"]`. A page must look right in every theme. Fonts are bundled in `assets/fonts/`; no font CDNs.
 - Mobile first: the gym and check-in screens are used one-handed on a phone. Large tap targets, works on a 375 px wide screen. The phone layout is approved; the desktop layout gets its own pass later.
 - Only `js/api.js` calls `fetch`. With `USE_SAMPLE_DATA` on it hands every call to `js/dev/mock-api.js`; both must keep the same function names and response shapes. Nothing else imports from `js/dev/`.
 - A week item from `/plan/week` carries `detail` (`session`, `workout` or `done`) when it has a screen to open; the Plan links by that, never by a fixed list of ids. A finished gym session always opens its summary (`done`).

@@ -80,7 +80,3 @@
 .settings__swatch--mono span:nth-child(1) { background: var(--preview-mono-1); }
 .settings__swatch--mono span:nth-child(2) { background: var(--preview-mono-2); }
 .settings__swatch--mono span:nth-child(3) { background: var(--preview-mono-3); }
-.settings__choice-title--mono-color { font-family: var(--preview-mono-color-font); font-weight: 600; }
-.settings__swatch--mono-color span:nth-child(1) { background: var(--preview-mono-color-1); }
-.settings__swatch--mono-color span:nth-child(2) { background: var(--preview-mono-color-2); }
-.settings__swatch--mono-color span:nth-child(3) { background: var(--preview-mono-color-3); }

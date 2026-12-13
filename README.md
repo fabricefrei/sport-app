@@ -55,7 +55,7 @@ Decided 2026-12-12 (revised): every exercise is shown as two black line drawings
 
 ## Screens
 
-Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings: **Calm green** (default, light, sans-serif) and **Warm paper** (cream and terracotta, serif headings), plus **Iris** (violet, Outfit) and **Tide** (ocean blue, Figtree), **Peony** (hot pink, Bricolage Grotesque and DM Sans), and two minimalist candidates to choose from: **Mono muted** (black and white, soft colour per training type) and **Mono colour** (black and white, black gym, clear colours for the other types), both Inter. They change only colours and type.
+Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings: **Calm green** (default, light, sans-serif) and **Warm paper** (cream and terracotta, serif headings), plus **Iris** (violet, Outfit) and **Tide** (ocean blue, Figtree), **Peony** (hot pink, Bricolage Grotesque and DM Sans), and **Mono** (black and white with one colour per training type, Inter). They change only colours and type.
 
 | Screen | Design |
 | --- | --- |
