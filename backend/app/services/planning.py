@@ -333,10 +333,20 @@ def save_plan(db: Session, user: User, args: Any, rows: list[dict[str, Any]], to
 
 
 # ---- the AI call ----------------------------------------------------------------------------------
+def missing(db: Session, user: User) -> list[str]:
+    """What planning still needs: "goal" (in the user's words) and/or "days" (at least one training day)."""
+    p = profile_svc.get_profile(db, user)
+    gaps = []
+    if not (p and p.statement.strip()):
+        gaps.append("goal")
+    if not (p and any(v.get("on") for v in (p.availability or {}).values())):
+        gaps.append("days")
+    return gaps
+
+
 def ready(db: Session, user: User) -> bool:
     """Enough is known to plan: a goal in the user's words and at least one training day."""
-    p = profile_svc.get_profile(db, user)
-    return bool(p and p.statement.strip() and any(v.get("on") for v in (p.availability or {}).values()))
+    return not missing(db, user)
 
 
 def generate(db: Session, user: User, week_start: dt.date, note: str = "") -> dict[str, Any]:
