@@ -132,7 +132,8 @@ def ai_on(db: Session, user: User) -> bool:
 
 def _run(db: Session, user: User, purpose: str, request: str, handlers: dict[str, planner.Handler], *, system: str,
          timeout: float, history: list[Message] | None = None, tools: list | None = None, max_rounds: int = 6,
-         max_invalid_rounds: int = 3, max_tokens: int = 8000) -> planner.PlannerResult:
+         max_invalid_rounds: int = 3, max_tokens: int = 8000,
+         stop_after: frozenset[str] = frozenset()) -> planner.PlannerResult:
     if not ai_on(db, user):
         raise AiOff("AI is switched off (manual mode). Switch it on in Settings to use the coach.")
     provider = make_provider(db, user, timeout)
@@ -141,7 +142,7 @@ def _run(db: Session, user: User, purpose: str, request: str, handlers: dict[str
     try:
         return planner.run(purpose, UserContext(user.id, "ai", ctx), request, handlers, _recorder(db, user, summary),
                            provider=provider, system=system, history=history, tools=tools, max_rounds=max_rounds,
-                           max_invalid_rounds=max_invalid_rounds, max_tokens=max_tokens)
+                           max_invalid_rounds=max_invalid_rounds, max_tokens=max_tokens, stop_after=stop_after)
     except PlannerError as e:
         raise AiUnavailable(readable(e)) from e
 
@@ -282,7 +283,8 @@ def undo_checkin(db: Session, user: User) -> None:
 
 
 # ---- coach chat ------------------------------------------------------------------------------
-PROPOSAL_KINDS = ("profile_proposal", "activity_proposal", "plan_proposal")
+PROPOSAL_KINDS = ("profile_proposal", "activity_proposal", "plan_proposal", "approach_proposal")
+PLANNING_NOW = "Agreed. I am planning your week along these lines now; it shows on Today and Plan in a minute or two."
 
 
 def _pending(db: Session, user: User, kind: str) -> CoachMessage | None:
@@ -400,6 +402,18 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
         shown.append({"changes": changes})
         return {"saved": False, "shown_to_user": changes, "next": "Ask the user to check it and apply it."}
 
+    def propose_approach(a: Any) -> dict[str, Any]:
+        from app.services import approach
+        if a.confirm:
+            msg = pending_before["approach_proposal"]
+            if msg is None:
+                raise ToolRejected("There is no approach the user has seen yet. Call with confirm=false, show it, and wait for the user.")
+            approach.accept(db, user, msg)
+            shown.append({"plan_week": True})
+            return {"saved": True, "next": "Saved: weekly plans follow this approach from now on."}
+        shown.append({"approach": approach.show(db, user, a)})
+        return {"saved": False, "shown_to_user": True, "next": "Ask the user to check it: apply it or say what to change."}
+
     def update_profile(a: Any) -> dict[str, Any]:
         fields = a.model_dump(mode="json", exclude={"confirm"}, exclude_none=True)
         if a.confirm:
@@ -442,7 +456,8 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
 
     return {"get_profile": get_profile, "get_week_plan": get_week_plan, "get_recent_training": get_recent_training,
             "search_exercises": search_exercises, "update_profile": update_profile,
-            "add_own_activity": add_own_activity, "propose_week_plan": propose_week_plan}
+            "add_own_activity": add_own_activity, "propose_week_plan": propose_week_plan,
+            "propose_approach": propose_approach}
 
 
 def send_message(db: Session, user: User, text: str) -> dict[str, Any]:
@@ -453,15 +468,20 @@ def send_message(db: Session, user: User, text: str) -> dict[str, Any]:
     shown: list[dict[str, Any]] = []  # proposals created in this turn, for the reply
     handlers = chat_tools(db, user, pending_before, shown)
     turns, lead = _history(db, user)
-    res = _run(db, user, "coach_chat", lead + text, handlers, system=planner.load_prompt("coach_chat"),
+    from app.services.approach import system_prompt
+    res = _run(db, user, "coach_chat", lead + text, handlers, system=system_prompt("coach_chat"),
                timeout=get_settings().ai_timeout_seconds, history=turns, max_rounds=8, max_tokens=16000)
     reply_text = res.text.strip() or ("Please check this:" if shown else "Done.")
     db.add(CoachMessage(user_id=user.id, role="user", text=text))
     db.add(CoachMessage(user_id=user.id, role="coach", text=reply_text))
     db.commit()
     out: dict[str, Any] = {"from": "claude", "text": reply_text}
-    if shown:
-        out.update({"changes": shown[-1]["changes"]} if "changes" in shown[-1] else {"proposal": shown[-1]})
+    if any(x.get("plan_week") for x in shown):
+        out["planWeek"] = True  # an approach was agreed in this turn: the router starts planning the week
+    cards = [x for x in shown if not x.get("plan_week")]
+    if cards:
+        last = cards[-1]
+        out.update({k: last[k] for k in ("changes", "approach") if k in last} or {"proposal": last})
     return out
 
 
@@ -478,6 +498,9 @@ def messages_view(db: Session, user: User, limit: int = 40) -> list[dict[str, An
                 continue
             if kind == "plan_proposal":
                 card = {"changes": r.payload.get("changes", [])}
+            elif kind == "approach_proposal":
+                from app.services.approach import card as approach_card
+                card = {"approach": approach_card(r.payload.get("approach", {}))}
             elif kind == "profile_proposal":
                 card = {"proposal": {"title": "Your profile, if you apply", "items": r.payload.get("items", [])}}
             elif act := r.payload.get("activity"):
@@ -504,6 +527,18 @@ def resolve_proposal(db: Session, user: User, apply: bool) -> dict[str, Any]:
     if not msgs:
         raise NotFound("proposal")
     msg = max(msgs, key=lambda m: m.id)
+    if msg.payload["kind"] == "approach_proposal":
+        from app.services import approach
+        if not apply:
+            msg.payload = {**msg.payload, "status": "declined"}
+            db.commit()
+            message = "Okay, nothing was changed. Tell me what to change and I suggest it again."
+        else:
+            approach.accept(db, user, msg)
+            message = PLANNING_NOW
+        db.add(CoachMessage(user_id=user.id, role="coach", text=message))
+        db.commit()
+        return {"ok": True, "message": message, **({"planWeek": True} if apply else {})}
     if msg.payload["kind"] == "plan_proposal":
         if apply:
             try:

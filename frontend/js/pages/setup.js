@@ -1,8 +1,8 @@
 // Setup: the goal in your own words and the days you can train. Shown first to a new user, and
-// opened again from Me to change either. With the coach on, saving also plans the week.
+// opened again from Me to change either. With the coach on, saving opens the coach, who first says what it
+// understood and suggests a weekly approach; the week is planned once the user applies it.
 import { api } from '../api.js';
 import { state } from '../state.js';
-import { showToast } from '../components/toast.js';
 import { $, fill, renderList } from '../utils/dom.js';
 
 const DAY_NAMES = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
@@ -22,7 +22,7 @@ export async function init(root) {
   });
   goal.value = profile.statement;
   $(root, '[data-region="gym-card"]').hidden = gyms.length > 0;
-  const saveLabel = withCoach ? (first ? 'Save and plan my week' : 'Save and plan again') : 'Save';
+  const saveLabel = withCoach ? 'Save and ask the coach' : 'Save';
   save.textContent = saveLabel;
 
   const days = availability.days.map((d) => ({ ...d, name: DAY_NAMES[d.day] }));
@@ -65,10 +65,6 @@ export async function init(root) {
       await api.saveAvailability(chosen);
       const gym = $(root, '#setup-gym').value.trim();
       if (gym && !gyms.length) await api.addGym(gym);
-      if (withCoach) {
-        // Planning runs in the background; Today shows it and the plan when it is ready.
-        await api.generatePlan('this').catch((e) => showToast(e.message));
-      }
     } catch (e) {
       save.disabled = false;
       save.textContent = saveLabel;
@@ -76,6 +72,7 @@ export async function init(root) {
       error.textContent = e.message || 'Could not save. Try again.';
       return;
     }
-    location.hash = '#/today';
+    // With the coach: its suggestion first, the plan after the user agrees. Without: straight back.
+    location.hash = withCoach ? '#/coach/approach' : '#/today';
   });
 }

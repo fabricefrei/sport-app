@@ -12,6 +12,7 @@ from app.ai.context import build_context
 from app.models import Activity, AiCall, Metric, PlannedSession, SessionResult, User
 from app.services import ai_usage, body_weight, clock, fmt
 from app.services.ai_settings import LABELS, effective_settings
+from app.services.approach import to_context as approach_context
 from app.services.profile import active_focus_notes, get_profile, own_activities
 from app.services.progress import sets_per_group
 
@@ -105,6 +106,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
     return {
         "today": today.isoformat(),
         "goal": p.statement if p else "",
+        "approach": approach_context(p.approach if p else None),
         "goal_written": clock.local(p.statement_at).date().isoformat() if p and p.statement_at else "",
         "priorities": items,
         "constraints": [c for c in (p.constraints if p else []) if isinstance(c, str)],

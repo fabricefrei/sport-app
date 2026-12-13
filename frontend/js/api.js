@@ -148,10 +148,14 @@ export const api = {
   // Coach (AI mode only)
   getCoachExtras: () => get('/coach/extras'),
   getCoachView: () => get('/coach/view'),
-  // The conversation so far, oldest first: [{ from: 'you' | 'claude', text, proposal?, changes? }]
+  // The conversation so far, oldest first: [{ from: 'you' | 'claude', text, proposal?, changes?, approach? }]
   getCoachMessages: () => get('/coach/messages'),
+  // Returns { from, text, proposal? | changes? | approach?, job? }: job when an approach was agreed and the week is being planned.
   sendCoachMessage: (text) => post('/coach/messages', { text }),
-  // The Apply / dismiss buttons under a proposal in the chat. Both return { ok, message }.
+  // Before planning: the coach reads the goal and days and suggests a weekly structure with reasons.
+  // Returns { from, text, approach: { summary, understood, week: [{ kind, label, times, minutes, detail, why }], questions } }.
+  proposeApproach: () => post('/coach/approach'),
+  // The Apply / dismiss buttons under a proposal in the chat. Both return { ok, message }, plus job after an agreed approach.
   confirmCoachProposal: () => post('/coach/proposal/confirm'),
   declineCoachProposal: () => post('/coach/proposal/decline'),
 

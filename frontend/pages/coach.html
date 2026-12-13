@@ -50,3 +50,37 @@
     <span class="change-card__to" data-field="to"></span>
   </li>
 </template>
+
+<!-- Before planning: what the coach understood and the week it suggests, each line with its reason. -->
+<template id="tpl-approach-card">
+  <div class="change-card approach-card">
+    <p class="change-card__title">What I understood</p>
+    <ul class="approach-card__understood" data-region="understood"></ul>
+    <p class="change-card__title">What I suggest for your week</p>
+    <ul class="approach-card__week" data-region="week"></ul>
+    <div class="stack approach-card__questions" data-region="questions-box">
+      <p class="change-card__title">Tell me</p>
+      <ul class="approach-card__understood" data-region="questions"></ul>
+    </div>
+    <div class="row">
+      <button class="btn btn--primary btn--small" type="button" data-action="apply">Looks right, plan my week</button>
+      <button class="btn btn--small" type="button" data-action="tweak">Change something</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-approach-line">
+  <li class="approach-line">
+    <p class="approach-line__head">
+      <strong data-field="label"></strong>
+      <span data-field="times"></span>
+      <span class="approach-line__minutes" data-field="minutes"></span>
+    </p>
+    <p data-field="detail"></p>
+    <p class="approach-line__why" data-field="why"></p>
+  </li>
+</template>
+
+<template id="tpl-approach-text">
+  <li data-field="text"></li>
+</template>

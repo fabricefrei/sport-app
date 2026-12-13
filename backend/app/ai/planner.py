@@ -92,11 +92,14 @@ def run(
     max_rounds: int = 8,
     max_invalid_rounds: int = 3,
     max_tokens: int = 16000,
+    stop_after: frozenset[str] = frozenset(),
 ) -> PlannerResult:
     """Run one AI task. Tools offered = those with a handler (or `tools` if given).
 
     Invalid tool arguments go back to the model as an error result; after `max_invalid_rounds`
     failed rounds in a row, or `max_rounds` provider calls in total, raises PlannerError.
+    Once a tool named in `stop_after` ran without error, the task ends there: no extra provider call
+    just to hear "done" (it would resend the whole conversation and cost tokens for nothing).
     """
     if user_context.ai_mode != "ai":
         raise ManualModeError("AI is switched off for this user (manual mode)")
@@ -152,6 +155,8 @@ def run(
                 results.append(ToolResult(call.id, json.dumps(outcome.result, default=str)))
                 pending.append(outcome)
         executions.extend(pending)
+        if any(e.name in stop_after for e in pending):
+            return PlannerResult(resp.text, executions, round_no)
         invalid_in_a_row = invalid_in_a_row + 1 if any_invalid else 0
         if invalid_in_a_row >= max_invalid_rounds:
             raise PlannerError(f"The AI sent invalid tool calls {invalid_in_a_row} times in a row; nothing was saved")

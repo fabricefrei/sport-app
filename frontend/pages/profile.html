@@ -46,6 +46,11 @@
       <span class="field__label">The coach understood</span>
       <div class="row" data-region="parsed"></div>
     </div>
+    <div class="stack" data-ai data-region="approach-box" hidden>
+      <span class="field__label">Your week, agreed with the coach <span class="me__agreed" data-field="agreedOn"></span></span>
+      <ul class="me__approach" data-region="approach"></ul>
+    </div>
+    <a class="btn" href="#/coach/approach" data-ai>Ask the coach for a new suggestion</a>
     <button class="btn" type="button" data-action="edit-goal" data-ai>Change it by talking to the coach</button>
   </section>
 
@@ -136,6 +141,13 @@
 
 <template id="tpl-me-li">
   <li data-field="text"></li>
+</template>
+
+<template id="tpl-me-approach">
+  <li class="me__approach-line">
+    <strong data-field="head"></strong>
+    <span data-field="detail"></span>
+  </li>
 </template>
 
 <template id="tpl-me-parsed">

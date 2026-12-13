@@ -34,7 +34,7 @@ log = logging.getLogger(__name__)
 
 # In a fixed order (clients cache the list). The same set the coach chat has.
 TOOL_NAMES = ["get_profile", "get_week_plan", "get_recent_training", "search_exercises", "update_profile",
-              "add_own_activity", "propose_week_plan"]
+              "add_own_activity", "propose_week_plan", "propose_approach"]
 READ_ONLY = {"get_profile", "get_week_plan", "get_recent_training", "search_exercises"}
 USER_KEY = "sport_app_user_id"  # where the endpoint leaves the key's user for the tool handlers
 
@@ -85,7 +85,7 @@ def build_server() -> Server[Any]:
         return _text(text, is_error)
 
     return Server("sport-app", version="1", title="Sport App training planner",
-                  instructions=planner.load_prompt("mcp"), on_list_tools=on_list_tools, on_call_tool=on_call_tool)
+                  instructions=planner.load_prompt("mcp") + "\n\n" + planner.load_prompt("guidelines"), on_list_tools=on_list_tools, on_call_tool=on_call_tool)
 
 
 def _refuse(status: int, message: str, headers: dict[str, str] | None = None) -> JSONResponse:

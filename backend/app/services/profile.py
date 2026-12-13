@@ -46,6 +46,8 @@ def schedule_text(schedule: dict[str, Any]) -> str:
 
 
 def profile_view(db: Session, user: User) -> dict[str, Any]:
+    from app.services.approach import card as approach_card  # late: approach reads profiles through this module
+
     p = get_profile(db, user)
     constraints = [c for c in (p.constraints if p else []) if isinstance(c, str)]
     avail = (p.availability if p else {}) or {}
@@ -55,6 +57,8 @@ def profile_view(db: Session, user: User) -> dict[str, Any]:
         "setupDone": bool(p and p.statement.strip() and any(v.get("on") for v in avail.values())),
         "statement": p.statement if p else "",
         "parsed": [{"label": i["label"]} for i in (p.items if p else []) if isinstance(i, dict) and "label" in i],
+        # the weekly structure agreed with the coach, or null
+        "approach": approach_card(p.approach) if p and p.approach else None,
         "focusNotes": [
             {"id": str(n.id), "kind": n.kind, "text": n.text, "since": fmt.day_month(n.since), "effect": n.effect}
             for n in active_focus_notes(db, user)
@@ -105,11 +109,12 @@ def set_availability(db: Session, user: User, days: list[tuple[str, bool, int | 
 
 
 def set_statement(db: Session, user: User, statement: str) -> dict[str, Any]:
-    """The goal in the user's own words, typed into the form. What the coach understood of an older text is
-    dropped: it is written again with the next plan."""
+    """The goal in the user's own words, typed into the form. What the coach understood of an older text, and the
+    approach agreed for it, are dropped: the coach suggests them again for the new text."""
     p = touch(db, user)
     if statement.strip() != (p.statement or "").strip():
         p.items = []
+        p.approach = None  # agreed for the old text: the coach suggests a new one for this one
         p.statement_at = clock.now()
     p.statement = statement.strip()
     db.commit()

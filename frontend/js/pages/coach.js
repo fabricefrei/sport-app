@@ -1,6 +1,8 @@
-// Coach: one conversation that fills the screen, plan changes as before/after cards.
+// Coach: one conversation that fills the screen, plan changes as before/after cards. Before a plan is made the
+// coach suggests a weekly approach (#/coach/approach, opened by Setup); applying it plans the week.
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
+import { waitForPlan } from '../components/plan-job.js';
 import { getActive, elapsed } from '../active-session.js';
 import { $, $$, clone, renderList } from '../utils/dom.js';
 import { renderRichText } from '../utils/rich-text.js';
@@ -44,8 +46,43 @@ export async function init(root, params = []) {
     return card;
   };
 
-  // A proposal (profile or week) as a card with Apply inside the coach's bubble.
+  // An agreed approach starts planning the week in the background: say so, and say when the plan is there.
+  const followPlan = async (job) => {
+    if (!job) return;
+    const done = await waitForPlan(() => document.body.contains(thread));
+    if (!done) return;
+    bubble('coach', done.status === 'done' ? `${done.message} You find it on Today and Plan.` : done.message);
+    toEnd(true);
+  };
+
+  const approachCard = (approach) => {
+    const card = clone('tpl-approach-card');
+    const texts = (items) => items.map((text) => ({ text }));
+    renderList($(card, '[data-region="understood"]'), 'tpl-approach-text', texts(approach.understood));
+    renderList($(card, '[data-region="week"]'), 'tpl-approach-line', approach.week, (el, line) => { el.dataset.kind = line.kind; });
+    renderList($(card, '[data-region="questions"]'), 'tpl-approach-text', texts(approach.questions));
+    $(card, '[data-region="questions-box"]').hidden = !approach.questions.length;
+    $$(card, 'button').forEach(keepFocus);
+    $(card, '[data-action="apply"]').addEventListener('click', async () => {
+      $$(card, 'button').forEach((b) => { b.disabled = true; });
+      try {
+        const done = await api.confirmCoachProposal();
+        card.classList.add('is-applied');
+        bubble('coach', done.message);
+        toEnd(true);
+        followPlan(done.job);
+      } catch (error) {
+        $$(card, 'button').forEach((b) => { b.disabled = false; });
+        showToast(error.message);
+      }
+    });
+    $(card, '[data-action="tweak"]').addEventListener('click', () => { setInput('Change this: '); input.focus(); });
+    return card;
+  };
+
+  // A proposal (profile, week or approach) as a card with Apply inside the coach's bubble.
   const attach = (el, message) => {
+    if (message.approach) el.append(approachCard(message.approach));
     if (message.proposal) {
       const card = changeCard({ changes: message.proposal.items.map((i) => ({ day: i.label, from: '', to: i.value })) });
       $(card, '.change-card__title').textContent = message.proposal.title ?? 'Your profile, if you apply';
@@ -84,6 +121,29 @@ export async function init(root, params = []) {
 
   // Opened from another screen with a prepared message (#/coach/ask/<text>): ready to send or edit.
   if (params[0] === 'ask' && params[1]) { setInput(params[1]); input.focus(); }
+  // Opened from Setup (#/coach/approach): the coach reads the goal and suggests the week before planning.
+  if (params[0] === 'approach') {
+    history.replaceState(null, '', '#/coach'); // a reload must not ask again
+    suggestApproach();
+  }
+
+  async function suggestApproach() {
+    bubble('user', 'I have set my goal and training days. What did you understand, and what do you suggest for my week?');
+    const waiting = bubble('coach', 'Reading your goal…');
+    waiting.classList.add('is-waiting');
+    toEnd(true);
+    try {
+      const reply = await api.proposeApproach();
+      waiting.remove();
+      const el = bubble('coach', reply.text);
+      attach(el, reply);
+      scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
+    } catch (error) {
+      waiting.remove();
+      bubble('coach', error.message);
+      toEnd(true);
+    }
+  }
 
   $$(root, '[data-region="composer"] button').forEach(keepFocus);
   $(root, '[data-region="composer"]').addEventListener('submit', async (event) => {
@@ -115,6 +175,7 @@ export async function init(root, params = []) {
     attach(el, reply);
     // Long answers: show where the answer starts, not its last line.
     scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
+    followPlan(reply.job);
   });
 }
 
