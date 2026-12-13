@@ -69,7 +69,9 @@ Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile firs
 | Coach | One screen the size of the display: header at the top, the conversation scrolls in between, the message box at the bottom (on the keyboard while typing; the tab bar comes back as soon as the keyboard closes). The box grows with the text. Coach answers show lists and bold text. The conversation so far is shown again when you come back. Changes to the profile or the week are shown as cards with Apply: nothing changes before that. |
 | Progress | Goal tiles, sets this week with ranges and body map, consistency calendar, past workouts. |
 | Me | A short menu of sub-screens: goal (Edit opens Setup), week (tap a day on or off, change times in Setup), sports and classes, focus notes and complaints (typed in directly or told to the coach), devices, activities (with FIT upload), what the coach sees, gyms (add, remove, equipment). Settings sit behind a gear at the top right. |
-| Settings | Planning mode, AI provider and model, connections, theme, and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
+| Log in / Sign up | Two tabs on the start screen. A wrong password says so and creates nothing. Sign-up works only while the app has no account (the first start); after that a signed-in person adds others under Me › Accounts. |
+| Accounts | Under Me: who can log in. Add a person (name, user name, password), or delete another account with all its data after typing your own password. |
+| Settings | Planning mode, AI provider and model, connections, theme, your account (name, user name, change password; no email, the app sends no mail), and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
 
 During a workout no tab in the bottom bar is highlighted.
 
@@ -164,6 +166,7 @@ sport-app/
 │   │   ├── profile.html
 │   │   ├── gyms.html
 │   │   ├── settings.html
+│   │   ├── accounts.html
 │   │   └── login.html
 │   ├── css/
 │   │   ├── fonts.css             Bundled fonts (no font services)
@@ -325,7 +328,7 @@ docker compose up -d --build   # db, api, worker, caddy on :8080
 tailscale serve --bg 443 http://localhost:8080
 ```
 
-On start the api runs the migrations, then creates `APP_USER` if it does not exist yet. The user starts empty: the first screen asks for the goal and the training days, and the coach plans from that. `SEED_SAMPLE_DATA=true` loads a demo week instead, for looking around; "Start over" in Settings (or `docker compose exec api python -m app.cli clear-data <user>`) removes it again. Later starts leave the data alone. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`. Reset the demo week: `docker compose exec api python -m app.cli seed-sample <name>`.
+On start the api runs the migrations, then creates `APP_USER` if the app has no account at all yet (a changed `APP_USER` later adds nothing; without it, the start screen offers Sign up once). The user starts empty: the first screen asks for the goal and the training days, and the coach plans from that. `SEED_SAMPLE_DATA=true` loads a demo week instead, for looking around; "Start over" in Settings (or `docker compose exec api python -m app.cli clear-data <user>`) removes it again. Later starts leave the data alone. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: Me › Accounts in the app, or `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`. List and delete accounts: `python -m app.cli list-users`, `python -m app.cli delete-user <name>` (asks to type the name again; deletes the account with all its data). Reset the demo week: `docker compose exec api python -m app.cli seed-sample <name>`.
 
 ### Straight from GitHub, without copying files
 
