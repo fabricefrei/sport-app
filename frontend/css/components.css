@@ -263,3 +263,16 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .lf .lf-cable { fill: none; stroke-width: 1.2; }
 .btn--danger { background: transparent; border-color: var(--danger); color: var(--danger); }
 .btn--danger:hover { background: var(--danger); color: var(--on-accent); }
+
+/* Stepper: minus / value / plus (js/components/stepper.js) */
+.stepper {
+  display: inline-flex; align-items: center;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
+}
+.stepper__btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--tap); min-height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--accent-strong); font: inherit; font-size: var(--fs-lg); font-weight: 700;
+}
+.stepper__btn:disabled { color: var(--line); cursor: default; }
+.stepper__value { min-width: 3ch; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }

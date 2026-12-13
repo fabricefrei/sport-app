@@ -59,12 +59,13 @@ Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile firs
 
 | Screen | Design |
 | --- | --- |
-| Today | One fixed phone screen without scrolling: the week as a ring and day dots, the next session of any kind with Start (or Resume with its running time), and a "How do you feel?" row (Strong, Weak, Short on time, Sore) for today's open session. A tapped check-in can be tapped again to undo it. A new user sees "Set up your training" here; while the coach plans, the screen says so and fills in by itself. |
+| Today | One fixed phone screen without scrolling: the week as a ring and day dots, the next session of any kind with Open (it opens the preview; or Resume with its running time), and a "How do you feel?" row (Strong, Weak, Short on time, Sore) for today's open session. A tapped check-in can be tapped again to undo it. A new user sees "Set up your training" here; while the coach plans, the screen says so and fills in by itself. |
 | Setup | Shown first to a new user and opened again from Me: the goal in your own words, the days you can train with a length each, and optionally the gym. Saving plans the week when the coach is on. |
 | Plan | The week as a day-by-day timeline; own sports shown as fixed points. Arrows browse earlier weeks and the next one. "Plan this week", "Plan next week now" and "Re-plan" ask the coach; a note says when the goal, days or notes changed after the week was planned. |
+| Session preview | Tapping a gym or stretching session (on Plan or Today) opens it first without starting anything: the coach's reason and one collapsed card per exercise. An open card changes sets, reps or seconds and the weight, and offers "How it's done", Swap (pick from the library, same main muscle first) and Remove; "Add exercise" searches the library. Changes are saved right away; planning the week again replaces them. Start at the bottom starts the session. |
 | Session (gym) | The header stays pinned while scrolling: back to Today, the workout's name, and a strip with Stop, time plus sets done, and Finish, with a thin progress line. Below it, one collapsed card per exercise (small muscle map, sets × reps · kg, sets done). An open card shows the coach's reason, last time, the set table (kg, reps, done) and two links: "How it's done" and "Swap exercise". |
 | Session done | Summary after a gym session (see Running session above). |
-| Workout (run, ride) | Steps with zones and targets; after the workout, heart rate and power against the plan. Without a recording it can be marked as done by hand (minutes, optional distance and heart rate) and unmarked again; a recording that arrives later replaces the hand entry. |
+| Workout (run, ride) | Steps with zones and targets; after the workout, heart rate and power against the plan. Before it is done, Change edits the steps: minutes per step, remove a step, and repeats, hard and easy minutes of the intervals. Without a recording it can be marked as done by hand (minutes, optional distance and heart rate) and unmarked again; a recording that arrives later replaces the hand entry. |
 | Exercise | Start and end drawings crossfading, the muscle map, what it does, how to do it, common mistakes, easier and harder variants. |
 | Coach | One screen the size of the display: header at the top, the conversation scrolls in between, the message box at the bottom (on the keyboard while typing; the tab bar comes back as soon as the keyboard closes). The box grows with the text. Coach answers show lists and bold text. The conversation so far is shown again when you come back. Changes to the profile or the week are shown as cards with Apply: nothing changes before that. |
 | Progress | Goal tiles, sets this week with ranges and body map, consistency calendar, past workouts. |
@@ -156,6 +157,7 @@ sport-app/
 │   │   ├── today.html
 │   │   ├── setup.html            Goal and training days: first use, and editing later
 │   │   ├── plan.html
+│   │   ├── preview.html          A gym or stretching session before it starts: look, change, Start
 │   │   ├── session.html          Gym and stretching sessions (logging)
 │   │   ├── done.html             Summary after a gym session
 │   │   ├── workout.html          Run and ride workouts (zones, targets, results)
@@ -184,7 +186,7 @@ sport-app/
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
 │   │   ├── keyboard.js           Visible screen height and whether the phone keyboard is open
-│   │   ├── components/           Reusable UI: sheet, toast, muscle-map, line-figure, exercise-visual, mini-session, add-activity, plan-job
+│   │   ├── components/           Reusable UI: sheet, toast, muscle-map, line-figure, exercise-visual, mini-session, add-activity, plan-job, stepper
 │   │   ├── pages/                One module per page, same names as pages/; exports init()
 │   │   ├── dev/                  Sample data and a stand-in API (mock-api.js) with the same function names
 │   │   └── utils/                DOM helpers, formatting (dates, weights, durations), coach text (light Markdown)

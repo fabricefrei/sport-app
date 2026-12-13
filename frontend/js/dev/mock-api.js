@@ -85,6 +85,24 @@ export const mockApi = {
   getSession: (id) => delay(mock.sessions[id] ?? mock.sessions['gym-full']),
   getSessionResult: (id) => delay(mock.sessionResults[id] ?? mock.sessionResults['gym-full']),
   getWorkout: (id) => delay(mock.workouts[id] ?? mock.workouts['run-vo2']),
+  editSession: (id, exercises) => {
+    const s = mock.sessions[id] ?? mock.sessions['gym-full'];
+    const known = Object.fromEntries(s.exercises.map((x) => [x.id, x]));
+    s.exercises = exercises.map((x) => {
+      const m = mock.exerciseMedia[x.id] ?? {};
+      const base = known[x.id] ?? { id: x.id, name: m.name ?? x.id, why: 'Added by you.', last: '', swaps: [] };
+      const out = { ...base, sets: x.sets };
+      if (base.hold) return out;
+      return { ...out, reps: x.reps ?? base.reps ?? 10, weight: x.weight ?? (known[x.id] ? null : base.weight ?? null) };
+    });
+    return delay(s);
+  },
+  editWorkout: (id, steps) => {
+    const w = mock.workouts[id] ?? mock.workouts['run-vo2'];
+    w.steps = steps;
+    w.minutes = steps.reduce((sum, st) => sum + st.minutes, 0);
+    return delay(w);
+  },
   markWorkoutDone: () => delay({ ok: true, status: 'done' }),
   undoWorkoutDone: () => delay({ ok: true, status: 'planned' }),
 
@@ -113,7 +131,13 @@ export const mockApi = {
   getExercise: (id) => delay(mock.exercises[id] ?? mock.exercises.squat),
   getExerciseMedia: (id) => delay(mock.exerciseMedia[id] ?? mock.exerciseMedia.squat),
   getAllExerciseMedia: () => delay(mock.exerciseMedia),
-  searchExercises: () => delay(Object.entries(mock.exerciseMedia).map(([id, m]) => ({ id, name: m.name, kind: 'strength', primary: m.primary, equipment: '', drawing: true }))),
+  searchExercises: () => delay([
+    ...Object.entries(mock.exerciseMedia).map(([id, m]) => ({ id, name: m.name, kind: 'strength', primary: m.primary, equipment: '', drawing: true })),
+    // a few more library rows, so adding and swapping have something to pick in sample mode
+    { id: 'goblet-squat', name: 'Goblet squat', kind: 'strength', primary: ['quadriceps', 'glutes'], equipment: 'Dumbbell', drawing: false },
+    { id: 'plank', name: 'Plank', kind: 'strength', primary: ['abdominals'], equipment: '', drawing: false },
+    { id: 'pigeon', name: 'Pigeon pose', kind: 'mobility', primary: ['glutes'], equipment: '', drawing: false },
+  ]),
 
   getActivityWeeks: () => delay(mock.activityWeeks),
   uploadActivityFile: (file) => delay({ ok: true, title: file.name, minutes: 0, matched: '', message: 'Sample data: the file was not read.' }),

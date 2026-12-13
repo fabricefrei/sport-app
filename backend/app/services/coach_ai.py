@@ -225,7 +225,7 @@ def submit_checkin(db: Session, user: User, option: str, note: str | None) -> di
                 entry = planning.exercise_entry(db, lib, pe, lifts, missing, gym.name if gym else "the gym")
             elif "hold" in old or pe.hold_seconds:
                 entry = {k: v for k, v in old.items() if k not in ("seconds", "reps")} | {
-                    "sets": pe.sets, "hold": planning._hold_text(pe.sets, pe.hold_seconds, pe.reps), "why": pe.why,
+                    "sets": pe.sets, "hold": planning.hold_text(pe.sets, pe.hold_seconds, pe.reps), "why": pe.why,
                     **({"seconds": pe.hold_seconds} if pe.hold_seconds else {"reps": pe.reps})}
             else:
                 if pe.reps is None:

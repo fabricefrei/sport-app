@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, Response
 import datetime as dt
 
 from app.api.deps import CurrentUser, DbDep
-from app.schemas.training import FeelIn, FinishIn, PlanIn, SetIn, SwapIn, WorkoutDoneIn
+from app.schemas.training import FeelIn, FinishIn, PlanIn, SessionEditIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
 from app.services import clock, coach_ai, planning
 from app.services import plan as svc
 from app.services import training
@@ -36,6 +36,12 @@ def get_session(slug: str, db: DbDep, user: CurrentUser):
     return svc.session_view(db, user, slug)
 
 
+@router.put("/sessions/{slug}/plan")
+def edit_session(slug: str, body: SessionEditIn, db: DbDep, user: CurrentUser):
+    """Change a gym or stretching session before it starts: exercises, sets, reps, seconds, weights."""
+    return training.edit_session(db, user, slug, body.exercises)
+
+
 @router.get("/sessions/{slug}/result")
 def get_session_result(slug: str, db: DbDep, user: CurrentUser):
     return svc.result_view(db, user, slug)
@@ -44,6 +50,12 @@ def get_session_result(slug: str, db: DbDep, user: CurrentUser):
 @router.get("/workouts/{slug}")
 def get_workout(slug: str, db: DbDep, user: CurrentUser):
     return svc.workout_view(db, user, slug)
+
+
+@router.put("/workouts/{slug}/plan")
+def edit_workout(slug: str, body: WorkoutEditIn, db: DbDep, user: CurrentUser):
+    """Change an endurance workout before it is done: its steps (warm-up, intervals, cool-down)."""
+    return training.edit_workout(db, user, slug, body.steps)
 
 
 @router.post("/workouts/{slug}/done")

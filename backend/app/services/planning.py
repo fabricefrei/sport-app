@@ -174,7 +174,7 @@ def _started(db: Session, s: PlannedSession) -> bool:
 
 
 # ---- checking a proposed plan --------------------------------------------------------------------
-def _hold_text(sets: int, seconds: int | None, reps: int | None) -> str:
+def hold_text(sets: int, seconds: int | None, reps: int | None) -> str:
     return f"{sets} × {seconds} s" if seconds else f"{sets} × {reps}"
 
 
@@ -184,7 +184,7 @@ def exercise_entry(db: Session, e: Exercise, x: Any, lifts: dict[str, dict[str, 
     if e.equipment and e.equipment in missing:
         raise ToolRejected(f"{e.slug} needs {e.equipment.lower()}, which {gym_name} lacks.")
     if e.kind == "mobility" or x.hold_seconds:
-        return {"id": e.slug, "sets": x.sets, "hold": _hold_text(x.sets, x.hold_seconds, x.reps),
+        return {"id": e.slug, "sets": x.sets, "hold": hold_text(x.sets, x.hold_seconds, x.reps),
                 **({"seconds": x.hold_seconds} if x.hold_seconds else {"reps": x.reps}), "why": x.why.strip()}
     weight, first = None, False
     if takes_weight(e):
