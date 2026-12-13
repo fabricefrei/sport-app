@@ -3,10 +3,10 @@ import json
 from app.ai.context import build_context
 
 RAW = {
-    "name": "Dirk", "birthday": "1980-01-01", "location": "Zurich", "email": "x@y.z",
+    "name": "Alex", "birthday": "1980-01-01", "location": "Zurich", "email": "x@y.z",
     "goal": "Be fit for hiking",
     "availability": [{"day": "mon", "on": True, "minutes": 60, "gps": [1, 2]}],
-    "focus_notes": [{"kind": "focus", "text": "legs", "since": "2026-12-01", "user_name": "Dirk"}],
+    "focus_notes": [{"kind": "focus", "text": "legs", "since": "2026-12-01", "user_name": "Alex"}],
     "own_activities": [{"title": "Football", "schedule": "weekly", "weekday": "tue", "minutes": 90,
                         "intensity": "hard", "loads": ["legs"], "gps_track": [[1, 2]]}],
     "weekly_sets": {"chest": 10, "legs": 12},
@@ -19,7 +19,7 @@ RAW = {
 def test_allow_list_drops_forbidden():
     ctx, sent = build_context(RAW)
     blob = json.dumps(ctx)
-    for forbidden in ("Dirk", "1980", "Zurich", "x@y.z", "gps", "stream", "samples", "47.1"):
+    for forbidden in ("Alex", "1980", "Zurich", "x@y.z", "gps", "stream", "samples", "47.1"):
         assert forbidden not in blob, forbidden
     assert ctx["goal"] == "Be fit for hiking"
     assert ctx["power_summary"] == {"ftp_w": 250, "avg_power_w": 180}
@@ -31,7 +31,7 @@ def test_sent_list_is_readable_and_matches():
     ctx, sent = build_context(RAW)
     assert len(sent) == len(ctx)
     assert any(s.startswith("Your goal") for s in sent)
-    assert not any("Dirk" in s for s in sent)
+    assert not any("Alex" in s for s in sent)
 
 
 def test_wrong_types_dropped():

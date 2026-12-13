@@ -131,7 +131,7 @@ def test_seed_twice_replaces_instead_of_duplicating(demo):
 
     before = week()
     with SessionLocal() as db:
-        seed_sample(db, db.scalar(select(User).where(User.username == "dirk")))
+        seed_sample(db, db.scalar(select(User).where(User.username == "alex")))
     assert week() == before
 
 
@@ -140,7 +140,7 @@ def test_seed_sample_cli(client, make_user):
 
     assert main(["seed-sample", "nobody"]) == 1
     make_user()
-    assert main(["seed-sample", "dirk"]) == 0
+    assert main(["seed-sample", "alex"]) == 0
 
 
 def test_coach_view_shows_what_would_be_sent(demo):
@@ -149,7 +149,7 @@ def test_coach_view_shows_what_would_be_sent(demo):
     text = json.dumps(view["sent"])
     assert "Your goal" in text and "Focus notes" in text
     sample = json.loads(view["sample"])
-    assert "Dirk" not in view["sample"] and "name" not in sample
+    assert "Alex" not in view["sample"] and "name" not in sample
     assert sample["goal"].startswith("I want to focus on health")
 
 

@@ -272,7 +272,7 @@ Privacy: each planning call sends only what it needs, as summaries (weekly sets,
 | --- | --- | --- |
 | [Garmin Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) (official, since Oct 2026) | Reading activities, FIT files, health data | **Built.** Each user creates a personal API key in Garmin Connect on the web ([Settings › Personal API token](https://connect.garmin.com/app/settings/personalApiToken), valid 30 to 365 days, no approval) and pastes it in Settings › Connections. The app checks it with Garmin, keeps it in the `garmin-data` volume (never in the database), and exchanges it for a 24 h token per run. |
 | FIT file upload | Fallback import | Manual, always works. |
-| python-garminconnect (unofficial) | Pushing planned workouts | Postponed (Dirk, 2026-12-12: gym workouts don't suit the watch, endurance is done freely). Would need Garmin login tokens on the NAS and can break when Garmin changes its login. |
+| python-garminconnect (unofficial) | Pushing planned workouts | Postponed (owner's decision, 2026-12-12: gym workouts don't suit the watch, endurance is done freely). Would need Garmin login tokens on the NAS and can break when Garmin changes its login. |
 
 What the import does (`services/garmin_sync.py`): the first run reaches back `GARMIN_HISTORY_DAYS` (90), later runs start two days before the last one. For each new activity it stores Garmin's JSON and the original recording (ZIP with the FIT file) under `garmin-data/<user id>/activities/`, then saves one activity row with summary numbers only: duration, distance, average and max heart rate and power, normalized power, TSS (when an FTP is known), TRIMP heart-rate load, time in heart-rate zones (Garmin's zones) and power zones, aerobic decoupling (HR drift), work intervals, efficiency factor, elevation gain, plus Garmin's own training load and training effect. Activities are matched to a planned session of the same kind on the same day. Daily VO2max (general and cycling), sleep duration and score, HRV and resting heart rate go into `metrics`; their raw JSON is kept under `daily/`. The coach gets recent workouts as summary numbers and the VO2max trend; sleep, HRV and resting heart rate stay on the NAS (listed under "never sent"). Errors show on the Connections card; a refused key asks for a new one. To see what Garmin answers for each call the import makes (read only, nothing is saved, the key is never printed), run `docker exec <worker container> python -m app.jobs.worker --check`; the worker log (`docker logs <worker container>`) also shows Garmin's error text.
 
@@ -296,8 +296,8 @@ The frontend needs the backend. For local development without Caddy, let the API
 cd backend
 export DATABASE_URL=postgresql+psycopg://...
 .venv/bin/alembic upgrade head
-.venv/bin/python -m app.cli create-user dirk --name Dirk --password ...
-.venv/bin/python -m app.cli seed-sample dirk              # optional demo data
+.venv/bin/python -m app.cli create-user alex --name Alex --password ...
+.venv/bin/python -m app.cli seed-sample alex              # optional demo data
 SERVE_FRONTEND_DIR=../frontend .venv/bin/uvicorn app.main:app --port 8000   # open http://localhost:8000
 ```
 
@@ -310,7 +310,7 @@ cd backend
 uv venv && uv pip install -e ".[dev]"
 .venv/bin/pytest -q                                   # tests
 DATABASE_URL=postgresql+psycopg://... .venv/bin/alembic upgrade head   # migrations
-.venv/bin/python -m app.cli create-user dirk --name "Dirk"             # prompts for password
+.venv/bin/python -m app.cli create-user alex --name "Alex"             # prompts for password
 .venv/bin/uvicorn app.main:app --reload               # API on :8000
 ```
 

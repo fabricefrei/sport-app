@@ -114,7 +114,7 @@ def test_other_user_cannot_write_to_a_session(demo):
     for method, path, body in calls:
         r = getattr(demo, method)(path, **({"json": body} if body is not None else {}))
         assert r.status_code == 404, (path, r.status_code)
-    login = demo.post("/api/auth/login", json={"username": "dirk", "password": "secret-pw"})
+    login = demo.post("/api/auth/login", json={"username": "alex", "password": "secret-pw"})
     assert login.status_code == 200
     assert len(demo.get("/api/sessions/gym-full/log").json()["sets"]) == 1
 
@@ -148,7 +148,7 @@ def test_other_user_cannot_touch_a_gym(demo):
     assert demo.put(f"/api/gyms/{gym['id']}/active").status_code == 404
     assert demo.post(f"/api/gyms/{gym['id']}/missing", json={"item": "x"}).status_code == 404
     assert demo.delete(f"/api/gyms/{gym['id']}/missing/Barbell").status_code == 404
-    demo.post("/api/auth/login", json={"username": "dirk", "password": "secret-pw"})
+    demo.post("/api/auth/login", json={"username": "alex", "password": "secret-pw"})
     assert "x" not in next(g for g in demo.get("/api/gyms").json() if g["id"] == gym["id"])["missing"]
 
 
@@ -166,7 +166,7 @@ def test_availability_keeps_slots_and_changes_only_on(demo):
 def test_availability_is_per_user(demo):
     login_other(demo)
     demo.put("/api/profile/availability", json={"days": [{"day": "Mon", "on": True}]})
-    demo.post("/api/auth/login", json={"username": "dirk", "password": "secret-pw"})
+    demo.post("/api/auth/login", json={"username": "alex", "password": "secret-pw"})
     mon = next(d for d in demo.get("/api/profile/availability").json()["days"] if d["day"] == "Mon")
     assert mon["slot"] != ""
 

@@ -1,7 +1,7 @@
 // Sample data used while USE_SAMPLE_DATA is on (js/config.js). Same shapes as the backend responses.
 
 export const profile = {
-  name: 'Dirk',
+  name: 'Alex',
   setupDone: true,
   statement: 'I want to focus on health primarily, my VO2max is lacking. My general strength is fine with 2 years of gym experience; I need to keep it and maybe improve critical areas like core, neck and legs for cycling. I have time after work 4 times a week and on average once on the weekend.',
   parsed: [

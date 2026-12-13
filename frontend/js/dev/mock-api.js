@@ -27,7 +27,7 @@ const aiSettings = { mode: 'ai', provider: 'anthropic', model: 'claude-sonnet-5-
 export const mockApi = {
   login: (username) => delay({ user: { id: 1, username, displayName: username } }),
   logout: () => delay(null),
-  getMe: () => delay({ user: { id: 1, username: 'dirk', displayName: 'Dirk' } }),
+  getMe: () => delay({ user: { id: 1, username: 'alex', displayName: 'Alex' } }),
   clearMyData: () => delay(null),
 
   getProfile: () => delay(mock.profile),
