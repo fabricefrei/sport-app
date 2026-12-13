@@ -45,7 +45,7 @@ a.exercise-card__name:hover { text-decoration-color: var(--accent); color: var(-
 .swap-option { justify-content: flex-start; }
 
 .session__top {
-  position: sticky; top: 0; z-index: 5;
+  position: sticky; top: env(safe-area-inset-top); z-index: 5;
   margin: calc(-1 * var(--s-6)) calc(-1 * var(--s-5)) 0;
   padding: var(--s-3) var(--s-5) 0;
   background: var(--bg);

@@ -69,8 +69,18 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
         "stale": bool(plan and profile and profile.changed_at and ends >= today and plan.updated_at < profile.changed_at),
         "canPlan": ends >= today and coach_ai.ai_on(db, user) and planning.ready(db, user),
         "setupDone": planning.ready(db, user),
+        "setupMissing": planning.missing(db, user),
+        # the first planned day after this week ("" when there is none): an empty week before it says when the plan starts
+        "planStarts": _plan_starts(db, user, start),
         "job": planning.job_view(db, user),
     }
+
+
+def _plan_starts(db: Session, user: User, start: dt.date) -> str:
+    first = db.scalar(select(PlannedSession.date).where(
+        PlannedSession.user_id == user.id, PlannedSession.date >= start + dt.timedelta(days=7))
+        .order_by(PlannedSession.date).limit(1))
+    return first.isoformat() if first else ""
 
 
 def _detail(s: PlannedSession, has_result: bool) -> str | None:

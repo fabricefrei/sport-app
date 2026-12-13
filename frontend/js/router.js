@@ -6,6 +6,7 @@ import { updateMiniSession } from './components/mini-session.js';
 const ROUTES = {
   today: { title: 'Today' },
   plan: { title: 'Plan' },
+  preview: { title: 'Session' },
   session: { title: 'Session' },
   workout: { title: 'Workout' },
   exercise: { title: 'Exercise' },
@@ -16,8 +17,9 @@ const ROUTES = {
   profile: { title: 'Me' },
   gyms: { title: 'Gyms' },
   settings: { title: 'Settings' },
+  accounts: { title: 'Accounts' },
   setup: { title: 'Set up your training' },
-  login: { title: 'Sign in', bare: true },
+  login: { title: 'Log in', bare: true },
 };
 
 const DEFAULT_ROUTE = 'today';
@@ -138,6 +140,13 @@ async function render() {
 export function startRouter() {
   window.addEventListener('hashchange', render);
   render();
+}
+
+// Leave this screen for another without keeping it in the trail (a preview that starts its session), so the
+// next screen's back button skips it.
+export function replaceWith(hash) {
+  if (trail.length > 1) trail.pop();
+  location.replace(hash);
 }
 
 export function navigate(path) {

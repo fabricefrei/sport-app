@@ -8,7 +8,7 @@ import { showToast } from '../components/toast.js';
 import { openSheet } from '../components/sheet.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
-import { KIND_LABEL } from '../utils/format.js';
+import { formatDay, KIND_LABEL, setupHint } from '../utils/format.js';
 
 const MOODS = [
   { id: 'strong', label: 'Strong', icon: '↑' },
@@ -18,7 +18,8 @@ const MOODS = [
 ];
 
 const KIND_ORDER = { strength: 0, endurance: 1, mobility: 2 };
-const START = { strength: 'Start session', mobility: 'Start stretching', endurance: 'Open workout' };
+// Opens a look at the session first (#/preview): it starts only from there, with its own Start button.
+const START = { strength: 'Open session', mobility: 'Open stretching', endurance: 'Open workout' };
 const open = (s) => s.status === 'today' || s.status === 'planned';
 const byKind = (x, y) => (KIND_ORDER[x.kind] ?? 3) - (KIND_ORDER[y.kind] ?? 3);
 // Shows the screen again from fresh data (after planning finished) without leaving it.
@@ -79,11 +80,13 @@ export async function init(root) {
     planButton.hidden = !plan;
     if (plan) planButton.textContent = plan;
     checkin.hidden = true;
+    $(root, '[data-region="rest"]').removeAttribute('hidden'); // an SVG has no .hidden property
   };
   const planning = () => {
     say({ tag: 'Coach', title: 'The coach is planning your week',
       summary: 'This takes a minute or two. You can leave this screen; the plan shows up here when it is ready.' });
     card.classList.add('is-busy');
+    $(root, '[data-region="rest"]').setAttribute('hidden', '');
     waitForPlan(alive).then((job) => { if (job) refresh(); });
   };
   planButton.addEventListener('click', async () => {
@@ -99,12 +102,20 @@ export async function init(root) {
 
   const job = week.job?.weekStart === week.weekStart ? week.job : null; // the last planning run, if it was for this week
   const running = job?.status === 'running';
-  if (!week.setupDone) {
-    say({ tag: 'Welcome', title: 'Set up your training',
-      summary: 'Tell the app what you want from your training and on which days you can train. Your week is planned from that.',
-      link: ['Get started', '#/setup'] });
-  } else if (running) {
+  // Nothing this week, but a plan starts later (planned through the coach, for example): say when.
+  const startsLater = !week.planned && week.planStarts;
+  if (running) {
     planning();
+  } else if (startsLater) {
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toLocaleDateString('en-CA') === week.planStarts;
+    say({ tag: 'Rest', title: tomorrow ? 'Your plan starts tomorrow' : `Your plan starts on ${formatDay(week.planStarts)}`,
+      summary: week.setupDone ? 'Nothing is planned until then. Enjoy the rest.' : setupHint(week.setupMissing),
+      link: week.setupDone ? ['See your plan', '#/plan/1'] : ['Finish setup', '#/setup'] });
+  } else if (!week.setupDone) {
+    say({ tag: 'Welcome', title: 'Set up your training',
+      summary: week.setupMissing?.length === 1 ? setupHint(week.setupMissing)
+        : 'Tell the app what you want from your training and on which days you can train. Your week is planned from that.',
+      link: ['Get started', '#/setup'] });
   } else if (!week.planned && state.aiMode === 'manual') {
     say({ tag: 'No plan', title: 'No plan for this week',
       summary: 'The coach is switched off (manual mode), and building a plan yourself is not built yet. Switch the coach on to get a plan.',
@@ -138,7 +149,7 @@ export async function init(root) {
       start.href = `#/${shown.detail}/${shown.id}`;
     } else {
       start.textContent = START[shown.kind] ?? 'Open';
-      start.href = `#/${shown.detail}/${shown.id}`;
+      start.href = `#/${shown.detail === 'session' ? 'preview' : shown.detail}/${shown.id}`;
     }
     // A check-in adjusts today's session; it makes no sense for tomorrow's or for a finished one.
     checkin.hidden = isDone || !nextDay?.today;

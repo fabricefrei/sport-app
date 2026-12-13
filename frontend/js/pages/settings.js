@@ -110,10 +110,51 @@ export async function init(root) {
     location.hash = '#/setup';
   });
 
+  setupAccount(root);
+
   $(root, '[data-action="sign-out"]').addEventListener('click', async (event) => {
     event.preventDefault();
     await api.logout();
     location.hash = '#/login';
+  });
+}
+
+// Your own account: name, user name, password. Adding or deleting other people is under Me › Accounts.
+async function setupAccount(root) {
+  const form = $(root, '[data-region="account-form"]');
+  const name = $(form, '#account-name');
+  const user = $(form, '#account-user');
+  const { user: me } = await api.getMe();
+  name.value = me.displayName;
+  user.value = me.username;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    try {
+      const saved = (await api.updateMyAccount({ displayName: name.value.trim(), username: user.value.trim() })).user;
+      name.value = saved.displayName;
+      user.value = saved.username;
+      showToast(`Saved. You log in as ${saved.username} from now on.`);
+    } catch (error) {
+      showToast(error.message || 'Could not save. Try again.');
+    }
+  });
+
+  const pw = $(root, '[data-region="password-form"]');
+  pw.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const next = $(pw, '#pw-new').value;
+    if (next !== $(pw, '#pw-new2').value) {
+      showToast('The two new passwords are not the same.');
+      return;
+    }
+    try {
+      await api.changePassword($(pw, '#pw-current').value, next);
+      pw.reset();
+      pw.closest('details').open = false;
+      showToast('Password changed. Other devices are logged out.');
+    } catch (error) {
+      showToast(error.message || 'Could not change the password. Try again.');
+    }
   });
 }
 

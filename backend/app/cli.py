@@ -43,9 +43,36 @@ def clear_data(args: argparse.Namespace) -> int:
     return 0
 
 
+def list_users(args: argparse.Namespace) -> int:
+    from app.services import accounts
+
+    with SessionLocal() as db:
+        for user in accounts.list_all(db):
+            print(f"{user.username}\t{user.display_name}\tcreated {user.created_at:%Y-%m-%d %H:%M}")
+    return 0
+
+
+def delete_user(args: argparse.Namespace) -> int:
+    from app.services import accounts
+
+    with SessionLocal() as db:
+        user = accounts.find(db, args.username)
+        if user is None:
+            print(f"No user {args.username}", file=sys.stderr)
+            return 1
+        if not args.yes:
+            answer = input(f"Delete {user.username} ({user.display_name}) with all its training data? Type the name again: ")
+            if answer.strip().lower() != user.username:
+                print("Nothing deleted.")
+                return 1
+        accounts.remove(db, user.id)
+    print(f"Deleted the account {args.username} and its data")
+    return 0
+
+
 def bootstrap(args: argparse.Namespace) -> int:
     """Every start in Docker: load the exercise library (repeatable). First start only: create the user from
-    APP_USER / APP_PASSWORD (it starts empty)."""
+    APP_USER / APP_PASSWORD when the app has no account yet (it starts empty)."""
     import os
 
     from app.services.library import load_library
@@ -59,8 +86,8 @@ def bootstrap(args: argparse.Namespace) -> int:
         print("bootstrap: APP_USER / APP_PASSWORD not set, no user created")
         return 0
     with SessionLocal() as db:
-        if db.scalar(select(User).where(User.username == username)):
-            return 0
+        if db.scalar(select(User.id).limit(1)) is not None:
+            return 0  # only ever on an empty app: a changed APP_USER later must not add a second account
     ns = argparse.Namespace(username=username, password=password, name=os.environ.get("APP_DISPLAY_NAME") or username)
     return 1 if create_user(ns) else 0
 
@@ -120,6 +147,11 @@ def main(argv: list[str] | None = None) -> int:
     cd = sub.add_parser("clear-data", help="Delete a user's training data (plan, logs, profile); keeps the login")
     cd.add_argument("username", type=str.lower)
     cd.set_defaults(func=clear_data)
+    sub.add_parser("list-users", help="List the accounts").set_defaults(func=list_users)
+    du = sub.add_parser("delete-user", help="Delete an account with all its data (asks to type the name again)")
+    du.add_argument("username", type=str.lower)
+    du.add_argument("--yes", action="store_true", help="Do not ask")
+    du.set_defaults(func=delete_user)
     args = parser.parse_args(argv)
     return args.func(args)
 

@@ -1,0 +1,60 @@
+<section class="page accounts">
+  <header class="page__header">
+    <div>
+      <a class="back-link back-link--phone" href="#/profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Me</span>
+      </a>
+      <p class="page__eyebrow">Who can log in</p>
+      <h1>Accounts</h1>
+    </div>
+  </header>
+
+  <p class="card__meta">Nobody can sign up on the start screen once the app has an account. Add a person here instead. Each account has its own plan, logs and settings.</p>
+
+  <section class="card">
+    <ul class="list" data-region="accounts"></ul>
+  </section>
+
+  <form class="card stack" data-region="add-form">
+    <div class="section-title"><h2>Add a person</h2></div>
+    <div class="field">
+      <label class="field__label" for="add-name">Their name</label>
+      <input class="input" id="add-name" autocomplete="off" maxlength="128">
+    </div>
+    <div class="field">
+      <label class="field__label" for="add-user">User name, for logging in</label>
+      <input class="input" id="add-user" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" required>
+    </div>
+    <div class="field">
+      <label class="field__label" for="add-pass">Password for them</label>
+      <input class="input" id="add-pass" type="password" autocomplete="new-password" minlength="8" required>
+      <span class="field__hint">At least 8 characters. Tell them in person.</span>
+    </div>
+    <p class="accounts__error" data-region="add-error" role="alert" hidden></p>
+    <button class="btn btn--primary btn--block" type="submit">Add account</button>
+  </form>
+</section>
+
+<template id="tpl-account">
+  <li class="list__item accounts__item">
+    <div class="list__main">
+      <span class="accounts__name" data-field="displayName"></span>
+      <span class="list__sub" data-field="sub"></span>
+    </div>
+    <button class="btn btn--small" type="button" data-action="delete">Delete</button>
+    <form class="accounts__confirm stack" data-region="confirm" hidden>
+      <p class="card__meta" data-field="warning"></p>
+      <div class="field">
+        <label class="field__label">Your password, to confirm
+          <input class="input" type="password" autocomplete="current-password" required>
+        </label>
+      </div>
+      <p class="accounts__error" data-region="delete-error" role="alert" hidden></p>
+      <div class="row">
+        <button class="btn btn--danger" type="submit">Delete for good</button>
+        <button class="btn btn--ghost" type="button" data-action="cancel">Cancel</button>
+      </div>
+    </form>
+  </li>
+</template>

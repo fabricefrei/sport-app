@@ -37,8 +37,19 @@
 
   <div class="grid-2">
     <section class="card">
-      <h2>Steps</h2>
+      <div class="section-title">
+        <h2>Steps</h2>
+        <button class="btn btn--ghost btn--small" type="button" data-action="edit-steps" hidden>Change</button>
+      </div>
       <ol class="workout__steps" data-region="steps"></ol>
+      <div class="stack workout__edit" data-region="edit" hidden>
+        <ol class="workout__steps" data-region="edit-steps"></ol>
+        <p class="card__meta" data-region="edit-total"></p>
+        <div class="workout__edit-actions">
+          <button class="btn" type="button" data-action="edit-cancel">Cancel</button>
+          <button class="btn btn--primary" type="button" data-action="edit-save">Save changes</button>
+        </div>
+      </div>
     </section>
 
     <div class="stack">
@@ -130,4 +141,60 @@
 
 <template id="tpl-legend">
   <span class="workout__legend-item" data-field="label"></span>
+</template>
+
+<!-- Changing the workout: one step with its minutes -->
+<template id="tpl-edit-step">
+  <li class="workout__step workout__edit-step">
+    <span class="workout__zone" data-field="zoneLabel"></span>
+    <div class="workout__step-body">
+      <strong data-field="label"></strong>
+      <span class="card__meta" data-field="target"></span>
+      <div class="stepper" data-region="minutes">
+        <button class="stepper__btn" type="button" data-step="-1">−</button>
+        <output class="stepper__value"></output>
+        <button class="stepper__btn" type="button" data-step="1">+</button>
+      </div>
+    </div>
+    <button class="btn btn--ghost btn--icon workout__edit-remove" type="button" data-action="remove" aria-label="Remove step">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </li>
+</template>
+
+<!-- Changing the workout: repeated intervals as one block -->
+<template id="tpl-edit-intervals">
+  <li class="workout__step workout__edit-step">
+    <span class="workout__zone" data-field="zoneLabel"></span>
+    <div class="workout__step-body">
+      <strong>Intervals</strong>
+      <span class="card__meta" data-field="target"></span>
+      <div class="workout__edit-fields">
+        <div class="workout__edit-field">
+          <span class="field__label">Repeats</span>
+          <div class="stepper" data-region="reps">
+            <button class="stepper__btn" type="button" data-step="-1">−</button>
+            <output class="stepper__value"></output>
+            <button class="stepper__btn" type="button" data-step="1">+</button>
+          </div>
+        </div>
+        <div class="workout__edit-field">
+          <span class="field__label">Hard part</span>
+          <div class="stepper" data-region="work">
+            <button class="stepper__btn" type="button" data-step="-1">−</button>
+            <output class="stepper__value"></output>
+            <button class="stepper__btn" type="button" data-step="1">+</button>
+          </div>
+        </div>
+        <div class="workout__edit-field">
+          <span class="field__label">Easy between</span>
+          <div class="stepper" data-region="rest">
+            <button class="stepper__btn" type="button" data-step="-1">−</button>
+            <output class="stepper__value"></output>
+            <button class="stepper__btn" type="button" data-step="1">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </li>
 </template>

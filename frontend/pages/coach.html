@@ -12,25 +12,16 @@
     </a>
   </header>
 
-  <div class="coachx__context">
-    <span class="card__meta">The coach sees</span>
-    <a class="chip" href="#/profile/goal">Your goal</a>
-    <a class="chip" href="#/profile/focus" data-field="chipNotes">Focus notes</a>
-    <a class="chip" href="#/plan">This week’s plan</a>
-    <a class="chip" href="#/activities" data-region="chip-garmin" hidden>Your Garmin workouts</a>
-    <a class="chip" href="#/profile/coach">See all</a>
+  <!-- The conversation scrolls on its own; header and message box stay where they are. -->
+  <div class="coachx__scroll" data-region="scroll">
+    <p class="card__meta coachx__disclaimer">Training suggestions, not medical advice. Changes only happen after you tap Apply.</p>
+    <ol class="coachx__thread" data-region="thread" aria-live="polite"></ol>
   </div>
 
-  <div class="coachx__actions" data-region="actions"></div>
-
-  <ol class="coachx__thread" data-region="thread" aria-live="polite"></ol>
-
-  <p class="card__meta coachx__disclaimer">Training suggestions, not medical advice. Changes only happen after you tap Apply.</p>
-
-  <!-- Glued to the bottom edge (above the tab bar; on the keyboard while typing) -->
+  <!-- At the bottom edge: above the tab bar, on the keyboard while typing -->
   <form class="coachx__composer" data-region="composer">
     <label class="visually-hidden" for="coachx-input">Message the coach</label>
-    <input class="input coachx__input" id="coachx-input" placeholder="Tell the coach anything" autocomplete="off">
+    <textarea class="input coachx__input" id="coachx-input" rows="1" placeholder="Tell the coach anything" autocomplete="off"></textarea>
     <button class="btn btn--icon coachx__mic" type="button" data-action="voice" aria-label="Speak instead of typing">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
     </button>
@@ -38,16 +29,9 @@
   </form>
 </section>
 
-<template id="tpl-action">
-  <button class="coachx__action" type="button">
-    <span class="coachx__action-icon" aria-hidden="true" data-field="icon"></span>
-    <span data-field="label"></span>
-  </button>
-</template>
-
 <template id="tpl-bubble">
   <li class="bubble">
-    <p class="bubble__text" data-field="text"></p>
+    <div class="bubble__text" data-field="text"></div>
   </li>
 </template>
 
