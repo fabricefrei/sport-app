@@ -14,14 +14,15 @@ export const state = {
   theme: 'calm-green',
 };
 
-export const THEMES = ['calm-green', 'warm-paper', 'alpine-lake', 'plum-apricot', 'navy-brass', 'iris'];
+export const THEMES = ['calm-green', 'warm-paper', 'iris', 'cobalt', 'berry', 'tangerine', 'lagoon'];
 const THEME_COLOUR = {
   'calm-green': '#0E7C66',
   'warm-paper': '#B4532A',
-  'alpine-lake': '#1F5F8B',
-  'plum-apricot': '#7A3B69',
-  'navy-brass': '#1F3A5F',
   iris: '#5847C2',
+  cobalt: '#2A50E0',
+  berry: '#C2185B',
+  tangerine: '#D2470C',
+  lagoon: '#0A7C9E',
 };
 
 export function setUser(user) {

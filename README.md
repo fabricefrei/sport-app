@@ -55,7 +55,7 @@ Decided 2026-12-12 (revised): every exercise is shown as two black line drawings
 
 ## Screens
 
-Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings: **Calm green** (default, light, sans-serif) and **Warm paper** (cream and terracotta, serif headings), plus four to try out: **Alpine lake** (lake blue, Manrope), **Plum and apricot** (Bricolage Grotesque and DM Sans), **Navy and brass** (Instrument Serif headings) and **Iris** (violet, Outfit). They change only colours and type.
+Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings: **Calm green** (default, light, sans-serif) and **Warm paper** (cream and terracotta, serif headings), plus **Iris** (violet, Outfit) and four saturated ones to try out: **Cobalt** (Manrope), **Berry** (Bricolage Grotesque and DM Sans), **Tangerine** (Instrument Serif headings) and **Lagoon** (DM Sans). They change only colours and type.
 
 | Screen | Design |
 | --- | --- |

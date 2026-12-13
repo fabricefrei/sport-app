@@ -1,0 +1,40 @@
+/* Theme "Cobalt": crisp white-blue paper, strong cobalt accent, coral details. Manrope throughout.
+   Active when <html data-theme="cobalt">. Only overrides tokens. */
+:root[data-theme="cobalt"] {
+  --bg: #F1F4FE;
+  --surface: #FFFFFF;
+  --surface-2: #E4EAFC;
+  --text: #111A3A;
+  --muted: #4F5878;
+  --line: #D6DEF8;
+  --range-under: #EA8A0C;
+  --range-good: #16A34A;
+  --range-good-weak: #DCF5E3;
+  --range-over: #7C3AED;
+  --accent: #2A50E0;
+  --accent-strong: #1C3BB5;
+  --accent-weak: #E2E8FE;
+  --on-accent: #FFFFFF;
+
+  --strength: #2A50E0;
+  --strength-weak: #E2E8FE;
+  --endurance: #0D9488;
+  --endurance-weak: #D5F3EF;
+  --mobility: #E0457B;
+  --mobility-weak: #FCE2EC;
+  --other: #E07A10;
+  --other-weak: #FDEBD3;
+  --rest-weak: #E4EAFC;
+
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display-weight: 800;
+  --display-tracking: -0.02em;
+
+  --muscle-base: #D6DEF8;
+  --muscle-primary: #FF5A4E;
+  --muscle-secondary: #FFB3AC;
+  --figure-bg: #F1F4FE;
+  --figure-far: #E4EAFC;
+  --figure-floor: #D6DEF8;
+  --hr-line: #111A3A;
+}
