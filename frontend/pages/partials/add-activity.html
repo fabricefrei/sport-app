@@ -23,7 +23,7 @@
     </div>
     <div class="field">
       <span class="field__label">How often</span>
-      <div class="segmented" role="radiogroup" aria-label="How often" data-region="repeat">
+      <div class="segmented segmented--block" role="radiogroup" aria-label="How often" data-region="repeat">
         <button type="button" role="radio" class="is-selected" data-value="weekly">Every week</button>
         <button type="button" role="radio" data-value="once">Once</button>
       </div>
@@ -31,26 +31,27 @@
     <div class="add-activity__when">
       <div class="field">
         <label class="field__label" for="activity-day">Day</label>
-        <select class="input" id="activity-day">
-          <option>Monday</option><option selected>Tuesday</option><option>Wednesday</option>
+        <select class="input" id="activity-day" required>
+          <option value="" selected disabled>Pick a day</option>
+          <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
           <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
         </select>
       </div>
       <div class="field">
         <label class="field__label" for="activity-time">Start</label>
-        <input class="input" id="activity-time" type="time" value="19:30">
+        <input class="input" id="activity-time" type="time">
       </div>
       <div class="field">
         <label class="field__label" for="activity-minutes">Minutes</label>
-        <input class="input" id="activity-minutes" type="number" inputmode="numeric" min="10" step="5" value="90">
+        <input class="input" id="activity-minutes" type="number" inputmode="numeric" min="10" step="5" placeholder="60">
       </div>
     </div>
     <div class="field">
       <span class="field__label">How hard is it usually?</span>
-      <div class="segmented" role="radiogroup" aria-label="Intensity" data-region="intensity">
+      <div class="segmented segmented--block" role="radiogroup" aria-label="Intensity" data-region="intensity">
         <button type="button" role="radio" data-value="easy">Easy</button>
-        <button type="button" role="radio" data-value="moderate">Moderate</button>
-        <button type="button" role="radio" class="is-selected" data-value="hard">Hard</button>
+        <button type="button" role="radio" class="is-selected" data-value="moderate">Moderate</button>
+        <button type="button" role="radio" data-value="hard">Hard</button>
       </div>
       <span class="field__hint" data-ai>The coach counts it toward your weekly load and recovery, for example jumps and legs for volleyball.</span>
     </div>
