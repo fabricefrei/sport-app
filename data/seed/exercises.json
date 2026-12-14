@@ -487,11 +487,15 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "glutes",
+   "hamstrings",
    "lower back"
   ],
   "secondary": [
-   "hamstrings",
-   "calves"
+   "quadriceps",
+   "adductors",
+   "traps",
+   "forearms"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -548,8 +552,9 @@
    "glutes"
   ],
   "secondary": [
-   "calves",
-   "hamstrings"
+   "hamstrings",
+   "quadriceps",
+   "adductors"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -571,10 +576,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "hamstrings",
    "lower back"
   ],
   "secondary": [
-   "hamstrings"
+   "glutes",
+   "adductors"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -600,8 +607,9 @@
    "glutes"
   ],
   "secondary": [
-   "calves",
-   "hamstrings"
+   "hamstrings",
+   "quadriceps",
+   "adductors"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -623,11 +631,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "hamstrings"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "quadriceps",
+   "adductors",
+   "hamstrings",
    "calves"
   ],
   "equipment": "Barbell",
@@ -688,7 +697,9 @@
   "primary": [
    "traps"
   ],
-  "secondary": [],
+  "secondary": [
+   "forearms"
+  ],
   "equipment": "Barbell",
   "gear": [
    "Barbell"
@@ -714,10 +725,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -796,7 +810,8 @@
    "chest"
   ],
   "secondary": [
-   "triceps"
+   "triceps",
+   "shoulders"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -825,8 +840,8 @@
    "chest"
   ],
   "secondary": [
-   "shoulders",
-   "triceps"
+   "triceps",
+   "shoulders"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -906,12 +921,14 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
    "biceps",
-   "lats",
-   "shoulders"
+   "shoulders",
+   "lower back",
+   "forearms"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -1041,12 +1058,14 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
    "biceps",
-   "lats",
-   "shoulders"
+   "shoulders",
+   "lower back",
+   "forearms"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -1439,13 +1458,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "chest"
-  ],
-  "secondary": [
-   "abdominals",
-   "neck",
    "middle back",
    "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "shoulders",
+   "abdominals"
   ],
   "equipment": "Pull-up bar",
   "gear": [
@@ -1469,11 +1488,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "",
   "gear": [],
@@ -2005,12 +2026,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "lats"
+   "lats",
+   "biceps"
   ],
   "secondary": [
-   "biceps",
-   "forearms",
-   "middle back"
+   "middle back",
+   "forearms"
   ],
   "equipment": "",
   "gear": [],
@@ -2032,10 +2053,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "triceps",
    "chest"
   ],
   "secondary": [
-   "triceps",
    "shoulders"
   ],
   "equipment": "Barbell",
@@ -2723,11 +2744,15 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "glutes",
+   "hamstrings",
    "lower back"
   ],
   "secondary": [
-   "calves",
-   "hamstrings"
+   "quadriceps",
+   "adductors",
+   "traps",
+   "forearms"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -2786,11 +2811,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "chest"
+   "chest",
+   "shoulders"
   ],
   "secondary": [
-   "triceps",
-   "shoulders"
+   "triceps"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -2815,11 +2840,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "hamstrings"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "quadriceps",
+   "adductors",
+   "hamstrings",
    "calves"
   ],
   "equipment": "Dumbbells",
@@ -2875,12 +2901,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "calves"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -2903,12 +2930,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "shoulders",
+   "traps"
   ],
   "secondary": [
-   "biceps",
-   "middle back",
-   "traps"
+   "biceps"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -3413,11 +3439,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "hamstrings",
-   "calves"
+   "adductors",
+   "abdominals",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -3444,11 +3472,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "hamstrings",
-   "calves"
+   "adductors",
+   "abdominals",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -3497,13 +3527,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes",
+   "adductors",
    "hamstrings",
-   "shoulders"
+   "lower back"
   ],
   "equipment": "Kettlebell",
   "gear": [
@@ -3567,11 +3597,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "hamstrings",
-   "calves"
+   "adductors",
+   "hamstrings"
   ],
   "equipment": "Hack squat machine",
   "gear": [
@@ -3597,9 +3628,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
+   "adductors",
    "hamstrings"
   ],
   "equipment": "Barbell",
@@ -3648,10 +3681,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "chest"
+   "chest",
+   "shoulders"
   ],
   "secondary": [
-   "shoulders",
    "triceps"
   ],
   "equipment": "Dumbbells",
@@ -3771,11 +3804,9 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "quadriceps"
+   "adductors"
   ],
-  "secondary": [
-   "abductors"
-  ],
+  "secondary": [],
   "equipment": "Cable machine",
   "gear": [
    "Cable machine"
@@ -3898,8 +3929,8 @@
    "lower back"
   ],
   "secondary": [
-   "hamstrings",
-   "abdominals"
+   "glutes",
+   "hamstrings"
   ],
   "equipment": "Hyperextension bench",
   "gear": [
@@ -3995,7 +4026,8 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "chest"
+   "chest",
+   "shoulders"
   ],
   "secondary": [
    "triceps"
@@ -4026,10 +4058,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "chest"
+   "chest",
+   "shoulders"
   ],
   "secondary": [
-   "biceps"
+   "triceps"
   ],
   "equipment": "Resistance band",
   "gear": [
@@ -4112,11 +4145,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "chest"
+   "chest",
+   "shoulders"
   ],
   "secondary": [
-   "triceps",
-   "shoulders"
+   "triceps"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -4394,10 +4427,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
-   "lats"
+   "biceps",
+   "shoulders",
+   "abdominals"
   ],
   "equipment": "",
   "gear": [],
@@ -4588,11 +4624,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "hamstrings"
+   "hamstrings",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "lower back"
+   "lower back",
+   "adductors",
+   "forearms"
   ],
   "equipment": "Kettlebell",
   "gear": [
@@ -4890,10 +4928,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
+   "adductors",
    "hamstrings"
   ],
   "equipment": "Leg press machine",
@@ -5444,10 +5483,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
+   "adductors",
    "hamstrings"
   ],
   "equipment": "Leg press machine",
@@ -5755,12 +5795,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders",
    "lats"
   ],
   "secondary": [
+   "biceps",
    "middle back",
-   "abdominals"
+   "forearms"
   ],
   "equipment": "Pull-up bar",
   "gear": [
@@ -5786,11 +5826,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "hamstrings",
-   "calves"
+   "adductors",
+   "hamstrings"
   ],
   "equipment": "Hack squat machine",
   "gear": [
@@ -5845,12 +5886,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "calves",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -6124,12 +6166,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
    "biceps",
-   "lats",
-   "shoulders"
+   "shoulders",
+   "forearms"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -6377,10 +6420,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "shoulders",
+   "traps"
   ],
   "secondary": [
-   "traps"
+   "biceps"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -6507,12 +6551,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
+   "adductors",
    "hamstrings",
-   "glutes"
+   "calves"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -6616,13 +6661,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "calves",
-   "hamstrings",
-   "shoulders",
+   "adductors",
+   "abdominals",
    "lower back"
   ],
   "equipment": "Barbell",
@@ -6821,11 +6865,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes",
+   "adductors"
   ],
   "secondary": [
    "hamstrings",
-   "calves"
+   "lower back"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -7074,8 +7120,9 @@
    "lats"
   ],
   "secondary": [
+   "biceps",
    "middle back",
-   "biceps"
+   "forearms"
   ],
   "equipment": "Pull-up bar",
   "gear": [
@@ -7136,7 +7183,8 @@
   ],
   "secondary": [
    "triceps",
-   "shoulders"
+   "shoulders",
+   "abdominals"
   ],
   "equipment": "",
   "gear": [],
@@ -7164,7 +7212,8 @@
   ],
   "secondary": [
    "triceps",
-   "shoulders"
+   "shoulders",
+   "abdominals"
   ],
   "equipment": "Exercise ball",
   "gear": [
@@ -7360,13 +7409,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "abductors",
-   "calves",
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "calves"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -7391,13 +7440,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
+   "adductors",
    "hamstrings",
-   "glutes",
-   "abductors"
+   "calves"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -7496,10 +7545,14 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
-   "biceps"
+   "biceps",
+   "shoulders",
+   "lower back",
+   "forearms"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -7654,12 +7707,13 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "hamstrings"
+   "hamstrings",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "quadriceps",
-   "glutes"
+   "lower back",
+   "adductors",
+   "forearms"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -7880,11 +7934,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
    "biceps",
-   "lower back"
+   "shoulders",
+   "forearms"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -8175,7 +8231,8 @@
    "shoulders"
   ],
   "secondary": [
-   "triceps"
+   "triceps",
+   "traps"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -8418,7 +8475,9 @@
   "primary": [
    "traps"
   ],
-  "secondary": [],
+  "secondary": [
+   "forearms"
+  ],
   "equipment": "Dumbbells",
   "gear": [
    "Dumbbells"
@@ -8617,11 +8676,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes",
+   "adductors"
   ],
   "secondary": [
-   "abductors",
-   "hamstrings"
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -8743,11 +8804,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "calves"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -8772,12 +8835,13 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "abductors",
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "",
   "gear": [],
@@ -8800,8 +8864,8 @@
    "chest"
   ],
   "secondary": [
-   "shoulders",
-   "triceps"
+   "triceps",
+   "shoulders"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -8828,10 +8892,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "triceps"
+   "triceps",
+   "chest"
   ],
   "secondary": [
-   "chest"
+   "shoulders"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -8853,11 +8918,15 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "glutes",
+   "hamstrings",
    "lower back"
   ],
   "secondary": [
-   "hamstrings",
-   "calves"
+   "quadriceps",
+   "adductors",
+   "traps",
+   "forearms"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -8881,10 +8950,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "hamstrings",
    "lower back"
   ],
   "secondary": [
-   "hamstrings"
+   "glutes",
+   "adductors"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -8907,11 +8978,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "hamstrings",
-   "glutes"
+   "adductors",
+   "hamstrings"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -8938,10 +9010,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "chest"
+   "chest",
+   "shoulders"
   ],
   "secondary": [
-   "shoulders",
    "triceps"
   ],
   "equipment": "Smith machine",
@@ -9028,9 +9100,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "traps"
   ],
-  "secondary": [],
+  "secondary": [
+   "forearms"
+  ],
   "equipment": "Smith machine",
   "gear": [
    "Smith machine"
@@ -9053,12 +9127,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -9084,12 +9159,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "shoulders",
+   "traps"
   ],
   "secondary": [
-   "biceps",
-   "middle back",
-   "traps"
+   "biceps"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -9115,12 +9189,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -9199,11 +9274,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "calves"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -9226,12 +9303,13 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
-   "hamstrings"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes",
-   "quadriceps"
+   "adductors",
+   "hamstrings",
+   "calves"
   ],
   "equipment": "",
   "gear": [],
@@ -9250,12 +9328,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "calves",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -9282,12 +9361,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
+   "adductors",
    "hamstrings",
-   "glutes"
+   "lower back"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -9314,11 +9394,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
+   "adductors",
    "hamstrings",
-   "calves"
+   "lower back"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -9344,12 +9426,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Resistance band",
   "gear": [
@@ -9738,7 +9821,8 @@
    "shoulders"
   ],
   "secondary": [
-   "triceps"
+   "triceps",
+   "traps"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -10067,9 +10151,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
+   "adductors",
    "hamstrings",
    "calves"
   ],
@@ -10096,11 +10182,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "calves"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -10125,11 +10213,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "hamstrings"
+   "hamstrings",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "lower back"
+   "lower back",
+   "adductors",
+   "forearms"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -10337,11 +10427,14 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
    "biceps",
-   "shoulders"
+   "shoulders",
+   "lower back",
+   "forearms"
   ],
   "equipment": "T-bar row",
   "gear": [
@@ -10439,11 +10532,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "quadriceps"
+   "abductors",
+   "glutes"
   ],
-  "secondary": [
-   "hamstrings"
-  ],
+  "secondary": [],
   "equipment": "Hip abductor machine",
   "gear": [
    "Hip abductor machine"
@@ -10465,11 +10557,9 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "quadriceps"
+   "adductors"
   ],
-  "secondary": [
-   "hamstrings"
-  ],
+  "secondary": [],
   "equipment": "Hip adductor machine",
   "gear": [
    "Hip adductor machine"
@@ -10537,11 +10627,14 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "hamstrings"
+   "hamstrings",
+   "lower back",
+   "traps",
+   "forearms"
   ],
   "equipment": "Trap bar",
   "gear": [
@@ -10908,11 +11001,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "lats"
+   "shoulders",
+   "traps"
   ],
   "secondary": [
-   "triceps",
-   "shoulders"
+   "biceps"
   ],
   "equipment": "Resistance band",
   "gear": [
@@ -10935,12 +11028,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "shoulders",
+   "traps"
   ],
   "secondary": [
-   "biceps",
-   "middle back",
-   "traps"
+   "biceps"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -10967,11 +11059,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "shoulders",
+   "traps"
   ],
   "secondary": [
-   "middle back",
-   "traps",
    "biceps"
   ],
   "equipment": "Cable machine",
@@ -11050,11 +11141,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "hamstrings"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "quadriceps",
-   "glutes",
+   "adductors",
+   "hamstrings",
    "calves"
   ],
   "equipment": "Barbell",
@@ -11166,12 +11258,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "middle back",
    "lats"
   ],
   "secondary": [
-   "neck",
-   "biceps"
+   "biceps",
+   "middle back",
+   "forearms"
   ],
   "equipment": "",
   "gear": [],
@@ -11311,11 +11403,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes",
+   "adductors"
   ],
   "secondary": [
-   "calves",
-   "hamstrings"
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -11411,12 +11505,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "hamstrings",
-   "calves"
+   "adductors",
+   "abdominals",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [

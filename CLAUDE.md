@@ -29,7 +29,7 @@ Self-hosted training planner for one to two users. Python FastAPI backend, Postg
 - `frontend/` static files served by Caddy. `index.html` is the shell; screens are `pages/<name>.html` + `js/pages/<name>.js` + `css/pages/<name>.css`.
 - `backend/app/` FastAPI app: `api/` routers, `services/` logic, `models/` tables, `schemas/` Pydantic, `ai/` provider-neutral planner, tools, prompts and `providers/` (Anthropic, OpenAI-compatible), `integrations/` Garmin, Withings, FIT, `mcp/` MCP server, `jobs/` worker.
 - `docs/` architecture, planning rules, decision records.
-- `data/seed/` `exercises.json` is the exercise library (443 exercises: Everkinetic with drawings, plus stretches and staples from free-exercise-db), built by `scripts/build_exercise_library.py` and loaded into the `exercises` table at every start (`services/library.py`, repeatable, keeps text written later).
+- `data/seed/` `exercises.json` is the exercise library (443 exercises: Everkinetic with drawings, plus stretches and staples from free-exercise-db), built by `scripts/build_exercise_library.py`; the muscle lists of about 90 common lifts are corrected by hand in `data/seed/muscle-overrides.json` (Everkinetic allows one main muscle, so a squat lacked the glutes; the first primary muscle is the main one used for swaps; re-apply with `--muscles-only`), and loaded into the `exercises` table at every start (`services/library.py`, repeatable, keeps text written later).
 - `scripts/` maintenance scripts run by hand (library build).
 
 The full tree is in the README. Keep it accurate when you add or move folders.
