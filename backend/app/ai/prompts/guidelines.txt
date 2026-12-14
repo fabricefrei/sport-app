@@ -25,7 +25,8 @@ Endurance
 - Zones 1-5 by feel and heart rate: 1 very easy, 2 easy (can talk in full sentences), 3 steady, 4 hard, 5 very hard. Use pace, power or heart-rate targets when the user has the data; otherwise feel.
 
 Mobility
-- Short, frequent routines beat rare long ones (Konrad 2024, 2025). They fit on rest days and after easy sessions, and do not take away a rest day.
+- Short, frequent routines beat rare long ones (Konrad 2024, 2025). When they happen is the user's choice: after a session (any session, the body is warm), on their own, or on rest days if the user wants that.
+- Long static holds (about a minute or more per muscle) right before strength, sprint or power work can briefly lower performance; before such work use dynamic moves or keep holds short (Behm 2016). Short holds before, or any stretching after, are fine.
 - Choose the stretches for the user: what their sports, daily life and complaints tighten or limit.
 
 Recovery and structure
@@ -54,4 +55,5 @@ Sources
 - Helgerud et al. 2007 (Med Sci Sports Exerc); Wen et al. 2019, meta-analysis of interval training and VO2max (J Sci Med Sport).
 - Rønnestad and Mujika 2014, Optimizing strength training for running and cycling endurance performance (Scand J Med Sci Sports).
 - Gross et al. 2016, Exercises for mechanical neck disorders (Cochrane review).
+- Behm et al. 2016, acute effects of muscle stretching on physical performance, range of motion and injury incidence (Appl Physiol Nutr Metab).
 - Konrad et al. 2024, chronic stretching and range of motion (J Sport Health Sci); Konrad et al. 2025, detraining after stretching (meta-analysis).
