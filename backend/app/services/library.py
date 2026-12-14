@@ -10,6 +10,9 @@ from sqlalchemy.orm import Session
 from app.models import Exercise
 
 LIBRARY_FILE = Path(__file__).resolve().parents[3] / "data" / "seed" / "exercises.json"
+# The muscle names of the library and the body map (frontend/assets/svg/muscle-map.svg).
+MUSCLES = ("abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
+           "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "shoulders", "traps", "triceps")
 
 
 def muscle_text(primary: list[str], secondary: list[str]) -> str:
@@ -17,9 +20,16 @@ def muscle_text(primary: list[str], secondary: list[str]) -> str:
     return ", ".join([*primary, *secondary][:4]).capitalize()
 
 
+def set_muscles(e: Exercise, primary: list[str], secondary: list[str], checked: str) -> None:
+    e.primary_muscles, e.secondary_muscles = list(primary), [m for m in secondary if m not in primary]
+    e.muscles = [m.capitalize() for m in [*e.primary_muscles, *e.secondary_muscles]]
+    e.muscles_checked = checked
+
+
 def load_library(db: Session, path: Path | None = None) -> int:
     """Create or update every library exercise. Text the coach or the user wrote later (what, mistakes,
-    easier, harder, poses) is kept: only empty fields are filled from the file."""
+    easier, harder, poses) is kept: only empty fields are filled from the file. Muscle lists the coach checked are
+    kept too, unless the file has hand-checked ones (`checked: "hand"`)."""
     path = path or LIBRARY_FILE
     if not path.exists():
         return 0
@@ -31,8 +41,8 @@ def load_library(db: Session, path: Path | None = None) -> int:
             e = Exercise(slug=r["slug"], what="", how=[], mistakes=[], easier="", harder="")
             db.add(e)
         e.name, e.kind, e.equipment, e.source = r["name"], r["kind"], r["equipment"], r["source"]
-        e.primary_muscles, e.secondary_muscles = r["primary"], r["secondary"]
-        e.muscles = [m.capitalize() for m in [*r["primary"], *r["secondary"]]]
+        if e.muscles_checked != "coach" or r.get("checked"):
+            set_muscles(e, r["primary"], r["secondary"], r.get("checked", ""))
         e.instructions = r["steps"]
         e.everkinetic_id = r["everkinetic"]
         if not e.what:

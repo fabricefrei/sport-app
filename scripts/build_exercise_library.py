@@ -2,7 +2,11 @@
 
     python3 scripts/build_exercise_library.py <everkinetic checkout> <free-exercise-db checkout>
 
+    python3 scripts/build_exercise_library.py --muscles-only   # re-apply the muscle corrections only
+
 Writes data/seed/exercises.json and copies the Everkinetic drawings to frontend/assets/everkinetic/.
+The muscle lists of common lifts are then corrected from data/seed/muscle-overrides.json (hand-checked:
+Everkinetic allows one main muscle, so a barbell squat came in without the glutes).
 
 - Everkinetic (https://github.com/everkinetic/data, CC BY-SA 4.0): every exercise that has a start
   and an end drawing. The drawings are copied unchanged; the app shows the credit next to them.
@@ -17,12 +21,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+OVERRIDES = ROOT / "data" / "seed" / "muscle-overrides.json"
 MUSCLES = {"abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
-           "lats", "lower back", "middle back", "neck", "quadriceps", "shoulders", "traps", "triceps"}
+           "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "shoulders", "traps", "triceps"}
 MUSCLE_FIX = {
     "gluts": ["glutes"], "hamstring": ["hamstrings"], "trapezius": ["traps"], "forearm": ["forearms"],
     "forerm": ["forearms"], "bicpes": ["biceps"], "should": ["shoulders"], "core": ["abdominals"],
-    "obliques": ["abdominals"], "lower abdominals": ["abdominals"], "lateral deltoid": ["shoulders"],
+    "lower abdominals": ["abdominals"], "lateral deltoid": ["shoulders"],
     "rear deltoid": ["shoulders"], "posterior deltoid": ["shoulders"], "back": ["middle back", "lats"],
     "upper back": ["middle back", "traps"], "hip abductors": ["abductors"], "arms": ["biceps", "triceps"],
     "neck extensors": ["neck"], "neck flexors": ["neck"], "neck side flexors": ["neck"],
@@ -167,7 +172,26 @@ def free_exercise_db(src: Path, taken: set[str]) -> list[dict]:
     return rows
 
 
+def apply_muscle_overrides(rows: list[dict]) -> int:
+    """Replace the muscle lists of the exercises named in muscle-overrides.json. Returns how many changed."""
+    fixes = json.loads(OVERRIDES.read_text(encoding="utf-8"))
+    by_slug = {r["slug"]: r for r in rows}
+    for slug, group in fixes["exercises"].items():
+        lists = fixes[group]
+        assert all(m in MUSCLES for m in lists["primary"] + lists["secondary"]), group
+        by_slug[slug]["primary"] = list(lists["primary"])
+        by_slug[slug]["secondary"] = [m for m in lists["secondary"] if m not in lists["primary"]]
+        by_slug[slug]["checked"] = "hand"  # the library load keeps these over a coach check
+    return len(fixes["exercises"])
+
+
 def main() -> None:
+    target = ROOT / "data" / "seed" / "exercises.json"
+    if sys.argv[1:] == ["--muscles-only"]:
+        rows = json.loads(target.read_text(encoding="utf-8"))
+        print(f"{apply_muscle_overrides(rows)} muscle lists corrected -> {target}")
+        target.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return
     ek_src, fe_src = Path(sys.argv[1]), Path(sys.argv[2])
     out_dir = ROOT / "frontend" / "assets" / "everkinetic"
     for old in list(out_dir.glob("*.png")) + list(out_dir.glob("*.svg")):
@@ -177,7 +201,7 @@ def main() -> None:
     assert len(slugs) == len(set(slugs)), "duplicate Everkinetic slugs"
     rows += free_exercise_db(fe_src, set(slugs))
     rows.sort(key=lambda r: r["slug"])
-    target = ROOT / "data" / "seed" / "exercises.json"
+    apply_muscle_overrides(rows)
     target.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     kinds = {k: sum(r["kind"] == k for r in rows) for k in ("strength", "mobility")}
     print(f"{len(rows)} exercises ({kinds}), {sum(bool(r['everkinetic']) for r in rows)} with drawings -> {target}")

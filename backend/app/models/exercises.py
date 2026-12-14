@@ -21,6 +21,8 @@ class Exercise(Timestamps, Base):
     muscles: Mapped[list[Any]] = mapped_column(JSONB, default=list)
     primary_muscles: Mapped[list[Any]] = mapped_column(JSONB, default=list)
     secondary_muscles: Mapped[list[Any]] = mapped_column(JSONB, default=list)
+    # Who checked the muscle lists: "" not yet, "hand" (data/seed/muscle-overrides.json), "coach" (AI, after a program).
+    muscles_checked: Mapped[str] = mapped_column(String(16), default="", server_default="")
     what: Mapped[str] = mapped_column(Text, default="")
     how: Mapped[list[Any]] = mapped_column(JSONB, default=list)
     mistakes: Mapped[list[Any]] = mapped_column(JSONB, default=list)

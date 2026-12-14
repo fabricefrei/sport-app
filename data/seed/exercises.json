@@ -487,11 +487,15 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "glutes",
+   "hamstrings",
    "lower back"
   ],
   "secondary": [
-   "hamstrings",
-   "calves"
+   "quadriceps",
+   "adductors",
+   "traps",
+   "forearms"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -509,7 +513,8 @@
    "This is an advanced exercise and should be perfected first with the Smith Machine."
   ],
   "everkinetic": "0099",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "barbell-front-raise-pullover",
@@ -548,8 +553,9 @@
    "glutes"
   ],
   "secondary": [
-   "calves",
-   "hamstrings"
+   "hamstrings",
+   "quadriceps",
+   "adductors"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -563,7 +569,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "barbell-good-mornings",
@@ -571,10 +578,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "hamstrings",
    "lower back"
   ],
   "secondary": [
-   "hamstrings"
+   "glutes",
+   "adductors"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -589,7 +598,8 @@
   ],
   "tips": [],
   "everkinetic": "0101",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "barbell-hip-thrust",
@@ -600,8 +610,9 @@
    "glutes"
   ],
   "secondary": [
-   "calves",
-   "hamstrings"
+   "hamstrings",
+   "quadriceps",
+   "adductors"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -615,7 +626,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "barbell-lunges",
@@ -623,11 +635,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "hamstrings"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "quadriceps",
+   "adductors",
+   "hamstrings",
    "calves"
   ],
   "equipment": "Barbell",
@@ -647,7 +660,8 @@
    "Your front knee should never go past the toes of that foot and should remain at a 90 degree angle in order, to prevent knee injury."
   ],
   "everkinetic": "0114",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "barbell-neck-press",
@@ -688,7 +702,9 @@
   "primary": [
    "traps"
   ],
-  "secondary": [],
+  "secondary": [
+   "forearms"
+  ],
   "equipment": "Barbell",
   "gear": [
    "Barbell"
@@ -706,7 +722,8 @@
    "Do not arch your back at all during the exercise."
   ],
   "everkinetic": "0030",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "barbell-squat",
@@ -714,10 +731,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -734,7 +754,8 @@
   ],
   "tips": [],
   "everkinetic": "0122",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "behind-head-chest-stretch",
@@ -796,7 +817,8 @@
    "chest"
   ],
   "secondary": [
-   "triceps"
+   "triceps",
+   "shoulders"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -814,7 +836,8 @@
   ],
   "tips": [],
   "everkinetic": "0042",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "bench-press-dumbbell",
@@ -825,8 +848,8 @@
    "chest"
   ],
   "secondary": [
-   "shoulders",
-   "triceps"
+   "triceps",
+   "shoulders"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -846,7 +869,8 @@
   ],
   "tips": [],
   "everkinetic": "0055",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "bent-arm-pullover",
@@ -906,12 +930,14 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
    "biceps",
-   "lats",
-   "shoulders"
+   "shoulders",
+   "lower back",
+   "forearms"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -926,7 +952,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "bent-over-lateral-cable-raises",
@@ -1041,12 +1068,14 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
    "biceps",
-   "lats",
-   "shoulders"
+   "shoulders",
+   "lower back",
+   "forearms"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -1061,7 +1090,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "biceps-curl-lunge-with-bowling-motion",
@@ -1439,13 +1469,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "chest"
-  ],
-  "secondary": [
-   "abdominals",
-   "neck",
    "middle back",
    "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "shoulders",
+   "abdominals"
   ],
   "equipment": "Pull-up bar",
   "gear": [
@@ -1461,7 +1491,8 @@
   ],
   "tips": [],
   "everkinetic": "0086",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "bodyweight-squat",
@@ -1469,11 +1500,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "",
   "gear": [],
@@ -1485,7 +1518,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "bosu-ball-push-up",
@@ -1584,7 +1618,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "cable-crossover",
@@ -2005,12 +2040,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "lats"
+   "lats",
+   "biceps"
   ],
   "secondary": [
-   "biceps",
-   "forearms",
-   "middle back"
+   "middle back",
+   "forearms"
   ],
   "equipment": "",
   "gear": [],
@@ -2024,7 +2059,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "close-grip-barbell-bench-press",
@@ -2032,10 +2068,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "triceps",
    "chest"
   ],
   "secondary": [
-   "triceps",
    "shoulders"
   ],
   "equipment": "Barbell",
@@ -2053,7 +2089,8 @@
   ],
   "tips": [],
   "everkinetic": "0049",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "close-grip-ez-bar-curl-with-barbell",
@@ -2200,6 +2237,7 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [],
@@ -2215,7 +2253,8 @@
   ],
   "tips": [],
   "everkinetic": "0289",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "cross-body-hammer-curl-with-dumbbell",
@@ -2428,7 +2467,8 @@
   ],
   "tips": [],
   "everkinetic": "0051",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "decline-chest-press",
@@ -2534,7 +2574,8 @@
   ],
   "tips": [],
   "everkinetic": "0052",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "decline-dumbbell-flys",
@@ -2593,6 +2634,7 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [],
@@ -2610,7 +2652,8 @@
   ],
   "tips": [],
   "everkinetic": "0293",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "decline-triceps-extension-with-dumbbell",
@@ -2723,11 +2766,15 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "glutes",
+   "hamstrings",
    "lower back"
   ],
   "secondary": [
-   "calves",
-   "hamstrings"
+   "quadriceps",
+   "adductors",
+   "traps",
+   "forearms"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -2747,7 +2794,8 @@
    "Do not increase the weight on this exercise until you have mastered the correct form."
   ],
   "everkinetic": "0107",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "dumbbell-flys",
@@ -2786,11 +2834,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "chest"
+   "chest",
+   "shoulders"
   ],
   "secondary": [
-   "triceps",
-   "shoulders"
+   "triceps"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -2807,7 +2855,8 @@
   ],
   "tips": [],
   "everkinetic": "0061",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "dumbbell-lunges",
@@ -2815,11 +2864,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "hamstrings"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "quadriceps",
+   "adductors",
+   "hamstrings",
    "calves"
   ],
   "equipment": "Dumbbells",
@@ -2839,7 +2889,8 @@
    "Ensure not maintain your front knee at a 90 degree angle, in order to prevent knee injury."
   ],
   "everkinetic": "0115",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "dumbbell-shoulder-press",
@@ -2875,12 +2926,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "calves"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -2895,7 +2947,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "dumbbell-upright-rows",
@@ -2903,12 +2956,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "shoulders",
+   "traps"
   ],
   "secondary": [
-   "biceps",
-   "middle back",
-   "traps"
+   "biceps"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -2929,7 +2981,8 @@
    "Do not perform this exercise if you have wrist, shoulder or elbow pain."
   ],
   "everkinetic": "0016",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "dynamic-back-stretch",
@@ -3413,11 +3466,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "hamstrings",
-   "calves"
+   "adductors",
+   "abdominals",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -3436,7 +3491,8 @@
   ],
   "tips": [],
   "everkinetic": "0139",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "front-squat-with-barbell",
@@ -3444,11 +3500,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "hamstrings",
-   "calves"
+   "adductors",
+   "abdominals",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -3465,7 +3523,8 @@
   ],
   "tips": [],
   "everkinetic": "0138",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "glute-kickback",
@@ -3497,13 +3556,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes",
+   "adductors",
    "hamstrings",
-   "shoulders"
+   "lower back"
   ],
   "equipment": "Kettlebell",
   "gear": [
@@ -3517,7 +3576,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "groin-and-back-stretch",
@@ -3567,11 +3627,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "hamstrings",
-   "calves"
+   "adductors",
+   "hamstrings"
   ],
   "equipment": "Hack squat machine",
   "gear": [
@@ -3589,7 +3650,8 @@
   ],
   "tips": [],
   "everkinetic": "0123",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "hack-squat-with-barbell",
@@ -3597,9 +3659,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
+   "adductors",
    "hamstrings"
   ],
   "equipment": "Barbell",
@@ -3617,7 +3681,8 @@
   ],
   "tips": [],
   "everkinetic": "0125",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "hammer-curls-with-rope-and-cable",
@@ -3648,10 +3713,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "chest"
+   "chest",
+   "shoulders"
   ],
   "secondary": [
-   "shoulders",
    "triceps"
   ],
   "equipment": "Dumbbells",
@@ -3669,7 +3734,8 @@
   ],
   "tips": [],
   "everkinetic": "0059",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "hamstring-smr",
@@ -3771,11 +3837,9 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "quadriceps"
+   "adductors"
   ],
-  "secondary": [
-   "abductors"
-  ],
+  "secondary": [],
   "equipment": "Cable machine",
   "gear": [
    "Cable machine"
@@ -3789,7 +3853,8 @@
   ],
   "tips": [],
   "everkinetic": "0135",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "hip-circles-prone",
@@ -3898,8 +3963,8 @@
    "lower back"
   ],
   "secondary": [
-   "hamstrings",
-   "abdominals"
+   "glutes",
+   "hamstrings"
   ],
   "equipment": "Hyperextension bench",
   "gear": [
@@ -3914,7 +3979,8 @@
   ],
   "tips": [],
   "everkinetic": "0103",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "hyperextensions-back-extensions",
@@ -3941,7 +4007,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "iliotibial-tract-smr",
@@ -3995,7 +4062,8 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "chest"
+   "chest",
+   "shoulders"
   ],
   "secondary": [
    "triceps"
@@ -4018,7 +4086,8 @@
    "Do not bounce the bar off your chest always maintain a controlled motion."
   ],
   "everkinetic": "0043",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "incline-bench-press-with-bands",
@@ -4026,10 +4095,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "chest"
+   "chest",
+   "shoulders"
   ],
   "secondary": [
-   "biceps"
+   "triceps"
   ],
   "equipment": "Resistance band",
   "gear": [
@@ -4046,7 +4116,8 @@
   ],
   "tips": [],
   "everkinetic": "0044",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "incline-cable-flys",
@@ -4112,11 +4183,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "chest"
+   "chest",
+   "shoulders"
   ],
   "secondary": [
-   "triceps",
-   "shoulders"
+   "triceps"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -4133,7 +4204,8 @@
   ],
   "tips": [],
   "everkinetic": "0080",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "incline-flys-twist",
@@ -4394,10 +4466,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
-   "lats"
+   "biceps",
+   "shoulders",
+   "abdominals"
   ],
   "equipment": "",
   "gear": [],
@@ -4411,7 +4486,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "iron-cross-with-dumbbells",
@@ -4588,11 +4664,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "hamstrings"
+   "hamstrings",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "lower back"
+   "lower back",
+   "adductors",
+   "forearms"
   ],
   "equipment": "Kettlebell",
   "gear": [
@@ -4606,7 +4684,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "kettlebell-windmill",
@@ -4614,13 +4693,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "abdominals"
+   "obliques"
   ],
   "secondary": [
    "glutes",
    "hamstrings",
-   "shoulders",
-   "triceps"
+   "shoulders"
   ],
   "equipment": "Kettlebell",
   "gear": [
@@ -4634,7 +4712,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "knee-across-the-body",
@@ -4890,10 +4969,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
+   "adductors",
    "hamstrings"
   ],
   "equipment": "Leg press machine",
@@ -4910,7 +4990,8 @@
   ],
   "tips": [],
   "everkinetic": "0127",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "leg-up-hamstring-stretch",
@@ -5444,10 +5525,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
+   "adductors",
    "hamstrings"
   ],
   "equipment": "Leg press machine",
@@ -5463,7 +5545,8 @@
   ],
   "tips": [],
   "everkinetic": "0144",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "lying-supine-biceps-curl-with-dumbbell",
@@ -5648,7 +5731,8 @@
   ],
   "tips": [],
   "everkinetic": "0066",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "medicine-ball-biceps-curl-on-stability-ball",
@@ -5755,12 +5839,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders",
    "lats"
   ],
   "secondary": [
+   "biceps",
    "middle back",
-   "abdominals"
+   "forearms"
   ],
   "equipment": "Pull-up bar",
   "gear": [
@@ -5778,7 +5862,8 @@
    "Ensure that your body remains in one line throughout this exercise."
   ],
   "everkinetic": "0090",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "narrow-stance-hack-squats",
@@ -5786,11 +5871,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "hamstrings",
-   "calves"
+   "adductors",
+   "hamstrings"
   ],
   "equipment": "Hack squat machine",
   "gear": [
@@ -5808,7 +5894,8 @@
   ],
   "tips": [],
   "everkinetic": "0145",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "narrow-stance-leg-press",
@@ -5845,12 +5932,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "calves",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -5868,7 +5956,8 @@
   ],
   "tips": [],
   "everkinetic": "0146",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "natural-glute-ham-raise",
@@ -6124,12 +6213,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
    "biceps",
-   "lats",
-   "shoulders"
+   "shoulders",
+   "forearms"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -6147,7 +6237,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "one-arm-dumbbell-shoulder-press",
@@ -6377,10 +6468,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "shoulders",
+   "traps"
   ],
   "secondary": [
-   "traps"
+   "biceps"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -6396,7 +6488,8 @@
   ],
   "tips": [],
   "everkinetic": "0039",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "one-armed-biased-push-up",
@@ -6507,12 +6600,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
+   "adductors",
    "hamstrings",
-   "glutes"
+   "calves"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -6532,7 +6626,8 @@
   ],
   "tips": [],
   "everkinetic": "0147",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "one-legged-cable-kickback",
@@ -6616,13 +6711,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "calves",
-   "hamstrings",
-   "shoulders",
+   "adductors",
+   "abdominals",
    "lower back"
   ],
   "equipment": "Barbell",
@@ -6639,7 +6733,8 @@
   ],
   "tips": [],
   "everkinetic": "0151",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "overhead-stretch",
@@ -6695,12 +6790,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [
-   "chest",
-   "shoulders",
-   "triceps"
+   "shoulders"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -6717,7 +6811,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "pallof-press-with-rotation",
@@ -6725,12 +6820,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [
-   "chest",
-   "shoulders",
-   "triceps"
+   "shoulders"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -6750,7 +6844,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "pelvic-tilt-into-bridge",
@@ -6821,11 +6916,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes",
+   "adductors"
   ],
   "secondary": [
    "hamstrings",
-   "calves"
+   "lower back"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -6842,7 +6939,8 @@
   ],
   "tips": [],
   "everkinetic": "0152",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "piriformis-smr",
@@ -7074,8 +7172,9 @@
    "lats"
   ],
   "secondary": [
+   "biceps",
    "middle back",
-   "biceps"
+   "forearms"
   ],
   "equipment": "Pull-up bar",
   "gear": [
@@ -7093,7 +7192,8 @@
   ],
   "tips": [],
   "everkinetic": "0087",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "pullover-stability-ball-weight",
@@ -7136,7 +7236,8 @@
   ],
   "secondary": [
    "triceps",
-   "shoulders"
+   "shoulders",
+   "abdominals"
   ],
   "equipment": "",
   "gear": [],
@@ -7152,7 +7253,8 @@
   ],
   "tips": [],
   "everkinetic": "0077",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "push-ups-with-feet-on-exercise-ball",
@@ -7164,7 +7266,8 @@
   ],
   "secondary": [
    "triceps",
-   "shoulders"
+   "shoulders",
+   "abdominals"
   ],
   "equipment": "Exercise ball",
   "gear": [
@@ -7179,7 +7282,8 @@
   ],
   "tips": [],
   "everkinetic": "0076",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "pyramid",
@@ -7360,13 +7464,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "abductors",
-   "calves",
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "calves"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -7383,7 +7487,8 @@
   ],
   "tips": [],
   "everkinetic": "0128",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "rear-lunges-with-dumbbell",
@@ -7391,13 +7496,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
+   "adductors",
    "hamstrings",
-   "glutes",
-   "abductors"
+   "calves"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -7414,7 +7519,8 @@
   ],
   "tips": [],
   "everkinetic": "0129",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "reverse-crunch",
@@ -7496,10 +7602,14 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
-   "biceps"
+   "biceps",
+   "shoulders",
+   "lower back",
+   "forearms"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -7517,7 +7627,8 @@
    "Ensure that the weight of the barbell is evenly distributed through both hands."
   ],
   "everkinetic": "0026",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "reverse-hyperextension",
@@ -7654,12 +7765,13 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "hamstrings"
+   "hamstrings",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "quadriceps",
-   "glutes"
+   "lower back",
+   "adductors",
+   "forearms"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -7676,7 +7788,8 @@
   ],
   "tips": [],
   "everkinetic": "0118",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "round-the-world-shoulder-stretch",
@@ -7731,11 +7844,10 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
+   "obliques",
    "abdominals"
   ],
-  "secondary": [
-   "lower back"
-  ],
+  "secondary": [],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -7748,7 +7860,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "scapular-pull-up",
@@ -7880,11 +7993,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
    "biceps",
-   "lower back"
+   "shoulders",
+   "forearms"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -7902,7 +8017,8 @@
    "Ensure that your back is straight at all times and do not lock your knees when rowing back."
   ],
   "everkinetic": "0025",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "seated-calf-raise-using-machine",
@@ -8175,7 +8291,8 @@
    "shoulders"
   ],
   "secondary": [
-   "triceps"
+   "triceps",
+   "traps"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -8194,7 +8311,8 @@
    "This exercise can also be performed with the bar in the starting position behind your head."
   ],
   "everkinetic": "0004",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "seated-one-arm-triceps-extension-with-dumbbell",
@@ -8418,7 +8536,9 @@
   "primary": [
    "traps"
   ],
-  "secondary": [],
+  "secondary": [
+   "forearms"
+  ],
   "equipment": "Dumbbells",
   "gear": [
    "Dumbbells"
@@ -8435,7 +8555,8 @@
    "Do not do this exercise if you are experiencing any shoulder or neck pain."
   ],
   "everkinetic": "0005",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "shoulder-stretch",
@@ -8462,6 +8583,7 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [],
@@ -8479,7 +8601,8 @@
   ],
   "tips": [],
   "everkinetic": "0294",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "side-lateral-raise",
@@ -8595,9 +8718,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "abdominals"
+   "obliques"
   ],
-  "secondary": [],
+  "secondary": [
+   "abdominals",
+   "abductors"
+  ],
   "equipment": "",
   "gear": [],
   "what": "This is an exercise for core strengthening.",
@@ -8609,7 +8735,8 @@
   ],
   "tips": [],
   "everkinetic": "0113",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "side-squats-with-barbell",
@@ -8617,11 +8744,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes",
+   "adductors"
   ],
   "secondary": [
-   "abductors",
-   "hamstrings"
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -8636,7 +8765,8 @@
   ],
   "tips": [],
   "everkinetic": "0131",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "side-wrist-pull",
@@ -8735,7 +8865,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "single-leg-squat-with-barbell",
@@ -8743,11 +8874,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "calves"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -8764,7 +8897,8 @@
   ],
   "tips": [],
   "everkinetic": "0132",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "sit-squats",
@@ -8772,12 +8906,13 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "abductors",
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "",
   "gear": [],
@@ -8789,7 +8924,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-bench-press",
@@ -8800,8 +8936,8 @@
    "chest"
   ],
   "secondary": [
-   "shoulders",
-   "triceps"
+   "triceps",
+   "shoulders"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -8820,7 +8956,8 @@
    "Ensure your hips and back remain in contact with the bench throughout this exercise."
   ],
   "everkinetic": "0078",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-close-grip-bench-press",
@@ -8828,10 +8965,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "triceps"
+   "triceps",
+   "chest"
   ],
   "secondary": [
-   "chest"
+   "shoulders"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -8845,7 +8983,8 @@
   ],
   "tips": [],
   "everkinetic": "0195",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-dead-lifts",
@@ -8853,11 +8992,15 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "glutes",
+   "hamstrings",
    "lower back"
   ],
   "secondary": [
-   "hamstrings",
-   "calves"
+   "quadriceps",
+   "adductors",
+   "traps",
+   "forearms"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -8873,7 +9016,8 @@
   ],
   "tips": [],
   "everkinetic": "0100",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-good-mornings",
@@ -8881,10 +9025,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "hamstrings",
    "lower back"
   ],
   "secondary": [
-   "hamstrings"
+   "glutes",
+   "adductors"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -8899,7 +9045,8 @@
   ],
   "tips": [],
   "everkinetic": "0102",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-hack-squat",
@@ -8907,11 +9054,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "hamstrings",
-   "glutes"
+   "adductors",
+   "hamstrings"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -8930,7 +9078,8 @@
   ],
   "tips": [],
   "everkinetic": "0126",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-incline-bench-press",
@@ -8938,10 +9087,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "chest"
+   "chest",
+   "shoulders"
   ],
   "secondary": [
-   "shoulders",
    "triceps"
   ],
   "equipment": "Smith machine",
@@ -8961,7 +9110,8 @@
    "when you are doing this exercise for the first time, start on a lower weight in oder to perfect the technique."
   ],
   "everkinetic": "0081",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-rear-deltoid-row",
@@ -9028,9 +9178,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "traps"
   ],
-  "secondary": [],
+  "secondary": [
+   "forearms"
+  ],
   "equipment": "Smith machine",
   "gear": [
    "Smith machine"
@@ -9045,7 +9197,8 @@
   ],
   "tips": [],
   "everkinetic": "0041",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-squats",
@@ -9053,12 +9206,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -9076,7 +9230,8 @@
   ],
   "tips": [],
   "everkinetic": "0124",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-upright-row",
@@ -9084,12 +9239,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "shoulders",
+   "traps"
   ],
   "secondary": [
-   "biceps",
-   "middle back",
-   "traps"
+   "biceps"
   ],
   "equipment": "Smith machine",
   "gear": [
@@ -9107,7 +9261,8 @@
    "Ensure you do not arch your back when pulling the bar up towards your chin."
   ],
   "everkinetic": "0013",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "speed-squats-with-barbell",
@@ -9115,12 +9270,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -9137,7 +9293,8 @@
   ],
   "tips": [],
   "everkinetic": "0154",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "spider-curl-with-barbell",
@@ -9199,11 +9356,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "calves"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -9218,7 +9377,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "split-squats",
@@ -9226,12 +9386,13 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
-   "hamstrings"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes",
-   "quadriceps"
+   "adductors",
+   "hamstrings",
+   "calves"
   ],
   "equipment": "",
   "gear": [],
@@ -9242,7 +9403,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "squat-to-bench-with-barbell",
@@ -9250,12 +9412,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "calves",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -9274,7 +9437,8 @@
   ],
   "tips": [],
   "everkinetic": "0133",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "squat-to-bench-with-dumbbells",
@@ -9282,12 +9446,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
+   "adductors",
    "hamstrings",
-   "glutes"
+   "lower back"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -9306,7 +9471,8 @@
   ],
   "tips": [],
   "everkinetic": "0136",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "squats-using-dumbbells",
@@ -9314,11 +9480,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
+   "adductors",
    "hamstrings",
-   "calves"
+   "lower back"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -9336,7 +9504,8 @@
   ],
   "tips": [],
   "everkinetic": "0130",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "squats-with-exercise-bands",
@@ -9344,12 +9513,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Resistance band",
   "gear": [
@@ -9365,7 +9535,8 @@
   ],
   "tips": [],
   "everkinetic": "0155",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "stability-ball-abdominal-crunch",
@@ -9474,6 +9645,7 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [
@@ -9496,7 +9668,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "standing-calf-raises",
@@ -9738,7 +9911,8 @@
    "shoulders"
   ],
   "secondary": [
-   "triceps"
+   "triceps",
+   "traps"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -9755,7 +9929,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "standing-one-arm-biceps-curl-with-cable",
@@ -10067,9 +10242,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
+   "adductors",
    "hamstrings",
    "calves"
   ],
@@ -10088,7 +10265,8 @@
   ],
   "tips": [],
   "everkinetic": "0134",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "step-ups-with-dumbbells",
@@ -10096,11 +10274,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "hamstrings"
+   "adductors",
+   "hamstrings",
+   "calves"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -10117,7 +10297,8 @@
   ],
   "tips": [],
   "everkinetic": "0137",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "stiff-legged-dumbbell-deadlift",
@@ -10125,11 +10306,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "hamstrings"
+   "hamstrings",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "lower back"
+   "lower back",
+   "adductors",
+   "forearms"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -10145,7 +10328,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "stomach-vacuum",
@@ -10337,11 +10521,14 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "middle back"
+   "middle back",
+   "lats"
   ],
   "secondary": [
    "biceps",
-   "shoulders"
+   "shoulders",
+   "lower back",
+   "forearms"
   ],
   "equipment": "T-bar row",
   "gear": [
@@ -10360,7 +10547,8 @@
    "Keep your elbows close to your body throughout the exercise."
   ],
   "everkinetic": "0029",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "tate-press",
@@ -10439,11 +10627,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "quadriceps"
+   "abductors",
+   "glutes"
   ],
-  "secondary": [
-   "hamstrings"
-  ],
+  "secondary": [],
   "equipment": "Hip abductor machine",
   "gear": [
    "Hip abductor machine"
@@ -10457,7 +10644,8 @@
   ],
   "tips": [],
   "everkinetic": "0156",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "thigh-adductor",
@@ -10465,11 +10653,9 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "quadriceps"
+   "adductors"
   ],
-  "secondary": [
-   "hamstrings"
-  ],
+  "secondary": [],
   "equipment": "Hip adductor machine",
   "gear": [
    "Hip adductor machine"
@@ -10483,7 +10669,8 @@
   ],
   "tips": [],
   "everkinetic": "0157",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "toe-touchers",
@@ -10515,6 +10702,7 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [],
@@ -10529,7 +10717,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "trap-bar-deadlift",
@@ -10537,11 +10726,14 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "hamstrings"
+   "hamstrings",
+   "lower back",
+   "traps",
+   "forearms"
   ],
   "equipment": "Trap bar",
   "gear": [
@@ -10556,7 +10748,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "tricep-dips",
@@ -10908,11 +11101,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "lats"
+   "shoulders",
+   "traps"
   ],
   "secondary": [
-   "triceps",
-   "shoulders"
+   "biceps"
   ],
   "equipment": "Resistance band",
   "gear": [
@@ -10927,7 +11120,8 @@
   ],
   "tips": [],
   "everkinetic": "0094",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "upright-barbell-rows",
@@ -10935,12 +11129,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "shoulders",
+   "traps"
   ],
   "secondary": [
-   "biceps",
-   "middle back",
-   "traps"
+   "biceps"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -10959,7 +11152,8 @@
    "Do not arch your back when raising the barbell towards your chin."
   ],
   "everkinetic": "0014",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "upright-cable-row",
@@ -10967,11 +11161,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "shoulders",
+   "traps"
   ],
   "secondary": [
-   "middle back",
-   "traps",
    "biceps"
   ],
   "equipment": "Cable machine",
@@ -10991,7 +11184,8 @@
    "Do not arch your back when raising the bar to your shoulders."
   ],
   "everkinetic": "0015",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "upward-stretch",
@@ -11050,11 +11244,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "hamstrings"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "quadriceps",
-   "glutes",
+   "adductors",
+   "hamstrings",
    "calves"
   ],
   "equipment": "Barbell",
@@ -11074,7 +11269,8 @@
    "Practice the walking lunge without any weights until you are comfortable with the movements."
   ],
   "everkinetic": "0121",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "weighted-ball-side-bend",
@@ -11082,6 +11278,7 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [],
@@ -11101,7 +11298,8 @@
   ],
   "tips": [],
   "everkinetic": "0208",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "weighted-sissy-squat-with-weight-plate",
@@ -11158,7 +11356,8 @@
    "Ensure that your hips and back remain in contact through out the exercise."
   ],
   "everkinetic": "0082",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "wide-grip-chin-up",
@@ -11166,12 +11365,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "middle back",
    "lats"
   ],
   "secondary": [
-   "neck",
-   "biceps"
+   "biceps",
+   "middle back",
+   "forearms"
   ],
   "equipment": "",
   "gear": [],
@@ -11187,7 +11386,8 @@
    "Ensure to hang dow completely before alternating to the other side."
   ],
   "everkinetic": "0091",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "wide-grip-decline-barbell-pullover",
@@ -11311,11 +11511,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes",
+   "adductors"
   ],
   "secondary": [
-   "calves",
-   "hamstrings"
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -11332,7 +11534,8 @@
   ],
   "tips": [],
   "everkinetic": "0160",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "windmills",
@@ -11411,12 +11614,13 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "quadriceps",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
-   "hamstrings",
-   "calves"
+   "adductors",
+   "abdominals",
+   "lower back"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -11434,7 +11638,8 @@
   ],
   "tips": [],
   "everkinetic": "0161",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "zottman-curl-with-dumbbells",

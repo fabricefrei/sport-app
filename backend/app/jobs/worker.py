@@ -20,7 +20,7 @@ from app.config import get_settings
 from app.db import SessionLocal, get_engine
 from app.integrations import garmin_api
 from app.models import Integration, User
-from app.services import garmin_sync, planning
+from app.services import garmin_sync, muscle_check, planning
 
 log = logging.getLogger("worker")
 
@@ -46,6 +46,8 @@ def run_once() -> None:
             except Exception as exc:  # planning problems are shown in the app; the worker carries on
                 db.rollback()
                 log.warning("Planning for user %s failed: %s", user.id, exc)
+            if muscle_check.check_program(db, user):  # the program's exercises nobody checked yet
+                log.info("Checked exercise muscles for user %s", user.id)
 
 
 def check() -> None:
