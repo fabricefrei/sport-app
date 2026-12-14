@@ -12,7 +12,10 @@ pictures (`Provider.sees_images`: the Anthropic adapter; not the OpenAI-compatib
 without that nothing is drawn. The saved pose is marked `by: coach` (no person checked it). A pose in
 data/seed/exercise_rigs.json replaces it at the next start.
 
-Runs after a program is written (planning job) and in the worker pass, a few exercises at a time, best effort."""
+Runs after a program is written (planning job) and in the worker pass, best effort, BATCH exercises at a time:
+first what the next planned sessions use (also exercises a week plan, a check-in or a swap brought in that
+the program does not name), then the rest of the program. Two calls of some seconds each per exercise, so a
+whole program takes a few worker passes. Each outcome is logged ("Drew ...", "no pose for ...")."""
 from __future__ import annotations
 
 import datetime as dt
@@ -25,13 +28,13 @@ from sqlalchemy.orm import Session
 
 from app.ai.planner import ToolRejected
 from app.ai.tools import tool_defs
-from app.models import Exercise, User
+from app.models import Exercise, PlannedSession, User
 from app.schemas.rig import check_rig
 from app.services import clock, coach_ai, figure_sketch
 from app.services.muscle_check import program_slugs
 
 log = logging.getLogger(__name__)
-BATCH = 6  # one small AI call each; the worker pass picks up the rest
+BATCH = 10  # two small AI calls each; the worker pass picks up the rest
 RETRY_AFTER = dt.timedelta(hours=6)
 _last_try: dict[int, dt.datetime] = {}  # user id -> last time the provider failed
 _gave_up: dict[str, dt.datetime] = {}  # exercise -> last time the coach could not write a valid pose
@@ -42,11 +45,27 @@ def missing(db: Session, user: User, slugs: list[str], now: dt.datetime) -> list
         return []
     if user.coach_drawings == "off":
         return []
-    query = select(Exercise).where(Exercise.slug.in_(slugs), Exercise.rig.is_(None)).order_by(Exercise.slug)
+    query = select(Exercise).where(Exercise.slug.in_(slugs), Exercise.rig.is_(None))
     if user.body_map != "female" and user.coach_drawings != "all":
         query = query.where(Exercise.everkinetic_id.is_(None))
-    return [e for e in db.scalars(query)
-            if e.slug not in _gave_up or now - _gave_up[e.slug] >= RETRY_AFTER][:BATCH]
+    order = {s: i for i, s in reversed(list(enumerate(slugs)))}  # in the order given: what is used next comes first
+    rows = sorted(db.scalars(query), key=lambda e: order[e.slug])
+    return [e for e in rows if e.slug not in _gave_up or now - _gave_up[e.slug] >= RETRY_AFTER][:BATCH]
+
+
+def wanted(db: Session, user: User, today: dt.date | None = None) -> list[str]:
+    """The exercises the user will meet: those of the planned sessions from today on, by date, then the
+    program's."""
+    today = today or clock.today()
+    out: list[str] = []
+    sessions = db.scalars(select(PlannedSession).where(
+        PlannedSession.user_id == user.id, PlannedSession.date >= today,
+        PlannedSession.kind.in_(("strength", "mobility"))).order_by(PlannedSession.date, PlannedSession.id))
+    for s in sessions:
+        for x in (s.content or {}).get("exercises") or []:
+            if x.get("id") and x["id"] not in out:
+                out.append(x["id"])
+    return out + [s for s in program_slugs(db, user) if s not in out]
 
 
 def _request(e: Exercise) -> str:
@@ -92,8 +111,8 @@ def draw(db: Session, user: User, slugs: list[str], now: dt.datetime | None = No
                     {"write_exercise_pose": write_exercise_pose},
                     coach_ai._recorder(db, user, json.dumps({"request": request, "pictures": len(images or [])},
                                                             ensure_ascii=False)),
-                    provider=provider, system=system, tools=tools, max_rounds=3, max_invalid_rounds=2,
-                    max_tokens=4000, stop_after=frozenset({"write_exercise_pose"}), images=images)
+                    provider=provider, system=system, tools=tools, max_rounds=4, max_invalid_rounds=3,
+                    max_tokens=16000, stop_after=frozenset({"write_exercise_pose"}), images=images)
         return got[-1] if got else None
 
     saved = 0
@@ -118,9 +137,11 @@ def draw(db: Session, user: User, slugs: list[str], now: dt.datetime | None = No
             return saved
         if rig is None:
             _gave_up[e.slug] = now
+            log.warning("no pose for %s: the coach did not answer with a pose", e.slug)
             continue
         e.rig = {**rig, "by": "coach"}
         db.commit()
+        log.info("Drew %s", e.slug)
         saved += 1
     return saved
 
@@ -137,7 +158,7 @@ def _look_request(e: Exercise, rig: dict[str, Any]) -> str:
 def draw_program(db: Session, user: User) -> int:
     """The exercises of the user's active program. Never raises."""
     try:
-        return draw(db, user, program_slugs(db, user))
+        return draw(db, user, wanted(db, user))
     except Exception as e:  # noqa: BLE001 - a side task: planning and the worker carry on
         db.rollback()
         log.warning("exercise drawing for user %s failed: %s", user.id, e)

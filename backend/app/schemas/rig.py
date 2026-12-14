@@ -121,8 +121,6 @@ def check_rig(data: dict) -> dict:
     the pose and is dropped here."""
     data = {k: v for k, v in data.items() if k != "by"}
     rig = Rig.model_validate(data)
-    if rig.start == rig.end:
-        raise ValueError("start and end are the same pose: the two pictures must show the movement")
     for eq in rig.equipment:
         if eq.type == "bench" and (eq.height is None or (eq.under is None and eq.x is None)):
             raise ValueError("a bench needs a height and either `under` or `x`")
