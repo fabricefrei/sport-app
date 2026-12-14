@@ -14,7 +14,8 @@ const SECTIONS = {
 // Me is a short menu; each entry opens its own screen (#/profile/<section>) instead of one long page.
 export async function init(root, params = []) {
   const section = SECTIONS[params[0]] ? params[0] : null;
-  const [profile, extra] = await Promise.all([api.getProfile(), api.getAvailability()]);
+  const [profile, extra, programData] = await Promise.all([api.getProfile(), api.getAvailability(), api.getProgram().catch(() => ({ program: null }))]);
+  const program = programData.program;
 
   const daysOn = extra.days.filter((d) => d.on).length;
   const short = (text, max = 60) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
@@ -24,6 +25,7 @@ export async function init(root, params = []) {
     subtitle: profile.setupDone ? `${daysOn} training ${daysOn === 1 ? 'day' : 'days'} a week` : 'Not set up yet',
     statement: profile.statement ? `“${profile.statement}”` : 'No goal yet. Tap Edit to write one.',
     detailTitle: SECTIONS[section] ?? '',
+    sumProgram: !program ? 'Not made yet' : program.ended ? 'Ended · review with the coach' : `Week ${program.week} of ${program.weeks} · ${program.name}`,
     sumGoal: profile.parsed[0]?.label ?? (profile.statement ? short(profile.statement) : 'Not set yet'),
     sumWeek: `${daysOn} ${daysOn === 1 ? 'day' : 'days'} available`,
     sumSports: profile.ownActivities.map((a) => a.title).join(', ') || 'None yet',

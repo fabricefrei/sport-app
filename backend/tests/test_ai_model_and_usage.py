@@ -6,7 +6,7 @@ from app.ai.providers.base import Usage
 from app.config import get_settings
 from app.services import coach_ai, planning
 from tests.ai.conftest import FakeProvider, call
-from tests.test_planning import fresh, good, monday, sessions, setup  # noqa: F401
+from tests.test_planning import fresh, good, monday, prog, sessions, setup  # noqa: F401
 
 
 @pytest.fixture
@@ -39,7 +39,7 @@ def test_the_settings_model_wins_over_the_env_default_everywhere(fresh, models, 
     setup(fresh)
     assert fresh.put("/api/ai/settings", json={"provider": "anthropic", "model": "claude-sonnet-5-5"}).json()["model"] == "claude-sonnet-5-5"
 
-    script += [[call("propose_week_plan", good(monday))], "Done."]
+    script += [[call("propose_program", prog(good(monday)))], "Done."]
     fresh.post("/api/plan/generate", json={})  # background job
     assert fresh.get("/api/plan/job").json()["status"] == "done"
 
@@ -53,7 +53,7 @@ def test_the_settings_model_wins_over_the_env_default_everywhere(fresh, models, 
         db.query(PlanWeek).delete()
         db.query(Job).delete()  # no recent attempt: the worker may plan now
         db.commit()
-        script += [[call("propose_week_plan", good(monday))], "Done."]
+        script += [[call("propose_program", prog(good(monday)))], "Done."]
         assert planning.auto_plan(db, user) == monday.isoformat()
 
     assert made and set(made) == {"claude-sonnet-5-5"}

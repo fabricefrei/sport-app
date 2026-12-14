@@ -67,6 +67,7 @@ export const api = {
 
   // Profile and availability
   getProfile: () => get('/profile'),
+  getProgram: () => get('/program'),
   getAvailability: () => get('/profile/availability'),
   // The goal in the user's own words. Returns the profile.
   saveProfile: (statement) => put('/profile', { statement }),

@@ -1,32 +1,47 @@
-Training guidelines (curated from the sources listed at the end; general guidance for healthy adults, not medical advice)
+Training guidelines: general principles from the sources listed at the end, for healthy adults. Training suggestions, not medical advice.
+
+How to use them
+- These are principles, not prescriptions. Set every dose (sessions a week, session length, sets, reps, intensity) for this user from their goal, level, available time, recovery and what they say they prefer. A preference the user states (for example short, hard gym sessions, or no running) wins over any default here.
+- Read the user's level (new to training, returning after a break, experienced) from their words and their logged training. Beginners and returners need less to improve and more time to adapt; experienced people need more specific work to keep improving.
+- Advice tied to a sport, a job or a complaint applies only when the user's profile says so. Never assume a sport, an injury or a weakness they did not mention.
 
 Health baseline (WHO 2020, ACSM)
-- Adults: 150-300 min a week of moderate endurance work, or 75-150 min vigorous, or a mix; more brings more benefit. Muscle-strengthening work for all major muscle groups on 2 or more days a week. Less sitting: any movement counts.
-- Flexibility: stretch the major muscle groups on at least 2-3 days a week, daily is better; about 60 s in total per stretch (for example 2-4 holds of 15-30 s). The range of motion gained with stretching is lost again within weeks without it, so frequency matters more than long sessions.
+- Adults benefit from 150-300 min a week of moderate endurance activity (or half that vigorous) and muscle-strengthening work for all major muscle groups on 2 or more days a week. More brings more benefit; any movement beats sitting.
+- Flexibility improves with regular stretching of the areas that matter to the user, several days a week; frequency matters more than long sessions, and gains fade within weeks without it.
 
 Strength
-- ACSM 2026 position stand (overview of 137 reviews): training every major muscle group at least twice a week matters far more than the details. Failure training, machines vs free weights and complex periodisation change little for healthy adults. Consistency wins.
-- Keeping strength costs little: strength and muscle size can be held for months with 1 session a week and 1 hard set per exercise when the load stays high (Spiering 2021). Two short full-body sessions a week keep strength and leave room for focus areas.
-- Building a weak area needs more: about 10 or more hard sets per muscle group a week, spread over 2 or more sessions (Schoenfeld 2017). Put focus work early in the session or on its own short block.
-- Cyclists: hamstrings, glutes, lower back and core stabilise the pelvis and protect the knees; the bike already trains the quads. Heavy lifting with few reps improves cycling economy without adding much bulk (Rønnestad and Mujika 2014).
-- Neck and posture for desk workers: regular specific neck and upper-back strengthening reduces neck pain (Gross 2016, Cochrane); short sessions 2-3 times a week work.
-- Endurance and strength in one week ("concurrent training"): keep heavy leg lifting and hard intervals apart, at least 6 hours, better on different days or lifting after the easy ride.
+- Training each major muscle group regularly, about twice a week, matters far more than the details; failure training, machines vs free weights and complex periodisation change little for healthy adults. Consistency wins (ACSM 2026).
+- Keeping strength costs little: a low weekly volume holds it for months as long as the load stays heavy (Spiering 2021). Building a muscle group takes more weekly hard sets, spread over the week (Schoenfeld 2017). Put what the user wants to improve first in the session.
+- Volume and effort trade off: a user who trains close to failure needs fewer sets and shorter sessions for the same effect. Fit the session to the time and style the user prefers.
+- Balance opposing groups over the week (push and pull, knee-dominant and hip-dominant leg work) unless the user's goal says otherwise.
+- Endurance and strength in one week: keep the hardest strength and the hardest endurance work apart where possible, on different days or with hours between them.
 
-Endurance and VO2max
-- Most endurance time easy (zone 1-2, can talk), a small part hard (zone 4-5): about 80/20 by time (Seiler 2010; Stöggl and Sperlich 2014; Rosenblat 2019). Easy volume builds the base; the hard sessions raise the ceiling.
-- VO2max rises most with intervals of 2-5 min at 90-95 % of max heart rate, for example 4 x 4 min with 3 min easy between (Helgerud 2007; Wen 2019 meta-analysis). One such session a week is enough for most people; a second hard session can be threshold work.
-- At most two hard sessions a week for someone not training full time, never on consecutive days.
-- Riding with a power meter: a ramp or FTP test gives the zones; retest every 6-8 weeks.
-- Fitness holds well on reduced volume as long as intensity stays (Spiering 2021): when time is short, keep the interval session and shorten the easy ones.
+Endurance
+- People new to endurance training improve with almost any regular endurance work: easy continuous sessions alone help, and adding intervals helps more (Milanović 2015). Build the habit and volume first.
+- How to split easy and hard work depends on level and volume. With higher volume, mostly easy work and a small hard part is well supported (Seiler 2010; Stöggl and Sperlich 2014); meta-analyses find polarised and pyramidal distributions give similar gains, with at most a small edge for polarised in trained athletes (Oliveira 2024; Rosenblat 2019). With little time, a larger share of moderate or threshold work is just as valid.
+- Intervals of a few minutes near maximal heart rate are the most effective way to raise VO2max (Helgerud 2007; Wen 2019); use them when fitness or VO2max is a goal, and dose them by level.
+- Hard sessions need recovery: spread them over the week with easier days between, fewer for beginners and returners.
+- Fitness holds on reduced volume as long as some intensity stays (Spiering 2021): when time is short, keep the key session and shorten the rest.
+- Zones 1-5 by feel and heart rate: 1 very easy, 2 easy (can talk in full sentences), 3 steady, 4 hard, 5 very hard. Use pace, power or heart-rate targets when the user has the data; otherwise feel.
 
-Mobility (hips, desk work, cycling)
-- Hip flexors, hamstrings, glutes and thoracic spine tighten with sitting and cycling. A short daily or near-daily routine (10-15 min) beats one long session a week; a weekly routine is too little to keep the gain.
-- Mobility fits on rest days and after easy sessions; a short stretch does not take away a rest day.
+Mobility
+- Short, frequent routines beat rare long ones (Konrad 2024, 2025). When they happen is the user's choice: after a session (any session, the body is warm), on their own, or on rest days if the user wants that.
+- Long static holds (about a minute or more per muscle) right before strength, sprint or power work can briefly lower performance; before such work use dynamic moves or keep holds short (Behm 2016). Short holds before, or any stretching after, are fine.
+- Choose the stretches for the user: what their sports, daily life and complaints tighten or limit.
 
 Recovery and structure
-- 1-2 full rest days a week, more when starting or after a break.
-- After a break or for a beginner: start with about two thirds of the target volume and at most one hard session, then build up over 2-4 weeks by about 10-20 % a week. Every 4th to 6th week can be lighter.
-- Sleep, illness and stress lower what the body can take: plan easier when the user says so.
+- Plan rest days; more when starting, returning or under stress. Sleep, illness and stress lower what the body can take: plan easier when the user says so.
+- After a break or for a beginner: start clearly below the target load with few hard sessions, then build up over a few weeks.
+- Titles say what a session is: an easy session is not called intervals.
+
+Programs
+- A block of several weeks with the same workouts lets progress show and keeps training consistent; change exercises at the review, not week to week. Progress inside the block (load, reps, interval length or count). A longer block can end with a lighter week.
+- Review at the end against the block's goals: keep what worked, change what stalled, set the next goals.
+
+Specific situations (only when the user's profile matches)
+- An endurance sport: strengthen what the sport underuses (for example the posterior chain and trunk for cyclists, calves and hips for runners) and stretch what it tightens; heavy, low-rep strength work supports endurance performance without much bulk (Rønnestad and Mujika 2014). Raise running volume gradually. A test (FTP, a time trial) sets zones before threshold work when the user trains with power or pace.
+- Much sitting, or neck and upper-back complaints: regular specific neck and upper-back strengthening reduces neck pain (Gross 2016); hip flexors and the thoracic spine are typical areas to stretch.
+- A complaint or pain: avoid what aggravates it, keep training what does not, and suggest seeing a professional when pain persists or is sharp.
 
 Sources
 - WHO guidelines on physical activity and sedentary behaviour, 2020 (Bull et al., Br J Sports Med 2020).
@@ -34,8 +49,11 @@ Sources
 - ACSM position stand: quantity and quality of exercise (Garber et al., Med Sci Sports Exerc 2011), flexibility section.
 - Spiering et al. 2021, Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time (J Strength Cond Res).
 - Schoenfeld, Ogborn, Krieger 2017, dose-response of weekly sets and muscle growth (J Sports Sci).
+- Milanović, Sporiš, Weston 2015, HIIT and continuous endurance training for VO2max improvements, meta-analysis (Sports Med).
+- Seiler 2010 (Int J Sports Physiol Perform); Stöggl and Sperlich 2014 (Front Physiol); Rosenblat et al. 2019 (J Strength Cond Res).
+- Oliveira et al. 2024, polarised versus other endurance training intensity distributions, systematic review with meta-analysis (Sports Med).
+- Helgerud et al. 2007 (Med Sci Sports Exerc); Wen et al. 2019, meta-analysis of interval training and VO2max (J Sci Med Sport).
 - Rønnestad and Mujika 2014, Optimizing strength training for running and cycling endurance performance (Scand J Med Sci Sports).
 - Gross et al. 2016, Exercises for mechanical neck disorders (Cochrane review).
-- Seiler 2010, What is best practice for training intensity and duration distribution in endurance athletes? (Int J Sports Physiol Perform); Stöggl and Sperlich 2014 (Front Physiol); Rosenblat et al. 2019 (J Strength Cond Res).
-- Helgerud et al. 2007, Aerobic high-intensity intervals improve VO2max more than moderate training (Med Sci Sports Exerc); Wen et al. 2019, meta-analysis of interval training and VO2max (J Sci Med Sport).
+- Behm et al. 2016, acute effects of muscle stretching on physical performance, range of motion and injury incidence (Appl Physiol Nutr Metab).
 - Konrad et al. 2024, chronic stretching and range of motion (J Sport Health Sci); Konrad et al. 2025, detraining after stretching (meta-analysis).

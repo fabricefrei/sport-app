@@ -13,6 +13,8 @@ from app.models import Activity, AiCall, Metric, PlannedSession, SessionResult, 
 from app.services import ai_usage, body_weight, clock, fmt
 from app.services.ai_settings import LABELS, effective_settings
 from app.services.approach import to_context as approach_context
+from app.services.programs import active as active_program
+from app.services.programs import to_context as program_context
 from app.services.profile import active_focus_notes, get_profile, own_activities
 from app.services.progress import sets_per_group
 
@@ -32,11 +34,12 @@ NEVER_SENT = [
     "Other users' data",
 ]
 PURPOSES = {"checkin": "Re-plan after check-in", "plan_week": "Weekly planning", "coach_chat": "Coach chat",
+            "program": "Write your program", "program_review": "Review your program", "approach": "Suggest an approach",
             "profile": "Understand your profile", "weights": "Next weights", "provider_test": "Connection test",
             "mcp": "Request from your AI app (MCP)"}
 GROUPS = [  # group title, context keys in it
     ("Goal and week", ["today", "goal", "goal_written", "priorities", "constraints", "equipment_missing", "availability",
-                       "own_activities"]),
+                       "own_activities", "approach", "program"]),
     ("Focus and check-ins", ["focus_notes"]),
     ("Training summaries", ["weekly_sets", "recent_sessions", "recent_activities", "power_summary", "hr_summary", "fitness",
                              "body_weight"]),
@@ -107,6 +110,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
         "today": today.isoformat(),
         "goal": p.statement if p else "",
         "approach": approach_context(p.approach if p else None),
+        "program": program_context(active_program(db, user), today),
         "goal_written": clock.local(p.statement_at).date().isoformat() if p and p.statement_at else "",
         "priorities": items,
         "constraints": [c for c in (p.constraints if p else []) if isinstance(c, str)],

@@ -80,3 +80,6 @@ textarea.coachx__input {
 .approach-line__minutes:empty { display: none; }
 .approach-line__why { color: var(--muted); }
 .bubble--coach:has(.approach-card) { max-width: 100%; } /* the suggestion is read line by line: give it the width */
+.program-card__weeks { color: var(--muted); font-weight: 400; }
+.program-card__split { font-size: var(--fs-sm); font-weight: 700; }
+.bubble--coach:has(.program-card) { max-width: 100%; }

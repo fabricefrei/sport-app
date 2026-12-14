@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { waitForPlan } from '../components/plan-job.js';
 import { getActive, elapsed } from '../active-session.js';
-import { $, $$, clone, renderList } from '../utils/dom.js';
+import { $, $$, clone, fill, renderList } from '../utils/dom.js';
 import { renderRichText } from '../utils/rich-text.js';
 
 export async function init(root, params = []) {
@@ -80,9 +80,33 @@ export async function init(root, params = []) {
     return card;
   };
 
-  // A proposal (profile, week or approach) as a card with Apply inside the coach's bubble.
+  // A multi-week program: applied with the same button; the server has already refilled the week, no plan job follows.
+  const programCard = (program) => {
+    const card = clone('tpl-program-card');
+    fill(card, { name: program.name, weeks: `${program.weeks} ${program.weeks === 1 ? 'week' : 'weeks'}`, summary: program.summary, split: program.split });
+    renderList($(card, '[data-region="goals"]'), 'tpl-approach-text', program.goals.map((text) => ({ text })));
+    renderList($(card, '[data-region="days"]'), 'tpl-program-card-day', program.days.map((d) => ({ day: d.day, text: d.workouts.join(' + ') || 'Rest' })));
+    $$(card, 'button').forEach(keepFocus);
+    $(card, '[data-action="apply"]').addEventListener('click', async () => {
+      $$(card, 'button').forEach((b) => { b.disabled = true; });
+      try {
+        const done = await api.confirmCoachProposal();
+        card.classList.add('is-applied');
+        bubble('coach', done.message);
+        toEnd(true);
+      } catch (error) {
+        $$(card, 'button').forEach((b) => { b.disabled = false; });
+        showToast(error.message);
+      }
+    });
+    $(card, '[data-action="tweak"]').addEventListener('click', () => { setInput('Change this: '); input.focus(); });
+    return card;
+  };
+
+  // A proposal (profile, week, approach or program) as a card with Apply inside the coach's bubble.
   const attach = (el, message) => {
     if (message.approach) el.append(approachCard(message.approach));
+    if (message.program) el.append(programCard(message.program));
     if (message.proposal) {
       const card = changeCard({ changes: message.proposal.items.map((i) => ({ day: i.label, from: '', to: i.value })) });
       $(card, '.change-card__title').textContent = message.proposal.title ?? 'Your profile, if you apply';

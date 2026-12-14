@@ -91,8 +91,8 @@ export async function init(root) {
     $(root, '[data-region="rest"]').removeAttribute('hidden'); // an SVG has no .hidden property
   };
   const planning = () => {
-    say({ tag: 'Coach', title: 'The coach is planning your week',
-      summary: 'This takes a minute or two. You can leave this screen; the plan shows up here when it is ready.' });
+    say({ tag: 'Coach', title: 'Planning your week from your program',
+      summary: 'The first time, the coach writes the program; that takes a minute or two. You can leave this screen; the plan shows up here when it is ready.' });
     card.classList.add('is-busy');
     $(root, '[data-region="rest"]').setAttribute('hidden', '');
     waitForPlan(alive).then((job) => { if (job) refresh(); });

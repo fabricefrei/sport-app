@@ -1,0 +1,29 @@
+.program { max-width: 760px; }
+.program__bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.program__bar span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.program__goals, .program__exceptions { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
+.program__goals li, .program__exceptions li { display: flex; flex-direction: column; gap: 2px; }
+.program__exceptions li > strong { display: inline; }
+.program__day { gap: var(--s-2); }
+.program__workout { border-top: 1px solid var(--line); }
+.program__day .program__workout:first-child { border-top: 0; }
+.program__workout summary {
+  display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-2) 0; cursor: pointer; list-style: none;
+}
+.program__workout summary::-webkit-details-marker { display: none; }
+.program__mark { align-self: stretch; width: 6px; flex: none; border-radius: 3px; background: var(--strength); }
+.program__workout[data-kind="endurance"] .program__mark { background: var(--endurance); }
+.program__workout[data-kind="mobility"] .program__mark { background: var(--mobility); }
+.program__sum { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.program__chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; transition: transform 0.15s; }
+.program__workout[open] .program__chev { transform: rotate(90deg); }
+.program__body { padding: 0 0 var(--s-3) calc(6px + var(--s-3)); }
+.program__list, .program__notes { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
+.program__list:empty, .program__notes:empty { display: none; }
+.program__notes { list-style: disc; padding-left: var(--s-4); gap: var(--s-1); font-size: var(--fs-sm); color: var(--muted); }
+.program__list li { display: flex; flex-direction: column; gap: 2px; }
+.program__row { display: flex; justify-content: space-between; gap: var(--s-3); }
+.program__row > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.program__row > :last-child { flex: none; text-align: right; }
+.program__why { font-size: var(--fs-xs); display: block; }
+.program__why:empty { display: none; }

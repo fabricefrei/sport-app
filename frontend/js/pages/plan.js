@@ -81,7 +81,7 @@ export async function init(root, params = []) {
     if (action) planButton.textContent = action;
   };
   const planning = () => {
-    showBox('The coach is planning. This takes a minute or two; the week appears here when it is ready.');
+    showBox('Planning your week from your program. The first time, the coach writes the program; that takes a minute or two. The week appears here when it is ready.');
     box.classList.add('is-busy');
     replan.hidden = true;
     waitForPlan(alive).then((job) => { if (job) refresh(); });

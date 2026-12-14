@@ -99,17 +99,22 @@ class PlannedSession(_Args):
 
     @model_validator(mode="after")
     def _content_matches_kind(self) -> "PlannedSession":
-        if self.kind in ("strength", "mobility") and not self.exercises:
-            raise ValueError(f"a {self.kind} session needs 'exercises'")
-        if self.kind == "endurance" and not self.steps:
-            raise ValueError("an endurance session needs 'steps'")
-        if self.kind in ("strength", "mobility") and self.steps:
-            raise ValueError(f"a {self.kind} session takes 'exercises', not 'steps'")
-        if self.kind == "endurance" and self.exercises:
-            raise ValueError("an endurance session takes 'steps', not 'exercises'")
-        if self.kind == "endurance" and not self.sport:
-            raise ValueError("an endurance session needs 'sport'")
-        return self
+        return _content_check(self)
+
+
+def _content_check(self: Any) -> Any:
+    """Strength and mobility take exercises, endurance takes steps and a sport."""
+    if self.kind in ("strength", "mobility") and not self.exercises:
+        raise ValueError(f"a {self.kind} session needs 'exercises'")
+    if self.kind == "endurance" and not self.steps:
+        raise ValueError("an endurance session needs 'steps'")
+    if self.kind in ("strength", "mobility") and self.steps:
+        raise ValueError(f"a {self.kind} session takes 'exercises', not 'steps'")
+    if self.kind == "endurance" and self.exercises:
+        raise ValueError("an endurance session takes 'steps', not 'exercises'")
+    if self.kind == "endurance" and not self.sport:
+        raise ValueError("an endurance session needs 'sport'")
+    return self
 
 
 class PlanDay(_Args):
@@ -190,6 +195,77 @@ class ProposeApproachArgs(_Args):
         default=False,
         description="false: show it to the user as a card, save nothing. true: save the approach the user has seen "
         "and agreed to (only after they agreed).",
+    )
+
+
+# ---- program (several weeks) -------------------------------------------------------------------
+class GetProgramArgs(_Args):
+    pass
+
+
+class ProgramExercise(_Args):
+    exercise: str = Field(min_length=1, max_length=96, description="Exercise id from the library, exactly as listed")
+    sets: int = Field(ge=1, le=10)
+    reps: int | None = Field(default=None, ge=1, le=100, description="Reps per set (strength)")
+    hold_seconds: int | None = Field(default=None, ge=5, le=600, description="Hold per set in seconds (stretches, planks)")
+    why: str = Field(min_length=1, max_length=200, description="One short sentence: what it does for this user")
+
+    @model_validator(mode="after")
+    def _reps_or_hold(self) -> "ProgramExercise":
+        if self.reps is None and self.hold_seconds is None:
+            raise ValueError("give 'reps' or 'hold_seconds'")
+        return self
+
+
+class ProgramWorkout(_Args):
+    day: Weekday = Field(description="The weekday this workout is on, every week of the program")
+    kind: Literal["strength", "mobility", "endurance"]
+    sport: Literal["run", "ride", "swim", "row", "walk", "hike", "ski", "other"] | None = Field(
+        default=None, description="Endurance only")
+    title: str = Field(min_length=1, max_length=80)
+    minutes: int = Field(ge=5, le=480)
+    summary: str = Field(default="", max_length=300, description="One sentence: why this workout, for this user")
+    exercises: list[ProgramExercise] | None = Field(default=None, max_length=14, description="strength/mobility; no weights: "
+                                                    "the app takes them from the logged sets and the coach's next targets")
+    steps: list[EnduranceStep] | None = Field(default=None, max_length=30, description="endurance")
+    notes: list[str] | None = Field(default=None, max_length=4, description="Endurance only: short practical tips")
+
+    @model_validator(mode="after")
+    def _content_matches_kind(self) -> "ProgramWorkout":
+        return _content_check(self)
+
+
+class ProgramGoal(_Args):
+    goal: str = Field(min_length=1, max_length=120, description="What this period should achieve, e.g. 'Raise VO2max'")
+    measure: str = Field(default="", max_length=120, description="How it is checked at the review, e.g. 'VO2max from 44 to 46'")
+
+
+class ProposeProgramArgs(_Args):
+    name: str = Field(min_length=1, max_length=60, description="Short name, e.g. 'Base and VO2max, block 1'")
+    weeks: int = Field(ge=3, le=16, description="How long the program runs before it is reviewed, usually 4-8 weeks")
+    summary: str = Field(min_length=1, max_length=400, description="Why this program, for this user, in plain words")
+    goals: list[ProgramGoal] = Field(min_length=1, max_length=4, description="Goals for this period")
+    split: str = Field(min_length=1, max_length=60, description="The week in a few words, e.g. '2 full-body gym + 3 endurance'")
+    split_reason: str = Field(min_length=1, max_length=400, description="Why the week looks like this")
+    progression: str = Field(min_length=1, max_length=400,
+                             description="How the program progresses over the weeks (weights, reps, intervals), plain words")
+    workouts: list[ProgramWorkout] = Field(min_length=1, max_length=14,
+                                           description="Every workout of a normal week; the same week repeats for the whole program")
+    rest_days_per_week: int | None = Field(default=None, ge=0, le=7,
+                                           description="Rest days a week the user asked for; null if they did not say")
+    ramp_up: bool = Field(default=False, description="true if the user is returning or asked to start gently: the first "
+                          "week gets one set less per exercise and only its first hard endurance session stays hard")
+    exceptions: list[DayRule] = Field(default_factory=list, max_length=21,
+                                      description="Dated wishes inside the program period from the goal or the user: trips, "
+                                      "days off, 'only a stretch that day'")
+    understood: list[str] | None = Field(default=None, max_length=6,
+                                         description="What you understood of the goal, short phrases shown to the user")
+    focus_groups: list[MuscleGroup] | None = Field(default=None, max_length=9,
+                                                   description="Muscle groups the goal and notes emphasise")
+    confirm: bool = Field(
+        default=False,
+        description="false: check the program and show it to the user as a card, save nothing. true: save the program "
+        "the user has seen and agreed to (only after they agreed). Saving refills the rest of this week from it.",
     )
 
 
@@ -341,11 +417,24 @@ _TOOLS = [
     Tool("get_week_plan", "Read the training plan of one week.", GetWeekPlanArgs),
     Tool(
         "propose_week_plan",
-        "Write the plan for a week as days with sessions. Strength and mobility sessions list library exercises "
+        "Change single days of one week, for adjustments only (a trip, a short week, a moved session): the "
+        "program stays as it is and next week follows it again. Strength and mobility sessions list library exercises "
         "with sets, reps or hold, weight and a short why; endurance sessions list steps with zone and minutes. "
-        "Own activities are fixed: plan around them, never move them. With confirm=false the app checks the plan "
+        "Own activities are fixed: plan around them, never move them. With confirm=false the app checks the change "
         "and shows it, saving nothing; confirm=true saves it.",
         ProposeWeekPlanArgs,
+    ),
+    Tool("get_program", "Read the training program the user follows for several weeks: goals for the period, why, "
+         "split, every workout with its exercises, the current target weights, which week it is and when it ends.",
+         GetProgramArgs),
+    Tool(
+        "propose_program",
+        "Write a new training program for several weeks (usually 4-8): goals for the period, why, the split and every "
+        "workout of a normal week with library exercises (no weights) or endurance steps. Every week of the period is "
+        "filled from it without asking you again; only weights move. Use it for a new or reviewed program or when the "
+        "user wants the program itself changed, not for one week's adjustment. With confirm=false the app checks it "
+        "and shows it as a card; confirm=true saves the one the user agreed to.",
+        ProposeProgramArgs,
     ),
     Tool(
         "propose_approach",

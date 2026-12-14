@@ -84,3 +84,27 @@
 <template id="tpl-approach-text">
   <li data-field="text"></li>
 </template>
+
+<!-- A multi-week program the coach suggests: name, why, goals and the week, before it is applied. -->
+<template id="tpl-program-card">
+  <div class="change-card approach-card program-card">
+    <p class="change-card__title"><span data-field="name"></span> <span class="program-card__weeks" data-field="weeks"></span></p>
+    <p data-field="summary"></p>
+    <p class="change-card__title">Goals</p>
+    <ul class="approach-card__understood" data-region="goals"></ul>
+    <p class="change-card__title">Your week</p>
+    <p class="program-card__split" data-field="split"></p>
+    <ul class="approach-card__week" data-region="days"></ul>
+    <div class="row">
+      <button class="btn btn--primary btn--small" type="button" data-action="apply">Looks right, use this program</button>
+      <button class="btn btn--small" type="button" data-action="tweak">Change something</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-program-card-day">
+  <li class="approach-line">
+    <p class="approach-line__head"><strong data-field="day"></strong></p>
+    <p data-field="text"></p>
+  </li>
+</template>

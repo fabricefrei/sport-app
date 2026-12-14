@@ -34,8 +34,8 @@ log = logging.getLogger(__name__)
 
 # In a fixed order (clients cache the list). The same set the coach chat has.
 TOOL_NAMES = ["get_profile", "get_week_plan", "get_recent_training", "search_exercises", "update_profile",
-              "add_own_activity", "propose_week_plan", "propose_approach"]
-READ_ONLY = {"get_profile", "get_week_plan", "get_recent_training", "search_exercises"}
+              "add_own_activity", "propose_week_plan", "propose_approach", "get_program", "propose_program"]
+READ_ONLY = {"get_profile", "get_week_plan", "get_recent_training", "search_exercises", "get_program"}
 USER_KEY = "sport_app_user_id"  # where the endpoint leaves the key's user for the tool handlers
 
 
@@ -51,7 +51,7 @@ def call_tool(user_id: int, name: str, arguments: dict[str, Any], client: str = 
             return "This access key no longer belongs to a user.", True
         if not coach_ai.ai_on(db, user):
             return "AI is switched off in the app (manual mode), so nothing is shared. The user can switch it on in Settings.", True
-        handlers = coach_ai.chat_tools(db, user, coach_ai.pending_proposals(db, user), [])
+        handlers = coach_ai.chat_tools(db, user, coach_ai.pending_proposals(db, user), [], mcp=True)
         if name not in handlers:
             return f"Unknown tool {name!r}. Available: {', '.join(TOOL_NAMES)}", True
         try:

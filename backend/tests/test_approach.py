@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from app.services import clock, planning
 from tests.ai.conftest import call
-from tests.test_planning import fresh, good, monday, sessions, setup, use  # noqa: F401
+from tests.test_planning import fresh, good, monday, prog, sessions, setup, use  # noqa: F401
 
 
 def approach(mobility=3, **extra):
@@ -46,9 +46,9 @@ def test_applying_it_saves_the_approach_and_plans_the_week_along_it(fresh, use, 
     setup(fresh)
     use([[call("propose_approach", approach())]])
     fresh.post("/api/coach/approach")
-    fake = use([[call("propose_week_plan", good(monday))]])
+    fake = use([[call("propose_program", prog(good(monday)))]])
     r = fresh.post("/api/coach/proposal/confirm").json()
-    assert r["ok"] and "planning your week" in r["message"] and r["job"]["status"] == "running"
+    assert r["ok"] and "writing your program" in r["message"] and r["job"]["status"] == "running"
     assert fresh.get("/api/plan/job").json()["status"] == "done" and len(sessions(fresh)) == 5
     assert len(fake.calls) == 1
     context = fake.calls[0]["system"].context
@@ -68,7 +68,7 @@ def test_saying_no_keeps_nothing_and_a_new_goal_drops_the_old_approach(fresh, us
     assert fresh.get("/api/profile").json()["approach"] is None and sessions(fresh) == []
     use([[call("propose_approach", approach())]])
     fresh.post("/api/coach/approach")
-    use([[call("propose_week_plan", good(monday))]])
+    use([[call("propose_program", prog(good(monday)))]])
     fresh.post("/api/coach/proposal/confirm")
     assert fresh.get("/api/profile").json()["approach"]
     fresh.put("/api/profile", json={"statement": "Just run a marathon."})
@@ -83,7 +83,7 @@ def test_corrections_go_through_the_chat_and_agreeing_there_plans_too(fresh, use
     r = fresh.post("/api/coach/messages", json={"text": "One mobility session is too little, I need more."}).json()
     assert r["approach"]["week"][2]["times"] == "5× a week" and "job" not in r
     fake = use([[call("propose_approach", approach(mobility=5) | {"confirm": True})], "Saved, planning now.",
-                [call("propose_week_plan", good(monday))]])
+                [call("propose_program", prog(good(monday)))]])
     r = fresh.post("/api/coach/messages", json={"text": "Yes, perfect."}).json()
     assert r["job"]["status"] == "running" and "approach" not in r
     assert fresh.get("/api/profile").json()["approach"]["week"][2]["times"] == "5× a week"
@@ -100,7 +100,7 @@ def test_the_worker_waits_while_a_suggestion_is_unanswered(fresh, use, monday):
     fresh.post("/api/coach/approach")
     with SessionLocal() as db:
         user = db.scalar(select(User))
-        fake = use([[call("propose_week_plan", good(monday))]])
+        fake = use([[call("propose_program", prog(good(monday)))]])
         assert planning.auto_plan(db, user, clock.at(monday, 12)) is None and fake.calls == []
 
 
@@ -119,5 +119,5 @@ def test_planning_on_a_sunday_after_agreeing_plans_the_coming_week(fresh, use, m
     sunday = monday + dt.timedelta(days=6)
     monkeypatch.setattr(clock, "today", lambda: sunday)
     nxt = monday + dt.timedelta(weeks=1)
-    use([[call("propose_week_plan", good(nxt))]])
+    use([[call("propose_program", prog(good(nxt)))]])
     assert fresh.post("/api/coach/proposal/confirm").json()["job"]["weekStart"] == nxt.isoformat()

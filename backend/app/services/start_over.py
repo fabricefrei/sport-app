@@ -4,11 +4,11 @@ from sqlalchemy.orm import Session
 
 from app.models import (
     Activity, AiCall, Checkin, CoachMessage, FocusNote, Gym, GymMissingEquipment, Integration, Job, Metric,
-    OwnActivity, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User,
+    OwnActivity, PlannedSession, PlanWeek, Profile, Program, SessionResult, SetLog, User,
 )
 
 PER_USER_TABLES = [Checkin, Job, SetLog, SessionResult, Activity, PlannedSession, PlanWeek, GymMissingEquipment, Gym,
-                   Profile, FocusNote, OwnActivity, CoachMessage, Metric, Integration, AiCall]  # delete order
+                   Profile, Program, FocusNote, OwnActivity, CoachMessage, Metric, Integration, AiCall]  # delete order
 
 
 def clear_user_data(db: Session, user: User) -> None:

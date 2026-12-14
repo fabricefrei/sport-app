@@ -41,6 +41,9 @@ ALLOWED: dict[str, Any] = {
     # the weekly structure the user agreed with the coach (services/approach.py)
     "approach": {"obj": {"agreed": "str", "week": {"list": {"kind": "str", "per_week": "int", "minutes": "str",
                                                            "detail": "str"}}}},
+    # the program the user follows for several weeks (services/programs.py); details via get_program
+    "program": {"obj": {"name": "str", "started": "str", "ends": "str", "week": "str", "split": "str",
+                        "goals": "strs", "workouts": "strs"}},
 }
 
 LABELS = {
@@ -55,6 +58,7 @@ LABELS = {
     "hr_summary": "Heart rate summary (no second-by-second data)", "fitness": "Fitness metrics (VO2max, strength score)",
     "body_weight": "Body weight (latest entry only, for pull-ups, dips and push-ups)",
     "approach": "The weekly approach you agreed with the coach",
+    "program": "Your program: name, period, week, split, goals and workouts",
 }
 
 
