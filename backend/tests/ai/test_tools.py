@@ -6,7 +6,7 @@ from app.ai.tools import TOOLS, ToolArgumentError, tool_defs, validate_args
 
 EXPECTED = {"get_profile", "update_profile", "get_week_plan", "propose_week_plan", "set_next_weights",
             "adjust_today", "get_recent_training", "add_own_activity", "explain_exercise", "write_exercise_pose",
-            "search_exercises", "propose_approach"}
+            "search_exercises", "propose_approach", "get_program", "propose_program"}
 
 
 def test_all_tools_defined_with_plain_json_schema():

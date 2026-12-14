@@ -4,7 +4,7 @@ import datetime as dt
 
 from app.api.deps import CurrentUser, DbDep
 from app.schemas.training import FeelIn, FinishIn, PlanIn, SessionEditIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
-from app.services import clock, coach_ai, planning
+from app.services import clock, coach_ai, planning, programs
 from app.services import plan as svc
 from app.services import training
 
@@ -18,12 +18,19 @@ def get_week(db: DbDep, user: CurrentUser, offset: int = 0):
 
 @router.post("/plan/generate", status_code=202)
 def generate_plan(body: PlanIn, db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
-    """The coach plans this week (from today) or next week. Runs in the background: poll GET /plan/job."""
+    """Plan this week (from today) or next week from the program; without one the coach writes it first. Runs in
+    the background: poll GET /plan/job."""
     week_start = clock.monday(clock.today()) + dt.timedelta(weeks=1 if body.week == "next" else 0)
     view, job_id = planning.start_job(db, user, week_start, body.note.strip())
     if job_id is not None:
         tasks.add_task(planning.run_job, job_id)
     return view
+
+
+@router.get("/program")
+def get_program(db: DbDep, user: CurrentUser):
+    """The training program the weeks are filled from, for Me › Your program. {"program": null} without one."""
+    return programs.view(db, user)
 
 
 @router.get("/plan/job")

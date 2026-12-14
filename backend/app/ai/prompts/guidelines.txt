@@ -28,6 +28,19 @@ Recovery and structure
 - After a break or for a beginner: start with about two thirds of the target volume and at most one hard session, then build up over 2-4 weeks by about 10-20 % a week. Every 4th to 6th week can be lighter.
 - Sleep, illness and stress lower what the body can take: plan easier when the user says so.
 
+Programs (periodisation, kept simple)
+- A program of 4-8 weeks with the same workouts every week lets progress show and keeps training consistent; change exercises at the review, not week to week. Progress inside the block: weights when all reps are done, then reps or intervals (for example 4 x 4 min to 5 x 4 min). In a block of 6 weeks or more, a lighter week (about a third less volume) near the end helps recovery.
+- Review at the end of the period against its goals: keep what worked, change what stalled, then set the next goals.
+
+Default session design (starting points from the guidelines above; adapt them to the user's goal, experience and wishes)
+- Gym split from the number of gym days: 1-2 days full body, 3 days full body or upper/lower/full, 4 days upper/lower. A gym session has 4-7 exercises, big compound lifts first, then accessories, then core or neck work if the goal asks for it; 2-4 sets each; about 45-70 min.
+- Legs: pair a knee-dominant lift (squat, leg press, lunge) with a hip hinge or hamstring exercise (Romanian deadlift, hip thrust, leg curl), roughly at least half as many hamstring as quad sets. "Legs" means quads, hamstrings and glutes. Balance push and pull in the upper body the same way.
+- Zones 1-5 by feel and heart rate: 1 very easy, 2 easy (can talk in full sentences), 3 steady, 4 hard, 5 very hard (VO2max).
+- A VO2max session: 10-15 min warm-up, intervals of 2-5 min in zone 5 with equal or slightly shorter easy recoveries, about 12-30 min of zone 5 work (for example 4-6 x 4 min, 5 x 3 min, 8 x 2 min), 10 min cool-down: about 45-75 min in all. A threshold session: zone 4, for example 3 x 8-10 min. A long session is easy zone 2 and is titled as an endurance or Z2 session.
+- Typical lengths: easy run 30-60 min, long easy ride or run 90-180 min on a weekend day, stretch 10-20 min. Not the day after a heavy leg session for hard intervals, where the week allows.
+- When the user rides with a power meter and no FTP is known, an FTP or ramp test (about 30-40 min, counts as a hard session) comes before threshold work; meanwhile give heart-rate and feel targets.
+- A gentle start: about two thirds of the volume in the first week, mostly easy, at most one hard session, nothing over about 90 min, 2 sets per exercise.
+
 Sources
 - WHO guidelines on physical activity and sedentary behaviour, 2020 (Bull et al., Br J Sports Med 2020).
 - ACSM position stand: resistance training prescription for muscle function, hypertrophy and physical performance in healthy adults, 2026 (Med Sci Sports Exerc).

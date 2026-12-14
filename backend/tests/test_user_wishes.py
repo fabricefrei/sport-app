@@ -1,10 +1,11 @@
 """The whole goal text reaches the coach, and the wishes in it (rest days, a gentle start, a trip, only a stretch
-today) are kept: the coach writes them into `limits` and the app checks the plan against them (fake provider)."""
+today) are kept: the coach writes them into the program (rest days, ramp_up, dated exceptions) and the app keeps
+them when it fills a week (fake provider)."""
 import datetime as dt
 
 from app.ai.context import build_context
 from tests.ai.conftest import call
-from tests.test_planning import STRETCH, ex, fresh, gym, monday, run, sessions, use, week  # noqa: F401
+from tests.test_planning import STRETCH, ex, fresh, gym, monday, prog, run, sessions, use, week  # noqa: F401
 from tests.test_training_rules import DAYS, ride
 
 DIRK = (
@@ -30,7 +31,7 @@ def with_limits(plan, **limits):
 
 
 def feedback(fresh, use, plan, fix):
-    fake = use([[call("propose_week_plan", plan)], [call("propose_week_plan", fix, "c2")], "Done."])
+    fake = use([[call("propose_program", prog(plan))], [call("propose_program", prog(fix), "c2")], "Done."])
     fresh.post("/api/plan/generate", json={})
     result = fake.calls[1]["messages"][-1].tool_results[0]
     return fake, (result.content if result.is_error else "")
@@ -47,7 +48,7 @@ def test_the_whole_goal_text_and_the_day_it_was_written_reach_the_coach(fresh, u
     every_day(fresh)
     rules = {"rest_days_per_week": 2, "ramp_up": True, "day_rules": [{"date": (monday + dt.timedelta(days=6)).isoformat(),
                                                                       "allow": "nothing", "why": "trip 20-22 Dec"}]}
-    fake = use([[call("propose_week_plan", with_limits(gentle(monday), **rules))], "Done."])
+    fake = use([[call("propose_program", prog(with_limits(gentle(monday), **rules)))], "Done."])
     fresh.post("/api/plan/generate", json={})
     assert fresh.get("/api/plan/job").json()["status"] == "done"
     context = fake.calls[0]["system"].context
@@ -61,22 +62,29 @@ def test_long_goals_are_not_cut():
     assert ctx["goal"].endswith(" end") and ctx["goal_written"] == "2026-12-13"
 
 
-def test_a_plan_without_limits_goes_back_to_the_coach(fresh, use, monday):
+def plan_of(c, offset=0):
+    """Weekday id ("mon") -> [(kind, title)] of that week."""
+    return {d["id"]: [(x["kind"], x["title"]) for x in d["sessions"]] for d in c.get(f"/api/plan/week?offset={offset}").json()["days"]}
+
+
+def test_a_dated_wish_outside_the_program_goes_back_to_the_coach(fresh, use, monday):
     every_day(fresh)
-    plan = gentle(monday)
-    plan.pop("limits")
-    _, said = feedback(fresh, use, plan, gentle(monday))
-    assert "Fill 'limits'" in said
+    late = (monday + dt.timedelta(weeks=20)).isoformat()
+    rules = {"day_rules": [{"date": late, "allow": "nothing", "why": "trip"}]}
+    _, said = feedback(fresh, use, with_limits(gentle(monday), **rules), gentle(monday))
+    assert f"Exception {late} (trip) is outside the program" in said
 
 
 def test_a_day_the_user_cannot_train_stays_empty(fresh, use, monday):
     every_day(fresh)
     sun = (monday + dt.timedelta(days=6)).isoformat()
     rules = {"day_rules": [{"date": sun, "allow": "nothing", "why": "trip"}]}
-    _, said = feedback(fresh, use, with_limits(gentle(monday, sun=[STRETCH]), **rules), with_limits(gentle(monday), **rules))
-    assert f"{sun} (trip): the user cannot train" in said
+    use([[call("propose_program", prog(with_limits(gentle(monday, sun=[STRETCH]), **rules)))]])
+    fresh.post("/api/plan/generate", json={})
     assert fresh.get("/api/plan/job").json()["status"] == "done"
-    assert not [s for d in fresh.get("/api/plan/week").json()["days"] if d["date"] == sun for s in d["sessions"]]
+    assert plan_of(fresh)["sun"] == []
+    fresh.post("/api/plan/generate", json={"week": "next"})  # the wish is for that Sunday only
+    assert plan_of(fresh, 1)["sun"] == [("mobility", "Evening stretch")]
 
 
 def test_only_a_stretch_today_and_an_easy_day_before_a_trip(fresh, use, monday):
@@ -84,11 +92,15 @@ def test_only_a_stretch_today_and_an_easy_day_before_a_trip(fresh, use, monday):
     mon, sat = monday.isoformat(), (monday + dt.timedelta(days=5)).isoformat()
     rules = {"day_rules": [{"date": mon, "allow": "stretch", "why": "I will do a stretch today"},
                            {"date": sat, "allow": "easy", "why": "not sore for the trip"}]}
-    bad = with_limits(gentle(monday) | {}, **rules)
-    bad["days"][5]["sessions"] = [gym("Legs", [ex("barbell-squat", 3, 6), ex("romanian-dead-lift", 3, 8)])]
-    _, said = feedback(fresh, use, bad, with_limits(gentle(monday, mon=[STRETCH]), **rules))
-    assert f"{mon} (I will do a stretch today): only a stretch" in said
-    assert f"{sat} (not sore for the trip): keep that day easy" in said
+    plan = with_limits(gentle(monday, mon=[gym(), STRETCH]), **rules)
+    plan["days"][5]["sessions"] = [gym("Legs", [ex("barbell-squat", 3, 6), ex("romanian-dead-lift", 3, 8)]), run()]
+    use([[call("propose_program", prog(plan))]])
+    fresh.post("/api/plan/generate", json={})
+    got = plan_of(fresh)
+    assert got["mon"] == [("mobility", "Evening stretch")]
+    assert got["sat"] == [("endurance", "Easy run")]  # no leg day, the intervals made easy
+    fresh.post("/api/plan/generate", json={"week": "next"})
+    assert [k for k, _ in plan_of(fresh, 1)["sat"]] == ["strength", "endurance"]
 
 
 def test_rest_days_a_week_are_kept(fresh, use, monday):
@@ -100,9 +112,16 @@ def test_rest_days_a_week_are_kept(fresh, use, monday):
     assert "wants 2 rest days a week" in said and "the plan has 1" in said
 
 
-def test_a_gentle_start_has_one_hard_session_and_no_long_one(fresh, use, monday):
+def test_a_gentle_start_makes_only_the_first_week_lighter(fresh, use, monday):
     every_day(fresh)
-    hard = week(monday, tue=[run()], thu=[STRETCH], fri=[run()], sat=[ride(120)])
-    _, said = feedback(fresh, use, with_limits(hard, ramp_up=True), with_limits(gentle(monday), ramp_up=True))
-    assert "at most one hard session this week, the plan has 2" in said
-    assert "lasts 120 min: in a gentle start" in said
+    hard = week(monday, mon=[gym()], tue=[run()], thu=[STRETCH], fri=[run()], sat=[ride(120)])
+    use([[call("propose_program", prog(with_limits(hard, ramp_up=True)))]])
+    fresh.post("/api/plan/generate", json={})
+    first = sessions(fresh)
+    assert [s["title"] for s in first if s["kind"] == "endurance"] == ["VO2max intervals", "Easy run", "Long Z2 ride"]
+    squat = fresh.get(f"/api/sessions/{first[0]['id']}").json()["exercises"][0]
+    assert squat["sets"] == 2  # one set less in the first week
+    fresh.post("/api/plan/generate", json={"week": "next"})
+    nxt = sessions(fresh, 1)
+    assert [s["title"] for s in nxt if s["kind"] == "endurance"] == ["VO2max intervals", "VO2max intervals", "Long Z2 ride"]
+    assert fresh.get(f"/api/sessions/{nxt[0]['id']}").json()["exercises"][0]["sets"] == 3

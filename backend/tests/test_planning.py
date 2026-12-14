@@ -80,6 +80,31 @@ def good(monday):
                 sat=[run(60)], sun=[STRETCH])
 
 
+def prog(plan, weeks=6, **extra):
+    """A week plan written as a program (propose_program): the same sessions on the same weekdays, no weights."""
+    names = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+    workouts = []
+    for d in plan["days"]:
+        for s in d["sessions"]:
+            w = {**s, "day": names[dt.date.fromisoformat(d["date"]).weekday()]}
+            if s.get("exercises"):
+                w["exercises"] = [{k: v for k, v in x.items() if k != "weight_kg"} for x in s["exercises"]]
+            workouts.append(w)
+    limits = plan.get("limits") or {}
+    out = {"name": "Base and VO2max", "weeks": weeks, "summary": "Health and VO2max first, strength kept.",
+           "goals": [{"goal": "Raise VO2max", "measure": "VO2max +2"}], "split": plan["split"],
+           "split_reason": plan["split_reason"], "progression": "Weights rise when all reps are done.",
+           "workouts": workouts, "confirm": plan.get("confirm", True)}
+    out |= {k: plan[k] for k in ("understood", "focus_groups") if k in plan}
+    if limits.get("rest_days_per_week") is not None:
+        out["rest_days_per_week"] = limits["rest_days_per_week"]
+    if limits.get("ramp_up"):
+        out["ramp_up"] = True
+    if limits.get("day_rules"):
+        out["exceptions"] = limits["day_rules"]
+    return out | extra
+
+
 def sessions(c, offset=0):
     return [s for d in c.get(f"/api/plan/week?offset={offset}").json()["days"] for s in d["sessions"]]
 
@@ -104,9 +129,13 @@ def test_an_empty_week_before_the_plan_says_when_it_starts_and_what_setup_lacks(
     assert w["setupMissing"] == ["goal", "days"] and w["planStarts"] == ""
     setup(fresh)
     nxt = monday + dt.timedelta(weeks=1)
-    use([[call("propose_week_plan", good(nxt))], "Done."])
+    use([[call("propose_program", prog(good(monday)))], "Done."])
     assert fresh.post("/api/plan/generate", json={"week": "next"}).status_code == 202
     assert fresh.get("/api/plan/job").json()["status"] == "done"
+    from app.db import SessionLocal
+    from app.models import User
+    with SessionLocal() as db:  # as if the plan had been made in the chat for next week only
+        planning.delete_plan(db, db.scalars(select(User).order_by(User.id.desc())).first(), monday)
     # the days were told to the coach but never set: the plan exists, setup still lacks the days
     fresh.put("/api/profile/availability", json={"days": [{"day": d, "on": False} for d in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")]})
     w = fresh.get("/api/plan/week").json()
@@ -129,14 +158,14 @@ def test_goal_notes_and_gyms_can_be_edited_directly(fresh):
 # ---- planning ------------------------------------------------------------------------------------
 def test_generate_saves_a_checked_plan_the_screens_can_open(fresh, use, monday):
     setup(fresh)
-    fake = use([[call("propose_week_plan", good(monday))], "Done."])
+    fake = use([[call("propose_program", prog(good(monday)))], "Done."])
     r = fresh.post("/api/plan/generate", json={"week": "this", "note": "Easy start please"})
     assert r.status_code == 202 and r.json()["status"] == "running"
     job = fresh.get("/api/plan/job").json()  # the test client runs the background task before answering
     assert job["status"] == "done" and "5 sessions" in job["message"]
     request = fake.calls[0]["messages"][-1].text
     assert "Easy start please" in request and "barbell-squat (barbell)" in request and "Alex" not in request
-    assert [t.name for t in fake.calls[0]["tools"]] == ["propose_week_plan"]
+    assert [t.name for t in fake.calls[0]["tools"]] == ["propose_program"]
 
     w = fresh.get("/api/plan/week").json()
     assert w["planned"] and not w["stale"] and w["split"] == "2 gym days + 2 endurance" and w["job"]["status"] == "done"
@@ -155,7 +184,7 @@ def test_generate_saves_a_checked_plan_the_screens_can_open(fresh, use, monday):
 
     # planning another week leaves this one up to date
     nxt = monday + dt.timedelta(days=7)
-    use([[call("propose_week_plan", good(nxt))], "Done."])
+    use([[call("propose_program", prog(good(nxt)))], "Done."])
     fresh.post("/api/plan/generate", json={"week": "next"})
     assert fresh.get("/api/plan/week?offset=1").json()["planned"] and fresh.get("/api/plan/week").json()["stale"] is False
 
@@ -163,16 +192,23 @@ def test_generate_saves_a_checked_plan_the_screens_can_open(fresh, use, monday):
     fresh.post("/api/profile/focus-notes", json={"kind": "focus", "text": "More legs"})
     assert fresh.get("/api/plan/week").json()["stale"] is True
 
+    # every later week comes from the program, without asking the coach again
+    fresh.post("/api/plan/generate", json={"week": "next"})
+    fresh.post("/api/plan/generate", json={"week": "this"})
+    assert len(fake.calls) == 1 and fresh.get("/api/plan/job").json()["status"] == "done"
+    assert [s["title"] for s in sessions(fresh, 1)] == [s["title"] for s in got]
+    assert fresh.get("/api/plan/week?offset=1").json()["split"] == "2 gym days + 2 endurance"
+
 
 @pytest.mark.parametrize("bad,words", [
     (lambda m: week(m, mon=[gym(exercises=[ex("barbel-squat")])]), "did you mean barbell-squat"),
     (lambda m: week(m, wed=[gym()]), "not a training day"),
     (lambda m: week(m, mon=[gym(minutes=50), run(45)]), "only 60 min are available"),
-    (lambda m: week(m, mon=[]), "no session at all"),
+    (lambda m: week(m, mon=[]), "workouts: List should have at least 1 item"),
 ])
 def test_a_plan_with_problems_goes_back_to_the_coach(fresh, use, monday, bad, words):
     setup(fresh)
-    fake = use([[call("propose_week_plan", bad(monday))], [call("propose_week_plan", good(monday), "c2")], "Done."])
+    fake = use([[call("propose_program", prog(bad(monday)))], [call("propose_program", prog(good(monday)), "c2")], "Done."])
     fresh.post("/api/plan/generate", json={})
     feedback = fake.calls[1]["messages"][-1].tool_results[0]
     assert feedback.is_error and words in feedback.content
@@ -181,7 +217,7 @@ def test_a_plan_with_problems_goes_back_to_the_coach(fresh, use, monday, bad, wo
 
 def test_a_plan_that_stays_wrong_saves_nothing_and_says_so(fresh, use, monday):
     setup(fresh)
-    use([[call("propose_week_plan", week(monday, wed=[gym()]), f"c{i}")] for i in range(6)])
+    use([[call("propose_program", prog(week(monday, wed=[gym()])), f"c{i}")] for i in range(6)])
     fresh.post("/api/plan/generate", json={})
     job = fresh.get("/api/plan/job").json()
     assert job["status"] == "error" and "nothing was saved" in job["message"] and sessions(fresh) == []
@@ -191,30 +227,48 @@ def test_a_plan_that_stays_wrong_saves_nothing_and_says_so(fresh, use, monday):
 def test_weights_follow_the_log_and_missing_equipment_is_refused(fresh, use, monday):
     setup(fresh)
     gym_id = fresh.post("/api/gyms", json={"name": "Home gym"}).json()[0]["id"]
-    use([[call("propose_week_plan", good(monday))], "Done."])
+    fresh.post(f"/api/gyms/{gym_id}/missing", json={"item": "Leg press machine"})
+    thu = lambda *more: week(monday, mon=[gym()], thu=[gym("Full body B", [ex("barbell-squat", 3, 6), *more])])  # noqa: E731
+    fake = use([[call("propose_program", prog(thu(ex("leg-press"))))],
+                [call("propose_program", prog(thu(ex("romanian-dead-lift"), ex("pull-ups"))), "c2")], "Done."])
     fresh.post("/api/plan/generate", json={})
+    assert "leg-press needs leg press machine" in fake.calls[1]["messages"][-1].tool_results[0].content
+    assert "leg-press" not in fake.calls[0]["messages"][-1].text  # the catalogue leaves out what the gym lacks
     first = sessions(fresh)[0]["id"]
+    squat = fresh.get(f"/api/sessions/{first}").json()["exercises"][0]
+    assert squat["first"] is True and squat["weight"] is None  # no log yet: found on the day
+
     for n in (1, 2, 3):
         assert fresh.post(f"/api/sessions/{first}/sets", json={"exercise": "barbell-squat", "set": n, "weight": 80, "reps": 6}).status_code == 200
+    use([[call("set_next_weights", {"exercise": "barbell-squat", "weight_kg": 82.5, "reps": 6, "why": "All reps done."})],
+         "Strong session."])
     assert fresh.post(f"/api/sessions/{first}/finish", json={"durationSeconds": 3000}).status_code == 200
-    fresh.post(f"/api/gyms/{gym_id}/missing", json={"item": "Leg press machine"})
-
-    thu = lambda squat: week(monday, thu=[gym("Full body B", [ex("barbell-squat", 3, 6, squat), ex("leg-press")])])  # noqa: E731
-    fake = use([[call("propose_week_plan", thu(100))], [call("propose_week_plan", week(
-        monday, thu=[gym("Full body B", [ex("barbell-squat", 3, 6, 82.5), ex("romanian-dead-lift"), ex("pull-ups")])]), "c2")], "Done."])
-    fresh.post("/api/plan/generate", json={})
-    feedback = fake.calls[1]["messages"][-1].tool_results[0].content
-    assert "too big a jump from 80 kg" in feedback and "leg-press needs leg press machine" in feedback
-    assert "leg-press" not in fake.calls[0]["messages"][-1].text  # the catalogue leaves out what the gym lacks
     got = sessions(fresh)
     assert got[0]["status"] == "done" and got[0]["id"] == first  # a finished session is never replanned
     b = fresh.get(f"/api/sessions/{next(s['id'] for s in got if s['title'] == 'Full body B')}").json()
     squat = b["exercises"][0]
     assert squat["weight"] == 82.5 and squat["last"] == "80 kg × 6, 6, 6" and "first" not in squat and b["gym"] == "Home gym"
+
+    # next week is filled from the program with the coach's target, without an AI call
+    fake = use([])
+    fresh.post("/api/plan/generate", json={"week": "next"})
+    nxt = fresh.get(f"/api/sessions/{next(s['id'] for s in sessions(fresh, 1) if s['title'] == 'Full body A')}").json()
+    assert nxt["exercises"][0]["weight"] == 82.5 and fake.calls == []
     # the finished session shows under Activities and feeds the strength tile
     acts = fresh.get("/api/activities/weeks").json()[0]["items"]
     assert [(a["title"], a["source"]) for a in acts] == [("Full body A", "App")]
     assert fresh.get("/api/exercises/barbell-squat").json()["history"][0]["e1rm"] == 96.0
+
+
+def test_equipment_marked_missing_later_is_swapped_when_a_week_is_filled(fresh, use, monday):
+    setup(fresh)
+    gym_id = fresh.post("/api/gyms", json={"name": "Home gym"}).json()[0]["id"]
+    use([[call("propose_program", prog(week(monday, mon=[gym("Legs", [ex("leg-press"), ex("romanian-dead-lift")])])))], "Done."])
+    fresh.post("/api/plan/generate", json={})
+    fresh.post(f"/api/gyms/{gym_id}/missing", json={"item": "Leg press machine"})
+    fresh.post("/api/plan/generate", json={"week": "next"})
+    ids = [x["id"] for x in fresh.get(f"/api/sessions/{sessions(fresh, 1)[0]['id']}").json()["exercises"]]
+    assert "leg-press" not in ids and len(ids) == 2 and "romanian-dead-lift" in ids
 
 
 def test_manual_mode_never_plans(fresh, monkeypatch, monday):
@@ -233,15 +287,15 @@ def test_worker_plans_an_unplanned_week_once(fresh, use, monday):
     with SessionLocal() as db:
         user = db.scalar(select(User))
         noon = clock.at(monday, 12)
-        use([[call("propose_week_plan", week(monday, wed=[gym()]), f"c{i}")] for i in range(6)])
+        use([[call("propose_program", prog(week(monday, wed=[gym()])), f"c{i}")] for i in range(6)])
         assert planning.auto_plan(db, user, noon) == monday.isoformat() and sessions(fresh) == []
-        fake = use([[call("propose_week_plan", good(monday))], "Done."])
+        fake = use([[call("propose_program", prog(good(monday)))], "Done."])
         assert planning.auto_plan(db, user, noon) is None and fake.calls == []  # a failure is not retried at once
         assert planning.auto_plan(db, user, noon + dt.timedelta(hours=7)) == monday.isoformat()
         assert len(sessions(fresh)) == 5
         assert planning.auto_plan(db, user, noon + dt.timedelta(hours=8)) is None  # planned: nothing to do
         nxt = monday + dt.timedelta(weeks=1)
-        use([[call("propose_week_plan", good(nxt))], "Done."])
+        use([[call("propose_program", prog(good(nxt)))], "Done."])
         sunday_evening = clock.at(monday + dt.timedelta(days=6), 17)
         assert planning.auto_plan(db, user, sunday_evening) == nxt.isoformat()
     assert len(sessions(fresh, 1)) == 5 and fresh.get("/api/plan/week?offset=1").json()["label"]
@@ -250,7 +304,7 @@ def test_worker_plans_an_unplanned_week_once(fresh, use, monday):
 # ---- changing the plan in the coach chat -----------------------------------------------------------
 def test_chat_plan_change_is_shown_first_and_saved_on_apply(fresh, use, monday):
     setup(fresh)
-    use([[call("propose_week_plan", good(monday))], "Done."])
+    use([[call("propose_program", prog(good(monday)))], "Done."])
     fresh.post("/api/plan/generate", json={})
     change = week(monday, tue=[], wed=[]) | {"confirm": False}
     change["days"] = [d for d in change["days"] if d["date"] == (monday + dt.timedelta(days=1)).isoformat()]
@@ -273,7 +327,7 @@ def test_chat_plan_change_is_shown_first_and_saved_on_apply(fresh, use, monday):
 # ---- done by hand, check-ins on any session ----------------------------------------------------------
 def test_endurance_and_stretching_can_be_marked_done_and_undone(fresh, use, monday):
     setup(fresh)
-    use([[call("propose_week_plan", good(monday))], "Done."])
+    use([[call("propose_program", prog(good(monday)))], "Done."])
     fresh.post("/api/plan/generate", json={})
     got = sessions(fresh)
     run_id, stretch_id, gym_id = got[1]["id"], got[4]["id"], got[0]["id"]
@@ -294,7 +348,7 @@ def test_endurance_and_stretching_can_be_marked_done_and_undone(fresh, use, mond
 
 def test_checkin_adjusts_an_endurance_session(fresh, use, monday, monkeypatch):
     setup(fresh)
-    use([[call("propose_week_plan", good(monday))], "Done."])
+    use([[call("propose_program", prog(good(monday)))], "Done."])
     fresh.post("/api/plan/generate", json={})
     monkeypatch.setattr(clock, "today", lambda: monday + dt.timedelta(days=1))  # Tuesday: the interval run
     run_id = sessions(fresh)[1]["id"]
@@ -314,7 +368,7 @@ def test_checkin_adjusts_an_endurance_session(fresh, use, monday, monkeypatch):
 
 def test_start_over_deletes_the_training_data_but_keeps_the_login(fresh, use, monday):
     setup(fresh)
-    use([[call("propose_week_plan", good(monday))], "Done."])
+    use([[call("propose_program", prog(good(monday)))], "Done."])
     fresh.post("/api/plan/generate", json={})
     assert fresh.post("/api/auth/clear-data", json={"password": "wrong"}).status_code == 403 and len(sessions(fresh)) == 5
     assert fresh.post("/api/auth/clear-data", json={"password": "secret-pw"}).status_code == 204

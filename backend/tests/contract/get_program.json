@@ -1,0 +1,357 @@
+{
+  "program": {
+    "name": "Base and VO2max",
+    "summary": "Health first: more VO2max, strength kept.",
+    "period": "30 Nov – 10 Jan",
+    "startsOn": "2026-11-30",
+    "endsOn": "2027-01-10",
+    "week": 3,
+    "weeks": 6,
+    "ended": false,
+    "reviewPending": false,
+    "goals": [
+      {
+        "goal": "Raise VO2max",
+        "measure": "VO2max from 44 to 46"
+      },
+      {
+        "goal": "Keep strength",
+        "measure": "Squat 4 × 6 at 82.5 kg or more"
+      }
+    ],
+    "split": "Endurance first + 2 full-body gym days",
+    "splitReason": "VO2max needs one hard interval session and plenty of easy aerobic work. Two full-body sessions keep your strength and add core, neck and leg work.",
+    "progression": "Weights rise when all reps are done; intervals grow from 4 to 5 × 4 min in week 3.",
+    "restDays": 1,
+    "days": [
+      {
+        "day": "Mon",
+        "workouts": [
+          {
+            "kind": "strength",
+            "title": "Full body A",
+            "minutes": 55,
+            "summary": "",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Back squat",
+                "dose": "4 × 6",
+                "weight": "82.5 kg × 6",
+                "why": "+2.5 kg: all sets were solid, and leg strength carries over to climbing on the bike."
+              },
+              {
+                "id": "rdl",
+                "name": "Romanian deadlift",
+                "dose": "3 × 8",
+                "weight": "",
+                "why": "Same weight: the last set fell short, so we aim to own all 24 reps first."
+              },
+              {
+                "id": "row",
+                "name": "Seated cable row",
+                "dose": "3 × 10",
+                "weight": "",
+                "why": "+2.5 kg: easy last time. Mid-back strength helps hold your head up on the bike."
+              },
+              {
+                "id": "incline",
+                "name": "Incline dumbbell press",
+                "dose": "3 × 10",
+                "weight": "",
+                "why": "Maintenance: same weight, upper body is not a priority right now."
+              },
+              {
+                "id": "pallof",
+                "name": "Pallof press",
+                "dose": "3 × 10",
+                "weight": "",
+                "why": "+2.5 kg: anti-rotation core strength keeps your upper body quiet on the bike."
+              },
+              {
+                "id": "facepull",
+                "name": "Face pull",
+                "dose": "3 × 15",
+                "weight": "",
+                "why": "Neck and upper back, one of your focus areas: strengthens what holds your shoulders and head on the bike."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "day": "Tue",
+        "workouts": [
+          {
+            "kind": "endurance",
+            "title": "VO2max intervals 5 × 4 min",
+            "minutes": 45,
+            "summary": "Your one hard session of the week. Four-minute efforts near your maximum heart rate are the most direct way to raise VO2max.",
+            "sport": "run",
+            "steps": [
+              {
+                "label": "Warm-up",
+                "minutes": 12,
+                "zone": 2,
+                "target": "Easy jog, HR below 140"
+              },
+              {
+                "label": "Interval 1",
+                "minutes": 4,
+                "zone": 5,
+                "target": "HR 166–176 · pace 4:05–4:15 /km"
+              },
+              {
+                "label": "Recovery",
+                "minutes": 3,
+                "zone": 1,
+                "target": "Walk or very easy jog"
+              },
+              {
+                "label": "Interval 2",
+                "minutes": 4,
+                "zone": 5,
+                "target": "HR 166–176 · pace 4:05–4:15 /km"
+              },
+              {
+                "label": "Recovery",
+                "minutes": 3,
+                "zone": 1,
+                "target": "Walk or very easy jog"
+              },
+              {
+                "label": "Interval 3",
+                "minutes": 4,
+                "zone": 5,
+                "target": "HR 166–176 · pace 4:05–4:15 /km"
+              },
+              {
+                "label": "Recovery",
+                "minutes": 3,
+                "zone": 1,
+                "target": "Walk or very easy jog"
+              },
+              {
+                "label": "Interval 4",
+                "minutes": 4,
+                "zone": 5,
+                "target": "HR 166–176 · pace 4:05–4:15 /km"
+              },
+              {
+                "label": "Recovery",
+                "minutes": 3,
+                "zone": 1,
+                "target": "Walk or very easy jog"
+              },
+              {
+                "label": "Interval 5",
+                "minutes": 4,
+                "zone": 5,
+                "target": "HR 166–176 · pace 4:05–4:15 /km"
+              },
+              {
+                "label": "Cool-down",
+                "minutes": 8,
+                "zone": 1,
+                "target": "Easy jog, then walk"
+              }
+            ],
+            "notes": []
+          },
+          {
+            "kind": "mobility",
+            "title": "Evening stretch",
+            "minutes": 10,
+            "summary": ""
+          }
+        ]
+      },
+      {
+        "day": "Wed",
+        "workouts": []
+      },
+      {
+        "day": "Thu",
+        "workouts": [
+          {
+            "kind": "endurance",
+            "title": "Easy ride · Zone 2",
+            "minutes": 60,
+            "summary": ""
+          },
+          {
+            "kind": "mobility",
+            "title": "Hips and upper back",
+            "minutes": 12,
+            "summary": ""
+          }
+        ]
+      },
+      {
+        "day": "Fri",
+        "workouts": [
+          {
+            "kind": "strength",
+            "title": "Full body B",
+            "minutes": 55,
+            "summary": "",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Back squat",
+                "dose": "4 × 6",
+                "weight": "82.5 kg × 6",
+                "why": "+2.5 kg: all sets were solid, and leg strength carries over to climbing on the bike."
+              },
+              {
+                "id": "rdl",
+                "name": "Romanian deadlift",
+                "dose": "3 × 8",
+                "weight": "",
+                "why": "Same weight: the last set fell short, so we aim to own all 24 reps first."
+              },
+              {
+                "id": "row",
+                "name": "Seated cable row",
+                "dose": "3 × 10",
+                "weight": "",
+                "why": "+2.5 kg: easy last time. Mid-back strength helps hold your head up on the bike."
+              },
+              {
+                "id": "incline",
+                "name": "Incline dumbbell press",
+                "dose": "3 × 10",
+                "weight": "",
+                "why": "Maintenance: same weight, upper body is not a priority right now."
+              },
+              {
+                "id": "pallof",
+                "name": "Pallof press",
+                "dose": "3 × 10",
+                "weight": "",
+                "why": "+2.5 kg: anti-rotation core strength keeps your upper body quiet on the bike."
+              },
+              {
+                "id": "facepull",
+                "name": "Face pull",
+                "dose": "3 × 15",
+                "weight": "",
+                "why": "Neck and upper back, one of your focus areas: strengthens what holds your shoulders and head on the bike."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "day": "Sat",
+        "workouts": []
+      },
+      {
+        "day": "Sun",
+        "workouts": [
+          {
+            "kind": "endurance",
+            "title": "Long ride · Zone 2",
+            "minutes": 105,
+            "summary": "Long, easy riding builds the aerobic base that your intervals sit on. Easy means you could still talk in full sentences.",
+            "sport": "ride",
+            "steps": [
+              {
+                "label": "Warm-up",
+                "minutes": 15,
+                "zone": 1,
+                "target": "120–150 W · cadence 85–95"
+              },
+              {
+                "label": "Endurance block 1",
+                "minutes": 40,
+                "zone": 2,
+                "target": "165–190 W · HR below 140"
+              },
+              {
+                "label": "Change hand position, stretch neck",
+                "minutes": 2,
+                "zone": 1,
+                "target": "Easy spin, sit up, roll the shoulders"
+              },
+              {
+                "label": "Endurance block 2",
+                "minutes": 38,
+                "zone": 2,
+                "target": "165–190 W · HR below 140"
+              },
+              {
+                "label": "Cool-down",
+                "minutes": 10,
+                "zone": 1,
+                "target": "Easy spin under 140 W"
+              }
+            ],
+            "notes": [
+              "Neck: the coach added a short break at 57 min to sit up and change hand position, because your neck stiffens on long rides.",
+              "Fuel: eat 40–60 g of carbohydrate per hour and drink about 500 ml per hour.",
+              "If it rains: 75 min on the trainer at the same power is enough."
+            ]
+          },
+          {
+            "kind": "mobility",
+            "title": "Post-ride stretch",
+            "minutes": 15,
+            "summary": "Opens the hips and chest after a long ride and eases the neck.",
+            "exercises": [
+              {
+                "id": "hipflexor",
+                "name": "Kneeling hip-flexor stretch",
+                "dose": "2 × 45 s",
+                "weight": "",
+                "why": "Hip flexors shorten in the saddle and at the desk."
+              },
+              {
+                "id": "pigeon",
+                "name": "Pigeon pose",
+                "dose": "2 × 45 s",
+                "weight": "",
+                "why": "Releases glutes and outer hip after pedalling."
+              },
+              {
+                "id": "thoracic",
+                "name": "Open-book thoracic rotation",
+                "dose": "2 × 8 s",
+                "weight": "",
+                "why": "Gets the upper back moving so the neck does not have to."
+              },
+              {
+                "id": "chin",
+                "name": "Chin tucks",
+                "dose": "2 × 3 s",
+                "weight": "",
+                "why": "Trains the deep neck muscles; directly targets your neck complaint."
+              },
+              {
+                "id": "pec",
+                "name": "Doorway chest stretch",
+                "dose": "2 × 30 s",
+                "weight": "",
+                "why": "Counters the rounded riding position."
+              },
+              {
+                "id": "child",
+                "name": "Child’s pose with side reach",
+                "dose": "2 × 60 s",
+                "weight": "",
+                "why": "Lats and lower back, a calm finish."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "exceptions": [
+      {
+        "date": "Wed 23 Dec",
+        "allow": "No training",
+        "why": "trip"
+      }
+    ]
+  }
+}

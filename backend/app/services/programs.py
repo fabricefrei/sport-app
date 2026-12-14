@@ -1,0 +1,481 @@
+"""The training program: several weeks (usually 4-8) agreed with the coach, then every week is filled from it
+without an AI call. Only weights move (the coach's next targets after each gym session); a check-in changes one day
+and a chat adjustment one week, the program stays. At the end of the period the coach reviews it and suggests the
+next one, which the user applies; until then the old program keeps going, so no week is ever empty.
+
+Flow: approach agreed -> `make` (one AI call with the exercise library, saved directly: the structure was agreed)
+-> `fill_week` for this week and every later one (worker, Plan screen). The chat and MCP read it with get_program
+and change it with propose_program (confirm-first card, `show` / `accept`). `review` runs once when it ends.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import logging
+import re
+from types import SimpleNamespace
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.ai.planner import ToolRejected
+from app.models import CoachMessage, Exercise, PlanWeek, Program, User
+from app.services import body_weight, clock, fmt
+from app.services import profile as profile_svc
+
+log = logging.getLogger(__name__)
+
+KIND = "program_proposal"
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+CHECK_WEEKS_AHEAD = 104  # the program is checked on a week far ahead, which no logged or planned session touches
+ASK_REVIEW = ("My program has ended. Review how it went against its goals and suggest the next program "
+              "(propose_program).")
+
+
+# ---- reading ----------------------------------------------------------------------------------------
+def active(db: Session, user: User) -> Program | None:
+    return db.scalar(select(Program).where(Program.user_id == user.id, Program.status == "active")
+                     .order_by(Program.id.desc()).limit(1))
+
+
+def ends_on(p: Program) -> dt.date:
+    """The first day after the program (a Monday)."""
+    return p.starts_on + dt.timedelta(weeks=p.weeks)
+
+
+def week_number(p: Program, day: dt.date) -> int:
+    """1 for the first week; past the end it keeps counting (the program repeats until a new one is applied)."""
+    return (clock.monday(day) - p.starts_on).days // 7 + 1
+
+
+def ended(p: Program, today: dt.date) -> bool:
+    return today >= ends_on(p)
+
+
+def start_monday(today: dt.date) -> dt.date:
+    """A program starts this week (from today); on a Sunday the coming week."""
+    return clock.monday(today) + dt.timedelta(weeks=1 if today.weekday() == 6 else 0)
+
+
+def outdated(db: Session, user: User, p: Program) -> bool:
+    """An approach agreed after the program was made: the program must be made again from it."""
+    prof = profile_svc.get_profile(db, user)
+    agreed = (prof.approach or {}).get("accepted_at") if prof else None
+    return bool(agreed) and dt.datetime.fromisoformat(agreed) > p.created_at
+
+
+def to_context(p: Program | None, today: dt.date) -> dict[str, Any]:
+    """For every AI call: what the program is, which week it is and when it ends. Details via get_program."""
+    if p is None:
+        return {}
+    d = p.data
+    return {"name": p.name, "started": p.starts_on.isoformat(), "ends": ends_on(p).isoformat(),
+            "week": f"{week_number(p, today)} of {p.weeks}", "split": d.get("split", ""),
+            "goals": [g["goal"] + (f" ({g['measure']})" if g.get("measure") else "") for g in d.get("goals", [])],
+            "workouts": [f"{w['day']}: {w['title']}" for w in d.get("workouts", [])]}
+
+
+def target_text(t: dict[str, Any] | None, slug: str) -> str:
+    if not t or t.get("weight") is None:
+        return ""
+    plus = "+" if body_weight.share(slug) > 0 else ""
+    return f"{plus}{fmt.number(t['weight'])} kg × {t['reps']}" if t.get("reps") else f"{plus}{fmt.number(t['weight'])} kg"
+
+
+def brief(db: Session, user: User, p: Program | None) -> dict[str, Any]:
+    """The get_program answer: the whole program, the week it is in and the current target weights."""
+    if p is None:
+        return {"program": None, "note": "No program yet. Agree an approach with the user, then write one with "
+                                         "propose_program."}
+    today = clock.today()
+    data = {k: v for k, v in p.data.items() if k not in ("confirm", "understood", "focus_groups")}
+    return {"program": data, "starts_on": p.starts_on.isoformat(), "ends_on": ends_on(p).isoformat(),
+            "week": week_number(p, today), "weeks": p.weeks, "ended": ended(p, today),
+            "target_weights": {slug: target_text(t, slug) for slug, t in p.targets.items() if target_text(t, slug)}}
+
+
+# ---- checking --------------------------------------------------------------------------------------
+def week_args(data: dict[str, Any], week_start: dt.date) -> Any:
+    """The program's normal week as a propose_week_plan for the week starting `week_start` (validated)."""
+    from app.ai.tools import validate_args
+
+    days = []
+    for i, name in enumerate(DAYS):
+        sessions = [{k: v for k, v in w.items() if k != "day" and v is not None} for w in data["workouts"] if w["day"] == name]
+        days.append({"date": (week_start + dt.timedelta(days=i)).isoformat(), "sessions": sessions})
+    return validate_args("propose_week_plan", {
+        "week_start": week_start.isoformat(), "split": data["split"], "split_reason": data["split_reason"],
+        "days": days, "limits": {"rest_days_per_week": data.get("rest_days_per_week")}})
+
+
+def check(db: Session, user: User, args: Any, today: dt.date) -> None:
+    """Validate a propose_program call. Raises ToolRejected listing every problem, worded for the program."""
+    from app.services import planning
+
+    problems: list[str] = []
+    data = args.model_dump(mode="json", exclude={"confirm"})
+    for name in DAYS:
+        if (n := sum(1 for w in args.workouts if w.day == name)) > 3:
+            problems.append(f"{name}: {n} workouts; at most 3 on one day.")
+    if not problems:
+        far = start_monday(today) + dt.timedelta(weeks=CHECK_WEEKS_AHEAD)
+        try:
+            planning.check_plan(db, user, week_args(data, far), far, must_list=None)
+        except ToolRejected as e:
+            text = str(e).replace("call propose_week_plan again", "call propose_program again")
+            for i, name in enumerate(DAYS):  # the sample week's dates mean weekdays
+                d = (far + dt.timedelta(days=i)).isoformat()
+                text = text.replace(f"{d} ({fmt.wd(far + dt.timedelta(days=i))})", name).replace(d, name)
+            problems += [line[2:] for line in text.splitlines() if line.startswith("- ")]
+    start = start_monday(today)
+    end = start + dt.timedelta(weeks=args.weeks)
+    for rule in args.exceptions:
+        if not today <= rule.date < end:
+            problems.append(f"Exception {rule.date} ({rule.why}) is outside the program ({today} to {end - dt.timedelta(days=1)}); "
+                            "leave it out.")
+    if problems:
+        raise ToolRejected("The program was not saved. Fix this and call propose_program again:\n- " + "\n- ".join(problems[:10]))
+
+
+# ---- filling a week (no AI) --------------------------------------------------------------------------
+def _replacement(db: Session, e: Exercise, missing: set[str]) -> Exercise | None:
+    """The same main muscle with equipment the gym has: used when an item was marked missing after the program."""
+    main = (e.primary_muscles or [None])[0]
+    if main is None:
+        return None
+    return db.scalar(select(Exercise).where(Exercise.kind == e.kind, Exercise.slug != e.slug, Exercise.source != "sample",
+                                            Exercise.primary_muscles[0].astext == main,
+                                            Exercise.equipment.not_in(missing or {""})).order_by(Exercise.slug).limit(1))
+
+
+def _easy(row: dict[str, Any]) -> dict[str, Any]:
+    """A hard endurance session made easy: zone 4-5 work becomes zone 2, and the title says so."""
+    steps = [{**st, "zone": 2, "target": "easy, you can still talk"} if (st.get("zone") or 0) >= 4 else st
+             for st in row["content"]["steps"]]
+    return {**row, "title": f"Easy {row['sport'] or 'endurance'}", "content": {**row["content"], "steps": steps}}
+
+
+def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict[str, Any]]:
+    """The program's sessions on these days, with today's weights and the gym's equipment."""
+    from app.services import planning
+
+    gym, missing = planning._missing_equipment(db, user)
+    lifts = planning.last_lifts(db, user)
+    args = week_args(p.data, clock.monday(days[0]))
+    lib = {e.slug: e for e in db.scalars(select(Exercise))}
+    first_week = week_number(p, days[0]) == 1 and p.data.get("ramp_up")
+    rules = {dt.date.fromisoformat(r["date"]): r["allow"] for r in p.data.get("exceptions", [])}
+    out: list[dict[str, Any]] = []
+    hard_kept = False
+    for d in args.days:
+        if d.date not in days or rules.get(d.date) == "nothing":
+            continue
+        for s in d.sessions:
+            row: dict[str, Any] = {"date": d.date, "kind": s.kind, "sport": s.sport or "", "title": s.title.strip(),
+                                   "minutes": s.minutes, "summary": s.summary.strip(),
+                                   "gym_id": gym.id if gym and s.kind == "strength" else None}
+            if s.kind == "endurance":
+                row["minutes"] = sum(st.minutes for st in s.steps)
+                row["content"] = {"steps": planning.endurance_steps(s.steps),
+                                  "notes": [n.strip() for n in (s.notes or []) if n.strip()]}
+                hard = planning._hard(row["content"]["steps"])
+                if hard and (rules.get(d.date) == "easy" or (first_week and hard_kept)):
+                    row = _easy(row)
+                hard_kept = hard_kept or (hard and planning._hard(row["content"]["steps"]))
+            else:
+                entries = []
+                for x in s.exercises:
+                    e = lib.get(x.exercise)
+                    if e is not None and e.equipment and e.equipment in missing:
+                        e = _replacement(db, e, missing)
+                    if e is None:
+                        continue
+                    t = p.targets.get(e.slug) or {}
+                    sets = max(2, x.sets - 1) if first_week and x.sets >= 3 else x.sets
+                    reps = x.reps if x.hold_seconds else (t.get("reps") or x.reps)
+                    item = SimpleNamespace(exercise=e.slug, sets=sets, reps=reps, hold_seconds=x.hold_seconds,
+                                           weight_kg=t.get("weight"), why=t.get("why") or x.why)
+                    try:
+                        entries.append(planning.exercise_entry(db, e, item, lifts, missing))
+                    except ToolRejected:  # a target older than the last log that no longer fits: from the log
+                        item.weight_kg = None
+                        entries.append(planning.exercise_entry(db, e, item, lifts, missing))
+                row["content"] = {"exercises": entries}
+                if not entries:
+                    continue
+            rule = rules.get(d.date)
+            if rule == "stretch" and (row["kind"] != "mobility" or row["minutes"] > planning.STRETCH_ON_OFF_DAY_MINUTES):
+                continue
+            if rule == "easy" and row["kind"] == "strength" and any(
+                    planning._sets_by_group(db, [row]).get(m) for m in planning.LEGS):
+                continue
+            out.append(row)
+    return out
+
+
+def fill_week(db: Session, user: User, p: Program, week_start: dt.date, today: dt.date | None = None) -> dict[str, Any]:
+    """Plan the days of that week from today on from the program, replacing sessions not yet started there.
+    No AI call. Returns {"saved", "sessions", "week_start"} like a weekly plan."""
+    from app.services import planning
+
+    today = today or clock.today()
+    days = planning.window(week_start, today)
+    if not days:
+        return {"saved": False, "sessions": 0, "week_start": week_start.isoformat()}
+    rows = _rows(db, user, p, days)
+    n = week_number(p, week_start)
+    label = f"Week {n} of {p.weeks}" if n <= p.weeks else f"Week {n}, past the planned {p.weeks}: review due"
+    args = SimpleNamespace(week_start=week_start, days=[SimpleNamespace(date=d) for d in days],
+                           split=p.data.get("split", "")[:64], split_reason=f"{p.name}, {label.lower()}. "
+                           + p.data.get("split_reason", ""), understood=None, focus_groups=None)
+    return planning.save_plan(db, user, args, rows, today)
+
+
+# ---- saving a program ----------------------------------------------------------------------------------
+def save(db: Session, user: User, args: Any, today: dt.date | None = None) -> Program:
+    """Store the program as the active one (an older one is replaced) and refill this week from today, and next
+    week if it was already planned."""
+    from app.services.planning import muscle_targets
+
+    today = today or clock.today()
+    data = args.model_dump(mode="json", exclude={"confirm"})
+    old = active(db, user)
+    p = Program(user_id=user.id, status="active", name=args.name.strip(), starts_on=start_monday(today),
+                weeks=args.weeks, data=data, targets=dict(old.targets) if old else {})
+    if old is not None:
+        old.status = "replaced"
+    db.add(p)
+    prof = profile_svc.get_profile(db, user)
+    if prof is not None:
+        if args.understood and not prof.approach:
+            prof.items = [{"label": x.strip()} for x in args.understood if x.strip()]
+        if args.focus_groups is not None or not prof.muscle_targets:
+            prof.muscle_targets = muscle_targets(list(args.focus_groups or []))
+    db.commit()
+    fill_week(db, user, p, clock.monday(today), today)
+    nxt = clock.monday(today) + dt.timedelta(weeks=1)
+    if db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == nxt)):
+        fill_week(db, user, p, nxt, today)
+    return p
+
+
+def set_target(db: Session, user: User, slug: str, weight: float, reps: int, why: str) -> None:
+    """The coach's next weight for an exercise: every later week takes it (until the next one)."""
+    p = active(db, user)
+    if p is not None:
+        p.targets = {**p.targets, slug: {"weight": weight, "reps": reps, "why": why}}
+
+
+# ---- the proposal card (chat and MCP) ------------------------------------------------------------------
+def card(data: dict[str, Any]) -> dict[str, Any]:
+    by_day = [{"day": fmt.WEEKDAYS[DAYS.index(name)],
+               "workouts": [f"{w['title']} · {w['minutes']} min" for w in data.get("workouts", []) if w["day"] == name]}
+              for name in DAYS]
+    return {"name": data.get("name", ""), "weeks": data.get("weeks", 0), "summary": data.get("summary", ""),
+            "goals": [g["goal"] + (f": {g['measure']}" if g.get("measure") else "") for g in data.get("goals", [])],
+            "split": data.get("split", ""), "days": [d for d in by_day if d["workouts"]]}
+
+
+def pending(db: Session, user: User) -> CoachMessage | None:
+    from app.services.coach_ai import _pending
+    return _pending(db, user, KIND)
+
+
+def show(db: Session, user: User, args: Any) -> dict[str, Any]:
+    """Check a proposed program and store it as a pending card (an older one waiting is dropped)."""
+    from app.services.coach_ai import _decline_pending
+
+    check(db, user, args, clock.today())
+    data = args.model_dump(mode="json", exclude={"confirm"})
+    _decline_pending(db, user, KIND)
+    db.add(CoachMessage(user_id=user.id, role="coach", text=f"Proposed program: {data['name']}, {data['weeks']} weeks, "
+                        f"{data['split']}", payload={"kind": KIND, "status": "pending", "program": data}))
+    db.commit()
+    return card(data)
+
+
+def accept(db: Session, user: User, msg: CoachMessage) -> Program:
+    """Save the program the user has seen. It is checked again: days may have passed since it was shown."""
+    from app.ai.tools import ToolArgumentError, validate_args
+    from app.services.coach_ai import clean
+
+    try:
+        args = validate_args("propose_program", msg.payload["program"])
+        check(db, user, args, clock.today())
+    except (ToolArgumentError, ToolRejected) as e:
+        raise ToolRejected(f"That program no longer fits ({clean(str(e), 200)}). Ask the coach for a new one.") from e
+    p = save(db, user, args)
+    msg.payload = {**msg.payload, "status": "applied"}
+    db.commit()
+    return p
+
+
+# ---- the AI calls -------------------------------------------------------------------------------------
+def build_request(db: Session, user: User, today: dt.date, note: str = "", previous: Program | None = None) -> str:
+    """What the coach needs to write a program: the days, the gym, the logged weights and the library."""
+    from app.services import planning
+
+    p = profile_svc.get_profile(db, user)
+    avail = (p.availability if p else {}) or {}
+    gym, missing = planning._missing_equipment(db, user)
+    start = start_monday(today)
+    weekly = [a for a in profile_svc.own_activities(db, user) if (a.schedule or {}).get("type") == "weekly"]
+    once = [a for a in profile_svc.own_activities(db, user) if (a.schedule or {}).get("type") == "once"
+            and (a.schedule or {}).get("date", "") >= today.isoformat()]
+    body: dict[str, Any] = {
+        "task": "Write the user's training program with one propose_program call (confirm true). It starts on "
+                f"{start.isoformat()} and every week of it repeats the workouts you list.",
+        "starts_on": start.isoformat(),
+        "days": [{"day": name, "available": bool(avail.get(fmt.WEEKDAYS[i], {}).get("on")),
+                  **({"max_minutes": m} if (m := int(avail.get(fmt.WEEKDAYS[i], {}).get("minutes") or 0)) else {}),
+                  "own_activities": [{"title": a.title, "minutes": a.minutes, "intensity": a.intensity, "loads": a.loads}
+                                     for a in weekly if fmt.WEEKDAYS[i] in a.schedule.get("days", [])]}
+                 for i, name in enumerate(DAYS)],
+        "own_activities_on_dates": [{"date": a.schedule["date"], "title": a.title, "minutes": a.minutes,
+                                     "intensity": a.intensity} for a in once],
+        "last_logged_sets": {slug: {"date": v["date"].isoformat(), "sets": planning.last_text(v["sets"], body_weight.share(slug) > 0)}
+                             for slug, v in planning.last_lifts(db, user).items()},
+        "gym": {"name": gym.name if gym else "", "missing_equipment": sorted(missing)},
+        "note_from_user": note,
+        "exercise_library": planning.catalogue(db, missing),
+    }
+    if previous is not None:
+        body["previous_program"] = brief(db, user, previous)
+        body["how_it_went"] = review_facts(db, user, previous, today)
+    return json.dumps(body, ensure_ascii=False)
+
+
+def review_facts(db: Session, user: User, p: Program, today: dt.date) -> dict[str, Any]:
+    """Summaries for the review: sessions planned and done in the period, and the first and last logged sets
+    of each exercise in it. No raw data."""
+    from app.models import PlannedSession, SetLog
+
+    rows = list(db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id,
+                                                       PlannedSession.date >= p.starts_on, PlannedSession.date < today)))
+    by_kind: dict[str, list[int]] = {}
+    for s in rows:
+        n = by_kind.setdefault(s.kind, [0, 0])
+        n[0] += 1
+        n[1] += s.status == "done"
+    first: dict[str, str] = {}
+    last: dict[str, str] = {}
+    for g in db.scalars(select(SetLog).where(SetLog.user_id == user.id, SetLog.done_at >= clock.at(p.starts_on, 0),
+                                             SetLog.exercise_slug.is_not(None)).order_by(SetLog.done_at)):
+        text = f"{fmt.number(g.weight or 0)} kg × {g.reps or 0}"
+        first.setdefault(g.exercise_slug, text)
+        last[g.exercise_slug] = text
+    return {"sessions_planned_and_done": {k: {"planned": v[0], "done": v[1]} for k, v in by_kind.items()},
+            "sets_first_and_last": {k: {"first": first[k], "last": last[k]} for k in first}}
+
+
+def make(db: Session, user: User, note: str = "") -> Program:
+    """One AI call: the coach writes the program from the agreed approach and saves it (the structure was agreed)."""
+    from app.config import get_settings
+    from app.services import coach_ai
+    from app.services.approach import system_prompt
+    from app.ai.tools import tool_defs
+
+    today = clock.today()
+    made: list[Program] = []
+
+    def propose_program(a: Any) -> dict[str, Any]:
+        check(db, user, a, today)
+        made.append(save(db, user, a, today))
+        return {"saved": True}
+
+    coach_ai._run(db, user, "program", build_request(db, user, today, note), {"propose_program": propose_program},
+                  system=system_prompt("program"), timeout=get_settings().ai_plan_timeout_seconds,
+                  tools=tool_defs(["propose_program"]), max_rounds=5, max_invalid_rounds=4, max_tokens=32000,
+                  stop_after=frozenset({"propose_program"}))
+    if not made:
+        raise coach_ai.AiUnavailable("The coach answered without a program, so nothing was saved. Try again.")
+    return made[-1]
+
+
+def review(db: Session, user: User) -> bool:
+    """At the end of the period, once: the coach looks at how it went and suggests the next program as a card in
+    the chat. The old program keeps going until the user applies it. Returns True when a card was shown."""
+    from app.config import get_settings
+    from app.services import coach_ai
+    from app.services.approach import system_prompt
+    from app.ai.tools import tool_defs
+
+    p = active(db, user)
+    today = clock.today()
+    if p is None or not ended(p, today) or p.review_at is not None or pending(db, user) is not None:
+        return False
+    p.review_at = clock.now()  # once, even if the call fails: the user can ask in the chat
+    db.commit()
+    shown: list[dict[str, Any]] = []
+
+    def propose_program(a: Any) -> dict[str, Any]:
+        shown.append(show(db, user, a))
+        return {"shown_to_user": True}
+
+    res = coach_ai._run(db, user, "program_review", build_request(db, user, today, previous=p),
+                        {"propose_program": propose_program}, system=system_prompt("program_review"),
+                        timeout=get_settings().ai_plan_timeout_seconds, tools=tool_defs(["propose_program"]),
+                        max_rounds=5, max_invalid_rounds=4, max_tokens=32000)
+    if not shown:
+        return False
+    text = re.sub(r"\s+", " ", res.text).strip()[:600] or shown[-1]["summary"]
+    db.add(CoachMessage(user_id=user.id, role="user", text=ASK_REVIEW))
+    db.add(CoachMessage(user_id=user.id, role="coach", text=text))
+    db.commit()
+    return True
+
+
+# ---- the Program screen ------------------------------------------------------------------------------
+def view(db: Session, user: User) -> dict[str, Any]:
+    """GET /api/program: the active program as the Program screen shows it, or {"program": None}."""
+    p = active(db, user)
+    if p is None:
+        return {"program": None}
+    today = clock.today()
+    d = p.data
+    slugs = {x["exercise"] for w in d.get("workouts", []) for x in w.get("exercises") or []}
+    lib = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))} if slugs else {}
+    lifts = None
+
+    def exercise(x: dict[str, Any]) -> dict[str, Any]:
+        nonlocal lifts
+        from app.services import planning
+        e = lib.get(x["exercise"])
+        t = target_text(p.targets.get(x["exercise"]), x["exercise"])
+        if not t and e is not None and planning.takes_weight(e):
+            lifts = planning.last_lifts(db, user) if lifts is None else lifts
+            known = lifts.get(x["exercise"])
+            t = f"last {planning.last_text(known['sets'], body_weight.share(x['exercise']) > 0)}" if known else "find your weight"
+        dose = f"{x['sets']} × {x['hold_seconds']} s" if x.get("hold_seconds") else f"{x['sets']} × {x.get('reps')}"
+        return {"id": x["exercise"], "name": e.name if e else x["exercise"], "dose": dose, "weight": t, "why": x["why"]}
+
+    def workout(w: dict[str, Any]) -> dict[str, Any]:
+        out = {"kind": w["kind"], "title": w["title"], "minutes": w["minutes"], "summary": w.get("summary", "")}
+        if w.get("sport"):
+            out["sport"] = w["sport"]
+        if w.get("exercises"):
+            out["exercises"] = [exercise(x) for x in w["exercises"]]
+        if w.get("steps"):
+            out["steps"] = [{"label": st.get("label") or st.get("kind", "").capitalize(), "minutes": st["minutes"],
+                             "zone": st["zone"], "target": st.get("target") or ""} for st in w["steps"]]
+            out["notes"] = w.get("notes") or []
+        return out
+
+    n = week_number(p, today)
+    last_day = ends_on(p) - dt.timedelta(days=1)
+    return {"program": {
+        "name": p.name, "summary": d.get("summary", ""),
+        "period": f"{fmt.day_month(p.starts_on)} – {fmt.day_month(last_day)}",
+        "startsOn": p.starts_on.isoformat(), "endsOn": last_day.isoformat(),
+        "week": n, "weeks": p.weeks, "ended": ended(p, today), "reviewPending": pending(db, user) is not None,
+        "goals": [{"goal": g["goal"], "measure": g.get("measure", "")} for g in d.get("goals", [])],
+        "split": d.get("split", ""), "splitReason": d.get("split_reason", ""), "progression": d.get("progression", ""),
+        "restDays": d.get("rest_days_per_week"),
+        "days": [{"day": fmt.WEEKDAYS[i], "workouts": [workout(w) for w in d.get("workouts", []) if w["day"] == name]}
+                 for i, name in enumerate(DAYS)],
+        "exceptions": [{"date": f"{fmt.wd(dt.date.fromisoformat(r['date']))} {fmt.day_month(dt.date.fromisoformat(r['date']))}",
+                        "allow": {"nothing": "No training", "stretch": "Only a short stretch",
+                                  "easy": "Easy day"}[r["allow"]], "why": r["why"]}
+                       for r in d.get("exceptions", []) if r["date"] >= today.isoformat()],
+    }}

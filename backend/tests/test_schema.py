@@ -8,7 +8,7 @@ def test_every_model_table_exists(migrated):
 
     existing = set(inspect(get_engine()).get_table_names())
     expected = set(Base.metadata.tables)
-    assert len(expected) == 21
+    assert len(expected) == 22
     assert expected <= existing
 
 

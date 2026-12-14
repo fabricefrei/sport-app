@@ -1,21 +1,18 @@
-"""Weekly planning: what the AI is given, how its plan is checked and saved, and the background job.
+"""Weekly planning: how a plan is checked and saved, and the background job that plans a week. A week is filled
+from the user's program (services/programs.py) without an AI call; the AI is asked only for the program itself.
 
 The AI proposes; this module decides what is saved. A plan is plain data in `planned_sessions`
 (the same rows manual mode will write later), and nothing half-checked is ever stored.
 """
 import datetime as dt
 import difflib
-import json
 import logging
 from typing import Any
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.ai import planner
 from app.ai.planner import ToolRejected
-from app.ai.tools import tool_defs
-from app.config import get_settings
 from app.models import (
     Exercise, Gym, GymMissingEquipment, Job, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User,
 )
@@ -37,10 +34,6 @@ KEEP_RANGE = {"Neck": (2, 8), "Arms": (2, 8)}
 FOCUS_RANGE = {"Neck": (6, 12), "Arms": (6, 12)}
 DEFAULT_KEEP, DEFAULT_FOCUS = (4, 10), (8, 14)
 SHORT = {"strength": "gym", "mobility": "stretch", "endurance": "cardio"}
-# Training-science limits a plan must keep (zones as in the prompt: 4 hard, 5 very hard / VO2max).
-MAX_HARD_PER_WEEK = 2        # interval or tempo sessions plus own activities marked hard
-MAX_HARD_SESSION_MINUTES = 75  # a session with zone 4-5 work, warm-up and cool-down included
-MAX_ZONE5_WORK_MINUTES = 30    # VO2max intervals add up to about 12-30 min of work
 LEGS = {"Quads", "Hamstrings", "Glutes"}  # "legs" means all three: a focus on one is a focus on the three
 STRETCH_ON_OFF_DAY_MINUTES = 20  # a short stretch is fine on a day marked "off"
 OVER_TIME_MINUTES = 15           # a day may run this much over the time the user gave
@@ -150,39 +143,6 @@ def _session_brief(s: PlannedSession) -> dict[str, Any]:
     if s.content.get("steps"):
         out["steps"] = [{"zone": x.get("zone"), "minutes": x.get("minutes")} for x in s.content["steps"]]
     return out
-
-
-def build_request(db: Session, user: User, week_start: dt.date, today: dt.date, note: str = "") -> tuple[str, list[dt.date]]:
-    """The planning request as JSON text, and the days it asks for."""
-    from app.services.plan import week_sessions
-
-    days = window(week_start, today)
-    p = profile_svc.get_profile(db, user)
-    avail = (p.availability if p else {}) or {}
-    gym, missing = _missing_equipment(db, user)
-    this_week = week_sessions(db, user, week_start)
-    before = week_sessions(db, user, week_start - dt.timedelta(weeks=1))
-    lifts = last_lifts(db, user)
-    body = {
-        "task": "Plan the training for the days in 'plan_days' with one propose_week_plan call "
-                f"(week_start {week_start.isoformat()}, confirm true). List every day of 'plan_days'; "
-                "a rest day is a day with an empty sessions list.",
-        "week_start": week_start.isoformat(),
-        "plan_days": [{"date": d.isoformat(), "weekday": fmt.wd(d),
-                       "available": bool(avail.get(fmt.wd(d), {}).get("on")),
-                       **({"max_minutes": m} if (m := int(avail.get(fmt.wd(d), {}).get("minutes") or 0)) else {}),
-                       "own_activities": [{k: v for k, v in a.items() if k != "id" and v not in ("", [])}
-                                          for a in own_on(db, user, d)]} for d in days],
-        "already_done_or_started_this_week": [_session_brief(s) for s in this_week
-                                              if s.status == "done" or _started(db, s)],
-        "last_week": [_session_brief(s) for s in before],
-        "last_logged_sets": {slug: {"date": v["date"].isoformat(), "sets": last_text(v["sets"], body_weight.share(slug) > 0)}
-                             for slug, v in lifts.items()},
-        "gym": {"name": gym.name if gym else "", "missing_equipment": sorted(missing)},
-        "note_from_user": note,
-        "exercise_library": catalogue(db, missing),
-    }
-    return json.dumps(body, ensure_ascii=False), days
 
 
 def _started(db: Session, s: PlannedSession) -> bool:
@@ -304,24 +264,6 @@ def _hard(steps: list[dict[str, Any]]) -> bool:
     return any((st.get("zone") or 0) >= 4 and st.get("kind") not in ("warmup", "cooldown") for st in steps)
 
 
-def _intensity_problems(r: dict[str, Any]) -> list[str]:
-    """One endurance session: a hard session stays short, a long one stays easy, and the title says what it is."""
-    steps, title, when = r["content"].get("steps", []), r["title"].lower(), f"{r['date']} {r['title']!r}"
-    zone5 = sum(st["minutes"] for st in steps if st.get("zone") == 5 and st.get("kind") not in ("warmup", "cooldown"))
-    out = []
-    if _hard(steps) and r["minutes"] > MAX_HARD_SESSION_MINUTES:
-        out.append(f"{when} has zone 4-5 work and lasts {r['minutes']} min: an interval session lasts at most "
-                   f"{MAX_HARD_SESSION_MINUTES} min with warm-up and cool-down. Make a long session easy (zone 1-2, "
-                   "call it an endurance or Z2 session) and keep the intervals for a short one.")
-    if zone5 > MAX_ZONE5_WORK_MINUTES:
-        out.append(f"{when} has {zone5} min in zone 5: VO2max work adds up to about 12-{MAX_ZONE5_WORK_MINUTES} min.")
-    if ("vo2" in title and not zone5) or (any(w in title for w in ("interval", "hiit", "threshold", "tempo"))
-                                          and not _hard(steps)):
-        out.append(f"{when}: the title promises hard work the steps do not have. Name it after what it is "
-                   "(an easy or long session is 'Endurance' or 'Z2').")
-    return out
-
-
 def _sets_by_group(db: Session, sessions: list[dict[str, Any]]) -> dict[str, int]:
     """Strength sets per muscle group (main muscles only) over the sessions."""
     slugs = {x["id"] for r in sessions if r["kind"] == "strength" for x in r["content"].get("exercises", [])}
@@ -339,15 +281,18 @@ def _sets_by_group(db: Session, sessions: list[dict[str, Any]]) -> dict[str, int
 
 def week_rules(db: Session, user: User, week_start: dt.date, rows: list[dict[str, Any]], listed: set[dt.date],
                limits: Any = None, today: dt.date | None = None) -> list[str]:
-    """Rules for the whole week: the proposed sessions plus what stays (done, started or on days not listed)."""
+    """What the user asked for (the `limits` the coach read from their words) for the whole week: the proposed
+    sessions plus what stays (done, started or on days not listed). Training-science defaults (hard sessions a
+    week, interval length, leg balance) are guidance in ai/prompts/guidelines.txt, not checks: the coach weighs
+    them for this user."""
+    if limits is None:
+        return []
     kept = [{"date": s.date, "kind": s.kind, "title": s.title, "minutes": s.minutes, "content": s.content or {}}
             for s in db.scalars(select(PlannedSession).where(
                 PlannedSession.user_id == user.id, PlannedSession.status != "moved",
                 PlannedSession.date >= week_start, PlannedSession.date < week_start + dt.timedelta(days=7)))
             if s.date not in listed or s.status != "planned" or _started(db, s)]
     week = rows + kept
-    problems = [p for r in rows if r["kind"] == "endurance" for p in _intensity_problems(r)]
-
     hard: dict[dt.date, list[str]] = {}
     for r in week:
         if r["kind"] == "endurance" and _hard(r["content"].get("steps", [])):
@@ -357,25 +302,7 @@ def week_rules(db: Session, user: User, week_start: dt.date, rows: list[dict[str
         for a in own_on(db, user, d):
             if a["intensity"] == "hard":
                 hard.setdefault(d, []).append(f"{a['title']} (own activity)")
-    if len(hard) > MAX_HARD_PER_WEEK:
-        problems.append(f"{len(hard)} hard days this week ({'; '.join(f'{d}: ' + ', '.join(t) for d, t in sorted(hard.items()))}). "
-                        f"At most {MAX_HARD_PER_WEEK} sessions a week may have zone 4-5 work (hard own activities count); "
-                        "make the others easy zone 1-2 sessions.")
-    for d in sorted(hard):
-        if d + dt.timedelta(days=1) in hard:
-            nxt = d + dt.timedelta(days=1)
-            problems.append(f"Hard days back to back: {d} ({', '.join(hard[d])}) and {nxt} ({', '.join(hard[nxt])}). "
-                            "Leave at least one easier day between hard sessions.")
-
-    sets = _sets_by_group(db, week)
-    quads, hams = sets.get("Quads", 0), sets.get("Hamstrings", 0)
-    if quads >= 4 and hams * 2 < quads:
-        problems.append(f"The week has {quads} quad sets but only {hams} hamstring sets. Keep the legs balanced: "
-                        "at least half as many hamstring sets as quad sets (Romanian deadlift, leg curl, hip hinge); "
-                        "cyclists need the hamstrings and glutes too.")
-    if limits is not None:
-        problems += limit_problems(db, user, week_start, rows, week, hard, limits, today or clock.today())
-    return problems
+    return limit_problems(db, user, week_start, rows, week, hard, limits, today or clock.today())
 
 
 def limit_problems(db: Session, user: User, week_start: dt.date, rows: list[dict[str, Any]], week: list[dict[str, Any]],
@@ -494,31 +421,27 @@ def ready(db: Session, user: User) -> bool:
 
 
 def generate(db: Session, user: User, week_start: dt.date, note: str = "") -> dict[str, Any]:
-    """Ask the coach for the plan of one week (from today on) and save it once it passes every check."""
+    """Plan one week (from today on) from the program. Only without a program, or when the agreed approach is newer
+    than it, the coach is asked (one AI call that writes the program for several weeks); a week is never planned
+    from scratch by the AI."""
+    from app.services import programs
+
     today = clock.today()
     if not ready(db, user):
         raise coach_ai.AiUnavailable("Tell the app your goal and your training days first (Me > Your goal, Your week).")
-    request, days = build_request(db, user, week_start, today, note)
-    if not days:
+    if not window(week_start, today):
         raise coach_ai.AiUnavailable("That week is over.")
-    saved: dict[str, Any] = {}
+    p = programs.active(db, user)
+    if p is None or programs.outdated(db, user, p):
+        p = programs.make(db, user, note)  # fills this week (and next week, if planned) itself
+        if week_start == clock.monday(today):
+            return {"saved": True, "sessions": _count(db, user, week_start, today), "week_start": week_start.isoformat()}
+    return programs.fill_week(db, user, p, week_start, today)
 
-    def propose(a: Any) -> dict[str, Any]:
-        if a.week_start != week_start:
-            raise ToolRejected(f"week_start must be {week_start.isoformat()}.")
-        if a.limits is None:
-            raise ToolRejected("Fill 'limits' from the user's words (rest days a week, a gentle start, dated days off; "
-                               "empty values if they said nothing) and call propose_week_plan again.")
-        rows = check_plan(db, user, a, today, must_list=days)
-        saved.update(save_plan(db, user, a, rows, today))
-        return saved
 
-    coach_ai._run(db, user, "plan_week", request, {"propose_week_plan": propose}, system=planner.load_prompt("plan_week"),
-                  timeout=get_settings().ai_plan_timeout_seconds, tools=tool_defs(["propose_week_plan"]), max_rounds=5,
-                  max_invalid_rounds=4, max_tokens=32000, stop_after=frozenset({"propose_week_plan"}))
-    if not saved:
-        raise coach_ai.AiUnavailable("The coach answered without a plan, so nothing was saved. Try again.")
-    return saved
+def _count(db: Session, user: User, week_start: dt.date, today: dt.date) -> int:
+    return db.scalar(select(func.count()).select_from(PlannedSession).where(
+        PlannedSession.user_id == user.id, PlannedSession.date.in_(window(week_start, today)))) or 0
 
 
 # ---- background job -------------------------------------------------------------------------------
@@ -549,11 +472,18 @@ def start_job(db: Session, user: User, week_start: dt.date, note: str = "", now:
     running = db.scalar(select(Job).where(Job.user_id == user.id, Job.kind == "plan_week", Job.status == "running"))
     if running is not None:
         return job_view(db, user), None  # type: ignore[return-value]
-    j = Job(user_id=user.id, kind="plan_week", status="running", message="The coach is planning your week…",
+    j = Job(user_id=user.id, kind="plan_week", status="running", message=_busy(db, user),
             created_at=now or clock.now(), data={"week_start": week_start.isoformat(), "note": note})
     db.add(j)
     db.commit()
     return job_view(db, user), j.id  # type: ignore[return-value]
+
+
+def _busy(db: Session, user: User) -> str:
+    from app.services import programs
+    p = programs.active(db, user)
+    return ("The coach is writing your program…" if p is None or programs.outdated(db, user, p)
+            else "Filling your week from your program…")
 
 
 def run_job(job_id: int) -> None:
@@ -580,20 +510,32 @@ def run_job(job_id: int) -> None:
 
 
 def auto_plan(db: Session, user: User, now: dt.datetime | None = None) -> str | None:
-    """Worker pass: plan this week if it has no plan yet, and next week from Sunday afternoon on.
-    Returns the week it planned (ISO date) or None. A failed attempt is not repeated for six hours."""
+    """Worker pass: plan this week if it has no plan yet, and next week from Sunday afternoon on. With a program
+    that costs no AI call; without one the coach writes the program first. At the end of the program the coach
+    reviews it once and suggests the next one in the chat. Returns the week it planned (ISO date) or None.
+    A failed attempt is not repeated for six hours."""
+    from app.services import approach, programs
+
     now = now or clock.now()
     today = now.date()
     if not coach_ai.ai_on(db, user) or not ready(db, user):
         return None
-    from app.services import approach
     if approach.pending(db, user) is not None:
         return None  # the coach's suggestion waits for the user's answer: no plan over their head
+    p = programs.active(db, user)
+    if p is not None and programs.ended(p, today) and p.review_at is None:
+        try:
+            programs.review(db, user)
+        except coach_ai.AiError as e:
+            log.warning("program review for user %s failed: %s", user.id, e)
     cur = clock.monday(today)
     wanted = [cur] + ([cur + dt.timedelta(weeks=1)] if today.weekday() == 6 and now.hour >= 16 else [])
     for week_start in wanted:
         if db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == week_start)):
             continue
+        if p is not None and not programs.outdated(db, user, p):
+            programs.fill_week(db, user, p, week_start, today)
+            return week_start.isoformat()
         recent = db.scalar(select(Job).where(Job.user_id == user.id, Job.kind == "plan_week",
                                              Job.data["week_start"].astext == week_start.isoformat(),
                                              Job.created_at > now - dt.timedelta(hours=6)))

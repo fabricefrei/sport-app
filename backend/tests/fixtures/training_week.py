@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.models import (
     Activity, AiCall, CoachMessage, Exercise, FocusNote, Gym, GymMissingEquipment, Integration, Metric,
-    OwnActivity, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User,
+    OwnActivity, PlannedSession, PlanWeek, Profile, Program, SessionResult, SetLog, User,
 )
 from app.services import clock, fmt
 from app.services.start_over import PER_USER_TABLES
@@ -200,6 +200,36 @@ def fill_week(db: Session, user: User, today: dt.date | None = None, path: Path 
             this_week.append(s)
             if sx["kind"] == "strength" and status == "done":
                 add_set_logs(s)
+    # --- the program this week comes from (week 3 of 6) ---
+    def hold(x: dict[str, Any]) -> int:
+        m = re.search(r"(\d+) s", x.get("hold", ""))
+        return int(m.group(1)) if m else 30
+
+    workouts = []
+    for s in this_week:
+        if s.kind not in ("strength", "mobility", "endurance") or s.slug == "gym-full":
+            continue
+        wk: dict[str, Any] = {"day": fmt.wd(s.date).lower(), "kind": s.kind, "title": s.title, "minutes": s.minutes,
+                             "summary": s.summary, "sport": s.sport or None, "exercises": None, "steps": None,
+                             "notes": s.content.get("notes")}
+        if s.kind == "endurance":
+            wk["steps"] = s.content.get("steps", [])
+        else:
+            wk["exercises"] = [{"exercise": x["id"], "sets": x.get("sets") or 2, "why": x.get("why", ""),
+                               **({"hold_seconds": hold(x), "reps": None} if "hold" in x else
+                                  {"reps": x.get("reps"), "hold_seconds": None})} for x in s.content.get("exercises", [])]
+        workouts.append(wk)
+    db.add(Program(user_id=user.id, status="active", name="Base and VO2max", starts_on=cur - dt.timedelta(weeks=2), weeks=6,
+                   targets={"squat": {"weight": 82.5, "reps": 6, "why": "All sets were solid."}}, data={
+                       "name": "Base and VO2max", "weeks": 6, "summary": "Health first: more VO2max, strength kept.",
+                       "goals": [{"goal": "Raise VO2max", "measure": "VO2max from 44 to 46"},
+                                 {"goal": "Keep strength", "measure": "Squat 4 × 6 at 82.5 kg or more"}],
+                       "split": w["split"], "split_reason": w["splitWhy"],
+                       "progression": "Weights rise when all reps are done; intervals grow from 4 to 5 × 4 min in week 3.",
+                       "workouts": workouts, "rest_days_per_week": 1, "ramp_up": False,
+                       "exceptions": [{"date": (cur + dt.timedelta(days=9)).isoformat(), "allow": "nothing", "why": "trip"}],
+                       "understood": None, "focus_groups": None}))
+
     counts: dict[str, int] = {}
     for item in data["nextWeek"]:
         key = item["day"].lower()

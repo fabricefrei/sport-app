@@ -189,3 +189,20 @@ def test_manual_mode_shares_nothing(demo, key):
     text, is_error = tool(demo, key, "get_profile")
     assert is_error and "manual mode" in text and "VO2max" not in text
     assert len(calls()) == before
+
+
+def test_an_ai_app_reads_the_program_and_learns_its_role(demo, key):
+    got, is_error = tool(demo, key, "get_program")
+    assert not is_error and got["program"]["name"] == "Base and VO2max" and got["week"] == 3 and got["weeks"] == 6
+    assert got["target_weights"] == {"squat": "82.5 kg × 6"} and got["program"]["workouts"]
+    from app.mcp.server import build_server
+    instructions = build_server().instructions or ""
+    assert "adjustments, not planning from scratch" in instructions and "propose_program" in instructions
+    text, is_error = tool(demo, key, "propose_program", {"confirm": True, "name": "x", "weeks": 4, "summary": "x",
+                                                         "goals": [{"goal": "x"}], "split": "x", "split_reason": "x",
+                                                         "progression": "x", "workouts": [
+                                                             {"day": "mon", "kind": "mobility", "title": "Stretch",
+                                                              "minutes": 15, "exercises": [
+                                                                  {"exercise": "hipflexor", "sets": 2, "hold_seconds": 30,
+                                                                   "why": "x"}]}]})
+    assert is_error and "confirm=false" in text  # nothing seen, nothing saved

@@ -283,8 +283,10 @@ def undo_checkin(db: Session, user: User) -> None:
 
 
 # ---- coach chat ------------------------------------------------------------------------------
-PROPOSAL_KINDS = ("profile_proposal", "activity_proposal", "plan_proposal", "approach_proposal")
-PLANNING_NOW = "Agreed. I am planning your week along these lines now; it shows on Today and Plan in a minute or two."
+PROPOSAL_KINDS = ("profile_proposal", "activity_proposal", "plan_proposal", "approach_proposal", "program_proposal")
+PLANNING_NOW = ("Agreed. I am writing your program along these lines now; your week shows on Today and Plan in a minute "
+                "or two, the whole program under Me, Your program.")
+PROGRAM_SAVED = "Your program is saved. The rest of this week follows it, and so does every week until the review."
 
 
 def _pending(db: Session, user: User, kind: str) -> CoachMessage | None:
@@ -352,7 +354,7 @@ def pending_proposals(db: Session, user: User) -> dict[str, CoachMessage | None]
 
 
 def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage | None],
-               shown: list[dict[str, Any]]) -> dict[str, planner.Handler]:
+               shown: list[dict[str, Any]], mcp: bool = False) -> dict[str, planner.Handler]:
     """The tools of the coach chat, also served by the MCP server: one set of handlers for both.
 
     `pending_before` are the proposals that existed before this turn (only those can be confirmed);
@@ -410,9 +412,27 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
                 raise ToolRejected("There is no approach the user has seen yet. Call with confirm=false, show it, and wait for the user.")
             approach.accept(db, user, msg)
             shown.append({"plan_week": True})
-            return {"saved": True, "next": "Saved: weekly plans follow this approach from now on."}
+            if mcp:  # nothing starts the program job here: the AI app writes the program itself
+                return {"saved": True, "next": "Saved. Now write the program from it: propose_program with confirm=false "
+                        "(search_exercises for ids), show it to the user and save it once they agree."}
+            return {"saved": True, "next": "Saved: the app now writes the program from it; your answer needs no tool."}
         shown.append({"approach": approach.show(db, user, a)})
         return {"saved": False, "shown_to_user": True, "next": "Ask the user to check it: apply it or say what to change."}
+
+    def get_program(_: Any) -> dict[str, Any]:
+        from app.services import programs
+        return programs.brief(db, user, programs.active(db, user))
+
+    def propose_program(a: Any) -> dict[str, Any]:
+        from app.services import programs
+        if a.confirm:
+            msg = pending_before["program_proposal"]
+            if msg is None:
+                raise ToolRejected("There is no program the user has seen yet. Call with confirm=false, show it, and wait for the user.")
+            programs.accept(db, user, msg)
+            return {"saved": True, "next": PROGRAM_SAVED}
+        shown.append({"program": programs.show(db, user, a)})
+        return {"saved": False, "shown_to_user": True, "next": "Ask the user to check it and apply it."}
 
     def update_profile(a: Any) -> dict[str, Any]:
         fields = a.model_dump(mode="json", exclude={"confirm"}, exclude_none=True)
@@ -457,7 +477,7 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
     return {"get_profile": get_profile, "get_week_plan": get_week_plan, "get_recent_training": get_recent_training,
             "search_exercises": search_exercises, "update_profile": update_profile,
             "add_own_activity": add_own_activity, "propose_week_plan": propose_week_plan,
-            "propose_approach": propose_approach}
+            "propose_approach": propose_approach, "get_program": get_program, "propose_program": propose_program}
 
 
 def send_message(db: Session, user: User, text: str) -> dict[str, Any]:
@@ -481,7 +501,7 @@ def send_message(db: Session, user: User, text: str) -> dict[str, Any]:
     cards = [x for x in shown if not x.get("plan_week")]
     if cards:
         last = cards[-1]
-        out.update({k: last[k] for k in ("changes", "approach") if k in last} or {"proposal": last})
+        out.update({k: last[k] for k in ("changes", "approach", "program") if k in last} or {"proposal": last})
     return out
 
 
@@ -501,6 +521,9 @@ def messages_view(db: Session, user: User, limit: int = 40) -> list[dict[str, An
             elif kind == "approach_proposal":
                 from app.services.approach import card as approach_card
                 card = {"approach": approach_card(r.payload.get("approach", {}))}
+            elif kind == "program_proposal":
+                from app.services.programs import card as program_card
+                card = {"program": program_card(r.payload.get("program", {}))}
             elif kind == "profile_proposal":
                 card = {"proposal": {"title": "Your profile, if you apply", "items": r.payload.get("items", [])}}
             elif act := r.payload.get("activity"):
@@ -539,6 +562,22 @@ def resolve_proposal(db: Session, user: User, apply: bool) -> dict[str, Any]:
         db.add(CoachMessage(user_id=user.id, role="coach", text=message))
         db.commit()
         return {"ok": True, "message": message, **({"planWeek": True} if apply else {})}
+    if msg.payload["kind"] == "program_proposal":
+        from app.services import programs
+        if apply:
+            try:
+                programs.accept(db, user, msg)
+            except ToolRejected as e:
+                msg.payload = {**msg.payload, "status": "declined"}
+                db.commit()
+                return {"ok": False, "message": str(e)}
+            message = PROGRAM_SAVED
+        else:
+            msg.payload = {**msg.payload, "status": "declined"}
+            message = "Okay, your program stays as it is. Tell me what to change and I suggest it again."
+        db.add(CoachMessage(user_id=user.id, role="coach", text=message))
+        db.commit()
+        return {"ok": True, "message": message}
     if msg.payload["kind"] == "plan_proposal":
         if apply:
             try:
@@ -619,11 +658,15 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
             raise ToolRejected(f"{a.exercise!r} was not logged in this session. Use one of: {', '.join(done)}.")
         last = max((g["weight_kg"] or 0) for g in done[a.exercise]["logged"])
         check_weight_jump(last, a.weight_kg)
+        from app.services import programs
+        programs.set_target(db, user, a.exercise, a.weight_kg, a.reps, a.why)  # every later week of the program
+        db.commit()
         for nxt in upcoming:
             exercises = nxt.content.get("exercises", [])
             if any(x["id"] == a.exercise for x in exercises):
                 nxt.content = {**nxt.content, "exercises": [
-                    {**x, "weight": a.weight_kg, "reps": a.reps, "why": a.why} if x["id"] == a.exercise else x for x in exercises]}
+                    {**{k: v for k, v in x.items() if k != "first"}, "weight": a.weight_kg, "reps": a.reps, "why": a.why}
+                    if x["id"] == a.exercise else x for x in exercises]}
                 db.commit()
                 return {"saved": True, "session": nxt.slug, "date": nxt.date.isoformat()}
         return {"saved": False, "note": "No upcoming planned session contains this exercise."}

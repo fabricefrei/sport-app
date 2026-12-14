@@ -15,6 +15,7 @@ const ROUTES = {
   progress: { title: 'Progress' },
   coach: { title: 'Coach' },
   profile: { title: 'Me' },
+  program: { title: 'Your program' },
   gyms: { title: 'Gyms' },
   settings: { title: 'Settings' },
   accounts: { title: 'Accounts' },
