@@ -506,6 +506,8 @@ def run_job(job_id: int) -> None:
             db.commit()
             from app.services import muscle_check
             muscle_check.check_program(db, user)  # best effort, once per exercise
+            from app.services import exercise_drawing
+            exercise_drawing.draw_program(db, user)  # poses for exercises that have no drawing yet
         except coach_ai.AiError as e:
             db.rollback()
             j.status, j.message = "error", str(e)

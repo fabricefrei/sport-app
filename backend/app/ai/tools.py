@@ -11,6 +11,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from .providers.base import ToolDef
+from app.schemas.rig import Rig
 
 
 class _Args(BaseModel):
@@ -401,36 +402,9 @@ class ExplainExerciseArgs(_Args):
     harder: str = Field(min_length=1, max_length=200)
 
 
-Joint = Field(default=None, ge=-180, le=180)
-
-
-class Joints(_Args):
-    """Angles in degrees; 180 is a fully straight limb, smaller is more bent. Omit unused joints."""
-
-    neck: float | None = Joint
-    spine: float | None = Joint
-    l_shoulder: float | None = Joint
-    r_shoulder: float | None = Joint
-    l_elbow: float | None = Joint
-    r_elbow: float | None = Joint
-    l_hip: float | None = Joint
-    r_hip: float | None = Joint
-    l_knee: float | None = Joint
-    r_knee: float | None = Joint
-    l_ankle: float | None = Joint
-    r_ankle: float | None = Joint
-
-
-class Pose(_Args):
-    stance: Literal["stand", "sit", "lie"]
-    joints: Joints
-
-
 class WriteExercisePoseArgs(_Args):
-    exercise: str = Field(min_length=1, max_length=80)
-    equipment: list[str] = Field(default_factory=list, max_length=4, description="Items drawn, e.g. barbell, bench")
-    start: Pose
-    end: Pose
+    exercise: str = Field(min_length=1, max_length=96, description="The exercise id as given")
+    rig: Rig = Field(description="View, the part that stays in place, equipment, and the start and end pose")
 
 
 # ---- registry ------------------------------------------------------------------------------
@@ -541,8 +515,8 @@ _TOOLS = [
     ),
     Tool(
         "write_exercise_pose",
-        "Write the start and end pose of an exercise for the line figure: stance (stand, sit, lie), joint angles "
-        "in degrees (180 = straight limb) and equipment.",
+        "Write the two pictures of an exercise for the line figure: the view, the part that stays in place, the "
+        "equipment drawn, and the start and end pose as joint angles in degrees (a joint left out stays straight).",
         WriteExercisePoseArgs,
     ),
 ]

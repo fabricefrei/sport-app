@@ -31,7 +31,7 @@ export async function init(root) {
   };
   const enter = async () => {
     setAiMode((await api.getAiSettings()).mode);
-    state.bodyMap = null; // another account may use the other body map: read it again
+    state.bodyMap = null; // another account may use the other body map and drawing choice: read them again
     navigate('today');
   };
 

@@ -54,8 +54,9 @@ def create(db: Session, username: str, password: str, display_name: str = "") ->
 
 
 def update(db: Session, user: User, username: str | None = None, display_name: str | None = None,
-           body_map: str | None = None) -> User:
-    """Change your own user name, display name and/or body map (male | female)."""
+           body_map: str | None = None, coach_drawings: str | None = None) -> User:
+    """Change your own user name, display name, body map (male | female) and/or when the coach draws
+    exercises (off | missing | all)."""
     if username is not None:
         name = normalize(username)
         if not USERNAME_RE.fullmatch(name):
@@ -72,6 +73,10 @@ def update(db: Session, user: User, username: str | None = None, display_name: s
         if body_map not in ("male", "female"):
             raise AccountError("The body map is male or female.")
         user.body_map = body_map
+    if coach_drawings is not None:
+        if coach_drawings not in ("off", "missing", "all"):
+            raise AccountError("Coach drawings are off, missing or all.")
+        user.coach_drawings = coach_drawings
     db.commit()
     return user
 

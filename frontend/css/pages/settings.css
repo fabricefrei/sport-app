@@ -31,6 +31,7 @@
   min-height: var(--tap); padding: var(--s-3) var(--s-4); text-align: left; cursor: pointer;
   background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius);
 }
+.settings__choices--stack { grid-template-columns: minmax(0, 1fr); }
 .settings__choice:hover { border-color: var(--accent); }
 .settings__choice.is-selected { border-color: var(--accent); background: var(--accent-weak); }
 .settings__choice-title { font-weight: 700; }

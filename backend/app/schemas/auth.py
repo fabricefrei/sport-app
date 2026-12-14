@@ -19,6 +19,7 @@ class UserOut(BaseModel):
     username: str
     display_name: str
     body_map: str = "male"
+    coach_drawings: str = "missing"
 
 
 class AuthOut(BaseModel):
@@ -53,6 +54,7 @@ class AccountUpdateIn(BaseModel):
     username: str | None = None
     display_name: str | None = None
     body_map: Literal["male", "female"] | None = None
+    coach_drawings: Literal["off", "missing", "all"] | None = None
 
 
 class PasswordChangeIn(BaseModel):

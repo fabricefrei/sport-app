@@ -1,9 +1,11 @@
 // Exercise picture: a start and an end drawing that crossfade, in one line-drawing style.
-// Which one depends on the body chosen in Settings (state.bodyMap):
+// Which one depends on Settings: the body (state.bodyMap) and Coach drawings (state.coachDrawings).
 // - male: the Everkinetic drawing (CC BY-SA 4.0) where the library has one, otherwise the coach's
 //   figure posed from the exercise's start and end pose (`rig`).
-// - female: the coach's female figure wherever the exercise has a pose; an exercise that only has
-//   an Everkinetic drawing still shows that.
+// - female, or Coach drawings "Every exercise": the coach's figure wherever the exercise has a pose;
+//   an exercise that only has an Everkinetic drawing still shows that.
+// - Coach drawings "Off": poses the coach wrote itself (`rig.by === 'coach'`) are not shown, only the
+//   hand-made ones.
 // - Neither: no drawing yet. Returns null; the page shows the muscle map and the steps only.
 // The result also says which one was drawn (`source`: 'everkinetic' or 'coach').
 // Returns { toggle, paused } so pages can pause the crossfade.
@@ -12,8 +14,9 @@ import { state } from '../state.js';
 
 export function renderExerciseVisual(container, media) {
   const body = state.bodyMap === 'female' ? 'female' : 'male';
-  const posed = canDraw(media.rig);
-  const useCoach = posed && (body === 'female' || !media.everkinetic);
+  const mode = state.coachDrawings;
+  const posed = canDraw(media.rig) && !(mode === 'off' && media.rig.by === 'coach');
+  const useCoach = posed && (body === 'female' || mode === 'all' || !media.everkinetic);
   if (!media.everkinetic && !posed) {
     container.replaceChildren();
     return null;

@@ -160,6 +160,26 @@
     </div>
   </section>
 
+  <section class="card" data-ai>
+    <div class="section-title"><h2>Coach drawings</h2><span class="card__meta">Saved with your account</span></div>
+    <p class="card__meta">When your program uses an exercise that has no drawing, the coach can pose the figure for it: once per exercise, a few cents each. The coach looks at its drawing and corrects it before saving; nobody else checks these drawings.</p>
+    <p class="card__meta">This needs a model that can read pictures. Every Claude model can. With a self-hosted model nothing is drawn, whatever is chosen here.</p>
+    <div class="settings__choices settings__choices--stack" role="radiogroup" aria-label="Coach drawings">
+      <button class="settings__choice" type="button" role="radio" data-coach-drawings data-value="off">
+        <span class="settings__choice-title">Off</span>
+        <span class="card__meta">Everkinetic and hand-made drawings only</span>
+      </button>
+      <button class="settings__choice" type="button" role="radio" data-coach-drawings data-value="missing">
+        <span class="settings__choice-title">Only where a drawing is missing</span>
+        <span class="card__meta">Everkinetic stays where it exists</span>
+      </button>
+      <button class="settings__choice" type="button" role="radio" data-coach-drawings data-value="all">
+        <span class="settings__choice-title">Every exercise</span>
+        <span class="card__meta">The coach's figure everywhere, as far as poses exist</span>
+      </button>
+    </div>
+  </section>
+
   <section class="card">
     <div class="section-title"><h2>Connections</h2></div>
     <ul class="list" data-region="integrations"></ul>
