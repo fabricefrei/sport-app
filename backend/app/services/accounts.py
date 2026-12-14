@@ -53,8 +53,9 @@ def create(db: Session, username: str, password: str, display_name: str = "") ->
     return user
 
 
-def update(db: Session, user: User, username: str | None = None, display_name: str | None = None) -> User:
-    """Change your own user name and/or display name."""
+def update(db: Session, user: User, username: str | None = None, display_name: str | None = None,
+           body_map: str | None = None) -> User:
+    """Change your own user name, display name and/or body map (male | female)."""
     if username is not None:
         name = normalize(username)
         if not USERNAME_RE.fullmatch(name):
@@ -67,6 +68,10 @@ def update(db: Session, user: User, username: str | None = None, display_name: s
         if not display_name.strip():
             raise AccountError("Your name must not be empty.")
         user.display_name = display_name.strip()[:128]
+    if body_map is not None:
+        if body_map not in ("male", "female"):
+            raise AccountError("The body map is male or female.")
+        user.body_map = body_map
     db.commit()
     return user
 

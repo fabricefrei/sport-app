@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
-import { setAiMode, setAiProvider, setTheme, state } from '../state.js';
+import { setAiMode, setAiProvider, setBodyMap, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
 const DEFAULT_MODEL = { anthropic: 'claude-sonnet-5-5', 'self-hosted': 'qwen3:14b' };
@@ -136,6 +136,28 @@ async function setupAccount(root) {
   const { user: me } = await api.getMe();
   name.value = me.displayName;
   user.value = me.username;
+
+  // Body map of the muscle pictures, saved with the account at once
+  setBodyMap(me.bodyMap);
+  const mapButtons = $$(root, '[data-body-map]');
+  const showMap = () => mapButtons.forEach((b) => {
+    const on = state.bodyMap === b.dataset.value;
+    b.classList.toggle('is-selected', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+  mapButtons.forEach((b) => b.addEventListener('click', async () => {
+    const before = state.bodyMap;
+    setBodyMap(b.dataset.value);
+    showMap();
+    try {
+      await api.updateMyAccount({ bodyMap: state.bodyMap });
+    } catch (error) {
+      setBodyMap(before);
+      showMap();
+      showToast(error.message || 'Could not save. Try again.');
+    }
+  }));
+  showMap();
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     try {

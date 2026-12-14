@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { navigate } from '../router.js';
-import { setAiMode } from '../state.js';
+import { setAiMode, state } from '../state.js';
 import { $, $$ } from '../utils/dom.js';
 
 // Start screen: Log in and Sign up are separate. Logging in never creates an account; sign-up works only
@@ -31,6 +31,7 @@ export async function init(root) {
   };
   const enter = async () => {
     setAiMode((await api.getAiSettings()).mode);
+    state.bodyMap = null; // another account may use the other body map: read it again
     navigate('today');
   };
 

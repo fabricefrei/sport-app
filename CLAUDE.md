@@ -56,7 +56,7 @@ The full tree is in the README. Keep it accurate when you add or move folders.
   - Leaving a running session keeps it running: Resume strip above the tab bar on phones, a Resume pill in the Coach header (the strip would cover the message bubble). Stop discards it without recording.
   - Coach: one screen the height of what is visible (`--app-h` from `js/keyboard.js`): header at the top, only the conversation scrolls, the growing message box at the bottom (on the keyboard while typing). No chips or quick-action tiles above the conversation (the owner removed them on 2026-12-13). The tab bar hides only while the keyboard is really open (`html.keyboard-open`), never just because the box has the focus.
   - Progress: three small tiles (FTP, VO2max, strength score) without graphs; sets per muscle as bars with a minimum effective and maximum useful range, status colours `--range-under/good/over`; consistency calendar; past workouts.
-  - Muscle maps use the soft blob template `assets/svg/muscle-map.svg` (the owner rejected an anatomical outline version). Session intensity uses the `--heat-1..4` tokens.
+  - Muscle maps use the soft blob template `assets/svg/muscle-map.svg` (the owner rejected an anatomical outline version). A female version `muscle-map-female.svg` (same regions) is built from it by `scripts/build_female_muscle_map.py` (run it after changing the male map); each person picks Male or Female in Settings › Body map (`users.body_map`, migration 0013, `bodyMap` in `/auth/me` and `PUT /api/accounts/me`); `components/muscle-map.js` loads the chosen one. Session intensity uses the `--heat-1..4` tokens.
 
 ## Backend rules
 

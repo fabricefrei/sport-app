@@ -12,6 +12,8 @@ export const state = {
   coachDraft: '',
   // 'iris' (Lilac-breasted roller, the default) or one of THEMES
   theme: 'iris',
+  // 'male' or 'female': which body map the muscle pictures use. Saved with the account; null until read.
+  bodyMap: null,
 };
 
 export const THEMES = ['iris', 'calm-green', 'tide', 'peony', 'mono'];
@@ -27,6 +29,10 @@ const THEME_COLOUR = {
 
 export function setUser(user) {
   state.user = user;
+}
+
+export function setBodyMap(kind) {
+  state.bodyMap = kind === 'female' ? 'female' : 'male';
 }
 
 export function setActiveGym(gymId) {
