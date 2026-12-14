@@ -113,6 +113,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
         "program": program_context(active_program(db, user), today),
         "goal_written": clock.local(p.statement_at).date().isoformat() if p and p.statement_at else "",
         "priorities": items,
+        "about": {k: v for k, v in ((p.about or {}) if p else {}).items() if isinstance(v, str) and v},
         "constraints": [c for c in (p.constraints if p else []) if isinstance(c, str)],
         "equipment_missing": [m.item for m in db.scalars(select(GymMissingEquipment).where(
             GymMissingEquipment.user_id == user.id))],

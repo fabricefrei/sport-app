@@ -22,6 +22,7 @@
 .change-card__from { color: var(--muted); text-decoration: line-through; }
 .change-card__from:empty { display: none; }
 .change-card__to { font-weight: 600; }
+.change-card--labels .change-card__row { grid-template-columns: 6.5em 1fr; }
 
 .bubble__text { display: flex; flex-direction: column; gap: var(--s-2); overflow-wrap: anywhere; }
 .bubble--user .bubble__text { display: block; white-space: pre-wrap; }
@@ -69,6 +70,9 @@ textarea.coachx__input {
   .coachx > .page__header { margin: calc(-1 * var(--s-5)) calc(-1 * var(--s-4)) 0; padding-inline: var(--s-4); }
 }
 .bubble.is-waiting { color: var(--muted); font-style: italic; }
+
+/* Getting started: two ways in, full width so they are easy to hit with a thumb. */
+.start-card__actions { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-1); }
 
 /* The coach's suggestion before planning: understood, the week line by line with its reason, open questions. */
 .approach-card__understood { list-style: disc; padding-left: var(--s-5); display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--fs-sm); }

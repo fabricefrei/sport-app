@@ -72,6 +72,7 @@ export async function init(root) {
 
   // The last few workouts; "See all" opens the full history.
   const past = weeks.flatMap((w) => w.items.map((it) => ({ ...it, when: `${it.when}${w.label === 'This week' ? '' : `, ${w.label.toLowerCase()}`}` }))).slice(0, 5);
+  $(root, '[data-region="past-empty"]').hidden = past.length > 0;
   renderList($(root, '[data-region="past"]'), 'tpl-past', past, (el, it) => {
     el.firstElementChild.classList.add(`goals__past-item--${it.kind}`);
     if (it.href) el.firstElementChild.href = it.href;

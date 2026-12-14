@@ -16,6 +16,9 @@ ALLOWED: dict[str, Any] = {
     "goal": "text",
     "goal_written": "str",  # the day the goal text was written: "today" or "this week" in it mean that day
     "priorities": "strs",
+    # what the coach learned when getting started (ai/intake.py), one short note per topic
+    "about": {"obj": {"experience": "str", "sports": "str", "place": "str", "preferences": "str", "health": "str",
+                      "upcoming": "str", "data": "str", "start": "str"}},
     "constraints": "strs",
     "equipment_missing": "strs",
     "availability": {"list": {"day": "str", "on": "bool", "max_minutes": "int"}},  # no max_minutes: the coach decides
@@ -49,6 +52,7 @@ ALLOWED: dict[str, Any] = {
 LABELS = {
     "today": "Today's date", "goal": "Your goal (your own words)",
     "goal_written": "The day you wrote your goal", "priorities": "Priorities",
+    "about": "What you told the coach when getting started (experience, sports, place, preferences, health, plans, numbers)",
     "constraints": "Constraints you entered", "equipment_missing": "Equipment marked missing",
     "availability": "Training days (and a time limit where you set one)", "focus_notes": "Focus notes and complaints",
     "own_activities": "Your own activities", "weekly_sets": "Sets per muscle this week",

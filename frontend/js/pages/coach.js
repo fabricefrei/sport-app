@@ -1,5 +1,7 @@
-// Coach: one conversation that fills the screen, plan changes as before/after cards. Before a plan is made the
-// coach suggests a weekly approach (#/coach/approach, opened by Setup); applying it plans the week.
+// Coach: one conversation that fills the screen, plan changes as before/after cards. Getting started happens here
+// (#/coach/start, from Today and Plan): while nothing is agreed the coach greets the user and offers two ways in,
+// telling it freely or answering its questions (the template behind them is ai/intake.py). Once the profile card is
+// applied, or Setup is saved (#/coach/approach), the coach suggests a weekly approach; applying it plans the week.
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { waitForPlan } from '../components/plan-job.js';
@@ -9,7 +11,7 @@ import { renderRichText } from '../utils/rich-text.js';
 
 export async function init(root, params = []) {
   showResume(root);
-  const history = await api.getCoachMessages();
+  const [history, profile] = await Promise.all([api.getCoachMessages(), api.getProfile()]);
   const scroller = $(root, '[data-region="scroll"]');
   const thread = $(root, '[data-region="thread"]');
   const input = $(root, '#coachx-input');
@@ -37,6 +39,8 @@ export async function init(root, params = []) {
         card.classList.add('is-applied');
         bubble('coach', done.message);
         showToast('Saved.');
+        // Getting started: the profile is enough to plan from now, so the coach suggests the week straight away.
+        if (done.suggestApproach) suggestApproach(false);
       } catch (error) {
         $$(card, 'button').forEach((b) => { b.disabled = false; });
         showToast(error.message);
@@ -110,6 +114,7 @@ export async function init(root, params = []) {
     if (message.proposal) {
       const card = changeCard({ changes: message.proposal.items.map((i) => ({ day: i.label, from: '', to: i.value })) });
       $(card, '.change-card__title').textContent = message.proposal.title ?? 'Your profile, if you apply';
+      card.classList.add('change-card--labels'); // rows carry words like "Experience", not short day names
       el.append(card);
     }
     if (message.changes?.length) el.append(changeCard({ changes: message.changes }));
@@ -143,16 +148,41 @@ export async function init(root, params = []) {
   window.visualViewport?.addEventListener('resize', keepEnd);
   window.addEventListener('hashchange', () => window.visualViewport?.removeEventListener('resize', keepEnd), { once: true });
 
+  // Nothing agreed yet and no card waiting: greet and offer the two ways in (asking or telling).
+  let startEl = null;
+  const last = history.at(-1);
+  const cardWaiting = last && ['approach', 'program', 'proposal', 'changes'].some((k) => last[k]);
+  if (!profile.approach && !cardWaiting && params[0] !== 'approach') {
+    startEl = bubble('coach', history.length
+      ? 'Ready to plan your training? Tell me in your own words, or let me ask you a few questions.'
+      : `Hi${profile.name ? ` ${profile.name}` : ''}! I am your coach. Before I plan anything I want to get to know you a little. `
+        + 'Tell me in your own words, or let me ask you a few short questions. Only what I need, and you can skip anything.');
+    const card = clone('tpl-start-card');
+    $$(card, 'button').forEach(keepFocus);
+    $(card, '[data-action="ask"]').addEventListener('click', () => {
+      setInput('Please ask me the questions you need to plan my training.');
+      $(root, '[data-region="composer"]').requestSubmit();
+    });
+    $(card, '[data-action="tell"]').addEventListener('click', () => {
+      input.placeholder = 'e.g. I want to get fitter for hiking and a bit stronger. I can train Mon, Wed and Sat for about an hour…';
+      input.focus();
+    });
+    startEl.append(card);
+    toEnd();
+  }
+  if (params[0] === 'start') window.history.replaceState(null, '', '#/coach');
+
   // Opened from another screen with a prepared message (#/coach/ask/<text>): ready to send or edit.
   if (params[0] === 'ask' && params[1]) { setInput(params[1]); input.focus(); }
   // Opened from Setup (#/coach/approach): the coach reads the goal and suggests the week before planning.
   if (params[0] === 'approach') {
-    history.replaceState(null, '', '#/coach'); // a reload must not ask again
+    window.history.replaceState(null, '', '#/coach'); // a reload must not ask again (`history` is the chat here)
     suggestApproach();
   }
 
-  async function suggestApproach() {
-    bubble('user', 'I have set my goal and training days. What did you understand, and what do you suggest for my week?');
+  async function suggestApproach(fromSetup = true) {
+    bubble('user', fromSetup ? 'I have set my goal and training days. What did you understand, and what do you suggest for my week?'
+      : 'What did you understand, and what do you suggest for my week?');
     const waiting = bubble('coach', 'Reading your goal…');
     waiting.classList.add('is-waiting');
     toEnd(true);
@@ -174,6 +204,8 @@ export async function init(root, params = []) {
     event.preventDefault();
     const text = input.value.trim();
     if (!text) return;
+    if (startEl) { startEl.remove(); startEl = null; } // the conversation has started: the way-in card is done
+    input.placeholder = 'Tell the coach anything';
     bubble('user', text);
     setInput('');
     const send = $(root, '[data-region="composer"] [type="submit"]');

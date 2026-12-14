@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import FocusNote, Integration, OwnActivity, Profile, User
+from app.models import FocusNote, Gym, GymMissingEquipment, Integration, Metric, OwnActivity, Profile, User
 from app.services import clock, fmt
 from app.services.plan import NotFound
 
@@ -18,7 +18,7 @@ def touch(db: Session, user: User) -> Profile:
     """Mark the profile as changed now (a plan made before that is shown as out of date). Creates it if needed."""
     p = get_profile(db, user)
     if p is None:
-        p = Profile(user_id=user.id, statement="", items=[], constraints=[], availability={}, muscle_targets=[])
+        p = Profile(user_id=user.id, statement="", items=[], constraints=[], availability={}, muscle_targets=[], about={})
         db.add(p)
     p.changed_at = clock.now()
     return p
@@ -184,12 +184,68 @@ def proposal_items(fields: dict[str, Any]) -> list[dict[str, str]]:
     if fields.get("constraints"):
         items.append({"label": "Constraints", "value": ", ".join(fields["constraints"])})
     if fields.get("availability"):
-        parts = [f"{a['day'].capitalize()} " + (f"up to {a['minutes']} min" if a.get("minutes") else "free")
-                 if a["on"] else f"{a['day'].capitalize()} off" for a in fields["availability"]]
-        items.append({"label": "Time", "value": ", ".join(parts)})
+        # The days to train, each with its limit if there is one; days off are named only in a partial change.
+        on = [a["day"].capitalize() + (f" up to {a['minutes']} min" if a.get("minutes") else "")
+              for a in fields["availability"] if a["on"]]
+        off = [a["day"].capitalize() for a in fields["availability"] if not a["on"]]
+        whole_week = len(fields["availability"]) == 7
+        parts = ([", ".join(on)] if on else []) + ([f"off: {', '.join(off)}"] if off and not whole_week else [])
+        value = "; ".join(parts) or "No training days"
+        items.append({"label": "Days", "value": value})
     for n in fields.get("focus_notes", []):
         items.append({"label": "Complaint" if n["kind"] == "complaint" else "Focus", "value": n["text"]})
+    for key, text in (fields.get("about") or {}).items():
+        if text:
+            items.append({"label": ABOUT_LABELS.get(key, key.capitalize()), "value": text})
+    if gym := fields.get("gym"):
+        value = gym["name"]
+        if gym.get("only_equipment") is not None:
+            value += ": " + (", ".join(gym["only_equipment"]) or "no equipment")
+        elif gym.get("missing_equipment"):
+            value += ", without " + ", ".join(gym["missing_equipment"])
+        items.append({"label": "Where", "value": value})
+    for a in fields.get("own_activities") or []:
+        f = tool_activity_fields(a)
+        items.append({"label": "Fixed activity",
+                      "value": f"{f['title']}, {schedule_text(f['schedule'])}, {f['minutes']} min, {f['intensity']}"})
+    if fields.get("ftp_w"):
+        items.append({"label": "FTP", "value": f"{fields['ftp_w']} W"})
     return items
+
+
+# The topics of profiles.about (ai/intake.py), as the confirm card names them.
+ABOUT_LABELS = {"experience": "Experience", "sports": "Sports", "place": "Where", "preferences": "Preferences",
+                "health": "Health", "upcoming": "Coming up", "data": "Numbers", "start": "Start"}
+
+
+def tool_activity_fields(a: dict[str, Any]) -> dict[str, Any]:
+    """An own activity from the coach's tools (title, schedule once/weekly, date or weekday, ...) as OwnActivity columns."""
+    schedule = ({"type": "once", "date": str(a["date"])} if a["schedule"] == "once"
+                else {"type": "weekly", "days": [str(a["weekday"]).capitalize()]})
+    return {"title": a["title"].strip(), "schedule": schedule, "minutes": a["minutes"], "intensity": a["intensity"],
+            "loads": [x.strip().lower() for x in a.get("loads", []) if x.strip()]}
+
+
+def _apply_gym(db: Session, user: User, gym: dict[str, Any]) -> None:
+    """Add the gym if no gym has this name (it becomes the active one) and set what is missing there."""
+    from app.ai.tools import EQUIPMENT
+
+    name = gym["name"].strip()
+    found = db.scalar(select(Gym).where(Gym.user_id == user.id, Gym.name.ilike(name)))
+    if found is None:
+        found = Gym(user_id=user.id, name=name, note="", active=True)
+        for g in db.scalars(select(Gym).where(Gym.user_id == user.id)):
+            g.active = False
+        db.add(found)
+        db.flush()
+    if gym.get("only_equipment") is not None:
+        missing = [e for e in EQUIPMENT if e not in gym["only_equipment"]]
+    else:
+        missing = list(gym.get("missing_equipment") or [])
+    have = set(db.scalars(select(GymMissingEquipment.item).where(GymMissingEquipment.gym_id == found.id)))
+    for item in missing:
+        if item not in have:
+            db.add(GymMissingEquipment(user_id=user.id, gym_id=found.id, item=item))
 
 
 def apply_profile_fields(db: Session, user: User, fields: dict[str, Any]) -> None:
@@ -214,4 +270,17 @@ def apply_profile_fields(db: Session, user: User, fields: dict[str, Any]) -> Non
         p.availability = avail
     for n in fields.get("focus_notes", []):
         db.add(FocusNote(user_id=user.id, kind=n["kind"], text=n["text"], since=clock.today(), effect=""))
+    if about := {k: v.strip() for k, v in (fields.get("about") or {}).items() if v and v.strip()}:
+        p.about = {**(p.about or {}), **about}
+    if fields.get("gym"):
+        _apply_gym(db, user, fields["gym"])
+    for a in fields.get("own_activities") or []:
+        db.add(OwnActivity(user_id=user.id, **tool_activity_fields(a)))
+    if fields.get("ftp_w"):
+        today = clock.today()
+        m = db.scalar(select(Metric).where(Metric.user_id == user.id, Metric.metric == "ftp", Metric.measured_on == today))
+        if m is None:
+            db.add(Metric(user_id=user.id, metric="ftp", value=float(fields["ftp_w"]), measured_on=today, source="manual"))
+        else:
+            m.value, m.source = float(fields["ftp_w"]), "manual"
     db.commit()

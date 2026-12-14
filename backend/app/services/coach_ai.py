@@ -367,8 +367,15 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
 
     def get_profile(_: Any) -> dict[str, Any]:
         keys = ("goal", "priorities", "constraints", "availability", "focus_notes", "own_activities", "equipment_missing",
-                "body_weight")
+                "body_weight", "about")
         return {k: v for k, v in raw().items() if k in keys}
+
+    def get_intake(_: Any) -> dict[str, Any]:
+        from app.ai.intake import intake
+        from app.models import Gym
+        gyms = len(list(db.scalars(select(Gym.id).where(Gym.user_id == user.id))))
+        return intake(raw(), gyms) | {"approach_agreed": bool(raw().get("approach")),
+                                      "program": bool(raw().get("program"))}
 
     def get_week_plan(a: Any) -> list[dict[str, Any]]:
         return _week_plan(db, user, a.week_start)
@@ -461,10 +468,8 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
                 raise ToolRejected("There is no proposal the user has seen yet. Call with confirm=false, show it, and wait for the user.")
             activities_svc.confirm_proposal(db, user)
             return {"saved": True}
-        schedule = ({"type": "once", "date": a.date.isoformat()} if a.schedule == "once"
-                    else {"type": "weekly", "days": [a.weekday.capitalize()]})
-        fields = {"title": a.title.strip(), "schedule": schedule, "minutes": a.minutes, "intensity": a.intensity,
-                  "loads": [x.strip().lower() for x in a.loads if x.strip()]}
+        fields = profile_svc.tool_activity_fields(a.model_dump(mode="json"))
+        schedule = fields["schedule"]
         activities_svc.propose(db, user, fields)
         items = [{"label": "Activity", "value": fields["title"]},
                  {"label": "When", "value": profile_svc.schedule_text(schedule)},
@@ -474,7 +479,7 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
         shown.append({"title": "Your activity, if you apply", "items": items})
         return {"saved": False, "shown_to_user": items, "next": "Ask the user to check it and apply it."}
 
-    return {"get_profile": get_profile, "get_week_plan": get_week_plan, "get_recent_training": get_recent_training,
+    return {"get_profile": get_profile, "get_intake": get_intake, "get_week_plan": get_week_plan, "get_recent_training": get_recent_training,
             "search_exercises": search_exercises, "update_profile": update_profile,
             "add_own_activity": add_own_activity, "propose_week_plan": propose_week_plan,
             "propose_approach": propose_approach, "get_program": get_program, "propose_program": propose_program}
@@ -606,7 +611,17 @@ def resolve_proposal(db: Session, user: User, apply: bool) -> dict[str, Any]:
     # kept in the conversation, so the chat shows it again later and the coach knows the answer
     db.add(CoachMessage(user_id=user.id, role="coach", text=message))
     db.commit()
+    # Getting started: the profile is now enough to plan from and nothing is agreed yet, so the screen asks the
+    # coach for the weekly approach next (POST /api/coach/approach), without the user having to ask.
+    if apply and msg.payload["kind"] == "profile_proposal" and _ready_for_approach(db, user):
+        return {"ok": True, "message": message, "suggestApproach": True}
     return {"ok": True, "message": message}
+
+
+def _ready_for_approach(db: Session, user: User) -> bool:
+    from app.services import planning
+    p = profile_svc.get_profile(db, user)
+    return bool(p and not p.approach and ai_on(db, user) and planning.ready(db, user))
 
 
 # ---- next weights after a finished session -----------------------------------------------------

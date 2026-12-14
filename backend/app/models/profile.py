@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, Integer, String, Text
+from sqlalchemy import Boolean, Date, DateTime, Integer, String, Text, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -24,6 +24,9 @@ class Profile(Timestamps, Base):
     # The weekly structure the user agreed with the coach before planning (services/approach.py); weekly plans
     # follow it, so a replan does not work it out again. None until agreed. Plain data: manual mode can write it too.
     approach: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # Short notes the coach collected when getting started, by topic of the question template (ai/intake.py):
+    # experience, sports, place, preferences, health, upcoming, data, start. Saved only after the user applied them.
+    about: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default=text("'{}'::jsonb"))
     # When the user last changed what a plan is made from (goal, days, notes, gyms, own activities).
     # A plan saved before that is shown as out of date. Not `updated_at`: saving a plan writes the profile too.
     changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

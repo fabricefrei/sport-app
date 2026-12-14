@@ -33,9 +33,9 @@ from app.services import coach_ai, mcp_tokens
 log = logging.getLogger(__name__)
 
 # In a fixed order (clients cache the list). The same set the coach chat has.
-TOOL_NAMES = ["get_profile", "get_week_plan", "get_recent_training", "search_exercises", "update_profile",
+TOOL_NAMES = ["get_profile", "get_intake", "get_week_plan", "get_recent_training", "search_exercises", "update_profile",
               "add_own_activity", "propose_week_plan", "propose_approach", "get_program", "propose_program"]
-READ_ONLY = {"get_profile", "get_week_plan", "get_recent_training", "search_exercises", "get_program"}
+READ_ONLY = {"get_profile", "get_intake", "get_week_plan", "get_recent_training", "search_exercises", "get_program"}
 USER_KEY = "sport_app_user_id"  # where the endpoint leaves the key's user for the tool handlers
 
 

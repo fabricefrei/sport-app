@@ -40,12 +40,73 @@ class FocusNoteIn(_Args):
     text: str = Field(min_length=1, max_length=200)
 
 
+Equipment = Literal[
+    "Barbell", "Dumbbells", "Kettlebell", "Bench", "Pull-up bar", "Dip bars", "Resistance band", "Exercise ball",
+    "Medicine ball", "Bosu ball", "Foam roller", "Weight plate", "Trap bar", "T-bar row", "Cable machine",
+    "Smith machine", "Leg press machine", "Hack squat machine", "Leg extension machine", "Leg curl machine",
+    "Calf raise machine", "Chest press machine", "Biceps curl machine", "Preacher curl machine", "Triceps machine",
+    "Dip machine", "Hyperextension bench", "Reverse hyperextension machine", "Hip abductor machine",
+    "Hip adductor machine"]
+EQUIPMENT: tuple[str, ...] = Equipment.__args__  # every item the library's exercises need
+
+
+class GymIn(_Args):
+    name: str = Field(min_length=1, max_length=60, description="e.g. 'City Gym' or 'Home'")
+    only_equipment: list[Equipment] | None = Field(
+        default=None, max_length=30, description="A home or small setup: the only items there (everything else is missing)")
+    missing_equipment: list[Equipment] | None = Field(
+        default=None, max_length=30, description="A gym that lacks a few items")
+
+
+AboutText = Field(default=None, max_length=300)
+
+
+class About(_Args):
+    """Short notes from getting started, by topic of the question template (get_intake)."""
+
+    experience: str | None = AboutText
+    sports: str | None = AboutText
+    place: str | None = AboutText
+    preferences: str | None = AboutText
+    health: str | None = AboutText
+    upcoming: str | None = AboutText
+    data: str | None = AboutText
+    start: str | None = AboutText
+
+
+class OwnActivityIn(_Args):
+    title: str = Field(min_length=1, max_length=80)
+    schedule: Literal["once", "weekly"]
+    date: dt.date | None = Field(default=None, description="Required when schedule is 'once'")
+    weekday: Weekday | None = Field(default=None, description="Required when schedule is 'weekly'")
+    minutes: int = Field(ge=5, le=600)
+    intensity: Intensity
+    loads: list[str] = Field(default_factory=list, max_length=8, description="Loaded areas, e.g. legs, shoulders")
+
+    @model_validator(mode="after")
+    def _schedule_fields(self) -> "OwnActivityIn":
+        if self.schedule == "once" and not self.date:
+            raise ValueError("schedule 'once' needs 'date'")
+        if self.schedule == "weekly" and not self.weekday:
+            raise ValueError("schedule 'weekly' needs 'weekday'")
+        return self
+
+
+class GetIntakeArgs(_Args):
+    pass
+
+
 class UpdateProfileArgs(_Args):
     goal: str | None = Field(default=None, max_length=2000, description="Goal in the user's own words")
     priorities: list[str] | None = Field(default=None, max_length=8)
     constraints: list[str] | None = Field(default=None, max_length=8, description="Only if the user states one")
     availability: list[DayAvailability] | None = Field(default=None, max_length=7)
     focus_notes: list[FocusNoteIn] | None = Field(default=None, max_length=8)
+    about: About | None = Field(default=None, description="Answers to the getting-started questions; only topics that changed")
+    gym: GymIn | None = Field(default=None, description="Where the user trains; added if no gym has this name")
+    own_activities: list[OwnActivityIn] | None = Field(default=None, max_length=6,
+                                                       description="Fixed classes, team training or tours to add")
+    ftp_w: int | None = Field(default=None, ge=50, le=600, description="Cycling FTP in watts, only if the user knows it")
     confirm: bool = Field(
         default=False,
         description="false: return what you understood and save nothing. "
@@ -309,26 +370,11 @@ class GetRecentTrainingArgs(_Args):
     days: int = Field(default=14, ge=1, le=90)
 
 
-class AddOwnActivityArgs(_Args):
-    title: str = Field(min_length=1, max_length=80)
-    schedule: Literal["once", "weekly"]
-    date: dt.date | None = Field(default=None, description="Required when schedule is 'once'")
-    weekday: Weekday | None = Field(default=None, description="Required when schedule is 'weekly'")
-    minutes: int = Field(ge=5, le=600)
-    intensity: Intensity
-    loads: list[str] = Field(default_factory=list, max_length=8, description="Loaded areas, e.g. legs, shoulders")
+class AddOwnActivityArgs(OwnActivityIn):
     confirm: bool = Field(
         default=False,
         description="false: return what you understood, save nothing. true: only after the user confirmed.",
     )
-
-    @model_validator(mode="after")
-    def _schedule_fields(self) -> "AddOwnActivityArgs":
-        if self.schedule == "once" and not self.date:
-            raise ValueError("schedule 'once' needs 'date'")
-        if self.schedule == "weekly" and not self.weekday:
-            raise ValueError("schedule 'weekly' needs 'weekday'")
-        return self
 
 
 class ExplainExerciseArgs(_Args):
@@ -408,6 +454,9 @@ class Tool:
 
 _TOOLS = [
     Tool("get_profile", "Read the user's profile: goal, priorities, availability, focus notes, constraints.", GetProfileArgs),
+    Tool("get_intake", "The getting-started question template: everything a first program needs, each question with "
+         "why it matters and where the answer is saved, and what is already known. Use it when the user starts or "
+         "has no agreed approach yet, and ask only what is missing.", GetIntakeArgs),
     Tool(
         "update_profile",
         "Propose profile changes from what the user said. With confirm=false nothing is saved: the app returns "
