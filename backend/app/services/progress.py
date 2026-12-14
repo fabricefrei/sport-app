@@ -13,7 +13,7 @@ from app.services.profile import get_profile
 # Exercise muscle names (any case) -> the muscle group shown in Progress.
 MUSCLE_GROUPS = {
     "quadriceps": "Quads", "quads": "Quads", "hamstrings": "Hamstrings", "glutes": "Glutes",
-    "abdominals": "Core", "core": "Core", "obliques": "Core", "neck": "Neck",
+    "abdominals": "Core", "core": "Core", "obliques": "Core", "lower back": "Core", "neck": "Neck",
     "middle back": "Upper back", "upper back": "Upper back", "lats": "Upper back", "traps": "Upper back",
     "chest": "Chest", "shoulders": "Shoulders", "biceps": "Arms", "triceps": "Arms", "forearms": "Arms",
 }
@@ -42,7 +42,8 @@ def sets_per_group(db: Session, user: User, start: dt.date, days: int = 7) -> di
     return counts
 
 
-def _targets(db: Session, user: User) -> list[dict[str, Any]]:
+def _rule_targets(db: Session, user: User) -> list[dict[str, Any]]:
+    """The general ranges (keep / focus), used only for a week that has no plan."""
     from app.services.planning import GROUPS, muscle_targets  # late: planning imports this module
 
     p = get_profile(db, user)
@@ -50,6 +51,50 @@ def _targets(db: Session, user: User) -> list[dict[str, Any]]:
     if saved and {t["label"] for t in saved} == set(GROUPS):  # ranges follow the current rules, not the saved numbers
         return muscle_targets([t["label"] for t in saved if t.get("focus")])
     return saved
+
+
+def planned_sets_per_group(db: Session, user: User, monday: dt.date) -> dict[str, int] | None:
+    """Strength sets per muscle group in that week's plan (done or still to come; moved and skipped sessions are no
+    longer part of it), None when the week has no plan."""
+    from app.services.planning import _sets_by_group  # late: planning imports this module
+
+    rows = list(db.scalars(select(PlannedSession).where(
+        PlannedSession.user_id == user.id, PlannedSession.date >= monday,
+        PlannedSession.date < monday + dt.timedelta(days=7), PlannedSession.status.not_in(("moved", "skipped")))))
+    if not rows:
+        return None
+    return _sets_by_group(db, [{"kind": s.kind, "content": s.content or {}} for s in rows])
+
+
+def headroom(planned: int) -> int:
+    """How far above the plan still counts as in range: a set or two more is fine, much more is "over"."""
+    return max(2, -(-planned // 2))
+
+
+def week_targets(db: Session, user: User, monday: dt.date | None = None) -> list[dict[str, Any]]:
+    """Sets per muscle group this week against the target. With a plan for the week the target is that plan (the
+    program the coach wrote for this user's goal): the box starts at the planned sets. Groups the plan leaves out
+    have no box and are listed only once trained. Without a plan the general keep / focus ranges stand in."""
+    from app.services.planning import GROUPS  # late: planning imports this module
+
+    monday = monday or clock.monday(clock.today())
+    done = sets_per_group(db, user, monday)
+    p = get_profile(db, user)
+    focus = {t["label"] for t in (p.muscle_targets if p else []) if isinstance(t, dict) and t.get("focus")}
+    planned = planned_sets_per_group(db, user, monday)
+    out: list[dict[str, Any]] = []
+    if planned is None:
+        for t in _rule_targets(db, user):
+            out.append({"label": t["label"], "sets": done.get(t["label"], 0), "min": t.get("min", 0),
+                        "max": t.get("max", 0), **({"focus": True} if t.get("focus") else {})})
+        return out
+    for g in GROUPS:
+        n, did = planned.get(g, 0), done.get(g, 0)
+        if not n and not did:
+            continue
+        out.append({"label": g, "sets": did, "planned": n, "min": n, "max": n + headroom(n) if n else 0,
+                    **({"focus": True} if g in focus else {})})
+    return out
 
 
 def _adherence(db: Session, user: User) -> tuple[int, int]:
@@ -93,8 +138,6 @@ def progress_view(db: Session, user: User) -> dict[str, Any]:
     def mmss(m: Metric) -> str:
         return f"{int(m.value) // 60}:{int(m.value) % 60:02d} /km"
 
-    targets = _targets(db, user)
-    sets = sets_per_group(db, user, clock.monday(today))
     review_msg, review = act_svc.latest_payload(db, user, "weekly_review")
     review_date = dt.date.fromisoformat(review["date"]) if review.get("date") else None
     return {
@@ -103,8 +146,7 @@ def progress_view(db: Session, user: User) -> dict[str, Any]:
         "weeklyHours": tile(vo2, "VO2max (Garmin estimate)", lambda m: fmt.number(m.value), change_note("")),
         "squat": tile(squat, "Squat, estimated max", lambda m: f"{fmt.number(m.value)} kg", change_note(" kg")),
         "aerobic": tile(pace, "Easy pace (Zone 2)", mmss, pace_note),
-        "setsPerMuscle": [{"muscle": t["label"], "sets": sets.get(t["label"], 0), "target": t.get("min", 0)}
-                          for t in targets],
+        "setsPerMuscle": [{"muscle": t["label"], "sets": t["sets"], "target": t["min"]} for t in week_targets(db, user)],
         "review": {"date": f"Weekly check, {fmt.day_month(review_date)}" if review_date else "",
                    "points": review.get("points", [])},
     }
@@ -173,14 +215,6 @@ def _calendar(db: Session, user: User) -> list[list[Any]]:
 
 
 def goals_view(db: Session, user: User) -> dict[str, Any]:
-    sets = sets_per_group(db, user, clock.monday(clock.today()))
-    muscles = []
-    for t in _targets(db, user):
-        item: dict[str, Any] = {"label": t["label"], "sets": sets.get(t["label"], 0),
-                                "min": t.get("min", 0), "max": t.get("max", 0)}
-        if t.get("focus"):
-            item["focus"] = True
-        muscles.append(item)
     done, total = _adherence(db, user)
-    return {"goals": _goals(db, user), "muscles": muscles, "calendar": _calendar(db, user),
+    return {"goals": _goals(db, user), "muscles": week_targets(db, user), "calendar": _calendar(db, user),
             "consistency": f"{done} of {total} in 4 weeks" if total else "No sessions yet"}

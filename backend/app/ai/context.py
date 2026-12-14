@@ -26,6 +26,9 @@ ALLOWED: dict[str, Any] = {
     "own_activities": {"list": {"title": "str", "schedule": "str", "weekday": "str", "date": "str",
                                 "minutes": "int", "intensity": "str", "loads": "strs"}},
     "weekly_sets": "nums",  # muscle -> sets this week
+    # what Progress › Sets this week shows: done, planned and the box (in range from min to max)
+    "weekly_set_targets": {"list": {"group": "str", "done": "int", "planned": "int", "min": "int", "max": "int",
+                                    "focus": "bool"}},
     "recent_sessions": {"list": {"date": "str", "kind": "str", "title": "str", "minutes": "int",
                                  "feel": "str", "volume_kg": "num"}},
     "recent_activities": {"list": {"date": "str", "kind": "str", "sport": "str", "minutes": "int",
@@ -56,6 +59,7 @@ LABELS = {
     "constraints": "Constraints you entered", "equipment_missing": "Equipment marked missing",
     "availability": "Training days (and a time limit where you set one)", "focus_notes": "Focus notes and complaints",
     "own_activities": "Your own activities", "weekly_sets": "Sets per muscle this week",
+    "weekly_set_targets": "Sets per muscle this week against the target shown in Progress (the plan's sets)",
     "recent_sessions": "Recent session summaries",
     "recent_activities": "Recorded workouts (summary numbers: zones, power, heart rate, load, drift, intervals)",
     "power_summary": "Power summary (no second-by-second data)",

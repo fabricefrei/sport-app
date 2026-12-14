@@ -391,6 +391,8 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
         return {"sessions": coach_svc.recent_sessions(db, user, a.days),
                 "recorded_workouts": coach_svc.recent_activities(db, user, a.days),
                 "sets_per_muscle_this_week": raw().get("weekly_sets", {}),
+                # the targets in Progress › Sets this week: in range from min to max (min = the plan's sets)
+                "set_targets_this_week": raw().get("weekly_set_targets", []),
                 "last_logged_sets": {slug: {"date": v["date"].isoformat(),
                                             "sets": planning.last_text(v["sets"], body_weight.share(slug) > 0)}
                                      for slug, v in planning.last_lifts(db, user).items()}}

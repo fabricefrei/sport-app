@@ -16,7 +16,7 @@ from app.services.approach import to_context as approach_context
 from app.services.programs import active as active_program
 from app.services.programs import to_context as program_context
 from app.services.profile import active_focus_notes, get_profile, own_activities
-from app.services.progress import sets_per_group
+from app.services.progress import sets_per_group, week_targets
 
 QUICK_ACTIONS = [
     {"id": "goal", "label": "Change my goal or time", "icon": "◎"},
@@ -43,7 +43,7 @@ GROUPS = [  # group title, context keys in it
     ("Goal and week", ["today", "goal", "goal_written", "priorities", "constraints", "equipment_missing", "availability",
                        "own_activities", "approach", "program"]),
     ("Focus and check-ins", ["focus_notes"]),
-    ("Training summaries", ["weekly_sets", "recent_sessions", "recent_activities", "power_summary", "hr_summary", "fitness",
+    ("Training summaries", ["weekly_sets", "weekly_set_targets", "recent_sessions", "recent_activities", "power_summary", "hr_summary", "fitness",
                              "body_weight"]),
 ]
 
@@ -130,6 +130,9 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
                             **({"weekday": ", ".join(a.schedule.get("days", []))} if a.schedule.get("days") else {})}
                            for a in own_activities(db, user)],
         "weekly_sets": sets_per_group(db, user, clock.monday(today)),
+        "weekly_set_targets": [{"group": t["label"], "done": t["sets"], "min": t["min"], "max": t["max"],
+                                **({"planned": t["planned"]} if "planned" in t else {}),
+                                **({"focus": True} if t.get("focus") else {})} for t in week_targets(db, user)],
         "recent_sessions": recent_sessions(db, user, 14),
         "recent_activities": recent_activities(db, user, 14),
         "power_summary": {"ftp_w": ftp.value} if ftp else {},
