@@ -44,9 +44,9 @@ def delete_account(account_id: int, body: PasswordIn, db: DbDep, user: CurrentUs
 
 @router.put("/me", response_model=AuthOut, response_model_by_alias=True)
 def update_me(body: AccountUpdateIn, db: DbDep, user: CurrentUser):
-    """Your own account: user name and the name the app shows."""
+    """Your own account: user name, the name the app shows and the body map."""
     try:
-        svc.update(db, user, body.username, body.display_name)
+        svc.update(db, user, body.username, body.display_name, body.body_map)
     except svc.AccountError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     return AuthOut(user=UserOut.model_validate(user))

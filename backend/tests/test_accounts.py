@@ -107,6 +107,11 @@ def test_edit_own_account(client, make_user):
     assert client.get("/api/auth/me").json()["user"]["username"] == "alexa"
     assert client.put("/api/accounts/me", json={"username": "sam"}).status_code == 400
     assert client.put("/api/accounts/me", json={"displayName": "  "}).status_code == 400
+    # the body map of the muscle pictures: male by default, female on request, nothing else
+    assert client.get("/api/auth/me").json()["user"]["bodyMap"] == "male"
+    assert client.put("/api/accounts/me", json={"bodyMap": "female"}).json()["user"]["bodyMap"] == "female"
+    assert client.get("/api/auth/me").json()["user"]["bodyMap"] == "female"
+    assert client.put("/api/accounts/me", json={"bodyMap": "other"}).status_code == 422
     client.post("/api/auth/logout")
     assert login(client, "alexa", "secret-pw").status_code == 200
 

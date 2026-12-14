@@ -13,6 +13,8 @@ class User(Timestamps, Base):
     username: Mapped[str] = mapped_column(String(64), unique=True)
     display_name: Mapped[str] = mapped_column(String(128))
     password_hash: Mapped[str] = mapped_column(String(256))
+    # The body map the muscle pictures use: "male" or "female" (Settings › Body map).
+    body_map: Mapped[str] = mapped_column(String(8), default="male", server_default="male")
 
 
 class AuthSession(Base):

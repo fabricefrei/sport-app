@@ -4,11 +4,20 @@
 //   { levels }              a session: muscle → 1 (light) … 4 (very hard)
 //   { status }              a week: muscle → 'under' | 'good' | 'over' against its goal range
 
-let svgText;
+// The template is male or female (Settings › Body map, saved with the account); both have the same regions.
+import { api } from '../api.js';
+import { setBodyMap, state } from '../state.js';
+
+const FILES = { male: 'assets/svg/muscle-map.svg', female: 'assets/svg/muscle-map-female.svg' };
+const svgText = {};
 
 async function loadTemplate() {
-  if (!svgText) svgText = await (await fetch('assets/svg/muscle-map.svg')).text();
-  return svgText;
+  if (!state.bodyMap) {
+    try { setBodyMap((await api.getMe()).user.bodyMap); } catch { setBodyMap('male'); }
+  }
+  const kind = state.bodyMap;
+  if (!svgText[kind]) svgText[kind] = await (await fetch(FILES[kind])).text();
+  return svgText[kind];
 }
 
 export const LEVEL_NAMES = ['', 'Light', 'Moderate', 'Hard', 'Very hard'];

@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
@@ -16,6 +18,7 @@ class UserOut(BaseModel):
     id: int
     username: str
     display_name: str
+    body_map: str = "male"
 
 
 class AuthOut(BaseModel):
@@ -49,6 +52,7 @@ class AccountUpdateIn(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
     username: str | None = None
     display_name: str | None = None
+    body_map: Literal["male", "female"] | None = None
 
 
 class PasswordChangeIn(BaseModel):
