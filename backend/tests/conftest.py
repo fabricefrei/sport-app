@@ -81,3 +81,14 @@ def make_user(migrated):
         return username, password
 
     return _make
+
+
+@pytest.fixture(autouse=True)
+def _no_muscle_check(request, monkeypatch):
+    """The coach's muscle check after a program is its own AI call; tests that script the provider call by call
+    leave it out. Tests marked `muscle_check` keep it (tests/test_muscle_lists.py)."""
+    if "muscle_check" in request.keywords:
+        from app.services import muscle_check
+        muscle_check._last_try.clear()
+        return
+    monkeypatch.setattr("app.services.muscle_check.check_program", lambda db, user: 0)

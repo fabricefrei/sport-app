@@ -6,7 +6,7 @@ import { $, fill, renderList } from '../utils/dom.js';
 
 // Muscle groups in the plan → muscle names on the map.
 const MAP_MUSCLES = {
-  Core: ['abdominals', 'lower back'], Neck: ['neck', 'traps'], Quads: ['quadriceps'], Hamstrings: ['hamstrings'],
+  Core: ['abdominals', 'obliques', 'lower back'], Neck: ['neck', 'traps'], Quads: ['quadriceps'], Hamstrings: ['hamstrings'],
   Glutes: ['glutes', 'abductors'], 'Upper back': ['middle back', 'lats'], Chest: ['chest'], Shoulders: ['shoulders'],
   Arms: ['biceps', 'triceps', 'forearms'],
 };

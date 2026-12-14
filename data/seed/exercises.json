@@ -513,7 +513,8 @@
    "This is an advanced exercise and should be perfected first with the Smith Machine."
   ],
   "everkinetic": "0099",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "barbell-front-raise-pullover",
@@ -568,7 +569,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "barbell-good-mornings",
@@ -596,7 +598,8 @@
   ],
   "tips": [],
   "everkinetic": "0101",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "barbell-hip-thrust",
@@ -623,7 +626,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "barbell-lunges",
@@ -656,7 +660,8 @@
    "Your front knee should never go past the toes of that foot and should remain at a 90 degree angle in order, to prevent knee injury."
   ],
   "everkinetic": "0114",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "barbell-neck-press",
@@ -717,7 +722,8 @@
    "Do not arch your back at all during the exercise."
   ],
   "everkinetic": "0030",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "barbell-squat",
@@ -748,7 +754,8 @@
   ],
   "tips": [],
   "everkinetic": "0122",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "behind-head-chest-stretch",
@@ -829,7 +836,8 @@
   ],
   "tips": [],
   "everkinetic": "0042",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "bench-press-dumbbell",
@@ -861,7 +869,8 @@
   ],
   "tips": [],
   "everkinetic": "0055",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "bent-arm-pullover",
@@ -943,7 +952,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "bent-over-lateral-cable-raises",
@@ -1080,7 +1090,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "biceps-curl-lunge-with-bowling-motion",
@@ -1480,7 +1491,8 @@
   ],
   "tips": [],
   "everkinetic": "0086",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "bodyweight-squat",
@@ -1506,7 +1518,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "bosu-ball-push-up",
@@ -1605,7 +1618,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "cable-crossover",
@@ -2045,7 +2059,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "close-grip-barbell-bench-press",
@@ -2074,7 +2089,8 @@
   ],
   "tips": [],
   "everkinetic": "0049",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "close-grip-ez-bar-curl-with-barbell",
@@ -2221,6 +2237,7 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [],
@@ -2236,7 +2253,8 @@
   ],
   "tips": [],
   "everkinetic": "0289",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "cross-body-hammer-curl-with-dumbbell",
@@ -2449,7 +2467,8 @@
   ],
   "tips": [],
   "everkinetic": "0051",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "decline-chest-press",
@@ -2555,7 +2574,8 @@
   ],
   "tips": [],
   "everkinetic": "0052",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "decline-dumbbell-flys",
@@ -2614,6 +2634,7 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [],
@@ -2631,7 +2652,8 @@
   ],
   "tips": [],
   "everkinetic": "0293",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "decline-triceps-extension-with-dumbbell",
@@ -2772,7 +2794,8 @@
    "Do not increase the weight on this exercise until you have mastered the correct form."
   ],
   "everkinetic": "0107",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "dumbbell-flys",
@@ -2832,7 +2855,8 @@
   ],
   "tips": [],
   "everkinetic": "0061",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "dumbbell-lunges",
@@ -2865,7 +2889,8 @@
    "Ensure not maintain your front knee at a 90 degree angle, in order to prevent knee injury."
   ],
   "everkinetic": "0115",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "dumbbell-shoulder-press",
@@ -2922,7 +2947,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "dumbbell-upright-rows",
@@ -2955,7 +2981,8 @@
    "Do not perform this exercise if you have wrist, shoulder or elbow pain."
   ],
   "everkinetic": "0016",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "dynamic-back-stretch",
@@ -3464,7 +3491,8 @@
   ],
   "tips": [],
   "everkinetic": "0139",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "front-squat-with-barbell",
@@ -3495,7 +3523,8 @@
   ],
   "tips": [],
   "everkinetic": "0138",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "glute-kickback",
@@ -3547,7 +3576,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "groin-and-back-stretch",
@@ -3620,7 +3650,8 @@
   ],
   "tips": [],
   "everkinetic": "0123",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "hack-squat-with-barbell",
@@ -3650,7 +3681,8 @@
   ],
   "tips": [],
   "everkinetic": "0125",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "hammer-curls-with-rope-and-cable",
@@ -3702,7 +3734,8 @@
   ],
   "tips": [],
   "everkinetic": "0059",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "hamstring-smr",
@@ -3820,7 +3853,8 @@
   ],
   "tips": [],
   "everkinetic": "0135",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "hip-circles-prone",
@@ -3945,7 +3979,8 @@
   ],
   "tips": [],
   "everkinetic": "0103",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "hyperextensions-back-extensions",
@@ -3972,7 +4007,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "iliotibial-tract-smr",
@@ -4050,7 +4086,8 @@
    "Do not bounce the bar off your chest always maintain a controlled motion."
   ],
   "everkinetic": "0043",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "incline-bench-press-with-bands",
@@ -4079,7 +4116,8 @@
   ],
   "tips": [],
   "everkinetic": "0044",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "incline-cable-flys",
@@ -4166,7 +4204,8 @@
   ],
   "tips": [],
   "everkinetic": "0080",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "incline-flys-twist",
@@ -4447,7 +4486,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "iron-cross-with-dumbbells",
@@ -4644,7 +4684,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "kettlebell-windmill",
@@ -4652,13 +4693,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "abdominals"
+   "obliques"
   ],
   "secondary": [
    "glutes",
    "hamstrings",
-   "shoulders",
-   "triceps"
+   "shoulders"
   ],
   "equipment": "Kettlebell",
   "gear": [
@@ -4672,7 +4712,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "knee-across-the-body",
@@ -4949,7 +4990,8 @@
   ],
   "tips": [],
   "everkinetic": "0127",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "leg-up-hamstring-stretch",
@@ -5503,7 +5545,8 @@
   ],
   "tips": [],
   "everkinetic": "0144",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "lying-supine-biceps-curl-with-dumbbell",
@@ -5688,7 +5731,8 @@
   ],
   "tips": [],
   "everkinetic": "0066",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "medicine-ball-biceps-curl-on-stability-ball",
@@ -5818,7 +5862,8 @@
    "Ensure that your body remains in one line throughout this exercise."
   ],
   "everkinetic": "0090",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "narrow-stance-hack-squats",
@@ -5849,7 +5894,8 @@
   ],
   "tips": [],
   "everkinetic": "0145",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "narrow-stance-leg-press",
@@ -5910,7 +5956,8 @@
   ],
   "tips": [],
   "everkinetic": "0146",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "natural-glute-ham-raise",
@@ -6190,7 +6237,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "one-arm-dumbbell-shoulder-press",
@@ -6440,7 +6488,8 @@
   ],
   "tips": [],
   "everkinetic": "0039",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "one-armed-biased-push-up",
@@ -6577,7 +6626,8 @@
   ],
   "tips": [],
   "everkinetic": "0147",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "one-legged-cable-kickback",
@@ -6683,7 +6733,8 @@
   ],
   "tips": [],
   "everkinetic": "0151",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "overhead-stretch",
@@ -6739,12 +6790,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [
-   "chest",
-   "shoulders",
-   "triceps"
+   "shoulders"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -6761,7 +6811,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "pallof-press-with-rotation",
@@ -6769,12 +6820,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [
-   "chest",
-   "shoulders",
-   "triceps"
+   "shoulders"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -6794,7 +6844,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "pelvic-tilt-into-bridge",
@@ -6888,7 +6939,8 @@
   ],
   "tips": [],
   "everkinetic": "0152",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "piriformis-smr",
@@ -7140,7 +7192,8 @@
   ],
   "tips": [],
   "everkinetic": "0087",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "pullover-stability-ball-weight",
@@ -7200,7 +7253,8 @@
   ],
   "tips": [],
   "everkinetic": "0077",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "push-ups-with-feet-on-exercise-ball",
@@ -7228,7 +7282,8 @@
   ],
   "tips": [],
   "everkinetic": "0076",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "pyramid",
@@ -7432,7 +7487,8 @@
   ],
   "tips": [],
   "everkinetic": "0128",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "rear-lunges-with-dumbbell",
@@ -7463,7 +7519,8 @@
   ],
   "tips": [],
   "everkinetic": "0129",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "reverse-crunch",
@@ -7570,7 +7627,8 @@
    "Ensure that the weight of the barbell is evenly distributed through both hands."
   ],
   "everkinetic": "0026",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "reverse-hyperextension",
@@ -7730,7 +7788,8 @@
   ],
   "tips": [],
   "everkinetic": "0118",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "round-the-world-shoulder-stretch",
@@ -7785,11 +7844,10 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
+   "obliques",
    "abdominals"
   ],
-  "secondary": [
-   "lower back"
-  ],
+  "secondary": [],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -7802,7 +7860,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "scapular-pull-up",
@@ -7958,7 +8017,8 @@
    "Ensure that your back is straight at all times and do not lock your knees when rowing back."
   ],
   "everkinetic": "0025",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "seated-calf-raise-using-machine",
@@ -8251,7 +8311,8 @@
    "This exercise can also be performed with the bar in the starting position behind your head."
   ],
   "everkinetic": "0004",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "seated-one-arm-triceps-extension-with-dumbbell",
@@ -8494,7 +8555,8 @@
    "Do not do this exercise if you are experiencing any shoulder or neck pain."
   ],
   "everkinetic": "0005",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "shoulder-stretch",
@@ -8521,6 +8583,7 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [],
@@ -8538,7 +8601,8 @@
   ],
   "tips": [],
   "everkinetic": "0294",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "side-lateral-raise",
@@ -8654,9 +8718,12 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "abdominals"
+   "obliques"
   ],
-  "secondary": [],
+  "secondary": [
+   "abdominals",
+   "abductors"
+  ],
   "equipment": "",
   "gear": [],
   "what": "This is an exercise for core strengthening.",
@@ -8668,7 +8735,8 @@
   ],
   "tips": [],
   "everkinetic": "0113",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "side-squats-with-barbell",
@@ -8697,7 +8765,8 @@
   ],
   "tips": [],
   "everkinetic": "0131",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "side-wrist-pull",
@@ -8796,7 +8865,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "single-leg-squat-with-barbell",
@@ -8827,7 +8897,8 @@
   ],
   "tips": [],
   "everkinetic": "0132",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "sit-squats",
@@ -8853,7 +8924,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-bench-press",
@@ -8884,7 +8956,8 @@
    "Ensure your hips and back remain in contact with the bench throughout this exercise."
   ],
   "everkinetic": "0078",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-close-grip-bench-press",
@@ -8910,7 +8983,8 @@
   ],
   "tips": [],
   "everkinetic": "0195",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-dead-lifts",
@@ -8942,7 +9016,8 @@
   ],
   "tips": [],
   "everkinetic": "0100",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-good-mornings",
@@ -8970,7 +9045,8 @@
   ],
   "tips": [],
   "everkinetic": "0102",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-hack-squat",
@@ -9002,7 +9078,8 @@
   ],
   "tips": [],
   "everkinetic": "0126",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-incline-bench-press",
@@ -9033,7 +9110,8 @@
    "when you are doing this exercise for the first time, start on a lower weight in oder to perfect the technique."
   ],
   "everkinetic": "0081",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-rear-deltoid-row",
@@ -9119,7 +9197,8 @@
   ],
   "tips": [],
   "everkinetic": "0041",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-squats",
@@ -9151,7 +9230,8 @@
   ],
   "tips": [],
   "everkinetic": "0124",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-upright-row",
@@ -9181,7 +9261,8 @@
    "Ensure you do not arch your back when pulling the bar up towards your chin."
   ],
   "everkinetic": "0013",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "speed-squats-with-barbell",
@@ -9212,7 +9293,8 @@
   ],
   "tips": [],
   "everkinetic": "0154",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "spider-curl-with-barbell",
@@ -9295,7 +9377,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "split-squats",
@@ -9320,7 +9403,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "squat-to-bench-with-barbell",
@@ -9353,7 +9437,8 @@
   ],
   "tips": [],
   "everkinetic": "0133",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "squat-to-bench-with-dumbbells",
@@ -9386,7 +9471,8 @@
   ],
   "tips": [],
   "everkinetic": "0136",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "squats-using-dumbbells",
@@ -9418,7 +9504,8 @@
   ],
   "tips": [],
   "everkinetic": "0130",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "squats-with-exercise-bands",
@@ -9448,7 +9535,8 @@
   ],
   "tips": [],
   "everkinetic": "0155",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "stability-ball-abdominal-crunch",
@@ -9557,6 +9645,7 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [
@@ -9579,7 +9668,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "standing-calf-raises",
@@ -9839,7 +9929,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "standing-one-arm-biceps-curl-with-cable",
@@ -10174,7 +10265,8 @@
   ],
   "tips": [],
   "everkinetic": "0134",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "step-ups-with-dumbbells",
@@ -10205,7 +10297,8 @@
   ],
   "tips": [],
   "everkinetic": "0137",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "stiff-legged-dumbbell-deadlift",
@@ -10235,7 +10328,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "stomach-vacuum",
@@ -10453,7 +10547,8 @@
    "Keep your elbows close to your body throughout the exercise."
   ],
   "everkinetic": "0029",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "tate-press",
@@ -10549,7 +10644,8 @@
   ],
   "tips": [],
   "everkinetic": "0156",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "thigh-adductor",
@@ -10573,7 +10669,8 @@
   ],
   "tips": [],
   "everkinetic": "0157",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "toe-touchers",
@@ -10605,6 +10702,7 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [],
@@ -10619,7 +10717,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "trap-bar-deadlift",
@@ -10649,7 +10748,8 @@
   ],
   "tips": [],
   "everkinetic": null,
-  "source": "free-exercise-db"
+  "source": "free-exercise-db",
+  "checked": "hand"
  },
  {
   "slug": "tricep-dips",
@@ -11020,7 +11120,8 @@
   ],
   "tips": [],
   "everkinetic": "0094",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "upright-barbell-rows",
@@ -11051,7 +11152,8 @@
    "Do not arch your back when raising the barbell towards your chin."
   ],
   "everkinetic": "0014",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "upright-cable-row",
@@ -11082,7 +11184,8 @@
    "Do not arch your back when raising the bar to your shoulders."
   ],
   "everkinetic": "0015",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "upward-stretch",
@@ -11166,7 +11269,8 @@
    "Practice the walking lunge without any weights until you are comfortable with the movements."
   ],
   "everkinetic": "0121",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "weighted-ball-side-bend",
@@ -11174,6 +11278,7 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "obliques",
    "abdominals"
   ],
   "secondary": [],
@@ -11193,7 +11298,8 @@
   ],
   "tips": [],
   "everkinetic": "0208",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "weighted-sissy-squat-with-weight-plate",
@@ -11250,7 +11356,8 @@
    "Ensure that your hips and back remain in contact through out the exercise."
   ],
   "everkinetic": "0082",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "wide-grip-chin-up",
@@ -11279,7 +11386,8 @@
    "Ensure to hang dow completely before alternating to the other side."
   ],
   "everkinetic": "0091",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "wide-grip-decline-barbell-pullover",
@@ -11426,7 +11534,8 @@
   ],
   "tips": [],
   "everkinetic": "0160",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "windmills",
@@ -11529,7 +11638,8 @@
   ],
   "tips": [],
   "everkinetic": "0161",
-  "source": "everkinetic"
+  "source": "everkinetic",
+  "checked": "hand"
  },
  {
   "slug": "zottman-curl-with-dumbbells",

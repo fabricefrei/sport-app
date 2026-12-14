@@ -377,6 +377,21 @@ class AddOwnActivityArgs(OwnActivityIn):
     )
 
 
+Muscle = Literal["abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
+                 "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "shoulders", "traps", "triceps"]
+
+
+class ExerciseMuscles(_Args):
+    exercise: str = Field(min_length=1, max_length=96, description="The exercise id as given")
+    primary: list[Muscle] = Field(min_length=1, max_length=3,
+                                  description="Main muscles, the one that does most of the work first")
+    secondary: list[Muscle] = Field(default_factory=list, max_length=5, description="Muscles that clearly help")
+
+
+class CheckExerciseMusclesArgs(_Args):
+    exercises: list[ExerciseMuscles] = Field(min_length=1, max_length=40, description="Every exercise of the request")
+
+
 class ExplainExerciseArgs(_Args):
     exercise: str = Field(min_length=1, max_length=80)
     what: str = Field(min_length=1, max_length=300, description="What it trains, one or two sentences")
@@ -512,6 +527,12 @@ _TOOLS = [
         "Add a fixed activity of the user (class, team sport, hike; once or weekly). With confirm=false nothing "
         "is saved and the app returns what it understood; call again with confirm=true only after the user agreed.",
         AddOwnActivityArgs,
+    ),
+    Tool(
+        "check_exercise_muscles",
+        "Give the checked muscle lists of the exercises in the request: main muscles and helpers, from the fixed list "
+        "of muscle names. Keep a list that is right; correct one that misses or misnames a muscle.",
+        CheckExerciseMusclesArgs,
     ),
     Tool(
         "explain_exercise",

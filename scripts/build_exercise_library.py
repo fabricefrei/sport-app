@@ -23,11 +23,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OVERRIDES = ROOT / "data" / "seed" / "muscle-overrides.json"
 MUSCLES = {"abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
-           "lats", "lower back", "middle back", "neck", "quadriceps", "shoulders", "traps", "triceps"}
+           "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "shoulders", "traps", "triceps"}
 MUSCLE_FIX = {
     "gluts": ["glutes"], "hamstring": ["hamstrings"], "trapezius": ["traps"], "forearm": ["forearms"],
     "forerm": ["forearms"], "bicpes": ["biceps"], "should": ["shoulders"], "core": ["abdominals"],
-    "obliques": ["abdominals"], "lower abdominals": ["abdominals"], "lateral deltoid": ["shoulders"],
+    "lower abdominals": ["abdominals"], "lateral deltoid": ["shoulders"],
     "rear deltoid": ["shoulders"], "posterior deltoid": ["shoulders"], "back": ["middle back", "lats"],
     "upper back": ["middle back", "traps"], "hip abductors": ["abductors"], "arms": ["biceps", "triceps"],
     "neck extensors": ["neck"], "neck flexors": ["neck"], "neck side flexors": ["neck"],
@@ -181,6 +181,7 @@ def apply_muscle_overrides(rows: list[dict]) -> int:
         assert all(m in MUSCLES for m in lists["primary"] + lists["secondary"]), group
         by_slug[slug]["primary"] = list(lists["primary"])
         by_slug[slug]["secondary"] = [m for m in lists["secondary"] if m not in lists["primary"]]
+        by_slug[slug]["checked"] = "hand"  # the library load keeps these over a coach check
     return len(fixes["exercises"])
 
 
