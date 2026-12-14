@@ -102,9 +102,8 @@ def test_an_exercise_only_a_session_uses_is_drawn_too(fresh, use, monday, clean)
     from tests.ai.conftest import call
     from tests.test_program import user_of
 
-    fake = use([[call("write_exercise_pose", {"exercise": "plank", "rig": {**POSE, "end": POSE["start"]}})],  # a hold
-                [call("write_exercise_pose", {"exercise": "plank", "rig": POSE}, "c2")],
-                [call("write_exercise_pose", {"exercise": "plank", "rig": POSE})]])
+    held = {**POSE, "end": POSE["start"]}  # a hold: one picture, given twice
+    fake = use([[call("write_exercise_pose", {"exercise": "plank", "rig": held})]] * 2)
     fake.sees_images = True
     with SessionLocal() as db:
         user = user_of(db)
@@ -114,8 +113,7 @@ def test_an_exercise_only_a_session_uses_is_drawn_too(fresh, use, monday, clean)
         db.commit()
         assert exercise_drawing.wanted(db, user) == ["plank"]
         assert exercise_drawing.draw_program(db, user) == 1 and not fake.steps
-        assert "must differ" in fake.calls[1]["messages"][-1].tool_results[0].content  # equal pictures: told why
-        assert db.get(Exercise, "plank").rig == {**POSE, "by": "coach"}
+        assert db.get(Exercise, "plank").rig == {**held, "by": "coach"}
 
 
 def test_the_coach_looks_at_its_sketch_and_corrects_once(fresh, use, clean):

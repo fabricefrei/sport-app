@@ -27,7 +27,6 @@ def test_every_shipped_pose_is_valid_and_belongs_to_a_library_exercise():
     lambda r: r.update(equipment=[{"type": "bench", "across": True}]),  # no height, no place
     lambda r: r.update(equipment=[{"type": "trampoline"}]),
     lambda r: r.pop("end"),
-    lambda r: r.update(end=copy.deepcopy(r["start"])),          # two equal pictures show no movement
 ])
 def test_bad_poses_are_refused(change):
     rig = copy.deepcopy(RIGS["bodyweight-squat"])
