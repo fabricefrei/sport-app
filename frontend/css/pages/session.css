@@ -22,8 +22,19 @@
 .exercise-card__body { display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
 
 .exercise-card__done { font-size: var(--fs-sm); }
-.exercise-card.is-complete .exercise-card__done { color: var(--accent-strong); font-weight: 600; }
-.exercise-card.is-complete .exercise-card__map { opacity: 0.55; }
+.exercise-card { scroll-margin-top: 150px; }
+/* All sets of an exercise ticked: tinted card and a filled check badge, visible with the card folded. */
+.exercise-card.is-complete { background: var(--accent-weak); border-color: var(--accent); }
+.exercise-card.is-complete .exercise-card__done { color: var(--accent-strong); font-weight: 700; }
+.exercise-card.is-complete .exercise-card__target { color: var(--muted); font-weight: 600; }
+.exercise-card.is-complete .exercise-card__map { opacity: 0.45; }
+.exercise-card__badge {
+  display: none; flex: none; place-items: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent);
+}
+.exercise-card__badge svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.exercise-card.is-complete .exercise-card__badge { display: grid; }
 .exercise-card__title { gap: var(--s-1); min-width: 0; }
 .exercise-card__swapped { align-self: flex-start; }
 .exercise-card__name { font-size: var(--fs-lg); font-weight: 700; color: var(--text); }

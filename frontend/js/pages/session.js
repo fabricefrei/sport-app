@@ -149,6 +149,7 @@ async function renderGym(list, session) {
       button.addEventListener('click', async () => {
         const done = !row.classList.contains('is-done');
         markDone(button, row, done);
+        if (done && card.classList.contains('is-complete')) moveOn(card);
         try {
           await (done ? save() : enqueue(() => api.deleteSet(session.id, ex.id, num)));
         } catch {
@@ -166,6 +167,16 @@ async function renderGym(list, session) {
     if (swapped) showSwapped(card, ex, swapped);
     $(card, '[data-action="swap"]').addEventListener('click', () => openSwap(card, ex, session.id));
   });
+}
+
+// The last set of an exercise is ticked: fold it away and open the next one that still has sets to do.
+function moveOn(card) {
+  $(card, '.exercise-card__fold').open = false;
+  const cards = $$(card.parentElement, '.exercise-card');
+  const next = [...cards.slice(cards.indexOf(card) + 1), ...cards].find((c) => !c.classList.contains('is-complete'));
+  if (!next) { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+  $(next, '.exercise-card__fold').open = true;
+  next.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function showSwapped(card, exercise, name) {
