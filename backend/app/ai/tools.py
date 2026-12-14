@@ -536,8 +536,8 @@ _TOOLS = [
         "give the complete adjusted exercise list (or steps for endurance) plus a title, the changes and why.",
         AdjustTodayArgs,
     ),
-    Tool("get_recent_training", "Summaries of recent training (no raw data): sessions, sets per muscle, feel, "
-         "and the last logged sets of each exercise.", GetRecentTrainingArgs),
+    Tool("get_recent_training", "Summaries of recent training (no raw data): sessions, sets per muscle with the targets the "
+         "user sees in Progress, feel, and the last logged sets of each exercise.", GetRecentTrainingArgs),
     Tool("search_exercises", "Look up exercise ids in the library by name words, main muscle or kind. "
          "Plans may only use ids from the library.", SearchExercisesArgs),
     Tool(

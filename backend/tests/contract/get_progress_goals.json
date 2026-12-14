@@ -34,7 +34,8 @@
       "sets": 6,
       "min": 8,
       "max": 14,
-      "focus": true
+      "focus": true,
+      "planned": 8
     },
     {
       "label": "Neck",

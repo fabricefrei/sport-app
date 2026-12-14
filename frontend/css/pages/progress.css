@@ -21,6 +21,8 @@
 .mbar__fill { position: absolute; top: 2px; bottom: 2px; left: 0; width: var(--fill); border-radius: 4px; background: var(--range-good); }
 .mbar.is-under .mbar__fill { background: var(--range-under); }
 .mbar.is-over .mbar__fill { background: var(--range-over); }
+.mbar.is-free .mbar__range { display: none; }
+.mbar.is-free .mbar__fill { background: var(--muted); }
 .mbar__value { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mbar__value span { font-size: var(--fs-xs); color: var(--muted); }
 .goals__bars-goal { margin: 0 0 var(--s-3); font-size: var(--fs-sm); color: var(--muted); }
