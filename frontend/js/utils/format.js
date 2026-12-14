@@ -9,6 +9,19 @@ export function formatWeight(kg) {
   return `${Number.isInteger(kg) ? kg : kg.toFixed(1)} kg`;
 }
 
+// What is planned for an exercise, in one line: "3 × 5 · 80 kg", or "3 sets · 5/8/8 · 85/72.5 kg" when the sets
+// differ. `targets` is one {reps, weight} per set; `load(weight)` words a single weight (null: none planned).
+export function setsText(x, load) {
+  const sets = x.targets?.length ? x.targets : Array.from({ length: x.sets ?? 0 }, () => ({ reps: x.reps, weight: x.weight }));
+  const side = x.perSide ? '/side' : '';
+  const reps = sets.map((s) => s.reps);
+  const count = new Set(reps).size === 1 ? `${sets.length} × ${reps[0]}${side}` : `${sets.length} sets · ${reps.join('/')}${side}`;
+  const weights = [...new Set(sets.map((s) => s.weight ?? null))];
+  if (weights.length === 1) return `${count} · ${load(weights[0])}`;
+  const known = weights.filter((w) => w != null).map((w) => (Number.isInteger(w) ? w : w.toFixed(1)));
+  return `${count} · ${x.bodyweight ? '+' : ''}${known.join('/')} kg`;
+}
+
 export function escapeHtml(text) {
   return String(text)
     .replaceAll('&', '&amp;')

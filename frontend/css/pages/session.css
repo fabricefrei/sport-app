@@ -29,7 +29,7 @@
 .exercise-card__name { font-size: var(--fs-lg); font-weight: 700; color: var(--text); }
 a.exercise-card__name { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
 a.exercise-card__name:hover { text-decoration-color: var(--accent); color: var(--text); }
-.exercise-card__target { font-weight: 700; white-space: nowrap; color: var(--accent-strong); }
+.exercise-card__target { font-weight: 700; color: var(--accent-strong); text-wrap: balance; }
 .exercise-card--mobility.is-done { background: var(--accent-weak); }
 
 .sets { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }

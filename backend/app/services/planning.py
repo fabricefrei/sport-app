@@ -139,7 +139,7 @@ def _session_brief(s: PlannedSession) -> dict[str, Any]:
         out["sport"] = s.sport
     if s.content.get("exercises"):
         out["exercises"] = [{"exercise": x["id"], "sets": x.get("sets"), "reps": x.get("reps"),
-                             "weight_kg": x.get("weight")} for x in s.content["exercises"]]
+                             "weight_kg": x.get("weight"), **per_set_out(x)} for x in s.content["exercises"]]
     if s.content.get("steps"):
         out["steps"] = [{"zone": x.get("zone"), "minutes": x.get("minutes")} for x in s.content["steps"]]
     return out
@@ -148,6 +148,55 @@ def _session_brief(s: PlannedSession) -> dict[str, Any]:
 def _started(db: Session, s: PlannedSession) -> bool:
     return bool(db.scalar(select(func.count()).select_from(SetLog).where(SetLog.session_id == s.id))) or bool(
         db.scalar(select(func.count()).select_from(SessionResult).where(SessionResult.session_id == s.id)))
+
+
+# ---- sets of a planned exercise -------------------------------------------------------------------
+# A planned exercise has `sets`, `reps` and `weight`. When the sets differ (a pyramid, a top set and back-off
+# sets) it also has `per_set`, one {"reps", "weight"} per set; `reps` and `weight` are then its heaviest set.
+def set_list(x: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every set of a planned exercise, in order: [{"reps", "weight"}]."""
+    per = x.get("per_set")
+    if per and len(per) == x.get("sets"):
+        return [{"reps": st.get("reps"), "weight": st.get("weight")} for st in per]
+    return [{"reps": x.get("reps"), "weight": x.get("weight")} for _ in range(int(x.get("sets") or 0))]
+
+
+def with_sets(entry: dict[str, Any], sets: list[dict[str, Any]]) -> dict[str, Any]:
+    """The entry with these sets: `per_set` only when they differ."""
+    out = {k: v for k, v in entry.items() if k != "per_set"}
+    top = max(sets, key=lambda st: st.get("weight") or 0)
+    out.update(sets=len(sets), reps=top["reps"], weight=top["weight"])
+    if any(st != sets[0] for st in sets[1:]):
+        out["per_set"] = [{"reps": st["reps"], "weight": st["weight"]} for st in sets]
+    return out
+
+
+def per_set_out(x: dict[str, Any]) -> dict[str, Any]:
+    """`per_set` for the AI (weight_kg as in the tools), when the sets differ."""
+    if not x.get("per_set"):
+        return {}
+    return {"per_set": [{"reps": st["reps"], "weight_kg": st["weight"]} for st in set_list(x)]}
+
+
+def apply_target(x: dict[str, Any], t: dict[str, Any]) -> dict[str, Any]:
+    """A planned exercise with the coach's next target: its own sets when the target has them, else the target
+    weight on every set (and its reps too, unless the program gives each set its own reps)."""
+    new = {k: v for k, v in x.items() if k != "first"}
+    if t.get("why"):
+        new["why"] = t["why"]
+    if t.get("per_set"):
+        return with_sets(new, [{"reps": st["reps"], "weight": st["weight"]} for st in t["per_set"]])
+    reps_differ = len({st["reps"] for st in set_list(x)}) > 1
+    return with_sets(new, [{"reps": st["reps"] if reps_differ or not t.get("reps") else t["reps"],
+                            "weight": t["weight"]} for st in set_list(x)])
+
+
+def dose_text(x: dict[str, Any]) -> str:
+    """'3 × 8', or '3 sets: 5, 8, 8' when the reps differ."""
+    reps = [st["reps"] for st in set_list(x)]
+    if len(set(reps)) > 1:
+        return f"{len(reps)} sets: {', '.join(str(r) for r in reps)}"
+    return f"{x.get('sets')} × {x.get('reps')}"
 
 
 # ---- checking a proposed plan --------------------------------------------------------------------
@@ -177,6 +226,16 @@ def exercise_entry(db: Session, e: Exercise, x: Any, lifts: dict[str, dict[str, 
     entry = {"id": e.slug, "muscles": muscle_text(e.primary_muscles, e.secondary_muscles), "sets": x.sets,
              "reps": x.reps, "weight": weight, "rest": 120 if len(e.primary_muscles + e.secondary_muscles) > 2 else 75,
              "equipment": e.equipment, "why": x.why.strip(), "swaps": alternatives(db, e, missing)}
+    per = getattr(x, "per_set", None)
+    if per:  # explicit weights per set only where there is a weight to start from (else found on the day)
+        heaviest = max((st.weight_kg for st in per if st.weight_kg is not None), default=None)
+        if weight is not None and heaviest is not None and heaviest != weight:
+            try:
+                coach_ai.check_weight_jump(lifts[e.slug]["top"], heaviest)
+            except ToolRejected as err:
+                raise ToolRejected(f"{e.slug}: {err}") from err
+        entry = with_sets(entry, [{"reps": st.reps, "weight": st.weight_kg if st.weight_kg is not None and weight is not None
+                                   else weight} for st in per])
     if first:
         entry["first"] = True
     if not takes_weight(e) or e.equipment in ASSISTED:

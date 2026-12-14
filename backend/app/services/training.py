@@ -319,7 +319,13 @@ def edit_session(db: Session, user: User, slug: str, items: list[Any]) -> dict[s
                 entry["reps"] = x.reps
             if entry.get("seconds") or entry.get("reps"):
                 entry["hold"] = planning.hold_text(entry["sets"], entry.get("seconds"), entry.get("reps"))
+        elif x.per_set:  # each set its own reps and weight; an empty weight is bodyweight or found on the day
+            sets = [{"reps": st.reps, "weight": st.weight or None} for st in x.per_set]
+            entry = planning.with_sets(entry, sets)
+            if any(st["weight"] for st in sets):
+                entry.pop("first", None)  # the user gave a weight: nothing to find on the day
         else:
+            entry.pop("per_set", None)
             if x.reps:
                 entry["reps"] = x.reps
             if x.weight:
