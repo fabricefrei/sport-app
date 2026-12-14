@@ -167,7 +167,9 @@ function showBlock(root, block) {
   }));
 }
 
-// One dot per day: done, today, planned, missed, or rest (dashed). Tapping a dot scrolls to that day.
+// One mark per session and day, in the colour of its training type: dashed while planned, filled when done,
+// faded when the day passed without it. A day without sessions shows a short rest line. Tapping a day scrolls to it.
+const MARKS = 3;
 function showDayDots(root, week) {
   const list = $(root, '[data-region="day-dots"]');
   const dayEls = [...root.querySelectorAll('.timeline__day')];
@@ -176,12 +178,18 @@ function showDayDots(root, week) {
   renderList(list, 'tpl-day-dot', week.days.map((d) => ({ ...d, letter: d.day.charAt(0) })), (el, d, i) => {
     const real = d.sessions.filter((s) => s.status !== 'skipped');
     const over = pastWeek || (todayAt >= 0 && i < todayAt);
-    const state = !real.length ? 'rest' : real.every((s) => s.status === 'done') ? 'done' : over ? 'missed' : 'planned';
-    const dot = $(el, '.timeline__dot');
-    dot.classList.add(`is-${state}`);
-    if (d.today) dot.classList.add('is-today');
-    const button = $(el, 'button');
-    button.setAttribute('aria-label', `${d.day} ${d.date}: ${{ rest: 'rest day', done: 'done', missed: 'not done', planned: 'planned' }[state]}`);
-    button.addEventListener('click', () => dayEls[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    const marks = $(el, '.timeline__marks');
+    if (!real.length) marks.append(Object.assign(document.createElement('i'), { className: 'timeline__mark is-rest' }));
+    real.slice(0, MARKS).forEach((s) => {
+      const mark = document.createElement('i');
+      const state = s.status === 'done' ? 'done' : over ? 'missed' : 'planned';
+      mark.className = `timeline__mark timeline__mark--${s.kind} is-${state}`;
+      marks.append(mark);
+    });
+    if (d.today) el.classList.add('is-today');
+    const doneCount = real.filter((s) => s.status === 'done').length;
+    $(el, 'button').setAttribute('aria-label', real.length
+      ? `${d.day} ${d.date}: ${doneCount} of ${real.length} done` : `${d.day} ${d.date}: rest day`);
+    $(el, 'button').addEventListener('click', () => dayEls[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   });
 }
