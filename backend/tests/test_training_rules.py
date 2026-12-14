@@ -118,11 +118,11 @@ def test_saved_targets_without_hamstrings_are_shown_balanced(fresh, use, monday)
 # ---- the prompts carry the knowledge -----------------------------------------------------------------
 def test_the_guidelines_teach_sound_training_and_every_coach_reads_them():
     guide = load_prompt("guidelines")
-    for words in ("polarised and pyramidal", "12-30 min of zone 5 work", "45-75 min", "4-8 weeks", "Milanović 2015"):
+    for words in ("polarised and pyramidal", "Milanović 2015", "A preference the user states", "only when the user's profile matches"):
         assert words in guide
-    # sport- and complaint-specific advice only applies when the user matches it
-    assert "If the user cycles" in guide and "If the user sits a lot" in guide
-    assert "cycl" not in guide.split("If the user cycles")[0].split("Sources")[0].lower()
+    # principles, not prescriptions: no fixed session lengths, nothing sport-specific outside its section
+    general = guide.split("Specific situations")[0]
+    assert "45-70" not in guide and "45-75" not in guide and "cycl" not in general.lower()
     assert "never a target" in load_prompt("program")
     for name in ("program", "coach_chat", "mcp"):
         assert "guidelines below" in load_prompt(name)

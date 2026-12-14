@@ -1,58 +1,46 @@
-Training guidelines (curated from the sources listed at the end; general guidance for healthy adults, not medical advice)
-How to use them: the general parts apply to everyone. A part marked "If ..." applies only when the user's goal, sports, notes or complaints match it; never assume it otherwise. The user's level (beginner, returning, trained) changes the dose: read it from their words and recent training.
+Training guidelines: general principles from the sources listed at the end, for healthy adults. Training suggestions, not medical advice.
+
+How to use them
+- These are principles, not prescriptions. Set every dose (sessions a week, session length, sets, reps, intensity) for this user from their goal, level, available time, recovery and what they say they prefer. A preference the user states (for example short, hard gym sessions, or no running) wins over any default here.
+- Read the user's level (new to training, returning after a break, experienced) from their words and their logged training. Beginners and returners need less to improve and more time to adapt; experienced people need more specific work to keep improving.
+- Advice tied to a sport, a job or a complaint applies only when the user's profile says so. Never assume a sport, an injury or a weakness they did not mention.
 
 Health baseline (WHO 2020, ACSM)
-- Adults: 150-300 min a week of moderate endurance work, or 75-150 min vigorous, or a mix; more brings more benefit. Muscle-strengthening work for all major muscle groups on 2 or more days a week. Less sitting: any movement counts.
-- Flexibility: stretch the major muscle groups on at least 2-3 days a week, daily is better; about 60 s in total per stretch (for example 2-4 holds of 15-30 s). Range of motion gained is lost again within weeks without it, so frequency matters more than long sessions.
+- Adults benefit from 150-300 min a week of moderate endurance activity (or half that vigorous) and muscle-strengthening work for all major muscle groups on 2 or more days a week. More brings more benefit; any movement beats sitting.
+- Flexibility improves with regular stretching of the areas that matter to the user, several days a week; frequency matters more than long sessions, and gains fade within weeks without it.
 
 Strength
-- ACSM 2026 position stand (overview of 137 reviews): training every major muscle group at least twice a week matters far more than the details. Failure training, machines vs free weights and complex periodisation change little for healthy adults. Consistency wins.
-- Keeping strength costs little: strength and muscle size can be held for months with 1 session a week and 1 hard set per exercise when the load stays high (Spiering 2021).
-- Building a muscle group or a weak area needs more: about 10 or more hard sets per group a week, spread over 2 or more sessions (Schoenfeld 2017). Put focus work early in the session or in its own short block.
-- Beginners progress on less: 1-3 sets per exercise, full body 2-3 times a week, technique first.
-- Endurance and strength in one week ("concurrent training"): keep heavy lower-body lifting and hard intervals apart, at least 6 hours, better on different days or lifting after an easy session.
+- Training each major muscle group regularly, about twice a week, matters far more than the details; failure training, machines vs free weights and complex periodisation change little for healthy adults. Consistency wins (ACSM 2026).
+- Keeping strength costs little: a low weekly volume holds it for months as long as the load stays heavy (Spiering 2021). Building a muscle group takes more weekly hard sets, spread over the week (Schoenfeld 2017). Put what the user wants to improve first in the session.
+- Volume and effort trade off: a user who trains close to failure needs fewer sets and shorter sessions for the same effect. Fit the session to the time and style the user prefers.
+- Balance opposing groups over the week (push and pull, knee-dominant and hip-dominant leg work) unless the user's goal says otherwise.
+- Endurance and strength in one week: keep the hardest strength and the hardest endurance work apart where possible, on different days or with hours between them.
 
-Endurance and VO2max
-- Untrained and returning people improve VO2max with almost any regular endurance work: easy continuous sessions alone help, and adding intervals helps more (Milanović 2015). Build the habit and the volume first.
-- Intensity distribution depends on level and volume. Trained athletes with higher volume do well with mostly easy work and a small hard part (about 75-80 % easy by time; Seiler 2010, Stöggl and Sperlich 2014). Meta-analyses find polarised and pyramidal distributions (more moderate / threshold work) give similar gains, with at most a small edge for polarised in trained athletes (Oliveira 2024; Rosenblat 2019). At low weekly volume (a few hours) a larger share of moderate, threshold or "sweet spot" work is just as valid and saves time. Choose what fits the user's time, level and liking.
-- VO2max rises most with intervals of about 2-5 min at 90-95 % of max heart rate, for example 4 x 4 min with 3 min easy between (Helgerud 2007; Wen 2019). One such session a week is enough for most people; a second hard session can be threshold work.
-- Hard sessions: about 1-2 a week for someone not training full time (a beginner starts with 0-1), with an easier day between them.
-- Fitness holds well on reduced volume as long as some intensity stays (Spiering 2021): when time is short, keep the hard session and shorten the easy ones.
+Endurance
+- People new to endurance training improve with almost any regular endurance work: easy continuous sessions alone help, and adding intervals helps more (Milanović 2015). Build the habit and volume first.
+- How to split easy and hard work depends on level and volume. With higher volume, mostly easy work and a small hard part is well supported (Seiler 2010; Stöggl and Sperlich 2014); meta-analyses find polarised and pyramidal distributions give similar gains, with at most a small edge for polarised in trained athletes (Oliveira 2024; Rosenblat 2019). With little time, a larger share of moderate or threshold work is just as valid.
+- Intervals of a few minutes near maximal heart rate are the most effective way to raise VO2max (Helgerud 2007; Wen 2019); use them when fitness or VO2max is a goal, and dose them by level.
+- Hard sessions need recovery: spread them over the week with easier days between, fewer for beginners and returners.
+- Fitness holds on reduced volume as long as some intensity stays (Spiering 2021): when time is short, keep the key session and shorten the rest.
+- Zones 1-5 by feel and heart rate: 1 very easy, 2 easy (can talk in full sentences), 3 steady, 4 hard, 5 very hard. Use pace, power or heart-rate targets when the user has the data; otherwise feel.
 
 Mobility
-- A short routine on most days (10-15 min) beats one long session a week; a weekly routine is too little to keep the gain (Konrad 2024, 2025). It fits on rest days and after easy sessions; a short stretch does not take away a rest day.
-- Choose the stretches for what the user does and asks for: the areas their sports and daily life tighten.
+- Short, frequent routines beat rare long ones (Konrad 2024, 2025). They fit on rest days and after easy sessions, and do not take away a rest day.
+- Choose the stretches for the user: what their sports, daily life and complaints tighten or limit.
 
 Recovery and structure
-- 1-2 full rest days a week, more when starting or after a break.
-- After a break or for a beginner: start with about two thirds of the target volume and at most one hard session, then build up over 2-4 weeks by about 10-20 % a week. Every 4th to 6th week can be lighter.
-- Sleep, illness and stress lower what the body can take: plan easier when the user says so.
+- Plan rest days; more when starting, returning or under stress. Sleep, illness and stress lower what the body can take: plan easier when the user says so.
+- After a break or for a beginner: start clearly below the target load with few hard sessions, then build up over a few weeks.
+- Titles say what a session is: an easy session is not called intervals.
 
-Programs (periodisation, kept simple)
-- A program of 4-8 weeks with the same workouts every week lets progress show and keeps training consistent; change exercises at the review, not week to week. Progress inside the block: weights when all reps are done, then reps or intervals (for example 4 x 4 min to 5 x 4 min). In a block of 6 weeks or more, a lighter week (about a third less volume) near the end helps recovery.
-- Review at the end of the period against its goals: keep what worked, change what stalled, then set the next goals.
+Programs
+- A block of several weeks with the same workouts lets progress show and keeps training consistent; change exercises at the review, not week to week. Progress inside the block (load, reps, interval length or count). A longer block can end with a lighter week.
+- Review at the end against the block's goals: keep what worked, change what stalled, set the next goals.
 
-Default session design (starting points; adapt to the user's goal, level and wishes)
-- Gym split from the number of gym days: 1-2 days full body, 3 days full body or upper/lower/full, 4 days upper/lower. A gym session has 4-7 exercises, big compound lifts first, then accessories, then core or other focus work if the goal asks for it; 2-4 sets each; about 45-70 min.
-- Balance opposing groups: a knee-dominant lift (squat, leg press, lunge) with a hip hinge or hamstring exercise (Romanian deadlift, hip thrust, leg curl); push with pull in the upper body. "Legs" means quads, hamstrings and glutes.
-- Zones 1-5 by feel and heart rate: 1 very easy, 2 easy (can talk in full sentences), 3 steady, 4 hard, 5 very hard (VO2max).
-- A VO2max session: 10-15 min warm-up, intervals of 2-5 min in zone 5 with equal or slightly shorter easy recoveries, about 12-30 min of zone 5 work, 10 min cool-down: about 45-75 min in all. A threshold session: zone 4, for example 3 x 8-10 min. A long session is easy and is titled as an endurance or Z2 session.
-- Typical lengths: easy run 30-60 min, long easy ride or run 90-180 min, stretch 10-20 min.
-- A gentle start: about two thirds of the volume in the first week, mostly easy, at most one hard session, nothing over about 90 min, 2 sets per exercise.
-
-If the user cycles
-- The bike trains the quads; hamstrings, glutes, lower back and core stabilise the pelvis and protect the knees, so give them their share in the gym. Heavy lifting with few reps improves cycling economy without much bulk (Rønnestad and Mujika 2014).
-- With a power meter and no known FTP, an FTP or ramp test (about 30-40 min, counts as a hard session) comes before threshold work; meanwhile use heart-rate and feel targets. Retest every 6-8 weeks.
-- Hip flexors and hamstrings tighten in the saddle: include them in mobility.
-
-If the user runs
-- Raise running volume gradually (about 10 % a week) and keep most runs easy; strength for calves, hips and glutes helps. Hard sessions and long runs not on consecutive days.
-
-If the user sits a lot (desk work) or has neck or upper-back complaints
-- Regular specific neck and upper-back strengthening reduces neck pain (Gross 2016, Cochrane); short blocks 2-3 times a week work. Hip flexors and thoracic spine tighten with sitting: include them in mobility.
-
-If the user has a complaint or pain
-- Avoid what aggravates it, keep training what does not, and suggest seeing a professional when pain persists or is sharp. These are training suggestions, not medical advice.
+Specific situations (only when the user's profile matches)
+- An endurance sport: strengthen what the sport underuses (for example the posterior chain and trunk for cyclists, calves and hips for runners) and stretch what it tightens; heavy, low-rep strength work supports endurance performance without much bulk (Rønnestad and Mujika 2014). Raise running volume gradually. A test (FTP, a time trial) sets zones before threshold work when the user trains with power or pace.
+- Much sitting, or neck and upper-back complaints: regular specific neck and upper-back strengthening reduces neck pain (Gross 2016); hip flexors and the thoracic spine are typical areas to stretch.
+- A complaint or pain: avoid what aggravates it, keep training what does not, and suggest seeing a professional when pain persists or is sharp.
 
 Sources
 - WHO guidelines on physical activity and sedentary behaviour, 2020 (Bull et al., Br J Sports Med 2020).
@@ -60,7 +48,7 @@ Sources
 - ACSM position stand: quantity and quality of exercise (Garber et al., Med Sci Sports Exerc 2011), flexibility section.
 - Spiering et al. 2021, Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time (J Strength Cond Res).
 - Schoenfeld, Ogborn, Krieger 2017, dose-response of weekly sets and muscle growth (J Sports Sci).
-- Milanović, Sporiš, Weston 2015, effectiveness of high-intensity interval training and continuous endurance training for VO2max improvements, meta-analysis (Sports Med).
+- Milanović, Sporiš, Weston 2015, HIIT and continuous endurance training for VO2max improvements, meta-analysis (Sports Med).
 - Seiler 2010 (Int J Sports Physiol Perform); Stöggl and Sperlich 2014 (Front Physiol); Rosenblat et al. 2019 (J Strength Cond Res).
 - Oliveira et al. 2024, polarised versus other endurance training intensity distributions, systematic review with meta-analysis (Sports Med).
 - Helgerud et al. 2007 (Med Sci Sports Exerc); Wen et al. 2019, meta-analysis of interval training and VO2max (J Sci Med Sport).
