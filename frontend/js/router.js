@@ -19,7 +19,7 @@ const ROUTES = {
   gyms: { title: 'Gyms' },
   settings: { title: 'Settings' },
   accounts: { title: 'Accounts' },
-  setup: { title: 'Set up your training' },
+  setup: { title: 'Your goal and your week' },
   login: { title: 'Log in', bare: true },
 };
 

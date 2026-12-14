@@ -25,11 +25,18 @@ export const KIND_LABEL = {
   rest: 'Rest',
 };
 
-// What setup still needs, in one sentence (missing: the week's setupMissing, "goal" and/or "days").
-export function setupHint(missing = []) {
-  if (missing.includes('goal') && missing.includes('days')) return 'Tell the app your goal and your training days first. Then the coach can plan.';
-  if (missing.includes('goal')) return 'Your goal is missing. Tell the app what you want from your training, then the coach can plan.';
-  return 'Your training days are missing. Pick the days you can train, so the coach can plan your weeks on its own.';
+// What planning still needs, in one sentence (missing: the week's setupMissing, "goal" and/or "days").
+// With the coach on, the coach collects it in the chat; in manual mode the form under Me does.
+export function setupHint(missing = [], manual = false) {
+  const where = manual ? 'under Me' : 'in a chat with the coach';
+  if (missing.includes('goal') && missing.includes('days')) return `Nothing is planned yet. Tell your goal and your training days ${where}, and your plan is made from that.`;
+  if (missing.includes('goal')) return `Your goal is still missing. Tell it ${where}, then your plan can be made.`;
+  return `Your training days are still missing. Say which days you can train ${where}, then your plan can be made.`;
+}
+
+// Where to go to start planning: the coach (#/coach/start) or, in manual mode, the goal and week form.
+export function startLink(manual = false) {
+  return manual ? ['Set your goal and days', '#/setup'] : ['Start with the coach', '#/coach/start'];
 }
 
 // "Monday 14 December" from an ISO date ("2026-12-14"), read as a local date.

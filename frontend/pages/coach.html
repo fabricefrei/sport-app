@@ -32,6 +32,23 @@
   </li>
 </template>
 
+<!-- Getting started: shown while nothing is agreed yet. Two ways in, both in the conversation, nothing to fill first. -->
+<template id="tpl-start-card">
+  <div class="change-card start-card">
+    <p class="change-card__title">What helps me plan</p>
+    <ul class="approach-card__understood">
+      <li>What you want from your training</li>
+      <li>Which days you can train, and for how long</li>
+      <li>What you have trained so far</li>
+      <li>Where you train, anything that hurts, trips or events coming up</li>
+    </ul>
+    <div class="start-card__actions">
+      <button class="btn btn--primary btn--block" type="button" data-action="ask">Ask me the questions</button>
+      <button class="btn btn--block" type="button" data-action="tell">I'll tell you myself</button>
+    </div>
+  </div>
+</template>
+
 <template id="tpl-change-card">
   <div class="change-card">
     <p class="change-card__title">Your week, if you apply</p>

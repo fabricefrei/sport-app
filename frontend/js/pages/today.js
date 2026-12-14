@@ -8,7 +8,7 @@ import { showToast } from '../components/toast.js';
 import { openSheet } from '../components/sheet.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
-import { formatDay, KIND_LABEL, setupHint } from '../utils/format.js';
+import { formatDay, KIND_LABEL, setupHint, startLink } from '../utils/format.js';
 
 const MOODS = [
   { id: 'strong', label: 'Strong', icon: '↑' },
@@ -78,6 +78,7 @@ export async function init(root) {
   });
 
   // What the big card says when there is no session to show: { tag, title, summary, link: [label, href], plan: label }
+  const manual = state.aiMode === 'manual';
   const say = ({ tag, title, summary, link, plan }) => {
     const tagEl = $(root, '[data-region="next-tag"]');
     tagEl.textContent = tag;
@@ -117,13 +118,18 @@ export async function init(root) {
   } else if (startsLater) {
     const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toLocaleDateString('en-CA') === week.planStarts;
     say({ tag: 'Rest', title: tomorrow ? 'Your plan starts tomorrow' : `Your plan starts on ${formatDay(week.planStarts)}`,
-      summary: week.setupDone ? 'Nothing is planned until then. Enjoy the rest.' : setupHint(week.setupMissing),
-      link: week.setupDone ? ['See your plan', '#/plan/1'] : ['Finish setup', '#/setup'] });
+      summary: week.setupDone ? 'Nothing is planned until then. Enjoy the rest.' : setupHint(week.setupMissing, manual),
+      link: week.setupDone ? ['See your plan', '#/plan/1'] : startLink(manual) });
+  } else if (!week.setupDone && week.setupMissing?.length === 1) {
+    say({ tag: 'Almost there', title: 'A little more to plan your week',
+      summary: setupHint(week.setupMissing, manual), link: startLink(manual) });
   } else if (!week.setupDone) {
-    say({ tag: 'Welcome', title: 'Set up your training',
-      summary: week.setupMissing?.length === 1 ? setupHint(week.setupMissing)
-        : 'Tell the app what you want from your training and on which days you can train. Your week is planned from that.',
-      link: ['Get started', '#/setup'] });
+    // A new user: no form to fill first. Everything can be explored; planning starts with the coach.
+    say({ tag: 'Welcome', title: 'Welcome! Have a look around',
+      summary: manual
+        ? 'Everything is still empty, and that is fine. When you are ready, set your goal and training days under Me.'
+        : 'It is all still empty, and that is fine. When you are ready, the coach plans with you: just talk to it.',
+      link: startLink(manual) });
   } else if (!week.planned && state.aiMode === 'manual') {
     say({ tag: 'No plan', title: 'No plan for this week',
       summary: 'The coach is switched off (manual mode), and building a plan yourself is not built yet. Switch the coach on to get a plan.',

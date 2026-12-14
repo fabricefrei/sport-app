@@ -22,7 +22,7 @@ export async function init(root, params = []) {
   fill(root, {
     name: profile.name,
     initial: (profile.name || '?').trim().charAt(0).toUpperCase(),
-    subtitle: profile.setupDone ? `${daysOn} training ${daysOn === 1 ? 'day' : 'days'} a week` : 'Not set up yet',
+    subtitle: profile.setupDone ? `${daysOn} training ${daysOn === 1 ? 'day' : 'days'} a week` : 'New here: start with the coach',
     statement: profile.statement ? `“${profile.statement}”` : 'No goal yet. Tap Edit to write one.',
     detailTitle: SECTIONS[section] ?? '',
     sumProgram: !program ? 'Not made yet' : program.ended ? 'Ended · review with the coach' : `Week ${program.week} of ${program.weeks} · ${program.name}`,

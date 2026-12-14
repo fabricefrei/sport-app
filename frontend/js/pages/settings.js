@@ -115,8 +115,8 @@ export async function init(root) {
       showToast(error.status === 403 ? 'That password is not right. Nothing was deleted.' : (error.message || 'Could not delete. Try again.'));
       return;
     }
-    showToast('Your training data is deleted. Set up your training to begin again.');
-    location.hash = '#/setup';
+    showToast('Your training data is deleted. Start again with the coach whenever you like.');
+    location.hash = '#/today';
   });
 
   setupAccount(root);

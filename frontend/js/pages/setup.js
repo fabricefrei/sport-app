@@ -1,5 +1,5 @@
-// Setup: the goal in your own words and the days you can train. Shown first to a new user, and
-// opened again from Me to change either. With the coach on, saving opens the coach, who first says what it
+// Setup: the goal in your own words and the days you can train, as a form. Never forced on a new user (they start
+// with the coach, or in manual mode from Today); opened from Me to change either. With the coach on, saving opens the coach, who first says what it
 // understood and suggests a weekly approach; the week is planned once the user applies it.
 import { api } from '../api.js';
 import { state } from '../state.js';
@@ -17,8 +17,8 @@ export async function init(root) {
   const error = $(root, '[data-region="error"]');
 
   fill(root, {
-    eyebrow: first ? 'First steps' : 'Your goal and your week',
-    heading: first ? 'Set up your training' : 'Change your goal or week',
+    eyebrow: 'Your goal and your week',
+    heading: first ? 'Your goal and your days' : 'Change your goal or week',
   });
   goal.value = profile.statement;
   $(root, '[data-region="gym-card"]').hidden = gyms.length > 0;
