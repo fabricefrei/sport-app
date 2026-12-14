@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
-import { setAiMode, setAiProvider, setBodyMap, setTheme, state } from '../state.js';
+import { setAiMode, setAiProvider, setBodyMap, setCoachDrawings, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
 const DEFAULT_MODEL = { anthropic: 'claude-sonnet-5-5', 'self-hosted': 'qwen3:14b' };
@@ -158,6 +158,28 @@ async function setupAccount(root) {
     }
   }));
   showMap();
+
+  // When the coach draws exercises, saved the same way
+  setCoachDrawings(me.coachDrawings);
+  const drawButtons = $$(root, '[data-coach-drawings]');
+  const showDrawings = () => drawButtons.forEach((b) => {
+    const on = state.coachDrawings === b.dataset.value;
+    b.classList.toggle('is-selected', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+  drawButtons.forEach((b) => b.addEventListener('click', async () => {
+    const before = state.coachDrawings;
+    setCoachDrawings(b.dataset.value);
+    showDrawings();
+    try {
+      await api.updateMyAccount({ coachDrawings: state.coachDrawings });
+    } catch (error) {
+      setCoachDrawings(before);
+      showDrawings();
+      showToast(error.message || 'Could not save. Try again.');
+    }
+  }));
+  showDrawings();
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     try {

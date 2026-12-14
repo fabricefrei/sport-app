@@ -92,3 +92,14 @@ def _no_muscle_check(request, monkeypatch):
         muscle_check._last_try.clear()
         return
     monkeypatch.setattr("app.services.muscle_check.check_program", lambda db, user: 0)
+
+
+@pytest.fixture(autouse=True)
+def _no_exercise_drawing(request, monkeypatch):
+    """Same for the poses the coach writes for a program's exercises without a drawing: off unless a test is
+    marked `exercise_drawing` (tests/test_exercise_drawing.py)."""
+    if "exercise_drawing" in request.keywords:
+        from app.services import exercise_drawing
+        exercise_drawing._last_try.clear()
+        return
+    monkeypatch.setattr("app.services.exercise_drawing.draw_program", lambda db, user: 0)

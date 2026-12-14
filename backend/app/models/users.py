@@ -15,6 +15,8 @@ class User(Timestamps, Base):
     password_hash: Mapped[str] = mapped_column(String(256))
     # The body map the muscle pictures use: "male" or "female" (Settings › Body map).
     body_map: Mapped[str] = mapped_column(String(8), default="male", server_default="male")
+    # When the coach draws an exercise: "off" never, "missing" where there is no drawing, "all" every exercise.
+    coach_drawings: Mapped[str] = mapped_column(String(8), default="missing", server_default="missing")
 
 
 class AuthSession(Base):

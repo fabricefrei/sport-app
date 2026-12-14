@@ -1,86 +1,196 @@
-// The coach's exercise drawing: one still pose of a 3D figure template, seen at an angle from
-// the front-right and drawn as black line art, so it sits next to the Everkinetic drawings.
-// An exercise stores only data, written once by the AI and validated like any other output:
-//   root       'standing' (feet on the floor) or 'seated' (hip fixed on a seat)
-//   keyframes  2 or more poses; the first is the start position, the last the end position.
-//              Segment angles in degrees in the side plane, from straight up, positive = forward.
-//              Optional <segment>Len (0.2–1) means the segment also points sideways out of the
-//              side plane by the remaining length (e.g. flared elbows).
-//   relative   segments whose angle is added to the torso angle (arms that move with the torso)
-//   equipment  load: barbell | dumbbell | cable; cable: {x, y} anchor in the side plane, or
-//              side: true for a cable coming from the side; bench: side-view polygons;
-//              grip: half-width between the hands (optional, sensible default per load)
-// Both arms and both legs move the same way (bilateral exercises).
+// The coach's exercise drawing: a jointed 3D figure, posed by joint angles and drawn as black line art
+// in the Everkinetic manner (one outline around the whole body, few inner strokes, a slightly uneven
+// line). An exercise stores only data (`rig`, checked by backend/app/schemas/rig.py):
+//   view       'front' (three-quarter front) | 'side' | 'back' (three-quarter back)
+//   fixed      the part that stays where it is between the two pictures: feet | hands | hips |
+//              upper_back | knees | left_foot | right_foot
+//   equipment  [{ type: mat | bench | barbell | dumbbell | pullup_bar, … }]
+//   start, end two poses. Angles in degrees; a joint that is left out stays straight.
+//              pelvis { pitch (forward +, lying on the back −90), turn, lean }
+//              spine  { bend (forward +), side, twist }     neck { bend, side, twist }
+//              hips | left_hip | right_hip { flex, out, turn }   knees { flex }   ankles { flex | flat }
+//              shoulders | left_shoulder | … { flex, out, turn }  elbows { flex }
+//              rest   { on: 'floor' } (lowest point on the floor) or { part, height, settle }:
+//                     that part lies at that height (a bench, a bar in the hands) and the body is
+//                     tipped until the `settle` part touches the floor.
+// The body is male or female (opts.body); the poses are the same for both.
 
-const NS = 'http://www.w3.org/2000/svg';
 const LEN = { shin: 64, thigh: 66, torso: 84, upperArm: 44, forearm: 40 };
-const YAW = (54 * Math.PI) / 180; // turned towards the viewer
-const PITCH = (9 * Math.PI) / 180; // seen slightly from above
-const C = Math.cos(YAW), S = Math.sin(YAW), CP = Math.cos(PITCH), SP = Math.sin(PITCH);
-const HIP_Z = 10.5, SHOULDER_Z = 21;
+let HIP_Z = 10.5, SHOULDER_Z = 23;
+const VIEWS = { front: 54, side: 30, back: -54 };
+const D = Math.PI / 180;
 
-const rad = (deg) => (deg * Math.PI) / 180;
-const dir = (deg) => ({ x: Math.sin(rad(deg)), y: -Math.cos(rad(deg)) });
+// ---------- vectors and frames ----------
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const lerp = (a, b, t) => a + (b - a) * t;
-const v3 = (x, y, z = 0) => ({ x, y, z });
-const plus = (a, b, k = 1) => v3(a.x + b.x * k, a.y + b.y * k, (a.z ?? 0) + (b.z ?? 0) * k);
 const f1 = (v) => v.toFixed(1);
+// A frame is [f, u, r]: where the part's front, its "towards the head" and its right side point.
+const ID = [[1, 0, 0], [0, -1, 0], [0, 0, 1]];
+const AX = { f: [1, 0, 0], u: [0, -1, 0], r: [0, 0, 1] };
+function rotVec(k, deg, v) {
+  const c = Math.cos(deg * D), s = Math.sin(deg * D);
+  return add(add([v[0] * c, v[1] * c, v[2] * c], cross(k, v), s), k, dot(k, v) * (1 - c));
+}
+const toWorld = (M, v) => add(add([M[0][0] * v[0], M[0][1] * v[0], M[0][2] * v[0]], M[1], -v[1]), M[2], v[2]);
+// rotate frame M about one of its own axes
+const turn = (M, axis, deg) => {
+  if (!deg) return M;
+  const k = axis === 'f' ? M[0] : axis === 'u' ? M[1] : M[2];
+  return M.map((v) => rotVec(k, deg, v));
+};
+const down = (M) => [-M[1][0], -M[1][1], -M[1][2]];
 
-// 3D → screen. depth grows towards the viewer.
-const depth = (p) => p.x * S + (p.z ?? 0) * C;
-const project = (p) => ({ x: p.x * C - (p.z ?? 0) * S, y: p.y * CP + depth(p) * SP });
+// ---------- pose: joint angles → joints in space ----------
+const J = (p, name, side) => ({ ...(p[`${name}s`] ?? {}), ...(p[`${side}_${name}`] ?? {}) });
 
-function el(name, attrs = {}) {
-  const node = document.createElementNS(NS, name);
-  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
-  return node;
+function spine(p) {
+  // frames and centres along the torso, t = 0 hip … 1 shoulder top; the bend sits in the waist
+  const sp = p.spine ?? {}, pe = p.pelvis ?? {};
+  let base = turn(turn(turn(ID, 'r', pe.pitch ?? 0), 'u', pe.turn ?? 0), 'f', -(pe.lean ?? 0));
+  const frameAt = (t) => {
+    const k = Math.min(1, Math.max(0, (t - 0.14) / 0.6));
+    const s = k * k * (3 - 2 * k);
+    return turn(turn(turn(base, 'r', (sp.bend ?? 0) * s), 'f', -(sp.side ?? 0) * s), 'u', (sp.twist ?? 0) * s);
+  };
+  const pts = []; let pos = [0, 0, 0];
+  const N = 60;
+  for (let i = 0; i <= N; i += 1) { const t = i / N; pts.push(pos); pos = add(pos, frameAt(t + 0.5 / N)[1], LEN.torso / N); }
+  const centre = (t) => {
+    if (t <= 0) return add([0, 0, 0], base[1], LEN.torso * t);
+    if (t >= 1) return add(pts[N], frameAt(1)[1], LEN.torso * (t - 1));
+    const x = t * N, i = Math.floor(x);
+    return add(pts[i], sub(pts[Math.min(N, i + 1)], pts[i]), x - i);
+  };
+  return { base, frameAt, centre };
 }
 
-// ---------- pose in the side plane, then 3D ----------
+function skeleton(p) {
+  const sp = spine(p);
+  const pelvis = sp.base, chest = sp.frameAt(1);
+  const sk = { sp, pelvis, chest, sides: {} };
+  const n = p.neck ?? {};
+  sk.neckFrame = turn(turn(turn(chest, 'r', n.bend ?? 0), 'f', -(n.side ?? 0)), 'u', n.twist ?? 0);
+  sk.shoulderTop = sp.centre(1);
+  sk.neckEnd = add(sk.shoulderTop, sk.neckFrame[1], 10);
+  sk.head = add(sk.neckEnd, sk.neckFrame[1], 12);
+  [['right', 1], ['left', -1]].forEach(([side, s]) => {
+    const h = J(p, 'hip', side), k = J(p, 'knee', side), a = J(p, 'ankle', side);
+    const sh = J(p, 'shoulder', side), e = J(p, 'elbow', side);
+    const thighF = turn(turn(turn(pelvis, 'r', -(h.flex ?? 0)), 'f', s * (h.out ?? 0)), 'u', s * (h.turn ?? 0));
+    const hip = add([0, 0, 0], pelvis[2], s * HIP_Z);
+    const knee = add(hip, down(thighF), LEN.thigh);
+    const shinF = turn(thighF, 'r', k.flex ?? 0);
+    const ankle = add(knee, down(shinF), LEN.shin);
+    let footF = turn(shinF, 'r', -(a.flex ?? 0));
+    if (a.flat) { // sole parallel to the floor
+      let f = unit([shinF[0][0], 0, shinF[0][2]]);
+      if (Math.hypot(shinF[0][0], shinF[0][2]) < 0.2) f = unit([-shinF[1][0] * Math.sign(shinF[0][1] || 1), 0, -shinF[1][2]]);
+      footF = [f, [0, -1, 0], unit(cross([0, -1, 0], f).map((v) => -v))];
+      if (dot(footF[2], shinF[2]) < 0) footF[2] = footF[2].map((v) => -v);
+    }
+    const armF = turn(turn(turn(chest, 'r', -(sh.flex ?? 0)), 'f', s * (sh.out ?? 0)), 'u', s * (sh.turn ?? 0));
+    const shoulder = add(sp.centre(1 - 7 / LEN.torso), chest[2], s * SHOULDER_Z);
+    const elbow = add(shoulder, down(armF), LEN.upperArm);
+    const foreF = turn(armF, 'r', -(e.flex ?? 0));
+    const hand = add(elbow, down(foreF), LEN.forearm);
+    sk.sides[side] = { s, hip, knee, ankle, shoulder, elbow, hand, thighF, shinF, footF, armF, foreF };
+  });
+  return sk;
+}
 
-function sidePose(rig, a) {
-  const ang = { ...a };
-  (rig.relative ?? []).forEach((s) => { ang[s] = (a[s] ?? 0) + a.torso; });
-  const len = (s) => LEN[s] * (a[`${s}Len`] ?? 1);
-  const at = (p, d, l) => ({ x: p.x + d.x * l, y: p.y + d.y * l });
-  let ankle, knee, hip;
-  if (rig.root === 'seated') {
-    hip = { x: 0, y: 0 };
-    knee = at(hip, dir(ang.thigh + 180), len('thigh'));
-    ankle = at(knee, dir(ang.shin + 180), len('shin'));
-  } else {
-    ankle = { x: 0, y: 0 };
-    knee = at(ankle, dir(ang.shin), len('shin'));
-    hip = at(knee, dir(ang.thigh), len('thigh'));
+// Torso cross-sections: [t, half-width, depth to the front, depth to the back]
+const TORSO_M = [
+  [-0.12, 15, 7, 10], [-0.04, 20, 10, 14], [0.06, 20.5, 11, 15.5], [0.2, 18.5, 11, 12.5], [0.36, 16.5, 11, 9.5],
+  [0.52, 18.5, 12.5, 10.5], [0.68, 22, 15, 12.5], [0.8, 24.5, 15.5, 13], [0.9, 25, 12.5, 12.5], [0.97, 21, 8.5, 10.5], [1.04, 11, 4.5, 6.5],
+];
+const TORSO_F = [
+  [-0.12, 15, 7, 10], [-0.04, 21, 10, 14.5], [0.06, 22, 11, 16], [0.2, 19.5, 10.5, 12.5], [0.36, 15.5, 9.5, 8.5],
+  [0.52, 15.5, 10.5, 9], [0.68, 17.5, 14.5, 10.5], [0.8, 19, 13.5, 11], [0.9, 19.5, 10.5, 10.5], [0.97, 16.5, 7, 9], [1.04, 8.5, 3.5, 5.5],
+];
+// The body can be switched; the poses stay the same.
+const MALE_LIMB = { thigh: 1.12, shin: 1.12, upperArm: 1.22, forearm: 1.2, neck: 1.2 };
+let TORSO = TORSO_M, LIMB = MALE_LIMB, FEMALE = false;
+function setBody(kind) {
+  FEMALE = kind === 'female';
+  TORSO = FEMALE ? TORSO_F : TORSO_M;
+  LIMB = FEMALE ? { thigh: 0.94, shin: 0.88, upperArm: 0.78, forearm: 0.8, neck: 0.82 } : MALE_LIMB;
+  HIP_Z = FEMALE ? 11.5 : 10.5; SHOULDER_Z = FEMALE ? 18 : 23;
+}
+const FOOT = [[-8, -7, 5], [-8, -7, -5], [24, -7, 4.5], [24, -7, -4.5], [27, -4, 3], [27, -4, -3], [22, -1, 4], [22, -1, -4],
+  [10, 4, 5], [10, 4, -5], [0, 8, 5], [0, 8, -5], [-9, 2, 4.5], [-9, 2, -4.5]];
+const sectionPoint = (sk, [t, w, df, db], a) => {
+  const M = sk.sp.frameAt(t), c = Math.cos(a), s = Math.sin(a);
+  return add(add(sk.sp.centre(t), M[0], c * (c >= 0 ? df : db)), M[2], s * w);
+};
+const footPoint = (j, [t, h, w]) => add(add(add(j.ankle, j.footF[0], t * 0.95), j.footF[1], h), j.footF[2], w * 1.05);
+
+// Points on the body surface, by part: used to stand the figure on the floor, a bench or a bar.
+function surface(sk) {
+  const out = { feet: [], knees: [], hands: [], hips: [], back: [], upper_back: [], head: [], other: [] };
+  Object.entries(sk.sides).forEach(([side, j]) => {
+    const feet = FOOT.map((q) => footPoint(j, q));
+    out.feet.push(...feet); out[`${side}_foot`] = feet;
+    const ball = (c, r) => [add(c, [0, r, 0]), add(c, [0, -r, 0])];
+    out.knees.push(...ball(j.knee, 11)); out[`${side}_knee`] = ball(j.knee, 11);
+    out.hands.push(...ball(j.hand, 5.5));
+    out.other.push(...ball(j.elbow, 7), ...ball(j.shoulder, 10));
+  });
+  TORSO.forEach((sec) => {
+    for (let k = 0; k < 12; k += 1) {
+      const p = sectionPoint(sk, sec, (k / 12) * Math.PI * 2);
+      (sec[0] <= 0.2 ? out.hips : sec[0] >= 0.6 && sec[0] <= 0.92 ? out.upper_back : out.back).push(p);
+    }
+  });
+  out.head.push(add(sk.head, [0, 14, 0]), add(sk.head, [0, -14, 0]));
+  return out;
+}
+const lowest = (pts) => Math.max(...pts.map((p) => p[1]));
+const centreOf = (pts) => pts.reduce((a, p) => add(a, p, 1 / pts.length), [0, 0, 0]);
+
+// Places a pose: the resting part goes onto its surface, an optional second contact is met by
+// tipping the whole body, and the fixed part sits at x = z = 0 so start and end line up.
+function place(rig, pose) {
+  const rest = pose.rest ?? { on: 'floor' };
+  const solveAt = (delta) => {
+    const p = { ...pose, pelvis: { ...(pose.pelvis ?? {}), pitch: (pose.pelvis?.pitch ?? 0) + delta } };
+    const sk = skeleton(p), sf = surface(sk);
+    const all = Object.values(sf).flat();
+    const dy = rest.part ? -(rest.height ?? 0) - (rest.part === 'hands' ? centreOf(sf.hands)[1] : lowest(sf[rest.part])) : -lowest(all);
+    return { p, sk, sf, dy, gap: rest.settle ? lowest(sf[rest.settle]) + dy : 0 };
+  };
+  let best = solveAt(0);
+  if (rest.settle) {
+    let lo = -40, hi = 40, prev = null, found = null;
+    for (let d = lo; d <= hi; d += 2) {
+      const g = solveAt(d).gap;
+      if (prev && Math.sign(prev.g) !== Math.sign(g) && (!found || Math.abs(d) < Math.abs(found[0]))) found = [prev.d, d];
+      prev = { d, g };
+    }
+    if (found) {
+      let [a, b] = found;
+      for (let i = 0; i < 20; i += 1) { const m = (a + b) / 2; if (Math.sign(solveAt(m).gap) === Math.sign(solveAt(a).gap)) a = m; else b = m; }
+      best = solveAt((a + b) / 2);
+    }
   }
-  const shoulderTop = at(hip, dir(ang.torso), LEN.torso);
-  const shoulder = at(hip, dir(ang.torso), LEN.torso - 7);
-  const headDeg = ang.torso * 0.6 + (a.head ?? 0);
-  const neckEnd = at(shoulderTop, dir(headDeg), 10);
-  const head = at(neckEnd, dir(headDeg), 12);
-  const elbow = at(shoulder, dir(ang.upperArm), len('upperArm'));
-  const hand = at(elbow, dir(ang.forearm), len('forearm'));
-  const footDir = rig.root === 'seated' ? dir(ang.shin + 90) : { x: 1, y: 0 };
-  return { ang, ankle, knee, hip, shoulderTop, shoulder, neckEnd, head, headDeg, elbow, hand, footDir, a };
+  const fixed = centreOf(best.sf[rig.fixed ?? 'feet']);
+  return { pose: best.p, offset: [-fixed[0], best.dy, -fixed[2]], gap: best.gap };
 }
 
-// One side of the body in 3D. side = +1 near (towards the viewer), −1 far.
-function sideJoints(rig, sp, side) {
-  const out = (s) => LEN[s] * Math.sqrt(Math.max(0, 1 - (sp.a[`${s}Len`] ?? 1) ** 2));
-  const shoulder = v3(sp.shoulder.x, sp.shoulder.y, side * SHOULDER_Z);
-  const elbow = v3(sp.elbow.x, sp.elbow.y, side * (SHOULDER_Z + out('upperArm')));
-  const load = rig.equipment?.load;
-  const grip = rig.equipment?.grip ?? (load === 'barbell' ? 31 : load === 'cable' ? 6 : null);
-  const handZ = grip == null ? elbow.z + side * out('forearm') : side * grip;
+// ---------- drawing ----------
+function camera(view) {
+  const yaw = VIEWS[view] ?? VIEWS.front, pitch = 9;
+  const C = Math.cos(yaw * D), S = Math.sin(yaw * D), CP = Math.cos(pitch * D), SP = Math.sin(pitch * D);
+  const dep = (p) => p[0] * S + p[2] * C;
   return {
-    hip: v3(sp.hip.x, sp.hip.y, side * HIP_Z),
-    knee: v3(sp.knee.x, sp.knee.y, side * (HIP_Z + 2)),
-    ankle: v3(sp.ankle.x, sp.ankle.y, side * (HIP_Z + 4)),
-    shoulder, elbow, hand: v3(sp.hand.x, sp.hand.y, handZ),
+    project: (p) => ({ x: p[0] * C - p[2] * S, y: p[1] * CP + dep(p) * SP }),
+    depth: (p) => dep(p) * CP - p[1] * SP,
+    toViewer: [S * CP, -SP, C * CP],
   };
 }
-
-// ---------- 2D helpers ----------
 
 function smoothClosed(pts) {
   const n = pts.length;
@@ -91,7 +201,6 @@ function smoothClosed(pts) {
   }
   return `${d} Z`;
 }
-
 function smoothOpen(pts) {
   if (pts.length < 2) return '';
   let d = `M${f1(pts[0].x)} ${f1(pts[0].y)}`;
@@ -101,21 +210,17 @@ function smoothOpen(pts) {
   }
   return d;
 }
-
 function hull(points) {
   const pts = points.slice().sort((a, b) => a.x - b.x || a.y - b.y);
-  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const cr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
   const lower = [], upper = [];
-  pts.forEach((p) => { while (lower.length >= 2 && cross(lower.at(-2), lower.at(-1), p) <= 0) lower.pop(); lower.push(p); });
-  pts.slice().reverse().forEach((p) => { while (upper.length >= 2 && cross(upper.at(-2), upper.at(-1), p) <= 0) upper.pop(); upper.push(p); });
+  pts.forEach((p) => { while (lower.length >= 2 && cr(lower.at(-2), lower.at(-1), p) <= 0) lower.pop(); lower.push(p); });
+  pts.slice().reverse().forEach((p) => { while (upper.length >= 2 && cr(upper.at(-2), upper.at(-1), p) <= 0) upper.pop(); upper.push(p); });
   return [...lower.slice(0, -1), ...upper.slice(0, -1)];
 }
-
 const polyPath = (pts) => `M${pts.map((p) => `${f1(p.x)} ${f1(p.y)}`).join(' L')} Z`;
 
-// ---------- limbs ----------
-
-// Muscular outlines: [t from the first joint, half-width on the front, on the back].
+// Muscular limb outlines: [t from the first joint, half-width on the front, on the back]
 const PROFILE = {
   thigh: [[0, 7.5, 7.5], [0.14, 9, 8.5], [0.42, 12.5, 10.5], [0.72, 13.5, 12.5], [1, 12.5, 14]],
   shin: [[0, 4.5, 5], [0.3, 5, 6.5], [0.6, 6, 10], [0.84, 6.5, 8.5], [1, 7.5, 7.5]],
@@ -123,349 +228,292 @@ const PROFILE = {
   forearm: [[0, 6, 6.5], [0.25, 7.5, 7], [0.6, 5.5, 5], [1, 4.2, 4.2]],
   neck: [[0, 7.5, 7.5], [1, 6.5, 6.5]],
 };
-// Muscle and contour lines drawn inside each limb: lists of [t, across] (across > 0 = front).
+// few inner strokes, as in Everkinetic: one per muscle group at most
 const LIMB_LINES = {
-  thigh: [
-    [[0.08, 2], [0.2, 6], [0.3, 8]], // inner quad teardrop above the knee
-    [[0.22, 1], [0.5, 3], [0.82, 4]], // line between the quad heads
-    [[0.25, -3], [0.55, -5.5], [0.8, -6]], // hamstring edge
-  ],
-  shin: [[[0.35, -1], [0.6, -4], [0.82, -3]], [[0.2, 2], [0.55, 2.5], [0.85, 2]]],
-  upperArm: [
-    [[0.05, -8], [0.22, -1], [0.3, 7]], // lower edge of the deltoid
-    [[0.4, 0.5], [0.62, 0.5], [0.84, 0]], // biceps / triceps split
-  ],
-  forearm: [[[0.1, 2], [0.3, 2.5], [0.5, 1.2]]],
+  thigh: [[[0.24, 1.5], [0.5, 3], [0.74, 3.5]]],
+  shin: [[[0.42, -2], [0.62, -4], [0.8, -3]]],
+  upperArm: [[[0.06, -7], [0.2, -1], [0.28, 6]]],
+  forearm: [],
 };
-const FRONT_SIGN = { shin: 1, thigh: 1, neck: 1, upperArm: -1, forearm: -1 };
 
-// Screen frame of a limb between two 3D joints. The front side is the projected side-plane normal.
-function limbFrame(a3, b3, seg) {
-  const a = project(a3), b = project(b3);
-  const L = Math.hypot(b.x - a.x, b.y - a.y) || 0.001;
-  const u = { x: (b.x - a.x) / L, y: (b.y - a.y) / L };
-  const n = { x: -u.y, y: u.x };
-  // side-plane direction of the segment and its front normal
-  const sx = b3.x - a3.x, sy = b3.y - a3.y;
-  const sl = Math.hypot(sx, sy) || 0.001;
-  const fSide = { x: (-sy / sl) * FRONT_SIGN[seg], y: (sx / sl) * FRONT_SIGN[seg] };
-  // the side normal (-u.y,u.x) of an upward segment (0,-1) is (1,0) = forward
-  const fScreen = project(v3(fSide.x, fSide.y, 0));
-  const sign = fScreen.x * n.x + fScreen.y * n.y >= 0 ? 1 : -1;
-  const front = { x: n.x * sign, y: n.y * sign };
-  return { L, at: (t, across) => ({ x: a.x + u.x * L * t + front.x * across, y: a.y + u.y * L * t + front.y * across }) };
-}
+let clipCount = 0;
+function draw(rig, pose, offset, view) {
+  const cam = camera(view);
+  const sk = skeleton(pose);
+  const mv = (p) => add(p, offset);
+  const P = (p) => cam.project(mv(p));
+  const Pd = (v) => cam.project(v); // direction only
+  const items = []; // { key, svg }
+  const pts = []; // for the view box
+  // outlines get a second, shifted stroke: lines grow heavier on the lower right, like a brush
+  const path = (cls, d) => (d ? `${/lf-part|lf-eq/.test(cls) ? `<path class="lf-brush" d="${d}" transform="translate(0.45 0.6)"/>` : ''}<path class="${cls}" d="${d}"/>` : '');
+  const push = (key, ...svgs) => items.push({ key, svg: svgs.join('') });
+  const depthOf = (...ps) => ps.reduce((a, p) => a + cam.depth(mv(p)), 0) / ps.length;
 
-function limbOutline(a3, b3, seg, from = 0, to = 1, extra = 0) {
-  const { at, L } = limbFrame(a3, b3, seg);
-  const prof = PROFILE[seg];
-  const width = (t, k) => {
-    for (let i = 1; i < prof.length; i += 1) {
-      if (t <= prof[i][0]) return lerp(prof[i - 1][k], prof[i][k], (t - prof[i - 1][0]) / (prof[i][0] - prof[i - 1][0])) + extra;
-    }
-    return prof.at(-1)[k] + extra;
-  };
-  const ts = [from, ...prof.map((q) => q[0]).filter((t) => t > from && t < to), to];
-  const capA = from === 0 ? (width(0, 1) + width(0, 2)) / 2 / L : 0;
-  const capB = to === 1 ? (width(1, 1) + width(1, 2)) / 2 / L : 0;
-  return smoothClosed([
-    ...ts.map((t) => at(t, width(t, 1))),
-    at(to + capB * 0.9, 0),
-    ...ts.slice().reverse().map((t) => at(t, -width(t, 2))),
-    at(from - capA * 0.9, 0),
-  ]);
-}
-
-function limbLines(a3, b3, seg) {
-  const { at, L } = limbFrame(a3, b3, seg);
-  if (L < 14) return ''; // pointing at the viewer: no room for lines
-  return (LIMB_LINES[seg] ?? []).map((line) => smoothOpen(line.map(([t, across]) => at(t, across)))).join(' ');
-}
-
-// ---------- torso: stacked cross-sections ----------
-
-// [t along hip → shoulder top, half-width, depth to the front, depth to the back]
-const TORSO = [
-  [-0.12, 15, 7, 10], [-0.04, 20, 10, 14], [0.06, 20.5, 11, 15.5], [0.2, 18.5, 11, 12.5], [0.36, 17, 11, 9.5],
-  [0.52, 18.5, 12, 10.5], [0.68, 21, 14, 12], [0.8, 22.5, 14.5, 12.5], [0.9, 23, 12, 12], [0.97, 19.5, 8, 10], [1.04, 9.5, 4, 6],
-];
-const SHORTS = TORSO.filter(([t]) => t <= 0.2).map(([t, w, df, db]) => [t, w + 1.5, df + 1.2, db + 1.2]).concat([[0.24, 19.5, 12.2, 13.7]]);
-
-function torsoFrame(sp) {
-  const L = Math.hypot(sp.shoulderTop.x - sp.hip.x, sp.shoulderTop.y - sp.hip.y);
-  const u = v3((sp.shoulderTop.x - sp.hip.x) / L, (sp.shoulderTop.y - sp.hip.y) / L, 0);
-  const f = v3(-u.y, u.x, 0);
-  const z = v3(0, 0, 1);
-  // point at height t, angle a (0 = front centre, +90° = near side), on a section [w, df, db]
-  const point = (t, a, w, df, db) => {
-    const c = Math.cos(a), s = Math.sin(a);
-    return plus(plus(plus(v3(sp.hip.x, sp.hip.y, 0), u, L * t), f, c * (c >= 0 ? df : db)), z, s * w);
-  };
-  const normal = (a, w, df, db) => {
-    const c = Math.cos(a), s = Math.sin(a);
-    return plus(v3(f.x * c * w, f.y * c * w, 0), z, s * (c >= 0 ? df : db));
-  };
-  return { u, f, L, point, normal };
-}
-
-function sectionHull(sp, sections) {
-  const tf = torsoFrame(sp);
-  const a0 = project(plus(v3(sp.hip.x, sp.hip.y, 0), tf.u, 0));
-  const a1 = project(plus(v3(sp.hip.x, sp.hip.y, 0), tf.u, tf.L));
-  const ax = { x: a1.x - a0.x, y: a1.y - a0.y };
-  const al = Math.hypot(ax.x, ax.y) || 1;
-  const axis = { x: ax.x / al, y: ax.y / al };
-  const perp = { x: -axis.y, y: axis.x };
-  const left = [], right = [];
-  let bottom = null, top = null;
-  sections.forEach(([t, w, df, db], i) => {
-    let lo = null, hi = null;
-    for (let k = 0; k < 36; k += 1) {
-      const q = project(tf.point(t, (k / 36) * Math.PI * 2, w, df, db));
-      const s = q.x * perp.x + q.y * perp.y;
-      const along = q.x * axis.x + q.y * axis.y;
-      if (!lo || s < lo.s) lo = { s, q };
-      if (!hi || s > hi.s) hi = { s, q };
-      if (i === 0 && (!bottom || along < bottom.along)) bottom = { along, q };
-      if (i === sections.length - 1 && (!top || along > top.along)) top = { along, q };
-    }
-    left.push(lo.q); right.push(hi.q);
-  });
-  return smoothClosed([bottom.q, ...left, top.q, ...right.reverse()]);
-}
-
-// Surface lines on the torso (chest, abs, collarbones, obliques), drawn only where they face the viewer.
-const VIEW = v3(S, 0, C);
-function sectionAt(t) {
-  for (let i = 1; i < TORSO.length; i += 1) {
-    if (t <= TORSO[i][0]) {
-      const k = (t - TORSO[i - 1][0]) / (TORSO[i][0] - TORSO[i - 1][0]);
-      return [1, 2, 3].map((j) => lerp(TORSO[i - 1][j], TORSO[i][j], k));
-    }
-  }
-  return TORSO.at(-1).slice(1);
-}
-function torsoLines(sp) {
-  const tf = torsoFrame(sp);
-  const visible = (t, a) => {
-    const [w, df, db] = sectionAt(t);
-    const n = tf.normal(a, w, df, db);
-    return (n.x * VIEW.x + n.z * VIEW.z) / Math.hypot(n.x, n.y, n.z) > 0.12;
-  };
-  const curve = (pts) => {
-    const shown = pts.filter(([t, a]) => visible(t, a));
-    if (shown.length < 2) return '';
-    return smoothOpen(shown.map(([t, a, inset = 0]) => {
-      const [w, df, db] = sectionAt(t);
-      return project(tf.point(t, a, w - inset, df - inset, db - inset));
-    }));
-  };
-  const D = Math.PI / 180;
-  const lines = [];
-  [1, -1].forEach((side) => {
-    // lower edge of the chest muscle, from the armpit to the breastbone
-    lines.push(curve([[0.86, side * 80 * D], [0.74, side * 58 * D], [0.69, side * 30 * D], [0.71, side * 6 * D]]));
-    // collarbone
-    lines.push(curve([[0.99, side * 6 * D, 1.5], [1.0, side * 40 * D, 1], [0.97, side * 75 * D, 1]]));
-    // oblique edge of the abs
-    lines.push(curve([[0.62, side * 30 * D], [0.44, side * 34 * D], [0.24, side * 26 * D], [0.1, side * 12 * D]]));
-    // serratus / side of the ribcage
-    lines.push(curve([[0.7, side * 88 * D], [0.6, side * 80 * D], [0.5, side * 78 * D]]));
-  });
-  lines.push(curve([[0.62, 0], [0.45, 0], [0.24, 0]])); // centre line of the abs
-  [0.54, 0.44, 0.34].forEach((t) => lines.push(curve([[t, -24 * D], [t + 0.01, 0], [t, 24 * D]])));
-  return lines.filter(Boolean).join(' ');
-}
-
-// ---------- head, hands, feet ----------
-
-function headParts(sp) {
-  const up = dir(sp.headDeg);
-  const fw = { x: -up.y, y: up.x };
-  const c = v3(sp.head.x, sp.head.y, 0);
-  const at = (f, u, z) => v3(c.x + fw.x * f + up.x * u, c.y + fw.y * f + up.y * u, z);
-  const pts = [];
-  for (let i = 0; i < 14; i += 1) {
-    for (let j = 1; j < 8; j += 1) {
-      const th = (i / 14) * Math.PI * 2, ph = (j / 8) * Math.PI;
-      pts.push(project(at(Math.cos(th) * Math.sin(ph) * 12.5, Math.cos(ph) * 14.5, Math.sin(th) * Math.sin(ph) * 11.5)));
-    }
-  }
-  [[9, -11, 4], [9, -11, -4], [11, -6, 6], [11, -6, -6], [13.5, 0, 0], [12, 3, 0]].forEach(([f, u, z]) => pts.push(project(at(f, u, z))));
-  const outline = smoothClosed(hull(pts));
-  const ear = smoothClosed(Array.from({ length: 8 }, (_, i) => {
-    const a = (i / 8) * Math.PI * 2;
-    return project(at(-1.5 + Math.cos(a) * 3, -1 + Math.sin(a) * 4.5, 11.2));
-  }));
-  const jaw = smoothOpen([project(at(-1, -6, 10.5)), project(at(5, -10, 8)), project(at(9.5, -11.5, 3))]);
-  return { outline, lines: `${ear} ${jaw}` };
-}
-
-function handPath(h) {
-  const c = project(h);
-  return smoothClosed(Array.from({ length: 8 }, (_, i) => {
-    const a = (i / 8) * Math.PI * 2;
-    return { x: c.x + Math.cos(a) * 6, y: c.y + Math.sin(a) * 5.5 };
-  }));
-}
-
-function footParts(sp, j) {
-  const along = v3(sp.footDir.x, sp.footDir.y, 0);
-  const up = v3(along.y, -along.x, 0);
-  const at = (t, h, w) => plus(plus(plus(j.ankle, along, t), up, h), v3(0, 0, 1), w);
-  const pts = [];
-  [[-8, -7, 5], [-8, -7, -5], [24, -7, 4.5], [24, -7, -4.5], [27, -4, 3], [27, -4, -3], [22, -1, 4], [22, -1, -4],
-    [10, 4, 5], [10, 4, -5], [0, 8, 5], [0, 8, -5], [-9, 2, 4.5], [-9, 2, -4.5]].forEach(([t, h, w]) => pts.push(project(at(t, h, w))));
-  const side = Math.sign(j.ankle.z) || 1;
-  const sole = smoothOpen([project(at(-8.5, -4, side * 5)), project(at(10, -4.5, side * 5)), project(at(26, -4, side * 3))]);
-  return { outline: smoothClosed(hull(pts)), lines: sole };
-}
-
-// ---------- equipment ----------
-
-function disk(center, r, normal = 'z') {
-  return smoothClosed(Array.from({ length: 16 }, (_, i) => {
-    const a = (i / 16) * Math.PI * 2;
-    const p = normal === 'z'
-      ? v3(center.x + Math.cos(a) * r, center.y + Math.sin(a) * r, center.z)
-      : v3(center.x, center.y + Math.sin(a) * r, center.z + Math.cos(a) * r);
-    return project(p);
-  }));
-}
-
-function barPath(a3, b3, r) {
-  const a = project(a3), b = project(b3);
-  const L = Math.hypot(b.x - a.x, b.y - a.y) || 0.001;
-  const n = { x: (-(b.y - a.y) / L) * r, y: ((b.x - a.x) / L) * r };
-  return polyPath([{ x: a.x + n.x, y: a.y + n.y }, { x: b.x + n.x, y: b.y + n.y }, { x: b.x - n.x, y: b.y - n.y }, { x: a.x - n.x, y: a.y - n.y }]);
-}
-
-function prism(poly, z0, z1) {
-  const far = poly.map(([x, y]) => project(v3(x, y, z0)));
-  const near = poly.map(([x, y]) => project(v3(x, y, z1)));
-  return { outline: polyPath(hull([...far, ...near])), face: polyPath(near) };
-}
-
-// ---------- drawing ----------
-
-let count = 0;
-
-function drawPose(rig, key) {
-  const sp = sidePose(rig, key);
-  const near = sideJoints(rig, sp, 1);
-  const far = sideJoints(rig, sp, -1);
-  const eq = rig.equipment ?? {};
-  const parts = []; // [class, d]
-  const part = (d) => parts.push(['lf-part', d]);
-  const line = (d) => d && parts.push(['lf-line', d]);
-  const eqPart = (d) => parts.push(['lf-eq', d]);
-
-  // bench and machine behind the body
-  (eq.bench ?? []).forEach((poly) => { const p = prism(poly, -16, 16); eqPart(p.outline); parts.push(['lf-eq-edge', p.face]); });
-  let anchor = null;
-  if (eq.cable) {
-    anchor = eq.cable.side ? v3(sp.hand.x + 6, eq.cable.y, -95) : v3(eq.cable.x, eq.cable.y, 0);
-    const floor = rig.root === 'seated' ? (eq.floor ?? 60) : 7;
-    const top = Math.min(anchor.y, floor) - 28;
-    const box = [[anchor.x - 6, top], [anchor.x + 6, top], [anchor.x + 6, floor], [anchor.x - 6, floor]];
-    const post = prism(box, anchor.z - 6, anchor.z + 6);
-    eqPart(post.outline); parts.push(['lf-eq-edge', post.face]);
-    eqPart(disk(plus(anchor, v3(0, 0, 0)), 6.5, eq.cable.side ? 'z' : 'x'));
-  }
-
-  const handsBehind = sp.hand.x < sp.shoulder.x - 4 && eq.load === 'barbell';
-  const plate = (side) => {
-    const c = v3(sp.hand.x, sp.hand.y, side * 50);
-    eqPart(disk(c, 20)); line(disk(c, 12.5)); eqPart(disk(c, 3.5));
-  };
-  const bar = () => eqPart(barPath(v3(sp.hand.x, sp.hand.y, -64), v3(sp.hand.x, sp.hand.y, 64), 2));
-  const dumbbell = (h, side) => {
-    const a = plus(h, v3(0, 0, -side * 12)), b = plus(h, v3(0, 0, side * 12));
-    eqPart(barPath(a, b, 2.2));
-    eqPart(disk(a, 8)); eqPart(disk(b, 8));
-  };
-
-  const torsoDepth = depth(v3(sp.shoulder.x, sp.shoulder.y, 0));
-  const arm = (j, which) => {
-    const segs = [
-      ['upperArm', j.shoulder, j.elbow],
-      ['forearm', j.elbow, j.hand],
-    ];
-    segs.forEach(([seg, a, b]) => {
-      const inFront = (depth(a) + depth(b)) / 2 > torsoDepth;
-      if (which === 'all' || (which === 'front') === inFront) {
-        part(limbOutline(a, b, seg)); line(limbLines(a, b, seg));
+  function limb(a3, b3, seg, front3, from = 0, to = 1, extra = 0) {
+    const a = P(a3), b = P(b3);
+    pts.push(a, b);
+    const L = Math.hypot(b.x - a.x, b.y - a.y) || 0.001;
+    const u = { x: (b.x - a.x) / L, y: (b.y - a.y) / L }, n = { x: -u.y, y: u.x };
+    const fs = Pd(front3);
+    const w = Math.max(-1, Math.min(1, fs.x * n.x + fs.y * n.y)); // how far the front faces the +n side
+    const at = (t, across) => ({ x: a.x + u.x * L * t + n.x * across, y: a.y + u.y * L * t + n.y * across });
+    const prof = PROFILE[seg];
+    const half = (t, k) => {
+      let v = prof.at(-1)[k];
+      for (let i = 1; i < prof.length; i += 1) {
+        if (t <= prof[i][0]) { v = lerp(prof[i - 1][k], prof[i][k], (t - prof[i - 1][0]) / (prof[i][0] - prof[i - 1][0])); break; }
       }
+      return v * LIMB[seg];
+    };
+    const side = (t, sgn) => { const fr = half(t, 1), bk = half(t, 2); return (fr + bk) / 2 + sgn * w * (fr - bk) / 2 + extra; };
+    const ts = [from, ...prof.map((q) => q[0]).filter((t) => t > from && t < to), to];
+    const capA = from === 0 ? side(0, 0) / L : 0, capB = to === 1 ? side(1, 0) / L : 0;
+    const outline = smoothClosed([
+      ...ts.map((t) => at(t, side(t, 1))), at(to + capB * 0.9, 0),
+      ...ts.slice().reverse().map((t) => at(t, -side(t, -1))), at(from - capA * 0.9, 0),
+    ]);
+    const lines = L < 16 || Math.abs(w) < 0.25 ? '' : (LIMB_LINES[seg] ?? []).map((ln) => smoothOpen(ln.map(([t, ac]) => at(t, ac * w)))).join(' ');
+    const cross = (t, over = 1.2) => smoothOpen([at(t, side(t, 1) + over), at(t + 0.015, 0), at(t, -side(t, -1) - over)]);
+    return { outline, lines, cross };
+  }
+  const part = (o) => path('lf-part', o.outline) + path('lf-line', o.lines);
+  const patch = (dA, dB) => { clipCount += 1; return `<clipPath id="lfc${clipCount}"><path d="${dB}"/></clipPath><path class="lf-patch" d="${dA}" clip-path="url(#lfc${clipCount})"/>`; };
+
+  // torso: silhouette of the stacked sections
+  function sections(list) {
+    const ring = list.map((sec) => Array.from({ length: 36 }, (_, k) => P(sectionPoint(sk, sec, (k / 36) * Math.PI * 2))));
+    const a0 = P(sk.sp.centre(list[0][0])), a1 = P(sk.sp.centre(list.at(-1)[0]));
+    const len3 = LEN.torso * (list.at(-1)[0] - list[0][0]);
+    if (Math.hypot(a1.x - a0.x, a1.y - a0.y) < len3 * 0.45) return smoothClosed(hull(ring.flat()));
+    const left = [], right = [];
+    let bottom = null, top = null;
+    ring.forEach((r, i) => {
+      const c0 = P(sk.sp.centre(list[i][0] - 0.03)), c1 = P(sk.sp.centre(list[i][0] + 0.03));
+      const al = Math.hypot(c1.x - c0.x, c1.y - c0.y) || 1;
+      const ax = { x: (c1.x - c0.x) / al, y: (c1.y - c0.y) / al }, pp = { x: -ax.y, y: ax.x };
+      let lo = null, hi = null;
+      r.forEach((q) => {
+        const s = q.x * pp.x + q.y * pp.y, along = q.x * ax.x + q.y * ax.y;
+        if (!lo || s < lo.s) lo = { s, q };
+        if (!hi || s > hi.s) hi = { s, q };
+        if (i === 0 && (!bottom || along < bottom.along)) bottom = { along, q };
+        if (i === ring.length - 1 && (!top || along > top.along)) top = { along, q };
+      });
+      left.push(lo.q); right.push(hi.q);
     });
-    const handFront = depth(j.hand) > torsoDepth;
-    if (which === 'all' || (which === 'front') === handFront) part(handPath(j.hand));
-  };
-  const leg = (j) => {
-    part(limbOutline(j.knee, j.hip, 'thigh')); line(limbLines(j.knee, j.hip, 'thigh'));
-    parts.push(['lf-part lf-cloth', limbOutline(j.knee, j.hip, 'thigh', 0.62, 0.93, 1.2)]);
-    part(limbOutline(j.ankle, j.knee, 'shin')); line(limbLines(j.ankle, j.knee, 'shin'));
-    const foot = footParts(sp, j); part(foot.outline); line(foot.lines);
-  };
-
-  if (eq.load === 'barbell') plate(-1);
-  if (eq.load === 'dumbbell' && depth(far.hand) <= torsoDepth) dumbbell(far.hand, -1);
-  arm(far, 'back');
-  leg(far);
-  if (handsBehind) bar();
-  part(limbOutline(v3(sp.shoulderTop.x, sp.shoulderTop.y, 0), v3(sp.neckEnd.x, sp.neckEnd.y, 0), 'neck'));
-  part(sectionHull(sp, TORSO));
-  line(torsoLines(sp));
-  const head = headParts(sp); part(head.outline); line(head.lines);
-  parts.push(['lf-part lf-cloth', sectionHull(sp, SHORTS)]);
-  leg(near);
-  arm(far, 'front');
-  if (eq.load === 'dumbbell' && depth(far.hand) > torsoDepth) dumbbell(far.hand, -1);
-  if (eq.load === 'barbell' && !handsBehind) bar();
-  if (anchor) {
-    const hands = v3((near.hand.x + far.hand.x) / 2, (near.hand.y + far.hand.y) / 2, (near.hand.z + far.hand.z) / 2);
-    const a = project(anchor), h = project(hands);
-    parts.push(['lf-cable', `M${f1(a.x)} ${f1(a.y)} L${f1(h.x)} ${f1(h.y)}`]);
+    pts.push(...left, ...right);
+    return smoothClosed([bottom.q, ...left, top.q, ...right.reverse()]);
   }
-  arm(near, 'all');
-  if (eq.load === 'dumbbell') dumbbell(near.hand, 1);
-  if (eq.load === 'barbell') plate(1);
-  if (eq.load === 'cable') eqPart(barPath(plus(near.hand, v3(0, -2, 3)), plus(far.hand, v3(0, -2, -3)), 2.5));
-
-  // points for fitting the view box
-  const pts = [near, far].flatMap((j) => [j.ankle, j.knee, j.hip, j.shoulder, j.elbow, j.hand]).map(project);
-  pts.push(project(v3(sp.head.x, sp.head.y - 16, 0)), project(v3(sp.ankle.x + 26, sp.ankle.y + 7, HIP_Z)), project(v3(sp.ankle.x - 9, sp.ankle.y + 7, -HIP_Z)));
-  if (eq.load === 'barbell') [-1, 1].forEach((s) => pts.push(project(v3(sp.hand.x, sp.hand.y - 21, s * 64)), project(v3(sp.hand.x, sp.hand.y + 21, s * 64))));
-  (eq.bench ?? []).flat().forEach(([x, y]) => [-16, 16].forEach((z) => pts.push(project(v3(x, y, z)))));
-  if (anchor) {
-    const floor = rig.root === 'seated' ? (eq.floor ?? 60) : 7;
-    [-6, 6].forEach((dz) => pts.push(project(v3(anchor.x, Math.min(anchor.y, 0) - 28, anchor.z + dz)), project(v3(anchor.x + 6, floor, anchor.z + dz))));
+  const secAt = (t) => {
+    for (let i = 1; i < TORSO.length; i += 1) {
+      if (t <= TORSO[i][0]) { const k = (t - TORSO[i - 1][0]) / (TORSO[i][0] - TORSO[i - 1][0]); return [t, ...[1, 2, 3].map((j) => lerp(TORSO[i - 1][j], TORSO[i][j], k))]; }
+    }
+    return [t, ...TORSO.at(-1).slice(1)];
+  };
+  function torsoLines() {
+    const seen = (t, a) => {
+      const M = sk.sp.frameAt(t), [, w, df, db] = secAt(t), c = Math.cos(a), s = Math.sin(a);
+      const n = unit(add([0, 0, 0].map((_, i) => M[0][i] * c * w), M[2], s * (c >= 0 ? df : db)));
+      return dot(n, cam.toViewer) > 0.14;
+    };
+    const curve = (list) => {
+      const shown = list.filter(([t, a]) => seen(t, a));
+      if (shown.length < 2 || shown.length < list.length - 1) return '';
+      return smoothOpen(shown.map(([t, a, inset = 0]) => { const [, w, df, db] = secAt(t); return P(sectionPoint(sk, [t, w - inset, df - inset, db - inset], a)); }));
+    };
+    const out = [];
+    [1, -1].forEach((s) => {
+      if (!FEMALE) out.push(curve([[0.86, s * 80 * D], [0.74, s * 58 * D], [0.69, s * 30 * D], [0.71, s * 6 * D]])); // chest
+      if (!FEMALE) out.push(curve([[0.62, s * 30 * D], [0.44, s * 34 * D], [0.24, s * 26 * D], [0.1, s * 12 * D]])); // abs edge
+    });
+    out.push(curve(FEMALE ? [[0.5, 0], [0.4, 0], [0.3, 0]] : [[0.62, 0], [0.45, 0], [0.24, 0]]));
+    if (!FEMALE) [0.5, 0.38].forEach((t) => [1, -1].forEach((s) => out.push(curve([[t, s * 8 * D], [t + 0.008, s * 22 * D]]))));
+    out.push(curve([[0.94, Math.PI], [0.7, Math.PI], [0.45, Math.PI], [0.22, Math.PI]])); // spine
+    return out.filter(Boolean).join(' ');
   }
-  return { parts, pts };
+
+  const torsoKey = depthOf(sk.sp.centre(0.15), sk.sp.centre(0.5), sk.sp.centre(0.85));
+  const neck = limb(sk.shoulderTop, sk.neckEnd, 'neck', sk.chest[0]);
+  const torsoD = sections(TORSO);
+  // clothes are drawn as their edges only: a line around the body where the cloth ends
+  const band = (t) => {
+    const sec = secAt(t), M = sk.sp.frameAt(t), run = [];
+    let best = [];
+    for (let k = -180; k <= 180; k += 12) {
+      const a = k * D, c = Math.cos(a), sn = Math.sin(a);
+      const n = unit(add([0, 0, 0].map((_, i) => M[0][i] * c * sec[1]), M[2], sn * (c >= 0 ? sec[2] : sec[3])));
+      if (dot(n, cam.toViewer) > -0.05) run.push(P(sectionPoint(sk, sec, a)));
+      else { if (run.length > best.length) best = run.slice(); run.length = 0; }
+    }
+    if (run.length > best.length) best = run;
+    return best.length > 2 ? smoothOpen(best) : '';
+  };
+  push(torsoKey, path('lf-part', neck.outline), path('lf-part', torsoD), patch(neck.outline, torsoD), path('lf-line', torsoLines()),
+    path('lf-line lf-hem', band(0.21)), FEMALE ? path('lf-line lf-hem', band(0.6)) : '');
+
+  // head
+  {
+    const H = sk.neckFrame, c = sk.head;
+    const at = (f, u, z) => add(add(add(c, H[0], f), H[1], u), H[2], z);
+    const hp = [];
+    for (let i = 0; i < 14; i += 1) for (let j = 1; j < 8; j += 1) {
+      const th = (i / 14) * Math.PI * 2, ph = (j / 8) * Math.PI;
+      hp.push(P(at(Math.cos(th) * Math.sin(ph) * 12.5, Math.cos(ph) * 14.5, Math.sin(th) * Math.sin(ph) * 11.5)));
+    }
+    [[9, -11, 4], [9, -11, -4], [11, -6, 6], [11, -6, -6], [13.5, 0, 0], [12, 3, 0]].forEach(([f, u, z]) => hp.push(P(at(f, u, z))));
+    pts.push(...hp);
+    const sideSeen = dot(H[2], cam.toViewer), s = Math.sign(sideSeen) || 1;
+    let lines = '';
+    if (Math.abs(sideSeen) > 0.25) {
+      if (dot(H[0], cam.toViewer) > -0.5) lines += `${smoothOpen([P(at(-1, -6, s * 10.5)), P(at(5, -10, s * 8)), P(at(9.5, -11.5, s * 3))])}`;
+    }
+    if (FEMALE) { // hair tied in a bun at the back of the head
+      const bun = [];
+      for (let i = 0; i < 10; i += 1) for (let j = 1; j < 5; j += 1) {
+        const th = (i / 10) * Math.PI * 2, ph = (j / 5) * Math.PI;
+        bun.push(P(at(-13.5 + Math.cos(th) * Math.sin(ph) * 6, 7 + Math.cos(ph) * 6, Math.sin(th) * Math.sin(ph) * 6)));
+      }
+      pts.push(...bun);
+      push(depthOf(at(-13.5, 7, 0)) + (dot(H[0], cam.toViewer) > 0 ? 3 : 5), path('lf-part', smoothClosed(hull(bun))));
+      if (Math.abs(sideSeen) > 0.25) lines += ` ${smoothOpen([P(at(9, 9, s * 6)), P(at(2, 8, s * 11)), P(at(-4, 2, s * 11.3)), P(at(-9, -6, s * 8))])}`;
+    }
+    push(depthOf(c) + 4, path('lf-part', smoothClosed(hull(hp))), path('lf-line', lines));
+  }
+
+  // limbs
+  Object.values(sk.sides).forEach((j) => {
+    const neg = (v) => v.map((x) => -x);
+    const thigh = limb(j.knee, j.hip, 'thigh', j.thighF[0]);
+    const shin = limb(j.ankle, j.knee, 'shin', j.shinF[0]);
+    const kThigh = depthOf(j.hip, j.knee), kShin = depthOf(j.knee, j.ankle);
+    push(kThigh, part(thigh));
+    push(Math.max(kThigh, torsoKey) + 0.02, patch(thigh.outline, torsoD), path('lf-line lf-hem', thigh.cross(FEMALE ? 0.7 : 0.5)));
+    push(kShin, part(shin));
+    push(Math.max(kThigh, kShin) + 0.01, patch(thigh.outline, shin.outline));
+    const fp = FOOT.map((q) => P(footPoint(j, q)));
+    pts.push(...fp);
+    const fs = Math.sign(dot(j.footF[2], cam.toViewer)) || 1;
+    const sole = smoothOpen([[-8.5, -4, fs * 5], [10, -4.5, fs * 5], [26, -4, fs * 3]].map((q) => P(footPoint(j, q))));
+    push(depthOf(j.ankle, footPoint(j, [20, -3, 0])) + 0.5, path('lf-part', smoothClosed(hull(fp))), path('lf-line', sole));
+    const upper = limb(j.shoulder, j.elbow, 'upperArm', neg(j.armF[0]));
+    const fore = limb(j.elbow, j.hand, 'forearm', neg(j.foreF[0]));
+    const kUp = depthOf(j.shoulder, j.elbow), kFo = depthOf(j.elbow, j.hand);
+    push(kUp, part(upper)); push(kFo, part(fore));
+    push(Math.max(kUp, kFo) + 0.01, patch(upper.outline, fore.outline));
+    const h = P(j.hand);
+    push(depthOf(j.hand) + 1.5, path('lf-part', smoothClosed(Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return { x: h.x + Math.cos(a) * 7.6, y: h.y + Math.sin(a) * 7 }; }))));
+  });
+
+  // equipment (positions are in the same space as the placed figure)
+  const W = (p) => cam.project(p);
+  const box = (x0, x1, y0, y1, z0, z1, key) => {
+    const c = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+    const faces = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]];
+    const svg = faces.map((f) => ({ d: f.reduce((a, i) => a + cam.depth(c[i]), 0) / 4, p: polyPath(f.map((i) => W(c[i]))) }))
+      .sort((a, b) => a.d - b.d).map((f) => path('lf-eq', f.p)).join('');
+    c.forEach((q) => pts.push(W(q)));
+    items.push({ key, svg });
+  };
+  const disk = (c, r, axis) => {
+    const a = unit(cross(axis, Math.abs(axis[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), b = cross(axis, a);
+    const ring = Array.from({ length: 20 }, (_, i) => { const t = (i / 20) * Math.PI * 2; return W(add(add(c, a, Math.cos(t) * r), b, Math.sin(t) * r)); });
+    pts.push(...ring);
+    return smoothClosed(ring);
+  };
+  const rod = (a3, b3, r) => {
+    const a = W(a3), b = W(b3), L = Math.hypot(b.x - a.x, b.y - a.y) || 0.001;
+    const n = { x: (-(b.y - a.y) / L) * r, y: ((b.x - a.x) / L) * r };
+    pts.push(a, b);
+    return polyPath([{ x: a.x + n.x, y: a.y + n.y }, { x: b.x + n.x, y: b.y + n.y }, { x: b.x - n.x, y: b.y - n.y }, { x: a.x - n.x, y: a.y - n.y }]);
+  };
+  const hands = () => [mv(sk.sides.right.hand), mv(sk.sides.left.hand)];
+  (rig.equipment ?? []).forEach((eq) => {
+    if (eq.type === 'mat') box(eq.from, eq.to, -1.5, 0, -30, 30, -1e6);
+    if (eq.type === 'bench') {
+      const [x0, x1, z0, z1] = eq.across ? [eq.x - 15, eq.x + 15, -62, 62] : [eq.x - 60, eq.x + 60, -15, 15];
+      const zl = eq.across ? [[z0 + 8, z0 + 14], [z1 - 14, z1 - 8]] : [[-12, 12], [-12, 12]];
+      const xl = eq.across ? [[x0 + 3, x1 - 3], [x0 + 3, x1 - 3]] : [[x0 + 8, x0 + 14], [x1 - 14, x1 - 8]];
+      [0, 1].map((i) => ({ i, d: cam.depth([(xl[i][0] + xl[i][1]) / 2, 0, (zl[i][0] + zl[i][1]) / 2]) })).sort((a, b) => a.d - b.d)
+        .forEach(({ i }) => box(xl[i][0], xl[i][1], -eq.height + 9, 0, zl[i][0], zl[i][1], -1e5 + i));
+      box(x0, x1, -eq.height, -eq.height + 9, z0, z1, -1e5 + 5);
+    }
+    if (eq.type === 'pullup_bar') {
+      const [a, b] = hands(), c = add(a, sub(b, a), 0.5), ax = [0, 0, 1];
+      const e0 = add(c, ax, -70), e1 = add(c, ax, 70), up = [0, -3, 0];
+      items.push({ key: cam.depth(c) - 2, svg: path('lf-eq', rod(add(e0, up), add(e1, up), 2.6)) });
+    }
+    if (eq.type === 'dumbbell') {
+      Object.values(sk.sides).forEach((j) => {
+        const c = mv(j.hand), ax = eq.axis === 'side' ? sk.chest[2] : j.foreF[0];
+        const e0 = add(c, ax, -10), e1 = add(c, ax, 10);
+        const ends = [e0, e1].sort((p, q) => cam.depth(p) - cam.depth(q));
+        items.push({ key: cam.depth(c) - 3, svg: path('lf-eq', disk(ends[0], 7, ax)) + path('lf-eq', rod(e0, e1, 2)) });
+        items.push({ key: cam.depth(c) + 6, svg: path('lf-eq', disk(ends[1], 7, ax)) });
+      });
+    }
+    if (eq.type === 'barbell') {
+      let c, ax;
+      if (eq.on === 'shoulders') { // across the upper back, as in a back squat
+        c = mv(add(add(sk.shoulderTop, sk.chest[0], -9), sk.chest[1], -1)); ax = sk.chest[2];
+      } else if (eq.on === 'hips') {
+        const t = 0.1, M = sk.sp.frameAt(t);
+        c = mv(add(sk.sp.centre(t), M[0], 15)); ax = M[2];
+      } else { const [a, b] = hands(); c = add(a, sub(b, a), 0.5); ax = unit(sub(a, b)); }
+      const r = eq.plate ?? 22;
+      const far = cam.depth(add(c, ax, 1)) > cam.depth(c) ? -1 : 1;
+      const plate = (s) => { const q = add(c, ax, s * 52); return path('lf-eq', disk(q, r, ax)) + path('lf-line', disk(q, r * 0.62, ax)) + path('lf-eq', disk(q, 3.5, ax)); };
+      items.push({ key: cam.depth(add(c, ax, far * 52)) - 30, svg: plate(far) });
+      items.push({ key: cam.depth(c) + 14, svg: path('lf-eq', rod(add(c, ax, -66), add(c, ax, 66), 2)) });
+      items.push({ key: cam.depth(add(c, ax, -far * 52)) + 30, svg: plate(-far) });
+    }
+  });
+
+  items.sort((a, b) => a.key - b.key);
+  return { svg: items.map((i) => i.svg).join(''), pts };
 }
 
-// Draws one keyframe of the rig. opts.still: 0 = start, −1 = end. opts.label: accessible name.
-// Both the start and end pose share one view box, so the crossfade does not jump.
-export function renderLineFigure(container, rig, opts = {}) {
-  const keys = rig.keyframes;
-  const start = drawPose(rig, keys[0]);
-  const end = drawPose(rig, keys[keys.length - 1]);
-  const shown = (opts.still ?? 0) < 0 ? end : start;
-
-  const pts = [...start.pts, ...end.pts];
-  const pad = 14;
+function prepare(rig) {
+  setBody(rig.body);
+  const a = place(rig, rig.start), b = place(rig, rig.end);
+  // equipment that carries a body part stands where that part is in the end pose
+  const equipment = (rig.equipment ?? []).map((eq) => {
+    if (!eq.under) return eq;
+    const pts = surface(skeleton(b.pose))[eq.under].map((p) => add(p, b.offset));
+    const low = lowest(pts);
+    return { ...eq, x: centreOf(pts.filter((p) => p[1] > low - 3))[0] + (eq.shift ?? 0) };
+  });
+  return { rig: { ...rig, equipment }, a, b, view: rig.view ?? 'front' };
+}
+function frame(prep, t) {
+  setBody(prep.rig.body);
+  const p = t >= 1 ? prep.b : prep.a;
+  return draw(prep.rig, p.pose, p.offset, prep.view);
+}
+// One view box for the whole movement, so nothing jumps between the pictures.
+function viewBox(prep, W = 300, H = 280) {
+  const pts = [0, 1].flatMap((t) => frame(prep, t).pts);
+  const pad = 16;
   let minX = Math.min(...pts.map((p) => p.x)) - pad, maxX = Math.max(...pts.map((p) => p.x)) + pad;
   let minY = Math.min(...pts.map((p) => p.y)) - pad, maxY = Math.max(...pts.map((p) => p.y)) + pad;
-  const W = 300, H = 280;
   const scale = Math.max((maxX - minX) / W, (maxY - minY) / H);
   const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
-  minX = cx - (W * scale) / 2; minY = cy - (H * scale) / 2;
+  return `${f1(cx - (W * scale) / 2)} ${f1(cy - (H * scale) / 2)} ${f1(W * scale)} ${f1(H * scale)}`;
+}
+// a slight wobble so the lines read as drawn by hand
+const INK = '<filter id="lf-ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>';
 
-  count += 1;
-  const svg = el('svg', {
-    viewBox: `${f1(minX)} ${f1(minY)} ${f1(W * scale)} ${f1(H * scale)}`,
-    class: 'lf', role: 'img', 'aria-label': opts.label ?? rig.name, id: `lf${count}`,
-  });
-  shown.parts.forEach(([cls, d]) => svg.append(el('path', { class: cls, d })));
-  container.replaceChildren(svg);
+// True for pose data this figure can draw.
+export const canDraw = (rig) => Boolean(rig && rig.start && rig.end);
+
+// Draws one of the two pictures. opts.still: 0 = start, −1 = end. opts.body: 'male' | 'female'.
+// opts.label: accessible name. Both pictures share one view box, so the crossfade does not jump.
+export function renderLineFigure(container, rig, opts = {}) {
+  const prep = prepare({ ...rig, body: opts.body === 'female' ? 'female' : 'male' });
+  const picture = frame(prep, (opts.still ?? 0) < 0 ? 1 : 0).svg;
+  const box = viewBox(prep);
+  container.innerHTML = `<svg class="lf" viewBox="${box}" xmlns="http://www.w3.org/2000/svg" role="img">${INK}<g filter="url(#lf-ink)">${picture}</g></svg>`;
+  const svg = container.firstElementChild;
+  svg.setAttribute('aria-label', opts.label ?? '');
   return svg;
 }

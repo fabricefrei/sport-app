@@ -14,6 +14,7 @@ export const state = {
   theme: 'iris',
   // 'male' or 'female': which body map the muscle pictures use. Saved with the account; null until read.
   bodyMap: null,
+  coachDrawings: 'missing', // off | missing | all (Settings › Coach drawings), read with the body map
 };
 
 export const THEMES = ['iris', 'calm-green', 'tide', 'peony', 'mono'];
@@ -31,8 +32,13 @@ export function setUser(user) {
   state.user = user;
 }
 
-export function setBodyMap(kind) {
+export function setBodyMap(kind, drawings) {
   state.bodyMap = kind === 'female' ? 'female' : 'male';
+  if (drawings !== undefined) setCoachDrawings(drawings);
+}
+
+export function setCoachDrawings(value) {
+  state.coachDrawings = ['off', 'all'].includes(value) ? value : 'missing';
 }
 
 export function setActiveGym(gymId) {

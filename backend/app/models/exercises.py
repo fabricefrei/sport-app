@@ -30,4 +30,4 @@ class Exercise(Timestamps, Base):
     harder: Mapped[str] = mapped_column(Text, default="")
     instructions: Mapped[list[Any]] = mapped_column(JSONB, default=list)
     everkinetic_id: Mapped[str | None] = mapped_column(String(64))
-    rig: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # AI pose data
+    rig: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # start and end pose for the coach's drawing (schemas/rig.py)

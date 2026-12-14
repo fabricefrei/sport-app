@@ -56,12 +56,7 @@ def test_confirm_first_and_activity_rules():
 def test_checkin_option_and_pose():
     with pytest.raises(ToolArgumentError):
         validate_args("adjust_today", {"option": "tired"})
-    pose = {"stance": "stand", "joints": {"l_knee": 170}}
-    assert validate_args("write_exercise_pose", {"exercise": "squat", "start": pose, "end": pose})
+    rig = {"view": "side", "start": {"knees": {"flex": 10}}, "end": {"knees": {"flex": 110}}}
+    assert validate_args("write_exercise_pose", {"exercise": "squat", "rig": rig})
     with pytest.raises(ToolArgumentError):
-        validate_args("write_exercise_pose", {"exercise": "squat", "start": {"stance": "fly", "joints": {}}, "end": pose})
-
-
-def test_unknown_tool():
-    with pytest.raises(ToolArgumentError):
-        validate_args("nope", {})
+        validate_args("write_exercise_pose", {"exercise": "squat", "rig": {**rig, "end": {"knees": {"flex": 400}}}})

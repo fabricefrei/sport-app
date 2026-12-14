@@ -1,7 +1,7 @@
 // Offline cache for the app shell. Static files come from the network first, so an update shows up
 // on the next load; the cache is only used when the NAS cannot be reached. /api is never cached.
 // Bump CACHE when the file list changes; the old cache is deleted on activate.
-const CACHE = 'sport-app-shell-v8';
+const CACHE = 'sport-app-shell-v10';
 const SHELL = [
   './',
   'index.html',

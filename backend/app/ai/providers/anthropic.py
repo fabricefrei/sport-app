@@ -18,6 +18,7 @@ coach, Haiku 5.5 the cheap choice, Opus 5.5 the strongest of the three.
 
 from __future__ import annotations
 
+import base64
 import time
 from typing import Any
 
@@ -87,6 +88,11 @@ def to_api_messages(messages: list[Message]) -> list[dict[str, Any]]:
                 }
                 for r in m.tool_results
             ]
+            content += [
+                {"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                             "data": base64.standard_b64encode(png).decode("ascii")}}
+                for png in m.images
+            ]
             if m.text:
                 content.append({"type": "text", "text": m.text})
         if not content:
@@ -120,6 +126,7 @@ def to_api_tools(tools: list[ToolDef]) -> list[dict[str, Any]]:
 
 class AnthropicProvider(Provider):
     name = "anthropic"
+    sees_images = True  # every current Claude model reads pictures
 
     def __init__(
         self,

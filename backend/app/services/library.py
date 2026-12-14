@@ -1,6 +1,7 @@
 """The shared exercise library: loaded from data/seed/exercises.json (built by scripts/build_exercise_library.py
 from Everkinetic and free-exercise-db). Loading is repeatable: it runs at every start and only updates."""
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -8,8 +9,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Exercise
+from app.schemas.rig import check_rig
+
+log = logging.getLogger(__name__)
 
 LIBRARY_FILE = Path(__file__).resolve().parents[3] / "data" / "seed" / "exercises.json"
+# Start and end pose per exercise for the coach's drawing, by slug. Written and looked at by hand.
+RIGS_FILE = LIBRARY_FILE.with_name("exercise_rigs.json")
 # The muscle names of the library and the body map (frontend/assets/svg/muscle-map.svg).
 MUSCLES = ("abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
            "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "shoulders", "traps", "triceps")
@@ -28,7 +34,7 @@ def set_muscles(e: Exercise, primary: list[str], secondary: list[str], checked: 
 
 def load_library(db: Session, path: Path | None = None) -> int:
     """Create or update every library exercise. Text the coach or the user wrote later (what, mistakes,
-    easier, harder, poses) is kept: only empty fields are filled from the file. Muscle lists the coach checked are
+    easier, harder) is kept: only empty fields are filled from the file. Muscle lists the coach checked are
     kept too, unless the file has hand-checked ones (`checked: "hand"`)."""
     path = path or LIBRARY_FILE
     if not path.exists():
@@ -40,6 +46,7 @@ def load_library(db: Session, path: Path | None = None) -> int:
         if e is None:
             e = Exercise(slug=r["slug"], what="", how=[], mistakes=[], easier="", harder="")
             db.add(e)
+            have[e.slug] = e
         e.name, e.kind, e.equipment, e.source = r["name"], r["kind"], r["equipment"], r["source"]
         if e.muscles_checked != "coach" or r.get("checked"):
             set_muscles(e, r["primary"], r["secondary"], r.get("checked", ""))
@@ -51,8 +58,29 @@ def load_library(db: Session, path: Path | None = None) -> int:
             e.how = r["steps"]
         if not e.mistakes and r.get("tips"):
             e.mistakes = []  # tips are hints, not mistakes; kept in the file only
+    load_rigs(have, path.with_name(RIGS_FILE.name))
     db.commit()
     return len(rows)
+
+
+def load_rigs(exercises: dict[str, Exercise], path: Path) -> int:
+    """Give the exercises their pose data from the file. Every pose is checked first (schemas/rig.py); one that
+    fails is left out and logged, so a bad entry never reaches the drawing code. The file wins over what is
+    stored: its poses were looked at by hand."""
+    if not path.exists():
+        return 0
+    done = 0
+    for slug, data in json.loads(path.read_text(encoding="utf-8")).items():
+        e = exercises.get(slug)
+        if e is None:
+            log.warning("exercise_rigs.json: no exercise %s", slug)
+            continue
+        try:
+            e.rig = check_rig(data)
+            done += 1
+        except ValueError as err:
+            log.warning("exercise_rigs.json: %s left out: %s", slug, str(err).splitlines()[0])
+    return done
 
 
 def alternatives(db: Session, exercise: Exercise, missing: set[str], limit: int = 3) -> list[str]:
