@@ -20,9 +20,9 @@ export async function init(root, params) {
   if (!player) {
     $(root, '[data-region="figure-panel"]').hidden = true;
   } else {
-    $(root, '[data-region="figure-caption"]').textContent = media.everkinetic
+    $(root, '[data-region="figure-caption"]').textContent = player.source === 'everkinetic'
       ? 'Start and end position. Worked muscles are on the map.'
-      : 'Start and end position, drawn by the coach because Everkinetic has no picture for this exercise.';
+      : 'Start and end position, drawn by the coach. Worked muscles are on the map.';
     const toggle = $(root, '[data-action="toggle-figure"]');
     const label = () => {
       toggle.textContent = player.paused ? 'Play' : 'Pause';

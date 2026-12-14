@@ -255,12 +255,16 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 }
 .ek--generated .ek__frame { inset: 6% 8% 12%; width: 84%; height: 82%; }
 /* The coach's line drawing (js/components/line-figure.js): paper-filled shapes with black outlines,
-   stacked back to front, so nearer parts cover farther ones like in a hand drawing. */
+   stacked back to front, so nearer parts cover farther ones like in a hand drawing. Clothes are
+   only their edges (lf-hem); lf-brush is a second, shifted outline that makes the line heavier on
+   one side; lf-patch joins two body parts into one outline. */
 .lf { width: 100%; height: 100%; display: block; }
-.lf path { stroke: var(--line-art); stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.lf .lf-part, .lf .lf-eq { fill: var(--line-art-paper); stroke-width: 1.7; }
-.lf .lf-line, .lf .lf-eq-edge { fill: none; stroke-width: 1.05; }
-.lf .lf-cable { fill: none; stroke-width: 1.2; }
+.lf path { stroke: var(--line-art); stroke-linejoin: round; stroke-linecap: round; }
+.lf .lf-part, .lf .lf-eq { fill: var(--line-art-paper); stroke-width: 1.9; }
+.lf .lf-brush { fill: none; stroke-width: 1.9; }
+.lf .lf-line { fill: none; stroke-width: 1.3; }
+.lf .lf-hem { stroke-width: 1.7; }
+.lf .lf-patch { fill: var(--line-art-paper); stroke: none; }
 .btn--danger { background: transparent; border-color: var(--danger); color: var(--danger); }
 .btn--danger:hover { background: var(--danger); color: var(--on-accent); }
 

@@ -1,13 +1,20 @@
 // Exercise picture: a start and an end drawing that crossfade, in one line-drawing style.
-// - Everkinetic drawings (CC BY-SA 4.0) where the library has the exercise.
-// - Otherwise the coach's own drawing: the same figure template posed from the AI-written
-//   start and end keyframes, seen at an angle and drawn as black line art like Everkinetic.
+// Which one depends on the body chosen in Settings (state.bodyMap):
+// - male: the Everkinetic drawing (CC BY-SA 4.0) where the library has one, otherwise the coach's
+//   figure posed from the exercise's start and end pose (`rig`).
+// - female: the coach's female figure wherever the exercise has a pose; an exercise that only has
+//   an Everkinetic drawing still shows that.
 // - Neither: no drawing yet. Returns null; the page shows the muscle map and the steps only.
+// The result also says which one was drawn (`source`: 'everkinetic' or 'coach').
 // Returns { toggle, paused } so pages can pause the crossfade.
-import { renderLineFigure } from './line-figure.js';
+import { canDraw, renderLineFigure } from './line-figure.js';
+import { state } from '../state.js';
 
 export function renderExerciseVisual(container, media) {
-  if (!media.everkinetic && !media.rig) {
+  const body = state.bodyMap === 'female' ? 'female' : 'male';
+  const posed = canDraw(media.rig);
+  const useCoach = posed && (body === 'female' || !media.everkinetic);
+  if (!media.everkinetic && !posed) {
     container.replaceChildren();
     return null;
   }
@@ -23,7 +30,7 @@ export function renderExerciseVisual(container, media) {
   const credit = document.createElement('span');
   credit.className = 'ek__credit';
 
-  if (media.everkinetic) {
+  if (!useCoach) {
     ['relaxation', 'tension'].forEach((phase, i) => {
       const img = document.createElement('img');
       img.src = `assets/everkinetic/${media.everkinetic.id}-${phase}.svg`;
@@ -39,7 +46,7 @@ export function renderExerciseVisual(container, media) {
   } else {
     wrap.classList.add('ek--generated');
     frames.forEach((frame, i) => {
-      renderLineFigure(frame, media.rig, { still: i ? -1 : 0, label: `${media.name}, ${i ? 'end' : 'start'} position` });
+      renderLineFigure(frame, media.rig, { still: i ? -1 : 0, body, label: `${media.name}, ${i ? 'end' : 'start'} position` });
     });
     credit.textContent = 'Drawn by the coach';
   }
@@ -51,5 +58,6 @@ export function renderExerciseVisual(container, media) {
   return {
     toggle() { paused = !paused; wrap.classList.toggle('is-paused', paused); return paused; },
     get paused() { return paused; },
+    source: useCoach ? 'coach' : 'everkinetic',
   };
 }

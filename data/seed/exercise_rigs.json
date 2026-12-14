@@ -1,0 +1,207 @@
+{
+ "barbell-hip-thrust": {
+  "view": "side",
+  "fixed": "feet",
+  "equipment": [
+   { "type": "bench", "across": true, "under": "upper_back", "height": 52 },
+   { "type": "barbell", "on": "hips" }
+  ],
+  "start": {
+   "rest": { "part": "upper_back", "height": 52, "settle": "feet" },
+   "pelvis": { "pitch": -52 },
+   "spine": { "bend": 10 },
+   "neck": { "bend": 8 },
+   "hips": { "flex": 66 },
+   "knees": { "flex": 104 },
+   "ankles": { "flat": true },
+   "shoulders": { "flex": -14, "out": 14 },
+   "elbows": { "flex": 52 }
+  },
+  "end": {
+   "rest": { "part": "upper_back", "height": 52, "settle": "feet" },
+   "pelvis": { "pitch": -90 },
+   "spine": { "bend": 4 },
+   "neck": { "bend": 24 },
+   "hips": { "flex": 2 },
+   "knees": { "flex": 90 },
+   "ankles": { "flat": true },
+   "shoulders": { "flex": -14, "out": 14 },
+   "elbows": { "flex": 52 }
+  }
+ },
+ "barbell-squat": {
+  "view": "front",
+  "fixed": "feet",
+  "start": {
+   "rest": { "on": "floor" },
+   "shoulders": { "flex": 0, "out": 55, "turn": 90 },
+   "elbows": { "flex": 130 },
+   "ankles": { "flat": true }
+  },
+  "end": {
+   "rest": { "on": "floor" },
+   "pelvis": { "pitch": 30 },
+   "spine": { "bend": -6 },
+   "neck": { "bend": -18 },
+   "hips": { "flex": 118, "out": 14 },
+   "knees": { "flex": 112 },
+   "ankles": { "flat": true },
+   "shoulders": { "flex": 0, "out": 55, "turn": 90 },
+   "elbows": { "flex": 130 }
+  },
+  "equipment": [
+   { "type": "barbell", "on": "shoulders" }
+  ]
+ },
+ "bent-over-barbell-row": {
+  "view": "side",
+  "fixed": "feet",
+  "equipment": [
+   { "type": "barbell", "plate": 20 }
+  ],
+  "start": {
+   "rest": { "on": "floor" },
+   "pelvis": { "pitch": 58 },
+   "neck": { "bend": -30 },
+   "hips": { "flex": 76 },
+   "knees": { "flex": 26 },
+   "ankles": { "flat": true },
+   "shoulders": { "flex": 60, "out": 16 },
+   "elbows": { "flex": 4 }
+  },
+  "end": {
+   "rest": { "on": "floor" },
+   "pelvis": { "pitch": 58 },
+   "neck": { "bend": -30 },
+   "hips": { "flex": 76 },
+   "knees": { "flex": 26 },
+   "ankles": { "flat": true },
+   "shoulders": { "flex": 6, "out": 22 },
+   "elbows": { "flex": 98 }
+  }
+ },
+ "bodyweight-squat": {
+  "view": "front",
+  "fixed": "feet",
+  "start": {
+   "rest": { "on": "floor" },
+   "shoulders": { "flex": 85, "out": 6 },
+   "elbows": { "flex": 6 },
+   "ankles": { "flat": true }
+  },
+  "end": {
+   "rest": { "on": "floor" },
+   "pelvis": { "pitch": 30 },
+   "spine": { "bend": -6 },
+   "neck": { "bend": -18 },
+   "hips": { "flex": 118, "out": 14 },
+   "knees": { "flex": 112 },
+   "ankles": { "flat": true },
+   "shoulders": { "flex": 112, "out": 6 },
+   "elbows": { "flex": 6 }
+  }
+ },
+ "dead-bug": {
+  "view": "side",
+  "fixed": "hips",
+  "equipment": [
+   { "type": "mat", "from": -170, "to": 100 }
+  ],
+  "start": {
+   "rest": { "on": "floor" },
+   "pelvis": { "pitch": -90 },
+   "neck": { "bend": 6 },
+   "shoulders": { "flex": 90, "out": 4 },
+   "elbows": { "flex": 4 },
+   "hips": { "flex": 90 },
+   "knees": { "flex": 90 }
+  },
+  "end": {
+   "rest": { "on": "floor" },
+   "pelvis": { "pitch": -90 },
+   "neck": { "bend": 6 },
+   "shoulders": { "flex": 90, "out": 4 },
+   "elbows": { "flex": 4 },
+   "right_shoulder": { "flex": 172, "out": 4 },
+   "hips": { "flex": 90 },
+   "knees": { "flex": 90 },
+   "left_hip": { "flex": 12 },
+   "left_knee": { "flex": 6 }
+  }
+ },
+ "hanging-leg-raise": {
+  "view": "side",
+  "fixed": "hands",
+  "equipment": [
+   { "type": "pullup_bar" }
+  ],
+  "start": {
+   "rest": { "part": "hands", "height": 232 },
+   "shoulders": { "flex": 176, "out": 14 },
+   "elbows": { "flex": 4 },
+   "hips": { "flex": 4 },
+   "knees": { "flex": 4 },
+   "ankles": { "flex": -35 }
+  },
+  "end": {
+   "rest": { "part": "hands", "height": 232 },
+   "pelvis": { "pitch": -16 },
+   "spine": { "bend": 20 },
+   "shoulders": { "flex": 168, "out": 14 },
+   "elbows": { "flex": 4 },
+   "hips": { "flex": 86 },
+   "knees": { "flex": 6 },
+   "ankles": { "flex": -30 }
+  }
+ },
+ "kneeling-hip-flexor": {
+  "view": "side",
+  "fixed": "right_foot",
+  "equipment": [
+   { "type": "mat", "from": -150, "to": 45 }
+  ],
+  "start": {
+   "rest": { "on": "floor" },
+   "right_hip": { "flex": 84 },
+   "right_knee": { "flex": 84 },
+   "right_ankle": { "flat": true },
+   "left_hip": { "flex": 0 },
+   "left_knee": { "flex": 90 },
+   "left_ankle": { "flex": -78 },
+   "shoulders": { "flex": -8, "out": 22, "turn": -20 },
+   "elbows": { "flex": 62 }
+  },
+  "end": {
+   "rest": { "on": "floor" },
+   "pelvis": { "pitch": -4 },
+   "spine": { "bend": -6 },
+   "right_hip": { "flex": 88 },
+   "right_knee": { "flex": 116 },
+   "right_ankle": { "flat": true },
+   "left_hip": { "flex": -30 },
+   "left_knee": { "flex": 56 },
+   "left_ankle": { "flex": -78 },
+   "shoulders": { "flex": -8, "out": 22, "turn": -20 },
+   "elbows": { "flex": 62 }
+  }
+ },
+ "side-lateral-raise": {
+  "view": "front",
+  "fixed": "feet",
+  "equipment": [
+   { "type": "dumbbell" }
+  ],
+  "start": {
+   "rest": { "on": "floor" },
+   "shoulders": { "flex": 4, "out": 10 },
+   "elbows": { "flex": 12 },
+   "ankles": { "flat": true }
+  },
+  "end": {
+   "rest": { "on": "floor" },
+   "shoulders": { "flex": 6, "out": 84 },
+   "elbows": { "flex": 14 },
+   "ankles": { "flat": true }
+  }
+ }
+}

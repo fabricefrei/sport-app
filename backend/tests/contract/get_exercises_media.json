@@ -15,32 +15,60 @@
       "abdominals"
     ],
     "rig": {
-      "name": "Back squat",
-      "root": "standing",
-      "seconds": 1700,
-      "relative": [
-        "upperArm",
-        "forearm"
-      ],
-      "equipment": {
-        "load": "barbell"
-      },
-      "keyframes": [
-        {
-          "shin": 0,
-          "thigh": 0,
-          "torso": 0,
-          "upperArm": 195,
-          "upperArmLen": 0.7,
-          "forearm": -10
+      "view": "front",
+      "fixed": "feet",
+      "start": {
+        "rest": {
+          "on": "floor"
         },
+        "shoulders": {
+          "flex": 0,
+          "out": 55,
+          "turn": 90
+        },
+        "elbows": {
+          "flex": 130
+        },
+        "ankles": {
+          "flat": true
+        }
+      },
+      "end": {
+        "rest": {
+          "on": "floor"
+        },
+        "pelvis": {
+          "pitch": 30
+        },
+        "spine": {
+          "bend": -6
+        },
+        "neck": {
+          "bend": -18
+        },
+        "hips": {
+          "flex": 118,
+          "out": 14
+        },
+        "knees": {
+          "flex": 112
+        },
+        "ankles": {
+          "flat": true
+        },
+        "shoulders": {
+          "flex": 0,
+          "out": 55,
+          "turn": 90
+        },
+        "elbows": {
+          "flex": 130
+        }
+      },
+      "equipment": [
         {
-          "shin": 32,
-          "thigh": -72,
-          "torso": 42,
-          "upperArm": 195,
-          "upperArmLen": 0.7,
-          "forearm": -10
+          "type": "barbell",
+          "on": "shoulders"
         }
       ]
     }
@@ -58,31 +86,7 @@
       "lower back",
       "forearms",
       "traps"
-    ],
-    "rig": {
-      "name": "Romanian deadlift",
-      "root": "standing",
-      "seconds": 1900,
-      "equipment": {
-        "load": "barbell"
-      },
-      "keyframes": [
-        {
-          "shin": 0,
-          "thigh": 0,
-          "torso": 0,
-          "upperArm": 180,
-          "forearm": 180
-        },
-        {
-          "shin": 10,
-          "thigh": -35,
-          "torso": 70,
-          "upperArm": 203,
-          "forearm": 203
-        }
-      ]
-    }
+    ]
   },
   "row": {
     "everkinetic": {
@@ -97,111 +101,7 @@
       "biceps",
       "shoulders",
       "traps"
-    ],
-    "rig": {
-      "name": "Seated cable row",
-      "root": "seated",
-      "seconds": 1500,
-      "equipment": {
-        "load": "cable",
-        "cable": {
-          "x": 138,
-          "y": -2
-        },
-        "bench": [
-          [
-            [
-              -40,
-              14
-            ],
-            [
-              40,
-              14
-            ],
-            [
-              40,
-              22
-            ],
-            [
-              -40,
-              22
-            ]
-          ],
-          [
-            [
-              -34,
-              22
-            ],
-            [
-              -27,
-              22
-            ],
-            [
-              -27,
-              60
-            ],
-            [
-              -34,
-              60
-            ]
-          ],
-          [
-            [
-              27,
-              22
-            ],
-            [
-              34,
-              22
-            ],
-            [
-              34,
-              60
-            ],
-            [
-              27,
-              60
-            ]
-          ],
-          [
-            [
-              134,
-              -26
-            ],
-            [
-              143,
-              -26
-            ],
-            [
-              143,
-              60
-            ],
-            [
-              134,
-              60
-            ]
-          ]
-        ],
-        "floor": 60
-      },
-      "keyframes": [
-        {
-          "shin": -75,
-          "thigh": -100,
-          "torso": 18,
-          "upperArm": 100,
-          "forearm": 95
-        },
-        {
-          "shin": -75,
-          "thigh": -100,
-          "torso": -6,
-          "upperArm": 200,
-          "upperArmLen": 0.9,
-          "forearm": 92
-        }
-      ]
-    }
+    ]
   },
   "incline": {
     "everkinetic": {
@@ -214,118 +114,7 @@
     "secondary": [
       "shoulders",
       "triceps"
-    ],
-    "rig": {
-      "name": "Incline dumbbell press",
-      "root": "seated",
-      "seconds": 1700,
-      "equipment": {
-        "load": "dumbbell",
-        "bench": [
-          [
-            [
-              -30,
-              13
-            ],
-            [
-              34,
-              13
-            ],
-            [
-              34,
-              21
-            ],
-            [
-              -30,
-              21
-            ]
-          ],
-          [
-            [
-              -12,
-              16
-            ],
-            [
-              -90,
-              -40
-            ],
-            [
-              -95,
-              -33
-            ],
-            [
-              -17,
-              23
-            ]
-          ],
-          [
-            [
-              -6,
-              21
-            ],
-            [
-              2,
-              21
-            ],
-            [
-              2,
-              70
-            ],
-            [
-              -6,
-              70
-            ]
-          ],
-          [
-            [
-              -70,
-              -22
-            ],
-            [
-              -63,
-              -24
-            ],
-            [
-              -50,
-              70
-            ],
-            [
-              -58,
-              70
-            ]
-          ]
-        ],
-        "floor": 70
-      },
-      "keyframes": [
-        {
-          "shin": 0,
-          "thigh": -90,
-          "torso": -55,
-          "head": 10,
-          "upperArm": 215,
-          "upperArmLen": 0.7,
-          "forearm": 35
-        },
-        {
-          "shin": 0,
-          "thigh": -90,
-          "torso": -55,
-          "head": 10,
-          "upperArm": 125,
-          "upperArmLen": 0.2,
-          "forearm": 35
-        },
-        {
-          "shin": 0,
-          "thigh": -90,
-          "torso": -55,
-          "head": 10,
-          "upperArm": 35,
-          "forearm": 35
-        }
-      ]
-    }
+    ]
   },
   "pallof": {
     "name": "Pallof press",
@@ -335,37 +124,7 @@
     "secondary": [
       "shoulders",
       "glutes"
-    ],
-    "rig": {
-      "name": "Pallof press",
-      "root": "standing",
-      "seconds": 1500,
-      "equipment": {
-        "load": "cable",
-        "cable": {
-          "x": -80,
-          "y": -178,
-          "side": true
-        }
-      },
-      "keyframes": [
-        {
-          "shin": 8,
-          "thigh": -10,
-          "torso": 0,
-          "upperArm": 195,
-          "upperArmLen": 0.85,
-          "forearm": 80
-        },
-        {
-          "shin": 8,
-          "thigh": -10,
-          "torso": 0,
-          "upperArm": 90,
-          "forearm": 90
-        }
-      ]
-    }
+    ]
   },
   "facepull": {
     "name": "Face pull",
@@ -377,43 +136,6 @@
       "traps",
       "neck",
       "biceps"
-    ],
-    "rig": {
-      "name": "Face pull",
-      "root": "standing",
-      "seconds": 1500,
-      "equipment": {
-        "load": "cable",
-        "cable": {
-          "x": 160,
-          "y": -236
-        }
-      },
-      "keyframes": [
-        {
-          "shin": 4,
-          "thigh": -4,
-          "torso": -4,
-          "upperArm": 70,
-          "forearm": 70
-        },
-        {
-          "shin": 4,
-          "thigh": -4,
-          "torso": -4,
-          "upperArm": 0,
-          "upperArmLen": 0.3,
-          "forearm": 45
-        },
-        {
-          "shin": 4,
-          "thigh": -4,
-          "torso": -4,
-          "upperArm": -70,
-          "upperArmLen": 0.4,
-          "forearm": 30
-        }
-      ]
-    }
+    ]
   }
 }
