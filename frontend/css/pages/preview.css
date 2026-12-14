@@ -7,7 +7,22 @@
 
 .preview__fields { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-4); align-items: flex-end; }
 .preview__field { display: flex; flex-direction: column; gap: var(--s-1); }
-.preview__weight { width: 96px; text-align: center; font-weight: 700; }
+.preview__weight { width: 100%; min-width: 0; padding-inline: var(--s-2); text-align: center; font-weight: 700; }
+.preview__weight::placeholder { font-weight: 400; font-size: var(--fs-sm); }
+.preview__field .preview__weight { width: 120px; }
+
+/* One line per set: number, kg, reps stepper (the order of the session's own set table).
+   The kg box takes the rest so "on the day" fits on a 375 px phone. */
+.preview__sets { display: flex; flex-direction: column; gap: var(--s-2); }
+.preview__set-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.preview__set { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: var(--s-3); align-items: center; }
+.preview__set--head { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+.preview__set--head span:nth-child(2) { text-align: center; }
+.preview__set--head span:last-child { width: calc(2 * var(--tap) + 3ch + 2px); text-align: center; }
+.preview__set-num { font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.preview__set-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.preview__set-btn { gap: var(--s-1); }
+.preview__set-btn svg { width: 16px; height: 16px; }
 .preview__remove { color: var(--danger); }
 
 .preview__option { flex-direction: column; align-items: flex-start; gap: 2px; padding-block: var(--s-2); text-align: left; }

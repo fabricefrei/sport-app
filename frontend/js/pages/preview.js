@@ -7,8 +7,8 @@ import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
-import { $, fill, renderList } from '../utils/dom.js';
-import { formatWeight } from '../utils/format.js';
+import { $, $$, fill, renderList } from '../utils/dom.js';
+import { formatWeight, setsText } from '../utils/format.js';
 
 const WEIGHT_STEP = 2.5;
 const HOLD = /plank|wall sit|hollow hold|dead hang|\bhold\b/i;
@@ -27,8 +27,11 @@ export async function init(root, params) {
   // Saving: the whole list each time, in order, so a quick Start never overtakes the last change.
   let writes = Promise.resolve();
   let timer = null;
+  // Reps and weights go one by one (`per_set`); a hold or a stretch has sets and seconds (or reps) only.
+  const perSet = (x) => !x.hold && Boolean(x.targets?.length);
   const body = () => exercises.map((x) => ({
-    id: x.id, sets: x.sets ?? 2, reps: x.reps ?? null, seconds: x.seconds ?? null, weight: x.weight ?? null,
+    id: x.id, sets: perSet(x) ? x.targets.length : x.sets ?? 2, reps: x.reps ?? null, seconds: x.seconds ?? null,
+    weight: x.weight ?? null, ...(perSet(x) ? { per_set: x.targets.map((t) => ({ reps: t.reps, weight: t.weight ?? null })) } : {}),
   }));
   const save = () => {
     clearTimeout(timer);
@@ -54,8 +57,7 @@ export async function init(root, params) {
   const list = $(root, '[data-region="exercises"]');
   const target = (x) => {
     if (x.hold) return x.seconds || x.reps ? `${x.sets} × ${x.seconds ? `${x.seconds} s` : x.reps}` : x.hold;
-    const load = x.weight != null ? formatWeight(x.weight) : x.bodyweight ? 'bodyweight' : 'find your weight';
-    return `${x.sets} × ${x.reps}${x.perSide ? '/side' : ''} · ${load}`;
+    return setsText(x, (w) => (w != null ? `${x.bodyweight ? '+' : ''}${formatWeight(w)}` : x.bodyweight ? 'bodyweight' : 'find your weight'));
   };
 
   const draw = async (openIndex = -1) => {
@@ -76,6 +78,11 @@ export async function init(root, params) {
         retarget();
         saveSoon();
       };
+      if (perSet(x)) {
+        drawSets(card, index, change);
+        bindCardLinks(card, index, item);
+        return;
+      }
       bindStepper($(card, '[data-region="sets"]'), { value: x.sets ?? 2, min: 1, max: 10, label: 'sets', onChange: (sets) => change({ sets }) });
 
       // Reps, or seconds for a hold; an old stretch that only has a text ("2 × 45 s per side") keeps its text.
@@ -90,28 +97,69 @@ export async function init(root, params) {
         bindStepper($(card, '[data-region="reps"]'), { value: x.reps, min: 1, max: 100, label: 'reps', onChange: (reps) => change({ reps }) });
       }
 
-      const weightField = $(card, '[data-region="weight-field"]');
-      weightField.hidden = !isGym || Boolean(x.hold);
-      const weight = $(card, '[data-input="weight"]');
-      weight.id = `weight-${index}`;
-      $(weightField, 'label').htmlFor = weight.id;
-      weight.value = x.weight ?? '';
-      weight.placeholder = x.bodyweight ? 'none' : 'on the day';
-      weight.step = String(WEIGHT_STEP / 5);
-      weight.addEventListener('change', () => {
-        const kg = Number.parseFloat(weight.value);
-        change({ weight: Number.isFinite(kg) && kg > 0 ? Math.min(500, kg) : null });
-      });
+      bindCardLinks(card, index, item);
+    });
+  };
 
-      $(card, '[data-action="swap"]').addEventListener('click', () => pick({ replace: index }));
-      $(card, '[data-action="remove"]').addEventListener('click', async () => {
-        if (exercises.length === 1) { showToast('A session needs at least one exercise.'); return; }
-        const name = item().name;
-        exercises = exercises.filter((_, i) => i !== index);
-        await save();
-        await draw();
-        showToast(`${name} removed.`);
+  // One line per set: reps on a stepper, kg typed. A weight typed into a set is copied to the later sets that
+  // had the same weight, so equal sets take one entry and a top set plus back-offs takes two.
+  const drawSets = (card, index, change) => {
+    const x = exercises[index];
+    $(card, '.preview__fields').hidden = true;
+    $(card, '[data-region="per-set"]').hidden = false;
+    $(card, '[data-region="kg-head"]').textContent = x.bodyweight ? '+kg' : 'kg';
+    const rows = $(card, '[data-region="set-rows"]');
+    const setTargets = (targets) => change({ targets, sets: targets.length });
+    const drawRows = () => {
+      const targets = exercises[index].targets;
+      renderList(rows, 'tpl-preview-set', targets.map((t, i) => ({ ...t, num: i + 1 })), (row, t, i) => {
+        bindStepper($(row, '[data-region="reps"]'), {
+          value: t.reps ?? 8, min: 1, max: 100, label: `reps in set ${i + 1}`,
+          onChange: (reps) => setTargets(exercises[index].targets.map((s, n) => (n === i ? { ...s, reps } : s))),
+        });
+        const weight = $(row, '[data-input="weight"]');
+        weight.value = t.weight ?? '';
+        weight.placeholder = x.bodyweight ? 'none' : 'on the day';
+        weight.step = String(WEIGHT_STEP / 5);
+        weight.setAttribute('aria-label', `${x.bodyweight ? 'Added weight' : 'Weight'} in set ${i + 1}, kg`);
+        weight.addEventListener('change', () => {
+          const kg = Number.parseFloat(weight.value);
+          const value = Number.isFinite(kg) && kg > 0 ? Math.min(500, kg) : null;
+          const before = exercises[index].targets[i].weight ?? null;
+          const next = exercises[index].targets.map((s, n) => (
+            n === i || (n > i && (s.weight ?? null) === before) ? { ...s, weight: value } : s));
+          setTargets(next);
+          $$(rows, '[data-input="weight"]').forEach((input, n) => { if (n > i) input.value = next[n].weight ?? ''; });
+        });
       });
+      const count = exercises[index].targets.length;
+      $(card, '[data-action="add-set"]').disabled = count >= 10;
+      $(card, '[data-action="remove-set"]').disabled = count <= 1;
+    };
+    $(card, '[data-action="add-set"]').addEventListener('click', () => {
+      const targets = exercises[index].targets;
+      if (targets.length >= 10) return;
+      setTargets([...targets, { ...targets[targets.length - 1] }]);
+      drawRows();
+    });
+    $(card, '[data-action="remove-set"]').addEventListener('click', () => {
+      const targets = exercises[index].targets;
+      if (targets.length <= 1) return;
+      setTargets(targets.slice(0, -1));
+      drawRows();
+    });
+    drawRows();
+  };
+
+  const bindCardLinks = (card, index, item) => {
+    $(card, '[data-action="swap"]').addEventListener('click', () => pick({ replace: index }));
+    $(card, '[data-action="remove"]').addEventListener('click', async () => {
+      if (exercises.length === 1) { showToast('A session needs at least one exercise.'); return; }
+      const name = item().name;
+      exercises = exercises.filter((_, i) => i !== index);
+      await save();
+      await draw();
+      showToast(`${name} removed.`);
     });
   };
 
@@ -135,7 +183,8 @@ export async function init(root, params) {
         // a stretch or a hold (plank, wall sit) is planned in seconds, everything else in reps
         const hold = r.kind === 'mobility' || HOLD.test(r.name);
         const base = hold ? { sets: current?.sets ?? 2, seconds: current?.seconds ?? 30 } : { sets: current?.sets ?? 3, reps: current?.reps ?? 10 };
-        const added = { id: r.id, name: r.name, ...base, weight: null };
+        const added = { id: r.id, name: r.name, ...base, weight: null,
+          ...(hold ? {} : { targets: Array.from({ length: base.sets }, () => ({ reps: base.reps, weight: null })) }) };
         if (replace >= 0) exercises = exercises.map((x, i) => (i === replace ? added : x));
         else exercises = [...exercises, added];
         close();

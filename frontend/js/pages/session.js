@@ -4,7 +4,7 @@ import { startActive, clearActive, elapsed } from '../active-session.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
-import { formatWeight } from '../utils/format.js';
+import { formatWeight, setsText } from '../utils/format.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
 
 let timerHandle;
@@ -105,13 +105,13 @@ async function renderGym(list, session) {
   const [media, log] = await Promise.all([api.getAllExerciseMedia(session.exercises.map((ex) => ex.id)), api.getSessionLog(session.id)]);
   // A hold (plank) has seconds instead of kg and reps. A weight of null means there is none to suggest yet:
   // bodyweight, or the first time with this exercise. On pull-ups, dips and the like the weight is added on top.
-  const load = (ex) => {
-    if (ex.bodyweight) return ex.weight ? `bodyweight + ${formatWeight(ex.weight)}` : 'bodyweight';
-    return ex.weight != null ? formatWeight(ex.weight) : 'find your weight';
+  const load = (ex) => (weight) => {
+    if (ex.bodyweight) return weight ? `bodyweight + ${formatWeight(weight)}` : 'bodyweight';
+    return weight != null ? formatWeight(weight) : 'find your weight';
   };
   renderList(list, 'tpl-strength-exercise', session.exercises.map((ex) => ({
     ...ex,
-    target: ex.hold ?? `${ex.sets} × ${ex.reps}${ex.perSide ? '/side' : ''} · ${load(ex)}`,
+    target: ex.hold ?? setsText(ex, load(ex)),
   })), (card, ex) => {
     card.dataset.id = ex.id;
     $(card, '[data-region="how"]').href = `#/exercise/${ex.id}`;
@@ -123,16 +123,18 @@ async function renderGym(list, session) {
     const m = media[ex.id] ?? {};
     renderMuscleMap($(card, '[data-region="map"]'), { primary: m.primary ?? [], secondary: m.secondary ?? [] });
 
-    const rows = Array.from({ length: ex.sets }, (_, i) => ({ num: i + 1 }));
+    // One row per planned set, each filled with its own target (sets can differ: top set and back-offs).
+    const rows = Array.from({ length: ex.targets?.length || ex.sets }, (_, i) => ({ num: i + 1 }));
     renderList($(card, '[data-region="sets"]'), 'tpl-set-row', rows, (row, { num }) => {
       const weight = $(row, '[data-input="weight"]');
       const reps = $(row, '[data-input="reps"]');
-      weight.value = ex.weight ?? '';
+      const planned = ex.targets?.[num - 1] ?? { reps: ex.reps, weight: ex.weight };
+      weight.value = planned.weight ?? '';
       if (ex.bodyweight) {
         weight.placeholder = '+0';
         weight.setAttribute('aria-label', 'Weight added to your body weight, in kg');
       }
-      reps.value = (timed ? ex.seconds : ex.reps) ?? '';
+      reps.value = (timed ? ex.seconds : planned.reps) ?? '';
       if (timed) reps.setAttribute('aria-label', 'Seconds');
       const logged = log.sets.find((x) => x.exercise === ex.id && x.set === num);
       const button = $(row, '.sets__check');

@@ -237,6 +237,12 @@ def submit_checkin(db: Session, user: User, option: str, note: str | None) -> di
                     check_weight_jump(weight, pe.weight_kg)
                     weight = pe.weight_kg
                 entry = {**old, "sets": pe.sets, "reps": pe.reps, "why": pe.why, "weight": weight}
+                if pe.per_set:  # per-set weights only where the plan has a weight
+                    entry = planning.with_sets(entry, [
+                        {"reps": st.reps, "weight": st.weight_kg if st.weight_kg is not None and weight is not None
+                         else weight} for st in pe.per_set])
+                else:
+                    entry.pop("per_set", None)
             entries.append(entry)
         outcome.update(args=args, content=entries, minutes=args.minutes)
         return {"saved": True}
@@ -251,7 +257,8 @@ def submit_checkin(db: Session, user: User, option: str, note: str | None) -> di
         today["exercises"] = [
             {"exercise": x["id"], "name": names.get(x["id"], x["id"]), "sets": x.get("sets"),
              **({"hold_seconds": x["seconds"]} if x.get("seconds") else {"reps": x.get("reps")}),
-             **({"weight_kg": x["weight"]} if x.get("weight") is not None else {})} for x in original["exercises"]]
+             **({"weight_kg": x["weight"]} if x.get("weight") is not None else {}), **planning.per_set_out(x)}
+            for x in original["exercises"]]
     request = json.dumps({"checkin": option, "note": note or "", "today": today}, ensure_ascii=False)
     _run(db, user, "checkin", request, {"adjust_today": adjust}, system=planner.load_prompt("checkin"),
          timeout=get_settings().ai_timeout_seconds, tools=tool_defs(["adjust_today"]), max_rounds=4)
@@ -647,6 +654,7 @@ def next_weights_in_background(user_id: int, slug: str) -> None:
 
 
 def _next_weights(db: Session, user: User, slug: str) -> None:
+    from app.services import planning  # late: it imports this module
     s = db.scalar(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.slug == slug))
     result = db.scalar(select(SessionResult).where(SessionResult.user_id == user.id, SessionResult.session_id == s.id)) if s else None
     if s is None or result is None or s.kind != "strength":
@@ -659,7 +667,8 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
         mine = [g for g in logs if g.planned_exercise_slug == x["id"]]
         if mine and x["id"] not in swaps:
             done[x["id"]] = {"exercise": x["id"], "name": names.get(x["id"], x["id"]),
-                             "planned": {"sets": x.get("sets"), "reps": x.get("reps"), "weight_kg": x.get("weight")},
+                             "planned": {"sets": x.get("sets"), "reps": x.get("reps"), "weight_kg": x.get("weight"),
+                                         **planning.per_set_out(x)},
                              "logged": [{"weight_kg": g.weight, "reps": g.reps} for g in sorted(mine, key=lambda g: g.set_number)],
                              **({"body_weight_share": body_weight.share(x["id"])} if body_weight.share(x["id"]) else {})}
     if not done:
@@ -674,14 +683,15 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
         last = max((g["weight_kg"] or 0) for g in done[a.exercise]["logged"])
         check_weight_jump(last, a.weight_kg)
         from app.services import programs
-        programs.set_target(db, user, a.exercise, a.weight_kg, a.reps, a.why)  # every later week of the program
+        per_set = [{"reps": st.reps, "weight": st.weight_kg} for st in a.per_set] if a.per_set else None
+        programs.set_target(db, user, a.exercise, a.weight_kg, a.reps, a.why, per_set)  # every later week of the program
         db.commit()
+        target = {"weight": a.weight_kg, "reps": a.reps, "why": a.why, "per_set": per_set}
         for nxt in upcoming:
             exercises = nxt.content.get("exercises", [])
             if any(x["id"] == a.exercise for x in exercises):
                 nxt.content = {**nxt.content, "exercises": [
-                    {**{k: v for k, v in x.items() if k != "first"}, "weight": a.weight_kg, "reps": a.reps, "why": a.why}
-                    if x["id"] == a.exercise else x for x in exercises]}
+                    planning.apply_target(x, target) if x["id"] == a.exercise else x for x in exercises]}
                 db.commit()
                 programs.refresh_weights(db, user)  # the later weeks of the program block too
                 return {"saved": True, "session": nxt.slug, "date": nxt.date.isoformat()}
@@ -692,12 +702,14 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
         "task": "A gym session just finished. For each exercise decide the next weight and reps with set_next_weights "
                 "(one call per exercise, only for exercises in 'finished'). Then reply with one or two plain sentences "
                 "for the user about how the session went and what comes next. Training suggestion, not medical advice. "
+                "When the sets should differ (a top set and back-off sets, a pyramid), give per_set; "
+                "otherwise one weight_kg and reps for every set. "
                 "For an exercise with body_weight_share, weight_kg is what is added on top of body weight (0 = body "
                 "weight only); the load moved is body_weight_share × the body weight in the context plus weight_kg.",
         "finished": {"title": s.title, "date": s.date.isoformat(), "feel": result.feel or "", "exercises": list(done.values())},
         "upcoming_sessions": [{"date": n.date.isoformat(), "exercises": [
-            {"exercise": x["id"], "sets": x.get("sets"), "reps": x.get("reps"), "weight_kg": x.get("weight")}
-            for x in n.content.get("exercises", [])]} for n in upcoming]}, ensure_ascii=False)
+            {"exercise": x["id"], "sets": x.get("sets"), "reps": x.get("reps"), "weight_kg": x.get("weight"),
+             **planning.per_set_out(x)} for x in n.content.get("exercises", [])]} for n in upcoming]}, ensure_ascii=False)
     res = _run(db, user, "weights", request, {"set_next_weights": set_next_weights}, system=planner.load_prompt("planner"),
                timeout=get_settings().ai_quick_timeout_seconds, tools=tool_defs(["set_next_weights"]), max_rounds=4,
                max_invalid_rounds=2, max_tokens=4000)

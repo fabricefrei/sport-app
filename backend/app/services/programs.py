@@ -80,6 +80,9 @@ def target_text(t: dict[str, Any] | None, slug: str) -> str:
     if not t or t.get("weight") is None:
         return ""
     plus = "+" if body_weight.share(slug) > 0 else ""
+    if t.get("per_set"):
+        from app.services import planning
+        return planning.last_text([(st["weight"] or 0, st["reps"]) for st in t["per_set"]], bool(plus))
     return f"{plus}{fmt.number(t['weight'])} kg × {t['reps']}" if t.get("reps") else f"{plus}{fmt.number(t['weight'])} kg"
 
 
@@ -103,6 +106,12 @@ def week_args(data: dict[str, Any], week_start: dt.date) -> Any:
     days = []
     for i, name in enumerate(DAYS):
         sessions = [{k: v for k, v in w.items() if k != "day" and v is not None} for w in data["workouts"] if w["day"] == name]
+        for w in sessions:  # a program's reps per set are a plan's sets without weights
+            w["exercises"] = [{k: v for k, v in x.items() if k != "reps_per_set" and v is not None}
+                              | ({"per_set": [{"reps": r} for r in x["reps_per_set"]]} if x.get("reps_per_set") else {})
+                              for x in w.get("exercises") or []] or None
+            if w["exercises"] is None:
+                del w["exercises"]
         days.append({"date": (week_start + dt.timedelta(days=i)).isoformat(), "sessions": sessions})
     return validate_args("propose_week_plan", {
         "week_start": week_start.isoformat(), "split": data["split"], "split_reason": data["split_reason"],
@@ -195,11 +204,20 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
                     sets = max(2, x.sets - 1) if first_week and x.sets >= 3 else x.sets
                     reps = x.reps if x.hold_seconds else (t.get("reps") or x.reps)
                     item = SimpleNamespace(exercise=e.slug, sets=sets, reps=reps, hold_seconds=x.hold_seconds,
-                                           weight_kg=t.get("weight"), why=t.get("why") or x.why)
+                                           weight_kg=t.get("weight"), why=t.get("why") or x.why, per_set=None)
+                    if x.hold_seconds:
+                        pass
+                    elif t.get("per_set"):  # the coach's next sets, one by one
+                        per = t["per_set"][:sets] if first_week else t["per_set"]
+                        item.per_set = [SimpleNamespace(reps=st["reps"], weight_kg=st["weight"]) for st in per]
+                    elif x.per_set:  # the program's reps per set, at the target (or last) weight
+                        item.per_set = [SimpleNamespace(reps=st.reps, weight_kg=None) for st in x.per_set[:sets]]
                     try:
                         entries.append(planning.exercise_entry(db, e, item, lifts, missing))
                     except ToolRejected:  # a target older than the last log that no longer fits: from the log
                         item.weight_kg = None
+                        if item.per_set:
+                            item.per_set = [SimpleNamespace(reps=st.reps, weight_kg=None) for st in item.per_set]
                         entries.append(planning.exercise_entry(db, e, item, lifts, missing))
                 row["content"] = {"exercises": entries}
                 if not entries:
@@ -305,12 +323,10 @@ def refresh_weights(db: Session, user: User, today: dt.date | None = None) -> in
                 continue
             new = dict(x)
             if t.get("weight") is not None:
-                new.update(weight=t["weight"], **({"reps": t["reps"]} if t.get("reps") else {}),
-                           **({"why": t["why"]} if t.get("why") else {}))
-                new.pop("first", None)
+                new = planning.apply_target(x, t)
             elif x.get("first") and known and known["top"] > 0:
-                new["weight"] = known["top"]
-                new.pop("first", None)
+                new = planning.with_sets({k: v for k, v in x.items() if k != "first"},
+                                         [{**st, "weight": known["top"]} for st in planning.set_list(x)])
             touched = touched or new != x
             entries.append(new)
         if touched:
@@ -320,11 +336,16 @@ def refresh_weights(db: Session, user: User, today: dt.date | None = None) -> in
     return changed
 
 
-def set_target(db: Session, user: User, slug: str, weight: float, reps: int, why: str) -> None:
-    """The coach's next weight for an exercise: every later week takes it (until the next one)."""
+def set_target(db: Session, user: User, slug: str, weight: float, reps: int, why: str,
+               per_set: list[dict[str, Any]] | None = None) -> None:
+    """The coach's next weight for an exercise (and its sets one by one, when they differ): every later week
+    takes it (until the next one)."""
     p = active(db, user)
     if p is not None:
-        p.targets = {**p.targets, slug: {"weight": weight, "reps": reps, "why": why}}
+        t = {"weight": weight, "reps": reps, "why": why}
+        if per_set and any(st != per_set[0] for st in per_set[1:]):
+            t["per_set"] = per_set
+        p.targets = {**p.targets, slug: t}
 
 
 def weeks_planned_ahead(db: Session, user: User) -> int:
@@ -514,7 +535,9 @@ def view(db: Session, user: User) -> dict[str, Any]:
             lifts = planning.last_lifts(db, user) if lifts is None else lifts
             known = lifts.get(x["exercise"])
             t = f"last {planning.last_text(known['sets'], body_weight.share(x['exercise']) > 0)}" if known else "find your weight"
-        dose = f"{x['sets']} × {x['hold_seconds']} s" if x.get("hold_seconds") else f"{x['sets']} × {x.get('reps')}"
+        dose = (f"{x['sets']} × {x['hold_seconds']} s" if x.get("hold_seconds") else
+                f"{x['sets']} sets: {', '.join(str(r) for r in x['reps_per_set'])}" if x.get("reps_per_set") else
+                f"{x['sets']} × {x.get('reps')}")
         return {"id": x["exercise"], "name": e.name if e else x["exercise"], "dose": dose, "weight": t, "why": x["why"]}
 
     def workout(w: dict[str, Any]) -> dict[str, Any]:

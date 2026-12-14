@@ -73,6 +73,21 @@
           </div>
         </div>
 
+        <!-- Reps and weight: one line per set, so each set can differ (top set and back-offs, a pyramid) -->
+        <div class="preview__sets" data-region="per-set" hidden>
+          <div class="preview__set preview__set--head" aria-hidden="true">
+            <span>Set</span><span data-region="kg-head">kg</span><span>Reps</span>
+          </div>
+          <ol class="preview__set-list" data-region="set-rows"></ol>
+          <div class="preview__set-actions">
+            <button class="btn preview__set-btn" type="button" data-action="add-set">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Add set</span>
+            </button>
+            <button class="btn btn--ghost preview__set-btn" type="button" data-action="remove-set">Remove last set</button>
+          </div>
+        </div>
+
         <div class="exercise-card__links">
           <a class="exercise-card__link" href="#/plan" data-region="how">How it’s done</a>
           <button class="exercise-card__link" type="button" data-action="swap">Swap</button>
@@ -80,6 +95,19 @@
         </div>
       </div>
     </details>
+  </li>
+</template>
+
+<!-- One planned set: reps and weight -->
+<template id="tpl-preview-set">
+  <li class="preview__set">
+    <span class="preview__set-num" data-field="num"></span>
+    <input class="input preview__weight" type="number" inputmode="decimal" step="0.5" min="0" max="500" data-input="weight">
+    <div class="stepper" data-region="reps">
+      <button class="stepper__btn" type="button" data-step="-1">−</button>
+      <output class="stepper__value"></output>
+      <button class="stepper__btn" type="button" data-step="1">+</button>
+    </div>
   </li>
 </template>
 

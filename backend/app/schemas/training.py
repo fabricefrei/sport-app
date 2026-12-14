@@ -85,6 +85,11 @@ class BodyWeightIn(BaseModel):
     date: dt.date | None = None  # today when left out
 
 
+class PlannedSetIn(BaseModel):
+    reps: int = Field(ge=1, le=100)
+    weight: float | None = Field(default=None, ge=0, le=500)  # null: no weight (bodyweight, or find it on the day)
+
+
 class PlannedExerciseIn(BaseModel):
     """One exercise of a planned session as the user changed it before starting. A known id keeps what the coach
     wrote about it; a new id must be in the library."""
@@ -93,6 +98,7 @@ class PlannedExerciseIn(BaseModel):
     reps: int | None = Field(default=None, ge=1, le=100)
     seconds: int | None = Field(default=None, ge=5, le=600)  # a hold (plank, stretch)
     weight: float | None = Field(default=None, ge=0, le=500)  # null: no weight (bodyweight, or find it on the day)
+    per_set: list[PlannedSetIn] | None = Field(default=None, min_length=1, max_length=10)  # each set on its own
 
 
 class SessionEditIn(BaseModel):

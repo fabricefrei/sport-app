@@ -123,6 +123,29 @@ class GetWeekPlanArgs(_Args):
 MuscleGroup = Literal["Core", "Neck", "Quads", "Hamstrings", "Glutes", "Upper back", "Chest", "Shoulders", "Arms"]
 
 
+class SetTarget(_Args):
+    reps: int = Field(ge=1, le=100)
+    weight_kg: float | None = Field(default=None, ge=0, le=MAX_WEIGHT_KG,
+                                    description="null: the exercise's weight (or found on the day)")
+
+
+PER_SET = ("Only when the sets differ (pyramid, top set and back-off sets): one entry per set, in order. "
+           "Leave it out when every set is the same.")
+
+
+def _per_set_fits(self: Any) -> Any:
+    """`per_set` decides the number of sets; `reps` and `weight_kg` follow its heaviest set (first one on a tie)."""
+    if self.per_set:
+        if self.hold_seconds:
+            raise ValueError("'per_set' is for reps and weights, not for holds")
+        self.sets = len(self.per_set)
+        top = max(self.per_set, key=lambda s: s.weight_kg or 0)
+        self.reps = top.reps
+        if hasattr(self, "weight_kg") and top.weight_kg is not None:
+            self.weight_kg = top.weight_kg
+    return self
+
+
 class PlannedExercise(_Args):
     exercise: str = Field(min_length=1, max_length=96, description="Exercise id from the library, exactly as listed")
     sets: int = Field(ge=1, le=10)
@@ -131,13 +154,14 @@ class PlannedExercise(_Args):
     weight_kg: float | None = Field(
         default=None, ge=0, le=MAX_WEIGHT_KG,
         description="Only for an exercise with logged history; null for bodyweight and for a first time")
+    per_set: list[SetTarget] | None = Field(default=None, min_length=1, max_length=10, description=PER_SET)
     why: str = Field(min_length=1, max_length=300, description="One short sentence: what it does for this user")
 
     @model_validator(mode="after")
     def _reps_or_hold(self) -> "PlannedExercise":
-        if self.reps is None and self.hold_seconds is None:
+        if self.reps is None and self.hold_seconds is None and not self.per_set:
             raise ValueError("give 'reps' or 'hold_seconds'")
-        return self
+        return _per_set_fits(self)
 
 
 class EnduranceStep(_Args):
@@ -270,10 +294,19 @@ class ProgramExercise(_Args):
     sets: int = Field(ge=1, le=10)
     reps: int | None = Field(default=None, ge=1, le=100, description="Reps per set (strength)")
     hold_seconds: int | None = Field(default=None, ge=5, le=600, description="Hold per set in seconds (stretches, planks)")
+    reps_per_set: list[int] | None = Field(
+        default=None, min_length=1, max_length=10,
+        description="Only when the reps differ per set (e.g. [5, 8, 8] for a top set and back-offs): one number per set")
     why: str = Field(min_length=1, max_length=200, description="One short sentence: what it does for this user")
 
     @model_validator(mode="after")
     def _reps_or_hold(self) -> "ProgramExercise":
+        if self.reps_per_set:
+            if self.hold_seconds:
+                raise ValueError("'reps_per_set' is for reps, not for holds")
+            if any(r < 1 or r > 100 for r in self.reps_per_set):
+                raise ValueError("reps_per_set: each set has 1 to 100 reps")
+            self.sets, self.reps = len(self.reps_per_set), self.reps_per_set[0]
         if self.reps is None and self.hold_seconds is None:
             raise ValueError("give 'reps' or 'hold_seconds'")
         return self
@@ -333,9 +366,20 @@ class ProposeProgramArgs(_Args):
 
 class SetNextWeightsArgs(_Args):
     exercise: str = Field(min_length=1, max_length=80)
-    weight_kg: float = Field(ge=0, le=MAX_WEIGHT_KG)
-    reps: int = Field(ge=1, le=100)
+    weight_kg: float = Field(ge=0, le=MAX_WEIGHT_KG, description="The heaviest set's weight")
+    reps: int = Field(ge=1, le=100, description="Reps of that set (of every set when per_set is left out)")
+    per_set: list[SetTarget] | None = Field(default=None, min_length=1, max_length=10, description=PER_SET)
     why: str = Field(min_length=1, max_length=300)
+
+    @model_validator(mode="after")
+    def _top_set(self) -> "SetNextWeightsArgs":
+        if self.per_set:
+            for st in self.per_set:
+                if st.weight_kg is None:
+                    st.weight_kg = self.weight_kg
+            top = max(self.per_set, key=lambda st: st.weight_kg or 0)
+            self.weight_kg, self.reps = top.weight_kg or 0, top.reps
+        return self
 
 
 class AdjustTodayArgs(_Args):

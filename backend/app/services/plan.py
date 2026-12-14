@@ -126,6 +126,8 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
     for x in s.content.get("exercises", []):
         entry = dict(x)
         entry["name"] = names.get(x["id"], x.get("name", x["id"]))
+        if "hold" not in x and x.get("sets"):
+            entry["targets"] = planning.set_list(x)  # one per set: {"reps", "weight"}
         if s.kind == "strength":
             known = lifts.get(x["id"])
             # what was logged last time, from the log itself; a session being logged right now is not "last time"
