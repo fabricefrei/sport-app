@@ -41,43 +41,81 @@ def _undrawn(db, slugs):
 
 
 @pytest.mark.exercise_drawing
-def test_after_a_program_the_coach_draws_what_has_no_drawing(fresh, use, monday, clean):
+def test_after_a_program_the_coach_draws_what_has_no_drawing(fresh, monkeypatch, monday, clean):
+    import re
+
     from app.db import SessionLocal
     from app.models import AiCall, Exercise
-    from app.services import exercise_drawing
-    from tests.ai.conftest import call
+    from app.services import coach_ai, exercise_drawing
+    from tests.ai.conftest import FakeProvider, call
     from tests.test_planning import good, prog, setup
     from tests.test_program import user_of
 
     program = prog(good(monday))
+
+    class Drawer(FakeProvider):  # writes the program, then a pose for whatever exercise the request names
+        sees_images = True
+
+        def complete(self, system, messages, tools, max_tokens=16000):
+            if not self.calls:
+                self.steps = [[call("propose_program", program)]]
+            else:
+                slug = re.search(r'"id": "([^"]+)"', messages[0].text).group(1)
+                self.steps = [[call("write_exercise_pose", {"exercise": slug, "rig": POSE})]]
+            return super().complete(system, messages, tools, max_tokens)
+
+    fake = Drawer([])
+    monkeypatch.setattr(coach_ai, "make_provider", lambda db, user, timeout: fake)
     slugs = list(dict.fromkeys(x["exercise"] for w in program["workouts"] for x in w.get("exercises") or []))
     with SessionLocal() as db:
-        todo = sorted(_undrawn(db, slugs))
+        todo = _undrawn(db, slugs)
     assert todo and "barbell-squat" not in todo  # it has an Everkinetic drawing and a hand-made pose
     setup(fresh)
-    steps = [[call("propose_program", program)],
-             [call("write_exercise_pose", {"exercise": "nope", "rig": POSE})],  # wrong id: refused, asked again
-             [call("write_exercise_pose", {"exercise": todo[0], "rig": POSE}, "c2")]]
-    steps += [[call("write_exercise_pose", {"exercise": todo[0], "rig": POSE})]]  # the look: same pose again
-    for s in todo[1:exercise_drawing.BATCH]:
-        steps += [[call("write_exercise_pose", {"exercise": s, "rig": POSE})]] * 2
-    fake = use(steps)
-    fake.sees_images = True
     fresh.post("/api/plan/generate", json={})
     assert fresh.get("/api/plan/job").json()["status"] == "done"
-    assert not fake.steps and [t.name for t in fake.calls[1]["tools"]] == ["write_exercise_pose"]
-    request = fake.calls[1]["messages"][0]
-    assert f'"{todo[0]}"' in request.text and "Health first" not in request.text and not request.images  # no profile
-    media = fresh.get(f"/api/exercises/{todo[0]}/media").json()
-    assert media["rig"] == {**POSE, "by": "coach"}  # checked, looked at by the coach, marked as its own
+    assert [t.name for t in fake.calls[1]["tools"]] == ["write_exercise_pose"]
+    first, look = fake.calls[1]["messages"][0], fake.calls[2]["messages"][0]
+    assert "Health first" not in first.text and not first.images and len(look.images) == 1  # no profile; then the sketch
     with SessionLocal() as db:
         user = user_of(db)
+        order = exercise_drawing.wanted(db, user)
+        assert set(slugs) <= set(order)
+        drawn = [s for s in order if s in todo][:exercise_drawing.BATCH]  # what the next sessions use comes first
+        assert f'"{drawn[0]}"' in first.text and len(fake.calls) == 1 + 2 * len(drawn)
+        for s in drawn:
+            assert db.get(Exercise, s).rig == {**POSE, "by": "coach"}  # checked, looked at by the coach, marked
         assert "exercise_pose" in {c.purpose for c in db.query(AiCall).filter(AiCall.user_id == user.id)}
-        left = _undrawn(db, slugs)
-        assert len(left) == max(0, len(todo) - exercise_drawing.BATCH)
-        if not left:
-            assert exercise_drawing.draw_program(db, user) == 0  # once per exercise
+        assert len(_undrawn(db, slugs)) == len(todo) - len(drawn)
+        assert exercise_drawing.draw_program(db, user) == len(todo) - len(drawn)  # the next pass takes the rest
+        assert exercise_drawing.draw_program(db, user) == 0  # once per exercise
         assert db.get(Exercise, "barbell-squat").rig.get("by") is None
+
+
+@pytest.mark.exercise_drawing
+def test_an_exercise_only_a_session_uses_is_drawn_too(fresh, use, monday, clean):
+    """A week plan, a check-in or a swap can bring in an exercise the program does not name."""
+    import datetime as dt
+
+    from app.db import SessionLocal
+    from app.models import Exercise, PlannedSession
+    from app.services import clock, exercise_drawing
+    from tests.ai.conftest import call
+    from tests.test_program import user_of
+
+    fake = use([[call("write_exercise_pose", {"exercise": "plank", "rig": {**POSE, "end": POSE["start"]}})],  # a hold
+                [call("write_exercise_pose", {"exercise": "plank", "rig": POSE}, "c2")],
+                [call("write_exercise_pose", {"exercise": "plank", "rig": POSE})]])
+    fake.sees_images = True
+    with SessionLocal() as db:
+        user = user_of(db)
+        db.add(PlannedSession(user_id=user.id, slug="stretch-1", date=clock.today() + dt.timedelta(days=1),
+                              kind="mobility", title="Stretch", minutes=15,
+                              content={"exercises": [{"id": "plank", "sets": 2, "hold": "2 × 30 s"}]}))
+        db.commit()
+        assert exercise_drawing.wanted(db, user) == ["plank"]
+        assert exercise_drawing.draw_program(db, user) == 1 and not fake.steps
+        assert "must differ" in fake.calls[1]["messages"][-1].tool_results[0].content  # equal pictures: told why
+        assert db.get(Exercise, "plank").rig == {**POSE, "by": "coach"}
 
 
 def test_the_coach_looks_at_its_sketch_and_corrects_once(fresh, use, clean):
@@ -95,7 +133,7 @@ def test_the_coach_looks_at_its_sketch_and_corrects_once(fresh, use, clean):
     with SessionLocal() as db:
         user = user_of(db)
         assert db.get(Exercise, "plank").rig is None and db.get(Exercise, "ab-roller").rig is None
-        assert exercise_drawing.draw(db, user, ["plank", "ab-roller"]) == 1
+        assert exercise_drawing.draw(db, user, ["ab-roller", "plank"]) == 1
         look = fake.calls[1]["messages"][0]
         assert len(look.images) == 1 and look.images[0][:4] == b"\x89PNG" and "Second look" in look.text
         assert db.get(Exercise, "ab-roller").rig == {**BETTER, "by": "coach"}
@@ -127,9 +165,9 @@ def test_the_setting_decides_what_is_drawn(fresh, clean):
 
         assert user.coach_drawings == "missing" and names() == ["plank"]
         user.coach_drawings = "all"
-        assert names() == ["bench-press", "plank"]
+        assert names() == ["plank", "bench-press"]
         user.coach_drawings, user.body_map = "missing", "female"
-        assert names() == ["bench-press", "plank"]
+        assert names() == ["plank", "bench-press"]
         user.coach_drawings = "off"
         assert names() == []
         db.rollback()
