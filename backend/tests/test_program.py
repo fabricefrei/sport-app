@@ -131,7 +131,7 @@ def test_the_whole_block_is_planned_up_front(fresh, use, monday):
         assert [s["title"] for s in sessions(fresh, n)].count("Full body A") == 1, n
     w = fresh.get("/api/plan/week?offset=2").json()
     assert w["ahead"] == 5 and w["block"]["week"] == 3 and w["block"]["weeks"] == 6
-    assert w["block"]["done"] == 0 and w["block"]["current"] == 1 and w["block"]["progress"] == []
+    assert w["block"]["done"] == 0 and w["block"]["current"] == 1
     assert fresh.get("/api/plan/week?offset=6").json()["block"]["past"]  # it would repeat there
 
 
@@ -159,21 +159,3 @@ def test_later_weeks_take_the_logged_weight_and_the_coachs_target(fresh, use, mo
         assert programs.refresh_weights(db, user) >= 1
     assert squat(later["id"])["weight"] == 62.5
 
-
-def test_block_progress_compares_with_where_the_block_started(fresh, use, monday):
-    make(fresh, use, monday)
-    from app.db import SessionLocal
-    from app.models import Metric
-    with SessionLocal() as db:
-        uid = user_of(db).id
-        for metric, before, after in (("e1rm:barbell-squat", 100, 105), ("e1rm:bench-press", 80, 82),
-                                      ("vo2max", 50, 51)):
-            db.add(Metric(user_id=uid, metric=metric, value=before, measured_on=monday - dt.timedelta(days=3), source="app"))
-            db.add(Metric(user_id=uid, metric=metric, value=after, measured_on=monday, source="app"))
-        db.add(Metric(user_id=uid, metric="ftp", value=250, measured_on=monday - dt.timedelta(days=30), source="manual"))
-        db.commit()
-    block = fresh.get("/api/plan/week").json()["block"]
-    assert block["name"] == "Base and VO2max" and block["week"] == 1
-    # strength is the average of every lift (+5 % and +2.5 %), FTP has nothing new since the start
-    assert block["progress"] == [{"label": "Strength", "change": "+4%", "good": True},
-                                 {"label": "VO2max", "change": "+2%", "good": True}]

@@ -5,6 +5,16 @@
     <button class="btn btn--small btn--primary" type="button" data-action="add-session" data-manual>Add session</button>
   </header>
 
+  <a class="card card--link timeline__program" href="#/program" data-region="block" hidden>
+    <span class="timeline__program-main">
+      <span class="timeline__eyebrow">Your program</span>
+      <strong class="timeline__program-name" data-field="blockName"></strong>
+      <span class="timeline__program-dots" data-region="block-dots" aria-hidden="true"></span>
+    </span>
+    <strong class="timeline__program-week" data-field="blockWeek"></strong>
+    <svg class="timeline__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </a>
+
   <section class="card timeline__week">
     <div class="timeline__week-nav">
       <button class="btn btn--icon btn--ghost" type="button" data-action="prev-week" aria-label="Previous week">
@@ -17,24 +27,15 @@
       <button class="btn btn--icon btn--ghost" type="button" data-action="next-week" aria-label="Next week">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </button>
-      <a class="btn btn--ghost btn--small timeline__back" href="#/plan" data-action="this-week" hidden>This week</a>
     </div>
-    <p class="timeline__progress-text"><strong data-field="doneCount"></strong></p>
-    <div class="timeline__progress" aria-hidden="true"><span class="timeline__progress-fill" data-region="progress-fill"></span></div>
-    <a class="timeline__block" href="#/program" data-region="block" hidden>
-      <span class="timeline__block-head">
-        <strong data-field="blockName"></strong>
-        <span class="card__meta" data-field="blockWeeks"></span>
-      </span>
-      <span class="timeline__block-bar" data-region="block-bar" aria-hidden="true"></span>
-      <span class="timeline__block-stats" data-region="block-stats"></span>
-    </a>
+    <ol class="timeline__dots" data-region="day-dots" aria-label="Days of the week"></ol>
     <div class="timeline__tools" data-ai>
       <details class="timeline__why">
         <summary>Why the week looks like this</summary>
         <p data-field="splitWhy"></p>
       </details>
       <button class="btn btn--ghost btn--small" type="button" data-action="replan">Re-plan</button>
+      <a class="btn btn--ghost btn--small" href="#/plan" data-action="this-week" hidden>This week</a>
     </div>
   </section>
 
@@ -74,8 +75,8 @@
   </li>
 </template>
 
-<template id="tpl-block-stat">
-  <span class="timeline__stat"><span data-field="label"></span> <strong data-field="change"></strong></span>
+<template id="tpl-day-dot">
+  <li><button class="timeline__dot-btn" type="button"><span data-field="letter"></span><i class="timeline__dot"></i></button></li>
 </template>
 
 <template id="tpl-tl-rest">

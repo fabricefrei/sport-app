@@ -160,24 +160,7 @@
     "weeks": 6,
     "done": 2,
     "current": 3,
-    "past": false,
-    "progress": [
-      {
-        "label": "Strength",
-        "change": "+10%",
-        "good": true
-      },
-      {
-        "label": "VO2max",
-        "change": "+2%",
-        "good": true
-      },
-      {
-        "label": "FTP",
-        "change": "+4%",
-        "good": true
-      }
-    ]
+    "past": false
   },
   "ahead": 1
 }

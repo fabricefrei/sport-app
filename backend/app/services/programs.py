@@ -548,54 +548,14 @@ def view(db: Session, user: User) -> dict[str, Any]:
     }}
 
 
-# ---- block progress (Plan screen) ------------------------------------------------------------------------
-def _since(rows: list[Any], start: dt.date) -> float | None:
-    """Change in percent from where the block started (the last value before it, else its first one) to the
-    latest value. None without a newer measurement inside the block."""
-    if not rows or rows[-1].measured_on < start:
-        return None
-    before = [m for m in rows if m.measured_on < start]
-    base = before[-1] if before else rows[0]
-    if base is rows[-1] or not base.value:
-        return None
-    return (rows[-1].value - base.value) / base.value * 100
-
-
-def _pct(x: float) -> str:
-    x = round(x) if abs(x) >= 1 else round(x, 1)
-    return f"{fmt.signed(x)}%"
-
-
-def block_progress(db: Session, user: User, p: Program, today: dt.date) -> list[dict[str, Any]]:
-    """Strength (the average change of every lift's estimated max), VO2max and FTP since the program started,
-    each only when there is something to compare."""
-    from app.models import Metric
-    from app.services import progress
-
-    out = []
-    lifts: dict[str, list[Any]] = {}
-    for m in db.scalars(select(Metric).where(Metric.user_id == user.id, Metric.metric.like("e1rm:%"),
-                                             Metric.measured_on <= today).order_by(Metric.measured_on, Metric.id)):
-        lifts.setdefault(m.metric, []).append(m)
-    changes = [c for rows in lifts.values() if (c := _since(rows, p.starts_on)) is not None]
-    if changes:
-        avg = sum(changes) / len(changes)
-        out.append({"label": "Strength", "change": _pct(avg), "good": avg >= 0})
-    for metric, label in (("vo2max", "VO2max"), ("ftp", "FTP")):
-        rows = [m for m in progress.series(db, user, metric) if m.measured_on <= today]
-        if (c := _since(rows, p.starts_on)) is not None:
-            out.append({"label": label, "change": _pct(c), "good": c >= 0})
-    return out
-
-
+# ---- the program block (Plan screen) ------------------------------------------------------------------------
 def block_view(db: Session, user: User, week_start: dt.date) -> dict[str, Any] | None:
-    """The program block the Plan screen shows above a week: which week of how many, how many are done, and what
-    changed since it started. None for a week outside the active program."""
+    """The program block the Plan screen shows above a week: which week of how many and how many are done.
+    None for a week outside the active program. (How lifts and fitness changed is on Progress.)"""
     p = active(db, user)
     today = clock.today()
     if p is None or week_start < p.starts_on:
         return None
     n, current = week_number(p, week_start), min(week_number(p, today), p.weeks + 1)
     return {"name": p.name, "week": n, "weeks": p.weeks, "done": max(0, min(p.weeks, current - 1)),
-            "current": current if current <= p.weeks else 0, "past": n > p.weeks,
-            "progress": block_progress(db, user, p, today)}
+            "current": current if current <= p.weeks else 0, "past": n > p.weeks}

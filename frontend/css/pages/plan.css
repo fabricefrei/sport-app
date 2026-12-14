@@ -5,29 +5,34 @@
 .timeline__week { display: flex; flex-direction: column; gap: var(--s-2); }
 .timeline__tools { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
 .timeline__tools .btn { flex: none; margin-top: 6px; }
-.timeline__week-nav { display: flex; align-items: center; gap: var(--s-2); margin-left: calc(-1 * var(--s-2)); }
+.timeline__week-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin: 0 calc(-1 * var(--s-2)); }
 .timeline__week-label { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: var(--display-weight); }
-.timeline__progress { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-.timeline__progress-fill { display: block; height: 100%; width: calc(var(--done, 0) * 100%); background: var(--accent); border-radius: 4px; }
-/* The program block: which week of how many, and what changed since it started. */
-.timeline__block {
-  display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-2); padding-top: var(--s-3);
-  border-top: 1px solid var(--line); color: var(--text); text-decoration: none;
+/* The program strip: name, one dot per week, "Week 3/6"; opens Your program. */
+.timeline__program { display: flex; flex-direction: row; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); }
+.timeline__program-main { display: flex; flex-direction: column; gap: var(--s-1); flex: 1; min-width: 0; }
+.timeline__eyebrow { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.timeline__program-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timeline__program-dots { display: flex; gap: var(--s-1); }
+.timeline__program-dots > i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-2); }
+.timeline__program-dots > .is-done { background: var(--accent); }
+.timeline__program-dots > .is-now { background: var(--accent-weak); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.timeline__program-dots > .is-shown { box-shadow: 0 0 0 1.5px var(--accent-strong); }
+.timeline__program-week { flex: none; color: var(--accent-strong); }
+.timeline__chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--accent-strong); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* One dot per day of the week. */
+.timeline__dots { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); }
+.timeline__dot-btn {
+  display: flex; flex-direction: column; align-items: center; gap: var(--s-1); width: 100%; min-height: var(--tap);
+  background: none; border: 0; padding: var(--s-1) 0; cursor: pointer;
+  font: inherit; font-size: var(--fs-xs); font-weight: 700; color: var(--muted);
 }
-.timeline__block:hover { color: var(--text); }
-.timeline__block-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
-.timeline__block-head strong { font-size: var(--fs-sm); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.timeline__block-head strong::after { content: " ›"; color: var(--accent-strong); }
-.timeline__block-head .card__meta { flex: none; }
-.timeline__block-bar { display: flex; gap: 4px; }
-.timeline__block-bar > span { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-2); }
-.timeline__block-bar > .is-done { background: var(--accent); }
-.timeline__block-bar > .is-now { background: var(--accent-weak); box-shadow: inset 0 0 0 1px var(--accent); }
-.timeline__block-bar > .is-shown { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
-.timeline__block-stats { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); font-size: var(--fs-sm); color: var(--muted); }
-.timeline__block-stats:empty { display: none; }
-.timeline__stat strong { color: var(--range-good); }
-.timeline__stat.is-down strong { color: var(--range-under); }
+.timeline__dot { display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-2); }
+.timeline__dot.is-done { background: var(--accent); }
+.timeline__dot.is-planned { background: var(--accent-weak); }
+.timeline__dot.is-missed { background: transparent; border: 2px solid var(--line); }
+.timeline__dot.is-rest { background: transparent; border: 1.5px dashed var(--line); }
+.timeline__dot.is-today { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 
 .timeline__why summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; color: var(--accent-strong); font-weight: 600; font-size: var(--fs-sm); }
 .timeline__why p { color: var(--muted); font-size: var(--fs-sm); max-width: 65ch; }
@@ -63,8 +68,7 @@
 .timeline__main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .timeline__rest { color: var(--muted); font-size: var(--fs-sm); padding: var(--s-2) 0; }
 
-.timeline__week-title { display: flex; flex-direction: column; line-height: 1.2; }
-.timeline__back { margin-left: auto; }
+.timeline__week-title { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.2; }
 .timeline__planbox { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); border-color: var(--accent); }
 .timeline__planbox.is-busy { border-style: dashed; }
 

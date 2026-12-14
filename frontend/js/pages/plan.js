@@ -22,13 +22,12 @@ export async function init(root, params = []) {
   const done = sessions.filter((s) => s.status === 'done');
   const which = offset === 0 ? 'This week' : offset === 1 ? 'Next week' : offset === -1 ? 'Last week' : '';
 
+  const count = sessions.length ? `${done.length} of ${sessions.length} done` : '';
   fill(root, {
     weekLabel: week.label,
-    weekWhich: which,
-    doneCount: sessions.length ? `${done.length} of ${sessions.length} sessions done` : 'No sessions',
+    weekWhich: [which, count].filter(Boolean).join(' · '),
     splitWhy: week.splitWhy,
   });
-  $(root, '[data-region="progress-fill"]').style.setProperty('--done', String(sessions.length ? done.length / sessions.length : 0));
   $(root, '.timeline__why').hidden = !week.splitWhy;
   showBlock(root, week.block);
 
@@ -58,6 +57,8 @@ export async function init(root, params = []) {
       else link.addEventListener('click', () => showToast('There are no details to show for this session.'));
     });
   });
+
+  showDayDots(root, week);
 
   // Week navigation: real weeks, as far as the coach plans ahead.
   const prev = $(root, '[data-action="prev-week"]');
@@ -145,26 +146,42 @@ export async function init(root, params = []) {
   $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Building sessions yourself is not built yet. It comes with manual mode.'));
 }
 
-// The program block above the week: its name, "Week 3 of 6", one segment per week (done, this week, the week
-// shown) and what changed since it started. Tapping it opens Me › Your program.
+// The program strip above the week: its name, one dot per week (done, this week, the week shown) and
+// "Week 3/6". Tapping it opens Me › Your program. How lifts and fitness changed is on Progress.
 function showBlock(root, block) {
   const box = $(root, '[data-region="block"]');
   box.hidden = !block;
   if (!block) return;
   fill(box, {
     blockName: block.name,
-    blockWeeks: block.past ? `Week ${block.week}, after the planned ${block.weeks}` : `Week ${block.week} of ${block.weeks} · ${block.done} done`,
+    blockWeek: block.past ? `Week ${block.week}` : `Week ${block.week}/${block.weeks}`,
   });
-  const bar = $(box, '[data-region="block-bar"]');
-  bar.replaceChildren(...Array.from({ length: block.weeks }, (_, i) => {
-    const seg = document.createElement('span');
-    if (i < block.done) seg.classList.add('is-done');
-    if (i + 1 === block.current) seg.classList.add('is-now');
-    if (i + 1 === block.week && block.week !== block.current) seg.classList.add('is-shown');
-    return seg;
+  const dots = $(box, '[data-region="block-dots"]');
+  dots.hidden = block.past;
+  dots.replaceChildren(...Array.from({ length: block.weeks }, (_, i) => {
+    const dot = document.createElement('i');
+    if (i < block.done) dot.classList.add('is-done');
+    if (i + 1 === block.current) dot.classList.add('is-now');
+    if (i + 1 === block.week && block.week !== block.current) dot.classList.add('is-shown');
+    return dot;
   }));
-  bar.hidden = block.past;
-  renderList($(box, '[data-region="block-stats"]'), 'tpl-block-stat', block.progress, (el, p) => {
-    if (!p.good) el.classList.add('is-down');
+}
+
+// One dot per day: done, today, planned, missed, or rest (dashed). Tapping a dot scrolls to that day.
+function showDayDots(root, week) {
+  const list = $(root, '[data-region="day-dots"]');
+  const dayEls = [...root.querySelectorAll('.timeline__day')];
+  const todayAt = week.days.findIndex((d) => d.today);
+  const pastWeek = todayAt < 0 && week.offset < 0;
+  renderList(list, 'tpl-day-dot', week.days.map((d) => ({ ...d, letter: d.day.charAt(0) })), (el, d, i) => {
+    const real = d.sessions.filter((s) => s.status !== 'skipped');
+    const over = pastWeek || (todayAt >= 0 && i < todayAt);
+    const state = !real.length ? 'rest' : real.every((s) => s.status === 'done') ? 'done' : over ? 'missed' : 'planned';
+    const dot = $(el, '.timeline__dot');
+    dot.classList.add(`is-${state}`);
+    if (d.today) dot.classList.add('is-today');
+    const button = $(el, 'button');
+    button.setAttribute('aria-label', `${d.day} ${d.date}: ${{ rest: 'rest day', done: 'done', missed: 'not done', planned: 'planned' }[state]}`);
+    button.addEventListener('click', () => dayEls[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   });
 }
