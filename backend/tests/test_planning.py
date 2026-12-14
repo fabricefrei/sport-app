@@ -140,7 +140,8 @@ def test_an_empty_week_before_the_plan_says_when_it_starts_and_what_setup_lacks(
     fresh.put("/api/profile/availability", json={"days": [{"day": d, "on": False} for d in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")]})
     w = fresh.get("/api/plan/week").json()
     assert not w["planned"] and not w["setupDone"] and w["setupMissing"] == ["days"] and w["planStarts"] == nxt.isoformat()
-    assert fresh.get("/api/plan/week?offset=1").json()["planStarts"] == ""
+    # next week is planned, so planStarts there names the week after it (the whole program block is planned)
+    assert fresh.get("/api/plan/week?offset=1").json()["planStarts"] == (nxt + dt.timedelta(weeks=1)).isoformat()
 
 
 def test_goal_notes_and_gyms_can_be_edited_directly(fresh):
@@ -295,9 +296,9 @@ def test_worker_plans_an_unplanned_week_once(fresh, use, monday):
         assert len(sessions(fresh)) == 5
         assert planning.auto_plan(db, user, noon + dt.timedelta(hours=8)) is None  # planned: nothing to do
         nxt = monday + dt.timedelta(weeks=1)
-        use([[call("propose_program", prog(good(nxt)))], "Done."])
+        fake = use([])
         sunday_evening = clock.at(monday + dt.timedelta(days=6), 17)
-        assert planning.auto_plan(db, user, sunday_evening) == nxt.isoformat()
+        assert planning.auto_plan(db, user, sunday_evening) is None and fake.calls == []  # the block was planned with it
     assert len(sessions(fresh, 1)) == 5 and fresh.get("/api/plan/week?offset=1").json()["label"]
 
 

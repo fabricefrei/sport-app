@@ -1,4 +1,5 @@
-// Plan: one week as a day-by-day list. Browse to other weeks, and let the coach plan or re-plan a week.
+// Plan: one week as a day-by-day list, with the program block it belongs to. Browse the planned weeks, and let
+// the coach plan a week that has none or plan again after the goal or days changed.
 import { api } from '../api.js';
 import { state } from '../state.js';
 import { showToast } from '../components/toast.js';
@@ -9,13 +10,14 @@ import { formatDay, formatDuration, KIND_LABEL, setupHint, startLink, weeksAfter
 
 const STATUS = { done: ['Done', 'status--done'], today: ['Today', 'status--today'], skipped: ['Moved', 'status--skipped'], planned: ['Planned', ''] };
 const OLDEST = -26;
-const NEWEST = 1; // the coach plans this week and the next one
+const FURTHEST = 26; // a program block is planned up front; the screen browses as far as weeks are planned
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
 // #/plan shows this week, #/plan/1 the next one, #/plan/-1 the last one.
 export async function init(root, params = []) {
-  const offset = Math.max(OLDEST, Math.min(NEWEST, Number.parseInt(params[0], 10) || 0));
+  const offset = Math.max(OLDEST, Math.min(FURTHEST, Number.parseInt(params[0], 10) || 0));
   const week = await api.getWeek(offset);
+  const newest = Math.max(1, week.ahead ?? 0); // next week always (planned on Sunday), else as far as planned
   const sessions = week.days.flatMap((d) => d.sessions).filter((s) => s.status !== 'skipped');
   const done = sessions.filter((s) => s.status === 'done');
   const which = offset === 0 ? 'This week' : offset === 1 ? 'Next week' : offset === -1 ? 'Last week' : '';
@@ -28,6 +30,7 @@ export async function init(root, params = []) {
   });
   $(root, '[data-region="progress-fill"]').style.setProperty('--done', String(sessions.length ? done.length / sessions.length : 0));
   $(root, '.timeline__why').hidden = !week.splitWhy;
+  showBlock(root, week.block);
 
   renderList($(root, '[data-region="days"]'), 'tpl-tl-day', week.days, (dayEl, day) => {
     if (day.today) dayEl.classList.add('is-today');
@@ -60,7 +63,7 @@ export async function init(root, params = []) {
   const prev = $(root, '[data-action="prev-week"]');
   const next = $(root, '[data-action="next-week"]');
   prev.disabled = offset <= OLDEST;
-  next.disabled = offset >= NEWEST;
+  next.disabled = offset >= newest;
   prev.addEventListener('click', () => { location.hash = `#/plan/${offset - 1}`; });
   next.addEventListener('click', () => { location.hash = offset + 1 === 0 ? '#/plan' : `#/plan/${offset + 1}`; });
   $(root, '[data-action="this-week"]').hidden = offset === 0;
@@ -71,7 +74,7 @@ export async function init(root, params = []) {
   const planButton = $(root, '[data-action="plan-week"]');
   const replan = $(root, '[data-action="replan"]');
   const alive = () => document.body.contains(box);
-  const target = offset === 1 ? 'next' : 'this';
+  const target = offset === 1 ? 'next' : 'this'; // later weeks are planned again from this week on
   const forThisScreen = week.job && week.job.weekStart === week.weekStart; // the last planning run was for this week
 
   const showBox = (text, action) => {
@@ -99,7 +102,8 @@ export async function init(root, params = []) {
   planButton.addEventListener('click', () => go(planButton));
   replan.addEventListener('click', () => go(replan));
 
-  replan.hidden = !(week.canPlan && week.planned && offset >= 0);
+  // With a program every week comes from it: nothing to re-plan unless something changed (the stale box below).
+  replan.hidden = !(week.canPlan && week.planned && offset >= 0 && !week.block);
   const manual = state.aiMode === 'manual';
   const setupLink = () => {
     const link = $(root, '[data-region="planbox-link"]');
@@ -114,7 +118,7 @@ export async function init(root, params = []) {
     const ahead = offset + weeksAfter(week.weekStart, week.planStarts);
     showBox(`Your plan starts on ${formatDay(week.planStarts)}.${week.setupDone ? '' : ` ${setupHint(week.setupMissing, manual)}`}`);
     const later = $(root, '[data-region="planbox-later"]');
-    later.hidden = ahead > NEWEST;
+    later.hidden = ahead > newest;
     later.href = `#/plan/${ahead}`;
     later.textContent = ahead === 1 ? 'See next week' : 'See that week';
     if (!week.setupDone) { later.classList.remove('btn--primary'); setupLink(); }
@@ -131,10 +135,36 @@ export async function init(root, params = []) {
       : offset === 1 ? 'Next week is planned on Sunday evening. You can also have it planned now.'
       : 'There is no plan for this week yet.', week.canPlan ? (failed ? 'Try again' : offset === 1 ? 'Plan next week now' : 'Plan this week') : null);
   } else if (week.stale) {
-    showBox('Your goal, your days or your notes changed after this week was planned.', week.canPlan ? 'Plan again' : null);
+    showBox(week.block
+      ? 'Your goal, your days or your notes changed after this week was planned. Planning again fills this week and the rest of your program from it.'
+      : 'Your goal, your days or your notes changed after this week was planned.', week.canPlan ? 'Plan again' : null);
     replan.hidden = true;
   }
 
   $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity());
   $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Building sessions yourself is not built yet. It comes with manual mode.'));
+}
+
+// The program block above the week: its name, "Week 3 of 6", one segment per week (done, this week, the week
+// shown) and what changed since it started. Tapping it opens Me › Your program.
+function showBlock(root, block) {
+  const box = $(root, '[data-region="block"]');
+  box.hidden = !block;
+  if (!block) return;
+  fill(box, {
+    blockName: block.name,
+    blockWeeks: block.past ? `Week ${block.week}, after the planned ${block.weeks}` : `Week ${block.week} of ${block.weeks} · ${block.done} done`,
+  });
+  const bar = $(box, '[data-region="block-bar"]');
+  bar.replaceChildren(...Array.from({ length: block.weeks }, (_, i) => {
+    const seg = document.createElement('span');
+    if (i < block.done) seg.classList.add('is-done');
+    if (i + 1 === block.current) seg.classList.add('is-now');
+    if (i + 1 === block.week && block.week !== block.current) seg.classList.add('is-shown');
+    return seg;
+  }));
+  bar.hidden = block.past;
+  renderList($(box, '[data-region="block-stats"]'), 'tpl-block-stat', block.progress, (el, p) => {
+    if (!p.good) el.classList.add('is-down');
+  });
 }

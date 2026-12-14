@@ -4,7 +4,7 @@ and a chat adjustment one week, the program stays. At the end of the period the 
 next one, which the user applies; until then the old program keeps going, so no week is ever empty.
 
 Flow: approach agreed -> `make` (one AI call with the exercise library, saved directly: the structure was agreed)
--> `fill_week` for this week and every later one (worker, Plan screen). The chat and MCP read it with get_program
+-> `fill_block` plans every week of it up front; past its end `fill_week` (worker) repeats it. The chat and MCP read it with get_program
 and change it with propose_program (confirm-first card, `show` / `accept`). `review` runs once when it ends.
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ai.planner import ToolRejected
-from app.models import CoachMessage, Exercise, PlanWeek, Program, User
+from app.models import CoachMessage, Exercise, PlannedSession, PlanWeek, Program, User
 from app.services import body_weight, clock, fmt
 from app.services import profile as profile_svc
 
@@ -253,11 +253,71 @@ def save(db: Session, user: User, args: Any, today: dt.date | None = None) -> Pr
         if args.focus_groups is not None or not prof.muscle_targets:
             prof.muscle_targets = muscle_targets(list(args.focus_groups or []))
     db.commit()
-    fill_week(db, user, p, clock.monday(today), today)
-    nxt = clock.monday(today) + dt.timedelta(weeks=1)
-    if db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == nxt)):
-        fill_week(db, user, p, nxt, today)
+    fill_block(db, user, p, today)
     return p
+
+
+def block_weeks(p: Program, today: dt.date) -> list[dt.date]:
+    """The Mondays of the program's weeks from this week to its last one (none once it has ended)."""
+    first = max(p.starts_on, clock.monday(today))
+    return [first + dt.timedelta(weeks=i) for i in range((ends_on(p) - first).days // 7)]
+
+
+def weeks_to_fill(db: Session, user: User, p: Program, today: dt.date) -> list[dt.date]:
+    """The program's weeks from this one on, plus weeks already planned after its end (it repeats there)."""
+    after = set(db.scalars(select(PlanWeek.week_start).where(
+        PlanWeek.user_id == user.id, PlanWeek.week_start >= max(ends_on(p), clock.monday(today)))))
+    return sorted(set(block_weeks(p, today)) | after)
+
+
+def fill_block(db: Session, user: User, p: Program, today: dt.date | None = None) -> list[str]:
+    """Plan every remaining week of the program up front (no AI), so nobody thinks a week still needs planning.
+    Weeks already planned after its end (from an older program) are refilled too: the program repeats there.
+    Weights in later weeks follow the coach's targets and the logs as they come in (`refresh_weights`)."""
+    today = today or clock.today()
+    out = []
+    for week_start in weeks_to_fill(db, user, p, today):
+        fill_week(db, user, p, week_start, today)
+        out.append(week_start.isoformat())
+    return out
+
+
+def refresh_weights(db: Session, user: User, today: dt.date | None = None) -> int:
+    """Bring the weights of the planned gym sessions after today up to date: the coach's latest target for an
+    exercise, else (for one still marked 'find your weight') the last logged weight. Sessions the user changed
+    themselves keep their numbers. Returns how many sessions changed."""
+    from app.services import planning
+
+    today = today or clock.today()
+    p = active(db, user)
+    targets = p.targets if p else {}
+    lifts = planning.last_lifts(db, user)
+    changed = 0
+    for s in db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.date > today,
+                                                     PlannedSession.status == "planned", PlannedSession.kind == "strength")):
+        if s.content.get("edited") or planning._started(db, s):
+            continue
+        entries, touched = [], False
+        for x in s.content.get("exercises", []):
+            t, known = targets.get(x["id"]) or {}, lifts.get(x["id"])
+            if "hold" in x or x.get("bodyweight") and not t:
+                entries.append(x)
+                continue
+            new = dict(x)
+            if t.get("weight") is not None:
+                new.update(weight=t["weight"], **({"reps": t["reps"]} if t.get("reps") else {}),
+                           **({"why": t["why"]} if t.get("why") else {}))
+                new.pop("first", None)
+            elif x.get("first") and known and known["top"] > 0:
+                new["weight"] = known["top"]
+                new.pop("first", None)
+            touched = touched or new != x
+            entries.append(new)
+        if touched:
+            s.content = {**s.content, "exercises": entries}
+            changed += 1
+    db.commit()  # not profile.touch: new weights do not make a week stale
+    return changed
 
 
 def set_target(db: Session, user: User, slug: str, weight: float, reps: int, why: str) -> None:
@@ -265,6 +325,13 @@ def set_target(db: Session, user: User, slug: str, weight: float, reps: int, why
     p = active(db, user)
     if p is not None:
         p.targets = {**p.targets, slug: {"weight": weight, "reps": reps, "why": why}}
+
+
+def weeks_planned_ahead(db: Session, user: User) -> int:
+    """How many weeks after this one have a plan: the Plan screen lets the user browse that far."""
+    last = db.scalar(select(PlanWeek.week_start).where(PlanWeek.user_id == user.id)
+                     .order_by(PlanWeek.week_start.desc()).limit(1))
+    return max(0, (last - clock.monday(clock.today())).days // 7) if last else 0
 
 
 # ---- the proposal card (chat and MCP) ------------------------------------------------------------------
@@ -479,3 +546,56 @@ def view(db: Session, user: User) -> dict[str, Any]:
                                   "easy": "Easy day"}[r["allow"]], "why": r["why"]}
                        for r in d.get("exceptions", []) if r["date"] >= today.isoformat()],
     }}
+
+
+# ---- block progress (Plan screen) ------------------------------------------------------------------------
+def _since(rows: list[Any], start: dt.date) -> float | None:
+    """Change in percent from where the block started (the last value before it, else its first one) to the
+    latest value. None without a newer measurement inside the block."""
+    if not rows or rows[-1].measured_on < start:
+        return None
+    before = [m for m in rows if m.measured_on < start]
+    base = before[-1] if before else rows[0]
+    if base is rows[-1] or not base.value:
+        return None
+    return (rows[-1].value - base.value) / base.value * 100
+
+
+def _pct(x: float) -> str:
+    x = round(x) if abs(x) >= 1 else round(x, 1)
+    return f"{fmt.signed(x)}%"
+
+
+def block_progress(db: Session, user: User, p: Program, today: dt.date) -> list[dict[str, Any]]:
+    """Strength (the average change of every lift's estimated max), VO2max and FTP since the program started,
+    each only when there is something to compare."""
+    from app.models import Metric
+    from app.services import progress
+
+    out = []
+    lifts: dict[str, list[Any]] = {}
+    for m in db.scalars(select(Metric).where(Metric.user_id == user.id, Metric.metric.like("e1rm:%"),
+                                             Metric.measured_on <= today).order_by(Metric.measured_on, Metric.id)):
+        lifts.setdefault(m.metric, []).append(m)
+    changes = [c for rows in lifts.values() if (c := _since(rows, p.starts_on)) is not None]
+    if changes:
+        avg = sum(changes) / len(changes)
+        out.append({"label": "Strength", "change": _pct(avg), "good": avg >= 0})
+    for metric, label in (("vo2max", "VO2max"), ("ftp", "FTP")):
+        rows = [m for m in progress.series(db, user, metric) if m.measured_on <= today]
+        if (c := _since(rows, p.starts_on)) is not None:
+            out.append({"label": label, "change": _pct(c), "good": c >= 0})
+    return out
+
+
+def block_view(db: Session, user: User, week_start: dt.date) -> dict[str, Any] | None:
+    """The program block the Plan screen shows above a week: which week of how many, how many are done, and what
+    changed since it started. None for a week outside the active program."""
+    p = active(db, user)
+    today = clock.today()
+    if p is None or week_start < p.starts_on:
+        return None
+    n, current = week_number(p, week_start), min(week_number(p, today), p.weeks + 1)
+    return {"name": p.name, "week": n, "weeks": p.weeks, "done": max(0, min(p.weeks, current - 1)),
+            "current": current if current <= p.weeks else 0, "past": n > p.weeks,
+            "progress": block_progress(db, user, p, today)}

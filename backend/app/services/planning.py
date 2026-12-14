@@ -421,7 +421,7 @@ def ready(db: Session, user: User) -> bool:
 
 
 def generate(db: Session, user: User, week_start: dt.date, note: str = "") -> dict[str, Any]:
-    """Plan one week (from today on) from the program. Only without a program, or when the agreed approach is newer
+    """Plan one week (from today on) and the program's later weeks from the program. Only without a program, or when the agreed approach is newer
     than it, the coach is asked (one AI call that writes the program for several weeks); a week is never planned
     from scratch by the AI."""
     from app.services import programs
@@ -433,10 +433,15 @@ def generate(db: Session, user: User, week_start: dt.date, note: str = "") -> di
         raise coach_ai.AiUnavailable("That week is over.")
     p = programs.active(db, user)
     if p is None or programs.outdated(db, user, p):
-        p = programs.make(db, user, note)  # fills this week (and next week, if planned) itself
+        p = programs.make(db, user, note)  # plans every week of the new program itself
         if week_start == clock.monday(today):
             return {"saved": True, "sessions": _count(db, user, week_start, today), "week_start": week_start.isoformat()}
-    return programs.fill_week(db, user, p, week_start, today)
+    # this week and every later planned one: they all come from the same program
+    later = [w for w in programs.weeks_to_fill(db, user, p, today) if w > week_start]
+    result = programs.fill_week(db, user, p, week_start, today)
+    for w in later:
+        programs.fill_week(db, user, p, w, today)
+    return result
 
 
 def _count(db: Session, user: User, week_start: dt.date, today: dt.date) -> int:
@@ -511,7 +516,7 @@ def run_job(job_id: int) -> None:
 
 def auto_plan(db: Session, user: User, now: dt.datetime | None = None) -> str | None:
     """Worker pass: plan this week if it has no plan yet, and next week from Sunday afternoon on. With a program
-    that costs no AI call; without one the coach writes the program first. At the end of the program the coach
+    that costs no AI call, and every week of the program block that is still empty is planned too; without one the coach writes the program first. At the end of the program the coach
     reviews it once and suggests the next one in the chat. Returns the week it planned (ISO date) or None.
     A failed attempt is not repeated for six hours."""
     from app.services import approach, programs
@@ -530,12 +535,16 @@ def auto_plan(db: Session, user: User, now: dt.datetime | None = None) -> str | 
             log.warning("program review for user %s failed: %s", user.id, e)
     cur = clock.monday(today)
     wanted = [cur] + ([cur + dt.timedelta(weeks=1)] if today.weekday() == 6 and now.hour >= 16 else [])
+    if p is not None and not programs.outdated(db, user, p):
+        # the whole program block is planned up front (a program from before that has only its first weeks)
+        planned = set(db.scalars(select(PlanWeek.week_start).where(PlanWeek.user_id == user.id, PlanWeek.week_start >= cur)))
+        filled = [w for w in sorted(set(wanted) | set(programs.block_weeks(p, today))) if w not in planned]
+        for week_start in filled:
+            programs.fill_week(db, user, p, week_start, today)
+        return filled[0].isoformat() if filled else None
     for week_start in wanted:
         if db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == week_start)):
             continue
-        if p is not None and not programs.outdated(db, user, p):
-            programs.fill_week(db, user, p, week_start, today)
-            return week_start.isoformat()
         recent = db.scalar(select(Job).where(Job.user_id == user.id, Job.kind == "plan_week",
                                              Job.data["week_start"].astext == week_start.isoformat(),
                                              Job.created_at > now - dt.timedelta(hours=6)))
