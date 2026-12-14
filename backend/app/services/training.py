@@ -164,6 +164,9 @@ def finish(db: Session, user: User, slug: str, duration_seconds: int | None, fee
         **({"sets": len(logs), "volume_kg": round(result.volume)} if logs else {}), "duration_s": seconds})
     _record_e1rm(db, user, logs, now.date(), body)
     db.commit()
+    if s.kind == "strength":
+        from app.services import programs
+        programs.refresh_weights(db, user)  # "find your weight" in later weeks becomes what was just lifted
     return result_view(db, user, slug)
 
 

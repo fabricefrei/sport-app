@@ -683,7 +683,9 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
                     {**{k: v for k, v in x.items() if k != "first"}, "weight": a.weight_kg, "reps": a.reps, "why": a.why}
                     if x["id"] == a.exercise else x for x in exercises]}
                 db.commit()
+                programs.refresh_weights(db, user)  # the later weeks of the program block too
                 return {"saved": True, "session": nxt.slug, "date": nxt.date.isoformat()}
+        programs.refresh_weights(db, user)
         return {"saved": False, "note": "No upcoming planned session contains this exercise."}
 
     request = json.dumps({

@@ -35,7 +35,7 @@ def display_status(s: PlannedSession, today: dt.date) -> str:
 def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
     """One week (offset 0 = this week) with its days, the user's own activities as fixed points, and what
     the screen needs to offer planning: is there a plan, is it older than the profile, is a job running."""
-    from app.services import coach_ai, planning  # late: they import this module
+    from app.services import coach_ai, planning, programs  # late: they import this module
 
     today = clock.today()
     start = clock.monday(today) + dt.timedelta(weeks=offset)
@@ -73,6 +73,10 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
         # the first planned day after this week ("" when there is none): an empty week before it says when the plan starts
         "planStarts": _plan_starts(db, user, start),
         "job": planning.job_view(db, user),
+        # the program block this week belongs to (week n of N, weeks done, change since it started) or None
+        "block": programs.block_view(db, user, start),
+        # weeks after this one that have a plan: how far the screen lets the user browse ahead
+        "ahead": programs.weeks_planned_ahead(db, user),
     }
 
 

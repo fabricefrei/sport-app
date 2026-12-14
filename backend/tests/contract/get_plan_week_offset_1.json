@@ -117,5 +117,14 @@
   "setupDone": true,
   "setupMissing": [],
   "planStarts": "",
-  "job": null
+  "job": null,
+  "block": {
+    "name": "Base and VO2max",
+    "week": 4,
+    "weeks": 6,
+    "done": 2,
+    "current": 3,
+    "past": false
+  },
+  "ahead": 1
 }

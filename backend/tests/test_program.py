@@ -78,7 +78,12 @@ def test_the_worker_fills_weeks_without_ai_and_reviews_once_at_the_end(fresh, us
         user = user_of(db)
         fake = use([])
         sunday = clock.at(monday + dt.timedelta(days=6), 17)
-        assert planning.auto_plan(db, user, sunday) == (monday + dt.timedelta(weeks=1)).isoformat() and fake.calls == []
+        assert planning.auto_plan(db, user, sunday) is None and fake.calls == []  # the block is planned already
+        from app.models import PlanWeek
+        planning.delete_plan(db, user, monday + dt.timedelta(weeks=2))  # e.g. a program from before this change
+        assert planning.auto_plan(db, user, sunday) == (monday + dt.timedelta(weeks=2)).isoformat() and fake.calls == []
+        assert db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id,
+                                                PlanWeek.week_start == monday + dt.timedelta(weeks=2)))
 
         end = monday + dt.timedelta(weeks=3)  # the first day after the program
         monkeypatch.setattr(clock, "today", lambda: end)
@@ -118,3 +123,39 @@ def test_start_over_removes_the_program(fresh, use, monday):
     with SessionLocal() as db:
         clear_user_data(db, user_of(db))
     assert fresh.get("/api/program").json() == {"program": None}
+
+
+def test_the_whole_block_is_planned_up_front(fresh, use, monday):
+    make(fresh, use, monday)
+    for n in range(6):  # every week of the 6-week program, without another AI call
+        assert [s["title"] for s in sessions(fresh, n)].count("Full body A") == 1, n
+    w = fresh.get("/api/plan/week?offset=2").json()
+    assert w["ahead"] == 5 and w["block"]["week"] == 3 and w["block"]["weeks"] == 6
+    assert w["block"]["done"] == 0 and w["block"]["current"] == 1
+    assert fresh.get("/api/plan/week?offset=6").json()["block"]["past"]  # it would repeat there
+
+
+def test_later_weeks_take_the_logged_weight_and_the_coachs_target(fresh, use, monday):
+    make(fresh, use, monday)
+    first = next(s for s in sessions(fresh) if s["title"] == "Full body A")
+    later = next(s for s in sessions(fresh, 3) if s["title"] == "Full body A")
+
+    def squat(slug):
+        return next(x for x in fresh.get(f"/api/sessions/{slug}").json()["exercises"] if x["id"] == "barbell-squat")
+
+    assert squat(later["id"]).get("first")
+    use([])  # the coach is not reachable: the logged weight still reaches the later weeks
+    for i in (1, 2, 3):
+        fresh.post(f"/api/sessions/{first['id']}/sets", json={"exercise": "barbell-squat", "set": i, "weight": 60, "reps": 6})
+    assert fresh.post(f"/api/sessions/{first['id']}/finish", json={}).status_code == 200
+    got = squat(later["id"])
+    assert not got.get("first") and got["weight"] == 60
+
+    from app.db import SessionLocal
+    with SessionLocal() as db:
+        user = user_of(db)
+        programs.set_target(db, user, "barbell-squat", 62.5, 6, "All sets were solid.")
+        db.commit()
+        assert programs.refresh_weights(db, user) >= 1
+    assert squat(later["id"])["weight"] == 62.5
+
