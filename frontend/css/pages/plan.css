@@ -20,24 +20,32 @@
 .timeline__program-week { flex: none; color: var(--accent-strong); }
 .timeline__chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--accent-strong); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* One mark per session and day, in its training type's colour: dashed = planned, filled = done. */
+/* A small bar per day: one block per session in its type's colour, height = length. Solid = done. */
 .timeline__dots { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); }
 .timeline__dot-btn {
   display: flex; flex-direction: column; align-items: center; gap: var(--s-2); width: 100%; min-height: var(--tap);
   background: none; border: 0; padding: var(--s-1) 0; cursor: pointer;
   font: inherit; font-size: var(--fs-xs); font-weight: 700; color: var(--muted);
 }
+.timeline__bars { display: flex; flex-direction: column-reverse; justify-content: flex-start; gap: 2px; width: 16px; height: 64px; }
+.timeline__block { --type: var(--muted); --type-weak: var(--surface-2); display: block; flex: none; height: var(--h, 6px); border-radius: 4px; }
+.timeline__block--strength { --type: var(--strength); --type-weak: var(--strength-weak); }
+.timeline__block--endurance { --type: var(--endurance); --type-weak: var(--endurance-weak); }
+.timeline__block--mobility { --type: var(--mobility); --type-weak: var(--mobility-weak); }
+.timeline__block--other { --type: var(--other); --type-weak: var(--other-weak); }
+.timeline__block.is-done { background: var(--type); }
+.timeline__block.is-planned { background: var(--type-weak); box-shadow: inset 0 0 0 1.5px var(--type); }
+.timeline__block.is-missed { background: var(--type-weak); box-shadow: inset 0 0 0 1.5px var(--type); opacity: 0.4; }
+.timeline__block.is-rest { height: 2px; border-radius: 1px; background: var(--line); }
 .timeline__dot-day { padding: 0 var(--s-1); border-bottom: 2px solid transparent; }
 .is-today .timeline__dot-day { color: var(--accent-strong); border-bottom-color: var(--accent); }
-.timeline__marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 12px; }
-.timeline__mark { --type: var(--muted); display: block; width: 12px; height: 12px; border-radius: 50%; border: 2px dashed var(--type); }
-.timeline__mark--strength { --type: var(--strength); }
-.timeline__mark--endurance { --type: var(--endurance); }
-.timeline__mark--mobility { --type: var(--mobility); }
-.timeline__mark--other { --type: var(--other); }
-.timeline__mark.is-done { background: var(--type); border-style: solid; }
-.timeline__mark.is-missed { opacity: 0.35; }
-.timeline__mark.is-rest { width: 12px; height: 2px; margin-top: 5px; border: 0; border-radius: 1px; background: var(--line); }
+.timeline__legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px var(--s-3); font-size: var(--fs-xs); color: var(--muted); }
+.timeline__key { display: inline-flex; align-items: center; gap: 5px; }
+.timeline__key::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--muted); }
+.timeline__key--strength::before { background: var(--strength); }
+.timeline__key--endurance::before { background: var(--endurance); }
+.timeline__key--mobility::before { background: var(--mobility); }
+.timeline__key--other::before { background: var(--other); }
 
 .timeline__why summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; color: var(--accent-strong); font-weight: 600; font-size: var(--fs-sm); }
 .timeline__why p { color: var(--muted); font-size: var(--fs-sm); max-width: 65ch; }

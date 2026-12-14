@@ -167,24 +167,29 @@ function showBlock(root, block) {
   }));
 }
 
-// One mark per session and day, in the colour of its training type: dashed while planned, filled when done,
-// faded when the day passed without it. A day without sessions shows a short rest line. Tapping a day scrolls to it.
-const MARKS = 3;
+// A small bar per day: one block per session in its training type's colour, as tall as it is long (the
+// longest day fills the height). Solid when done, pale with a coloured edge while planned, faded when the day
+// passed without it; a short line for a rest day. Tapping a day scrolls to it.
+const BAR_PX = 56;
+const MIN_BLOCK_PX = 5;
 function showDayDots(root, week) {
   const list = $(root, '[data-region="day-dots"]');
   const dayEls = [...root.querySelectorAll('.timeline__day')];
   const todayAt = week.days.findIndex((d) => d.today);
   const pastWeek = todayAt < 0 && week.offset < 0;
+  const shown = (d) => d.sessions.filter((s) => s.status !== 'skipped');
+  const longest = Math.max(1, ...week.days.map((d) => shown(d).reduce((sum, s) => sum + (s.minutes || 0), 0)));
   renderList(list, 'tpl-day-dot', week.days.map((d) => ({ ...d, letter: d.day.charAt(0) })), (el, d, i) => {
-    const real = d.sessions.filter((s) => s.status !== 'skipped');
+    const real = shown(d);
     const over = pastWeek || (todayAt >= 0 && i < todayAt);
-    const marks = $(el, '.timeline__marks');
-    if (!real.length) marks.append(Object.assign(document.createElement('i'), { className: 'timeline__mark is-rest' }));
-    real.slice(0, MARKS).forEach((s) => {
-      const mark = document.createElement('i');
+    const bars = $(el, '.timeline__bars');
+    if (!real.length) bars.append(Object.assign(document.createElement('i'), { className: 'timeline__block is-rest' }));
+    real.forEach((s) => {
+      const block = document.createElement('i');
       const state = s.status === 'done' ? 'done' : over ? 'missed' : 'planned';
-      mark.className = `timeline__mark timeline__mark--${s.kind} is-${state}`;
-      marks.append(mark);
+      block.className = `timeline__block timeline__block--${s.kind} is-${state}`;
+      block.style.setProperty('--h', `${Math.max(MIN_BLOCK_PX, Math.round(((s.minutes || 0) / longest) * BAR_PX))}px`);
+      bars.append(block);
     });
     if (d.today) el.classList.add('is-today');
     const doneCount = real.filter((s) => s.status === 'done').length;
