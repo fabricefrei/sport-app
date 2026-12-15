@@ -169,7 +169,7 @@ export async function init(root) {
     checkin.hidden = isDone || !nextDay?.today;
   }
 
-  // A running gym session shows here as Resume, with its running time, instead of a floating bar.
+  // A running session (gym or stretching) shows here as Resume, with its running time, instead of a floating bar.
   const active = getActive();
   if (active) {
     start.hidden = false;
