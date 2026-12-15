@@ -14,6 +14,14 @@ export function startActive(session) {
   return active;
 }
 
+// Stretches have no server log: which ones are ticked is kept with the running session, so leaving
+// for "How it's done" and coming back finds them still ticked.
+export function saveTicked(id, ticked) {
+  const current = getActive();
+  if (current?.id !== id) return;
+  localStorage.setItem(KEY, JSON.stringify({ ...current, ticked }));
+}
+
 export function clearActive() {
   localStorage.removeItem(KEY);
 }

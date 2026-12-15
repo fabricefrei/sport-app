@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { state } from '../state.js';
-import { startActive, clearActive, elapsed } from '../active-session.js';
+import { startActive, saveTicked, clearActive, elapsed } from '../active-session.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
@@ -46,8 +46,10 @@ export async function init(root, params) {
     return;
   }
 
+  // Gym and stretching both keep running when you leave the screen: the clock, Resume and the ticked stretches.
+  const active = startActive(session);
+  if (!isGym) restoreTicked(list, active.ticked ?? []);
   updateProgress(root);
-  const active = isGym ? startActive(session) : { startedAt: Date.now() };
   startTimer(root, active);
 
   $(root, '[data-action="stop"]').addEventListener('click', () => {
@@ -189,7 +191,19 @@ function renderMobility(list, session) {
     $(card, '[data-region="how"]').href = `#/exercise/${ex.id}`;
     $(card, '.sets__check').addEventListener('click', (event) => {
       markDone(event.currentTarget, card, !card.classList.contains('is-done'));
+      saveTicked(session.id, tickedIndexes(list));
     });
+  });
+}
+
+// Stretches are remembered by their place in the list (the same stretch can be planned twice).
+function tickedIndexes(list) {
+  return $$(list, '.exercise-card--mobility').flatMap((card, i) => (card.classList.contains('is-done') ? [i] : []));
+}
+
+function restoreTicked(list, ticked) {
+  $$(list, '.exercise-card--mobility').forEach((card, i) => {
+    if (ticked.includes(i)) markDone($(card, '.sets__check'), card, true);
   });
 }
 
