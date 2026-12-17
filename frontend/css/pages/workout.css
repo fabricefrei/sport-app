@@ -45,7 +45,6 @@
 .workout__intervals { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); margin-bottom: var(--s-3); }
 .workout__intervals th { text-align: left; color: var(--muted); font-weight: 600; padding: var(--s-1) var(--s-2) var(--s-1) 0; }
 .workout__intervals td { padding: var(--s-2) var(--s-2) var(--s-2) 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.workout__intervals .is-short td:last-child { color: var(--warn); font-weight: 600; }
 
 .workout__notes { padding-left: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); }
 
@@ -64,3 +63,20 @@
 .workout__edit-field { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
 .workout__edit-step .workout__edit-field .stepper { margin-top: 0; }
 .workout__edit-actions { display: flex; justify-content: flex-end; gap: var(--s-2); }
+
+/* A recorded workout: intervals as bands behind the heart-rate line, compact numbers, time in zones */
+.workout__band { opacity: 0.35; }
+.workout__numbers .workout__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3) var(--s-2); }
+.workout__numbers .stat { box-shadow: none; border: 0; padding: 0; background: none; }
+.workout__numbers .stat__value { font-size: var(--fs-lg); }
+.workout__numbers .stat__label { font-size: var(--fs-xs); }
+.workout__zones { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
+.workout__zone-row { display: grid; grid-template-columns: 7.5em 1fr 4.5em; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); }
+.workout__zone-track { height: 10px; border-radius: var(--radius-sm); background: var(--surface-2); overflow: hidden; }
+.workout__zone-fill { display: block; height: 100%; width: var(--share, 0%); border-radius: var(--radius-sm); }
+.workout__zone-time { text-align: right; font-variant-numeric: tabular-nums; }
+.workout__intervals .is-reached .workout__result { color: var(--range-good); font-weight: 600; }
+.workout__intervals .is-close .workout__result,
+.workout__intervals .is-below .workout__result,
+.workout__intervals .is-missing .workout__result { color: var(--warn); font-weight: 600; }
+.workout__interval-note { margin-bottom: var(--s-3); }

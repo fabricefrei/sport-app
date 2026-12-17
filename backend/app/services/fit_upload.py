@@ -46,13 +46,13 @@ def import_file(db: Session, user: User, data: bytes) -> dict[str, Any]:
         raise Conflict("This workout is already in the app from the Garmin import." if near == "garmin"
                        else "This workout was already uploaded.")
 
-    metrics = summarize(fit, hr_zones=None, ftp=garmin_sync._latest_metric(db, user, "ftp"), max_hr=None)
+    metrics = summarize(fit, hr_zones=garmin_sync.saved_hr_zones(user), ftp=garmin_sync._latest_metric(db, user, "ftp"), max_hr=None)
     sport = str(fit.sport or "generic")
     kind = garmin_sync.kind_for(sport)
     metrics["sport"] = sport
     metrics["device"] = "File upload"
     garmin_sync._save(garmin_sync.user_dir(user.id) / "uploads" / f"{digest}.fit", raw)
-    planned = garmin_sync.claim_session(db, user, kind, start)
+    planned = garmin_sync.claim_session(db, user, kind, start, garmin_sync.sport_for(sport))
     seconds = metrics.get("duration_s") or 0
     act = Activity(user_id=user.id, kind=kind, title=planned.title if planned else TITLES.get(sport, "Workout"),
                    start=start, minutes=round(seconds / 60), distance_km=metrics.get("distance_km"),

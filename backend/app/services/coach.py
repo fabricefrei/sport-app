@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.context import build_context
 from app.models import Activity, AiCall, Metric, PlannedSession, SessionResult, User
-from app.services import ai_usage, body_weight, clock, fmt
+from app.services import ai_usage, body_weight, clock, endurance, fmt, garmin_sync
 from app.services.ai_settings import LABELS, effective_settings
 from app.services.approach import to_context as approach_context
 from app.services.programs import active as active_program
@@ -35,7 +35,8 @@ NEVER_SENT = [
 ]
 PURPOSES = {"checkin": "Re-plan after check-in", "plan_week": "Weekly planning", "coach_chat": "Coach chat",
             "program": "Write your program", "program_review": "Review your program", "approach": "Suggest an approach",
-            "profile": "Understand your profile", "weights": "Next weights", "provider_test": "Connection test",
+            "profile": "Understand your profile", "weights": "Next weights", "workout_note": "Note on a recorded workout",
+            "provider_test": "Connection test",
             "muscle_check": "Check exercise muscles",
             "exercise_pose": "Draw an exercise",
             "mcp": "Request from your AI app (MCP)"}
@@ -70,6 +71,8 @@ ACTIVITY_FIELDS = {  # context field -> key in Activity.metrics (summaries only,
     "elevation_gain_m": "elevation_gain_m", "hr_zone_minutes": "hr_zone_minutes",
     "power_zone_minutes": "power_zone_minutes", "intervals": "intervals",
 }
+INTERVAL_FIELDS = ("n", "planned_min", "zone_planned", "duration_s", "avg_hr", "max_hr", "avg_power", "pace_s_km",
+                   "avg_speed_kmh", "zone_reached", "result", "hr_drop_60s")
 
 
 def recent_activities(db: Session, user: User, days: int) -> list[dict[str, Any]]:
@@ -77,16 +80,30 @@ def recent_activities(db: Session, user: User, days: int) -> list[dict[str, Any]
     acts = db.scalars(select(Activity).where(
         Activity.user_id == user.id, Activity.source != "manual",
         Activity.start >= clock.at(clock.today() - dt.timedelta(days=days), 0)).order_by(Activity.start.desc()))
-    out = []
-    for a in acts:
-        m = a.metrics or {}
-        row: dict[str, Any] = {"date": clock.local(a.start).date().isoformat(), "kind": a.kind,
-                               "sport": m.get("sport", ""), "minutes": a.minutes}
-        if a.distance_km is not None:
-            row["distance_km"] = a.distance_km
-        row.update({k: m[src] for k, src in ACTIVITY_FIELDS.items() if m.get(src) not in (None, [], {})})
-        out.append(row)
-    return out
+    return [activity_row(db, user, a) for a in list(acts)]
+
+
+def activity_row(db: Session, user: User, a: Activity) -> dict[str, Any]:
+    """One recorded workout as the coach sees it: summary numbers, the planned session it counted for and its
+    intervals planned against done. Never the curve."""
+    m = a.metrics or {}
+    row: dict[str, Any] = {"date": clock.local(a.start).date().isoformat(), "kind": a.kind,
+                           "sport": m.get("sport", ""), "minutes": a.minutes}
+    if a.distance_km is not None:
+        row["distance_km"] = a.distance_km
+    row.update({k: m[src] for k, src in ACTIVITY_FIELDS.items() if m.get(src) not in (None, [], {})})
+    planned = db.get(PlannedSession, a.matched_session_id) if a.matched_session_id else None
+    if planned is not None and planned.user_id == user.id:
+        row["planned"] = {"title": planned.title, "sport": planned.sport or "", "minutes": planned.minutes}
+        steps = (planned.content or {}).get("steps") or []
+        if a.kind == "endurance" and steps:
+            found = endurance.analyse(m, steps, sport=garmin_sync.sport_for(m.get("sport", "")),
+                                      ftp=garmin_sync._latest_metric(db, user, "ftp"))
+            if found.get("intervals"):  # plan against done; replaces the device's own lap list
+                row["intervals"] = [{k: i[k] for k in INTERVAL_FIELDS if i.get(k) is not None}
+                                    for i in found["intervals"]]
+                row["intervals_from"] = found.get("source", "")
+    return row
 
 
 def raw_context(db: Session, user: User) -> dict[str, Any]:
