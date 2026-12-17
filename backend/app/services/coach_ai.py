@@ -20,7 +20,7 @@ from app.ai.planner import CallRecord, PlannerError, ToolRejected, UserContext
 from app.ai.providers import Message, Provider, ProviderError, get_provider
 from app.ai.tools import tool_defs
 from app.config import get_settings
-from app.models import AiCall, Checkin, CoachMessage, Exercise, PlannedSession, SessionResult, User
+from app.models import Activity, AiCall, Checkin, CoachMessage, Exercise, PlannedSession, SessionResult, User
 from app.services import activities as activities_svc
 from app.services import body_weight, clock, fmt
 from app.services import coach as coach_svc
@@ -717,3 +717,53 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
                max_invalid_rounds=2, max_tokens=4000)
     result.coach_note = res.text.strip()[:500]
     db.commit()
+
+
+# ---- note after a recorded endurance workout ----------------------------------------------------
+def workout_notes(db: Session, user: User, limit: int = 2) -> int:
+    """For recorded endurance workouts of the last two days that counted for a planned session: one short
+    coach note on how it went against the plan (shown on the workout screen). Best effort, each tried once;
+    never raises. Without AI nothing happens. Returns how many notes were written."""
+    try:
+        if not ai_on(db, user):
+            return 0
+        acts = [a for a in db.scalars(select(Activity).where(
+            Activity.user_id == user.id, Activity.kind == "endurance", Activity.source != "manual",
+            Activity.matched_session_id.is_not(None), Activity.start >= clock.now() - dt.timedelta(days=2))
+            .order_by(Activity.start)) if not a.metrics.get("coach") and not a.metrics.get("coach_tried")]
+        written = 0
+        for a in acts[:limit]:
+            a.metrics = {**a.metrics, "coach_tried": True}
+            db.commit()
+            if _workout_note(db, user, a):
+                written += 1
+        return written
+    except Exception as e:  # noqa: BLE001 - the import and the worker must never fail because of the AI
+        db.rollback()
+        log.warning("workout note skipped for user %s: %s", user.id, clean(str(e)))
+        return 0
+
+
+def _workout_note(db: Session, user: User, a: Activity) -> bool:
+    row = coach_svc.activity_row(db, user, a)
+    if not row.get("planned"):
+        return False
+    upcoming = db.scalars(select(PlannedSession).where(
+        PlannedSession.user_id == user.id, PlannedSession.status == "planned", PlannedSession.kind == "endurance",
+        PlannedSession.date >= clock.today()).order_by(PlannedSession.date, PlannedSession.id).limit(3))
+    request = json.dumps({
+        "task": "An endurance workout was just recorded. In two or three plain sentences for the user, say how it "
+                "went against the plan (were the intervals in the planned zone, how did heart rate recover, did "
+                "anything differ such as another sport or length) and what that means for the next endurance "
+                "session. Compare with earlier recorded workouts in the context when that shows a change. "
+                "Use numbers sparingly. Training suggestion, not medical advice. No tool calls.",
+        "workout": row,
+        "next_endurance_sessions": [{"date": s.date.isoformat(), "title": s.title, "sport": s.sport or "",
+                                     "minutes": s.minutes} for s in upcoming]}, ensure_ascii=False)
+    res = _run(db, user, "workout_note", request, {}, tools=[], system=planner.load_prompt("planner"),
+               timeout=get_settings().ai_quick_timeout_seconds, max_rounds=1, max_invalid_rounds=1, max_tokens=2000)
+    note = res.text.strip()[:600]
+    if note:
+        a.metrics = {**a.metrics, "coach": note}
+        db.commit()
+    return bool(note)

@@ -4,11 +4,14 @@ Only small summary numbers are returned, never the raw streams. Keys are
 omitted when they cannot be computed.
 """
 
+import bisect
+import datetime as dt
 import math
 
 from app.integrations.fit import FitFile
 
 MAX_GAP_S = 5  # longer gaps between records are pauses
+CURVE_STEP_S = 10  # the stored curve: one averaged point per 10 s, for the app's chart and interval finder
 _POWER_ZONE_EDGES = (0.55, 0.75, 0.90, 1.05, 1.20, 1.50)  # Coggan, fraction of FTP
 
 
@@ -25,10 +28,32 @@ def _resample(records: list[dict]) -> list[dict]:
         gap = (times[i + 1] - t).total_seconds() if i + 1 < len(times) else 1
         fill = max(1, round(gap)) if gap <= MAX_GAP_S else 1
         samples.extend({"hr": cur.get("heart_rate"), "power": cur.get("power"),
-                        "speed": cur.get("speed")} for _ in range(fill))
+                        "speed": cur.get("speed"), "t": t + dt.timedelta(seconds=k)} for k in range(fill))
         if gap > MAX_GAP_S:
             cur = {}
     return samples
+
+
+def _curve(samples: list[dict]) -> dict | None:
+    """10-s averages of heart rate, power and speed (km/h). A point is None where nothing was recorded.
+
+    Only for the app's own screens and interval analysis; it never goes to the AI (ai/context.py)."""
+    if len(samples) < 6 * CURVE_STEP_S:
+        return None
+    out: dict = {"step_s": CURVE_STEP_S}
+    for key, name, scale, digits in (("hr", "hr", 1, 0), ("power", "power", 1, 0), ("speed", "speed_kmh", 3.6, 1)):
+        points, seen = [], False
+        for i in range(0, len(samples), CURVE_STEP_S):
+            vals = [s[key] for s in samples[i:i + CURVE_STEP_S] if s[key] is not None]
+            if vals:
+                seen = True
+                v = sum(vals) / len(vals) * scale
+                points.append(round(v) if digits == 0 else round(v, digits))
+            else:
+                points.append(None)
+        if seen:
+            out[name] = points
+    return out if len(out) > 1 else None
 
 
 def _mean(values) -> float | None:
@@ -101,6 +126,24 @@ def _intervals(laps: list[dict]) -> list[dict]:
             item["avg_speed_kmh"] = round(lap["avg_speed"] * 3.6, 1)
         out.append(item)
     return out[:30]
+
+
+def _lap_marks(laps: list[dict], samples: list[dict]) -> list[dict]:
+    """Where each lap starts and how long it is, in seconds of recorded time (as the curve counts them), and
+    whether the lap button made it (trigger 0). The analysis takes the numbers for a lap from the curve."""
+    if not laps or not samples:
+        return []
+    times = [s["t"] for s in samples]
+    out = []
+    for lap in laps[:80]:
+        start = lap.get("start_time")
+        dur = lap.get("total_timer_time") or lap.get("total_elapsed_time")
+        if not isinstance(start, dt.datetime) or not dur:
+            continue
+        i = bisect.bisect_left(times, start)
+        out.append({"at_s": i, "duration_s": round(dur), "manual": lap.get("lap_trigger") == 0,
+                    **({"rest": True} if lap.get("intensity") == 1 else {})})
+    return out if len(out) > 1 else []
 
 
 def _elevation_gain(records: list[dict]) -> int | None:
@@ -184,6 +227,14 @@ def summarize(fit: FitFile, *, hr_zones: list[int] | None = None, ftp: float | N
             out["ef"] = round(np_ / avg_hr, 2)
         elif distance:
             out["ef"] = round(distance / dur * 60 / avg_hr, 2)
+    curve = _curve(samples)
+    if curve:
+        out["curve"] = curve
+    marks = _lap_marks(fit.laps, samples)
+    if marks:
+        out["laps"] = marks
+    if hr_zones:
+        out["hr_zone_floors"] = list(hr_zones)  # the zones this recording was measured against
     gain = _elevation_gain(fit.records)
     if gain is not None:
         out["elevation_gain_m"] = gain

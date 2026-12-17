@@ -537,7 +537,8 @@ _TOOLS = [
         AdjustTodayArgs,
     ),
     Tool("get_recent_training", "Summaries of recent training (no raw data): sessions, sets per muscle with the targets the "
-         "user sees in Progress, feel, and the last logged sets of each exercise.", GetRecentTrainingArgs),
+         "user sees in Progress, feel, the last logged sets of each exercise, and recorded workouts with their "
+         "intervals planned against done.", GetRecentTrainingArgs),
     Tool("search_exercises", "Look up exercise ids in the library by name words, main muscle or kind. "
          "Plans may only use ids from the library.", SearchExercisesArgs),
     Tool(

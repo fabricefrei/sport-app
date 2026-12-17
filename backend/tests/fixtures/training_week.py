@@ -251,8 +251,9 @@ def fill_week(db: Session, user: User, today: dt.date | None = None, path: Path 
                 stats = {x["label"]: x["value"] for x in actual["stats"]}
                 parsed["distance_km"] = float(stats["Distance"].split()[0])
                 metrics |= {"duration_s": _clock_to_s(stats["Time"]), "avg_hr": int(stats["Avg heart rate"]),
-                            "zone5_s": _clock_to_s(stats["Time in zone 5"]), "hr": actual["hr"],
-                            "intervals": actual["intervals"], "coach": actual["coach"]}
+                            "zone5_s": _clock_to_s(stats["Time in zone 5"]), "sport": "running",
+                            "curve": {"step_s": 60, "hr": actual["hr"]},  # one point a minute is enough here
+                            "hr_zone_floors": [100, 125, 142, 152, 162], "coach": actual["coach"]}
             session = None
             if item["matched"]:
                 session = next((s for s in this_week if s.date == day and s.title == item["title"]), None)

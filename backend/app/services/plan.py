@@ -165,17 +165,90 @@ def result_view(db: Session, user: User, slug: str) -> dict[str, Any]:
     }
 
 
-def _actual(a: Activity) -> dict[str, Any]:
+RESULT_LABEL = {"reached": "Reached", "close": "Just below", "below": "Below", "missing": "Not found"}
+SPORT_WORD = {"run": "Run", "ride": "Ride", "swim": "Swim", "row": "Row", "walk": "Walk", "hike": "Hike", "ski": "Ski"}
+
+
+def _pace(seconds_per_km: float) -> str:
+    s = round(seconds_per_km)
+    return f"{s // 60}:{s % 60:02d}"
+
+
+def _actual(db: Session, user: User, a: Activity, steps: list[dict[str, Any]]) -> dict[str, Any]:
+    """What the recording shows, against the plan: numbers, the heart-rate curve, the intervals and the zones."""
+    from app.services import endurance, garmin_sync  # late: garmin_sync imports models and settings
     m = a.metrics
+    sport = garmin_sync.sport_for(m.get("sport", "")) or ""
+    ftp = garmin_sync._latest_metric(db, user, "ftp")
+    analysis = endurance.analyse(m, steps, sport=sport, ftp=ftp)
+
     stats = []
     if a.distance_km is not None:
         stats.append({"label": "Distance", "value": f"{a.distance_km:.1f} km"})
     stats.append({"label": "Time", "value": fmt.duration(m.get("duration_s", a.minutes * 60))})
+    secs = m.get("duration_s")
+    if sport in ("run", "walk", "hike") and a.distance_km and secs:
+        stats.append({"label": "Avg pace", "value": f"{_pace(secs / a.distance_km)} /km"})
     if m.get("avg_hr"):
         stats.append({"label": "Avg heart rate", "value": str(m["avg_hr"])})
+    if m.get("max_hr"):
+        stats.append({"label": "Max heart rate", "value": str(m["max_hr"])})
+    if m.get("avg_power"):
+        stats.append({"label": "Avg power", "value": f"{m['avg_power']} W"})
+    if m.get("normalized_power"):
+        stats.append({"label": "Normalized power", "value": f"{m['normalized_power']} W"})
+    if m.get("tss") is not None:
+        stats.append({"label": "Load (TSS)", "value": fmt.number(m["tss"])})
+    elif m.get("hr_load") is not None:
+        stats.append({"label": "Load (TRIMP)", "value": fmt.number(m["hr_load"])})
+    if m.get("hr_drift_pct") is not None and not analysis.get("intervals"):  # drift says something on steady work only
+        stats.append({"label": "Heart-rate drift", "value": f"{m['hr_drift_pct']:+.1f} %"})
+    if m.get("elevation_gain_m"):
+        stats.append({"label": "Climbing", "value": f"{m['elevation_gain_m']} m"})
     if m.get("zone5_s") is not None:
         stats.append({"label": "Time in zone 5", "value": fmt.duration(m["zone5_s"])})
-    return {"hr": m.get("hr", []), "stats": stats, "intervals": m.get("intervals", []), "coach": m.get("coach", "")}
+
+    out: dict[str, Any] = {"stats": stats, "coach": m.get("coach", ""), "hr": [], "intervals": []}
+    curve = m.get("curve") or {}
+    if curve.get("hr"):
+        out["hr"] = curve["hr"]
+        out["stepS"] = curve.get("step_s", 10)
+    out["sport"] = SPORT_WORD.get(sport, "")
+
+    rows = analysis.get("intervals", [])
+    use_power = analysis.get("signal") == "power" or any(r.get("avg_power") for r in rows) and sport == "ride"
+    out["intervalMain"] = "Power" if use_power else "Pace /km" if sport in ("run", "walk", "hike") else "Speed"
+    for r in rows:
+        main = (f"{r['avg_power']} W" if use_power and r.get("avg_power") else
+                _pace(r["pace_s_km"]) if r.get("pace_s_km") else
+                f"{r['avg_speed_kmh']} km/h" if r.get("avg_speed_kmh") else "–")
+        found = r.get("result") != "missing"
+        out["intervals"].append({
+            "label": f"{r['n']} · {fmt.duration(r['duration_s']) if found else str(r['planned_min']) + ' min'}",
+            "main": main if found else "–",
+            "hr": (f"{r['avg_hr']} / {r['max_hr']}" if r.get("avg_hr") else "–"),
+            "result": r.get("result", ""), "resultLabel": RESULT_LABEL.get(r.get("result", ""), "–"),
+            "zone": r["zone_planned"],
+            **({"startMin": r["start_min"], "durationMin": round(r["duration_s"] / 60, 2)} if found else {})})
+    if out["intervals"] and all(r["main"] == "–" for r in out["intervals"]):
+        out["intervalMain"] = ""  # nothing but heart rate recorded: no column for it
+    drops = [r["hr_drop_60s"] for r in rows if r.get("hr_drop_60s") is not None]
+    if rows:
+        source = analysis.get("source", "")
+        note = ("Intervals from your laps." if source == "laps" else
+                "Intervals found in your " + {"power": "power", "hr": "heart rate", "speed": "speed"}.get(
+                    analysis.get("signal", ""), "data") + " (no matching laps)." if source else "")
+        if drops:
+            note += f" Heart rate fell {round(sum(drops) / len(drops))} bpm on average in the minute after each."
+        out["intervalNote"] = note.strip()
+
+    zones = m.get("power_zone_minutes") if use_power and m.get("power_zone_minutes") else m.get("hr_zone_minutes")
+    if zones:
+        out["zonesBy"] = "power" if zones is m.get("power_zone_minutes") else "heart rate"
+        out["zones"] = [{"zone": i, "minutes": zones.get(f"z{i}", 0)} for i in range(1, 6)]
+        if zones.get("z6") or zones.get("z7"):
+            out["zones"][-1]["minutes"] = round(zones.get("z5", 0) + zones.get("z6", 0) + zones.get("z7", 0), 1)
+    return out
 
 
 def workout_view(db: Session, user: User, slug: str) -> dict[str, Any]:
@@ -192,7 +265,10 @@ def workout_view(db: Session, user: User, slug: str) -> dict[str, Any]:
         out["notes"] = c["notes"]
     act = db.scalar(select(Activity).where(Activity.matched_session_id == s.id, Activity.user_id == user.id))
     if act is not None:
-        out["actual"] = _actual(act)
+        out["actual"] = _actual(db, user, act, c["steps"])
+        if out["actual"]["sport"] and out["actual"]["sport"] != out["sport"]:
+            out["plannedSport"] = out["sport"]  # done as another sport than planned: show what was done
+            out["sport"] = out["actual"]["sport"]
         if act.source == "manual":
             out["byHand"] = True  # marked done in the app, no recording: can be taken back
     return out

@@ -88,6 +88,29 @@
     }
   ],
   "actual": {
+    "stats": [
+      {
+        "label": "Distance",
+        "value": "8.9 km"
+      },
+      {
+        "label": "Time",
+        "value": "47:12"
+      },
+      {
+        "label": "Avg pace",
+        "value": "5:18 /km"
+      },
+      {
+        "label": "Avg heart rate",
+        "value": "148"
+      },
+      {
+        "label": "Time in zone 5",
+        "value": "14:20"
+      }
+    ],
+    "coach": "Four of five intervals reached zone 5. The first one always lags because heart rate takes about two minutes to climb, so that is fine. Next week: 6 × 3 min on the bike to spare your legs before Friday’s gym session.",
     "hr": [
       107,
       115,
@@ -142,56 +165,61 @@
       121,
       118
     ],
-    "stats": [
-      {
-        "label": "Distance",
-        "value": "8.9 km"
-      },
-      {
-        "label": "Time",
-        "value": "47:12"
-      },
-      {
-        "label": "Avg heart rate",
-        "value": "148"
-      },
-      {
-        "label": "Time in zone 5",
-        "value": "14:20"
-      }
-    ],
     "intervals": [
       {
-        "label": "1",
-        "pace": "4:14",
-        "hr": 165,
-        "hit": false
+        "label": "1 · 4:00",
+        "main": "–",
+        "hr": "161 / 166",
+        "result": "close",
+        "resultLabel": "Just below",
+        "zone": 5,
+        "startMin": 13.0,
+        "durationMin": 4.0
       },
       {
-        "label": "2",
-        "pace": "4:09",
-        "hr": 170,
-        "hit": true
+        "label": "2 · 4:00",
+        "main": "–",
+        "hr": "160 / 168",
+        "result": "close",
+        "resultLabel": "Just below",
+        "zone": 5,
+        "startMin": 20.0,
+        "durationMin": 4.0
       },
       {
-        "label": "3",
-        "pace": "4:08",
-        "hr": 172,
-        "hit": true
+        "label": "3 · 4:00",
+        "main": "–",
+        "hr": "160 / 168",
+        "result": "close",
+        "resultLabel": "Just below",
+        "zone": 5,
+        "startMin": 27.0,
+        "durationMin": 4.0
       },
       {
-        "label": "4",
-        "pace": "4:10",
-        "hr": 173,
-        "hit": true
+        "label": "4 · 4:00",
+        "main": "–",
+        "hr": "159 / 166",
+        "result": "reached",
+        "resultLabel": "Reached",
+        "zone": 5,
+        "startMin": 33.0,
+        "durationMin": 4.0
       },
       {
-        "label": "5",
-        "pace": "4:12",
-        "hr": 174,
-        "hit": true
+        "label": "5 · 4:00",
+        "main": "–",
+        "hr": "161 / 167",
+        "result": "reached",
+        "resultLabel": "Reached",
+        "zone": 5,
+        "startMin": 40.0,
+        "durationMin": 4.0
       }
     ],
-    "coach": "Four of five intervals reached zone 5. The first one always lags because heart rate takes about two minutes to climb, so that is fine. Next week: 6 × 3 min on the bike to spare your legs before Friday’s gym session."
+    "stepS": 60,
+    "sport": "Run",
+    "intervalMain": "Pace /km",
+    "intervalNote": "Intervals found in your heart rate (no matching laps). Heart rate fell 18 bpm on average in the minute after each."
   }
 }

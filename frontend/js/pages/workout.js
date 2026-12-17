@@ -15,13 +15,15 @@ export async function init(root, params) {
   fill(root, {
     day: w.day,
     title: w.title,
-    meta: `${w.sport} · ${formatDuration(total)} · ${done ? 'done' : 'planned'}`,
+    meta: `${w.sport}${w.plannedSport ? ` (planned: ${w.plannedSport})` : ''} · ${formatDuration(total)} · ${done ? 'done' : 'planned'}`,
     deviceStatus: done ? w.deviceStatus : '', // sending workouts to a device is not built
     summary: w.summary,
   });
-  $(root, '[data-region="chart-title"]').textContent = done && w.actual?.hr?.length ? 'Planned zones and your heart rate' : 'Structure';
+  const recorded = done && w.actual?.hr?.length;
+  $(root, '[data-region="chart-title"]').textContent = recorded ? 'Your heart rate' : 'Structure';
 
-  drawChart(root, w, total);
+  if (recorded) drawRecording(root, w.actual);
+  else drawChart(root, w, total);
 
   // Steps: repeated interval pairs are grouped into one line, as Garmin shows them
   renderList($(root, '[data-region="steps"]'), 'tpl-step', groupSteps(w.steps), (el, s) => {
@@ -31,16 +33,23 @@ export async function init(root, params) {
   const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
   if (done) {
     const actual = w.actual ?? { stats: [], intervals: [], coach: '' };
-    const stats = $(root, '[data-region="stats"]');
-    stats.hidden = !actual.stats.length;
-    renderList(stats, 'tpl-stat', actual.stats);
+    $(root, '[data-region="stats-card"]').hidden = !actual.stats.length;
+    renderList($(root, '[data-region="stats"]'), 'tpl-stat', actual.stats);
+    renderZones(root, actual);
     // The interval table and the coach's note only exist for recorded workouts.
     $(root, '[data-region="result"]').hidden = !actual.intervals.length && !actual.coach;
     $(root, '.workout__intervals').hidden = !actual.intervals.length;
-    renderList($(root, '[data-region="intervals"]'), 'tpl-interval',
-      actual.intervals.map((i) => ({ ...i, hitLabel: i.hit ? 'Reached' : 'Just below' })),
-      (row, i) => { if (!i.hit) row.classList.add('is-short'); });
-    fill(root, { coach: actual.coach });
+    const main = actual.intervalMain ?? '';
+    const head = $(root, '[data-region="main-head"]');
+    head.textContent = main;
+    head.hidden = !main;
+    renderList($(root, '[data-region="intervals"]'), 'tpl-interval', actual.intervals,
+      (row, i) => {
+        $(row, '[data-region="main-cell"]').hidden = !main;
+        if (i.result) row.classList.add(`is-${i.result}`);
+      });
+    fill(root, { coach: actual.coach, intervalNote: actual.intervalNote ?? '' });
+    $(root, '.workout__interval-note').hidden = !actual.intervalNote;
     $(root, '[data-region="result"] .why').hidden = !actual.coach;
     $(root, '[data-region="by-hand"]').hidden = !w.byHand;
     $(root, '[data-action="undo-done"]').addEventListener('click', async (event) => {
@@ -193,6 +202,71 @@ function groupSteps(steps) {
   return out;
 }
 
+// A recorded workout: the heart-rate curve over the real time, with the intervals the app found in it as
+// bands in their planned zone colour (the plan's own timing rarely matches a ride on real roads).
+function drawRecording(root, actual) {
+  const W = 640, H = 200;
+  const stepS = actual.stepS ?? 60;
+  const total = (actual.hr.length * stepS) / 60;
+  const x = (min) => (min / total) * W;
+  const bars = $(root, '[data-region="bars"]');
+  const found = actual.intervals.filter((i) => i.startMin != null);
+  found.forEach((i) => {
+    const rect = document.createElementNS(NS, 'rect');
+    rect.setAttribute('x', x(i.startMin)); rect.setAttribute('width', Math.max(2, x(i.durationMin)));
+    rect.setAttribute('y', 0); rect.setAttribute('height', H);
+    rect.setAttribute('class', `workout__band workout__bar--${i.zone}`);
+    const title = document.createElementNS(NS, 'title');
+    title.textContent = `Interval ${i.label}: ${i.resultLabel}`;
+    rect.append(title);
+    bars.append(rect);
+  });
+
+  const values = actual.hr.filter((v) => v != null);
+  const lo = Math.min(...values) - 5, hi = Math.max(...values) + 5;
+  const y = (bpm) => H - ((bpm - lo) / (hi - lo)) * H;
+  const points = [];
+  actual.hr.forEach((bpm, i) => { if (bpm != null) points.push(`${x((i + 0.5) * stepS / 60).toFixed(1)},${y(bpm).toFixed(1)}`); });
+  $(root, '[data-region="hr"]').setAttribute('points', points.join(' '));
+  $(root, '[data-region="chart"]').setAttribute('aria-label', 'Heart rate over the workout, with the intervals marked');
+
+  drawAxis(root, total);
+  const zones = [...new Set(found.map((i) => i.zone))].sort();
+  renderList($(root, '[data-region="legend"]'), 'tpl-legend',
+    [...zones.map((z) => ({ label: `Interval Z${z}`, z })), { label: 'Heart rate', z: 'hr' }],
+    (el, item) => el.classList.add(`workout__legend-item--${item.z}`));
+}
+
+function renderZones(root, actual) {
+  const zones = actual.zones ?? [];
+  const card = $(root, '[data-region="zones-card"]');
+  card.hidden = !zones.length;
+  if (!zones.length) return;
+  fill(card, { zonesBy: `by ${actual.zonesBy}` });
+  const most = Math.max(...zones.map((z) => z.minutes), 1);
+  renderList($(root, '[data-region="zones"]'), 'tpl-zone',
+    zones.map((z) => ({ ...z, name: `Z${z.zone} ${ZONE_NAME[z.zone]}`, time: formatDuration(Math.round(z.minutes)) })),
+    (el, z) => {
+      const bar = $(el, '.workout__zone-fill');
+      bar.classList.add(`workout__zone--${z.zone}`);
+      bar.style.setProperty('--share', `${(z.minutes / most) * 100}%`);
+    });
+}
+
+function drawAxis(root, total) {
+  const axis = $(root, '[data-region="axis"]');
+  const step = total > 60 ? 15 : 10;
+  for (let m = 0; m <= total; m += step) {
+    const label = document.createElement('span');
+    label.textContent = `${m}′`;
+    label.className = 'workout__tick';
+    label.dataset.at = String(Math.round((m / total) * 100));
+    axis.append(label);
+  }
+  // Position ticks with a CSS custom property set from JS (no inline style attributes in HTML).
+  axis.querySelectorAll('.workout__tick').forEach((el) => el.style.setProperty('--at', `${el.dataset.at}%`));
+}
+
 function drawChart(root, w, total) {
   const W = 640, H = 200;
   const x = (min) => (min / total) * W;
@@ -211,29 +285,11 @@ function drawChart(root, w, total) {
     t += s.minutes;
   });
 
-  const hr = $(root, '[data-region="hr"]');
-  if (w.actual?.hr?.length) {
-    // 90–185 bpm mapped onto the chart height
-    const y = (bpm) => H - ((bpm - 90) / (185 - 90)) * H;
-    hr.setAttribute('points', w.actual.hr.map((bpm, i) => `${x(i + 0.5).toFixed(1)},${y(bpm).toFixed(1)}`).join(' '));
-  } else {
-    hr.remove();
-  }
-
-  const axis = $(root, '[data-region="axis"]');
-  const step = total > 60 ? 15 : 10;
-  for (let m = 0; m <= total; m += step) {
-    const label = document.createElement('span');
-    label.textContent = `${m}′`;
-    label.className = 'workout__tick';
-    label.dataset.at = String(Math.round((m / total) * 100));
-    axis.append(label);
-  }
-  // Position ticks with a CSS custom property set from JS (no inline style attributes in HTML).
-  axis.querySelectorAll('.workout__tick').forEach((el) => el.style.setProperty('--at', `${el.dataset.at}%`));
+  $(root, '[data-region="hr"]').remove();
+  drawAxis(root, total);
 
   const zones = [...new Set(w.steps.map((s) => s.zone))].sort();
   renderList($(root, '[data-region="legend"]'), 'tpl-legend',
-    [...zones.map((z) => ({ label: `Z${z} ${ZONE_NAME[z]}`, z })), ...(w.actual?.hr?.length ? [{ label: 'Your heart rate', z: 'hr' }] : [])],
+    zones.map((z) => ({ label: `Z${z} ${ZONE_NAME[z]}`, z })),
     (el, item) => el.classList.add(`workout__legend-item--${item.z}`));
 }

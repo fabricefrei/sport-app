@@ -74,6 +74,16 @@ def kind_for(type_key: str) -> str:
     return "other"
 
 
+def sport_for(type_key: str) -> str:
+    """The plan's sport word (run, ride, swim, row, walk, hike, ski) for a Garmin or FIT sport, else ''."""
+    key = (type_key or "").lower()
+    for word, sport in (("run", "run"), ("cycl", "ride"), ("bik", "ride"), ("ride", "ride"), ("swim", "swim"),
+                        ("row", "row"), ("walk", "walk"), ("hik", "hike"), ("ski", "ski")):
+        if word in key:
+            return sport
+    return ""
+
+
 def _num(v: Any) -> float | None:
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
@@ -122,6 +132,43 @@ def hr_zone_floors(zones_json: Any) -> list[int] | None:
     return [int(f) for f in floors] if all(floors) else None
 
 
+def saved_hr_zones(user: User) -> list[int] | None:
+    """The heart-rate zone floors from the last Garmin import, if any."""
+    try:
+        floors = json.loads((user_dir(user.id) / "hr-zones.json").read_text())
+    except (OSError, ValueError):
+        return None
+    return [int(f) for f in floors] if isinstance(floors, list) and len(floors) == 5 else None
+
+
+def recompute_recordings(db: Session, user: User, limit: int = 50) -> int:
+    """Add the curve (and today's numbers) to recordings imported before the app kept one, from the original
+    file on the volume. Each recording is tried once (`curve_checked`). Returns how many were updated."""
+    hr_zones, ftp = saved_hr_zones(user), _latest_metric(db, user, "ftp")
+    done = 0
+    for act in db.scalars(select(Activity).where(Activity.user_id == user.id, Activity.source.in_(("garmin", "fit")))
+                          .order_by(Activity.start.desc())):
+        m = act.metrics or {}
+        if "curve" in m or m.get("curve_checked") or m.get("recording") == "missing":
+            continue
+        if done >= limit:
+            break
+        folder = user_dir(user.id)
+        path = folder / "activities" / f"{act.external_id}.zip" if act.source == "garmin" else \
+            folder / "uploads" / f"{act.external_id}.fit"
+        new = dict(m, curve_checked=True)
+        try:
+            fit = fitlib.decode_zip(path.read_bytes()) if act.source == "garmin" else fitlib.decode(path.read_bytes())
+            fresh = summarize(fit, hr_zones=m.get("hr_zone_floors") or hr_zones, ftp=ftp, max_hr=None)
+            new.update({k: v for k, v in fresh.items() if k not in ("duration_s", "distance_km")})
+        except (OSError, fitlib.FitError) as exc:
+            log.info("No curve for activity %s: %s", act.id, exc)
+        act.metrics = new
+        done += 1
+    db.commit()
+    return done
+
+
 def _latest_metric(db: Session, user: User, metric: str) -> float | None:
     m = db.scalar(select(Metric).where(Metric.user_id == user.id, Metric.metric == metric)
                   .order_by(Metric.measured_on.desc(), Metric.id.desc()).limit(1))
@@ -144,24 +191,27 @@ def _save(path: Path, content: bytes) -> None:
     tmp.replace(path)
 
 
-def _match_session(db: Session, user: User, kind: str, start: dt.datetime) -> PlannedSession | None:
+def _match_session(db: Session, user: User, kind: str, start: dt.datetime, sport: str = "") -> PlannedSession | None:
     """The planned session of that day and kind this recording belongs to. A session that so far only has an
-    entry made in the app (logged sets, or "done" by hand) still takes the recording."""
+    entry made in the app (logged sets, or "done" by hand) still takes the recording. A session of the same
+    sport comes first; a run on a day with only a ride planned still takes the ride (done as another sport)."""
     day = clock.local(start).date()
+    free = []
     for s in db.scalars(select(PlannedSession).where(
             PlannedSession.user_id == user.id, PlannedSession.date == day, PlannedSession.kind == kind)
             .order_by(PlannedSession.id)):
         sources = list(db.scalars(select(Activity.source).where(Activity.user_id == user.id,
                                                                 Activity.matched_session_id == s.id)))
         if all(src == "manual" for src in sources):
-            return s
-    return None
+            free.append(s)
+    same = [s for s in free if sport and s.sport == sport]
+    return (same or free or [None])[0]
 
 
-def claim_session(db: Session, user: User, kind: str, start: dt.datetime) -> PlannedSession | None:
+def claim_session(db: Session, user: User, kind: str, start: dt.datetime, sport: str = "") -> PlannedSession | None:
     """Match a recording to its planned session. The recording is the proof: the session is done, and a
     "done by hand" entry for it is replaced."""
-    session = _match_session(db, user, kind, start)
+    session = _match_session(db, user, kind, start, sport)
     if session is not None:
         for old in db.scalars(select(Activity).where(Activity.user_id == user.id, Activity.source == "manual",
                                                      Activity.matched_session_id == session.id)):
@@ -204,7 +254,7 @@ def import_activity(db: Session, user: User, client: garmin_api.GarminClient, it
     metrics["sport"] = type_key
     dist = _num(item.get("distance"))
     secs = metrics.get("duration_s") or _num(item.get("duration")) or 0
-    session = claim_session(db, user, kind, start)
+    session = claim_session(db, user, kind, start, sport_for(type_key))
     act = Activity(user_id=user.id, kind=kind, title=(item.get("activityName") or type_key.replace("_", " ").title()
                                                      or "Activity")[:160],
                    start=start, minutes=round(secs / 60), distance_km=round(dist / 1000, 2) if dist else None,
@@ -315,6 +365,10 @@ def sync(db: Session, user: User, client: garmin_api.GarminClient | None = None)
         raise
     except garmin_api.GarminError:
         hr_zones = None
+    if hr_zones:  # kept for FIT uploads and recomputing old recordings
+        _save(user_dir(user.id) / "hr-zones.json", json.dumps(hr_zones).encode())
+    else:
+        hr_zones = saved_hr_zones(user)
     ftp = _latest_metric(db, user, "ftp")
 
     new, start, oldest_new = 0, 0, None

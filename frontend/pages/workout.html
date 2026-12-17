@@ -33,7 +33,18 @@
     </figure>
   </section>
 
-  <div class="workout__stats" data-region="stats" hidden></div>
+  <section class="card workout__numbers" data-region="stats-card" hidden>
+    <h2>Numbers</h2>
+    <div class="workout__stats" data-region="stats"></div>
+  </section>
+
+  <section class="card" data-region="zones-card" hidden>
+    <div class="section-title">
+      <h2>Time in zones</h2>
+      <span class="card__meta" data-field="zonesBy"></span>
+    </div>
+    <ol class="workout__zones" data-region="zones"></ol>
+  </section>
 
   <div class="grid-2">
     <section class="card">
@@ -56,9 +67,10 @@
       <section class="card" data-region="result" hidden>
         <h2>How it went</h2>
         <table class="workout__intervals">
-          <thead><tr><th scope="col">Interval</th><th scope="col">Pace /km</th><th scope="col">Avg HR</th><th scope="col">Zone 5</th></tr></thead>
+          <thead><tr><th scope="col">Interval</th><th scope="col" data-region="main-head"></th><th scope="col">HR avg / max</th><th scope="col">Zone</th></tr></thead>
           <tbody data-region="intervals"></tbody>
         </table>
+        <p class="card__meta workout__interval-note" data-field="intervalNote"></p>
         <p class="why" data-ai>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
           <span data-field="coach"></span>
@@ -129,10 +141,18 @@
 <template id="tpl-interval">
   <tr>
     <td data-field="label"></td>
-    <td data-field="pace"></td>
+    <td data-field="main" data-region="main-cell"></td>
     <td data-field="hr"></td>
-    <td data-field="hitLabel"></td>
+    <td class="workout__result" data-field="resultLabel"></td>
   </tr>
+</template>
+
+<template id="tpl-zone">
+  <li class="workout__zone-row">
+    <span class="workout__zone-name" data-field="name"></span>
+    <span class="workout__zone-track"><span class="workout__zone-fill"></span></span>
+    <span class="workout__zone-time" data-field="time"></span>
+  </li>
 </template>
 
 <template id="tpl-note">
