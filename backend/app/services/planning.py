@@ -415,8 +415,9 @@ def preview(db: Session, user: User, args: Any, rows: list[dict[str, Any]]) -> l
     current = week_sessions(db, user, args.week_start)
     out = []
     for d in sorted(args.days, key=lambda d: d.date):
+        stays = [s for s in current if s.date == d.date and (s.status != "planned" or _started(db, s))]
         old = [s.title for s in current if s.date == d.date and s.status == "planned" and not _started(db, s)]
-        new = [r["title"] for r in rows if r["date"] == d.date]
+        new = [r["title"] for r in without_kept([r for r in rows if r["date"] == d.date], stays)]
         if old != new:
             out.append({"day": f"{fmt.wd(d.date)} {d.date.day}", "from": ", ".join(old) or "Rest",
                         "to": ", ".join(new) or "Rest"})
@@ -424,17 +425,36 @@ def preview(db: Session, user: User, args: Any, rows: list[dict[str, Any]]) -> l
 
 
 # ---- saving ---------------------------------------------------------------------------------------
+def _same(s: PlannedSession, r: dict[str, Any]) -> bool:
+    return s.date == r["date"] and s.kind == r["kind"] and s.title.strip().lower() == str(r["title"]).strip().lower()
+
+
+def without_kept(rows: list[dict[str, Any]], kept: list[PlannedSession]) -> list[dict[str, Any]]:
+    """The rows still to add: a session that stays (done, skipped, moved or started) already covers the same row
+    on its day, one for one. Without this a day refilled after its stretch was ticked off got that stretch again."""
+    left = list(kept)
+    out = []
+    for r in rows:
+        hit = next((s for s in left if _same(s, r)), None)
+        if hit is None:
+            out.append(r)
+        else:
+            left.remove(hit)
+    return out
+
+
 def save_plan(db: Session, user: User, args: Any, rows: list[dict[str, Any]], today: dt.date) -> dict[str, Any]:
     """Replace the not-yet-started sessions on the listed days with the checked ones."""
     now = clock.now()
     days = [d.date for d in args.days if d.date >= today]
-    keep_ids = []
+    kept = []
     for s in db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.date.in_(days))):
         if s.status == "planned" and not _started(db, s):
             db.delete(s)
         else:
-            keep_ids.append(s.id)
+            kept.append(s)
     db.flush()
+    rows = without_kept(rows, kept)
     week = db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == args.week_start))
     if week is None:
         week = PlanWeek(user_id=user.id, week_start=args.week_start)

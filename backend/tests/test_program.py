@@ -159,3 +159,52 @@ def test_later_weeks_take_the_logged_weight_and_the_coachs_target(fresh, use, mo
         assert programs.refresh_weights(db, user) >= 1
     assert squat(later["id"])["weight"] == 62.5
 
+
+
+def test_refilling_a_day_does_not_add_a_session_already_done_there_again(fresh, use, monday, monkeypatch):
+    """Dirk ticked off Tuesday's stretch, the day was refilled from the program and showed it twice."""
+    from app.db import SessionLocal
+
+    make(fresh, use, monday)
+    tuesday = monday + dt.timedelta(days=1)
+    monkeypatch.setattr(clock, "today", lambda: tuesday)
+    run = next(s for s in sessions(fresh) if s["title"] == "VO2max intervals")
+    assert fresh.post(f"/api/workouts/{run['id']}/done", json={"minutes": 40}).status_code == 200
+    with SessionLocal() as db:
+        user = user_of(db)
+        programs.fill_week(db, user, programs.active(db, user), monday, tuesday)
+    days = fresh.get("/api/plan/week").json()["days"]
+    tue = next(d for d in days if d["id"] == "tue")["sessions"]
+    assert [(s["title"], s["status"]) for s in tue] == [("VO2max intervals", "done")]
+
+
+def test_the_migration_removes_copies_made_before_the_fix(fresh, use, monday, monkeypatch):
+    import importlib.util
+    from pathlib import Path
+
+    from sqlalchemy import text
+
+    from app.db import SessionLocal
+    from app.models import PlannedSession
+
+    make(fresh, use, monday)
+    tuesday = monday + dt.timedelta(days=1)
+    monkeypatch.setattr(clock, "today", lambda: tuesday)
+    run = next(s for s in sessions(fresh) if s["title"] == "VO2max intervals")
+    fresh.post(f"/api/workouts/{run['id']}/done", json={"minutes": 40})
+    with SessionLocal() as db:
+        done = db.scalar(select(PlannedSession).where(PlannedSession.slug == run["id"]))
+        copy = PlannedSession(user_id=done.user_id, week_id=done.week_id, slug=done.slug + "-copy", date=done.date,
+                              kind=done.kind, title=done.title, minutes=done.minutes, content=done.content)
+        db.add(copy)
+        db.commit()
+        path = Path(__file__).parents[1] / "migrations/versions/0015_drop_doubled_sessions.py"
+        spec = importlib.util.spec_from_file_location("m0015", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        before = db.scalar(text("SELECT count(*) FROM planned_sessions"))
+        db.execute(text(mod.SQL))
+        db.commit()
+        assert db.scalar(text("SELECT count(*) FROM planned_sessions")) == before - 1
+        assert db.get(PlannedSession, done.id) is not None
+        assert db.scalar(select(PlannedSession).where(PlannedSession.slug == run["id"] + "-copy")) is None
