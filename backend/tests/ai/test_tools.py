@@ -4,7 +4,7 @@ import pytest
 
 from app.ai.tools import TOOLS, ToolArgumentError, tool_defs, validate_args
 
-EXPECTED = {"get_profile", "get_intake", "update_profile", "get_week_plan", "propose_week_plan", "set_next_weights",
+EXPECTED = {"get_profile", "get_intake", "update_profile", "get_week_plan", "propose_week_plan", "set_next_weights", "set_next_workout",
             "adjust_today", "get_recent_training", "add_own_activity", "explain_exercise", "write_exercise_pose",
             "search_exercises", "propose_approach", "get_program", "propose_program", "check_exercise_muscles"}
 

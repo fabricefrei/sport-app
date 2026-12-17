@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.context import build_context
 from app.models import Activity, AiCall, Metric, PlannedSession, SessionResult, User
-from app.services import ai_usage, body_weight, clock, endurance, fmt, garmin_sync
+from app.services import ai_usage, body_weight, clock, endurance, endurance_progress, fmt, garmin_sync
 from app.services.ai_settings import LABELS, effective_settings
 from app.services.approach import to_context as approach_context
 from app.services.programs import active as active_program
@@ -44,7 +44,8 @@ GROUPS = [  # group title, context keys in it
     ("Goal and week", ["today", "goal", "goal_written", "priorities", "constraints", "equipment_missing", "availability",
                        "own_activities", "approach", "program"]),
     ("Focus and check-ins", ["focus_notes"]),
-    ("Training summaries", ["weekly_sets", "weekly_set_targets", "recent_sessions", "recent_activities", "power_summary", "hr_summary", "fitness",
+    ("Training summaries", ["weekly_sets", "weekly_set_targets", "recent_sessions", "recent_activities", "endurance_trends",
+                            "power_summary", "hr_summary", "fitness",
                              "body_weight"]),
 ]
 
@@ -152,6 +153,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
                                 **({"focus": True} if t.get("focus") else {})} for t in week_targets(db, user)],
         "recent_sessions": recent_sessions(db, user, 14),
         "recent_activities": recent_activities(db, user, 14),
+        "endurance_trends": endurance_progress.trends(db, user),
         "power_summary": {"ftp_w": ftp.value} if ftp else {},
         "hr_summary": {"avg_hr": round(sum(hrs) / len(hrs))} if hrs else {},
         "fitness": {**({"vo2max": vo2.value} if vo2 else {}),

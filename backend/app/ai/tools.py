@@ -382,6 +382,13 @@ class SetNextWeightsArgs(_Args):
         return self
 
 
+class SetNextWorkoutArgs(_Args):
+    title: str | None = Field(default=None, max_length=80, description="New title when the content changed, e.g. '5 x 4 min'")
+    steps: list[EnduranceStep] = Field(min_length=1, max_length=30,
+                                       description="The complete steps of the next session of this sport")
+    why: str = Field(min_length=1, max_length=300, description="One or two sentences for the user: why this change")
+
+
 class AdjustTodayArgs(_Args):
     option: Literal["weak", "strong", "short", "sore", "poor-sleep"] = Field(
         description="The user's check-in answer"
@@ -529,6 +536,12 @@ _TOOLS = [
         "set_next_weights",
         "Set the target weight and reps for an exercise's next session, with a short why. The app caps extreme jumps.",
         SetNextWeightsArgs,
+    ),
+    Tool(
+        "set_next_workout",
+        "Change the next planned endurance session of the same sport after a recorded workout: its complete steps "
+        "(and title), with a short why. Only when the recording shows a reason; keep the session's purpose.",
+        SetNextWorkoutArgs,
     ),
     Tool(
         "adjust_today",
