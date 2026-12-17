@@ -390,6 +390,7 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
     def get_recent_training(a: Any) -> dict[str, Any]:
         return {"sessions": coach_svc.recent_sessions(db, user, a.days),
                 "recorded_workouts": coach_svc.recent_activities(db, user, a.days),
+                "endurance_trends": raw().get("endurance_trends", {}),
                 "sets_per_muscle_this_week": raw().get("weekly_sets", {}),
                 # the targets in Progress › Sets this week: in range from min to max (min = the plan's sets)
                 "set_targets_this_week": raw().get("weekly_set_targets", []),
@@ -745,23 +746,50 @@ def workout_notes(db: Session, user: User, limit: int = 2) -> int:
 
 
 def _workout_note(db: Session, user: User, a: Activity) -> bool:
+    from app.services import garmin_sync
     row = coach_svc.activity_row(db, user, a)
     if not row.get("planned"):
         return False
-    upcoming = db.scalars(select(PlannedSession).where(
+    done_as = garmin_sync.sport_for((a.metrics or {}).get("sport", "")) or row["planned"]["sport"]
+    nxt = db.scalar(select(PlannedSession).where(
         PlannedSession.user_id == user.id, PlannedSession.status == "planned", PlannedSession.kind == "endurance",
-        PlannedSession.date >= clock.today()).order_by(PlannedSession.date, PlannedSession.id).limit(3))
+        PlannedSession.sport == done_as, PlannedSession.date > clock.local(a.start).date(),
+        PlannedSession.date >= clock.today()).order_by(PlannedSession.date, PlannedSession.id).limit(1))
+
+    def set_next_workout(args: Any) -> dict[str, Any]:
+        if nxt is None:
+            raise ToolRejected("There is no planned session of this sport to change. Just write the note.")
+        steps = [st.model_dump(exclude_none=True) for st in args.steps]
+        minutes = sum(st["minutes"] for st in steps)
+        p = profile_svc.get_profile(db, user)
+        day = ((p.availability or {}) if p else {}).get(fmt.WEEKDAYS[nxt.date.weekday()], {})
+        limit = int(day.get("minutes") or 0) if isinstance(day, dict) else 0  # 0: the coach picks the length
+        cap = min(240, limit) if limit else 240
+        if minutes > cap:
+            raise ToolRejected(f"The steps add up to {minutes} min; that day allows {cap} min at most.")
+        notes = [n for n in nxt.content.get("notes", []) if not n.startswith("Coach: ")]
+        nxt.content = {**nxt.content, "steps": steps, "notes": [f"Coach: {args.why}", *notes]}
+        nxt.minutes = minutes
+        if args.title:
+            nxt.title = args.title
+        db.commit()
+        return {"saved": True, "session": nxt.slug, "date": nxt.date.isoformat(), "minutes": minutes}
+
     request = json.dumps({
-        "task": "An endurance workout was just recorded. In two or three plain sentences for the user, say how it "
-                "went against the plan (were the intervals in the planned zone, how did heart rate recover, did "
-                "anything differ such as another sport or length) and what that means for the next endurance "
-                "session. Compare with earlier recorded workouts in the context when that shows a change. "
-                "Use numbers sparingly. Training suggestion, not medical advice. No tool calls.",
+        "task": "An endurance workout was just recorded. If the recording gives a reason (intervals clearly too "
+                "easy or not reached, poor recovery, another sport done), change the next session of this sport "
+                "with set_next_workout, keeping its purpose; otherwise leave it. Then reply with two or three plain "
+                "sentences for the user: how it went against the plan (were the intervals in the planned zone, how "
+                "did heart rate recover, did anything differ such as another sport or length), how it compares "
+                "with earlier workouts in endurance_trends when that shows a change, and what comes next. Use "
+                "numbers sparingly. Training suggestion, not medical advice.",
         "workout": row,
-        "next_endurance_sessions": [{"date": s.date.isoformat(), "title": s.title, "sport": s.sport or "",
-                                     "minutes": s.minutes} for s in upcoming]}, ensure_ascii=False)
-    res = _run(db, user, "workout_note", request, {}, tools=[], system=planner.load_prompt("planner"),
-               timeout=get_settings().ai_quick_timeout_seconds, max_rounds=1, max_invalid_rounds=1, max_tokens=2000)
+        "next_session_of_this_sport": ({"date": nxt.date.isoformat(), "title": nxt.title, "minutes": nxt.minutes,
+                                        "steps": nxt.content.get("steps", [])} if nxt else None)},
+        ensure_ascii=False)
+    res = _run(db, user, "workout_note", request, {"set_next_workout": set_next_workout},
+               tools=tool_defs(["set_next_workout"]) if nxt else [], system=planner.load_prompt("planner"),
+               timeout=get_settings().ai_quick_timeout_seconds, max_rounds=3, max_invalid_rounds=2, max_tokens=3000)
     note = res.text.strip()[:600]
     if note:
         a.metrics = {**a.metrics, "coach": note}

@@ -74,6 +74,8 @@ export async function init(root) {
     el.title = d.kinds.map((k) => LABEL[k] ?? k).join(' + ');
   });
 
+  renderEndurance(root, g.endurance ?? { trends: [], weeks: [] });
+
   // The weekly check only shows once there is one.
   $(root, '[data-region="review-card"]').hidden = !p.review.points.length;
   renderList($(root, '[data-region="review"]'), 'tpl-goal-point', p.review.points.map((text) => ({ text })));
@@ -85,4 +87,30 @@ export async function init(root) {
     el.firstElementChild.classList.add(`goals__past-item--${it.kind}`);
     if (it.href) el.firstElementChild.href = it.href;
   });
+}
+
+// Endurance: one line per kind of workout with its last value, the change and a small line of its points;
+// below it easy / moderate / hard minutes of the last four weeks.
+function renderEndurance(root, e) {
+  $(root, '[data-region="trends-empty"]').hidden = e.trends.length > 0;
+  renderList($(root, '[data-region="trends"]'), 'tpl-etrend', e.trends, (el, t) => {
+    el.classList.add(`is-${t.status}`);
+    const lo = Math.min(...t.points), hi = Math.max(...t.points);
+    const span = hi - lo || 1;
+    const pts = t.points.map((v, i) => {
+      const x = t.points.length > 1 ? (i / (t.points.length - 1)) * 100 : 50;
+      const up = t.lowerBetter ? (hi - v) / span : (v - lo) / span; // up always means better
+      return `${x.toFixed(1)},${(29 - up * 26).toFixed(1)}`;
+    });
+    el.querySelector('polyline').setAttribute('points', pts.join(' '));
+  });
+  const weeks = e.weeks ?? [];
+  $(root, '[data-region="eweeks"]').hidden = !weeks.length;
+  const most = Math.max(...weeks.map((w) => w.easy + w.moderate + w.hard), 1);
+  renderList($(root, '[data-region="eweek-list"]'), 'tpl-eweek',
+    weeks.map((w) => ({ ...w, time: `${w.easy} / ${w.moderate} / ${w.hard} min` })), (el, w) => {
+      el.querySelectorAll('.eweeks__part').forEach((part, i) => {
+        part.style.setProperty('--share', `${([w.easy, w.moderate, w.hard][i] / most) * 100}%`);
+      });
+    });
 }

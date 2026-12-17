@@ -44,6 +44,11 @@ ALLOWED: dict[str, Any] = {
                                                           "avg_power": "num", "pace_s_km": "int",
                                                           "avg_speed_kmh": "num", "zone_reached": "int",
                                                           "result": "str", "hr_drop_60s": "num"}}}},
+    # services/endurance_progress.py: per sport and kind of workout, the last points of one measure (12 weeks)
+    "endurance_trends": {"obj": {
+        "trends": {"list": {"sport": "str", "kind": "str", "change_pct": "num", "better": "bool",
+                            "points": {"list": {"date": "str", "value": "num", "hr": "num", "drift_pct": "num"}}}},
+        "weeks": {"list": {"week": "str", "easy": "int", "moderate": "int", "hard": "int"}}}},
     "power_summary": {"obj": {"ftp_w": "num", "avg_power_w": "num", "normalized_power_w": "num",
                               "max_power_w": "num", "trend": "str"}},
     "hr_summary": {"obj": {"resting_hr": "num", "avg_hr": "num", "max_hr": "num", "trend": "str"}},
@@ -69,6 +74,10 @@ LABELS = {
     "recent_sessions": "Recent session summaries",
     "recent_activities": "Recorded workouts (summary numbers: zones, power, heart rate, load, drift; the planned "
                          "session each counted for and its intervals planned against done)",
+    "endurance_trends": "Endurance over 12 weeks per sport and kind: steady_power = normalized watts per heartbeat, "
+                        "steady_speed = metres per heartbeat (higher is better), intervals_power = average watts and "
+                        "intervals_pace = average s/km in the intervals (lower is better); minutes a week easy "
+                        "(zones 1-2), moderate (3) and hard (4-5)",
     "power_summary": "Power summary (no second-by-second data)",
     "hr_summary": "Heart rate summary (no second-by-second data)", "fitness": "Fitness metrics (VO2max, strength score)",
     "body_weight": "Body weight (latest entry only, for pull-ups, dips and push-ups)",

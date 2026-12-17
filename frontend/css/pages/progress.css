@@ -122,3 +122,27 @@
 .bw__entry-date { flex: 1; color: var(--muted); font-size: var(--fs-sm); }
 .bw__entry-kg { font-variant-numeric: tabular-nums; }
 .bw__delete { color: var(--danger); }
+
+/* Endurance: trends per kind of workout and easy / hard minutes a week */
+.etrend { list-style: none; display: flex; flex-direction: column; }
+.etrend__row { display: grid; grid-template-columns: 1fr 64px auto; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--line); }
+.etrend__row:first-child { border-top: 0; padding-top: 0; }
+.etrend__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.etrend__note { font-size: var(--fs-sm); }
+.etrend__row.is-good .etrend__note { color: var(--range-good); }
+.etrend__row.is-under .etrend__note { color: var(--range-under); }
+.etrend__spark { width: 64px; height: 32px; }
+.etrend__spark polyline { fill: none; stroke: var(--endurance); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.etrend__value { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--fs-lg); white-space: nowrap; text-align: right; }
+.eweeks { margin-top: var(--s-4); }
+.eweeks__title { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; margin-bottom: var(--s-2); }
+.eweeks__list { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
+.eweeks__row { display: grid; grid-template-columns: 4em 1fr auto; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); }
+.eweeks__bar { display: flex; height: 10px; border-radius: var(--radius-sm); background: var(--surface-2); overflow: hidden; }
+.eweeks__part { display: block; height: 100%; width: var(--share, 0%); }
+.eweeks__part--easy, .eweeks__key--easy::before { background: var(--zone-2); }
+.eweeks__part--moderate, .eweeks__key--moderate::before { background: var(--zone-3); }
+.eweeks__part--hard, .eweeks__key--hard::before { background: var(--zone-4); }
+.eweeks__time { font-variant-numeric: tabular-nums; color: var(--muted); }
+.eweeks__legend { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-2); font-size: var(--fs-xs); color: var(--muted); }
+.eweeks__key::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }

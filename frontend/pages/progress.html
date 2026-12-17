@@ -47,6 +47,21 @@
     </section>
   </div>
 
+  <section class="card" data-region="endurance">
+    <div class="section-title"><h2>Endurance</h2><span class="card__meta">Last 12 weeks</span></div>
+    <ul class="etrend" data-region="trends"></ul>
+    <p class="card__meta" data-region="trends-empty" hidden>Once two recorded workouts of the same kind exist (two easy rides, two interval runs), you see here how they change: power or distance per heartbeat on easy days, power or pace in the intervals.</p>
+    <div class="eweeks" data-region="eweeks" hidden>
+      <h3 class="eweeks__title">Easy and hard minutes a week</h3>
+      <ul class="eweeks__list" data-region="eweek-list"></ul>
+      <div class="eweeks__legend" aria-hidden="true">
+        <span class="eweeks__key eweeks__key--easy">Easy (Z1–2)</span>
+        <span class="eweeks__key eweeks__key--moderate">Moderate (Z3)</span>
+        <span class="eweeks__key eweeks__key--hard">Hard (Z4–5)</span>
+      </div>
+    </div>
+  </section>
+
   <section class="card">
     <div class="section-title"><h2>Past workouts</h2><a class="btn btn--ghost btn--small" href="#/activities/progress">See all</a></div>
     <ul class="goals__past" data-region="past"></ul>
@@ -135,5 +150,25 @@
     <strong class="bw__entry-kg" data-field="kgText"></strong>
     <button class="btn btn--ghost btn--small" type="button" data-action="edit">Edit</button>
     <button class="btn btn--ghost btn--small bw__delete" type="button" data-action="delete">Delete</button>
+  </li>
+</template>
+
+<template id="tpl-etrend">
+  <li class="etrend__row">
+    <div class="etrend__text">
+      <strong data-field="title"></strong>
+      <span class="card__meta" data-field="meaning"></span>
+      <span class="etrend__note" data-field="note"></span>
+    </div>
+    <svg class="etrend__spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polyline points=""></polyline></svg>
+    <span class="etrend__value" data-field="value"></span>
+  </li>
+</template>
+
+<template id="tpl-eweek">
+  <li class="eweeks__row">
+    <span class="eweeks__label" data-field="label"></span>
+    <span class="eweeks__bar"><span class="eweeks__part eweeks__part--easy"></span><span class="eweeks__part eweeks__part--moderate"></span><span class="eweeks__part eweeks__part--hard"></span></span>
+    <span class="eweeks__time" data-field="time"></span>
   </li>
 </template>

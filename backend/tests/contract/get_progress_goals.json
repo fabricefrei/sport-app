@@ -134,5 +134,31 @@
       "planned"
     ]
   ],
-  "consistency": "19 of 22 in 4 weeks"
+  "consistency": "19 of 22 in 4 weeks",
+  "endurance": {
+    "trends": [
+      {
+        "title": "Easy rides",
+        "meaning": "watts per heartbeat (normalized power / heart rate)",
+        "value": "1.51",
+        "note": "+6.3 % since 2 Nov, better · drift last time +2.1 %",
+        "status": "good",
+        "points": [
+          1.42,
+          1.45,
+          1.51
+        ],
+        "lowerBetter": false,
+        "count": 3
+      }
+    ],
+    "weeks": [
+      {
+        "label": "30 Nov",
+        "easy": 120,
+        "moderate": 10,
+        "hard": 18
+      }
+    ]
+  }
 }

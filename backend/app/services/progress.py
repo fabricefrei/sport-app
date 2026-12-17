@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Exercise, Metric, PlannedSession, SetLog, User
 from app.services import activities as act_svc
-from app.services import clock, fmt
+from app.services import clock, endurance_progress, fmt
 from app.services.profile import get_profile
 
 # Exercise muscle names (any case) -> the muscle group shown in Progress.
@@ -217,4 +217,5 @@ def _calendar(db: Session, user: User) -> list[list[Any]]:
 def goals_view(db: Session, user: User) -> dict[str, Any]:
     done, total = _adherence(db, user)
     return {"goals": _goals(db, user), "muscles": week_targets(db, user), "calendar": _calendar(db, user),
-            "consistency": f"{done} of {total} in 4 weeks" if total else "No sessions yet"}
+            "consistency": f"{done} of {total} in 4 weeks" if total else "No sessions yet",
+            "endurance": endurance_progress.view(db, user)}

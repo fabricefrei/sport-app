@@ -159,3 +159,76 @@ def test_a_recorded_workout_gets_one_coach_note(client, user, garmin, monkeypatc
         sent = db.scalar(select(AiCall).where(AiCall.user_id == user, AiCall.purpose == "workout_note")).sent_summary
     assert '"planned"' in sent and '"curve"' not in sent
     assert client.get("/api/workouts/ride-1").json()["actual"]["coach"].startswith("Steady")
+
+
+def _history(user_id, weeks=4):
+    """Interval rides with rising power (matched to a 4x4 plan) and easy rides with rising watts per heartbeat."""
+    from app.db import SessionLocal
+    from app.models import Activity, PlannedSession
+    today = clock.today()
+    with SessionLocal() as db:
+        for k in range(weeks):
+            day = today - dt.timedelta(weeks=weeks - k, days=1)
+            s = PlannedSession(user_id=user_id, slug=f"hist-{k}", date=day, kind="endurance", sport="ride",
+                               title="Interval ride", minutes=49, status="done", summary="", content={"steps": PLAN_4X4})
+            db.add(s)
+            db.flush()
+            w = 240 + 5 * k
+            m = interval_ride(watts=(w, w, w, w)) | {"sport": "road_biking"}
+            db.add(Activity(user_id=user_id, kind="endurance", title="Ride", start=clock.at(day, 17), minutes=50,
+                            metrics=m, source="fit", external_id=f"h{k}", matched_session_id=s.id))
+            easy = {"sport": "road_biking", "duration_s": 3600, "ef": round(1.3 + 0.05 * k, 2), "normalized_power": 180,
+                    "avg_hr": 135, "hr_drift_pct": 2.0, "hr_zone_minutes": {"z1": 10, "z2": 45, "z3": 5}}
+            db.add(Activity(user_id=user_id, kind="endurance", title="Easy ride", minutes=60, metrics=easy,
+                            start=clock.at(day + dt.timedelta(days=2), 9), source="fit", external_id=f"e{k}"))
+        db.commit()
+
+
+def test_trends_show_how_intervals_and_easy_rides_change(client, user):  # noqa: F811
+    _history(user)
+    e = client.get("/api/progress/goals").json()["endurance"]
+    rows = {r["title"]: r for r in e["trends"]}
+    assert rows["Interval rides"]["value"] == "255 W" and rows["Interval rides"]["points"] == [240, 245, 250, 255]
+    assert rows["Interval rides"]["status"] == "good" and rows["Interval rides"]["note"].startswith("+6.2 %")
+    assert rows["Easy rides"]["points"] == [1.3, 1.35, 1.4, 1.45] and "drift" in rows["Easy rides"]["note"]
+    assert len(e["weeks"]) == 4 and e["weeks"][0]["easy"] >= 55 and e["weeks"][0]["hard"] > 0
+
+
+def test_trends_reach_the_coach_as_numbers_only(client, user):  # noqa: F811
+    from app.db import SessionLocal
+    from app.models import User
+    from app.services import coach
+    _history(user)
+    with SessionLocal() as db:
+        ctx, _ = coach.build_context(coach.raw_context(db, db.get(User, user)))
+    kinds = {t["kind"]: t for t in ctx["endurance_trends"]["trends"]}
+    assert kinds["intervals_power"]["points"][-1]["value"] == 255 and kinds["steady_power"]["better"] is True
+    assert "curve" not in str(ctx)
+
+
+def test_the_coach_can_change_the_next_session_of_that_sport(client, user, garmin, monkeypatch):  # noqa: F811
+    from app.db import SessionLocal
+    from app.models import AiCall, PlannedSession, User
+    from app.services import coach_ai
+    from tests.ai.conftest import FakeProvider, call
+    day = clock.local(START).date()
+    _plan(user, day, ("ride-1", "ride", "Interval ride", PLAN_4X4))
+    _plan(user, clock.today() + dt.timedelta(days=2), ("ride-2", "ride", "Interval ride", PLAN_4X4),
+          ("run-2", "run", "Easy run", [{"label": "Run", "minutes": 30, "zone": 2}]))
+    client.put("/api/integrations/garmin", json={"apiKey": "k" * 40})
+    five = [{"kind": "warmup", "minutes": 12, "zone": 2}] + [
+        s for _ in range(5) for s in ({"kind": "work", "minutes": 4, "zone": 4}, {"kind": "recover", "minutes": 3, "zone": 1})]
+    fake = FakeProvider([
+        [call("set_next_workout", {"steps": five * 5, "why": "too long"})],  # 245 min: refused
+        [call("set_next_workout", {"title": "Interval ride 5x4 min", "steps": five, "why": "All four were easy."}, "c2")],
+        "All four intervals in zone 4. Next time five."])
+    monkeypatch.setattr(coach_ai, "make_provider", lambda db, u, timeout: fake)
+    with SessionLocal() as db:
+        assert coach_ai.workout_notes(db, db.get(User, user)) == 1
+        nxt = db.scalar(select(PlannedSession).where(PlannedSession.user_id == user, PlannedSession.slug == "ride-2"))
+        run = db.scalar(select(PlannedSession).where(PlannedSession.user_id == user, PlannedSession.slug == "run-2"))
+        sent = db.scalar(select(AiCall).where(AiCall.user_id == user, AiCall.purpose == "workout_note")).sent_summary
+    assert nxt.title == "Interval ride 5x4 min" and nxt.minutes == 47 and len(nxt.content["steps"]) == 11
+    assert nxt.content["notes"][0] == "Coach: All four were easy."
+    assert run.content["steps"] == [{"label": "Run", "minutes": 30, "zone": 2}]  # another sport stays
+    assert "next_session_of_this_sport" in sent
