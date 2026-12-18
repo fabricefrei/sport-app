@@ -1,19 +1,14 @@
-// Activities: week totals, and each activity marked as matched to the plan or extra.
+// Activities (opened from Progress): week totals, and each activity marked as matched to the plan or extra.
+// Your own fixed classes and sports count on the days already past, as on the Plan.
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
-export async function init(root, params = []) {
+export async function init(root) {
   let [weeks, integrations] = await Promise.all([api.getActivityWeeks(), api.getIntegrations()]);
   const garmin = integrations.find((i) => i.id === 'garmin');
-  fill(root, { garminStatus: garmin?.ok ? `Garmin: ${garmin.detail || garmin.status}` : 'Garmin is not connected. Connect it in Settings, or upload a FIT file.' });
+  fill(root, { garminStatus: garmin?.ok ? `Garmin: ${garmin.detail || garmin.status}` : 'Garmin is not connected. Connect it in Settings › Connections, or upload a FIT file.' });
   $(root, '[data-action="sync"]').hidden = !garmin?.ok;
-  // Opened from Progress (#/activities/progress): the back link returns there instead of to Me.
-  if (params[0] === 'progress') {
-    const back = $(root, '.back-link');
-    back.href = '#/progress';
-    $(back, 'span').textContent = 'Progress';
-  }
   const container = $(root, '[data-region="weeks"]');
 
   let shown = 'all';

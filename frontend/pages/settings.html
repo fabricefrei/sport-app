@@ -1,16 +1,25 @@
 <section class="page settings">
   <header class="page__header">
     <div>
-      <a class="back-link back-link--phone" href="#/profile">
+      <a class="back-link back-link--phone" href="#/profile" data-region="back">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        <span>Me</span>
+        <span data-field="backLabel">Me</span>
       </a>
-      <p class="page__eyebrow">AI, connections and account</p>
-      <h1>Settings</h1>
+      <h1 data-field="title">Settings</h1>
     </div>
   </header>
 
-  <section class="card">
+  <!-- Settings is a short menu like Me; each entry opens one group (#/settings/<group>). -->
+  <nav class="card menu-card" data-region="menu" aria-label="Settings">
+    <ul class="more-list">
+      <li><a href="#/settings/coach"><span class="menu-card__text"><span>Coach</span><span class="card__meta">Mode, AI provider, drawings, data sent</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/settings/look"><span class="menu-card__text"><span>Look</span><span class="card__meta">Theme and body figure</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/settings/connections"><span class="menu-card__text"><span>Connections</span><span class="card__meta">Garmin, your devices, AI apps</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/settings/account"><span class="menu-card__text"><span>Account</span><span class="card__meta">Name, password, other accounts, start over</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+    </ul>
+  </nav>
+
+  <section class="card" data-group="coach">
     <div class="section-title"><h2>Planning mode</h2></div>
     <div class="settings__modes" role="radiogroup" aria-label="Planning mode">
       <button class="settings__mode" type="button" role="radio" data-mode="ai">
@@ -25,7 +34,7 @@
     <p class="card__meta">Switching never deletes anything. Plans, logs and notes stay as they are.</p>
   </section>
 
-  <section class="card" data-ai>
+  <section class="card" data-ai data-group="coach">
     <div class="section-title"><h2>AI provider</h2><span class="card__meta" data-field="providerStatus"></span></div>
     <div class="grid-2">
       <div class="field">
@@ -61,8 +70,8 @@
     </div>
   </section>
 
-  <section class="card">
-    <div class="section-title"><h2>Look</h2><span class="card__meta">Saved on this device</span></div>
+  <section class="card" data-group="look">
+    <div class="section-title"><h2>Theme</h2><span class="card__meta">Saved on this device</span></div>
     <div class="settings__design">
       <div class="field">
         <span class="field__label">Theme</span>
@@ -147,9 +156,9 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" data-group="look">
     <div class="section-title"><h2>Body</h2><span class="card__meta">Saved with your account</span></div>
-    <p class="card__meta">The figure on the muscle map and in the coach's exercise drawings. Everkinetic drawings always show a male athlete; with Female, the coach's figure replaces them wherever an exercise has one.</p>
+    <p class="card__meta">The figure on muscle maps and exercise drawings.</p>
     <div class="settings__choices" role="radiogroup" aria-label="Body">
       <button class="settings__choice" type="button" role="radio" data-body-map data-value="male">
         <span class="settings__choice-title">Male</span>
@@ -160,10 +169,9 @@
     </div>
   </section>
 
-  <section class="card" data-ai>
+  <section class="card" data-ai data-group="coach">
     <div class="section-title"><h2>Coach drawings</h2><span class="card__meta">Saved with your account</span></div>
-    <p class="card__meta">When your program uses an exercise that has no drawing, the coach can pose the figure for it: once per exercise, a few cents each. The coach looks at its drawing and corrects it before saving; nobody else checks these drawings.</p>
-    <p class="card__meta">This needs a model that can read pictures. Every Claude model can. With a self-hosted model nothing is drawn, whatever is chosen here.</p>
+    <p class="card__meta">The coach draws exercises that have no drawing, a few cents each. Needs a model that reads pictures (every Claude model; self-hosted ones draw nothing).</p>
     <div class="settings__choices settings__choices--stack" role="radiogroup" aria-label="Coach drawings">
       <button class="settings__choice" type="button" role="radio" data-coach-drawings data-value="off">
         <span class="settings__choice-title">Off</span>
@@ -180,33 +188,26 @@
     </div>
   </section>
 
-  <section class="card">
-    <div class="section-title"><h2>Connections</h2></div>
+  <nav class="card menu-card" data-ai data-group="coach" aria-label="What the coach sees">
+    <ul class="more-list">
+      <li><a href="#/profile/coach"><span class="menu-card__text"><span>What the coach sees</span><span class="card__meta">The data sent to the AI, models and cost</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+    </ul>
+  </nav>
+
+  <section class="card" data-group="connections">
+    <div class="section-title"><h2>Services</h2></div>
     <ul class="list" data-region="integrations"></ul>
   </section>
 
-  <section class="card">
-    <div class="section-title"><h2>Preferences</h2></div>
-    <div class="grid-2">
-      <div class="field" data-ai>
-        <label class="field__label" for="auto-plan">Automatic planning</label>
-        <select class="input" id="auto-plan">
-          <option>Every Sunday evening, plus after each change</option>
-          <option>Only when I ask</option>
-        </select>
-      </div>
-      <div class="field">
-        <label class="field__label" for="units">Units</label>
-        <select class="input" id="units">
-          <option>Metric (kg, km)</option>
-          <option>Imperial (lb, mi)</option>
-        </select>
-      </div>
-    </div>
+  <section class="card" data-group="connections">
+    <div class="section-title"><h2>Your devices</h2></div>
+    <ul class="list" data-region="devices"></ul>
+    <p class="card__meta" data-region="devices-empty" hidden>Your watch and bike computer show here after the first Garmin import.</p>
   </section>
 
-  <section class="card">
-    <div class="section-title"><h2>Account</h2></div>
+
+  <section class="card" data-group="account">
+    <div class="section-title"><h2>You</h2></div>
     <form class="stack" data-region="account-form">
       <div class="grid-2">
         <div class="field">
@@ -337,6 +338,16 @@
       <span class="list__sub" data-field="used"></span>
     </div>
     <button class="btn btn--small" type="button" data-action="remove">Remove</button>
+  </li>
+</template>
+
+<template id="tpl-device">
+  <li class="list__item">
+    <div class="list__main">
+      <span class="integration__name" data-field="name"></span>
+      <span class="list__sub" data-field="role"></span>
+    </div>
+    <span class="integration__status" data-field="status"></span>
   </li>
 </template>
 

@@ -1,7 +1,7 @@
 """Accounts: sign-up, adding a person, removing an account.
 
 Sign-up from the start screen is open only while the app has no account at all (the very first start). After that
-an account is added by someone who is already signed in (Me › Accounts) or with `app.cli create-user`. A wrong
+an account is added by someone who is already signed in (Settings › Account › Other accounts) or with `app.cli create-user`. A wrong
 password at login never creates anything.
 """
 import re

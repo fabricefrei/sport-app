@@ -91,9 +91,9 @@ function markActiveNav(name) {
   let navName = TABS.has(name) ? name : (TABS.has(trail[0]?.name) ? trail[0].name : 'plan');
   // A workout is its own place, not part of any tab: nothing in the tab bar lights up.
   if (WORKOUT_SCREENS.has(name)) navName = null;
-  if (name === 'activities' && location.hash.endsWith('/progress')) navName = 'progress'; // history opened from Progress
-  // On phones Activities, Gyms and Settings live under Me, so Me stays highlighted there.
-  const underMe = ['activities', 'gyms', 'settings'].includes(navName);
+  if (name === 'activities') navName = 'progress'; // the full history belongs to Progress
+  // On phones Gyms and Settings live under Me, so Me stays highlighted there.
+  const underMe = ['gyms', 'settings'].includes(navName);
   document.querySelectorAll('[data-route="profile"]').forEach((link) => link.classList.toggle('is-parent', underMe));
   document.querySelectorAll('[data-route]').forEach((link) => {
     link.classList.toggle('is-active', link.dataset.route === navName);

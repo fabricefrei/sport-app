@@ -6,6 +6,17 @@
     </div>
   </header>
 
+  <!-- The program's goals with where you stand now, then the coach's reading of the week: the answer first. -->
+  <section class="card" data-region="pgoals-card" hidden>
+    <div class="section-title"><h2>Goals of your program</h2><a class="btn btn--ghost btn--small" href="#/program">Program</a></div>
+    <ul class="pgoals" data-region="pgoals"></ul>
+  </section>
+
+  <section class="card" data-ai data-region="review-card">
+    <div class="section-title"><h2>Coach’s weekly check</h2><span class="card__meta" data-field="reviewDate"></span></div>
+    <ul class="goals__review" data-region="review"></ul>
+  </section>
+
   <div class="goals__grid" data-region="goals"></div>
 
   <section class="card bw" data-region="body-weight">
@@ -19,18 +30,17 @@
       <p class="bw__readout card__meta" data-region="bw-readout" aria-live="polite"></p>
       <svg class="bw__svg" data-region="bw-svg" role="img" aria-label="Body weight over time"></svg>
     </div>
-    <p class="card__meta" data-region="bw-empty" hidden>Optional. Add your weight to follow it over time. Pull-ups, dips and push-ups then count it in your training load.</p>
+    <p class="card__meta" data-region="bw-empty" hidden>Optional, for pull-ups, dips and push-ups.</p>
   </section>
 
   <div class="grid-2">
     <section class="card">
       <div class="section-title"><h2>Sets this week</h2><span class="card__meta" data-field="setsGoal">Goal: every bar in its box</span></div>
-      <div class="goals__map muscle-map" data-region="week-map"></div>
       <div class="goals__status" aria-hidden="true">
         <span class="s-under">Below</span><span class="s-good">In range</span><span class="s-over">Over</span>
       </div>
       <ul class="goals__bars" data-region="muscles"></ul>
-      <p class="card__meta" data-field="focusNote"></p>
+      <p class="card__meta" data-field="focusNote" data-region="focus-note"></p>
     </section>
 
     <section class="card">
@@ -50,7 +60,7 @@
   <section class="card" data-region="endurance">
     <div class="section-title"><h2>Endurance</h2><span class="card__meta">Last 12 weeks</span></div>
     <ul class="etrend" data-region="trends"></ul>
-    <p class="card__meta" data-region="trends-empty" hidden>Once two recorded workouts of the same kind exist (two easy rides, two interval runs), you see here how they change: power or distance per heartbeat on easy days, power or pace in the intervals.</p>
+    <p class="card__meta" data-region="trends-empty" hidden>Shows once two recorded workouts of the same kind exist.</p>
     <div class="eweeks" data-region="eweeks" hidden>
       <h3 class="eweeks__title">Easy and hard minutes a week</h3>
       <ul class="eweeks__list" data-region="eweek-list"></ul>
@@ -63,15 +73,11 @@
   </section>
 
   <section class="card">
-    <div class="section-title"><h2>Past workouts</h2><a class="btn btn--ghost btn--small" href="#/activities/progress">See all</a></div>
+    <div class="section-title"><h2>Past workouts</h2><a class="btn btn--ghost btn--small" href="#/activities">See all</a></div>
     <ul class="goals__past" data-region="past"></ul>
-    <p class="card__meta" data-region="past-empty" hidden>Your finished sessions and recorded workouts show up here. Upload a recording under Activities, or connect Garmin in Settings.</p>
+    <p class="card__meta" data-region="past-empty" hidden>Nothing finished yet. See all to upload a recording.</p>
   </section>
 
-  <section class="card" data-ai data-region="review-card">
-    <div class="section-title"><h2>Coach’s weekly check</h2><span class="card__meta" data-field="reviewDate"></span></div>
-    <ul class="goals__review" data-region="review"></ul>
-  </section>
 </section>
 
 <template id="tpl-goal">
@@ -100,7 +106,7 @@
 
 <template id="tpl-past">
   <li>
-    <a class="goals__past-item" href="#/activities/progress">
+    <a class="goals__past-item" href="#/activities">
       <span class="goals__past-dot" aria-hidden="true"></span>
       <span class="goals__past-text">
         <strong data-field="title"></strong>
@@ -108,6 +114,19 @@
       </span>
       <span class="card__meta goals__past-when" data-field="when"></span>
     </a>
+  </li>
+</template>
+
+<template id="tpl-pgoal">
+  <li class="pgoal">
+    <div class="pgoal__text">
+      <strong data-field="goal"></strong>
+      <span class="card__meta" data-field="measure"></span>
+    </div>
+    <div class="pgoal__now" data-region="now">
+      <strong data-field="now"></strong>
+      <span class="card__meta" data-field="since"></span>
+    </div>
   </li>
 </template>
 

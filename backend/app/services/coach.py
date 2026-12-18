@@ -30,7 +30,7 @@ NEVER_SENT = [
     "Where you trained: GPS tracks, places, gym names",
     "The second-by-second heart rate and power recordings (the app works out the summaries from them at home)",
     "Sleep, body measurements and your body weight history (only the latest weight goes out)",
-    "Garmin and Withings logins",
+    "Your Garmin login",
     "Other users' data",
 ]
 PURPOSES = {"checkin": "Re-plan after check-in", "plan_week": "Weekly planning", "coach_chat": "Coach chat",

@@ -11,7 +11,8 @@ import { renderRichText } from '../utils/rich-text.js';
 
 export async function init(root, params = []) {
   showResume(root);
-  const [history, profile] = await Promise.all([api.getCoachMessages(), api.getProfile()]);
+  const [history, profile, programData] = await Promise.all([
+    api.getCoachMessages(), api.getProfile(), api.getProgram().catch(() => ({ program: null }))]);
   const scroller = $(root, '[data-region="scroll"]');
   const thread = $(root, '[data-region="thread"]');
   const input = $(root, '#coachx-input');
@@ -148,11 +149,11 @@ export async function init(root, params = []) {
   window.visualViewport?.addEventListener('resize', keepEnd);
   window.addEventListener('hashchange', () => window.visualViewport?.removeEventListener('resize', keepEnd), { once: true });
 
-  // Nothing agreed yet and no card waiting: greet and offer the two ways in (asking or telling).
+  // Nothing agreed yet, no program running and no card waiting: greet and offer the two ways in (asking or telling).
   let startEl = null;
   const last = history.at(-1);
   const cardWaiting = last && ['approach', 'program', 'proposal', 'changes'].some((k) => last[k]);
-  if (!profile.approach && !cardWaiting && params[0] !== 'approach') {
+  if (!profile.approach && !programData.program && !cardWaiting && params[0] !== 'approach') {
     startEl = bubble('coach', history.length
       ? 'Ready to plan your training? Tell me in your own words, or let me ask you a few questions.'
       : `Hi${profile.name ? ` ${profile.name}` : ''}! I am your coach. Before I plan anything I want to get to know you a little. `

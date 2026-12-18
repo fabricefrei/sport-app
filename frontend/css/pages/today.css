@@ -12,6 +12,7 @@
 .focus__week-text { display: flex; flex-direction: column; gap: 2px; }
 .focus__strip { grid-column: 1 / -1; list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--s-1); margin-top: var(--s-2); }
 .focus__day { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); padding: var(--s-1) 0; border-radius: var(--radius-sm); font-size: var(--fs-xs); color: var(--muted); }
+.focus__day { cursor: pointer; }
 .focus__day.is-today { background: var(--accent-weak); color: var(--accent-strong); font-weight: 700; }
 .focus__day-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--rest); }
 .focus__day-dot--strength { border-color: var(--strength); }

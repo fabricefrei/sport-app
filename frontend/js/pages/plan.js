@@ -13,38 +13,39 @@ const OLDEST = -26;
 const FURTHEST = 26; // a program block is planned up front; the screen browses as far as weeks are planned
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
-// #/plan shows this week, #/plan/1 the next one, #/plan/-1 the last one.
+// #/plan shows this week, #/plan/1 the next one, #/plan/-1 the last one; #/plan/0/thu scrolls to that day.
 export async function init(root, params = []) {
   const offset = Math.max(OLDEST, Math.min(FURTHEST, Number.parseInt(params[0], 10) || 0));
   const week = await api.getWeek(offset);
   const newest = Math.max(1, week.ahead ?? 0); // next week always (planned on Sunday), else as far as planned
-  const sessions = week.days.flatMap((d) => d.sessions).filter((s) => s.status !== 'skipped');
-  const done = sessions.filter((s) => s.status === 'done');
   const which = offset === 0 ? 'This week' : offset === 1 ? 'Next week' : offset === -1 ? 'Last week' : '';
 
-  const count = sessions.length ? `${done.length} of ${sessions.length} done` : '';
+  // The same count as Today's ring, from the backend: stretching and own activities in, a moved session once.
+  const count = week.count.total ? `${week.count.done} of ${week.count.total} done` : '';
   fill(root, {
     weekLabel: week.label,
     weekWhich: [which, count].filter(Boolean).join(' · '),
-    splitWhy: week.splitWhy,
   });
-  $(root, '.timeline__why').hidden = !week.splitWhy;
   showBlock(root, week.block);
 
   renderList($(root, '[data-region="days"]'), 'tpl-tl-day', week.days, (dayEl, day) => {
     if (day.today) dayEl.classList.add('is-today');
     if (day.sessions.every((s) => s.status === 'done') && day.sessions.length) dayEl.classList.add('is-done');
     const list = $(dayEl, '[data-region="sessions"]');
-    if (!day.sessions.length) {
+    // A session moved to another day leaves one quiet line here; its card is on the new day.
+    const moved = day.sessions.filter((s) => s.movedTo);
+    const real = day.sessions.filter((s) => !s.movedTo);
+    if (!real.length && !moved.length) {
       const rest = document.getElementById('tpl-tl-rest').content.firstElementChild.cloneNode(true);
       if (!week.planned) rest.textContent = 'Nothing planned';
       list.append(rest);
       return;
     }
-    renderList(list, 'tpl-tl-session', day.sessions.map((s) => ({
+    renderList(list, 'tpl-tl-session', real.map((s) => ({
       ...s,
       kindLabel: KIND_LABEL[s.kind],
-      meta: [formatDuration(s.minutes), s.fixed ? 'Yours, fixed' : '', s.garmin === 'synced' ? 'Garmin: synced' : '', s.note ?? ''].filter(Boolean).join(' · '),
+      // fit: how a finished session compares with its plan (as planned, shorter, longer)
+      meta: [formatDuration(s.minutes), s.fit ?? '', s.fixed ? 'Yours, fixed' : '', s.garmin === 'synced' ? 'Garmin: synced' : '', s.note ?? ''].filter(Boolean).join(' · '),
       statusLabel: STATUS[s.status][0],
     })), (el, s) => {
       const link = $(el, '.timeline__session');
@@ -56,9 +57,16 @@ export async function init(root, params = []) {
       else if (s.fixed) link.addEventListener('click', () => showToast(`${s.title} is your own activity. The coach plans around it and never moves it.`));
       else link.addEventListener('click', () => showToast('There are no details to show for this session.'));
     });
+    moved.forEach((s) => {
+      const note = document.getElementById('tpl-tl-moved').content.firstElementChild.cloneNode(true);
+      note.textContent = `${s.title} moved to ${s.movedTo}`;
+      list.append(note);
+    });
   });
 
   showDayDots(root, week);
+  // Opened from a day on Today's strip: scroll to that day.
+  if (params[1]) root.querySelectorAll('.timeline__day')[week.days.findIndex((d) => d.id === params[1])]?.scrollIntoView({ block: 'start' });
 
   // Week navigation: real weeks, as far as the coach plans ahead.
   const prev = $(root, '[data-action="prev-week"]');
@@ -142,6 +150,8 @@ export async function init(root, params = []) {
     replan.hidden = true;
   }
 
+  // An empty tools row would only leave a gap under the legend.
+  $(root, '.timeline__tools').hidden = replan.hidden && $(root, '[data-action="this-week"]').hidden;
   $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity());
   $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Building sessions yourself is not built yet. It comes with manual mode.'));
 }

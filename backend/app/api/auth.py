@@ -43,7 +43,7 @@ def signup(body: SignupIn, response: Response, db: DbDep):
     if not accounts.signup_open(db):
         raise HTTPException(
             status_code=403,
-            detail="Sign-up is closed. Someone who already has an account adds you under Me › Accounts.",
+            detail="Sign-up is closed. Someone who already has an account adds you under Settings › Account.",
         )
     try:
         user = accounts.create(db, body.username, body.password, body.display_name)
