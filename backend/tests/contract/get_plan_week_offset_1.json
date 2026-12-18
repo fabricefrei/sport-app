@@ -1,4 +1,8 @@
 {
+  "count": {
+    "done": 7,
+    "total": 10
+  },
   "label": "14 – 20 Dec",
   "offset": 1,
   "weekStart": "2026-12-14",

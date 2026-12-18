@@ -9,8 +9,21 @@ const DEFAULT_MODEL = { anthropic: 'claude-sonnet-5-5', 'self-hosted': 'qwen3:14
 const toBackend = (key) => (key === 'self-hosted' ? 'openai_compatible' : key);
 const fromBackend = (name) => (name === 'openai_compatible' ? 'self-hosted' : name);
 
-export async function init(root) {
-  const [integrations, providers, saved] = await Promise.all([api.getIntegrations(), api.getAiProviders(), api.getAiSettings()]);
+// Settings is a short menu; each group opens on its own (#/settings/<group>), like the screens under Me.
+const GROUPS = { coach: 'Coach', look: 'Look', connections: 'Connections', account: 'Account' };
+
+export async function init(root, params = []) {
+  const group = GROUPS[params[0]] ? params[0] : null;
+  $(root, '[data-region="menu"]').hidden = Boolean(group);
+  $$(root, '[data-group]').forEach((el) => { el.hidden = el.dataset.group !== group; });
+  fill(root, { title: GROUPS[group] ?? 'Settings', backLabel: group ? 'Settings' : 'Me' });
+  $(root, '[data-region="back"]').href = group ? '#/settings' : '#/profile';
+
+  const [integrations, providers, saved, availability] = await Promise.all([
+    api.getIntegrations(), api.getAiProviders(), api.getAiSettings(), api.getAvailability()]);
+  // Devices come from the Garmin import (which watch or bike computer sent recordings).
+  renderList($(root, '[data-region="devices"]'), 'tpl-device', availability.devices);
+  $(root, '[data-region="devices-empty"]').hidden = availability.devices.length > 0;
   setAiMode(saved.mode);
   setAiProvider(fromBackend(saved.provider));
   const save = (settings) => api.saveAiSettings(settings).catch((error) => showToast(error.message));
@@ -80,7 +93,7 @@ export async function init(root) {
     save({ provider: toBackend(select.value), model: model.value });
   });
   // Say which model the coach uses now, so a typo or a setting that did not save is visible at once.
-  const showInUse = (value) => fill(root, { modelInUse: value ? `In use: ${value}. Me › What the coach sees lists the model of every call.` : '' });
+  const showInUse = (value) => fill(root, { modelInUse: value ? `In use: ${value}. What the coach sees (below) lists the model of every call.` : '' });
   showInUse(saved.model);
   model.addEventListener('change', async () => {
     const result = await api.saveAiSettings({ model: model.value.trim() }).catch((error) => { showToast(error.message); return null; });

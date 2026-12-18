@@ -1,4 +1,8 @@
 {
+  "count": {
+    "done": 7,
+    "total": 10
+  },
   "label": "7 – 13 Dec",
   "offset": 0,
   "weekStart": "2026-12-07",
@@ -16,7 +20,8 @@
           "title": "Full body A",
           "minutes": 55,
           "status": "done",
-          "detail": "session"
+          "detail": "session",
+          "fit": "as planned"
         },
         {
           "id": "dance",
@@ -41,7 +46,8 @@
           "status": "done",
           "detail": "workout",
           "sport": "run",
-          "garmin": "synced"
+          "garmin": "synced",
+          "fit": "as planned"
         },
         {
           "id": "stretch-tue",
@@ -78,7 +84,8 @@
           "title": "Easy ride · Zone 2",
           "minutes": 60,
           "status": "done",
-          "garmin": "synced"
+          "garmin": "synced",
+          "fit": "as planned"
         },
         {
           "id": "stretch-thu",
@@ -100,7 +107,8 @@
           "title": "Full body B",
           "minutes": 55,
           "status": "skipped",
-          "note": "Moved to Saturday"
+          "note": "Moved to Saturday",
+          "movedTo": "Sat"
         }
       ]
     },

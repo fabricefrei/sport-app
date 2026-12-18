@@ -34,6 +34,7 @@ def source_text(a: Activity) -> str:
 
 
 def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
+    from app.services import planning  # late: planning imports this module's neighbours
     this_monday = clock.monday(clock.today())
     out = []
     for label, start in (("This week", this_monday), ("Last week", this_monday - dt.timedelta(weeks=1))):
@@ -42,17 +43,35 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
                                                       Activity.start < hi).order_by(Activity.start.desc())))
         sessions = {s.id: s for s in db.scalars(select(PlannedSession).where(
             PlannedSession.id.in_([a.matched_session_id for a in acts if a.matched_session_id])))}
-        items = []
+        rows: list[tuple[dt.date, dict[str, Any]]] = []
         for a in acts:
-            item: dict[str, Any] = {"kind": a.kind, "title": a.title, "when": fmt.wd(clock.local(a.start).date()),
+            day = clock.local(a.start).date()
+            item: dict[str, Any] = {"kind": a.kind, "title": a.title, "when": fmt.wd(day),
                                     "detail": detail_text(a), "source": source_text(a),
                                     "matched": a.matched_session_id is not None}
             s = sessions.get(a.matched_session_id) if a.matched_session_id else None
             if s is not None and "steps" in s.content:
                 item["href"] = f"#/workout/{s.slug}"
-            items.append(item)
+            rows.append((day, item))
+        # The user's own classes and sports (fixed points) on the days already past count as done, as on the Plan,
+        # unless a recording of the same name is there already.
+        own_minutes = 0
+        for i in range(7):
+            day = start + dt.timedelta(days=i)
+            if day >= clock.today():
+                break
+            recorded = {item["title"] for d, item in rows if d == day}
+            for o in planning.own_on(db, user, day):
+                if o["title"] in recorded:
+                    continue
+                own_minutes += o["minutes"] or 0
+                rows.append((day, {"kind": "other", "title": o["title"], "when": fmt.wd(day),
+                                   "detail": f"{fmt.hours_minutes(o['minutes'] or 0)} · yours, fixed", "source": "",
+                                   "matched": True}))
+        rows.sort(key=lambda r: r[0], reverse=True)  # stable: a day keeps its recordings' order
         out.append({"label": label, "range": fmt.week_range(start),
-                    "total": fmt.hours_minutes(sum(a.minutes for a in acts)), "items": items})
+                    "total": fmt.hours_minutes(sum(a.minutes for a in acts) + own_minutes),
+                    "items": [item for _, item in rows]})
     return out
 
 

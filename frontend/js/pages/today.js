@@ -54,19 +54,21 @@ export async function init(root) {
   const isWorkout = shown?.detail === 'workout';
   const detail = !shown ? null : isWorkout ? await api.getWorkout(shown.id) : await api.getSession(shown.id);
 
-  const all = week.days.flatMap((d) => d.sessions.filter((s) => s.kind !== 'mobility'));
-  const done = all.filter((s) => s.status === 'done').length;
+  // The week's count comes from the backend, so Today and Plan always say the same.
+  const { done, total } = week.count;
   const now = new Date();
   const hour = now.getHours();
   const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
   fill(root, {
     date: now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
     greeting: `Good ${part}, ${me.user.displayName}`,
-    weekDone: all.length ? `${done} of ${all.length} sessions done` : 'No sessions yet',
-    weekNote: week.stale ? 'Your goal or week changed since this plan was made. Plan again under Plan.' : week.split,
+    weekDone: total ? `${done} of ${total} sessions done` : 'No sessions yet',
+    // Only news belongs here; the program's split is on the Plan's program strip and Your program.
+    weekNote: week.stale ? 'Your goal or week changed since this plan was made. Plan again under Plan.' : '',
   });
-  $(root, '[data-region="ring-fill"]').style.setProperty('--done', String(all.length ? Math.round((done / all.length) * 100) : 0));
-  $(root, '[data-region="ring"]').setAttribute('aria-label', `${done} of ${all.length} sessions done this week`);
+  $(root, '[data-field="weekNote"]').hidden = !week.stale;
+  $(root, '[data-region="ring-fill"]').style.setProperty('--done', String(total ? Math.round((done / total) * 100) : 0));
+  $(root, '[data-region="ring"]').setAttribute('aria-label', `${done} of ${total} sessions done this week`);
 
   renderList($(root, '[data-region="strip"]'), 'tpl-strip-day', week.days, (el, day) => {
     if (day.today) el.classList.add('is-today');
@@ -75,6 +77,10 @@ export async function init(root) {
     if (main) dot.classList.add(`focus__day-dot--${main.kind}`, `is-${main.status}`);
     else dot.classList.add('focus__day-dot--rest');
     el.title = day.sessions.map((s) => s.title).join(', ') || 'Rest';
+    // A day opens the Plan scrolled to it.
+    const open = () => { location.hash = `#/plan/0/${day.id}`; };
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', (event) => { if (event.key === 'Enter') open(); });
   });
 
   // What the big card says when there is no session to show: { tag, title, summary, link: [label, href], plan: label }
@@ -133,7 +139,7 @@ export async function init(root) {
   } else if (!week.planned && state.aiMode === 'manual') {
     say({ tag: 'No plan', title: 'No plan for this week',
       summary: 'The coach is switched off (manual mode), and building a plan yourself is not built yet. Switch the coach on to get a plan.',
-      link: ['Open Settings', '#/settings'] });
+      link: ['Open Settings', '#/settings/coach'] });
   } else if (!week.planned) {
     const failed = job?.status === 'error';
     say({ tag: failed ? 'Planning did not work' : 'No plan yet', title: failed ? 'The coach could not plan your week' : 'No plan for this week yet',

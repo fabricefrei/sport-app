@@ -11,7 +11,6 @@ from app.services import garmin_sync, mcp_tokens
 KINDS = {  # kind -> name shown, in display order
     "garmin": "Garmin Connect",
     "mcp": "MCP server (plan from an AI app)",
-    "withings": "Withings (partner)",
 }
 STATUS_LABELS = {"connected": "Connected", "running": "Running", "ready": "Ready", "off": "Not connected", "error": "Error"}
 OK_STATUSES = {"connected", "running", "ready"}

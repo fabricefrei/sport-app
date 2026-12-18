@@ -80,3 +80,6 @@
 .workout__intervals .is-below .workout__result,
 .workout__intervals .is-missing .workout__result { color: var(--warn); font-weight: 600; }
 .workout__interval-note { margin-bottom: var(--s-3); }
+
+/* Done: the result first, the plan after it. */
+.workout.is-done .workout__plan-card { order: 2; }

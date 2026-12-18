@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Activity, Exercise, Gym, PlannedSession, PlanWeek, Profile, SessionResult, User
+from app.models import Activity, Exercise, Gym, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User
 from app.services import clock, fmt
 
 
@@ -43,13 +43,16 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
     plan = db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == start))
     with_result = set(db.scalars(select(SessionResult.session_id).where(
         SessionResult.user_id == user.id, SessionResult.session_id.in_([s.id for s in sessions]))))
+    fits = _fits(db, user, sessions)
     days = []
     for i in range(7):
         day = start + dt.timedelta(days=i)
         entry: dict[str, Any] = {"id": fmt.wd(day).lower(), "day": fmt.wd(day), "date": str(day.day)}
         if day == today:
             entry["today"] = True
-        entry["sessions"] = [_session_item(s, today, s.id in with_result) for s in sessions if s.date == day]
+        entry["sessions"] = [_session_item(s, today, s.id in with_result) | ({"fit": fits[s.id]} if s.id in fits else {})
+                             | ({"movedTo": fmt.wd(m.date)} if (m := _moved_to(s, sessions)) else {})
+                             for s in sessions if s.date == day]
         stored = [s.title for s in sessions if s.date == day]
         for a in planning.own_on(db, user, day):  # fixed points: shown in every week, never stored or moved
             if any(t.startswith(a["title"]) for t in stored):
@@ -61,7 +64,11 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
         days.append(entry)
     profile = db.scalar(select(Profile).where(Profile.user_id == user.id))
     ends = start + dt.timedelta(days=6)
+    # One count for every screen (Today's ring, Plan's week): everything planned, stretching and own activities
+    # included; a moved session counts once, on the day it moved to.
+    counted = [s for d in days for s in d["sessions"] if s["status"] != "skipped"]
     return {
+        "count": {"done": sum(s["status"] == "done" for s in counted), "total": len(counted)},
         "label": fmt.week_range(start), "offset": offset, "weekStart": start.isoformat(), "split": plan.split if plan else "",
         "splitWhy": plan.split_reason if plan else "", "days": days,
         "planned": plan is not None or bool(sessions),
@@ -78,6 +85,38 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
         # weeks after this one that have a plan: how far the screen lets the user browse ahead
         "ahead": programs.weeks_planned_ahead(db, user),
     }
+
+
+def _moved_to(s: PlannedSession, sessions: list[PlannedSession]) -> PlannedSession | None:
+    """The session a moved one became (same week, moved from its day, same title at the start)."""
+    if s.status != "skipped":
+        return None
+    return next((m for m in sessions if m.moved_from == s.date and m.title.startswith(s.title)), None)
+
+
+def _fits(db: Session, user: User, sessions: list[PlannedSession]) -> dict[int, str]:
+    """How a finished session compares with its plan, for a small mark on the week: "as planned", "shorter" or
+    "longer". Endurance: the recorded minutes against the planned ones (within 20 % is as planned, the band
+    training calendars use); gym: the logged sets against the planned ones. Nothing without data to compare."""
+    done = {s.id: s for s in sessions if s.status == "done"}
+    if not done:
+        return {}
+    out: dict[int, str] = {}
+    for a in db.scalars(select(Activity).where(Activity.user_id == user.id,
+                                               Activity.matched_session_id.in_(list(done)))):
+        s = done[a.matched_session_id]
+        if s.kind == "endurance" and s.minutes and a.minutes:
+            share = a.minutes / s.minutes
+            out[s.id] = "as planned" if 0.8 <= share <= 1.2 else "shorter" if share < 0.8 else "longer"
+    logged: dict[int, int] = {}
+    for sid in db.scalars(select(SetLog.session_id).where(SetLog.user_id == user.id, SetLog.session_id.in_(list(done)))):
+        logged[sid] = logged.get(sid, 0) + 1
+    for sid, n in logged.items():
+        s = done[sid]
+        planned = sum(int(x.get("sets") or 0) for x in s.content.get("exercises") or [])
+        if s.kind == "strength" and planned:
+            out[sid] = "as planned" if n >= 0.8 * planned else "shorter"
+    return out
 
 
 def _plan_starts(db: Session, user: User, start: dt.date) -> str:

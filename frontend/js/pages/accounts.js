@@ -2,7 +2,7 @@ import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { $, renderList } from '../utils/dom.js';
 
-// Me › Accounts: who can log in. Adding a person replaces open sign-up; deleting removes an account with
+// Settings › Account › Other accounts: who can log in. Adding a person replaces open sign-up; deleting removes an account with
 // all its data and asks for your own password. Your own account cannot be deleted here.
 export async function init(root) {
   const list = $(root, '[data-region="accounts"]');

@@ -1,4 +1,5 @@
-// Me: goal in your own words, the week as tappable days, notes and devices.
+// Me: what the coach plans from. Goal and training days, own sports, focus notes; the program and gyms open their
+// own screens. "What the coach sees" also lives here (#/profile/coach) but is opened from Settings › Coach.
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { state } from '../state.js';
@@ -7,12 +8,14 @@ import { formatDuration } from '../utils/format.js';
 import { $, fill, renderList } from '../utils/dom.js';
 
 const SECTIONS = {
-  goal: 'Your goal', week: 'Your week', sports: 'Your sports and classes', focus: 'Focus and complaints', devices: 'Devices',
-  coach: 'What the coach sees',
+  goal: 'Your goal and week', sports: 'Your sports and classes', focus: 'Focus and complaints', coach: 'What the coach sees',
 };
+// Old addresses: the week is part of the goal screen now, devices are listed under Settings › Connections.
+const MOVED = { week: '#/profile/goal', devices: '#/settings/connections' };
 
 // Me is a short menu; each entry opens its own screen (#/profile/<section>) instead of one long page.
 export async function init(root, params = []) {
+  if (MOVED[params[0]]) { location.replace(MOVED[params[0]]); return; }
   const section = SECTIONS[params[0]] ? params[0] : null;
   const [profile, extra, programData] = await Promise.all([api.getProfile(), api.getAvailability(), api.getProgram().catch(() => ({ program: null }))]);
   const program = programData.program;
@@ -22,15 +25,15 @@ export async function init(root, params = []) {
   fill(root, {
     name: profile.name,
     initial: (profile.name || '?').trim().charAt(0).toUpperCase(),
-    subtitle: profile.setupDone ? `${daysOn} training ${daysOn === 1 ? 'day' : 'days'} a week` : 'New here: start with the coach',
+    subtitle: profile.setupDone ? '' : 'New here: start with the coach',
     statement: profile.statement ? `“${profile.statement}”` : 'No goal yet. Tap Edit to write one.',
     detailTitle: SECTIONS[section] ?? '',
     sumProgram: !program ? 'Not made yet' : program.ended ? 'Ended · review with the coach' : `Week ${program.week} of ${program.weeks} · ${program.name}`,
-    sumGoal: profile.parsed[0]?.label ?? (profile.statement ? short(profile.statement) : 'Not set yet'),
-    sumWeek: `${daysOn} ${daysOn === 1 ? 'day' : 'days'} available`,
+    sumGoal: [profile.parsed[0]?.label ?? (profile.statement ? short(profile.statement, 40) : 'No goal yet'),
+      `${daysOn} ${daysOn === 1 ? 'day' : 'days'} a week`].join(' · '),
+    sumGyms: 'What each gym has',
     sumSports: profile.ownActivities.map((a) => a.title).join(', ') || 'None yet',
     sumFocus: `${profile.focusNotes.length} active`,
-    sumDevices: extra.devices.map((d) => d.name.replace('Garmin ', '')).join(', ') || 'None yet',
     constraints: profile.constraints === 'No injuries.' ? 'No injuries entered, so none are assumed.' : `Constraints: ${profile.constraints}`,
   });
   root.querySelectorAll('[data-home]').forEach((el) => { el.hidden = Boolean(section); });
@@ -38,7 +41,8 @@ export async function init(root, params = []) {
   root.querySelectorAll('[data-section]').forEach((el) => { el.hidden = el.dataset.section !== section; });
   renderList($(root, '[data-region="parsed"]'), 'tpl-me-parsed', profile.parsed);
   // The weekly structure agreed with the coach before planning; every weekly plan follows it.
-  const approach = profile.approach;
+  // Once a program exists it carries the agreed week (Your program), so it is not repeated here.
+  const approach = program ? null : profile.approach;
   $(root, '[data-region="approach-box"]').hidden = !approach;
   if (approach) {
     fill(root, { agreedOn: approach.agreedOn ? `(${approach.agreedOn})` : '' });
@@ -110,10 +114,10 @@ export async function init(root, params = []) {
   renderOwn(profile.ownActivities);
   $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity(async () => renderOwn((await api.getProfile()).ownActivities)));
 
-  renderList($(root, '[data-region="devices"]'), 'tpl-me-device', extra.devices);
-  $(root, '[data-region="devices-empty"]').hidden = extra.devices.length > 0;
-
   if (section === 'coach') {
+    // Opened from Settings › Coach: back goes there.
+    $(root, '[data-region="detail-back"]').href = '#/settings/coach';
+    fill(root, { detailBack: 'Settings' });
     const view = await api.getCoachView();
     fill(root, {
       coachProvider: `Your coach runs on ${view.provider}${view.model ? `, model ${view.model}` : ''}.`,

@@ -10,38 +10,29 @@
     </a>
   </header>
 
-  <nav class="card me__menu" data-home aria-label="Your profile">
+  <!-- Me holds what the coach plans from; history is under Progress, the app's own settings behind the gear. -->
+  <nav class="card menu-card" data-home aria-label="Your profile">
     <ul class="more-list">
-      <li><a href="#/program"><span class="me__menu-text"><span>Your program</span><span class="card__meta" data-field="sumProgram"></span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-      <li><a href="#/profile/goal"><span class="me__menu-text"><span>Your goal</span><span class="card__meta" data-field="sumGoal"></span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-      <li><a href="#/profile/week"><span class="me__menu-text"><span>Your week</span><span class="card__meta" data-field="sumWeek"></span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-      <li><a href="#/profile/sports"><span class="me__menu-text"><span>Your sports and classes</span><span class="card__meta" data-field="sumSports"></span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-      <li><a href="#/profile/focus"><span class="me__menu-text"><span>Focus and complaints</span><span class="card__meta" data-field="sumFocus"></span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-      <li><a href="#/profile/devices"><span class="me__menu-text"><span>Devices</span><span class="card__meta" data-field="sumDevices"></span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-    </ul>
-  </nav>
-
-  <nav class="card me__menu" data-home aria-label="More">
-    <ul class="more-list">
-      <li><a href="#/activities"><span class="me__menu-text"><span>Activities</span><span class="card__meta">Everything you did, from Garmin and the app</span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-      <li data-ai><a href="#/profile/coach"><span class="me__menu-text"><span>What the coach sees</span><span class="card__meta">The data sent to the AI, and what never is</span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-      <li><a href="#/gyms"><span class="me__menu-text"><span>Gyms and equipment</span><span class="card__meta">What each gym has</span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-      <li><a href="#/accounts"><span class="me__menu-text"><span>Accounts</span><span class="card__meta">Who can log in, add or delete a person</span></span><svg class="me__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/program"><span class="menu-card__text"><span>Your program</span><span class="card__meta" data-field="sumProgram"></span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/profile/goal"><span class="menu-card__text"><span>Your goal and week</span><span class="card__meta" data-field="sumGoal"></span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/profile/sports"><span class="menu-card__text"><span>Your sports and classes</span><span class="card__meta" data-field="sumSports"></span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/profile/focus"><span class="menu-card__text"><span>Focus and complaints</span><span class="card__meta" data-field="sumFocus"></span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/gyms"><span class="menu-card__text"><span>Gyms and equipment</span><span class="card__meta" data-field="sumGyms"></span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
     </ul>
   </nav>
 
   <header class="page__header me__detail-head" data-detail hidden>
     <div>
-      <a class="back-link" href="#/profile">
+      <a class="back-link" href="#/profile" data-region="detail-back">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        <span>Me</span>
+        <span data-field="detailBack">Me</span>
       </a>
       <h1 data-field="detailTitle"></h1>
     </div>
   </header>
 
   <section class="card me__goal" data-section="goal" hidden>
-    <div class="section-title"><h2>Your goal</h2><a class="btn btn--ghost btn--small" href="#/setup">Edit</a></div>
+    <div class="section-title"><h2>In your words</h2><a class="btn btn--ghost btn--small" href="#/setup">Edit</a></div>
     <blockquote class="me__quote" data-field="statement"></blockquote>
     <div class="stack" data-ai>
       <span class="field__label">The coach understood</span>
@@ -51,14 +42,12 @@
       <span class="field__label">Your week, agreed with the coach <span class="me__agreed" data-field="agreedOn"></span></span>
       <ul class="me__approach" data-region="approach"></ul>
     </div>
+    <div class="stack me__week">
+      <span class="field__label">Your training days <span class="card__meta">tap a day to switch it on or off</span></span>
+      <ul class="me__days" data-region="days"></ul>
+    </div>
     <a class="btn" href="#/coach/approach" data-ai>Ask the coach for a new suggestion</a>
     <button class="btn" type="button" data-action="edit-goal" data-ai>Change it by talking to the coach</button>
-  </section>
-
-  <section class="card" data-section="week" hidden>
-    <div class="section-title"><h2>Your week</h2><a class="btn btn--ghost btn--small" href="#/setup">Change times</a></div>
-    <ul class="me__days" data-region="days"></ul>
-    <p class="card__meta">Tap a day to switch it on or off.</p>
   </section>
 
   <section class="card" data-section="sports" hidden>
@@ -92,7 +81,7 @@
       <span class="me__coach-badge" data-field="networkBadge"></span>
       <p><strong data-field="coachProvider"></strong></p>
       <p class="card__meta" data-field="coachLast"></p>
-      <a class="btn btn--ghost btn--small" href="#/settings">Change the AI provider</a>
+      <a class="btn btn--ghost btn--small" href="#/settings/coach">Change the AI provider</a>
     </div>
     <section class="card stack">
       <h2 class="me__sub">Model and cost</h2>
@@ -116,12 +105,6 @@
       <summary>Show the last request</summary>
       <pre class="me__json" data-field="sample"></pre>
     </details>
-  </section>
-
-  <section class="card" data-section="devices" hidden>
-    <div class="section-title"><h2>Devices</h2></div>
-    <ul class="me__devices" data-region="devices"></ul>
-    <p class="card__meta" data-region="devices-empty" hidden>No device yet. Connect Garmin under Settings, Connections; your watch shows here after the first import.</p>
   </section>
 
 </section>
@@ -187,15 +170,3 @@
   </li>
 </template>
 
-<template id="tpl-me-device">
-  <li class="me__device">
-    <span class="me__device-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="4"/><path d="M9 4V2h6v2M9 20v2h6v-2"/></svg>
-    </span>
-    <div class="me__note-body">
-      <strong data-field="name"></strong>
-      <span class="card__meta" data-field="role"></span>
-    </div>
-    <span class="status status--done" data-field="status"></span>
-  </li>
-</template>

@@ -333,6 +333,9 @@ class ProgramWorkout(_Args):
 class ProgramGoal(_Args):
     goal: str = Field(min_length=1, max_length=120, description="What this period should achieve, e.g. 'Raise VO2max'")
     measure: str = Field(default="", max_length=120, description="How it is checked at the review, e.g. 'VO2max from 44 to 46'")
+    track: Literal["", "vo2max", "ftp", "body_weight", "exercise"] = Field(
+        default="", description="Which number the Progress screen shows for it, if one fits; '' for none")
+    exercise: str = Field(default="", max_length=80, description="With track 'exercise': the library id whose sets count")
 
 
 class ProposeProgramArgs(_Args):

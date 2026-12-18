@@ -15,10 +15,15 @@ export async function init(root, params) {
   fill(root, {
     day: w.day,
     title: w.title,
-    meta: `${w.sport}${w.plannedSport ? ` (planned: ${w.plannedSport})` : ''} · ${formatDuration(total)} · ${done ? 'done' : 'planned'}`,
+    // Done: the length here is the plan's; what was recorded is under Numbers.
+    meta: done ? `${w.sport}${w.plannedSport ? ` (planned: ${w.plannedSport})` : ''} · planned ${formatDuration(total)} · done`
+      : `${w.sport} · ${formatDuration(total)}`,
+    stepsTitle: done ? 'Planned steps' : 'Steps',
     deviceStatus: done ? w.deviceStatus : '', // sending workouts to a device is not built
     summary: w.summary,
   });
+  // After the workout the result comes first: the planned steps move below How it went.
+  root.querySelector('.workout').classList.toggle('is-done', done);
   const recorded = done && w.actual?.hr?.length;
   $(root, '[data-region="chart-title"]').textContent = recorded ? 'Your heart rate' : 'Structure';
 

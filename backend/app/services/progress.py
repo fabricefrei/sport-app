@@ -214,8 +214,64 @@ def _calendar(db: Session, user: User) -> list[list[Any]]:
     return rows
 
 
+METRIC_GOALS = {  # track -> metric, unit
+    "vo2max": ("vo2max", "ml/kg/min"), "ftp": ("ftp", "W"), "body_weight": ("body_weight", "kg"),
+}
+
+
+def _track_of(g: dict[str, Any], program_lifts: dict[str, str]) -> tuple[str, str]:
+    """(track, exercise) of a program goal: what the coach set, else read from its words (programs written before
+    goals carried a track): VO2max, FTP, body weight, or a lift of the program named in the goal."""
+    if g.get("track"):
+        return g["track"], g.get("exercise", "")
+    text = f"{g.get('goal', '')} {g.get('measure', '')}".lower()
+    if "vo2" in text:
+        return "vo2max", ""
+    if "ftp" in text:
+        return "ftp", ""
+    if "body weight" in text or "bodyweight" in text:
+        return "body_weight", ""
+    named = [slug for slug, name in program_lifts.items()
+             if name.lower() in text or slug.replace("-", " ") in text]
+    return ("exercise", max(named, key=len)) if named else ("", "")
+
+
+def program_goals(db: Session, user: User) -> list[dict[str, Any]]:
+    """The active program's goals with where the user stands now: the latest value of its number and the change
+    since the program started (a lift: the sets of the last session it was logged in). A goal without a number
+    keeps only its words."""
+    from app.services import planning, programs
+
+    p = programs.active(db, user)
+    if p is None:
+        return []
+    slugs = {x["exercise"] for w in p.data.get("workouts", []) for x in w.get("exercises") or []}
+    names = {e.slug: e.name for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))} if slugs else {}
+    lifts = None
+    out = []
+    for g in p.data.get("goals", []):
+        track, slug = _track_of(g, names)
+        row: dict[str, Any] = {"goal": g["goal"], "measure": g.get("measure", ""), "track": track, "now": "", "since": ""}
+        if track in METRIC_GOALS:
+            metric, unit = METRIC_GOALS[track]
+            rows = series(db, user, metric)
+            if rows:
+                before = [m for m in rows if m.measured_on <= p.starts_on] or rows[:1]
+                diff = round(rows[-1].value - before[-1].value, 1)
+                row["now"] = f"{fmt.number(rows[-1].value)} {unit}"
+                row["since"] = (f"{fmt.signed(diff)} since the program started" if rows[-1] is not before[-1]
+                                else f"measured {fmt.day_month(rows[-1].measured_on)}")
+        elif track == "exercise" and slug:
+            lifts = planning.last_lifts(db, user, weeks=52) if lifts is None else lifts
+            if (known := lifts.get(slug)):
+                row["now"] = planning.last_text(known["sets"])
+                row["since"] = f"{names.get(slug, slug)}, {fmt.day_month(known['date'])}"
+        out.append(row)
+    return out
+
+
 def goals_view(db: Session, user: User) -> dict[str, Any]:
     done, total = _adherence(db, user)
-    return {"goals": _goals(db, user), "muscles": week_targets(db, user), "calendar": _calendar(db, user),
+    return {"programGoals": program_goals(db, user), "goals": _goals(db, user), "muscles": week_targets(db, user), "calendar": _calendar(db, user),
             "consistency": f"{done} of {total} in 4 weeks" if total else "No sessions yet",
             "endurance": endurance_progress.view(db, user)}

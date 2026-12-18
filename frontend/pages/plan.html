@@ -36,10 +36,6 @@
       <span class="timeline__key timeline__key--other">Yours</span>
     </p>
     <div class="timeline__tools" data-ai>
-      <details class="timeline__why">
-        <summary>Why the week looks like this</summary>
-        <p data-field="splitWhy"></p>
-      </details>
       <button class="btn btn--ghost btn--small" type="button" data-action="replan">Re-plan</button>
       <a class="btn btn--ghost btn--small" href="#/plan" data-action="this-week" hidden>This week</a>
     </div>
@@ -85,6 +81,9 @@
   <li><button class="timeline__dot-btn" type="button"><span class="timeline__bars"></span><span class="timeline__dot-day" data-field="letter"></span></button></li>
 </template>
 
+<template id="tpl-tl-moved">
+  <li class="timeline__moved" data-field="text"></li>
+</template>
 <template id="tpl-tl-rest">
   <li class="timeline__rest">Rest day</li>
 </template>

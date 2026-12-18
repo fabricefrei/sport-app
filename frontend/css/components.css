@@ -212,6 +212,13 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .more-list a:hover { color: var(--accent-strong); }
 .more-list svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; }
 
+/* A short menu card (Me, Settings): one row per sub-screen with a line of what is in it. */
+.menu-card { padding-top: var(--s-1); padding-bottom: var(--s-1); }
+.menu-card .more-list a { min-height: 64px; gap: var(--s-3); }
+.menu-card__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.menu-card__text .card__meta { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-card__chev { flex: none; }
+
 /* Add your own activity (sheet + coach proposal) */
 .add-activity__when { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2); }
 .add-activity__when .input { min-width: 0; }

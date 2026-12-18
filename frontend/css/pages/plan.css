@@ -89,3 +89,6 @@
   .timeline__day { grid-template-columns: 40px 14px 1fr; gap: var(--s-2); }
   .timeline__kind { display: none; }
 }
+
+/* A session moved away leaves one quiet line on its old day. */
+.timeline__moved { font-size: var(--fs-sm); color: var(--muted); padding: var(--s-2) 0; }

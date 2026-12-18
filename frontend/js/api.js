@@ -53,7 +53,7 @@ export const api = {
   // Sign in
   login: (username, password) => post('/auth/login', { username, password }),
   logout: () => post('/auth/logout'),
-  // Sign-up is open only while the app has no account; later accounts are added under Me › Accounts.
+  // Sign-up is open only while the app has no account; later accounts are added under Settings › Account.
   getSignupStatus: () => get('/auth/signup'),
   signUp: (username, password, displayName) => post('/auth/signup', { username, password, displayName }),
   getAccounts: () => get('/accounts'),

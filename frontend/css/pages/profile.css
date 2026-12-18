@@ -39,11 +39,6 @@
 .me__note--other .me__note-mark { background: var(--other); }
 .me__settings { margin-left: auto; align-self: flex-start; }
 .me__settings svg { width: 24px; height: 24px; }
-.me__menu { padding-top: var(--s-1); padding-bottom: var(--s-1); }
-.me__menu .more-list a { min-height: 64px; gap: var(--s-3); }
-.me__menu-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.me__menu-text .card__meta { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.me__chev { flex: none; }
 /* In a detail screen the page heading already names the section. */
 [data-section] .section-title h2 { display: none; }
 [data-section] .section-title { justify-content: flex-end; }
