@@ -41,6 +41,7 @@
    "name": "Dumbbell curl",
    "male": "bizepscurl-male.mp4",
    "seconds": 3.0,
+   "female": "bizepscurl-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -51,6 +52,7 @@
    "name": "Barbell bench press",
    "male": "bankdruecken-male.mp4",
    "seconds": 3.0,
+   "female": "bankdruecken-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -61,6 +63,7 @@
    "name": "Barbell row",
    "male": "rudern_langhantel-male.mp4",
    "seconds": 3.0,
+   "female": "rudern_langhantel-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -69,8 +72,9 @@
     "side-lateral-raise"
    ],
    "name": "Lateral raise",
-   "female": "seitheben-female.mp4",
+   "male": "seitheben-male.mp4",
    "seconds": 3.0,
+   "female": "seitheben-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -81,6 +85,7 @@
    "name": "Dead bug",
    "male": "dead_bug-male.mp4",
    "seconds": 6.0,
+   "female": "dead_bug-female.mp4",
    "sides": "alternating",
    "hold": false
   },
@@ -91,6 +96,7 @@
    "name": "Reverse crunch",
    "male": "reverse_crunch-male.mp4",
    "seconds": 3.0,
+   "female": "reverse_crunch-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -101,6 +107,7 @@
    "name": "Side plank",
    "male": "seitstuetz-male.mp4",
    "seconds": 4.5,
+   "female": "seitstuetz-female.mp4",
    "sides": "each",
    "hold": true
   },
@@ -111,7 +118,8 @@
    ],
    "name": "Isometric neck exercise - sides",
    "male": "nacken_seitlich-male.mp4",
-   "seconds": 4.71,
+   "seconds": 4.67,
+   "female": "nacken_seitlich-female.mp4",
    "sides": "each",
    "hold": true
   },
@@ -123,6 +131,7 @@
    "name": "Static neck flexion and extension",
    "male": "nacken_vor_zurueck-male.mp4",
    "seconds": 9.33,
+   "female": "nacken_vor_zurueck-female.mp4",
    "sides": null,
    "hold": true
   },
@@ -133,6 +142,7 @@
    "name": "Face pull",
    "male": "face_pull-male.mp4",
    "seconds": 3.0,
+   "female": "face_pull-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -143,6 +153,7 @@
    "name": "Pallof press",
    "male": "pallof_press-male.mp4",
    "seconds": 3.75,
+   "female": "pallof_press-female.mp4",
    "sides": "each",
    "hold": true
   },
@@ -153,6 +164,7 @@
    "name": "Cable crunch",
    "male": "kabel_crunch-male.mp4",
    "seconds": 3.0,
+   "female": "kabel_crunch-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -163,6 +175,7 @@
    "name": "Seated cable rows",
    "male": "rudern_sitzend_kabel-male.mp4",
    "seconds": 3.0,
+   "female": "rudern_sitzend_kabel-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -173,6 +186,7 @@
    "name": "Wide-grip lat pulldown",
    "male": "latzug_breit-male.mp4",
    "seconds": 3.0,
+   "female": "latzug_breit-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -183,6 +197,7 @@
    "name": "Machine bench press",
    "male": "brustpresse_maschine-male.mp4",
    "seconds": 3.0,
+   "female": "brustpresse_maschine-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -193,6 +208,7 @@
    "name": "Leg extensions",
    "male": "beinstrecker-male.mp4",
    "seconds": 3.0,
+   "female": "beinstrecker-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -203,6 +219,7 @@
    "name": "Seated leg curl",
    "male": "beinbeuger_sitzend-male.mp4",
    "seconds": 3.0,
+   "female": "beinbeuger_sitzend-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -214,6 +231,7 @@
    "name": "Standing calf raises using machine",
    "male": "wadenheben_stehend-male.mp4",
    "seconds": 3.0,
+   "female": "wadenheben_stehend-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -224,6 +242,7 @@
    "name": "Seated calf raise using machine",
    "male": "wadenheben_sitzend-male.mp4",
    "seconds": 3.0,
+   "female": "wadenheben_sitzend-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -234,6 +253,7 @@
    "name": "Smith machine reverse calf raises",
    "male": "schienbeinheben_multipresse-male.mp4",
    "seconds": 3.0,
+   "female": "schienbeinheben_multipresse-female.mp4",
    "sides": null,
    "hold": false
   },
@@ -245,6 +265,7 @@
    "name": "Hyperextensions",
    "male": "rueckenstrecker-male.mp4",
    "seconds": 3.0,
+   "female": "rueckenstrecker-female.mp4",
    "sides": null,
    "hold": false
   }
