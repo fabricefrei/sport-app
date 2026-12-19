@@ -191,6 +191,9 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 /* Exercise picture container */
 .figure { aspect-ratio: 15 / 14; background: var(--figure-bg); border-radius: var(--radius-sm); overflow: hidden; }
 .figure svg { width: 100%; height: 100%; display: block; }
+/* Prerendered exercise video (js/components/exercise-visual.js): square, its own light grey studio background. */
+.figure:has(.ex-video) { aspect-ratio: 1; }
+.ex-video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* Back button on detail screens (wired up by js/router.js) */
 .back-link {

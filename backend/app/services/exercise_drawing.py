@@ -1,4 +1,8 @@
-"""The coach writes the pose of an exercise that has no drawing yet, the first time a program uses it (the
+"""SWITCHED OFF since 2026-12-19: nothing calls draw_program any more. The owner chose prerendered exercise
+videos (data/seed/exercise_videos.json) over drawings generated through the AI API; poses written before stay
+shown. Kept so it can be removed or turned back on in one step.
+
+The coach writes the pose of an exercise that has no drawing yet, the first time a program uses it (the
 library is shared, so the drawing also serves later programs and other users).
 
 Which exercises: Settings › Coach drawings (`users.coach_drawings`). "off": none. "missing" (default): those

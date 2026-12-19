@@ -5,7 +5,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import null, select
 from sqlalchemy.orm import Session
 
 from app.models import Exercise
@@ -16,6 +16,9 @@ log = logging.getLogger(__name__)
 LIBRARY_FILE = Path(__file__).resolve().parents[3] / "data" / "seed" / "exercises.json"
 # Start and end pose per exercise for the coach's drawing, by slug. Written and looked at by hand.
 RIGS_FILE = LIBRARY_FILE.with_name("exercise_rigs.json")
+# Prerendered loop videos (Blender), by video entry with the library slugs each one shows.
+# Written by scripts/import_exercise_videos.py; the files are in frontend/assets/videos/.
+VIDEOS_FILE = LIBRARY_FILE.with_name("exercise_videos.json")
 # The muscle names of the library and the body map (frontend/assets/svg/muscle-map.svg).
 MUSCLES = ("abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
            "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "shoulders", "traps", "triceps")
@@ -59,6 +62,7 @@ def load_library(db: Session, path: Path | None = None) -> int:
         if not e.mistakes and r.get("tips"):
             e.mistakes = []  # tips are hints, not mistakes; kept in the file only
     load_rigs(have, path.with_name(RIGS_FILE.name))
+    load_videos(have, path.with_name(VIDEOS_FILE.name))
     db.commit()
     return len(rows)
 
@@ -81,6 +85,30 @@ def load_rigs(exercises: dict[str, Exercise], path: Path) -> int:
         except ValueError as err:
             log.warning("exercise_rigs.json: %s left out: %s", slug, str(err).splitlines()[0])
     return done
+
+
+def load_videos(exercises: dict[str, Exercise], path: Path) -> int:
+    """Give the exercises their prerendered video from the file. The file is the whole truth: an exercise it no
+    longer names loses its video (SQL NULL, so `video IS NULL` finds it)."""
+    wanted: dict[str, dict[str, Any]] = {}
+    if path.exists():
+        for vid, row in json.loads(path.read_text(encoding="utf-8"))["videos"].items():
+            video = {k: row[k] for k in ("male", "female") if row.get(k)}
+            if not video:
+                log.warning("exercise_videos.json: %s has no file", vid)
+                continue
+            video |= {"seconds": row.get("seconds"), "sides": row.get("sides"), "hold": bool(row.get("hold"))}
+            for slug in row.get("slugs", []):
+                if slug not in exercises:
+                    log.warning("exercise_videos.json: no exercise %s", slug)
+                    continue
+                wanted[slug] = video
+    for slug, e in exercises.items():
+        if slug in wanted:
+            e.video = wanted[slug]
+        elif e.video is not None:
+            e.video = null()
+    return len(wanted)
 
 
 def alternatives(db: Session, exercise: Exercise, missing: set[str], limit: int = 3) -> list[str]:

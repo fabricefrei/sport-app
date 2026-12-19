@@ -165,7 +165,7 @@ def test_generate_saves_a_checked_plan_the_screens_can_open(fresh, use, monday):
     job = fresh.get("/api/plan/job").json()  # the test client runs the background task before answering
     assert job["status"] == "done" and "5 sessions" in job["message"]
     request = fake.calls[0]["messages"][-1].text
-    assert "Easy start please" in request and "barbell-squat (barbell)" in request and "Alex" not in request
+    assert "Easy start please" in request and "barbell-squat* (barbell)" in request and "Alex" not in request
     assert [t.name for t in fake.calls[0]["tools"]] == ["propose_program"]
 
     w = fresh.get("/api/plan/week").json()

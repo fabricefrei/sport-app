@@ -14,15 +14,13 @@ export async function init(root, params) {
   // Muscle map from the SVG template
   await renderMuscleMap($(root, '[data-region="muscle-map"]'), media);
 
-  // Start and end drawing, crossfading: Everkinetic where it exists, otherwise drawn by the coach.
-  // An exercise without either shows the muscle map and the steps only.
+  // The exercise's video where it has one, else the start and end drawing, crossfading: Everkinetic where it
+  // exists, otherwise drawn by the coach. An exercise without any shows the muscle map and the steps only.
   const player = renderExerciseVisual($(root, '[data-region="figure"]'), media);
   if (!player) {
     $(root, '[data-region="figure-panel"]').hidden = true;
   } else {
-    $(root, '[data-region="figure-caption"]').textContent = player.source === 'everkinetic'
-      ? 'Start and end position. Worked muscles are on the map.'
-      : 'Start and end position, drawn by the coach. Worked muscles are on the map.';
+    $(root, '[data-region="figure-caption"]').textContent = caption(player);
     const toggle = $(root, '[data-action="toggle-figure"]');
     const label = () => {
       toggle.textContent = player.paused ? 'Play' : 'Pause';
@@ -55,6 +53,16 @@ export async function init(root, params) {
   } else {
     $(root, '[data-region="history"]').hidden = true;
   }
+}
+
+function caption(player) {
+  if (player.source === 'video') {
+    const sides = { each: ' Shown on one side: do both.', alternating: ' Sides take turns.' }[player.sides] ?? '';
+    return `${player.hold ? 'The hold' : 'One repetition'}. Red: main muscles, orange: also working.${sides}`;
+  }
+  return player.source === 'everkinetic'
+    ? 'Start and end position. Worked muscles are on the map.'
+    : 'Start and end position, drawn by the coach. Worked muscles are on the map.';
 }
 
 function drawChart(root, history) {

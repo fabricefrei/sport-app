@@ -1,7 +1,7 @@
 // Offline cache for the app shell. Static files come from the network first, so an update shows up
 // on the next load; the cache is only used when the NAS cannot be reached. /api is never cached.
 // Bump CACHE when the file list changes; the old cache is deleted on activate.
-const CACHE = 'sport-app-shell-v10';
+const CACHE = 'sport-app-shell-v11';
 const SHELL = [
   './',
   'index.html',
@@ -45,6 +45,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api')) return;
+  // Exercise videos are fetched in byte ranges by the browser: a partial answer cannot be cached, so they skip this.
+  if (url.pathname.startsWith('/assets/videos/')) return;
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
       try {

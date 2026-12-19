@@ -41,7 +41,7 @@ def _undrawn(db, slugs):
 
 
 @pytest.mark.exercise_drawing
-def test_after_a_program_the_coach_draws_what_has_no_drawing(fresh, monkeypatch, monday, clean):
+def test_after_a_program_the_job_no_longer_draws_but_the_module_still_can(fresh, monkeypatch, monday, clean):
     import re
 
     from app.db import SessionLocal
@@ -73,6 +73,10 @@ def test_after_a_program_the_coach_draws_what_has_no_drawing(fresh, monkeypatch,
     setup(fresh)
     fresh.post("/api/plan/generate", json={})
     assert fresh.get("/api/plan/job").json()["status"] == "done"
+    assert len(fake.calls) == 1  # switched off since 2026-12-19 (videos instead): the job draws nothing
+    with SessionLocal() as db:
+        user = user_of(db)
+        exercise_drawing.draw_program(db, user)  # the module itself still works when called
     assert [t.name for t in fake.calls[1]["tools"]] == ["write_exercise_pose"]
     first, look = fake.calls[1]["messages"][0], fake.calls[2]["messages"][0]
     assert "Health first" not in first.text and not first.images and len(look.images) == 1  # no profile; then the sketch

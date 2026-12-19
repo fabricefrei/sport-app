@@ -34,6 +34,10 @@ def media_of(e: Exercise) -> dict[str, Any]:
             "instructions": e.instructions}
     if e.rig is not None:
         out["rig"] = e.rig
+    if e.video:
+        out["video"] = {**{k: f"assets/videos/{e.video[k]}" for k in ("male", "female") if e.video.get(k)},
+                        "seconds": e.video.get("seconds"), "sides": e.video.get("sides"),
+                        "hold": bool(e.video.get("hold"))}
     return out
 
 
@@ -42,12 +46,14 @@ def media_view(db: Session, slug: str) -> dict[str, Any]:
 
 
 def all_media_view(db: Session, slugs: list[str] | None = None) -> dict[str, Any]:
-    """Muscles and drawing ids by slug: for the given exercises, or (no list) for every exercise with a drawing."""
+    """Muscles and pictures by slug: for the given exercises, or (no list) for every exercise with a drawing or
+    a video."""
     query = select(Exercise).order_by(Exercise.slug)
     if slugs:
         query = query.where(Exercise.slug.in_(slugs))
     else:
-        query = query.where((Exercise.rig.is_not(None)) | (Exercise.everkinetic_id.is_not(None)))
+        query = query.where((Exercise.rig.is_not(None)) | (Exercise.everkinetic_id.is_not(None))
+                            | (Exercise.video.is_not(None)))
     return {e.slug: {k: v for k, v in media_of(e).items() if k != "instructions"} for e in db.scalars(query)}
 
 
@@ -61,4 +67,4 @@ def search(db: Session, q: str = "", muscle: str = "", kind: str = "", limit: in
     if kind:
         query = query.where(Exercise.kind == kind)
     return [{"id": e.slug, "name": e.name, "kind": e.kind, "primary": e.primary_muscles, "equipment": e.equipment,
-             "drawing": bool(e.everkinetic_id or e.rig)} for e in db.scalars(query.limit(limit))]
+             "drawing": bool(e.everkinetic_id or e.rig), "video": bool(e.video)} for e in db.scalars(query.limit(limit))]
