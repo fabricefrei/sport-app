@@ -1,0 +1,252 @@
+{
+ "_about": "Prerendered exercise videos (Blender, one repetition looped; red main muscles, orange helpers, grey rest). Written by scripts/import_exercise_videos.py; `slugs` are the library exercises a video shows, mapped by hand. Files are in frontend/assets/videos/.",
+ "videos": {
+  "kniebeuge_langhantel": {
+   "slugs": [
+    "barbell-squat"
+   ],
+   "name": "Barbell squat",
+   "male": "kniebeuge_langhantel-male.mp4",
+   "seconds": 3.0,
+   "female": "kniebeuge_langhantel-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "kreuzheben_rumaenisch": {
+   "slugs": [
+    "romanian-dead-lift"
+   ],
+   "name": "Romanian deadlift",
+   "male": "kreuzheben_rumaenisch-male.mp4",
+   "seconds": 3.0,
+   "female": "kreuzheben_rumaenisch-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "schulterdruecken_kurzhantel": {
+   "slugs": [
+    "dumbbell-shoulder-press"
+   ],
+   "name": "Dumbbell shoulder press",
+   "male": "schulterdruecken_kurzhantel-male.mp4",
+   "seconds": 3.0,
+   "female": "schulterdruecken_kurzhantel-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "bizepscurl": {
+   "slugs": [
+    "biceps-curl-with-dumbbell"
+   ],
+   "name": "Dumbbell curl",
+   "male": "bizepscurl-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "bankdruecken": {
+   "slugs": [
+    "bench-press"
+   ],
+   "name": "Barbell bench press",
+   "male": "bankdruecken-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "rudern_langhantel": {
+   "slugs": [
+    "bent-over-barbell-row"
+   ],
+   "name": "Barbell row",
+   "male": "rudern_langhantel-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "seitheben": {
+   "slugs": [
+    "side-lateral-raise"
+   ],
+   "name": "Lateral raise",
+   "female": "seitheben-female.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "dead_bug": {
+   "slugs": [
+    "dead-bug"
+   ],
+   "name": "Dead bug",
+   "male": "dead_bug-male.mp4",
+   "seconds": 6.0,
+   "sides": "alternating",
+   "hold": false
+  },
+  "reverse_crunch": {
+   "slugs": [
+    "reverse-crunch"
+   ],
+   "name": "Reverse crunch",
+   "male": "reverse_crunch-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "seitstuetz": {
+   "slugs": [
+    "side-plank"
+   ],
+   "name": "Side plank",
+   "male": "seitstuetz-male.mp4",
+   "seconds": 4.5,
+   "sides": "each",
+   "hold": true
+  },
+  "nacken_seitlich": {
+   "slugs": [
+    "isometric-neck-exercise-sides",
+    "static-neck-side-flexion"
+   ],
+   "name": "Isometric neck exercise - sides",
+   "male": "nacken_seitlich-male.mp4",
+   "seconds": 4.71,
+   "sides": "each",
+   "hold": true
+  },
+  "nacken_vor_zurueck": {
+   "slugs": [
+    "static-neck-flexion-extension",
+    "isometric-neck-exercise-front-and-back"
+   ],
+   "name": "Static neck flexion and extension",
+   "male": "nacken_vor_zurueck-male.mp4",
+   "seconds": 9.33,
+   "sides": null,
+   "hold": true
+  },
+  "face_pull": {
+   "slugs": [
+    "face-pull"
+   ],
+   "name": "Face pull",
+   "male": "face_pull-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "pallof_press": {
+   "slugs": [
+    "pallof-press"
+   ],
+   "name": "Pallof press",
+   "male": "pallof_press-male.mp4",
+   "seconds": 3.75,
+   "sides": "each",
+   "hold": true
+  },
+  "kabel_crunch": {
+   "slugs": [
+    "cable-crunch"
+   ],
+   "name": "Cable crunch",
+   "male": "kabel_crunch-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "rudern_sitzend_kabel": {
+   "slugs": [
+    "seated-cable-rows"
+   ],
+   "name": "Seated cable rows",
+   "male": "rudern_sitzend_kabel-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "latzug_breit": {
+   "slugs": [
+    "wide-grip-lat-pulldown"
+   ],
+   "name": "Wide-grip lat pulldown",
+   "male": "latzug_breit-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "brustpresse_maschine": {
+   "slugs": [
+    "machine-bench-press"
+   ],
+   "name": "Machine bench press",
+   "male": "brustpresse_maschine-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "beinstrecker": {
+   "slugs": [
+    "leg-extensions"
+   ],
+   "name": "Leg extensions",
+   "male": "beinstrecker-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "beinbeuger_sitzend": {
+   "slugs": [
+    "seated-leg-curl"
+   ],
+   "name": "Seated leg curl",
+   "male": "beinbeuger_sitzend-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "wadenheben_stehend": {
+   "slugs": [
+    "standing-calf-raises-using-machine",
+    "standing-calf-raises"
+   ],
+   "name": "Standing calf raises using machine",
+   "male": "wadenheben_stehend-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "wadenheben_sitzend": {
+   "slugs": [
+    "seated-calf-raise-using-machine"
+   ],
+   "name": "Seated calf raise using machine",
+   "male": "wadenheben_sitzend-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "schienbeinheben_multipresse": {
+   "slugs": [
+    "smith-machine-reverse-calf-raises"
+   ],
+   "name": "Smith machine reverse calf raises",
+   "male": "schienbeinheben_multipresse-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  },
+  "rueckenstrecker": {
+   "slugs": [
+    "hyperextensions",
+    "hyperextensions-back-extensions"
+   ],
+   "name": "Hyperextensions",
+   "male": "rueckenstrecker-male.mp4",
+   "seconds": 3.0,
+   "sides": null,
+   "hold": false
+  }
+ }
+}

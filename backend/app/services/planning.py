@@ -115,16 +115,18 @@ def _missing_equipment(db: Session, user: User) -> tuple[Gym | None, set[str]]:
 
 def catalogue(db: Session, missing: set[str]) -> str:
     """The library, compact: exercise ids grouped by main muscle, the equipment in brackets (none = bodyweight),
-    without what the gym lacks. Ids are readable names, so the name column is left out: it halves the tokens."""
+    without what the gym lacks. Ids are readable names, so the name column is left out: it halves the tokens.
+    An id with a * has a video in the app (data/seed/exercise_videos.json); the coach prefers those."""
     groups: dict[tuple[str, str], list[str]] = {}
     # "sample": rows left by the old demo week or written by the test fixture, not real library entries
     for e in db.scalars(select(Exercise).where(Exercise.source != "sample").order_by(Exercise.slug)):
         if e.equipment in missing:
             continue
         muscle = (e.primary_muscles or ["other"])[0].lower()
-        groups.setdefault((e.kind, muscle), []).append(f"{e.slug} ({e.equipment.lower()})" if e.equipment else e.slug)
+        slug = f"{e.slug}*" if e.video else e.slug
+        groups.setdefault((e.kind, muscle), []).append(f"{slug} ({e.equipment.lower()})" if e.equipment else slug)
     out = []
-    for kind, title in (("strength", "STRENGTH, by main muscle: id (equipment; none = bodyweight)"),
+    for kind, title in (("strength", "STRENGTH, by main muscle: id (equipment; none = bodyweight); * = has a video"),
                         ("mobility", "MOBILITY AND STRETCHING, by main muscle")):
         out.append(title)
         out += [f"{m}: {', '.join(ids)}" for (k, m), ids in sorted(groups.items()) if k == kind]
@@ -585,8 +587,6 @@ def run_job(job_id: int) -> None:
             db.commit()
             from app.services import muscle_check
             muscle_check.check_program(db, user)  # best effort, once per exercise
-            from app.services import exercise_drawing
-            exercise_drawing.draw_program(db, user)  # poses for exercises that have no drawing yet
         except coach_ai.AiError as e:
             db.rollback()
             j.status, j.message = "error", str(e)

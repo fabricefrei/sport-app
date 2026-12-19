@@ -31,3 +31,6 @@ class Exercise(Timestamps, Base):
     instructions: Mapped[list[Any]] = mapped_column(JSONB, default=list)
     everkinetic_id: Mapped[str | None] = mapped_column(String(64))
     rig: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # start and end pose for the coach's drawing (schemas/rig.py)
+    # Prerendered loop video (data/seed/exercise_videos.json): {"male", "female" (file names, either may be
+    # missing), "seconds", "sides" (null | "each" | "alternating"), "hold" (a held position)}. SQL NULL when the exercise has none.
+    video: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
