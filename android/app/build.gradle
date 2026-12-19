@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The release key comes from the CI secrets (see android/README.md). Without one the build is signed
+// with a throwaway debug key: it installs fine, but the next build can only replace it after an uninstall.
+def keystorePath = System.getenv('SPORTAPP_KEYSTORE')
+def keystorePassword = System.getenv('SPORTAPP_KEYSTORE_PASSWORD')
+def buildNumber = (project.findProperty('versionCode') ?: '1').toString().toInteger()
+
+android {
+    namespace 'io.github.fabricefrei.sportapp'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.fabricefrei.sportapp'
+        minSdk 24
+        targetSdk 35
+        versionCode buildNumber
+        versionName "1.0.${buildNumber}"
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword keystorePassword
+                keyAlias 'sportapp'
+                keyPassword keystorePassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystorePath ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

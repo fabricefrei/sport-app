@@ -77,6 +77,8 @@ function applyTheme() {
   document.documentElement.dataset.theme = state.theme;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = THEME_COLOUR[state.theme];
+  // The Android app (android/) colours the phone's bars itself; in a browser SportShell does not exist.
+  window.SportShell?.setBarColour?.(THEME_COLOUR[state.theme]);
   // An installed app on Android colours its navigation bar from the manifest, which cannot change from JS.
   // Caddy reads this cookie and serves manifests/<theme>.webmanifest instead, so the next manifest check
   // (Chrome does one when the app opens) picks up the theme.

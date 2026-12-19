@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sport</title>
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+  <main>
+    <h1 id="title">Connect to your server</h1>
+    <p id="intro">Type the address you open the app with in the browser. Tailscale must be on.</p>
+    <p class="problem" id="problem" hidden></p>
+    <form id="form">
+      <label for="server">Server address</label>
+      <input id="server" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false"
+             placeholder="https://your-server.ts.net:8449">
+      <p class="hint" id="hint" hidden>That is not a web address.</p>
+      <button type="submit">Connect</button>
+      <button type="button" class="secondary" id="retry" hidden>Try again</button>
+    </form>
+  </main>
+  <script src="setup.js"></script>
+</body>
+</html>

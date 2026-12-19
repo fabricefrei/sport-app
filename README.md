@@ -147,6 +147,9 @@ sport-app/
 ├── .env.example                  Every setting, no real secrets
 ├── Caddyfile
 │
+├── android/                      Android app: a native shell that opens the web app from your server (see android/README.md)
+├── .github/workflows/android.yml Builds the APK and puts it on the "android" release
+│
 ├── docs/
 │   ├── architecture.md           Components, data flow, data model
 │   ├── planning-rules.md         The training rules the AI always reads when planning
@@ -345,6 +348,10 @@ Docker can build the images from the repository itself, so a NAS needs only a co
 ```
 
 An update is then `docker compose up -d` (or Up in a compose GUI). The host needs `git` for Docker to fetch the repository.
+
+### Android app
+
+Besides the web app in the browser, there is an Android app: a shell that opens the same web app from your server, with its own icon, full screen and the theme's colours in the phone's bars. Install https://github.com/fabricefrei/sport-app/releases/download/android/sport-app.apk on the phone and type your server address on first start. How it is built and signed: [android/README.md](android/README.md).
 
 ## Licence
 

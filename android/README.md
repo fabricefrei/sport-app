@@ -1,0 +1,48 @@
+# Android app
+
+A small native shell (Java, no libraries) that opens the web app from your own server in a full-screen
+WebView. Screens, data and updates come from the server, exactly as in the browser, so a new version of
+the web app reaches the Android app without a new APK. Nothing about your server is built in: on first
+start the app asks for the address you use in the browser (for example `https://your-server.ts.net:8449`).
+
+What the shell adds over the browser:
+
+- Its own icon and full screen without browser bars; the phone's bars take the colour of the chosen theme
+  (the web app calls `window.SportShell.setBarColour`, which only exists inside the app).
+- The FIT upload under Activities opens the phone's file picker.
+- Links to other sites open in the browser; the back button goes back inside the app.
+- When the server cannot be reached (Tailscale off, NAS down) it says so, with Try again and a way to change
+  the address.
+
+## Getting the APK
+
+GitHub builds it (`.github/workflows/android.yml`) whenever `android/` changes on `main`, and puts it on the
+release named `android`:
+
+https://github.com/fabricefrei/sport-app/releases/download/android/sport-app.apk
+
+Open that link on the phone, install it (Android asks once to allow installs from the browser), open
+**Sport** and type the server address. Tailscale must be on, as for the web app. The build can also be
+started by hand: Actions › Android app › Run workflow.
+
+## Signing key (optional)
+
+Without a key, every build is signed with a new throwaway key, and Android only installs a newer build
+after the old app was uninstalled (you then type the address and sign in again). The shell rarely changes,
+so this is usually fine. For updates in place, make one key and store it as two repository secrets:
+
+```sh
+keytool -genkeypair -keystore sportapp.jks -alias sportapp -keyalg RSA -keysize 4096 -validity 10000 \
+  -storepass '<a long password>' -keypass '<the same password>' -dname 'CN=Sport App'
+base64 -w0 sportapp.jks   # the value of ANDROID_KEYSTORE_BASE64
+```
+
+Settings › Secrets and variables › Actions: `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`.
+Keep `sportapp.jks` safe and out of the repo (`*.jks` is git-ignored); a build with another key cannot
+update the installed app.
+
+## Building locally
+
+JDK 17, the Android SDK (platform 35) and Gradle 8.14: `cd android && gradle assembleRelease`
+(`local.properties` with `sdk.dir=...` if `ANDROID_HOME` is not set). The APK is
+`app/build/outputs/apk/release/app-release.apk`.
