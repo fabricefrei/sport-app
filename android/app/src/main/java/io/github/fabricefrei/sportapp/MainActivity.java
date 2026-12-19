@@ -1,0 +1,280 @@
+package io.github.fabricefrei.sportapp;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+
+/**
+ * The Android app is a shell around the web app on the user's own server: it opens the address saved
+ * on first start in a full-screen WebView. Screens, data and updates all come from the server, so the
+ * APK only changes when the shell itself does. Nothing about the server is built in.
+ */
+public class MainActivity extends Activity {
+
+    private static final String PREFS = "shell";
+    private static final String KEY_SERVER = "server";
+    private static final String KEY_BAR = "barColour";
+    private static final String SETUP_PAGE = "file:///android_asset/setup.html";
+    private static final int PICK_FILE = 1;
+
+    private SharedPreferences prefs;
+    private FrameLayout root;
+    private WebView web;
+    private ValueCallback<Uri[]> pendingFiles;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+
+        root = new FrameLayout(this);
+        web = new WebView(this);
+        root.addView(web, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        fitBetweenBars();
+        applyBarColour(prefs.getInt(KEY_BAR, getColor(R.color.page)));
+
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        // The exercise videos play muted and looped on their own, as in the browser.
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setUserAgentString(settings.getUserAgentString() + " SportAppAndroid/" + versionName());
+        CookieManager.getInstance().setAcceptCookie(true);
+
+        web.addJavascriptInterface(new Bridge(), "SportShell");
+        web.setWebViewClient(new ShellClient());
+        web.setWebChromeClient(new ShellChrome());
+
+        if (savedInstanceState != null && web.restoreState(savedInstanceState) != null) return;
+        openStart();
+    }
+
+    private String versionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "1";
+        }
+    }
+
+    private void openStart() {
+        String server = server();
+        web.loadUrl(server == null ? SETUP_PAGE : server + "/");
+    }
+
+    private String server() {
+        return prefs.getString(KEY_SERVER, null);
+    }
+
+    /** The page draws edge to edge; padding keeps it between the status bar, navigation bar and keyboard. */
+    private void fitBetweenBars() {
+        Window window = getWindow();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false);
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
+            root.setOnApplyWindowInsetsListener((view, insets) -> {
+                Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
+                        | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        } else {
+            root.setFitsSystemWindows(true);
+        }
+    }
+
+    /** The bars take the page background of the chosen theme (the page calls this through the bridge). */
+    @SuppressWarnings("deprecation")
+    private void applyBarColour(int colour) {
+        root.setBackgroundColor(colour);
+        web.setBackgroundColor(colour);
+        boolean light = (0.299 * Color.red(colour) + 0.587 * Color.green(colour) + 0.114 * Color.blue(colour)) > 150;
+        Window window = getWindow();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            int both = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) controller.setSystemBarsAppearance(light ? both : 0, both);
+        } else {
+            window.setStatusBarColor(colour);
+            window.setNavigationBarColor(colour);
+            int flags = window.getDecorView().getSystemUiVisibility();
+            int lightFlags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) lightFlags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            window.getDecorView().setSystemUiVisibility(light ? flags | lightFlags : flags & ~lightFlags);
+        }
+    }
+
+    /** "chonk.example.ts.net:8449/" -> "https://chonk.example.ts.net:8449"; null when it is no web address. */
+    static String normalise(String typed) {
+        if (typed == null) return null;
+        String text = typed.trim();
+        if (text.isEmpty()) return null;
+        if (!text.matches("(?i)^https?://.*")) text = "https://" + text;
+        Uri uri = Uri.parse(text);
+        if (uri.getHost() == null || uri.getHost().isEmpty()) return null;
+        String path = uri.getPath() == null ? "" : uri.getPath().replaceAll("/+$", "");
+        return uri.getScheme().toLowerCase() + "://" + uri.getEncodedAuthority() + path;
+    }
+
+    /** Pages of the user's server and the shell's own pages stay in the app; every other link opens the browser. */
+    private boolean belongsToApp(Uri uri) {
+        if ("file".equals(uri.getScheme())) return true;
+        String server = server();
+        if (server == null) return false;
+        Uri home = Uri.parse(server);
+        return home.getScheme().equalsIgnoreCase(uri.getScheme())
+                && home.getEncodedAuthority().equalsIgnoreCase(uri.getEncodedAuthority());
+    }
+
+    private class Bridge {
+        @JavascriptInterface
+        public String getServer() {
+            String server = server();
+            return server == null ? "" : server;
+        }
+
+        /** From the setup page. Returns false when the text is no web address. */
+        @JavascriptInterface
+        public boolean saveServer(String typed) {
+            String server = normalise(typed);
+            if (server == null) return false;
+            prefs.edit().putString(KEY_SERVER, server).apply();
+            runOnUiThread(() -> {
+                web.clearHistory();
+                web.loadUrl(server + "/");
+            });
+            return true;
+        }
+
+        @JavascriptInterface
+        public void retry() {
+            runOnUiThread(MainActivity.this::openStart);
+        }
+
+        @JavascriptInterface
+        public void setBarColour(String hex) {
+            try {
+                int colour = Color.parseColor(hex);
+                prefs.edit().putInt(KEY_BAR, colour).apply();
+                runOnUiThread(() -> applyBarColour(colour));
+            } catch (IllegalArgumentException ignored) {
+                // Not a colour: keep the current one.
+            }
+        }
+    }
+
+    private class ShellClient extends WebViewClient {
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            Uri uri = request.getUrl();
+            if (belongsToApp(uri)) return false;
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (ActivityNotFoundException ignored) {
+                // Nothing on the phone opens it.
+            }
+            return true;
+        }
+
+        @Override
+        public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (!request.isForMainFrame() || "file".equals(request.getUrl().getScheme())) return;
+            String reason = String.valueOf(error.getDescription());
+            view.loadUrl(SETUP_PAGE + "?error=" + Uri.encode(reason));
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            CookieManager.getInstance().flush();
+        }
+    }
+
+    private class ShellChrome extends WebChromeClient {
+        /** The FIT upload on Activities: any file, the server checks what it is. */
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+            if (pendingFiles != null) pendingFiles.onReceiveValue(null);
+            pendingFiles = callback;
+            Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+            pick.addCategory(Intent.CATEGORY_OPENABLE);
+            pick.setType("*/*");
+            pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+            try {
+                startActivityForResult(Intent.createChooser(pick, null), PICK_FILE);
+            } catch (ActivityNotFoundException e) {
+                pendingFiles = null;
+                callback.onReceiveValue(null);
+                return false;
+            }
+            return true;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode != PICK_FILE || pendingFiles == null) {
+            super.onActivityResult(requestCode, resultCode, data);
+            return;
+        }
+        Uri[] picked = null;
+        if (resultCode == RESULT_OK && data != null) {
+            if (data.getClipData() != null) {
+                picked = new Uri[data.getClipData().getItemCount()];
+                for (int i = 0; i < picked.length; i++) picked[i] = data.getClipData().getItemAt(i).getUri();
+            } else if (data.getData() != null) {
+                picked = new Uri[] { data.getData() };
+            }
+        }
+        pendingFiles.onReceiveValue(picked);
+        pendingFiles = null;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        web.saveState(outState);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        CookieManager.getInstance().flush();
+    }
+
+    @Override
+    protected void onDestroy() {
+        web.destroy();
+        super.onDestroy();
+    }
+}
