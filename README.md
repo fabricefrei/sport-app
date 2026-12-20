@@ -34,7 +34,8 @@ It runs on a home NAS with Docker Compose and is reached privately over Tailscal
 | Garmin | Activities (including FIT files) and health data are imported; planned workouts are pushed to Garmin Connect, which syncs them to the watch and bike computer. |
 | Two planning modes | "Plan for me": the app asks the configured AI. "Plan with me": you talk to an AI in an MCP client (Claude Desktop, Claude Code or any other) and it reads and writes the plan through the app's MCP server. Both use the same tools and rules. |
 | Swappable AI | The AI sits behind one provider interface. Built in: Claude through the Anthropic API, and any self-hosted model with an OpenAI-compatible API (Ollama, llama.cpp server, vLLM, LM Studio). Chosen in Settings, per user. |
-| Manual mode (later) | Planned, not in the MVP: a setting that turns all AI off. It needs its own plan builder and editor with the exercise library, so it comes in a later phase. The MVP is built so it can be added without rework: AI features sit on top of plain plan data, and AI-only UI is marked. |
+| Planning yourself | Me › Your program › Write it yourself: an editor for the normal week (gym and stretching workouts from the exercise library or your own exercises, endurance workouts as steps with zone and minutes), saved without any AI and planned for every week of the period like a coach's program. A coach's program can be changed there too. |
+| Manual mode (later) | Planned: a setting that turns all AI off (the editor above is its plan builder). The MVP is built so it can be added without rework: AI features sit on top of plain plan data, and AI-only UI is marked. |
 | Several users | Separate accounts, profiles, plans and integrations, so a partner can use it too. |
 
 The planner gives training suggestions, not medical advice. No injuries are assumed unless they are entered as constraints.
