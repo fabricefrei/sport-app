@@ -2,6 +2,7 @@ import { api } from '../api.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
 import { renderExerciseVisual } from '../components/exercise-visual.js';
 import { $, fill, renderList } from '../utils/dom.js';
+import { CATEGORY, LEVEL, LOGGING, PATTERN, SIDES, doseText } from '../utils/exercise-info.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -29,6 +30,16 @@ export async function init(root, params) {
     label();
     toggle.addEventListener('click', () => { player.toggle(); label(); });
   }
+
+  fill(root, {
+    category: CATEGORY[details.category] ?? '', pattern: PATTERN[details.pattern] ?? '—',
+    equipmentText: details.equipment || 'None (body weight)', logging: LOGGING[details.logging] ?? '',
+    sides: SIDES[details.sides] ?? '', level: LEVEL[details.level] ?? '', dose: doseText(details.defaults, details.sides) || '—',
+  });
+  renderList($(root, '[data-region="alternatives"]'), 'tpl-alternative', details.alternatives.map((a) => ({
+    ...a, sub: [a.equipment || 'Body weight', a.video ? 'video' : ''].filter(Boolean).join(' · '),
+  })), (el, a) => { $(el, 'a').href = `#/exercise/${encodeURIComponent(a.id)}`; });
+  $(root, '[data-region="alternatives-box"]').hidden = !details.alternatives.length;
 
   renderList($(root, '[data-region="muscles"]'), 'tpl-muscle',
     [...media.primary, ...media.secondary].map((muscle) => ({ muscle })),

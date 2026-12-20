@@ -51,6 +51,9 @@ def load_library(db: Session, path: Path | None = None) -> int:
             db.add(e)
             have[e.slug] = e
         e.name, e.kind, e.equipment, e.source = r["name"], r["kind"], r["equipment"], r["source"]
+        e.category, e.logging, e.sides = r.get("category", "strength"), r.get("logging", "weight_reps"), r.get("sides", "both")
+        e.pattern, e.level, e.defaults = r.get("pattern", ""), r.get("level", "beginner"), r.get("defaults") or {}
+        e.alternatives, e.hidden = r.get("alternatives") or [], bool(r.get("hidden"))
         if e.muscles_checked != "coach" or r.get("checked"):
             set_muscles(e, r["primary"], r["secondary"], r.get("checked", ""))
         e.instructions = r["steps"]
@@ -112,16 +115,26 @@ def load_videos(exercises: dict[str, Exercise], path: Path) -> int:
 
 
 def alternatives(db: Session, exercise: Exercise, missing: set[str], limit: int = 3) -> list[str]:
-    """Names of exercises that train the same main muscle with other equipment the gym has."""
+    """Names of exercises for the same job with equipment the gym has: the entry's own alternatives first (same
+    main muscle and movement), then others that train the same main muscle with other equipment."""
+    out: list[str] = []
+    if exercise.alternatives:
+        linked = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(exercise.alternatives)))}
+        for slug in exercise.alternatives:
+            e = linked.get(slug)
+            if e is not None and not e.hidden and e.equipment not in missing and e.name not in out:
+                out.append(e.name)
+        if len(out) >= limit:
+            return out[:limit]
     main = (exercise.primary_muscles or [None])[0]
     if main is None:
-        return []
+        return out
     rows = db.scalars(select(Exercise).where(Exercise.kind == exercise.kind, Exercise.slug != exercise.slug,
+                                             Exercise.hidden.is_(False),
                                              Exercise.primary_muscles[0].astext == main).order_by(Exercise.slug))
-    out: list[str] = []
     seen = {exercise.equipment}
     for e in rows:  # one per kind of equipment first, so a taken machine has a real alternative
-        if e.equipment in seen or e.equipment in missing:
+        if e.equipment in seen or e.equipment in missing or e.name in out:
             continue
         seen.add(e.equipment)
         out.append(e.name)

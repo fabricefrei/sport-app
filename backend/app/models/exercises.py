@@ -1,6 +1,6 @@
 from typing import Any
 
-from sqlalchemy import String, Text
+from sqlalchemy import Boolean, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -15,6 +15,20 @@ class Exercise(Timestamps, Base):
     slug: Mapped[str] = mapped_column(String(96), primary_key=True)
     name: Mapped[str] = mapped_column(String(128))
     kind: Mapped[str] = mapped_column(String(16), default="strength", server_default="strength")  # strength | mobility
+    # What the entry is (strength | hold | stretch | mobility; hold is kind strength, stretch and mobility are kind
+    # mobility), how a set is logged (weight_reps | reps: weight optional, added on top | seconds), which sides
+    # (both | each | alternating), movement pattern (squat, hinge, lunge, push_horizontal, push_vertical,
+    # pull_horizontal, pull_vertical, carry, core, isolation; "" for stretches), level (beginner | intermediate |
+    # advanced), defaults ({"sets", "reps": [low, high] or "seconds", "rest"}), alternatives (slugs for a swap) and
+    # hidden (kept for old plans and logs, never offered). From data/seed/exercises.json (exercise-details.json).
+    category: Mapped[str] = mapped_column(String(16), default="strength", server_default="strength")
+    logging: Mapped[str] = mapped_column(String(16), default="weight_reps", server_default="weight_reps")
+    sides: Mapped[str] = mapped_column(String(16), default="both", server_default="both")
+    pattern: Mapped[str] = mapped_column(String(24), default="", server_default="")
+    level: Mapped[str] = mapped_column(String(16), default="beginner", server_default="beginner")
+    defaults: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
+    alternatives: Mapped[list[Any]] = mapped_column(JSONB, default=list, server_default="[]")
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     # The item a gym can lack ("Barbell", "Leg press machine"); empty for bodyweight exercises.
     equipment: Mapped[str] = mapped_column(String(64), default="", server_default="")
     source: Mapped[str] = mapped_column(String(32), default="", server_default="")  # everkinetic | free-exercise-db | coach | sample (old demo-week rows, test fixture; never planned)

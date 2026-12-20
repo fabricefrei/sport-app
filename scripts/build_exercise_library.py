@@ -3,10 +3,13 @@
     python3 scripts/build_exercise_library.py <everkinetic checkout> <free-exercise-db checkout>
 
     python3 scripts/build_exercise_library.py --muscles-only   # re-apply the muscle corrections only
+    python3 scripts/build_exercise_library.py --details-only   # re-apply the details (category, logging, ...) only
 
 Writes data/seed/exercises.json and copies the Everkinetic drawings to frontend/assets/everkinetic/.
 The muscle lists of common lifts are then corrected from data/seed/muscle-overrides.json (hand-checked:
-Everkinetic allows one main muscle, so a barbell squat came in without the glutes).
+Everkinetic allows one main muscle, so a barbell squat came in without the glutes). Last, every entry gets its
+details (category, logging, sides, pattern, level, defaults, alternatives, hidden) from rules, corrected by hand
+in data/seed/exercise-details.json.
 
 - Everkinetic (https://github.com/everkinetic/data, CC BY-SA 4.0): every exercise that has a start
   and an end drawing. The drawings are copied unchanged; the app shows the credit next to them.
@@ -22,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OVERRIDES = ROOT / "data" / "seed" / "muscle-overrides.json"
+DETAILS = ROOT / "data" / "seed" / "exercise-details.json"
 MUSCLES = {"abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
            "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "shoulders", "traps", "triceps"}
 MUSCLE_FIX = {
@@ -185,11 +189,186 @@ def apply_muscle_overrides(rows: list[dict]) -> int:
     return len(fixes["exercises"])
 
 
+# ---- details: what each entry says besides its muscles -------------------------------------------------------
+CATEGORIES = ("strength", "hold", "stretch", "mobility")
+LOGGING = ("weight_reps", "reps", "seconds")   # kg x reps; reps (weight optional, added on top); seconds
+SIDES = ("both", "each", "alternating")
+PATTERNS = ("squat", "hinge", "lunge", "push_horizontal", "push_vertical", "pull_horizontal", "pull_vertical",
+            "carry", "core", "isolation", "")
+LEVELS = ("beginner", "intermediate", "advanced")
+# Equipment that takes a weight in kilograms (planning.LOADABLE without the bars you hang or dip on).
+WEIGHTED = {"Barbell", "Trap bar", "Dumbbells", "Kettlebell", "Cable machine", "Smith machine", "EZ bar", "T-bar row",
+            "Weight plate", "Medicine ball"}
+HOLDS = {"plank", "side-plank", "isometric-neck-exercise-front-and-back", "isometric-neck-exercise-sides",
+         "static-neck-flexion-extension", "static-neck-side-flexion", "stationary-abdominal-draw-in"}
+DRILL_WORDS = ("circles", "smr", "rolling")  # mobility that is not a held stretch
+SYMMETRIC_STRETCHES = {  # held with both sides at once; every other stretch is held per side
+    "adductor-groin", "behind-head-chest-stretch", "cat-stretch", "chair-lower-back-stretch", "chair-upper-body-stretch",
+    "chest-and-front-of-shoulder-stretch", "chest-stretch-on-stability-ball", "child-s-pose", "chin-to-chest-stretch",
+    "groin-and-back-stretch", "hug-a-ball", "hug-knees-to-chest", "looking-at-ceiling",
+    "middle-back-stretch", "overhead-stretch", "seated-overhead-stretch", "spinal-stretch", "standing-biceps-stretch",
+    "standing-pelvic-tilt", "standing-toe-touches", "the-straddle", "upper-back-leg-grab", "upper-back-stretch",
+    "upward-stretch", "lower-back-smr", "rhomboids-smr", "seated-calf-stretch", "neck-smr", "arm-circles",
+    "elbow-circles", "shoulder-circles", "wrist-circles", "pelvic-tilt-into-bridge", "lower-back-curl", "inchworm",
+    "frog-hops", "sit-squats", "shoulder-raise", "dynamic-back-stretch", "dynamic-chest-stretch", "elbows-back",
+    "toe-touchers", "stomach-vacuum", "one-half-locust", "superman",
+}
+EACH_WORDS = ("one-arm", "one-leg", "single-arm", "single-leg", "one-armed", "one-legged", "concentration", "side-plank",
+              "split-squat", "step-up", "kickback", "windmill")
+ALTERNATING_WORDS = ("alternating", "lunge", "dead-bug", "mountain", "bike")
+PATTERN_RULES = [  # first match wins; checked against the slug of a strength exercise
+    ("carry", ("farmer",)),
+    ("pull_vertical", ("pull-up", "pullup", "chin-up", "chin-ups", "pulldown", "pull-down", "lat-pull")),
+    ("lunge", ("lunge", "split-squat", "step-up")),
+    ("squat", ("squat", "leg-press", "hack")),
+    ("hinge", ("dead-lift", "deadlift", "good-morning", "hip-thrust", "glute-bridge", "bridging", "bridge",
+               "pull-through", "swing", "hyperextension", "back-extension", "glute-ham", "supermans")),
+    ("pull_horizontal", ("row", "face-pull", "rear-deltoid-row")),
+    ("push_vertical", ("shoulder-press", "military-press")),
+    ("push_horizontal", ("bench-press", "chest-press", "push-up", "pushup", "floor-press", "dips", "neck-press",
+                         "jm-press")),
+]
+NOT_ROWS = ("upright",)
+CORE = {"abdominals", "obliques"}
+
+
+def _pattern(r: dict) -> str:
+    if r["kind"] != "strength":
+        return ""
+    slug = r["slug"]
+    for pattern, words in PATTERN_RULES:
+        if any(w in slug for w in words):
+            if pattern == "pull_horizontal" and any(w in slug for w in NOT_ROWS):
+                continue
+            if pattern == "push_horizontal" and "triceps" in slug and "dips" not in slug:
+                continue
+            return pattern
+    if r["primary"] and r["primary"][0] in CORE:
+        return "core"
+    return "isolation"
+
+
+def _category(r: dict) -> str:
+    if r["kind"] == "strength":
+        return "hold" if r["slug"] in HOLDS else "strength"
+    return "mobility" if any(w in r["slug"] or w in r["name"].lower() for w in DRILL_WORDS) else "stretch"
+
+
+def _logging(r: dict, category: str) -> str:
+    if category in ("hold", "stretch"):
+        return "seconds"
+    if category == "mobility":
+        return "seconds" if "smr" in r["slug"] else "reps"
+    weighted = r["equipment"] in WEIGHTED or r["equipment"].endswith(" machine")
+    return "weight_reps" if weighted else "reps"
+
+
+def _sides(r: dict, category: str) -> str:
+    slug = r["slug"]
+    if category in ("stretch", "mobility"):
+        return "both" if slug in SYMMETRIC_STRETCHES else "each"
+    if any(w in slug for w in ALTERNATING_WORDS):
+        return "alternating"
+    if any(w in slug for w in EACH_WORDS):
+        return "each"
+    return "both"
+
+
+def _level(r: dict, pattern: str) -> str:
+    free = r["equipment"] in ("Barbell", "Trap bar", "Kettlebell")
+    if pattern in ("squat", "hinge", "lunge", "push_vertical", "push_horizontal", "pull_horizontal") and free:
+        return "intermediate"
+    if pattern == "pull_vertical" and not r["equipment"].endswith("machine") and r["equipment"] != "Cable machine":
+        return "intermediate"
+    if "dips" in r["slug"] and r["slug"] != "bench-dips":
+        return "intermediate"
+    return "beginner"
+
+
+def _defaults(category: str, logging: str, pattern: str) -> dict:
+    if category == "hold" or logging == "seconds" and category == "strength":
+        return {"sets": 3, "seconds": 30, "rest": 45}
+    if category == "stretch" and logging == "seconds":
+        return {"sets": 2, "seconds": 30, "rest": 0}
+    if category in ("stretch", "mobility"):
+        return {"sets": 1, "seconds": 60, "rest": 0} if logging == "seconds" else {"sets": 2, "reps": [8, 12], "rest": 0}
+    if pattern in ("squat", "hinge", "lunge", "push_horizontal", "push_vertical", "pull_horizontal", "pull_vertical"):
+        return {"sets": 3, "reps": [6, 10], "rest": 120}
+    if pattern == "core":
+        return {"sets": 3, "reps": [10, 15], "rest": 60}
+    return {"sets": 3, "reps": [10, 15], "rest": 75}
+
+
+def _alternatives(r: dict, rows: list[dict], limit: int = 4) -> list[str]:
+    """Other entries for the same job: same kind and category, same main muscle and (for strength) the same
+    movement pattern; one per piece of equipment first, entries with a video first."""
+    main = (r["primary"] or [None])[0]
+    pool = [o for o in rows if o is not r and not o.get("hidden") and o["kind"] == r["kind"]
+            and o["category"] == r["category"] and (o["primary"] or [None])[0] == main
+            and (r["kind"] != "strength" or o["pattern"] == r["pattern"])]
+    pool.sort(key=lambda o: (not o.get("video"), o["level"] != "beginner", o["slug"]))
+    out, seen = [], {r["equipment"]}
+    for o in pool:  # different equipment first, so a taken machine has a real alternative
+        if o["equipment"] not in seen:
+            seen.add(o["equipment"])
+            out.append(o["slug"])
+    for o in pool:
+        if len(out) >= limit:
+            break
+        if o["slug"] not in out:
+            out.append(o["slug"])
+    return out[:limit]
+
+
+def apply_details(rows: list[dict]) -> int:
+    """Give every entry its details: rules first, then the hand corrections of exercise-details.json.
+    Returns how many entries are hidden."""
+    fixes = json.loads(DETAILS.read_text(encoding="utf-8"))
+    by_slug = {r["slug"]: r for r in rows}
+    for name in ("hidden", "names", "exercises"):
+        unknown = sorted(set(fixes[name]) - set(by_slug))
+        assert not unknown, f"exercise-details.json {name}: no exercise {unknown}"
+    videos_file = ROOT / "data" / "seed" / "exercise_videos.json"
+    with_video = {s for v in json.loads(videos_file.read_text(encoding="utf-8"))["videos"].values() for s in v["slugs"]} \
+        if videos_file.exists() else set()
+    for r in rows:
+        fix = fixes["exercises"].get(r["slug"], {})
+        if "kind" in fix:
+            r["kind"] = fix["kind"]
+        if "equipment" in fix:
+            r["equipment"] = fix["equipment"]
+            r["gear"] = [fix["equipment"], *[g for g in r["gear"] if g != fix["equipment"]]] if fix["equipment"] else r["gear"]
+        r["name"] = fixes["names"].get(r["slug"], r["name"])
+        r["category"] = fix.get("category") or _category(r)
+        r["logging"] = fix.get("logging") or _logging(r, r["category"])
+        r["sides"] = fix.get("sides") or _sides(r, r["category"])
+        r["pattern"] = fix["pattern"] if "pattern" in fix else _pattern(r)
+        r["level"] = fix.get("level") or _level(r, r["pattern"])
+        r["defaults"] = fix.get("defaults") or _defaults(r["category"], r["logging"], r["pattern"])
+        r["hidden"] = r["slug"] in fixes["hidden"]
+        r["video"] = r["slug"] in with_video  # build-time only, for ordering the alternatives
+        assert r["category"] in CATEGORIES and r["logging"] in LOGGING and r["sides"] in SIDES, r["slug"]
+        assert r["pattern"] in PATTERNS and r["level"] in LEVELS, r["slug"]
+        assert (r["kind"] == "mobility") == (r["category"] in ("stretch", "mobility")), r["slug"]
+    for r in rows:
+        fix = fixes["exercises"].get(r["slug"], {})
+        r["alternatives"] = fix.get("alternatives") or ([] if r["hidden"] else _alternatives(r, rows))
+        assert all(a in by_slug for a in r["alternatives"]), r["slug"]
+    for r in rows:
+        del r["video"]
+    return sum(r["hidden"] for r in rows)
+
+
 def main() -> None:
     target = ROOT / "data" / "seed" / "exercises.json"
     if sys.argv[1:] == ["--muscles-only"]:
         rows = json.loads(target.read_text(encoding="utf-8"))
         print(f"{apply_muscle_overrides(rows)} muscle lists corrected -> {target}")
+        target.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return
+    if sys.argv[1:] == ["--details-only"]:
+        rows = json.loads(target.read_text(encoding="utf-8"))
+        print(f"details applied, {apply_details(rows)} entries hidden -> {target}")
         target.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         return
     ek_src, fe_src = Path(sys.argv[1]), Path(sys.argv[2])
@@ -202,6 +381,7 @@ def main() -> None:
     rows += free_exercise_db(fe_src, set(slugs))
     rows.sort(key=lambda r: r["slug"])
     apply_muscle_overrides(rows)
+    apply_details(rows)
     target.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     kinds = {k: sum(r["kind"] == k for r in rows) for k in ("strength", "mobility")}
     print(f"{len(rows)} exercises ({kinds}), {sum(bool(r['everkinetic']) for r in rows)} with drawings -> {target}")

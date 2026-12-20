@@ -165,7 +165,15 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
     exercises = []
     for x in s.content.get("exercises", []):
         entry = dict(x)
-        entry["name"] = names.get(x["id"], x.get("name", x["id"]))
+        e = library.get(x["id"])
+        entry["name"] = e.name if e else x.get("name", x["id"])
+        if e is not None:
+            entry["logging"], entry["sides"] = e.logging, e.sides
+            if e.logging == "seconds" and "hold" not in x:  # planned with reps and kg before the entry said seconds
+                seconds = planning.hold_seconds(e, x.get("seconds"), x.get("reps"))
+                entry = {k: v for k, v in entry.items() if k not in ("reps", "weight", "per_set", "first", "bodyweight",
+                                                                    "rest", "swaps", "equipment")}
+                entry |= {"seconds": seconds, "hold": planning.hold_text(int(x.get("sets") or 1), seconds, None)}
         if "hold" not in x and x.get("sets"):
             entry["targets"] = planning.set_list(x)  # one per set: {"reps", "weight"}
         entry["load"] = planning.load_kind(library.get(x["id"]), x)

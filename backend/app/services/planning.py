@@ -135,7 +135,8 @@ def catalogue(db: Session, missing: set[str]) -> str:
     An id with a * has a video in the app (data/seed/exercise_videos.json); the coach prefers those."""
     groups: dict[tuple[str, str], list[str]] = {}
     # "sample": rows left by the old demo week or written by the test fixture, not real library entries
-    for e in db.scalars(select(Exercise).where(Exercise.source != "sample").order_by(Exercise.slug)):
+    for e in db.scalars(select(Exercise).where(Exercise.source != "sample", Exercise.hidden.is_(False))
+                        .order_by(Exercise.slug)):
         if e.equipment in missing:
             continue
         muscle = (e.primary_muscles or ["other"])[0].lower()
@@ -222,14 +223,27 @@ def hold_text(sets: int, seconds: int | None, reps: int | None) -> str:
     return f"{sets} × {seconds} s" if seconds else f"{sets} × {reps}"
 
 
+def hold_seconds(e: Exercise, seconds: int | None, reps: int | None) -> int | None:
+    """Seconds per set for an exercise logged in seconds (a plank, a neck hold). A number given as reps is read as
+    seconds when it is one (10 or more: nobody does 25 side planks); else the entry's default."""
+    if seconds:
+        return seconds
+    if e.logging != "seconds":
+        return None
+    if reps and reps >= 10:
+        return reps
+    return (e.defaults or {}).get("seconds") or 30
+
+
 def exercise_entry(db: Session, e: Exercise, x: Any, lifts: dict[str, dict[str, Any]], missing: set[str],
                    gym_name: str = "the gym") -> dict[str, Any]:
     """One planned exercise in the shape the session screen reads. Raises ToolRejected with the reason."""
     if e.equipment and e.equipment in missing:
         raise ToolRejected(f"{e.slug} needs {e.equipment.lower()}, which {gym_name} lacks.")
-    if e.kind == "mobility" or x.hold_seconds:
-        return {"id": e.slug, "sets": x.sets, "hold": hold_text(x.sets, x.hold_seconds, x.reps),
-                **({"seconds": x.hold_seconds} if x.hold_seconds else {"reps": x.reps}), "why": x.why.strip()}
+    if e.kind == "mobility" or x.hold_seconds or e.logging == "seconds":
+        seconds = hold_seconds(e, x.hold_seconds, x.reps)
+        return {"id": e.slug, "sets": x.sets, "hold": hold_text(x.sets, seconds, x.reps),
+                **({"seconds": seconds} if seconds else {"reps": x.reps}), "why": x.why.strip()}
     weight, first = None, False
     if takes_weight(e):
         known = lifts.get(e.slug)

@@ -52,5 +52,27 @@
     }
   ],
   "kind": "strength",
-  "equipment": "Barbell"
+  "equipment": "Barbell",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "squat",
+  "level": "intermediate",
+  "defaults": {},
+  "primary": [
+    "quadriceps",
+    "glutes"
+  ],
+  "secondary": [
+    "adductors",
+    "hamstrings"
+  ],
+  "alternatives": [
+    {
+      "id": "goblet-squat",
+      "name": "Goblet squat",
+      "equipment": "Kettlebell",
+      "video": false
+    }
+  ]
 }

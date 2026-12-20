@@ -10,6 +10,7 @@ const ROUTES = {
   session: { title: 'Session' },
   workout: { title: 'Workout' },
   exercise: { title: 'Exercise' },
+  exercises: { title: 'Exercise library' },
   done: { title: 'Session done' },
   activities: { title: 'Activities' },
   progress: { title: 'Progress' },

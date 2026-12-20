@@ -42,6 +42,8 @@
           "weight": 82.5
         }
       ],
+      "logging": "weight_reps",
+      "sides": "both",
       "load": "weight"
     },
     {
@@ -74,6 +76,8 @@
           "weight": 70
         }
       ],
+      "logging": "weight_reps",
+      "sides": "both",
       "load": "weight"
     },
     {
@@ -106,6 +110,8 @@
           "weight": 55
         }
       ],
+      "logging": "weight_reps",
+      "sides": "both",
       "load": "weight"
     },
     {
@@ -137,6 +143,8 @@
           "weight": 22
         }
       ],
+      "logging": "weight_reps",
+      "sides": "both",
       "load": "weight"
     },
     {
@@ -170,6 +178,8 @@
           "weight": 15
         }
       ],
+      "logging": "weight_reps",
+      "sides": "both",
       "load": "added"
     },
     {
@@ -201,6 +211,8 @@
           "weight": 20
         }
       ],
+      "logging": "weight_reps",
+      "sides": "both",
       "load": "weight"
     }
   ]
