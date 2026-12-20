@@ -1,0 +1,88 @@
+"""What each library entry says besides its texts (data/seed/exercise-details.json applied by
+scripts/build_exercise_library.py): category, logging, sides, pattern, level, defaults, alternatives, hidden.
+The library load stores them, search filters by them, hidden entries are never offered, and an exercise logged in
+seconds is never planned or shown with kilograms."""
+import json
+from types import SimpleNamespace
+
+from app.services.library import LIBRARY_FILE
+
+LIBRARY = json.loads(LIBRARY_FILE.read_text(encoding="utf-8"))
+BY_SLUG = {e["slug"]: e for e in LIBRARY}
+
+
+def test_every_entry_has_valid_details():
+    for e in LIBRARY:
+        assert e["category"] in ("strength", "hold", "stretch", "mobility"), e["slug"]
+        assert e["logging"] in ("weight_reps", "reps", "seconds"), e["slug"]
+        assert e["sides"] in ("both", "each", "alternating"), e["slug"]
+        assert e["level"] in ("beginner", "intermediate", "advanced"), e["slug"]
+        assert (e["kind"] == "mobility") == (e["category"] in ("stretch", "mobility")), e["slug"]
+        assert (e["pattern"] == "") == (e["kind"] == "mobility"), e["slug"]
+        assert e["defaults"]["sets"] >= 1 and ("seconds" in e["defaults"]) == (e["logging"] == "seconds"), e["slug"]
+        assert all(a in BY_SLUG and not BY_SLUG[a]["hidden"] for a in e["alternatives"]), e["slug"]
+        assert e["slug"] not in e["alternatives"]
+    # the cases that showed kilograms before
+    assert BY_SLUG["side-plank"]["logging"] == "seconds" and BY_SLUG["side-plank"]["sides"] == "each"
+    assert BY_SLUG["isometric-neck-exercise-sides"]["category"] == "hold"
+    assert BY_SLUG["knee-across-the-body"]["logging"] == "seconds"
+    assert BY_SLUG["barbell-squat"]["pattern"] == "squat" and BY_SLUG["barbell-squat"]["logging"] == "weight_reps"
+    assert BY_SLUG["pull-ups"]["logging"] == "reps" and BY_SLUG["pull-ups"]["pattern"] == "pull_vertical"
+    assert BY_SLUG["brachialis-smr"]["name"] == "Upper arm foam rolling"
+    # a double is hidden, the one it doubles is not
+    assert BY_SLUG["hyperextensions-back-extensions"]["hidden"] and not BY_SLUG["hyperextensions"]["hidden"]
+
+
+def _load(tmp_path, slugs):
+    from app.db import SessionLocal
+    from app.services.library import load_library
+
+    rows = [BY_SLUG[s] for s in slugs]
+    (tmp_path / "exercises.json").write_text(json.dumps(rows), encoding="utf-8")
+    db = SessionLocal()
+    load_library(db, tmp_path / "exercises.json")
+    return db
+
+
+def test_load_search_and_catalogue(client, make_user, tmp_path):
+    from app.models import Exercise
+    from app.services import exercises, planning
+
+    slugs = ["barbell-squat", "goblet-squat", "leg-press", "side-plank", "hyperextensions",
+             "hyperextensions-back-extensions", "knee-across-the-body"]
+    with _load(tmp_path, slugs) as db:
+        squat = db.get(Exercise, "barbell-squat")
+        assert (squat.category, squat.logging, squat.pattern, squat.level) == ("strength", "weight_reps", "squat",
+                                                                               "intermediate")
+        assert squat.defaults == {"sets": 3, "reps": [6, 10], "rest": 120}
+        assert db.get(Exercise, "hyperextensions-back-extensions").hidden
+
+        found = {r["id"] for r in exercises.search(db, "hyperextension", limit=600)}
+        assert "hyperextensions" in found and "hyperextensions-back-extensions" not in found
+        assert {r["id"] for r in exercises.search(db, pattern="squat", limit=600)} >= {"barbell-squat", "goblet-squat"}
+        assert all(r["category"] == "hold" for r in exercises.search(db, category="hold", limit=600))
+        assert "side-plank" in {r["id"] for r in exercises.search(db, equipment="none", category="hold", limit=600)}
+        assert "hyperextensions-back-extensions" not in planning.catalogue(db, set())
+
+        alex = None
+        from sqlalchemy import select
+
+        from app.models import User
+        make_user()
+        alex = db.scalar(select(User).where(User.username == "alex"))
+        view = exercises.exercise_view(db, alex, "barbell-squat")
+        assert view["pattern"] == "squat" and view["logging"] == "weight_reps"
+        assert all(not a["id"].startswith("hyperextensions-back") for a in view["alternatives"])
+
+
+def test_an_exercise_logged_in_seconds_is_planned_as_a_hold(client, tmp_path):
+    from app.models import Exercise
+    from app.services import planning
+
+    with _load(tmp_path, ["side-plank", "plank", "barbell-squat"]) as db:
+        x = SimpleNamespace(sets=3, reps=25, hold_seconds=None, weight_kg=None, why="Side abs.", per_set=None)
+        entry = planning.exercise_entry(db, db.get(Exercise, "side-plank"), x, {}, set())
+        assert entry["seconds"] == 25 and entry["hold"] == "3 × 25 s" and "weight" not in entry
+        x = SimpleNamespace(sets=3, reps=1, hold_seconds=None, weight_kg=None, why="Core.", per_set=None)
+        entry = planning.exercise_entry(db, db.get(Exercise, "plank"), x, {}, set())
+        assert entry["seconds"] == 40  # the entry's default: one "rep" of a plank says nothing about seconds

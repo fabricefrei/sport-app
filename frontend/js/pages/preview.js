@@ -11,7 +11,6 @@ import { $, $$, fill, renderList } from '../utils/dom.js';
 import { formatWeight, setsText } from '../utils/format.js';
 
 const WEIGHT_STEP = 2.5;
-const HOLD = /plank|wall sit|hollow hold|dead hang|\bhold\b/i;
 
 export async function init(root, params) {
   const id = params[0];
@@ -180,10 +179,10 @@ export async function init(root, params) {
       renderList(options, 'tpl-pick-option', rows.map((r) => ({
         ...r, meta: [(r.primary ?? []).slice(0, 2).join(', '), r.equipment || 'Bodyweight'].filter(Boolean).join(' · '),
       })), (button, r) => button.addEventListener('click', async () => {
-        // a stretch or a hold (plank, wall sit) is planned in seconds, everything else in reps
-        const hold = r.kind === 'mobility' || HOLD.test(r.name);
+        // the library says how it is logged: a stretch or a hold (plank, neck hold) in seconds, the rest in reps
+        const hold = r.logging === 'seconds';
         const base = hold ? { sets: current?.sets ?? 2, seconds: current?.seconds ?? 30 } : { sets: current?.sets ?? 3, reps: current?.reps ?? 10 };
-        const added = { id: r.id, name: r.name, ...base, weight: null,
+        const added = { id: r.id, name: r.name, logging: r.logging, sides: r.sides, ...base, weight: null,
           ...(hold ? {} : { targets: Array.from({ length: base.sets }, () => ({ reps: base.reps, weight: null })) }) };
         if (replace >= 0) exercises = exercises.map((x, i) => (i === replace ? added : x));
         else exercises = [...exercises, added];

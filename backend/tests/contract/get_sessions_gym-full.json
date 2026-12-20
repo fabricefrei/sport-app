@@ -41,7 +41,9 @@
           "reps": 6,
           "weight": 82.5
         }
-      ]
+      ],
+      "logging": "weight_reps",
+      "sides": "both"
     },
     {
       "id": "rdl",
@@ -72,7 +74,9 @@
           "reps": 8,
           "weight": 70
         }
-      ]
+      ],
+      "logging": "weight_reps",
+      "sides": "both"
     },
     {
       "id": "row",
@@ -103,7 +107,9 @@
           "reps": 10,
           "weight": 55
         }
-      ]
+      ],
+      "logging": "weight_reps",
+      "sides": "both"
     },
     {
       "id": "incline",
@@ -133,7 +139,9 @@
           "reps": 10,
           "weight": 22
         }
-      ]
+      ],
+      "logging": "weight_reps",
+      "sides": "both"
     },
     {
       "id": "pallof",
@@ -165,7 +173,9 @@
           "reps": 10,
           "weight": 15
         }
-      ]
+      ],
+      "logging": "weight_reps",
+      "sides": "both"
     },
     {
       "id": "facepull",
@@ -195,7 +205,9 @@
           "reps": 15,
           "weight": 20
         }
-      ]
+      ],
+      "logging": "weight_reps",
+      "sides": "both"
     }
   ]
 }

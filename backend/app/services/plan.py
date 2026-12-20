@@ -158,13 +158,21 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
     from app.services import planning  # late: it imports this module
 
     s = find_session(db, user, slug)
-    names = {e.slug: e.name for e in db.scalars(select(Exercise).where(
+    library = {e.slug: e for e in db.scalars(select(Exercise).where(
         Exercise.slug.in_([x["id"] for x in s.content.get("exercises", [])])))}
     lifts = planning.last_lifts(db, user) if s.kind == "strength" else {}
     exercises = []
     for x in s.content.get("exercises", []):
         entry = dict(x)
-        entry["name"] = names.get(x["id"], x.get("name", x["id"]))
+        e = library.get(x["id"])
+        entry["name"] = e.name if e else x.get("name", x["id"])
+        if e is not None:
+            entry["logging"], entry["sides"] = e.logging, e.sides
+            if e.logging == "seconds" and "hold" not in x:  # planned with reps and kg before the entry said seconds
+                seconds = planning.hold_seconds(e, x.get("seconds"), x.get("reps"))
+                entry = {k: v for k, v in entry.items() if k not in ("reps", "weight", "per_set", "first", "bodyweight",
+                                                                    "rest", "swaps", "equipment")}
+                entry |= {"seconds": seconds, "hold": planning.hold_text(int(x.get("sets") or 1), seconds, None)}
         if "hold" not in x and x.get("sets"):
             entry["targets"] = planning.set_list(x)  # one per set: {"reps", "weight"}
         if s.kind == "strength":

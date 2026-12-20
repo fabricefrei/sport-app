@@ -95,14 +95,20 @@ def fill_week(db: Session, user: User, today: dt.date | None = None, path: Path 
 
     # --- exercises (shared library) ---
     names: dict[str, str] = {}
+    held: dict[str, str] = {}  # stretches and holds, logged in seconds: slug -> kind of the session
     for s in data["sessions"].values():
         for x in s["exercises"]:
             names[x["id"]] = x["name"]
+            if "hold" in x:
+                held[x["id"]] = s.get("kind", "mobility")
     for slug, m in data["exerciseMedia"].items():
         names[slug] = m["name"]
     for slug, name in names.items():
         e = db.get(Exercise, slug) or Exercise(slug=slug, source="sample")
         e.name = name
+        if slug in held and e.source == "sample":
+            e.kind = "strength" if held[slug] == "strength" else "mobility"
+            e.category, e.logging = ("hold" if e.kind == "strength" else "stretch"), "seconds"
         info, media = data["exercises"].get(slug), data["exerciseMedia"].get(slug)
         if info:
             e.muscles, e.what, e.how = info["muscles"], info["what"], info["how"]

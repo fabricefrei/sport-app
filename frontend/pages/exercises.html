@@ -1,0 +1,58 @@
+<section class="page exercises">
+  <header class="page__header">
+    <div>
+      <a class="back-link back-link--phone" href="#/profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Me</span>
+      </a>
+      <p class="page__eyebrow">What you can plan with</p>
+      <h1>Exercise library</h1>
+    </div>
+  </header>
+
+  <section class="card exercises__filters">
+    <label class="visually-hidden" for="exercises-q">Search exercises</label>
+    <input class="input" id="exercises-q" type="search" autocomplete="off" placeholder="Search, e.g. row or plank" data-region="q">
+    <div class="row exercises__chips" role="group" aria-label="Kind of exercise" data-region="categories">
+      <button class="chip is-selected" type="button" data-category="" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-category="strength" aria-pressed="false">Strength</button>
+      <button class="chip" type="button" data-category="hold" aria-pressed="false">Holds</button>
+      <button class="chip" type="button" data-category="stretch" aria-pressed="false">Stretches</button>
+      <button class="chip" type="button" data-category="mobility" aria-pressed="false">Mobility</button>
+    </div>
+    <div class="exercises__selects">
+      <label class="field">
+        <span class="field__label">Main muscle</span>
+        <select class="input input--compact" data-region="muscle"><option value="">Any</option></select>
+      </label>
+      <label class="field">
+        <span class="field__label">Movement</span>
+        <select class="input input--compact" data-region="pattern"><option value="">Any</option></select>
+      </label>
+      <label class="field">
+        <span class="field__label">Equipment</span>
+        <select class="input input--compact" data-region="equipment"><option value="">Any</option></select>
+      </label>
+    </div>
+    <button class="chip exercises__video" type="button" data-action="video" aria-pressed="false">Only with a video</button>
+  </section>
+
+  <section class="card">
+    <p class="card__meta" data-field="count"></p>
+    <ul class="list" data-region="list"></ul>
+    <p class="card__meta" data-region="empty" hidden>Nothing fits. Try fewer filters.</p>
+  </section>
+</section>
+
+<template id="tpl-exercise-row">
+  <li>
+    <a class="list__item exercises__row">
+      <span class="list__main">
+        <span data-field="name"></span>
+        <span class="list__sub" data-field="sub"></span>
+      </span>
+      <span class="tag tag--neutral" data-region="video">Video</span>
+      <svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+  </li>
+</template>

@@ -2,6 +2,10 @@
 .exercise__variants { display: grid; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-4); margin: 0; }
 .exercise__variants dt { font-weight: 600; color: var(--muted); }
 .exercise__variants dd { margin: 0; }
+.exercise__facts { display: grid; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-4); margin: 0; }
+.exercise__facts dt { font-weight: 600; color: var(--muted); }
+.exercise__facts dd { margin: 0; }
+.exercise__alt { color: inherit; text-decoration: none; }
 
 .exercise__chart { margin: 0; }
 .exercise__chart svg { width: 100%; height: auto; display: block; }

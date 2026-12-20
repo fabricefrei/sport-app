@@ -14,8 +14,10 @@ def get_all_media(db: DbDep, user: CurrentUser, ids: str = ""):
 
 
 @router.get("")
-def search(db: DbDep, user: CurrentUser, q: str = "", muscle: str = "", kind: str = ""):
-    return svc.search(db, q, muscle, kind)
+def search(db: DbDep, user: CurrentUser, q: str = "", muscle: str = "", kind: str = "", category: str = "",
+           pattern: str = "", equipment: str = "", video: bool = False, limit: int = 40):
+    """`limit` up to 600: the Exercises screen loads the whole library once and filters on the phone."""
+    return svc.search(db, q, muscle, kind, max(1, min(limit, 600)), category, pattern, equipment, video)
 
 
 @router.get("/{slug}")

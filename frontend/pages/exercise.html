@@ -29,6 +29,23 @@
     </figure>
   </div>
 
+  <section class="card">
+    <h2>About this exercise</h2>
+    <dl class="exercise__facts">
+      <dt>Kind</dt><dd data-field="category"></dd>
+      <dt>Movement</dt><dd data-field="pattern"></dd>
+      <dt>Equipment</dt><dd data-field="equipmentText"></dd>
+      <dt>Logged as</dt><dd data-field="logging"></dd>
+      <dt>Sides</dt><dd data-field="sides"></dd>
+      <dt>Level</dt><dd data-field="level"></dd>
+      <dt>Usual dose</dt><dd data-field="dose"></dd>
+    </dl>
+    <div class="stack" data-region="alternatives-box">
+      <span class="field__label">Alternatives</span>
+      <ul class="list" data-region="alternatives"></ul>
+    </div>
+  </section>
+
   <div class="grid-2">
     <section class="card">
       <div data-region="what">
@@ -68,6 +85,10 @@
 
 <template id="tpl-muscle">
   <span class="chip" data-field="muscle"></span>
+</template>
+
+<template id="tpl-alternative">
+  <li><a class="list__item exercise__alt"><span class="list__main"><span data-field="name"></span><span class="list__sub" data-field="sub"></span></span></a></li>
 </template>
 
 <template id="tpl-text-item">
