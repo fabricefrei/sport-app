@@ -125,6 +125,13 @@ export const api = {
   getAllExerciseMedia: (ids = []) => get(`/exercises/media${ids.length ? `?ids=${ids.map(id).join(',')}` : ''}`),
   // Library search: { q, muscle, kind } → [{ id, name, kind, primary, equipment, drawing }]
   searchExercises: (query = {}) => get(`/exercises?${new URLSearchParams(query)}`),
+  // Own exercises (only this account sees them): { name, category, logging, sides, pattern, equipment, primary,
+  // secondary, what, how }. Deleting one that is in a plan or a log hides it instead.
+  createExercise: (body) => post('/exercises', body),
+  updateExercise: (exerciseId, body) => put(`/exercises/${id(exerciseId)}`, body),
+  deleteExercise: (exerciseId) => del(`/exercises/${id(exerciseId)}`),
+  // Used but not in the shared library (own exercises, swaps by name); first account only, 409 for others.
+  getUnlistedExercises: () => get('/exercises/unlisted'),
 
   // Activities and own sports
   getActivityWeeks: () => get('/activities/weeks'),

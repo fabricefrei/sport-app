@@ -426,7 +426,7 @@ def build_request(db: Session, user: User, today: dt.date, note: str = "", previ
                              for slug, v in planning.last_lifts(db, user).items()},
         "gym": {"name": gym.name if gym else "", "missing_equipment": sorted(missing)},
         "note_from_user": note,
-        "exercise_library": planning.catalogue(db, missing),
+        "exercise_library": planning.catalogue(db, missing, user.id),
     }
     if previous is not None:
         body["previous_program"] = brief(db, user, previous)

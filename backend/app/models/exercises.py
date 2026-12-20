@@ -1,6 +1,6 @@
 from typing import Any
 
-from sqlalchemy import Boolean, String, Text
+from sqlalchemy import Boolean, ForeignKey, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -29,6 +29,9 @@ class Exercise(Timestamps, Base):
     defaults: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
     alternatives: Mapped[list[Any]] = mapped_column(JSONB, default=list, server_default="[]")
     hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    # An exercise a user added for themselves (source "own", slug "own-<user id>-<name>"): only that user sees and
+    # plans it. NULL for the shared library.
+    owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     # The item a gym can lack ("Barbell", "Leg press machine"); empty for bodyweight exercises.
     equipment: Mapped[str] = mapped_column(String(64), default="", server_default="")
     source: Mapped[str] = mapped_column(String(32), default="", server_default="")  # everkinetic | free-exercise-db | coach | sample (old demo-week rows, test fixture; never planned)

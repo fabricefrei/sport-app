@@ -78,7 +78,7 @@ def test_get_matches_contract(demo, path):
 
 
 def test_every_contract_get_is_covered():
-    assert len(GETS) == 22
+    assert len(GETS) == 23
 
 
 @pytest.mark.parametrize("path", sorted(GETS))

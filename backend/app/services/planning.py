@@ -129,14 +129,15 @@ def _missing_equipment(db: Session, user: User) -> tuple[Gym | None, set[str]]:
         GymMissingEquipment.user_id == user.id, GymMissingEquipment.gym_id == gym.id))}
 
 
-def catalogue(db: Session, missing: set[str]) -> str:
+def catalogue(db: Session, missing: set[str], user_id: int | None = None) -> str:
     """The library, compact: exercise ids grouped by main muscle, the equipment in brackets (none = bodyweight),
     without what the gym lacks. Ids are readable names, so the name column is left out: it halves the tokens.
     An id with a * has a video in the app (data/seed/exercise_videos.json); the coach prefers those."""
     groups: dict[tuple[str, str], list[str]] = {}
     # "sample": rows left by the old demo week or written by the test fixture, not real library entries
-    for e in db.scalars(select(Exercise).where(Exercise.source != "sample", Exercise.hidden.is_(False))
-                        .order_by(Exercise.slug)):
+    own = (Exercise.owner_id == user_id) if user_id is not None else Exercise.owner_id.is_(None)
+    for e in db.scalars(select(Exercise).where(Exercise.source != "sample", Exercise.hidden.is_(False),
+                                               Exercise.owner_id.is_(None) | own).order_by(Exercise.slug)):
         if e.equipment in missing:
             continue
         muscle = (e.primary_muscles or ["other"])[0].lower()
@@ -297,7 +298,8 @@ def check_plan(db: Session, user: User, args: Any, today: dt.date, must_list: li
         problems.append("List every day you were asked to plan; missing: " + ", ".join(d.isoformat() for d in gaps)
                         + " (a rest day has an empty sessions list).")
     slugs = {x.exercise for d in args.days for s in d.sessions for x in (s.exercises or [])}
-    library = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))} if slugs else {}
+    library = {e.slug: e for e in db.scalars(select(Exercise).where(
+        Exercise.slug.in_(slugs), (Exercise.owner_id.is_(None)) | (Exercise.owner_id == user.id)))} if slugs else {}
     all_slugs: list[str] | None = None
     out: list[dict[str, Any]] = []
     for d in sorted(args.days, key=lambda d: d.date):
