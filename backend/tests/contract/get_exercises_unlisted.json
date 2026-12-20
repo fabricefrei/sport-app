@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Band face pull at the door",
+    "kind": "own",
+    "id": "own-1-band-face-pull-at-the-door",
+    "by": "Alex",
+    "category": "strength",
+    "equipment": "Resistance band",
+    "primary": [
+      "shoulders"
+    ],
+    "times": 3,
+    "last": "2026-12-19"
+  },
+  {
+    "name": "Sandbag squat",
+    "kind": "swap",
+    "id": null,
+    "by": "Alex",
+    "category": "",
+    "equipment": "",
+    "primary": [],
+    "times": 2,
+    "last": "2026-12-18"
+  }
+]

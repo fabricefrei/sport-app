@@ -1,0 +1,147 @@
+<section class="page program-edit">
+  <header class="page__header">
+    <div>
+      <a class="back-link back-link--phone" href="#/program">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Your program</span>
+      </a>
+      <p class="page__eyebrow">Plan it yourself</p>
+      <h1 data-field="heading">Your program</h1>
+    </div>
+  </header>
+
+  <section class="card program-edit__head">
+    <label class="field">
+      <span class="field__label">Name</span>
+      <input class="input" data-input="name" maxlength="60" autocomplete="off" placeholder="e.g. Winter block">
+    </label>
+    <label class="field">
+      <span class="field__label">Goal for this period <span class="card__meta">optional</span></span>
+      <input class="input" data-input="goal" maxlength="120" autocomplete="off" placeholder="e.g. Keep strength, more endurance">
+    </label>
+    <div class="program-edit__line">
+      <span class="field__label">Weeks</span>
+      <div class="stepper" data-region="weeks">
+        <button class="stepper__btn" type="button" data-step="-1">−</button>
+        <output class="stepper__value"></output>
+        <button class="stepper__btn" type="button" data-step="1">+</button>
+      </div>
+    </div>
+    <p class="card__meta">The same week repeats for the whole period. Weights come from your last sets; you change them on the day.</p>
+  </section>
+
+  <div class="stack" data-region="days"></div>
+
+  <section class="card program-edit__errors" data-region="errors" hidden>
+    <h2>Not saved yet</h2>
+    <ul data-region="error-list"></ul>
+  </section>
+
+  <div class="program-edit__save">
+    <button class="btn btn--primary btn--block" type="button" data-action="save">Save and plan the weeks</button>
+  </div>
+</section>
+
+<template id="tpl-day">
+  <section class="card program-edit__day">
+    <div class="section-title"><h2 data-field="dayName"></h2><span class="card__meta" data-field="dayMeta"></span></div>
+    <div class="stack" data-region="workouts"></div>
+    <div class="row program-edit__add">
+      <span class="card__meta">Add</span>
+      <button class="chip" type="button" data-add="strength">Gym</button>
+      <button class="chip" type="button" data-add="mobility">Stretching</button>
+      <button class="chip" type="button" data-add="endurance">Endurance</button>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-workout">
+  <div class="program-edit__workout">
+    <div class="program-edit__line">
+      <span class="tag" data-field="kindLabel"></span>
+      <input class="input input--compact" data-input="title" maxlength="80" autocomplete="off">
+      <button class="btn btn--ghost btn--small" type="button" data-action="remove-workout">Remove</button>
+    </div>
+    <div class="program-edit__line">
+      <span class="field__label">Minutes</span>
+      <div class="stepper" data-region="minutes">
+        <button class="stepper__btn" type="button" data-step="-1">−</button>
+        <output class="stepper__value"></output>
+        <button class="stepper__btn" type="button" data-step="1">+</button>
+      </div>
+    </div>
+    <label class="program-edit__line" data-region="sport-field" hidden>
+      <span class="field__label">Sport</span>
+      <select class="input input--compact" data-input="sport">
+        <option value="ride">Ride</option><option value="run">Run</option><option value="swim">Swim</option>
+        <option value="row">Row</option><option value="walk">Walk</option><option value="hike">Hike</option>
+        <option value="ski">Ski</option><option value="other">Other</option>
+      </select>
+    </label>
+    <ul class="list" data-region="items"></ul>
+    <button class="btn btn--small" type="button" data-action="add-item"></button>
+  </div>
+</template>
+
+<template id="tpl-exercise">
+  <li class="program-edit__item">
+    <div class="program-edit__line">
+      <a class="program-edit__name" data-field="name"></a>
+      <button class="btn btn--ghost btn--small" type="button" data-action="remove" aria-label="Remove exercise">✕</button>
+    </div>
+    <div class="program-edit__numbers">
+      <div class="stepper" data-region="sets">
+        <button class="stepper__btn" type="button" data-step="-1">−</button>
+        <output class="stepper__value"></output>
+        <button class="stepper__btn" type="button" data-step="1">+</button>
+      </div>
+      <span class="card__meta">×</span>
+      <div class="stepper" data-region="amount">
+        <button class="stepper__btn" type="button" data-step="-1">−</button>
+        <output class="stepper__value"></output>
+        <button class="stepper__btn" type="button" data-step="1">+</button>
+      </div>
+    </div>
+  </li>
+</template>
+
+<template id="tpl-step">
+  <li class="program-edit__item">
+    <div class="program-edit__line">
+      <select class="input input--compact" data-input="kind" aria-label="Part">
+        <option value="warmup">Warm-up</option><option value="work">Main part</option>
+        <option value="recover">Recovery</option><option value="cooldown">Cool-down</option>
+      </select>
+      <select class="input input--compact" data-input="zone" aria-label="Zone">
+        <option value="1">Zone 1</option><option value="2">Zone 2</option><option value="3">Zone 3</option>
+        <option value="4">Zone 4</option><option value="5">Zone 5</option>
+      </select>
+      <button class="btn btn--ghost btn--small" type="button" data-action="remove" aria-label="Remove step">✕</button>
+    </div>
+    <div class="program-edit__numbers">
+      <div class="stepper" data-region="minutes">
+        <button class="stepper__btn" type="button" data-step="-1">−</button>
+        <output class="stepper__value"></output>
+        <button class="stepper__btn" type="button" data-step="1">+</button>
+      </div>
+    </div>
+  </li>
+</template>
+
+<template id="tpl-pick-sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Add exercise">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header"><h2>Add exercise</h2><button class="btn btn--ghost btn--small" type="button" data-close>Close</button></div>
+    <input class="input" type="search" autocomplete="off" placeholder="Search" data-region="pick-q" aria-label="Search exercises">
+    <ul class="list" data-region="pick-list"></ul>
+    <a class="btn btn--small" href="#/exercises/new">Add your own exercise</a>
+  </div>
+</template>
+
+<template id="tpl-pick-row">
+  <li><button class="list__item program-edit__pick" type="button"><span class="list__main"><span data-field="name"></span><span class="list__sub" data-field="sub"></span></span></button></li>
+</template>
+
+<template id="tpl-error">
+  <li data-field="text"></li>
+</template>

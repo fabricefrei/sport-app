@@ -219,7 +219,7 @@ def submit_checkin(db: Session, user: User, option: str, note: str | None) -> di
             old = base.get(pe.exercise)
             if old is None:  # an exercise that was not in today's plan: checked like in a new plan
                 lib = db.get(Exercise, pe.exercise)
-                if lib is None:
+                if lib is None or lib.owner_id not in (None, user.id):
                     raise ToolRejected(f"Unknown exercise {pe.exercise!r}. Use ids from today's session ({', '.join(base)}) "
                                        "or a library id.")
                 lifts = planning.last_lifts(db, user) if lifts is None else lifts
@@ -401,7 +401,7 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
     def search_exercises(a: Any) -> list[dict[str, Any]]:
         from app.services.exercises import search
         return [{"id": r["id"], "name": r["name"], "main_muscles": r["primary"], "equipment": r["equipment"] or "bodyweight"}
-                for r in search(db, a.query, a.muscle, a.kind, limit=25)]
+                for r in search(db, a.query, a.muscle, a.kind, limit=25, user_id=user.id)]
 
     def propose_week_plan(a: Any) -> dict[str, Any]:
         if a.confirm:

@@ -117,3 +117,35 @@ class WorkoutStepIn(BaseModel):
 
 class WorkoutEditIn(BaseModel):
     steps: list[WorkoutStepIn] = Field(min_length=1, max_length=60)
+
+
+class OwnProgramExercise(BaseModel):
+    id: str = Field(min_length=1, max_length=96)
+    sets: int = Field(ge=1, le=10)
+    reps: int | None = Field(default=None, ge=1, le=100)
+    seconds: int | None = Field(default=None, ge=1, le=600)  # under 5 s is raised to 5 (a hold the coach planned short)
+
+
+class OwnProgramStep(BaseModel):
+    kind: Literal["warmup", "work", "recover", "cooldown"] = "work"
+    zone: int = Field(ge=1, le=5)
+    minutes: int = Field(ge=1, le=600)
+
+
+class OwnProgramWorkout(BaseModel):
+    day: Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+    kind: Literal["strength", "mobility", "endurance"]
+    title: str = Field(default="", max_length=80)
+    minutes: int = Field(ge=5, le=480)
+    sport: Literal["run", "ride", "swim", "row", "walk", "hike", "ski", "other", ""] = ""
+    exercises: list[OwnProgramExercise] = Field(default_factory=list, max_length=14)
+    steps: list[OwnProgramStep] = Field(default_factory=list, max_length=30)
+
+
+class OwnProgramIn(BaseModel):
+    """A program the user writes in the editor (PUT /api/program)."""
+    name: str = Field(default="", max_length=60)
+    weeks: int = Field(ge=3, le=16)
+    goal: str = Field(default="", max_length=120)
+    workouts: list[OwnProgramWorkout] = Field(max_length=14)
+    keep_start: bool = Field(default=True, description="Changing the active program keeps its start and week count")

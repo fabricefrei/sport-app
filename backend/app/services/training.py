@@ -342,7 +342,8 @@ def edit_session(db: Session, user: User, slug: str, items: list[Any]) -> dict[s
         raise Conflict("An exercise can only be in a session once. Add a set instead.")
     current = {x["id"]: x for x in s.content.get("exercises", [])}
     new = [i for i in ids if i not in current]
-    library = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(new)))} if new else {}
+    library = {e.slug: e for e in db.scalars(select(Exercise).where(
+        Exercise.slug.in_(new), (Exercise.owner_id.is_(None)) | (Exercise.owner_id == user.id)))} if new else {}
     missing: set[str] = set()
     if s.gym_id is not None:
         missing = {m.item for m in db.scalars(select(GymMissingEquipment).where(

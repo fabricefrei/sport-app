@@ -426,7 +426,7 @@ def build_request(db: Session, user: User, today: dt.date, note: str = "", previ
                              for slug, v in planning.last_lifts(db, user).items()},
         "gym": {"name": gym.name if gym else "", "missing_equipment": sorted(missing)},
         "note_from_user": note,
-        "exercise_library": planning.catalogue(db, missing),
+        "exercise_library": planning.catalogue(db, missing, user.id),
     }
     if previous is not None:
         body["previous_program"] = brief(db, user, previous)
@@ -582,3 +582,96 @@ def block_view(db: Session, user: User, week_start: dt.date) -> dict[str, Any] |
     n, current = week_number(p, week_start), min(week_number(p, today), p.weeks + 1)
     return {"name": p.name, "week": n, "weeks": p.weeks, "done": max(0, min(p.weeks, current - 1)),
             "current": current if current <= p.weeks else 0, "past": n > p.weeks}
+
+
+# ---- a program the user writes themselves (no AI) -------------------------------------------------------
+KIND_WORDS = {"strength": "gym", "mobility": "stretching", "endurance": "endurance"}
+
+
+def draft_view(db: Session, user: User) -> dict[str, Any]:
+    """GET /api/program/draft: the active program as the editor needs it (raw numbers, exercise names), or
+    {"program": None}. Works for a program the coach wrote too: the user can change it."""
+    p = active(db, user)
+    if p is None:
+        return {"program": None}
+    d = p.data
+    slugs = {x["exercise"] for w in d.get("workouts", []) for x in w.get("exercises") or []}
+    lib = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))} if slugs else {}
+    workouts = []
+    for w in d.get("workouts", []):
+        out = {"day": w["day"], "kind": w["kind"], "title": w["title"], "minutes": w["minutes"], "sport": w.get("sport") or "",
+               "exercises": [], "steps": []}
+        for x in w.get("exercises") or []:
+            e = lib.get(x["exercise"])
+            out["exercises"].append({"id": x["exercise"], "name": e.name if e else x["exercise"],
+                                     "logging": e.logging if e else "weight_reps", "sets": x["sets"],
+                                     "reps": x.get("reps"), "seconds": x.get("hold_seconds")})
+        for st in w.get("steps") or []:
+            out["steps"].append({"kind": st.get("kind", "work"), "minutes": st["minutes"], "zone": st["zone"]})
+        workouts.append(out)
+    goals = [g["goal"] for g in d.get("goals", []) if g.get("goal")]
+    return {"program": {"name": p.name, "weeks": p.weeks, "goal": goals[0] if goals else "", "byYou": bool(d.get("by_you")),
+                        "weekOfBlock": week_number(p, clock.today()), "workouts": workouts}}
+
+
+def save_own(db: Session, user: User, body: Any, today: dt.date | None = None) -> Program:
+    """Save the program the user wrote in the editor as the active one and plan its weeks (no AI, no coach texts).
+    Checked like the coach's: the library (the user's own exercises included), the shape of each workout, at most
+    three a day. The user's own days and time limits are not checked: it is their plan. Changing the active
+    program keeps its start, so the week count goes on; a new one starts this Monday."""
+    from app.ai.tools import ToolArgumentError, validate_args
+
+    today = today or clock.today()
+    problems: list[str] = []
+    slugs = {x.id for w in body.workouts for x in w.exercises}
+    lib = {e.slug: e for e in db.scalars(select(Exercise).where(
+        Exercise.slug.in_(slugs), (Exercise.owner_id.is_(None)) | (Exercise.owner_id == user.id)))} if slugs else {}
+    problems += [f"Unknown exercise {s}." for s in sorted(slugs - set(lib))]
+    for name in DAYS:
+        if sum(1 for w in body.workouts if w.day == name) > 3:
+            problems.append(f"{name.capitalize()}: at most 3 workouts on one day.")
+    workouts = []
+    for w in body.workouts:
+        item: dict[str, Any] = {"day": w.day, "kind": w.kind, "title": w.title.strip() or KIND_WORDS[w.kind].capitalize(),
+                                "minutes": w.minutes, "summary": ""}
+        if w.kind == "endurance":
+            item["sport"] = w.sport or "other"
+            item["steps"] = [{"kind": st.kind, "zone": st.zone, "minutes": st.minutes} for st in w.steps]
+            if not w.steps:
+                problems.append(f"{item['title']} ({w.day}): add at least one step.")
+        else:
+            item["exercises"] = []
+            for x in w.exercises:
+                e = lib.get(x.id)
+                timed = e is not None and e.logging == "seconds"
+                item["exercises"].append({"exercise": x.id, "sets": x.sets, "why": "-",
+                                          **({"hold_seconds": max(5, x.seconds or (e.defaults or {}).get("seconds") or 30)}
+                                             if timed else {"reps": x.reps or 10})})
+            if not w.exercises:
+                problems.append(f"{item['title']} ({w.day}): add at least one exercise.")
+        workouts.append(item)
+    if not workouts:
+        problems.append("Add at least one workout.")
+    if problems:
+        raise ToolRejected("\n".join(problems[:10]))
+    kinds = [w["kind"] for w in workouts]
+    split = ", ".join(f"{kinds.count(k)} {KIND_WORDS[k]}" for k in ("strength", "endurance", "mobility") if k in kinds)
+    goal = body.goal.strip() or "Train the week you planned"
+    try:
+        args = validate_args("propose_program", {
+            "name": body.name.strip() or "Your program", "weeks": body.weeks, "summary": "Your own program.",
+            "goals": [{"goal": goal[:120]}], "split": split[:60], "split_reason": "Set up by you.",
+            "progression": "You decide the weights; the app shows last time.", "workouts": workouts, "confirm": True})
+    except ToolArgumentError as err:
+        raise ToolRejected(str(err).split("\n", 1)[-1]) from err
+    for w in args.workouts:  # the editor has no reasons per exercise: a blank one (stripped to "") shows none
+        for x in w.exercises or []:
+            x.why = " "
+    old = active(db, user)
+    p = save(db, user, args, today)
+    p.data = {**p.data, "by_you": True}
+    if old is not None and body.keep_start and ends_on(old) > today:
+        p.starts_on = old.starts_on
+    db.commit()
+    fill_block(db, user, p, today)
+    return p

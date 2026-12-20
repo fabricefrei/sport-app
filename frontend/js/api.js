@@ -68,6 +68,9 @@ export const api = {
   // Profile and availability
   getProfile: () => get('/profile'),
   getProgram: () => get('/program'),
+  // The program as the editor needs it, and saving one written by hand (plans its weeks, no AI).
+  getProgramDraft: () => get('/program/draft'),
+  saveOwnProgram: (body) => put('/program', body),
   getAvailability: () => get('/profile/availability'),
   // The goal in the user's own words. Returns the profile.
   saveProfile: (statement) => put('/profile', { statement }),
@@ -125,6 +128,13 @@ export const api = {
   getAllExerciseMedia: (ids = []) => get(`/exercises/media${ids.length ? `?ids=${ids.map(id).join(',')}` : ''}`),
   // Library search: { q, muscle, kind } → [{ id, name, kind, primary, equipment, drawing }]
   searchExercises: (query = {}) => get(`/exercises?${new URLSearchParams(query)}`),
+  // Own exercises (only this account sees them): { name, category, logging, sides, pattern, equipment, primary,
+  // secondary, what, how }. Deleting one that is in a plan or a log hides it instead.
+  createExercise: (body) => post('/exercises', body),
+  updateExercise: (exerciseId, body) => put(`/exercises/${id(exerciseId)}`, body),
+  deleteExercise: (exerciseId) => del(`/exercises/${id(exerciseId)}`),
+  // Used but not in the shared library (own exercises, swaps by name); first account only, 409 for others.
+  getUnlistedExercises: () => get('/exercises/unlisted'),
 
   // Activities and own sports
   getActivityWeeks: () => get('/activities/weeks'),

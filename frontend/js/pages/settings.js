@@ -54,8 +54,8 @@ export async function init(root, params = []) {
     save({ mode: b.dataset.mode });
     showMode();
     showToast(state.aiMode === 'manual'
-      ? 'Manual mode: all AI features are off. Coach, check-ins and suggestions are hidden.'
-      : 'AI coach is on again.');
+      ? 'Without coach: all AI features are off, nothing is deleted. Plan in Me › Your program.'
+      : 'The coach is on again.');
   }));
   showMode();
 

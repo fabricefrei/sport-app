@@ -1,9 +1,9 @@
-from fastapi import APIRouter, BackgroundTasks, Response
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Response
 
 import datetime as dt
 
 from app.api.deps import CurrentUser, DbDep
-from app.schemas.training import FeelIn, FinishIn, PlanIn, SessionEditIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
+from app.schemas.training import OwnProgramIn, FeelIn, FinishIn, PlanIn, SessionEditIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
 from app.services import clock, coach_ai, planning, programs
 from app.services import plan as svc
 from app.services import training
@@ -30,6 +30,24 @@ def generate_plan(body: PlanIn, db: DbDep, user: CurrentUser, tasks: BackgroundT
 @router.get("/program")
 def get_program(db: DbDep, user: CurrentUser):
     """The training program the weeks are filled from, for Me › Your program. {"program": null} without one."""
+    return programs.view(db, user)
+
+
+@router.get("/program/draft")
+def get_program_draft(db: DbDep, user: CurrentUser):
+    """The active program as the editor needs it (raw numbers, exercise names). {"program": null} without one."""
+    return programs.draft_view(db, user)
+
+
+@router.put("/program")
+def put_program(body: OwnProgramIn, db: DbDep, user: CurrentUser):
+    """Save a program the user wrote themselves and plan its weeks (no AI). 422 lists what is wrong."""
+    from app.ai.planner import ToolRejected
+
+    try:
+        programs.save_own(db, user, body)
+    except ToolRejected as err:
+        raise HTTPException(status_code=422, detail=str(err)) from err
     return programs.view(db, user)
 
 

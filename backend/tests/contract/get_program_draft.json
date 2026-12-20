@@ -1,0 +1,312 @@
+{
+  "program": {
+    "name": "Base and VO2max",
+    "weeks": 6,
+    "goal": "Raise VO2max",
+    "byYou": false,
+    "weekOfBlock": 3,
+    "workouts": [
+      {
+        "day": "mon",
+        "kind": "strength",
+        "title": "Full body A",
+        "minutes": 55,
+        "sport": "",
+        "exercises": [
+          {
+            "id": "squat",
+            "name": "Back squat",
+            "logging": "weight_reps",
+            "sets": 4,
+            "reps": 6,
+            "seconds": null
+          },
+          {
+            "id": "rdl",
+            "name": "Romanian deadlift",
+            "logging": "weight_reps",
+            "sets": 3,
+            "reps": 8,
+            "seconds": null
+          },
+          {
+            "id": "row",
+            "name": "Seated cable row",
+            "logging": "weight_reps",
+            "sets": 3,
+            "reps": 10,
+            "seconds": null
+          },
+          {
+            "id": "incline",
+            "name": "Incline dumbbell press",
+            "logging": "weight_reps",
+            "sets": 3,
+            "reps": 10,
+            "seconds": null
+          },
+          {
+            "id": "pallof",
+            "name": "Pallof press",
+            "logging": "weight_reps",
+            "sets": 3,
+            "reps": 10,
+            "seconds": null
+          },
+          {
+            "id": "facepull",
+            "name": "Face pull",
+            "logging": "weight_reps",
+            "sets": 3,
+            "reps": 15,
+            "seconds": null
+          }
+        ],
+        "steps": []
+      },
+      {
+        "day": "tue",
+        "kind": "endurance",
+        "title": "VO2max intervals 5 × 4 min",
+        "minutes": 45,
+        "sport": "run",
+        "exercises": [],
+        "steps": [
+          {
+            "kind": "warmup",
+            "minutes": 12,
+            "zone": 2
+          },
+          {
+            "kind": "work",
+            "minutes": 4,
+            "zone": 5
+          },
+          {
+            "kind": "recover",
+            "minutes": 3,
+            "zone": 1
+          },
+          {
+            "kind": "work",
+            "minutes": 4,
+            "zone": 5
+          },
+          {
+            "kind": "recover",
+            "minutes": 3,
+            "zone": 1
+          },
+          {
+            "kind": "work",
+            "minutes": 4,
+            "zone": 5
+          },
+          {
+            "kind": "recover",
+            "minutes": 3,
+            "zone": 1
+          },
+          {
+            "kind": "work",
+            "minutes": 4,
+            "zone": 5
+          },
+          {
+            "kind": "recover",
+            "minutes": 3,
+            "zone": 1
+          },
+          {
+            "kind": "work",
+            "minutes": 4,
+            "zone": 5
+          },
+          {
+            "kind": "cooldown",
+            "minutes": 8,
+            "zone": 1
+          }
+        ]
+      },
+      {
+        "day": "tue",
+        "kind": "mobility",
+        "title": "Evening stretch",
+        "minutes": 10,
+        "sport": "",
+        "exercises": [],
+        "steps": []
+      },
+      {
+        "day": "thu",
+        "kind": "endurance",
+        "title": "Easy ride · Zone 2",
+        "minutes": 60,
+        "sport": "",
+        "exercises": [],
+        "steps": []
+      },
+      {
+        "day": "thu",
+        "kind": "mobility",
+        "title": "Hips and upper back",
+        "minutes": 12,
+        "sport": "",
+        "exercises": [],
+        "steps": []
+      },
+      {
+        "day": "fri",
+        "kind": "strength",
+        "title": "Full body B",
+        "minutes": 55,
+        "sport": "",
+        "exercises": [
+          {
+            "id": "squat",
+            "name": "Back squat",
+            "logging": "weight_reps",
+            "sets": 4,
+            "reps": 6,
+            "seconds": null
+          },
+          {
+            "id": "rdl",
+            "name": "Romanian deadlift",
+            "logging": "weight_reps",
+            "sets": 3,
+            "reps": 8,
+            "seconds": null
+          },
+          {
+            "id": "row",
+            "name": "Seated cable row",
+            "logging": "weight_reps",
+            "sets": 3,
+            "reps": 10,
+            "seconds": null
+          },
+          {
+            "id": "incline",
+            "name": "Incline dumbbell press",
+            "logging": "weight_reps",
+            "sets": 3,
+            "reps": 10,
+            "seconds": null
+          },
+          {
+            "id": "pallof",
+            "name": "Pallof press",
+            "logging": "weight_reps",
+            "sets": 3,
+            "reps": 10,
+            "seconds": null
+          },
+          {
+            "id": "facepull",
+            "name": "Face pull",
+            "logging": "weight_reps",
+            "sets": 3,
+            "reps": 15,
+            "seconds": null
+          }
+        ],
+        "steps": []
+      },
+      {
+        "day": "sun",
+        "kind": "endurance",
+        "title": "Long ride · Zone 2",
+        "minutes": 105,
+        "sport": "ride",
+        "exercises": [],
+        "steps": [
+          {
+            "kind": "warmup",
+            "minutes": 15,
+            "zone": 1
+          },
+          {
+            "kind": "work",
+            "minutes": 40,
+            "zone": 2
+          },
+          {
+            "kind": "recover",
+            "minutes": 2,
+            "zone": 1
+          },
+          {
+            "kind": "work",
+            "minutes": 38,
+            "zone": 2
+          },
+          {
+            "kind": "cooldown",
+            "minutes": 10,
+            "zone": 1
+          }
+        ]
+      },
+      {
+        "day": "sun",
+        "kind": "mobility",
+        "title": "Post-ride stretch",
+        "minutes": 15,
+        "sport": "",
+        "exercises": [
+          {
+            "id": "hipflexor",
+            "name": "Kneeling hip-flexor stretch",
+            "logging": "seconds",
+            "sets": 2,
+            "reps": null,
+            "seconds": 45
+          },
+          {
+            "id": "pigeon",
+            "name": "Pigeon pose",
+            "logging": "seconds",
+            "sets": 2,
+            "reps": null,
+            "seconds": 45
+          },
+          {
+            "id": "thoracic",
+            "name": "Open-book thoracic rotation",
+            "logging": "seconds",
+            "sets": 2,
+            "reps": null,
+            "seconds": 8
+          },
+          {
+            "id": "chin",
+            "name": "Chin tucks",
+            "logging": "seconds",
+            "sets": 2,
+            "reps": null,
+            "seconds": 3
+          },
+          {
+            "id": "pec",
+            "name": "Doorway chest stretch",
+            "logging": "seconds",
+            "sets": 2,
+            "reps": null,
+            "seconds": 30
+          },
+          {
+            "id": "child",
+            "name": "Child’s pose with side reach",
+            "logging": "seconds",
+            "sets": 2,
+            "reps": null,
+            "seconds": 60
+          }
+        ],
+        "steps": []
+      }
+    ]
+  }
+}

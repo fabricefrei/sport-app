@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { showToast } from '../components/toast.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
 import { renderExerciseVisual } from '../components/exercise-visual.js';
 import { $, fill, renderList } from '../utils/dom.js';
@@ -40,6 +41,27 @@ export async function init(root, params) {
     ...a, sub: [a.equipment || 'Body weight', a.video ? 'video' : ''].filter(Boolean).join(' · '),
   })), (el, a) => { $(el, 'a').href = `#/exercise/${encodeURIComponent(a.id)}`; });
   $(root, '[data-region="alternatives-box"]').hidden = !details.alternatives.length;
+
+  // Own exercise: change it, or remove it (asks once more on the same button; one in a plan or a log is only
+  // hidden from the library, so old sessions keep their names).
+  if (details.own) {
+    $(root, '[data-region="own-actions"]').hidden = false;
+    $(root, '[data-region="edit-own"]').href = `#/exercises/edit/${encodeURIComponent(id)}`;
+    const remove = $(root, '[data-action="delete-own"]');
+    remove.addEventListener('click', async () => {
+      if (remove.dataset.armed !== 'yes') {
+        remove.dataset.armed = 'yes';
+        remove.textContent = 'Tap again to remove';
+        return;
+      }
+      try {
+        await api.deleteExercise(id);
+        location.hash = '#/exercises';
+      } catch (error) {
+        showToast(error.message || 'Could not remove it.');
+      }
+    });
+  }
 
   renderList($(root, '[data-region="muscles"]'), 'tpl-muscle',
     [...media.primary, ...media.secondary].map((muscle) => ({ muscle })),
