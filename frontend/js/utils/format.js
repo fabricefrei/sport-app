@@ -26,6 +26,14 @@ export function setsText(x, load) {
   return `${count} · ${x.bodyweight ? '+' : ''}${known.join('/')} kg`;
 }
 
+// One planned exercise in a line, the way Preview and Today show it: holds in seconds, no kg where none belongs.
+export function targetText(x) {
+  if (x.hold) return x.seconds || x.reps ? `${x.sets} × ${x.seconds ? `${x.seconds} s` : x.reps}` : x.hold;
+  if (x.load === 'none') return setsText(x, () => '');
+  const added = x.load === 'added' || (!x.load && x.bodyweight);
+  return setsText(x, (w) => (w != null ? `${added ? '+' : ''}${formatWeight(w)}` : added ? 'bodyweight' : 'find your weight'));
+}
+
 export function escapeHtml(text) {
   return String(text)
     .replaceAll('&', '&amp;')

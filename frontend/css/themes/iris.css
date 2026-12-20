@@ -35,8 +35,8 @@
   --section-color: var(--text);
 
   --radius-sm: 12px;
-  --radius: 20px;
-  --radius-lg: 26px;
+  --radius: 22px;
+  --radius-lg: 28px;
   --shadow: 0 2px 4px rgba(28, 26, 46, 0.04), 0 8px 24px rgba(88, 71, 194, 0.08);
 
   --muscle-base: #E1DEF0;
@@ -45,5 +45,7 @@
   --figure-bg: #F1F0F9;
   --figure-far: #EBE9F5;
   --figure-floor: #D9D6EA;
+  --hero-from: #E3DDFF;
+  --hero-to: #FBE3F0;
   --hr-line: #1C1A2E;
 }

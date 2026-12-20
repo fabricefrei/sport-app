@@ -1,5 +1,6 @@
-// Today: one fixed phone screen. Week ring, the next session of any kind (or what to do to get a plan),
-// and a check-in row.
+// Today: one fixed phone screen (redesign 2026-12-20). The week in one line, the one next session of any kind as
+// a hero card with its first exercises (or what to do to get a plan), tomorrow in a line, and the check-ins folded
+// behind "Feel different than planned?".
 // Strong and Weak adjust at once; Short on time and Sore open a small sheet first.
 import { api } from '../api.js';
 import { getActive, elapsed } from '../active-session.js';
@@ -8,7 +9,7 @@ import { showToast } from '../components/toast.js';
 import { openSheet } from '../components/sheet.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
-import { formatDay, KIND_LABEL, setupHint, startLink } from '../utils/format.js';
+import { formatDay, KIND_LABEL, setupHint, startLink, targetText } from '../utils/format.js';
 
 const MOODS = [
   { id: 'strong', label: 'Strong', icon: '↑' },
@@ -59,29 +60,29 @@ export async function init(root) {
   const now = new Date();
   const hour = now.getHours();
   const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+  const block = week.block && !week.block.past ? week.block : null;
   fill(root, {
     date: now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
     greeting: `Good ${part}, ${me.user.displayName}`,
-    weekDone: total ? `${done} of ${total} sessions done` : 'No sessions yet',
-    // Only news belongs here; the program's split is on the Plan's program strip and Your program.
+    weekDone: [block ? `Week ${block.week} of ${block.weeks}` : 'This week',
+      total ? `${done} of ${total} done` : 'nothing planned yet'].join(' · '),
+    // Only news belongs here; the program's split is on Your program.
     weekNote: week.stale ? 'Your goal or week changed since this plan was made. Plan again under Plan.' : '',
   });
   $(root, '[data-field="weekNote"]').hidden = !week.stale;
-  $(root, '[data-region="ring-fill"]').style.setProperty('--done', String(total ? Math.round((done / total) * 100) : 0));
-  $(root, '[data-region="ring"]').setAttribute('aria-label', `${done} of ${total} sessions done this week`);
 
-  renderList($(root, '[data-region="strip"]'), 'tpl-strip-day', week.days, (el, day) => {
-    if (day.today) el.classList.add('is-today');
-    const main = day.sessions.find((s) => s.kind !== 'mobility') ?? day.sessions[0];
-    const dot = $(el, '.focus__day-dot');
-    if (main) dot.classList.add(`focus__day-dot--${main.kind}`, `is-${main.status}`);
-    else dot.classList.add('focus__day-dot--rest');
-    el.title = day.sessions.map((s) => s.title).join(', ') || 'Rest';
-    // A day opens the Plan scrolled to it.
-    const open = () => { location.hash = `#/plan/0/${day.id}`; };
-    el.addEventListener('click', open);
-    el.addEventListener('keydown', (event) => { if (event.key === 'Enter') open(); });
-  });
+  // Tomorrow in one line, so the day after needs no trip to the Plan.
+  const tomorrowDay = week.days[todayAt + 1];
+  const tomorrowText = !tomorrowDay ? '' : tomorrowDay.sessions.filter((s) => s.status !== 'moved').map((s) => s.title).join(' + ') || 'Rest day';
+  fill(root, { tomorrow: tomorrowText && week.planned ? `Tomorrow: ${tomorrowText}` : '' });
+  $(root, '[data-field="tomorrow"]').hidden = !(tomorrowText && week.planned);
+
+  const lines = $(root, '[data-region="list"]');
+  const showLines = (items) => {
+    const shownItems = items.slice(0, 6);
+    if (items.length > 6) shownItems.push({ name: `+ ${items.length - 6} more`, target: '' });
+    renderList(lines, 'tpl-next-line', shownItems);
+  };
 
   // What the big card says when there is no session to show: { tag, title, summary, link: [label, href], plan: label }
   const manual = state.aiMode === 'manual';
@@ -89,7 +90,8 @@ export async function init(root) {
     const tagEl = $(root, '[data-region="next-tag"]');
     tagEl.textContent = tag;
     tagEl.className = 'tag tag--neutral';
-    fill(root, { meta: '', title, summary, list: '' });
+    fill(root, { meta: '', title, summary });
+    renderList(lines, 'tpl-next-line', []);
     start.hidden = !link;
     if (link) [start.textContent, start.href] = link;
     planButton.hidden = !plan;
@@ -159,8 +161,10 @@ export async function init(root) {
       meta: `${detail.minutes} min${detail.gym ? ` · ${detail.gym}` : ''}`,
       title: detail.title,
       summary: detail.summary,
-      list: isWorkout ? detail.steps.map((x) => x.label).join(' · ') : detail.exercises.map((e) => e.name).join(' · '),
     });
+    showLines(isWorkout
+      ? detail.steps.map((x) => ({ name: x.label, target: `${x.minutes} min${x.zone ? ` · Z${x.zone}` : ''}` }))
+      : detail.exercises.map((e) => ({ name: e.name, target: targetText(e) })));
     planButton.hidden = true;
     start.hidden = false;
     if (isDone) {
@@ -191,12 +195,21 @@ export async function init(root) {
     fill(region, { adjustedTitle: result.title, adjustedWhy: result.why ?? '' });
     renderList($(region, '[data-region="changes"]'), 'tpl-change-item', result.changes.map((text) => ({ text })));
     region.hidden = false;
+    moods.hidden = false;
     $(root, '.focus').classList.add('is-adjusted');
     fitCard(card);
     showToast('The coach adjusted today’s session.');
   };
 
-  renderList($(root, '[data-region="moods"]'), 'tpl-mood', MOODS, (el, mood) => {
+  const feel = $(root, '[data-action="feel"]');
+  const moods = $(root, '[data-region="moods"]');
+  feel.addEventListener('click', () => {
+    moods.hidden = !moods.hidden;
+    feel.setAttribute('aria-expanded', String(!moods.hidden));
+    fitCard(card);
+  });
+
+  renderList(moods, 'tpl-mood', MOODS, (el, mood) => {
     el.addEventListener('click', async () => {
       // Tapping the selected check-in again takes it back.
       if (el.classList.contains('is-selected')) {

@@ -70,7 +70,7 @@
 
         <table class="sets">
           <thead>
-            <tr><th scope="col">Set</th><th scope="col">kg</th><th scope="col" data-region="reps-head">Reps</th><th scope="col"><span class="visually-hidden">Done</span></th></tr>
+            <tr><th scope="col">Set</th><th scope="col" class="sets__last-head">Last</th><th scope="col">kg</th><th scope="col" data-region="reps-head">Reps</th><th scope="col"><span class="visually-hidden">Done</span></th></tr>
           </thead>
           <tbody data-region="sets"></tbody>
         </table>
@@ -97,6 +97,7 @@
 <template id="tpl-set-row">
   <tr class="sets__row">
     <td class="sets__num" data-field="num"></td>
+    <td class="sets__last" data-field="lastSet"></td>
     <td><input class="input input--compact sets__input" type="number" inputmode="decimal" step="0.5" aria-label="Weight in kg" data-input="weight"></td>
     <td><input class="input input--compact sets__input" type="number" inputmode="numeric" aria-label="Reps" data-input="reps"></td>
     <td><button class="btn btn--icon btn--small sets__check" type="button" aria-label="Mark set done">

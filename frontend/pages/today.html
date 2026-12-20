@@ -1,29 +1,28 @@
 <section class="page focus">
   <header class="focus__head">
-    <p class="page__eyebrow" data-field="date"></p>
-    <h1 class="focus__greeting" data-field="greeting"></h1>
+    <div>
+      <p class="page__eyebrow" data-field="date"></p>
+      <h1 class="focus__greeting" data-field="greeting"></h1>
+    </div>
+    <button class="coach-pill" type="button" data-open-coach data-ai>
+      <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#sparkles"/></svg>Coach
+    </button>
   </header>
 
-  <section class="focus__week" aria-label="This week">
-    <svg class="focus__ring" viewBox="0 0 64 64" role="img" data-region="ring">
-      <circle class="focus__ring-track" cx="32" cy="32" r="27"/>
-      <circle class="focus__ring-fill" cx="32" cy="32" r="27" pathLength="100" data-region="ring-fill"/>
-    </svg>
-    <div class="focus__week-text">
-      <strong data-field="weekDone"></strong>
-      <span class="card__meta" data-field="weekNote"></span>
-    </div>
-    <ol class="focus__strip" data-region="strip"></ol>
-  </section>
+  <!-- The week in one line (redesign 2026-12-20): the week of the program and the shared count from /plan/week. -->
+  <a class="focus__week" href="#/plan" aria-label="This week">
+    <strong data-field="weekDone"></strong>
+    <span class="focus__week-note" data-field="weekNote"></span>
+  </a>
 
-  <article class="focus__next">
+  <article class="focus__next hero">
     <div class="row row--between">
       <span class="tag" data-region="next-tag"></span>
       <span class="card__meta" data-field="meta"></span>
     </div>
     <h2 class="focus__title" data-field="title"></h2>
     <p class="focus__why" data-field="summary"></p>
-    <p class="focus__list" data-field="list"></p>
+    <ul class="focus__list" data-region="list"></ul>
 
     <div class="focus__adjusted" data-region="adjusted" data-ai hidden>
       <div class="row row--between">
@@ -66,18 +65,21 @@
     <button class="btn btn--primary btn--block focus__start" type="button" data-action="plan" hidden>Plan my week</button>
   </article>
 
+  <p class="focus__tomorrow" data-field="tomorrow"></p>
+
+  <!-- Hardly used, so folded away: one row that opens the four check-ins. -->
   <section class="focus__checkin" data-ai>
-    <h2 class="focus__label">How do you feel?</h2>
-    <div class="focus__moods" data-region="moods"></div>
+    <button class="focus__feel" type="button" data-action="feel" aria-expanded="false">
+      <span>Feel different than planned?</span>
+      <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg>
+    </button>
+    <div class="focus__moods" data-region="moods" hidden></div>
   </section>
 
 </section>
 
-<template id="tpl-strip-day">
-  <li class="focus__day" role="link" tabindex="0">
-    <span class="focus__day-name" data-field="day"></span>
-    <span class="focus__day-dot"></span>
-  </li>
+<template id="tpl-next-line">
+  <li class="focus__line"><span class="focus__line-name" data-field="name"></span><span class="focus__line-target" data-field="target"></span></li>
 </template>
 
 <template id="tpl-mood">

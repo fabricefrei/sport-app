@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
-import { setAiMode, setAiProvider, setBodyMap, setCoachDrawings, setTheme, state } from '../state.js';
+import { setAiMode, setAiProvider, setBodyMap, setCoachDrawings, setMode, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
 const DEFAULT_MODEL = { anthropic: 'claude-sonnet-5-5', 'self-hosted': 'qwen3:14b' };
@@ -69,6 +69,16 @@ export async function init(root, params = []) {
   themeButtons.forEach((b) => b.addEventListener('click', () => {
     setTheme(b.dataset.value);
     showTheme();
+
+  // Light, dark or like the phone (per device); every theme has a dark version.
+  const modeButtons = $$(root, '[data-mode-choice]');
+  const showModeChoice = () => modeButtons.forEach((b) => {
+    const on = state.mode === b.dataset.modeChoice;
+    b.classList.toggle('is-selected', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+  modeButtons.forEach((b) => b.addEventListener('click', () => { setMode(b.dataset.modeChoice); showModeChoice(); }));
+  showModeChoice();
   }));
   showTheme();
 

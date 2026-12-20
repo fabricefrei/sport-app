@@ -1,25 +1,74 @@
+<!-- Progress (redesign 2026-12-20): the program's goals first, then four tiles (strength, endurance, consistency,
+     body) and two rows. Each tile opens its own screen (#/progress/<section>) with the cards behind it. -->
 <section class="page goals">
-  <header class="page__header">
+  <header class="page__header goals__head" data-home>
     <div>
       <p class="page__eyebrow">Measured against your goal</p>
       <h1>Progress</h1>
     </div>
+    <button class="coach-pill" type="button" data-open-coach data-ai>
+      <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#sparkles"/></svg>Coach
+    </button>
+  </header>
+  <header class="page__header" data-detail hidden>
+    <div>
+      <a class="back-link" href="#/progress">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Progress</span>
+      </a>
+      <h1 data-field="detailTitle"></h1>
+    </div>
   </header>
 
-  <!-- The program's goals with where you stand now, then the coach's reading of the week: the answer first. -->
-  <section class="card" data-region="pgoals-card" hidden>
-    <div class="section-title"><h2>Goals of your program</h2><a class="btn btn--ghost btn--small" href="#/program">Program</a></div>
+  <!-- The program's goals with where you stand now: the answer first. -->
+  <section class="hero" data-region="pgoals-card" data-home hidden>
+    <a class="hero__tag goals__program-link" href="#/program">Goals of your program</a>
     <ul class="pgoals" data-region="pgoals"></ul>
   </section>
 
-  <section class="card" data-ai data-region="review-card">
-    <div class="section-title"><h2>Coach’s weekly check</h2><span class="card__meta" data-field="reviewDate"></span></div>
+  <nav class="goals__tiles" data-home aria-label="Your progress">
+      <a class="goals__tile" href="#/progress/strength" data-tile="strength">
+        <span class="goals__tile-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#barbell"/></svg></span>
+        <span class="goals__tile-label">Strength</span>
+        <strong class="goals__tile-value" data-field="strengthValue"></strong>
+        <span class="goals__tile-note" data-field="strengthNote"></span>
+      </a>
+      <a class="goals__tile" href="#/progress/endurance" data-tile="endurance">
+        <span class="goals__tile-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#heart-rate-monitor"/></svg></span>
+        <span class="goals__tile-label">Endurance</span>
+        <strong class="goals__tile-value" data-field="enduranceValue"></strong>
+        <span class="goals__tile-note" data-field="enduranceNote"></span>
+      </a>
+      <a class="goals__tile" href="#/progress/consistency" data-tile="consistency">
+        <span class="goals__tile-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#flame"/></svg></span>
+        <span class="goals__tile-label">Consistency</span>
+        <strong class="goals__tile-value" data-field="consistencyValue"></strong>
+        <span class="goals__tile-note" data-field="consistencyNote"></span>
+      </a>
+      <a class="goals__tile" href="#/progress/body" data-tile="body">
+        <span class="goals__tile-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#scale"/></svg></span>
+        <span class="goals__tile-label">Body</span>
+        <strong class="goals__tile-value" data-field="bodyValue"></strong>
+        <span class="goals__tile-note" data-field="bodyNote"></span>
+      </a>
+  </nav>
+
+  <nav class="card goals__rows" data-home aria-label="More">
+    <ul class="lrows">
+      <li><a class="lrow" href="#/progress/muscles"><span class="lrow__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#list-check"/></svg></span><span class="lrow__text"><span class="lrow__title">Sets this week</span><span class="lrow__meta" data-field="musclesNote"></span></span><svg class="icon lrow__chev" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-right"/></svg></a></li>
+      <li data-ai data-region="review-row"><a class="lrow" href="#/progress/review"><span class="lrow__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#sparkles"/></svg></span><span class="lrow__text"><span class="lrow__title">Coach’s weekly check</span><span class="lrow__meta" data-field="reviewNote"></span></span><svg class="icon lrow__chev" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-right"/></svg></a></li>
+      <li><a class="lrow" href="#/activities"><span class="lrow__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#run"/></svg></span><span class="lrow__text"><span class="lrow__title">All activities</span><span class="lrow__meta">Everything you did, with recordings</span></span><svg class="icon lrow__chev" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-right"/></svg></a></li>
+    </ul>
+  </nav>
+
+  <section class="card" data-ai data-region="review-card" data-sec="review">
+    <div class="section-title"><h2>This week</h2><span class="card__meta" data-field="reviewDate"></span></div>
     <ul class="goals__review" data-region="review"></ul>
   </section>
 
-  <div class="goals__grid" data-region="goals"></div>
+  <div class="goals__grid" data-region="goals" data-sec="strength endurance"></div>
 
-  <section class="card bw" data-region="body-weight">
+  <section class="card bw" data-region="body-weight" data-sec="body">
     <div class="section-title"><h2>Body weight</h2><button class="btn btn--ghost btn--small" type="button" data-action="bw-open">Add or edit</button></div>
     <div class="bw__now" data-region="bw-now" hidden>
       <strong class="bw__value"><span data-field="kg"></span> <span class="bw__unit">kg</span></strong>
@@ -33,8 +82,8 @@
     <p class="card__meta" data-region="bw-empty" hidden>Optional, for pull-ups, dips and push-ups.</p>
   </section>
 
-  <div class="grid-2">
-    <section class="card">
+  <div class="stack" data-sec="muscles strength consistency">
+    <section class="card" data-sec="muscles strength">
       <div class="section-title"><h2>Sets this week</h2><span class="card__meta" data-field="setsGoal">Goal: every bar in its box</span></div>
       <div class="goals__status" aria-hidden="true">
         <span class="s-under">Below</span><span class="s-good">In range</span><span class="s-over">Over</span>
@@ -43,21 +92,14 @@
       <p class="card__meta" data-field="focusNote" data-region="focus-note"></p>
     </section>
 
-    <section class="card">
+    <section class="card" data-sec="consistency">
       <div class="section-title"><h2>Consistency</h2><span class="card__meta" data-field="consistency"></span></div>
-      <div class="goals__cal-head" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-      <div class="goals__calendar" data-region="calendar" role="img" aria-label="Sessions over the last four weeks"></div>
-      <div class="goals__cal-legend">
-        <span class="goals__key goals__key--strength">Gym</span>
-        <span class="goals__key goals__key--endurance">Endurance</span>
-        <span class="goals__key goals__key--mobility">Stretch</span>
-        <span class="goals__key goals__key--other">Sports</span>
-        <span class="goals__key goals__key--missed">Missed</span>
-      </div>
+      <!-- One line per week (the owner did not want a calendar grid): sessions done of those planned. -->
+      <ul class="goals__weeks" data-region="cons-weeks"></ul>
     </section>
   </div>
 
-  <section class="card" data-region="endurance">
+  <section class="card" data-region="endurance" data-sec="endurance">
     <div class="section-title"><h2>Endurance</h2><span class="card__meta">Last 12 weeks</span></div>
     <ul class="etrend" data-region="trends"></ul>
     <p class="card__meta" data-region="trends-empty" hidden>Shows once two recorded workouts of the same kind exist.</p>
@@ -72,7 +114,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" data-sec="consistency">
     <div class="section-title"><h2>Past workouts</h2><a class="btn btn--ghost btn--small" href="#/activities">See all</a></div>
     <ul class="goals__past" data-region="past"></ul>
     <p class="card__meta" data-region="past-empty" hidden>Nothing finished yet. See all to upload a recording.</p>
@@ -100,8 +142,12 @@
   </li>
 </template>
 
-<template id="tpl-cal-day">
-  <span class="goals__day"></span>
+<template id="tpl-cons-week">
+  <li class="goals__week">
+    <span class="goals__week-label" data-field="label"></span>
+    <span class="pbar"><span class="pbar__fill"></span></span>
+    <span class="goals__week-count" data-field="count"></span>
+  </li>
 </template>
 
 <template id="tpl-past">
