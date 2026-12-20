@@ -149,6 +149,7 @@ sport-app/
 │
 ├── android/                      Android app: a native shell that opens the web app from your server (see android/README.md)
 ├── .github/workflows/android.yml Builds the APK and puts it on the "android" release
+├── .github/workflows/images.yml  Builds and publishes both server images on every change to main
 │
 ├── docs/
 │   ├── architecture.md           Components, data flow, data model
@@ -336,18 +337,20 @@ tailscale serve --bg 443 http://localhost:8080
 
 On start the api runs the migrations, then creates `APP_USER` if the app has no account at all yet (a changed `APP_USER` later adds nothing; without it, the start screen offers Sign up once). The user starts empty: the first screen asks for the goal and the training days, and the coach plans from that. "Start over" in Settings (or `docker compose exec api python -m app.cli clear-data <user>`) deletes a user's training data. Later starts leave the data alone. Open http://localhost:8080 on the NAS, or the Tailscale HTTPS address from your phone. With `COOKIE_SECURE=true` (the default) sign-in works over HTTPS and on localhost; set it to `false` only to test over plain HTTP on another address. More users: Settings › Account › Other accounts in the app, or `docker compose exec api python -m app.cli create-user <name> --name "<Name>"`. List and delete accounts: `python -m app.cli list-users`, `python -m app.cli delete-user <name>` (asks to type the name again; deletes the account with all its data).
 
-### Straight from GitHub, without copying files
+### Ready-made images, without copying files
 
-Docker can build the images from the repository itself, so a NAS needs only a compose file and a `.env`. In `docker-compose.yml`, replace each `context: .` with the repository address and branch, and keep the rest:
+On every change to `main`, a GitHub Action (`.github/workflows/images.yml`) builds both images and publishes them as `ghcr.io/fabricefrei/sport-app-api:latest` and `ghcr.io/fabricefrei/sport-app-web:latest`. A NAS then needs only a compose file and a `.env`: in `docker-compose.yml`, replace each `build:` block with the image and let every start look for a newer one:
 
 ```yaml
-    build:
-      context: https://github.com/fabricefrei/sport-app.git#main
-      dockerfile: backend/Dockerfile     # frontend/Dockerfile for caddy
-    pull_policy: build                   # every "up" fetches main and rebuilds what changed
+  api:      # and worker
+    image: ghcr.io/fabricefrei/sport-app-api:latest
+    pull_policy: always
+  caddy:
+    image: ghcr.io/fabricefrei/sport-app-web:latest
+    pull_policy: always
 ```
 
-An update is then `docker compose up -d` (or Up in a compose GUI). The host needs `git` for Docker to fetch the repository.
+An update is then `docker compose up -d` (or Up in a compose GUI).
 
 ### Android app
 
