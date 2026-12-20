@@ -26,6 +26,12 @@
     <ul class="done__list" data-region="highlights"></ul>
   </section>
 
+  <!-- The session as it was planned, next to what was logged; the sets can be corrected afterwards -->
+  <section class="card">
+    <div class="section-title"><h2>Your workout</h2><a class="btn btn--ghost btn--small" href="#/plan" data-region="fix">Correct sets</a></div>
+    <ul class="done__list" data-region="workout"></ul>
+  </section>
+
   <section class="card done__coach" data-ai>
     <p data-field="coachNote"></p>
   </section>
@@ -47,5 +53,13 @@
   <li class="done__item">
     <span class="done__item-mark" aria-hidden="true"></span>
     <span class="done__item-text"><strong data-field="title"></strong><span class="card__meta" data-field="detail"></span></span>
+  </li>
+</template>
+
+<template id="tpl-done-exercise">
+  <li class="done__exercise">
+    <a class="done__exercise-name" href="#/plan" data-region="how" data-field="name"></a>
+    <span class="card__meta">Planned: <span data-field="planned"></span></span>
+    <span class="done__exercise-logged" data-field="logged"></span>
   </li>
 </template>

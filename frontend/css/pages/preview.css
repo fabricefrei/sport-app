@@ -19,15 +19,15 @@
 .preview__set--head { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
 .preview__set--head span:nth-child(2) { text-align: center; }
 .preview__set--head span:last-child { width: calc(2 * var(--tap) + 3ch + 2px); text-align: center; }
+/* No weight at all (a crunch, a hold done in reps): number and reps only */
+.preview__sets--no-kg .preview__set { grid-template-columns: 2rem auto; justify-content: start; }
+.preview__sets--no-kg .preview__set--head span:nth-child(2) { display: none; }
 .preview__set-num { font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
 .preview__set-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .preview__set-btn { gap: var(--s-1); }
 .preview__set-btn svg { width: 16px; height: 16px; }
 .preview__remove { color: var(--danger); }
 
-.preview__option { flex-direction: column; align-items: flex-start; gap: 2px; padding-block: var(--s-2); text-align: left; }
-.preview__option-name { font-weight: 600; }
-.preview__options { min-height: 120px; }
 
 /* Start stays in reach at the bottom of the screen, above the tab bar on phones. */
 .preview__start {
