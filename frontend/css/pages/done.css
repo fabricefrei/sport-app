@@ -18,3 +18,8 @@
 .done__item-text { display: flex; flex-direction: column; }
 .done__coach p { margin: 0; }
 .done__feel { display: flex; flex-direction: column; gap: var(--s-2); }
+.done__exercise { display: flex; flex-direction: column; gap: 2px; padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
+.done__exercise:last-child { padding-bottom: 0; border-bottom: 0; }
+.done__exercise-name { font-weight: 700; color: var(--text); text-decoration: none; }
+.done__exercise-name:hover { text-decoration: underline; }
+.done__exercise-logged { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }

@@ -41,7 +41,8 @@
           "reps": 6,
           "weight": 82.5
         }
-      ]
+      ],
+      "load": "weight"
     },
     {
       "id": "rdl",
@@ -72,7 +73,8 @@
           "reps": 8,
           "weight": 70
         }
-      ]
+      ],
+      "load": "weight"
     },
     {
       "id": "row",
@@ -103,7 +105,8 @@
           "reps": 10,
           "weight": 55
         }
-      ]
+      ],
+      "load": "weight"
     },
     {
       "id": "incline",
@@ -133,7 +136,8 @@
           "reps": 10,
           "weight": 22
         }
-      ]
+      ],
+      "load": "weight"
     },
     {
       "id": "pallof",
@@ -165,7 +169,8 @@
           "reps": 10,
           "weight": 15
         }
-      ]
+      ],
+      "load": "added"
     },
     {
       "id": "facepull",
@@ -195,7 +200,8 @@
           "reps": 15,
           "weight": 20
         }
-      ]
+      ],
+      "load": "weight"
     }
   ]
 }
