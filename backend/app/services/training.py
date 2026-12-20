@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Activity, Exercise, GymMissingEquipment, Metric, PlannedSession, SessionResult, SetLog, User
 from app.ai.planner import ToolRejected
-from app.services import body_weight, clock, fmt
+from app.services import body_weight, clock, fmt, strength_progress
 from app.services.plan import NotFound, find_session, result_view
 
 
@@ -199,7 +199,7 @@ def _record_e1rm(db: Session, user: User, logs: list[SetLog], day: dt.date, body
             continue
         weight = body_weight.load(g.exercise_slug, g.weight, body)
         if g.exercise_slug and weight and g.reps:
-            value = weight * (1 + min(g.reps, 15) / 30) if g.reps > 1 else weight
+            value = strength_progress.e1rm(weight, g.reps)
             best[g.exercise_slug] = max(best.get(g.exercise_slug, 0), value)
     for slug, value in best.items():
         name = f"e1rm:{slug}"

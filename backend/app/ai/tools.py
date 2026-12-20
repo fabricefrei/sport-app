@@ -289,6 +289,10 @@ class GetProgramArgs(_Args):
     pass
 
 
+class GetProgressArgs(_Args):
+    pass
+
+
 class ProgramExercise(_Args):
     exercise: str = Field(min_length=1, max_length=96, description="Exercise id from the library, exactly as listed")
     sets: int = Field(ge=1, le=10)
@@ -336,6 +340,11 @@ class ProgramGoal(_Args):
     track: Literal["", "vo2max", "ftp", "body_weight", "exercise"] = Field(
         default="", description="Which number the Progress screen shows for it, if one fits; '' for none")
     exercise: str = Field(default="", max_length=80, description="With track 'exercise': the library id whose sets count")
+    start: float | None = Field(default=None, ge=0, le=1000, description="With a track: the number now, in its unit; "
+                                "null and the app takes the last value measured before the program")
+    target: float | None = Field(default=None, ge=0, le=1000, description="With a track: the number this period aims "
+                                 "for (VO2max ml/kg/min, FTP W, body weight kg, exercise: estimated one-rep max in kg "
+                                 "from the logged sets); the same as start to keep a value; null if no number fits")
 
 
 class ProposeProgramArgs(_Args):
@@ -555,6 +564,10 @@ _TOOLS = [
     Tool("get_recent_training", "Summaries of recent training (no raw data): sessions, sets per muscle with the targets the "
          "user sees in Progress, feel, the last logged sets of each exercise, and recorded workouts with their "
          "intervals planned against done.", GetRecentTrainingArgs),
+    Tool("get_progress", "How the user progresses: each goal of the program with its start, target, latest value, "
+         "% of the way and whether it is on track; every lift's estimated max per session (trend in kg a week, best, "
+         "sessions since the best, stalled or rising); the strength index; sessions planned and done per week for "
+         "12 weeks; endurance trends. Summary numbers only.", GetProgressArgs),
     Tool("search_exercises", "Look up exercise ids in the library by name words, main muscle or kind. "
          "Plans may only use ids from the library.", SearchExercisesArgs),
     Tool(
