@@ -133,13 +133,13 @@ export async function init(root) {
     // A new user: no form to fill first. Everything can be explored; planning starts with the coach.
     say({ tag: 'Welcome', title: 'Welcome! Have a look around',
       summary: manual
-        ? 'Everything is still empty, and that is fine. When you are ready, set your goal and training days under Me.'
+        ? 'Everything is still empty, and that is fine. When you are ready, write your program: a normal week that repeats for a few weeks.'
         : 'It is all still empty, and that is fine. When you are ready, the coach plans with you: just talk to it.',
       link: startLink(manual) });
   } else if (!week.planned && state.aiMode === 'manual') {
     say({ tag: 'No plan', title: 'No plan for this week',
-      summary: 'The coach is switched off (manual mode), and building a plan yourself is not built yet. Switch the coach on to get a plan.',
-      link: ['Open Settings', '#/settings/coach'] });
+      summary: 'You plan without the coach. Write your program, or change it, and every week is planned from it.',
+      link: startLink(true) });
   } else if (!week.planned) {
     const failed = job?.status === 'error';
     say({ tag: failed ? 'Planning did not work' : 'No plan yet', title: failed ? 'The coach could not plan your week' : 'No plan for this week yet',

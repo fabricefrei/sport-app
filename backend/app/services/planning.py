@@ -639,25 +639,29 @@ def auto_plan(db: Session, user: User, now: dt.datetime | None = None) -> str | 
 
     now = now or clock.now()
     today = now.date()
-    if not coach_ai.ai_on(db, user) or not ready(db, user):
-        return None
-    if approach.pending(db, user) is not None:
-        return None  # the coach's suggestion waits for the user's answer: no plan over their head
     p = programs.active(db, user)
-    if p is not None and programs.ended(p, today) and p.review_at is None:
+    ai = coach_ai.ai_on(db, user)
+    # Without the coach, weeks come only from the program the user wrote: no AI, no setup needed, no review.
+    if ai and not ready(db, user):
+        return None
+    if ai and approach.pending(db, user) is not None:
+        return None  # the coach's suggestion waits for the user's answer: no plan over their head
+    if ai and p is not None and programs.ended(p, today) and p.review_at is None:
         try:
             programs.review(db, user)
         except coach_ai.AiError as e:
             log.warning("program review for user %s failed: %s", user.id, e)
     cur = clock.monday(today)
     wanted = [cur] + ([cur + dt.timedelta(weeks=1)] if today.weekday() == 6 and now.hour >= 16 else [])
-    if p is not None and not programs.outdated(db, user, p):
+    if p is not None and (not ai or not programs.outdated(db, user, p)):
         # the whole program block is planned up front (a program from before that has only its first weeks)
         planned = set(db.scalars(select(PlanWeek.week_start).where(PlanWeek.user_id == user.id, PlanWeek.week_start >= cur)))
         filled = [w for w in sorted(set(wanted) | set(programs.block_weeks(p, today))) if w not in planned]
         for week_start in filled:
             programs.fill_week(db, user, p, week_start, today)
         return filled[0].isoformat() if filled else None
+    if not ai:
+        return None
     for week_start in wanted:
         if db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == week_start)):
             continue

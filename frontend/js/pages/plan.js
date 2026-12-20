@@ -137,7 +137,10 @@ export async function init(root, params = []) {
   } else if (offset < 0) {
     if (!week.planned) showBox('There was no plan in this week.');
   } else if (state.aiMode === 'manual') {
-    if (!week.planned) showBox('The coach is switched off (manual mode). Building a plan yourself is not built yet.');
+    if (!week.planned) {
+      showBox('No plan for this week. Write your program, or change it, and every week is planned from it.');
+      setupLink();
+    }
   } else if (!week.planned) {
     const failed = forThisScreen && week.job.status === 'error';
     showBox(failed ? `Planning did not work: ${week.job.message}`
@@ -153,7 +156,7 @@ export async function init(root, params = []) {
   // An empty tools row would only leave a gap under the legend.
   $(root, '.timeline__tools').hidden = replan.hidden && $(root, '[data-action="this-week"]').hidden;
   $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity());
-  $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Building sessions yourself is not built yet. It comes with manual mode.'));
+  $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Adding one session to a single week is not built yet. Change your normal week in Me › Your program.'));
 }
 
 // The program strip above the week: its name, one dot per week (done, this week, the week shown) and

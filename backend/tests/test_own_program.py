@@ -54,3 +54,36 @@ def test_bad_programs_are_refused_with_the_reason(demo):
     other = {**PROGRAM, "workouts": [{**PROGRAM["workouts"][0], "exercises": [{"id": own["id"], "sets": 3, "reps": 8}]}]}
     assert demo.put("/api/program", json=other).status_code == 422
     assert demo.get("/api/program/draft").json() == {"program": None}
+
+
+def test_without_the_coach_the_worker_fills_weeks_from_the_own_program(client, make_user):
+    """A new user who switched the coach off and wrote a program gets every week planned, no AI, no setup."""
+    import datetime as dt
+
+    from sqlalchemy import delete, select
+
+    from app.db import SessionLocal
+    from app.models import PlanWeek, User
+    from app.services import clock, planning
+
+    make_user("solo", "solo-pw", "Solo")
+    assert client.post("/api/auth/login", json={"username": "solo", "password": "solo-pw"}).status_code == 200
+    assert client.put("/api/ai/settings", json={"mode": "manual"}).status_code == 200
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.username == "solo"))
+        assert planning.auto_plan(db, user) is None  # no program yet: nothing to fill, and no AI call
+    body = {**PROGRAM, "workouts": [{**PROGRAM["workouts"][0], "exercises": [{"id": "barbell-squat", "sets": 3, "reps": 8}]}]}
+    with SessionLocal() as db:  # the library entry the program uses
+        from app.models import Exercise
+        if db.get(Exercise, "barbell-squat") is None:
+            db.add(Exercise(slug="barbell-squat", name="Barbell squat", kind="strength", equipment="Barbell",
+                            primary_muscles=["quadriceps"], secondary_muscles=[], muscles=["Quadriceps"]))
+            db.commit()
+    assert client.put("/api/program", json=body).status_code == 200
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.username == "solo"))
+        later = clock.monday(clock.today()) + dt.timedelta(weeks=2)
+        db.execute(delete(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == later))
+        db.commit()
+        assert planning.auto_plan(db, user) is not None
+        assert db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == later))  # filled again
