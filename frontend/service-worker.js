@@ -1,7 +1,7 @@
 // Offline cache for the app shell. Static files come from the network first, so an update shows up
 // on the next load; the cache is only used when the NAS cannot be reached. /api is never cached.
 // Bump CACHE when the file list changes; the old cache is deleted on activate.
-const CACHE = 'sport-app-shell-v11';
+const CACHE = 'sport-app-shell-v12';
 const SHELL = [
   './',
   'index.html',
@@ -12,6 +12,7 @@ const SHELL = [
   'css/themes/tide.css',
   'css/themes/peony.css',
   'css/themes/mono.css',
+  'css/themes/dark.css',
   'css/base.css',
   'css/layout.css',
   'css/components.css',
@@ -28,6 +29,7 @@ const SHELL = [
   'assets/svg/muscle-map.svg',
   'assets/svg/muscle-map-female.svg',
   'assets/icons/icon.svg',
+  'assets/icons/tabler.svg',
 ];
 
 self.addEventListener('install', (event) => {

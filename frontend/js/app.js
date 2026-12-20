@@ -3,12 +3,20 @@ import { startRouter, goBack } from './router.js';
 import { api } from './api.js';
 import { loadTheme, setAiMode } from './state.js';
 import { watchKeyboard } from './keyboard.js';
+import { openCoach } from './components/coach-sheet.js';
 
 loadTheme();
 watchKeyboard();
 document.addEventListener('click', (event) => {
   const back = event.target.closest('[data-back]');
   if (back) goBack(event);
+  // Any "Coach" button opens the coach as a sheet over the current screen; data-open-coach="ask:<text>" prepares a message.
+  const coach = event.target.closest('[data-open-coach]');
+  if (coach) {
+    event.preventDefault();
+    const [what, ...rest] = (coach.dataset.openCoach || '').split(':');
+    openCoach(what ? [what, rest.join(':')] : []);
+  }
 });
 // The planning mode is stored on the server, so a reload keeps manual mode. Not signed in yet: the router sends you to sign in.
 try { setAiMode((await api.getAiSettings()).mode); } catch { /* shown on the next screen */ }

@@ -1,5 +1,6 @@
 import { state } from './state.js';
 import { updateMiniSession } from './components/mini-session.js';
+import { openCoach } from './components/coach-sheet.js';
 
 // Hash router: #/name/param loads pages/name.html, css/pages/name.css and js/pages/name.js.
 
@@ -15,7 +16,7 @@ const ROUTES = {
   activities: { title: 'Activities' },
   progress: { title: 'Progress' },
   coach: { title: 'Coach' },
-  profile: { title: 'Me' },
+  profile: { title: 'Coach' },
   program: { title: 'Your program' },
   'program-edit': { title: 'Plan it yourself' },
   gyms: { title: 'Gyms' },
@@ -34,7 +35,7 @@ const AI_ONLY = new Set(['coach']);
 // Top-level destinations. Opening one starts a new trail; every other screen is a detail screen
 // that shows a back button to wherever you came from and keeps that tab highlighted.
 const WORKOUT_SCREENS = new Set(['session', 'workout', 'done']);
-const TABS = new Set(['today', 'plan', 'coach', 'progress', 'profile', 'activities', 'gyms', 'settings']);
+const TABS = new Set(['today', 'plan', 'progress', 'profile', 'activities', 'gyms', 'settings']);
 const trail = [];
 
 function parseHash() {
@@ -94,7 +95,7 @@ function markActiveNav(name) {
   // A workout is its own place, not part of any tab: nothing in the tab bar lights up.
   if (WORKOUT_SCREENS.has(name)) navName = null;
   if (name === 'activities') navName = 'progress'; // the full history belongs to Progress
-  // On phones Gyms and Settings live under Me, so Me stays highlighted there.
+  // On phones Gyms and Settings live under the Coach tab (it used to be Me), so that tab stays highlighted there.
   const underMe = ['gyms', 'settings'].includes(navName);
   document.querySelectorAll('[data-route="profile"]').forEach((link) => link.classList.toggle('is-parent', underMe));
   document.querySelectorAll('[data-route]').forEach((link) => {
@@ -108,7 +109,10 @@ let renderId = 0;
 
 async function render() {
   const id = (renderId += 1);
-  const { name, params } = parseHash();
+  let { name, params } = parseHash();
+  // The coach is a sheet, not a screen: #/coach/... (links from other screens) opens it over the Coach tab.
+  let coachParams = null;
+  if (name === 'coach') { coachParams = params; name = 'profile'; params = []; }
   const route = ROUTES[name];
   const view = document.getElementById('view');
 
@@ -135,6 +139,7 @@ async function render() {
   if (top && !top.title) top.title = view.querySelector('h1')?.textContent.trim() || route.title;
   setupBack(view);
   updateMiniSession(name);
+  if (coachParams) openCoach(coachParams);
 
   window.scrollTo(0, 0);
   view.focus({ preventScroll: true });

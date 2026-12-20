@@ -217,7 +217,8 @@ async function renderGym(view) {
     const mine = log.sets.filter((x) => x.exercise === ex.id);
     const planned = ex.targets?.length || ex.sets;
     const count = Math.max(planned, ...mine.map((x) => x.set)) + (extra[ex.id] ?? 0);
-    const rows = Array.from({ length: count }, (_, i) => ({ num: i + 1 }));
+    const lastSets = parseLast(ex.last);
+    const rows = Array.from({ length: count }, (_, i) => ({ num: i + 1, lastSet: lastSets[i] ?? '–' }));
     renderList($(card, '[data-region="sets"]'), 'tpl-set-row', rows, (row, { num }) => {
       const weight = $(row, '[data-input="weight"]');
       const reps = $(row, '[data-input="reps"]');
@@ -446,4 +447,18 @@ function startTimer(root, active) {
     if (!document.body.contains(out)) { clearInterval(timerHandle); return; }
     show();
   }, 1000);
+}
+
+// Last time per set, from the summary line "80 kg × 6, 6, 6, 5", "80 × 6, 82.5 × 5", "+10 kg × 6, 6" or "8, 8 reps":
+// ["80×6", "80×6", …] for the set table's Last column (redesign 2026-12-20).
+export function parseLast(text) {
+  if (!text) return [];
+  if (text.endsWith(' reps')) return text.slice(0, -5).split(', ');
+  let weight = '';
+  return text.split(', ').map((token) => {
+    const [w, r] = token.split(' × ');
+    if (r === undefined) return weight ? `${weight}×${token}` : token;
+    weight = w.replace(' kg', '');
+    return `${weight}×${r}`;
+  });
 }

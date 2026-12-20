@@ -40,5 +40,10 @@
   --figure-bg: #FFFFFF;
   --figure-far: #F2F2F2;
   --figure-floor: #E4E4E4;
+  --hero-from: #F2F2F2;
+  --hero-to: #F2F2F2;
+  --card-border: 1px solid var(--line);
+  --card-shadow: none;
+  --radius-card: 12px;
   --hr-line: #111111;
 }

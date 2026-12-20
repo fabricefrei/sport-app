@@ -8,7 +8,7 @@ import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
-import { formatWeight, setsText } from '../utils/format.js';
+import { targetText } from '../utils/format.js';
 
 const WEIGHT_STEP = 2.5;
 
@@ -48,12 +48,7 @@ export async function init(root, params) {
   });
 
   const list = $(root, '[data-region="exercises"]');
-  const target = (x) => {
-    if (x.hold) return x.seconds || x.reps ? `${x.sets} × ${x.seconds ? `${x.seconds} s` : x.reps}` : x.hold;
-    if (x.load === 'none') return setsText(x, () => '');
-    const added = x.load === 'added' || (!x.load && x.bodyweight);
-    return setsText(x, (w) => (w != null ? `${added ? '+' : ''}${formatWeight(w)}` : added ? 'bodyweight' : 'find your weight'));
-  };
+  const target = targetText;
 
   const draw = async (openIndex = -1) => {
     media = { ...media, ...await api.getAllExerciseMedia(exercises.map((x) => x.id).filter((x) => !media[x])) };

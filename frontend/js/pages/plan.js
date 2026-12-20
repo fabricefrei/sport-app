@@ -1,81 +1,135 @@
-// Plan: one week as a day-by-day list, with the program block it belongs to. Browse the planned weeks, and let
-// the coach plan a week that has none or plan again after the goal or days changed.
+// Plan (redesign 2026-12-20): the week as seven circles in one card, then only what comes next (this week from
+// today, then next week); what is done folds away. The week title opens the list of weeks (#/plan/<offset> shows
+// one whole week day by day). The coach plans a week that has none, or plans again after the goal or days changed.
 import { api } from '../api.js';
 import { state } from '../state.js';
 import { showToast } from '../components/toast.js';
+import { openSheet } from '../components/sheet.js';
 import { openAddActivity } from '../components/add-activity.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { formatDay, formatDuration, KIND_LABEL, setupHint, startLink, weeksAfter } from '../utils/format.js';
 
-const STATUS = { done: ['Done', 'status--done'], today: ['Today', 'status--today'], skipped: ['Moved', 'status--skipped'], planned: ['Planned', ''] };
+const STATUS = { done: ['Done', 'status--done'], today: ['Today', 'status--today'], skipped: ['Moved', 'status--skipped'], planned: ['', ''] };
 const OLDEST = -26;
 const FURTHEST = 26; // a program block is planned up front; the screen browses as far as weeks are planned
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
+const isOpen = (s) => !s.movedTo && (s.status === 'today' || s.status === 'planned');
+const whichWeek = (o) => (o === 0 ? 'This week' : o === 1 ? 'Next week' : o === -1 ? 'Last week'
+  : o > 1 ? `In ${o} weeks` : `${-o} weeks ago`);
+const addDays = (iso, n) => {
+  const d = new Date(`${iso}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return d;
+};
+const shortDate = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
-// #/plan shows this week, #/plan/1 the next one, #/plan/-1 the last one; #/plan/0/thu scrolls to that day.
+// One session as a row: kind colour, title, length and notes, status; opens its screen.
+function renderSessions(list, sessions, withDay = false, quietToday = false) {
+  renderList(list, 'tpl-tl-session', sessions.map((s) => ({
+    ...s,
+    // fit: how a finished session compares with its plan (as planned, shorter, longer)
+    meta: [withDay ? s.dayName : '', KIND_LABEL[s.kind], s.minutes ? formatDuration(s.minutes) : '', s.fit ?? '', s.fixed ? 'Yours, fixed' : '',
+      s.garmin === 'synced' ? 'Garmin: synced' : '', s.note ?? ''].filter(Boolean).join(' · '),
+    statusLabel: quietToday && s.status === 'today' ? '' : STATUS[s.status]?.[0] ?? '',
+  })), (el, s) => {
+    const link = $(el, '.timeline__session');
+    link.classList.add(`timeline__session--${s.kind}`);
+    if (s.status === 'skipped') link.classList.add('is-skipped');
+    if (s.status === 'done') link.classList.add('is-done');
+    if (STATUS[s.status]?.[1] && !(quietToday && s.status === 'today')) $(el, '.status').classList.add(STATUS[s.status][1]);
+    // A session to do opens its preview first; it starts only from there (a started one opens the session).
+    if (s.detail) link.href = `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}`;
+    else if (s.fixed) link.addEventListener('click', () => showToast(`${s.title} is your own activity. The coach plans around it and never moves it.`));
+    else link.addEventListener('click', () => showToast('There are no details to show for this session.'));
+  });
+}
+
+// #/plan shows this week and what comes next, #/plan/1 the next week, #/plan/-1 the last one; #/plan/0/thu opens that day.
 export async function init(root, params = []) {
   const offset = Math.max(OLDEST, Math.min(FURTHEST, Number.parseInt(params[0], 10) || 0));
   const week = await api.getWeek(offset);
   const newest = Math.max(1, week.ahead ?? 0); // next week always (planned on Sunday), else as far as planned
-  const which = offset === 0 ? 'This week' : offset === 1 ? 'Next week' : offset === -1 ? 'Last week' : '';
+  const nextWeek = offset === 0 && week.planned ? await api.getWeek(1).catch(() => null) : null;
 
-  // The same count as Today's ring, from the backend: stretching and own activities in, a moved session once.
-  const count = week.count.total ? `${week.count.done} of ${week.count.total} done` : '';
+  // The same count as Today's, from the backend: stretching and own activities in, a moved session once.
+  const count = week.count.total ? `${week.count.done} of ${week.count.total} done` : 'Nothing planned';
   fill(root, {
-    weekLabel: week.label,
-    weekWhich: [which, count].filter(Boolean).join(' · '),
+    weekWhich: whichWeek(offset),
+    weekLabel: `${week.label} · ${count}`,
   });
   showBlock(root, week.block);
+  showCircles(root, week, params[1]);
 
-  renderList($(root, '[data-region="days"]'), 'tpl-tl-day', week.days, (dayEl, day) => {
+  const named = (day) => (day.today ? 'Today' : `${day.day} ${day.date}`);
+  const daysEl = $(root, '[data-region="days"]');
+  const addDay = (day, sessions, notes = [], quiet = false) => {
+    const dayEl = document.getElementById('tpl-tl-day').content.firstElementChild.cloneNode(true);
     if (day.today) dayEl.classList.add('is-today');
-    if (day.sessions.every((s) => s.status === 'done') && day.sessions.length) dayEl.classList.add('is-done');
+    fill(dayEl, { when: named(day) });
     const list = $(dayEl, '[data-region="sessions"]');
-    // A session moved to another day leaves one quiet line here; its card is on the new day.
-    const moved = day.sessions.filter((s) => s.movedTo);
-    const real = day.sessions.filter((s) => !s.movedTo);
-    if (!real.length && !moved.length) {
-      const rest = document.getElementById('tpl-tl-rest').content.firstElementChild.cloneNode(true);
-      if (!week.planned) rest.textContent = 'Nothing planned';
-      list.append(rest);
-      return;
-    }
-    renderList(list, 'tpl-tl-session', real.map((s) => ({
-      ...s,
-      kindLabel: KIND_LABEL[s.kind],
-      // fit: how a finished session compares with its plan (as planned, shorter, longer)
-      meta: [formatDuration(s.minutes), s.fit ?? '', s.fixed ? 'Yours, fixed' : '', s.garmin === 'synced' ? 'Garmin: synced' : '', s.note ?? ''].filter(Boolean).join(' · '),
-      statusLabel: STATUS[s.status][0],
-    })), (el, s) => {
-      const link = $(el, '.timeline__session');
-      link.classList.add(`timeline__session--${s.kind}`);
-      if (s.status === 'skipped') link.classList.add('is-skipped');
-      if (STATUS[s.status][1]) $(el, '.status').classList.add(STATUS[s.status][1]);
-      // A session to do opens its preview first; it starts only from there (a started one opens the session).
-      if (s.detail) link.href = `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}`;
-      else if (s.fixed) link.addEventListener('click', () => showToast(`${s.title} is your own activity. The coach plans around it and never moves it.`));
-      else link.addEventListener('click', () => showToast('There are no details to show for this session.'));
-    });
-    moved.forEach((s) => {
-      const note = document.getElementById('tpl-tl-moved').content.firstElementChild.cloneNode(true);
-      note.textContent = `${s.title} moved to ${s.movedTo}`;
+    if (sessions.length) renderSessions(list, sessions, false, quiet);
+    notes.forEach((text) => {
+      const note = document.getElementById('tpl-tl-note').content.firstElementChild.cloneNode(true);
+      note.textContent = text;
       list.append(note);
     });
+    daysEl.append(dayEl);
+  };
+  const addBreak = (text) => {
+    const el = document.getElementById('tpl-tl-break').content.firstElementChild.cloneNode(true);
+    el.textContent = text;
+    daysEl.append(el);
+  };
+  daysEl.replaceChildren();
+
+  if (offset === 0) {
+    // Only what comes: open sessions from today on, then next week's.
+    const todayAt = Math.max(0, week.days.findIndex((d) => d.today));
+    week.days.slice(todayAt).forEach((d) => { const open = d.sessions.filter(isOpen); if (open.length) addDay(d, open, [], true); });
+    const nextDays = nextWeek?.planned ? nextWeek.days.filter((d) => d.sessions.some(isOpen)) : [];
+    if (nextDays.length) {
+      addBreak(`Next week · ${nextWeek.label}`);
+      nextDays.forEach((d) => addDay({ ...d, today: false }, d.sessions.filter(isOpen)));
+    }
+    $(root, '[data-region="empty"]').hidden = daysEl.children.length > 0 || !week.planned;
+    // What is done this week folds away under one line.
+    const done = week.days.flatMap((d) => d.sessions.filter((s) => s.status === 'done').map((s) => ({ ...s, dayName: d.day })));
+    $(root, '[data-region="done"]').hidden = !done.length;
+    fill(root, { doneTitle: `Done this week: ${done.length}` });
+    renderSessions($(root, '[data-region="done-sessions"]'), done, true);
+  } else {
+    fill(root, { listTitle: 'Day by day' });
+    week.days.forEach((d) => {
+      const real = d.sessions.filter((s) => !s.movedTo);
+      const notes = d.sessions.filter((s) => s.movedTo).map((s) => `${s.title} moved to ${s.movedTo}`);
+      if (!real.length && !notes.length) notes.push(week.planned ? 'Rest day' : 'Nothing planned');
+      addDay(d, real, notes);
+    });
+  }
+
+  // The week title opens the list of weeks: as far back as you like to look, as far ahead as planned.
+  $(root, '[data-action="pick-week"]').addEventListener('click', () => {
+    const { root: sheet } = openSheet('tpl-week-sheet');
+    const thisStart = week.weekStart && addDays(week.weekStart, -7 * offset);
+    const block = week.block;
+    const rows = [];
+    for (let o = Math.min(newest, FURTHEST); o >= Math.max(OLDEST, -4); o -= 1) {
+      const start = addDays(thisStart.toLocaleDateString('en-CA'), 7 * o);
+      const programWeek = block && !block.past ? block.current + o : null;
+      rows.push({
+        o,
+        title: whichWeek(o),
+        meta: [`${shortDate(start)} – ${shortDate(addDays(start.toLocaleDateString('en-CA'), 6))}`,
+          programWeek >= 1 && programWeek <= block.weeks ? `Program week ${programWeek} of ${block.weeks}` : ''].filter(Boolean).join(' · '),
+      });
+    }
+    renderList($(sheet, '[data-region="weeks"]'), 'tpl-week-row', rows, (el, r) => {
+      const link = $(el, 'a');
+      link.href = r.o === 0 ? '#/plan' : `#/plan/${r.o}`;
+      if (r.o === offset) link.classList.add('is-current');
+    });
   });
-
-  showDayDots(root, week);
-  // Opened from a day on Today's strip: scroll to that day.
-  if (params[1]) root.querySelectorAll('.timeline__day')[week.days.findIndex((d) => d.id === params[1])]?.scrollIntoView({ block: 'start' });
-
-  // Week navigation: real weeks, as far as the coach plans ahead.
-  const prev = $(root, '[data-action="prev-week"]');
-  const next = $(root, '[data-action="next-week"]');
-  prev.disabled = offset <= OLDEST;
-  next.disabled = offset >= newest;
-  prev.addEventListener('click', () => { location.hash = `#/plan/${offset - 1}`; });
-  next.addEventListener('click', () => { location.hash = offset + 1 === 0 ? '#/plan' : `#/plan/${offset + 1}`; });
-  $(root, '[data-action="this-week"]').hidden = offset === 0;
 
   // The planning box: says what state the week is in, and offers the one fitting action.
   const box = $(root, '[data-region="planbox"]');
@@ -153,61 +207,73 @@ export async function init(root, params = []) {
     replan.hidden = true;
   }
 
-  // An empty tools row would only leave a gap under the legend.
-  $(root, '.timeline__tools').hidden = replan.hidden && $(root, '[data-action="this-week"]').hidden;
+  // An empty tools row would only leave a gap.
+  $(root, '.timeline__tools').hidden = replan.hidden;
   $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity());
-  $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Adding one session to a single week is not built yet. Change your normal week in Me › Your program.'));
+  $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Adding one session to a single week is not built yet. Change your normal week in Your program.'));
 }
 
-// The program strip above the week: its name, one dot per week (done, this week, the week shown) and
-// "Week 3/6". Tapping it opens Me › Your program. How lifts and fitness changed is on Progress.
+// The program line on top of the week card: "Base and VO2max · Week 3 of 6"; opens Your program.
+// How lifts and fitness changed is on Progress.
 function showBlock(root, block) {
   const box = $(root, '[data-region="block"]');
   box.hidden = !block;
   if (!block) return;
-  fill(box, {
-    blockName: block.name,
-    blockWeek: block.past ? `Week ${block.week}` : `Week ${block.week}/${block.weeks}`,
-  });
-  const dots = $(box, '[data-region="block-dots"]');
-  dots.hidden = block.past;
-  dots.replaceChildren(...Array.from({ length: block.weeks }, (_, i) => {
-    const dot = document.createElement('i');
-    if (i < block.done) dot.classList.add('is-done');
-    if (i + 1 === block.current) dot.classList.add('is-now');
-    if (i + 1 === block.week && block.week !== block.current) dot.classList.add('is-shown');
-    return dot;
-  }));
+  fill(box, { blockLine: `${block.name} · ${block.past ? `Week ${block.week}` : `Week ${block.week} of ${block.weeks}`}` });
 }
 
-// A small bar per day: one block per session in its training type's colour, as tall as it is long (the
-// longest day fills the height). Solid when done, pale with a coloured edge while planned, faded when the day
-// passed without it; a short line for a rest day. Tapping a day scrolls to it.
-const BAR_PX = 56;
-const MIN_BLOCK_PX = 5;
-function showDayDots(root, week) {
-  const list = $(root, '[data-region="day-dots"]');
-  const dayEls = [...root.querySelectorAll('.timeline__day')];
+// Seven circles: filled in the colour of the day's main session when it is done, a ring while it is planned,
+// faded when the day passed without it, a small dot for a rest day. Tapping a day shows its sessions above the list.
+function showCircles(root, week, openDay) {
+  const list = $(root, '[data-region="circles"]');
+  const panel = $(root, '[data-region="panel"]');
   const todayAt = week.days.findIndex((d) => d.today);
   const pastWeek = todayAt < 0 && week.offset < 0;
-  const shown = (d) => d.sessions.filter((s) => s.status !== 'skipped');
-  const longest = Math.max(1, ...week.days.map((d) => shown(d).reduce((sum, s) => sum + (s.minutes || 0), 0)));
-  renderList(list, 'tpl-day-dot', week.days.map((d) => ({ ...d, letter: d.day.charAt(0) })), (el, d, i) => {
-    const real = shown(d);
-    const over = pastWeek || (todayAt >= 0 && i < todayAt);
-    const bars = $(el, '.timeline__bars');
-    if (!real.length) bars.append(Object.assign(document.createElement('i'), { className: 'timeline__block is-rest' }));
-    real.forEach((s) => {
-      const block = document.createElement('i');
-      const state = s.status === 'done' ? 'done' : over ? 'missed' : 'planned';
-      block.className = `timeline__block timeline__block--${s.kind} is-${state}`;
-      block.style.setProperty('--h', `${Math.max(MIN_BLOCK_PX, Math.round(((s.minutes || 0) / longest) * BAR_PX))}px`);
-      bars.append(block);
+  let openAt = -1;
+  const show = (i) => {
+    openAt = openAt === i ? -1 : i;
+    list.querySelectorAll('.timeline__circle-btn').forEach((b, j) => b.setAttribute('aria-pressed', String(j === openAt)));
+    panel.hidden = openAt < 0;
+    if (openAt < 0) return;
+    const day = week.days[openAt];
+    fill(panel, { panelTitle: day.today ? `Today, ${day.day} ${day.date}` : `${day.day} ${day.date}` });
+    const real = day.sessions.filter((s) => !s.movedTo);
+    const sessionsEl = $(panel, '[data-region="panel-sessions"]');
+    renderSessions(sessionsEl, real);
+    day.sessions.filter((s) => s.movedTo).forEach((s) => {
+      const note = document.getElementById('tpl-tl-note').content.firstElementChild.cloneNode(true);
+      note.textContent = `${s.title} moved to ${s.movedTo}`;
+      sessionsEl.append(note);
     });
+    if (!day.sessions.length) {
+      const note = document.getElementById('tpl-tl-note').content.firstElementChild.cloneNode(true);
+      note.textContent = week.planned ? 'Rest day' : 'Nothing planned';
+      sessionsEl.append(note);
+    }
+  };
+  $(root, '[data-action="close-panel"]').addEventListener('click', () => show(openAt));
+  renderList(list, 'tpl-circle', week.days.map((d) => ({ ...d, letter: d.day.charAt(0) })), (el, d, i) => {
+    const real = d.sessions.filter((s) => !s.movedTo && s.status !== 'skipped');
+    const over = pastWeek || (todayAt >= 0 && i < todayAt);
+    // The day's main session gives the colour: the first one still to do, else the first one done.
+    const main = real.find((s) => s.status !== 'done' && s.kind !== 'mobility') ?? real.find((s) => s.status !== 'done')
+      ?? real.find((s) => s.kind !== 'mobility') ?? real[0];
+    const circle = $(el, '.timeline__circle');
+    if (!main) circle.classList.add('is-rest');
+    else {
+      const allDone = real.every((s) => s.status === 'done');
+      circle.classList.add(`timeline__circle--${main.kind}`, allDone ? 'is-done' : over ? 'is-missed' : 'is-planned');
+      if (real.length > 1) circle.dataset.more = String(real.length);
+    }
     if (d.today) el.classList.add('is-today');
     const doneCount = real.filter((s) => s.status === 'done').length;
-    $(el, 'button').setAttribute('aria-label', real.length
+    const button = $(el, 'button');
+    button.setAttribute('aria-label', real.length
       ? `${d.day} ${d.date}: ${doneCount} of ${real.length} done` : `${d.day} ${d.date}: rest day`);
-    $(el, 'button').addEventListener('click', () => dayEls[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => show(i));
   });
+  // Opened for one day (#/plan/0/thu): show it.
+  const at = week.days.findIndex((d) => d.id === openDay);
+  if (at >= 0) show(at);
 }

@@ -87,3 +87,21 @@ textarea.coachx__input {
 .program-card__weeks { color: var(--muted); font-weight: 400; }
 .program-card__split { font-size: var(--fs-sm); font-weight: 700; }
 .bubble--coach:has(.program-card) { max-width: 100%; }
+
+/* The coach as a sheet over any screen (components/coach-sheet.js). Most of the visible height; while typing the
+   whole height above the keyboard. Only the conversation scrolls inside it. */
+.coach-sheet__backdrop { z-index: 45; }
+.sheet.coach-sheet {
+  height: calc(var(--app-h, 100dvh) * 0.9); max-height: none; overflow: hidden;
+  padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom)); gap: var(--s-2);
+}
+.keyboard-open .sheet.coach-sheet { height: var(--app-h, 100dvh); border-radius: 0; padding-bottom: var(--s-2); }
+.keyboard-open .coach-sheet__backdrop { align-items: flex-start; }
+.coach-sheet .coachx { display: flex; flex-direction: column; flex: 1; min-height: 0; max-width: none; }
+.coach-sheet .coachx > .page__header { margin: 0; padding: 0 0 var(--s-2); background: transparent; display: flex; justify-content: space-between; gap: var(--s-2); }
+.coach-sheet .coachx > .page__header h1 { font-size: var(--fs-lg, 1.25rem); }
+.coach-sheet__close { margin-left: auto; }
+html.has-coach-sheet, html.has-coach-sheet body { overflow: hidden; }
+@media (min-width: 821px) {
+  .sheet.coach-sheet { max-width: 640px; height: min(86vh, 820px); }
+}

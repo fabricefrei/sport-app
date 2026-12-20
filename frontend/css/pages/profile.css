@@ -73,3 +73,17 @@
 .me__agreed { font-weight: 400; color: var(--muted); }
 .me__approach { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
 .me__approach-line { display: flex; flex-direction: column; gap: 2px; padding-left: var(--s-3); border-left: 3px solid var(--accent); font-size: var(--fs-sm); }
+
+/* Coach tab home (redesign 2026-12-20) */
+.me__avatar { background: linear-gradient(160deg, var(--accent), var(--accent-strong)); }
+.me__avatar .icon { stroke: var(--on-accent); }
+.me__program { text-decoration: none; }
+.me__program:hover { color: var(--text); }
+.me__program .pbar { margin-top: var(--s-1); }
+.me__ask {
+  display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 52px; padding: 0 var(--s-4);
+  border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--card-shadow); color: var(--muted);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.me__ask .icon { color: var(--accent-strong); }
+.me__menu { padding: var(--s-1) 0; overflow: hidden; }

@@ -166,3 +166,32 @@
 .pgoal--reached .pgoal__status, .pgoal--on_track .pgoal__status { color: var(--range-good); }
 .pgoal--behind .pgoal__status { color: var(--range-under); }
 .goal.is-program-goal { box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* Overview (redesign 2026-12-20): goals in the hero card, four tiles, a few rows. */
+.goals__head { align-items: flex-start; }
+.goals__program-link { text-decoration: none; }
+.hero .pgoal { border-bottom-color: color-mix(in srgb, var(--text) 10%, transparent); }
+.hero .pgoal__bar { background: var(--surface); }
+.goals__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.goals__tile {
+  display: flex; flex-direction: column; gap: 2px; min-height: 128px; padding: var(--s-4);
+  background: var(--surface); border: var(--card-border); border-radius: var(--radius-card); box-shadow: var(--card-shadow);
+  color: var(--text); text-decoration: none;
+}
+.goals__tile:hover { color: var(--text); box-shadow: var(--shadow); }
+.goals__tile-icon { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; margin-bottom: var(--s-2); background: var(--accent-weak); color: var(--accent-strong); }
+.goals__tile[data-tile="strength"] .goals__tile-icon { background: var(--strength-weak); color: var(--strength); }
+.goals__tile[data-tile="endurance"] .goals__tile-icon { background: var(--endurance-weak); color: var(--endurance); }
+.goals__tile[data-tile="consistency"] .goals__tile-icon { background: var(--other-weak); color: var(--other); }
+.goals__tile[data-tile="body"] .goals__tile-icon { background: var(--mobility-weak); color: var(--mobility); }
+.goals__tile-label { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; }
+.goals__tile-value { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 750; line-height: 1.2; }
+.goals__tile-note { font-size: var(--fs-xs); color: var(--muted); }
+.goals__tile.is-good .goals__tile-note { color: var(--range-good); }
+.goals__rows { padding: var(--s-1) 0; overflow: hidden; }
+.goals__grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.goals__grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.goals__weeks { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
+.goals__week { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: var(--s-3); font-size: var(--fs-sm); }
+.goals__week .pbar { background: var(--surface-2); }
+.goals__week-count { font-weight: 700; font-variant-numeric: tabular-nums; }

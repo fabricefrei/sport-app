@@ -1,4 +1,5 @@
-// Progress: each card answers "am I getting closer to what I asked for?"
+// Progress: each card answers "am I getting closer to what I asked for?" Redesign 2026-12-20: the overview shows
+// the program's goals and four tiles; #/progress/<section> shows the cards behind one tile.
 import { api } from '../api.js';
 import { renderBodyWeight } from '../components/body-weight.js';
 import { $, fill, renderList } from '../utils/dom.js';
@@ -14,12 +15,26 @@ function goalStatus(pg) {
   return `${STATUS[pg.status] ?? ''} · ${pg.pct} %${to}`;
 }
 
-export async function init(root) {
-  const [g, p, weeks] = await Promise.all([api.getProgressGoals(), api.getProgress(), api.getActivityWeeks()]);
+const SECTIONS = {
+  strength: 'Strength', endurance: 'Endurance', consistency: 'Consistency', body: 'Body', muscles: 'Sets this week',
+  review: 'Coach’s weekly check',
+};
+// Which of the small number tiles each screen shows.
+const TILES_OF = { strength: ['strength'], endurance: ['vo2', 'ftp'] };
+
+export async function init(root, params = []) {
+  const section = SECTIONS[params[0]] ? params[0] : null;
+  const [g, p, weeks, bw] = await Promise.all([api.getProgressGoals(), api.getProgress(), api.getActivityWeeks(),
+    api.getBodyWeight().catch(() => ({ latest: null, entries: [] }))]);
+  root.querySelectorAll('[data-home]').forEach((el) => { el.hidden = Boolean(section); });
+  $(root, '[data-detail]').hidden = !section;
+  root.querySelectorAll('[data-sec]').forEach((el) => { el.hidden = !section || !el.dataset.sec.split(' ').includes(section); });
+  fill(root, { detailTitle: SECTIONS[section] ?? '' });
+  showTiles(root, g, p, bw);
 
   // The program's goals first: each with its number now, where the app can measure it.
   const pgoals = g.programGoals ?? [];
-  $(root, '[data-region="pgoals-card"]').hidden = !pgoals.length;
+  $(root, '[data-region="pgoals-card"]').hidden = Boolean(section) || !pgoals.length;
   renderList($(root, '[data-region="pgoals"]'), 'tpl-pgoal', pgoals.map((pg) => ({ ...pg, statusText: goalStatus(pg) })), (el, pg) => {
     $(el, '[data-region="now"]').hidden = !pg.now;
     // With a start, a target and a value: how far along, against how much of the program has passed.
@@ -35,7 +50,7 @@ export async function init(root) {
 
   renderBodyWeight($(root, '[data-region="body-weight"]'));
 
-  renderList($(root, '[data-region="goals"]'), 'tpl-goal', g.goals, (el, goal) => {
+  renderList($(root, '[data-region="goals"]'), 'tpl-goal', g.goals.filter((x) => (TILES_OF[section] ?? []).includes(x.id)), (el, goal) => {
     if (goal.good) el.classList.add('is-good');
     if (goalTiles.has(goal.id)) el.classList.add('is-program-goal');
   });
@@ -70,23 +85,27 @@ export async function init(root) {
   });
   $(root, '[data-region="focus-note"]').hidden = !$(root, '[data-region="focus-note"]').textContent;
 
-  // A day can hold several sessions (e.g. gym plus stretching): each gets its own slice of the cell.
-  const LABEL = { strength: 'gym', endurance: 'endurance', mobility: 'stretching', other: 'your sport', planned: 'planned', missed: 'missed', moved: 'moved' };
-  renderList($(root, '[data-region="calendar"]'), 'tpl-cal-day', g.calendar.flat().map((day) => ({ kinds: [day ?? []].flat() })), (el, d) => {
-    if (!d.kinds.length) { el.classList.add('goals__day--rest'); el.title = 'rest'; return; }
-    el.classList.add('goals__day--split');
-    d.kinds.forEach((kind) => {
-      const part = document.createElement('span');
-      part.className = `goals__day-part goals__day--${kind}`;
-      el.append(part);
-    });
-    el.title = d.kinds.map((k) => LABEL[k] ?? k).join(' + ');
+  // One line per week, newest first: what was done of what was planned (a planned day still to come counts as planned).
+  const WEEK_NAMES = ['This week', 'Last week', '2 weeks ago', '3 weeks ago', '4 weeks ago', '5 weeks ago'];
+  // Counted in days (the calendar gives each day its kinds): a day with anything done counts as done.
+  const weeksDone = g.calendar.map((days) => {
+    const kinds = days.map((d) => [d ?? []].flat().filter((k) => k !== 'moved'));
+    const done = kinds.filter((k) => k.some((x) => !['planned', 'missed'].includes(x))).length;
+    return { done, total: kinds.filter((k) => k.length).length };
+  }).reverse();
+  renderList($(root, '[data-region="cons-weeks"]'), 'tpl-cons-week', weeksDone.map((w, i) => ({
+    ...w, label: WEEK_NAMES[i] ?? '', count: w.total ? `${w.done} of ${w.total} days` : "Nothing planned",
+  })), (el, w) => {
+    $(el, '.pbar__fill').style.width = `${w.total ? Math.round((w.done / w.total) * 100) : w.done ? 100 : 0}%`;
   });
 
   renderEndurance(root, g.endurance ?? { trends: [], weeks: [] });
 
   // The weekly check only shows once there is one.
-  $(root, '[data-region="review-card"]').hidden = !p.review.points.length;
+  if (section === 'review' && !p.review.points.length) {
+    renderList($(root, '[data-region="review"]'), 'tpl-goal-point', [{ text: 'No weekly check yet. The coach writes one on Sunday evening for the week that ends.' }]);
+    return;
+  }
   renderList($(root, '[data-region="review"]'), 'tpl-goal-point', p.review.points.map((text) => ({ text })));
 
   // The last three workouts; "See all" opens the full history (Activities).
@@ -122,4 +141,32 @@ function renderEndurance(root, e) {
         part.style.setProperty('--share', `${([w.easy, w.moderate, w.hard][i] / most) * 100}%`);
       });
     });
+}
+
+// The four tiles of the overview: one number each and a short line; the screen behind has the details.
+function showTiles(root, g, p, bw) {
+  const tile = (id) => g.goals.find((x) => x.id === id);
+  const strength = tile('strength');
+  const vo2 = tile('vo2');
+  const ftp = tile('ftp');
+  const endurance = vo2 ?? ftp;
+  const [consistencyMain, ...consistencyRest] = (g.consistency || '').split(' in ');
+  const anySets = g.muscles.some((m) => m.sets > 0);
+  const inBox = g.muscles.filter((m) => m.planned !== 0 && m.sets >= m.min && m.sets <= m.max).length;
+  const boxed = g.muscles.filter((m) => m.planned !== 0).length;
+  fill(root, {
+    strengthValue: strength ? strength.value : '–',
+    strengthNote: strength ? [strength.change, strength.unit].filter(Boolean).join(' · ') : 'Shows after a few gym sessions',
+    enduranceValue: endurance ? `${endurance.value} ${endurance.label === 'VO2max' ? 'VO2max' : endurance.unit}` : '–',
+    enduranceNote: endurance ? [endurance.change, ftp && vo2 ? `FTP ${ftp.value} ${ftp.unit}` : ''].filter(Boolean).join(' · ') : 'Shows with recorded workouts',
+    consistencyValue: consistencyMain || '–',
+    consistencyNote: consistencyRest.length ? `in ${consistencyRest.join(' in ')}` : 'sessions done',
+    bodyValue: bw.latest ? `${Number.isInteger(bw.latest.kg) ? bw.latest.kg : bw.latest.kg.toFixed(1)} kg` : '–',
+    bodyNote: bw.latest ? (bw.latest.change || bw.latest.label) : 'Optional: add your weight',
+    musclesNote: !g.muscles.length ? 'Comes with your first plan' : !anySets ? 'No gym sets logged yet'
+      : boxed ? `${inBox} of ${boxed} muscle groups in range` : 'Sets per muscle group',
+    reviewNote: p.review.points.length ? p.review.date : 'Comes on Sunday evening',
+  });
+  root.querySelectorAll('[data-tile]').forEach((el) => el.classList.toggle('is-good',
+    { strength: strength?.good, endurance: endurance?.good }[el.dataset.tile] ?? false));
 }

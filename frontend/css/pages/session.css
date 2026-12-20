@@ -46,7 +46,10 @@ a.exercise-card__name:hover { text-decoration-color: var(--accent); color: var(-
 .sets { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .sets th { text-align: left; font-weight: 600; color: var(--muted); padding: 0 var(--s-1) var(--s-1); }
 .sets td { padding: var(--s-1); }
-.sets__num { font-weight: 700; width: 40px; text-align: center; }
+.sets__num { font-weight: 700; width: 36px; text-align: center; }
+/* Last time, per set: quiet, so the eye goes to today's inputs. */
+.sets__last { width: 64px; color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sets__last-head { width: 64px; }
 .sets__input { width: 100%; min-width: 56px; text-align: center; }
 .sets__row.is-done td { background: var(--accent-weak); }
 .sets__row.is-done td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
@@ -101,8 +104,8 @@ a.exercise-card__name:hover { text-decoration-color: var(--accent); color: var(-
 .swap-missing input { width: 20px; height: 20px; accent-color: var(--accent); }
 
 /* A hold (plank, stretch inside a gym session) or an exercise without weight (crunch) has no weight column. */
-.exercise-card.is-hold .sets th:nth-child(2), .exercise-card.is-hold .sets td:nth-child(2),
-.exercise-card.is-unloaded .sets th:nth-child(2), .exercise-card.is-unloaded .sets td:nth-child(2) { display: none; }
+.exercise-card.is-hold .sets th:nth-child(3), .exercise-card.is-hold .sets td:nth-child(3),
+.exercise-card.is-unloaded .sets th:nth-child(3), .exercise-card.is-unloaded .sets td:nth-child(3) { display: none; }
 
 /* Changing the session while it runs: sets per exercise, remove, add at the end */
 .session__set-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }

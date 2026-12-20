@@ -12,6 +12,8 @@ export const state = {
   coachDraft: '',
   // 'iris' (Lilac-breasted roller, the default) or one of THEMES
   theme: 'iris',
+  // 'light', 'dark' or 'auto' (like the phone). Every theme has a night variant (css/themes/dark.css).
+  mode: 'auto',
   // 'male' or 'female': which body map the muscle pictures use. Saved with the account; null until read.
   bodyMap: null,
   coachDrawings: 'missing', // off | missing | all (Settings › Coach drawings), read with the body map
@@ -27,6 +29,15 @@ const THEME_COLOUR = {
   peony: '#FFF1F6',
   mono: '#FFFFFF',
 };
+// The night variant's ground, the same way (keep in step with css/themes/dark.css).
+const DARK_COLOUR = {
+  'calm-green': '#0F1513',
+  iris: '#14121F',
+  tide: '#0D141B',
+  peony: '#1A1016',
+  mono: '#0E0E0E',
+};
+export const MODES = ['light', 'dark', 'auto'];
 
 export function setUser(user) {
   state.user = user;
@@ -57,14 +68,28 @@ export function setAiProvider(provider) {
 
 // The theme is remembered in this browser, so a reload keeps it.
 const THEME_KEY = 'sport-app-theme';
+const MODE_KEY = 'sport-app-mode';
+const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
 
 export function loadTheme() {
   try {
     const saved = localStorage.getItem(THEME_KEY);
     if (THEMES.includes(saved)) state.theme = saved;
+    const mode = localStorage.getItem(MODE_KEY);
+    if (MODES.includes(mode)) state.mode = mode;
   } catch { /* storage blocked */ }
   applyTheme();
+  darkQuery?.addEventListener?.('change', () => { if (state.mode === 'auto') applyTheme(); });
 }
+
+export function setMode(mode) {
+  if (!MODES.includes(mode)) return;
+  state.mode = mode;
+  try { localStorage.setItem(MODE_KEY, mode); } catch { /* storage blocked */ }
+  applyTheme();
+}
+
+export const isDark = () => state.mode === 'dark' || (state.mode === 'auto' && Boolean(darkQuery?.matches));
 
 export function setTheme(theme) {
   if (!THEMES.includes(theme)) return;
@@ -75,10 +100,12 @@ export function setTheme(theme) {
 
 function applyTheme() {
   document.documentElement.dataset.theme = state.theme;
+  document.documentElement.dataset.mode = isDark() ? 'dark' : 'light';
+  const colour = (isDark() ? DARK_COLOUR : THEME_COLOUR)[state.theme];
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = THEME_COLOUR[state.theme];
+  if (meta) meta.content = colour;
   // The Android app (android/) colours the phone's bars itself; in a browser SportShell does not exist.
-  window.SportShell?.setBarColour?.(THEME_COLOUR[state.theme]);
+  window.SportShell?.setBarColour?.(colour);
   // An installed app on Android colours its navigation bar from the manifest, which cannot change from JS.
   // Caddy reads this cookie and serves manifests/<theme>.webmanifest instead, so the next manifest check
   // (Chrome does one when the app opens) picks up the theme.
