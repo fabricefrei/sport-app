@@ -28,6 +28,7 @@ log = logging.getLogger(__name__)
 LOADABLE = {"Barbell", "Trap bar", "Dumbbells", "Kettlebell", "Cable machine", "Smith machine", "EZ bar", "T-bar row",
             "Weight plate", "Medicine ball", "Dip bars", "Pull-up bar"}
 ASSISTED = {"Dip bars", "Pull-up bar"}  # weight optional: bodyweight unless the user adds some
+PLATE_OPTIONAL = {"Hyperextension bench", "Bench"}  # a plate can be held: an optional kg field, nothing planned
 # Weekly sets per muscle group: a range that keeps what you have, and a higher one for groups in focus.
 GROUPS = ["Core", "Neck", "Quads", "Hamstrings", "Glutes", "Upper back", "Chest", "Shoulders", "Arms"]
 KEEP_RANGE = {"Neck": (2, 8), "Arms": (2, 8)}
@@ -43,6 +44,21 @@ JOB_TIMEOUT_MINUTES = 12
 
 def takes_weight(e: Exercise) -> bool:
     return e.kind == "strength" and (e.equipment in LOADABLE or e.equipment.endswith(" machine"))
+
+
+def load_kind(e: Exercise | None, x: dict[str, Any]) -> str:
+    """What a planned exercise takes besides reps or seconds: "weight" (kg), "added" (kg on top of the body, such
+    as pull-ups and dips) or "none" (a hold, a stretch, a crunch: no kg field at all)."""
+    if "hold" in x or x.get("seconds") or e is None and x.get("bodyweight"):
+        return "none"
+    if e is None:
+        return "weight"
+    if e.equipment in ASSISTED or e.equipment in PLATE_OPTIONAL:
+        return "added"
+    if takes_weight(e):
+        return "weight"
+    # a weight given anyway (a plate on the back for push-ups) stays visible as weight added on top
+    return "added" if x.get("weight") or any(st.get("weight") for st in x.get("per_set") or []) else "none"
 
 
 def muscle_targets(focus: list[str]) -> list[dict[str, Any]]:

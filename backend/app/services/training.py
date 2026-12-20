@@ -61,7 +61,13 @@ def log_set(db: Session, user: User, slug: str, exercise: str, set_number: int, 
         db.add(log)
     log.exercise_slug = swap["slug"] if swap else exercise
     log.exercise_name = swap["name"] if swap else None
-    log.weight, log.reps, log.done_at = weight, reps, clock.now()
+    if s.status != "done":
+        log.done_at = clock.now()  # a correction after the finish keeps the time the set was done
+    elif log.done_at is None:
+        log.done_at = clock.now()
+    log.weight, log.reps = weight, reps
+    db.flush()
+    _refresh_result(db, user, s)
     db.commit()
     return log_view(db, user, slug)
 
@@ -70,8 +76,28 @@ def delete_set(db: Session, user: User, slug: str, exercise: str, set_number: in
     s = find_session(db, user, slug)
     db.execute(delete(SetLog).where(SetLog.user_id == user.id, SetLog.session_id == s.id,
                                     SetLog.planned_exercise_slug == exercise, SetLog.set_number == set_number))
+    db.flush()
+    _refresh_result(db, user, s)
     db.commit()
     return log_view(db, user, slug)
+
+
+def _refresh_result(db: Session, user: User, s: PlannedSession) -> None:
+    """Logged sets corrected after the finish: the summary's numbers, the activity and the estimated max follow."""
+    if s.status != "done" or s.kind != "strength":
+        return
+    result = db.scalar(select(SessionResult).where(SessionResult.user_id == user.id, SessionResult.session_id == s.id))
+    if result is None:
+        return
+    logs = _logs(db, user, s)
+    day = result.finished_at.date() if result.finished_at else s.date  # as on the finish
+    body = body_weight.on(db, user, day)
+    result.volume = sum(body_weight.load(log.exercise_slug, log.weight, body) * (log.reps or 0) for log in logs)
+    result.highlights = _highlights(db, user, s, logs)
+    act = _app_activity(db, user, s)
+    if act is not None:
+        act.metrics = {**(act.metrics or {}), "sets": len(logs), "volume_kg": round(result.volume)}
+    _record_e1rm(db, user, logs, day, body)
 
 
 def swap(db: Session, user: User, slug: str, exercise: str, name: str, missing: bool) -> dict[str, Any]:
@@ -275,6 +301,18 @@ def _not_started(db: Session, user: User, s: PlannedSession) -> None:
         raise Conflict("This session is already recorded.")
 
 
+def _still_open(db: Session, user: User, s: PlannedSession) -> None:
+    """A gym or stretching session can be changed until it is finished, also while it runs."""
+    if s.status != "planned":
+        raise Conflict("This session is finished, so its plan cannot be changed any more.")
+    if db.scalar(select(Activity.id).where(Activity.user_id == user.id, Activity.matched_session_id == s.id).limit(1)):
+        raise Conflict("This session is already recorded.")
+
+
+def _exercise_name(db: Session, slug: str, names: dict[str, str | None]) -> str:
+    return names.get(slug) or db.scalar(select(Exercise.name).where(Exercise.slug == slug)) or slug
+
+
 def edit_session(db: Session, user: User, slug: str, items: list[Any]) -> dict[str, Any]:
     """The user's own version of a planned gym or stretching session: exercises in order, with sets, reps or
     seconds and weight. Kept exercises keep the coach's notes; new ones come from the library. The user's
@@ -285,8 +323,21 @@ def edit_session(db: Session, user: User, slug: str, items: list[Any]) -> dict[s
     s = find_session(db, user, slug)
     if s.kind not in ("strength", "mobility"):
         raise NotFound(slug)
-    _not_started(db, user, s)
+    _still_open(db, user, s)
+    # A running session can be changed too: what is already logged stays (its exercise, at least its sets).
+    logged: dict[str, int] = {}
+    for log in _logs(db, user, s):
+        key = log.planned_exercise_slug or ""
+        logged[key] = max(logged.get(key, 0), log.set_number or 0)
     ids = [x.id for x in items]
+    names = {x["id"]: x.get("name") for x in s.content.get("exercises", [])}
+    for done_id, top in logged.items():
+        if done_id not in ids:
+            raise Conflict(f"{_exercise_name(db, done_id, names)} has logged sets, so it stays in the session.")
+        item = next(x for x in items if x.id == done_id)
+        count = len(item.per_set) if item.per_set else item.sets
+        if count < top:
+            raise Conflict(f"{_exercise_name(db, done_id, names)} has {top} logged sets, so it keeps at least {top}.")
     if len(set(ids)) != len(ids):
         raise Conflict("An exercise can only be in a session once. Add a set instead.")
     current = {x["id"]: x for x in s.content.get("exercises", [])}
@@ -306,7 +357,7 @@ def edit_session(db: Session, user: User, slug: str, items: list[Any]) -> dict[s
             if e is None or (s.kind == "mobility" and e.kind != "mobility"):
                 raise Conflict(f"{x.id} is not an exercise this session can have.")
             spec = SimpleNamespace(sets=x.sets, reps=x.reps or 10, hold_seconds=x.seconds, weight_kg=None,
-                                   why="Added by you.")
+                                   why=(x.why or "").strip() or "Added by you.")
             try:
                 entry = planning.exercise_entry(db, e, spec, lifts, missing, "this gym")
             except ToolRejected as err:

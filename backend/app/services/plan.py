@@ -158,8 +158,9 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
     from app.services import planning  # late: it imports this module
 
     s = find_session(db, user, slug)
-    names = {e.slug: e.name for e in db.scalars(select(Exercise).where(
+    library = {e.slug: e for e in db.scalars(select(Exercise).where(
         Exercise.slug.in_([x["id"] for x in s.content.get("exercises", [])])))}
+    names = {k: e.name for k, e in library.items()}
     lifts = planning.last_lifts(db, user) if s.kind == "strength" else {}
     exercises = []
     for x in s.content.get("exercises", []):
@@ -167,6 +168,7 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
         entry["name"] = names.get(x["id"], x.get("name", x["id"]))
         if "hold" not in x and x.get("sets"):
             entry["targets"] = planning.set_list(x)  # one per set: {"reps", "weight"}
+        entry["load"] = planning.load_kind(library.get(x["id"]), x)
         if s.kind == "strength":
             known = lifts.get(x["id"])
             # what was logged last time, from the log itself; a session being logged right now is not "last time"

@@ -67,10 +67,6 @@
               <button class="stepper__btn" type="button" data-step="1">+</button>
             </div>
           </div>
-          <div class="preview__field" data-region="weight-field">
-            <label class="field__label">kg</label>
-            <input class="input preview__weight" type="number" inputmode="decimal" step="0.5" min="0" max="500" data-input="weight">
-          </div>
         </div>
 
         <!-- Reps and weight: one line per set, so each set can differ (top set and back-offs, a pyramid) -->
@@ -109,27 +105,4 @@
       <button class="stepper__btn" type="button" data-step="1">+</button>
     </div>
   </li>
-</template>
-
-<!-- Pick an exercise from the library: to add one, or to replace one -->
-<template id="tpl-pick-sheet">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pick-title">
-    <div class="sheet__grip"></div>
-    <div class="sheet__header">
-      <h2 id="pick-title" data-region="pick-title">Add exercise</h2>
-      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <input class="input" type="search" placeholder="Search, e.g. squat, plank, hip" aria-label="Search exercises" data-input="q">
-    <p class="card__meta" data-region="pick-intro"></p>
-    <div class="stack preview__options" data-region="pick-options"></div>
-  </div>
-</template>
-
-<template id="tpl-pick-option">
-  <button class="btn btn--block preview__option" type="button">
-    <span class="preview__option-name" data-field="name"></span>
-    <span class="card__meta" data-field="meta"></span>
-  </button>
 </template>

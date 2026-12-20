@@ -3,7 +3,7 @@
 import { api } from '../api.js';
 import { getActive } from '../active-session.js';
 import { replaceWith } from '../router.js';
-import { openSheet } from '../components/sheet.js';
+import { pickExercise, entryFor, perSet, planBody } from '../components/exercise-picker.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
@@ -11,7 +11,6 @@ import { $, $$, fill, renderList } from '../utils/dom.js';
 import { formatWeight, setsText } from '../utils/format.js';
 
 const WEIGHT_STEP = 2.5;
-const HOLD = /plank|wall sit|hollow hold|dead hang|\bhold\b/i;
 
 export async function init(root, params) {
   const id = params[0];
@@ -27,16 +26,10 @@ export async function init(root, params) {
   // Saving: the whole list each time, in order, so a quick Start never overtakes the last change.
   let writes = Promise.resolve();
   let timer = null;
-  // Reps and weights go one by one (`per_set`); a hold or a stretch has sets and seconds (or reps) only.
-  const perSet = (x) => !x.hold && Boolean(x.targets?.length);
-  const body = () => exercises.map((x) => ({
-    id: x.id, sets: perSet(x) ? x.targets.length : x.sets ?? 2, reps: x.reps ?? null, seconds: x.seconds ?? null,
-    weight: x.weight ?? null, ...(perSet(x) ? { per_set: x.targets.map((t) => ({ reps: t.reps, weight: t.weight ?? null })) } : {}),
-  }));
   const save = () => {
     clearTimeout(timer);
     timer = null;
-    const sent = body();
+    const sent = planBody(exercises);
     writes = writes.then(() => api.editSession(session.id, sent)).then((fresh) => {
       // keep the server's view of every exercise (names, notes, weights it knows) without redrawing open cards
       const byId = Object.fromEntries(fresh.exercises.map((x) => [x.id, x]));
@@ -57,7 +50,9 @@ export async function init(root, params) {
   const list = $(root, '[data-region="exercises"]');
   const target = (x) => {
     if (x.hold) return x.seconds || x.reps ? `${x.sets} × ${x.seconds ? `${x.seconds} s` : x.reps}` : x.hold;
-    return setsText(x, (w) => (w != null ? `${x.bodyweight ? '+' : ''}${formatWeight(w)}` : x.bodyweight ? 'bodyweight' : 'find your weight'));
+    if (x.load === 'none') return setsText(x, () => '');
+    const added = x.load === 'added' || (!x.load && x.bodyweight);
+    return setsText(x, (w) => (w != null ? `${added ? '+' : ''}${formatWeight(w)}` : added ? 'bodyweight' : 'find your weight'));
   };
 
   const draw = async (openIndex = -1) => {
@@ -105,9 +100,12 @@ export async function init(root, params) {
   // had the same weight, so equal sets take one entry and a top set plus back-offs takes two.
   const drawSets = (card, index, change) => {
     const x = exercises[index];
+    const added = x.load === 'added' || (!x.load && x.bodyweight);
     $(card, '.preview__fields').hidden = true;
     $(card, '[data-region="per-set"]').hidden = false;
-    $(card, '[data-region="kg-head"]').textContent = x.bodyweight ? '+kg' : 'kg';
+    // a crunch, a side plank done in reps, a neck hold: reps only, no kg box
+    $(card, '[data-region="per-set"]').classList.toggle('preview__sets--no-kg', x.load === 'none');
+    $(card, '[data-region="kg-head"]').textContent = added ? '+kg' : 'kg';
     const rows = $(card, '[data-region="set-rows"]');
     const setTargets = (targets) => change({ targets, sets: targets.length });
     const drawRows = () => {
@@ -119,9 +117,10 @@ export async function init(root, params) {
         });
         const weight = $(row, '[data-input="weight"]');
         weight.value = t.weight ?? '';
-        weight.placeholder = x.bodyweight ? 'none' : 'on the day';
+        weight.hidden = x.load === 'none';
+        weight.placeholder = added ? 'none' : 'on the day';
         weight.step = String(WEIGHT_STEP / 5);
-        weight.setAttribute('aria-label', `${x.bodyweight ? 'Added weight' : 'Weight'} in set ${i + 1}, kg`);
+        weight.setAttribute('aria-label', `${added ? 'Added weight' : 'Weight'} in set ${i + 1}, kg`);
         weight.addEventListener('change', () => {
           const kg = Number.parseFloat(weight.value);
           const value = Number.isFinite(kg) && kg > 0 ? Math.min(500, kg) : null;
@@ -155,54 +154,33 @@ export async function init(root, params) {
     $(card, '[data-action="swap"]').addEventListener('click', () => pick({ replace: index }));
     $(card, '[data-action="remove"]').addEventListener('click', async () => {
       if (exercises.length === 1) { showToast('A session needs at least one exercise.'); return; }
-      const name = item().name;
+      const removed = item();
       exercises = exercises.filter((_, i) => i !== index);
       await save();
       await draw();
-      showToast(`${name} removed.`);
+      // nothing is lost: Undo puts it back where it was, with its sets and weights
+      showToast(`${removed.name} removed.`, { action: 'Undo', onAction: async () => {
+        if (!root.isConnected || exercises.some((x) => x.id === removed.id)) return;
+        exercises = [...exercises.slice(0, index), removed, ...exercises.slice(index)];
+        await save();
+        await draw(index);
+      } });
     });
   };
 
-  // Library sheet. Swap starts with exercises for the same main muscle; typing searches the whole library.
-  const pick = ({ replace = -1 } = {}) => {
-    const { root: sheet, close } = openSheet('tpl-pick-sheet');
+  // Library sheet: add an exercise, or swap one for another (it keeps the sets of the one it replaces).
+  const pick = async ({ replace = -1 } = {}) => {
     const current = replace >= 0 ? exercises[replace] : null;
-    const main = current ? (media[current.id]?.primary ?? [])[0] : '';
-    $(sheet, '[data-region="pick-title"]').textContent = current ? `Swap ${current.name}` : (isGym ? 'Add exercise' : 'Add stretch');
-    const intro = $(sheet, '[data-region="pick-intro"]');
-    const options = $(sheet, '[data-region="pick-options"]');
-    const kind = isGym ? 'strength' : 'mobility';
-    const taken = new Set(exercises.map((x) => x.id));
-
-    const show = async (query) => {
-      const rows = (await api.searchExercises(query)).filter((r) => !taken.has(r.id) && (isGym || r.kind === 'mobility')).slice(0, 12);
-      intro.textContent = rows.length ? '' : 'Nothing found. Try another word.';
-      renderList(options, 'tpl-pick-option', rows.map((r) => ({
-        ...r, meta: [(r.primary ?? []).slice(0, 2).join(', '), r.equipment || 'Bodyweight'].filter(Boolean).join(' · '),
-      })), (button, r) => button.addEventListener('click', async () => {
-        // a stretch or a hold (plank, wall sit) is planned in seconds, everything else in reps
-        const hold = r.kind === 'mobility' || HOLD.test(r.name);
-        const base = hold ? { sets: current?.sets ?? 2, seconds: current?.seconds ?? 30 } : { sets: current?.sets ?? 3, reps: current?.reps ?? 10 };
-        const added = { id: r.id, name: r.name, ...base, weight: null,
-          ...(hold ? {} : { targets: Array.from({ length: base.sets }, () => ({ reps: base.reps, weight: null })) }) };
-        if (replace >= 0) exercises = exercises.map((x, i) => (i === replace ? added : x));
-        else exercises = [...exercises, added];
-        close();
-        const fresh = await save();
-        if (!fresh) exercises = (await api.getSession(session.id)).exercises; // refused: show what is saved
-        await draw(replace >= 0 ? replace : exercises.length - 1);
-        if (fresh) showToast(replace >= 0 ? `Swapped to ${r.name}.` : `${r.name} added.`);
-      }));
-    };
-
-    const input = $(sheet, '[data-input="q"]');
-    let wait;
-    input.addEventListener('input', () => {
-      clearTimeout(wait);
-      wait = setTimeout(() => show(input.value.trim() ? { q: input.value.trim(), kind: isGym ? '' : kind } : start), 250);
-    });
-    const start = main ? { muscle: main, kind } : { kind };
-    show(start);
+    const row = await pickExercise({ isGym, taken: new Set(exercises.map((x) => x.id)), current,
+      muscle: current ? (media[current.id]?.primary ?? [])[0] ?? '' : '' });
+    if (!row || !root.isConnected) return;
+    const added = entryFor(row, current);
+    if (replace >= 0) exercises = exercises.map((x, i) => (i === replace ? added : x));
+    else exercises = [...exercises, added];
+    const fresh = await save();
+    if (!fresh) exercises = (await api.getSession(session.id)).exercises; // refused: show what is saved
+    await draw(replace >= 0 ? replace : exercises.length - 1);
+    if (fresh) showToast(replace >= 0 ? `Swapped to ${row.name}.` : `${row.name} added.`);
   };
 
   await draw();

@@ -11,37 +11,43 @@
       "id": "hipflexor",
       "name": "Kneeling hip-flexor stretch",
       "hold": "2 × 45 s per side",
-      "why": "Hip flexors shorten in the saddle and at the desk."
+      "why": "Hip flexors shorten in the saddle and at the desk.",
+      "load": "none"
     },
     {
       "id": "pigeon",
       "name": "Pigeon pose",
       "hold": "2 × 45 s per side",
-      "why": "Releases glutes and outer hip after pedalling."
+      "why": "Releases glutes and outer hip after pedalling.",
+      "load": "none"
     },
     {
       "id": "thoracic",
       "name": "Open-book thoracic rotation",
       "hold": "8 slow reps per side",
-      "why": "Gets the upper back moving so the neck does not have to."
+      "why": "Gets the upper back moving so the neck does not have to.",
+      "load": "none"
     },
     {
       "id": "chin",
       "name": "Chin tucks",
       "hold": "2 × 10 reps, 3 s hold",
-      "why": "Trains the deep neck muscles; directly targets your neck complaint."
+      "why": "Trains the deep neck muscles; directly targets your neck complaint.",
+      "load": "none"
     },
     {
       "id": "pec",
       "name": "Doorway chest stretch",
       "hold": "2 × 30 s",
-      "why": "Counters the rounded riding position."
+      "why": "Counters the rounded riding position.",
+      "load": "none"
     },
     {
       "id": "child",
       "name": "Child’s pose with side reach",
       "hold": "60 s",
-      "why": "Lats and lower back, a calm finish."
+      "why": "Lats and lower back, a calm finish.",
+      "load": "none"
     }
   ]
 }
