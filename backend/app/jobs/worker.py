@@ -54,6 +54,8 @@ def run_once() -> None:
                 log.warning("Recomputing recordings for user %s failed: %s", user.id, exc)
             if coach_ai.workout_notes(db, user):
                 log.info("Wrote workout notes for user %s", user.id)
+            if coach_ai.weekly_review(db, user):  # Progress › Coach's weekly check, once a week
+                log.info("Wrote the weekly check for user %s", user.id)
             if muscle_check.check_program(db, user):  # the program's exercises nobody checked yet
                 log.info("Checked exercise muscles for user %s", user.id)
             # The coach no longer draws exercises (exercise_drawing): since 2026-12-19 the app shows prerendered

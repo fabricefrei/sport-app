@@ -155,4 +155,14 @@
 .pgoal__text, .pgoal__now { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pgoal__now { text-align: right; flex: none; max-width: 50%; }
 .pgoal__now strong { color: var(--accent-strong); }
+/* How far the goal is: the bar from start to target, a mark where the program's time stands. */
+.pgoal { flex-wrap: wrap; }
+.pgoal__way { flex: 1 0 100%; display: flex; flex-direction: column; gap: var(--s-1); }
+.pgoal__bar { position: relative; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.pgoal__fill { position: absolute; inset: 0 auto 0 0; width: var(--fill, 0%); background: var(--range-good); border-radius: 3px; }
+.pgoal__mark { position: absolute; top: 0; bottom: 0; left: var(--expected, 0%); width: 2px; background: var(--muted); }
+.pgoal--behind .pgoal__fill { background: var(--range-under); }
+.pgoal__status { font-size: var(--fs-xs); color: var(--muted); }
+.pgoal--reached .pgoal__status, .pgoal--on_track .pgoal__status { color: var(--range-good); }
+.pgoal--behind .pgoal__status { color: var(--range-under); }
 .goal.is-program-goal { box-shadow: inset 0 0 0 2px var(--accent); }

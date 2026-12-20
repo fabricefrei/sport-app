@@ -1,5 +1,6 @@
 """Progress tiles, goals, sets per muscle and the consistency calendar."""
 import datetime as dt
+import re
 from typing import Any
 
 from sqlalchemy import select
@@ -7,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Exercise, Metric, PlannedSession, SetLog, User
 from app.services import activities as act_svc
-from app.services import clock, endurance_progress, fmt
+from app.services import clock, endurance_progress, fmt, strength_progress
 from app.services.profile import get_profile
 
 # Exercise muscle names (any case) -> the muscle group shown in Progress.
@@ -111,72 +112,32 @@ def _adherence(db: Session, user: User) -> tuple[int, int]:
     return done, total
 
 
-def _weeks_between(a: dt.date, b: dt.date) -> int:
-    return max(1, round((b - a).days / 7))
-
-
 def progress_view(db: Session, user: User) -> dict[str, Any]:
-    today = clock.today()
     done, total = _adherence(db, user)
-    vo2, squat, pace = series(db, user, "vo2max"), series(db, user, "e1rm:squat"), series(db, user, "easy_pace")
-
-    def tile(rows: list[Metric], label: str, value, note) -> dict[str, str]:
-        return {"value": value(rows[-1]) if rows else "–", "label": label,
-                "note": note(rows) if rows else "No data yet"}
-
-    def change_note(unit: str, word: str = ""):
-        def note(rows: list[Metric]) -> str:
-            diff = round(rows[-1].value - rows[0].value, 1)
-            return f"{fmt.signed(diff)}{unit} in {_weeks_between(rows[0].measured_on, today)} weeks{word}"
-        return note
-
-    def pace_note(rows: list[Metric]) -> str:
-        diff = int(rows[0].value - rows[-1].value)
-        month = fmt.MONTHS[rows[0].measured_on.month - 1]
-        return f"{abs(diff)} s {'faster' if diff >= 0 else 'slower'} than in {month}"
-
-    def mmss(m: Metric) -> str:
-        return f"{int(m.value) // 60}:{int(m.value) % 60:02d} /km"
-
     review_msg, review = act_svc.latest_payload(db, user, "weekly_review")
     review_date = dt.date.fromisoformat(review["date"]) if review.get("date") else None
     return {
         "adherence": {"value": f"{round(100 * done / total)}%" if total else "–",
                       "label": "Sessions done, last 4 weeks", "note": f"{done} of {total}"},
-        "weeklyHours": tile(vo2, "VO2max (Garmin estimate)", lambda m: fmt.number(m.value), change_note("")),
-        "squat": tile(squat, "Squat, estimated max", lambda m: f"{fmt.number(m.value)} kg", change_note(" kg")),
-        "aerobic": tile(pace, "Easy pace (Zone 2)", mmss, pace_note),
         "setsPerMuscle": [{"muscle": t["label"], "sets": t["sets"], "target": t["min"]} for t in week_targets(db, user)],
         "review": {"date": f"Weekly check, {fmt.day_month(review_date)}" if review_date else "",
                    "points": review.get("points", [])},
     }
 
 
-def strength_index(db: Session, user: User) -> tuple[float, float, dt.date] | None:
-    """(now, at the previous measurement, first day): the average estimated max of every lift logged in at least
-    two sessions, relative to its first value (100 = where you started). None until there is something to compare."""
-    by_lift: dict[str, list[Metric]] = {}
-    for m in db.scalars(select(Metric).where(Metric.user_id == user.id, Metric.metric.like("e1rm:%"))
-                        .order_by(Metric.measured_on, Metric.id)):
-        by_lift.setdefault(m.metric, []).append(m)
-    lifts = [rows for rows in by_lift.values() if len(rows) >= 2 and rows[0].value > 0]
-    if not lifts:
-        return None
-    now = sum(rows[-1].value / rows[0].value for rows in lifts) / len(lifts) * 100
-    before = sum(rows[-2].value / rows[0].value for rows in lifts) / len(lifts) * 100
-    return round(now, 1), round(before, 1), min(rows[0].measured_on for rows in lifts)
-
-
 def _goals(db: Session, user: User) -> list[dict[str, Any]]:
+    """The three tiles: FTP and VO2max from their measurements, strength from the strength index
+    (strength_progress.index: the program's lifts since its start, 100 = where they started)."""
     out = []
     for metric, gid, label, unit, suffix in GOAL_SPECS:
-        rows = series(db, user, metric)
-        if not rows and metric == "strength_score" and (idx := strength_index(db, user)):
-            now, before, since = idx
-            out.append({"id": gid, "label": label, "value": fmt.number(round(now)), "unit": "start = 100",
-                        "change": fmt.signed(round(now - before, 1)), "good": now >= before,
-                        "note": f"Your lifts since {fmt.day_month(since)}"})
+        if metric == "strength_score":
+            if (idx := strength_progress.index(db, user)):
+                out.append({"id": gid, "label": label, "value": fmt.number(round(idx["value"])), "unit": "start = 100",
+                            "change": fmt.signed(round(idx["value"] - idx["before"], 1)), "good": idx["value"] >= idx["before"],
+                            "note": (f"Program lifts since {fmt.day_month(idx['since'])}" if idx["program"]
+                                     else f"Your lifts since {fmt.day_month(idx['since'])}")})
             continue
+        rows = series(db, user, metric)
         if not rows:
             continue
         diff = round(rows[-1].value - rows[0].value, 1)
@@ -236,42 +197,156 @@ def _track_of(g: dict[str, Any], program_lifts: dict[str, str]) -> tuple[str, st
     return ("exercise", max(named, key=len)) if named else ("", "")
 
 
+def _numbers_of(text: str) -> list[float]:
+    return [float(n.replace(",", ".")) for n in re.findall(r"(?<![\w.,])\d+(?:[.,]\d+)?(?![\w])", text)]
+
+
+def _metric_start(rows: list[Metric], starts_on: dt.date) -> float | None:
+    """The last value measured before the program started, else the first one in it."""
+    before = [m for m in rows if m.measured_on <= starts_on]
+    return (before[-1] if before else rows[0]).value if rows else None
+
+
+def _lift_start(rows: list[dict[str, Any]], starts_on: dt.date) -> float | None:
+    """A lift's value when the program started: the last real session before it, else the first real one in it."""
+    real = [r for r in rows if not r["finding"]]
+    before = [r for r in real if r["date"] < starts_on]
+    return (before[-1] if before else real[0])["value"] if real else None
+
+
+def goal_status(value: float | None, start: float | None, target: float | None, elapsed: float) -> dict[str, Any]:
+    """How far a goal is: `pct` of the way from start to target and `status` reached / on_track / behind, against
+    `expected` (the share of the program that has passed). A keep goal (target = start) is reached while the value
+    holds within 2 %. Without a value `no_data`, without a target `no_target`."""
+    expected = round(100 * min(1.0, max(0.0, elapsed)))
+    if value is None:
+        return {"pct": None, "expected": expected, "status": "no_data"}
+    if target is None or start is None:
+        return {"pct": None, "expected": expected, "status": "no_target"}
+    if abs(target - start) < 1e-9:
+        held = value >= target * 0.98
+        return {"pct": 100 if held else round(100 * value / target) if target else 0, "expected": expected,
+                "status": "reached" if held else "behind"}
+    pct = round(100 * (value - start) / (target - start))
+    pct = max(-99, min(999, pct))
+    status = "reached" if pct >= 100 else "on_track" if pct >= expected - 20 else "behind"
+    return {"pct": pct, "expected": expected, "status": status}
+
+
 def program_goals(db: Session, user: User) -> list[dict[str, Any]]:
-    """The active program's goals with where the user stands now: the latest value of its number and the change
-    since the program started (a lift: the sets of the last session it was logged in). A goal without a number
-    keeps only its words."""
+    """The active program's goals with where the user stands: the latest value of its number, the value when the
+    program started, the target and how far along it is (`goal_status`). A lift counts by its estimated max (the
+    text `now` still shows the last sets). A goal without a number keeps only its words."""
     from app.services import planning, programs
 
     p = programs.active(db, user)
     if p is None:
         return []
+    today = clock.today()
+    elapsed = (today - p.starts_on).days / (7 * p.weeks) if p.weeks else 0.0
     slugs = {x["exercise"] for w in p.data.get("workouts", []) for x in w.get("exercises") or []}
     names = {e.slug: e.name for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))} if slugs else {}
     lifts = None
     out = []
     for g in p.data.get("goals", []):
         track, slug = _track_of(g, names)
-        row: dict[str, Any] = {"goal": g["goal"], "measure": g.get("measure", ""), "track": track, "now": "", "since": ""}
+        start, target = g.get("start"), g.get("target")
+        if track in METRIC_GOALS and start is None and target is None:  # older programs: "VO2max from 44 to 46"
+            nums = _numbers_of(g.get("measure", ""))
+            start, target = (nums[0], nums[-1]) if len(nums) == 2 else (None, nums[0]) if len(nums) == 1 else (None, None)
+        row: dict[str, Any] = {"goal": g["goal"], "measure": g.get("measure", ""), "track": track, "now": "", "since": "",
+                               "value": None, "start": None, "target": target, "unit": ""}
         if track in METRIC_GOALS:
             metric, unit = METRIC_GOALS[track]
             rows = series(db, user, metric)
+            row["unit"] = unit
             if rows:
-                before = [m for m in rows if m.measured_on <= p.starts_on] or rows[:1]
-                diff = round(rows[-1].value - before[-1].value, 1)
+                first = _metric_start(rows, p.starts_on)
+                row["value"], row["start"] = rows[-1].value, start if start is not None else first
+                diff = round(rows[-1].value - (first or 0), 1)
                 row["now"] = f"{fmt.number(rows[-1].value)} {unit}"
-                row["since"] = (f"{fmt.signed(diff)} since the program started" if rows[-1] is not before[-1]
+                row["since"] = (f"{fmt.signed(diff)} since the program started" if len(rows) > 1 and rows[-1].measured_on > p.starts_on
                                 else f"measured {fmt.day_month(rows[-1].measured_on)}")
+            elif start is not None:
+                row["start"] = start
         elif track == "exercise" and slug:
+            row["unit"] = "kg (estimated max)"
+            pts = strength_progress.points(db, user, p.starts_on - dt.timedelta(weeks=12), {slug}).get(slug, [])
             lifts = planning.last_lifts(db, user, weeks=52) if lifts is None else lifts
             if (known := lifts.get(slug)):
                 row["now"] = planning.last_text(known["sets"])
                 row["since"] = f"{names.get(slug, slug)}, {fmt.day_month(known['date'])}"
+            if pts:
+                row["value"] = pts[-1]["value"]
+                row["start"] = start if start is not None else _lift_start(pts, p.starts_on)
+            else:
+                row["start"] = start
+        row |= goal_status(row["value"], row["start"], target, elapsed)
         out.append(row)
     return out
+
+
+def consistency(db: Session, user: User, weeks: int = 12) -> dict[str, Any]:
+    """Planned against done per week and kind of session, oldest week first (moved sessions left out; today and
+    later count only once done). `streak`: full weeks in a row, back from last week, with 80 % or more done
+    (weeks without a plan neither count nor break it)."""
+    today = clock.today()
+    first = clock.monday(today) - dt.timedelta(weeks=weeks - 1)
+    rows = list(db.scalars(select(PlannedSession).where(
+        PlannedSession.user_id == user.id, PlannedSession.date >= first, PlannedSession.date <= today,
+        PlannedSession.status != "moved")))
+    by_week: dict[dt.date, dict[str, list[int]]] = {first + dt.timedelta(weeks=i): {} for i in range(weeks)}
+    for s in rows:
+        if s.date == today and s.status != "done":
+            continue  # not decided yet
+        n = by_week[clock.monday(s.date)].setdefault(s.kind, [0, 0])
+        n[0] += 1
+        n[1] += s.status == "done"
+    out = []
+    for monday, kinds in by_week.items():
+        planned, done = sum(v[0] for v in kinds.values()), sum(v[1] for v in kinds.values())
+        out.append({"week": monday, "planned": planned, "done": done,
+                    "kinds": {k: {"planned": v[0], "done": v[1]} for k, v in sorted(kinds.items())}})
+    streak = 0
+    for w in reversed(out[:-1]):  # this week is not over yet
+        if not w["planned"]:
+            continue
+        if w["done"] < 0.8 * w["planned"]:
+            break
+        streak += 1
+    return {"weeks": out, "streak": streak}
+
+
+def summary(db: Session, user: User) -> dict[str, Any]:
+    """What the coach and MCP get about progress (context `progress`, tool get_progress): the program's goals with
+    where they stand, every lift's trend, the strength index and planned against done per week. Summary numbers."""
+    idx = strength_progress.index(db, user)
+    cons = consistency(db, user)
+    goals = [{k: g[k] for k in ("goal", "track", "unit", "value", "start", "target", "pct", "expected", "status")
+              if g.get(k) not in (None, "")} for g in program_goals(db, user)]
+    lifts = [{"exercise": x["exercise"], "in_program": x["in_program"], "sessions": x["sessions"],
+              "last_kg": x["last"], "best_kg": x["best"], "best_date": x["best_date"].isoformat(),
+              "kg_per_week": x["kg_per_week"], "status": x["status"], "sessions_since_best": x["sessions_since_best"],
+              **({"change_pct": x["change_pct"], "since": x["since"].isoformat()} if "change_pct" in x else {})}
+             for x in strength_progress.lifts(db, user, limit=15)]
+    return {"goals": goals, "lifts": lifts,
+            "strength_index": ({"value": idx["value"], "before": idx["before"], "lifts": idx["lifts"],
+                                "since": idx["since"].isoformat(), "of": "program lifts" if idx["program"] else "all lifts"}
+                               if idx else {}),
+            "consistency": {"streak_weeks": cons["streak"],
+                            "weeks": [{"week": w["week"].isoformat(), "planned": w["planned"], "done": w["done"]}
+                                      for w in cons["weeks"] if w["planned"] or w["done"]]}}
+
+
+def _consistency_text(db: Session, user: User, done: int, total: int) -> str:
+    if not total:
+        return "No sessions yet"
+    streak = consistency(db, user)["streak"]
+    return f"{done} of {total} in 4 weeks" + (f", {streak} weeks in a row" if streak >= 2 else "")
 
 
 def goals_view(db: Session, user: User) -> dict[str, Any]:
     done, total = _adherence(db, user)
     return {"programGoals": program_goals(db, user), "goals": _goals(db, user), "muscles": week_targets(db, user), "calendar": _calendar(db, user),
-            "consistency": f"{done} of {total} in 4 weeks" if total else "No sessions yet",
+            "consistency": _consistency_text(db, user, done, total),
             "endurance": endurance_progress.view(db, user)}

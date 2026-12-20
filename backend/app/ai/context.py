@@ -55,6 +55,16 @@ ALLOWED: dict[str, Any] = {
     "fitness": {"obj": {"vo2max": "num", "vo2max_4_weeks_ago": "num", "vo2max_cycling": "num",
                         "strength_score": "num"}},
     "body_weight": {"obj": {"kg": "num", "date": "str"}},  # the latest entry only, never the history
+    # services/progress.summary: the program's goals against their numbers, each lift's trend, planned vs done
+    "progress": {"obj": {
+        "goals": {"list": {"goal": "str", "track": "str", "unit": "str", "value": "num", "start": "num",
+                           "target": "num", "pct": "int", "expected": "int", "status": "str"}},
+        "lifts": {"list": {"exercise": "str", "in_program": "bool", "sessions": "int", "last_kg": "num",
+                           "best_kg": "num", "best_date": "str", "kg_per_week": "num", "status": "str",
+                           "sessions_since_best": "int", "change_pct": "num", "since": "str"}},
+        "strength_index": {"obj": {"value": "num", "before": "num", "lifts": "int", "since": "str", "of": "str"}},
+        "consistency": {"obj": {"streak_weeks": "int",
+                                "weeks": {"list": {"week": "str", "planned": "int", "done": "int"}}}}}},
     # the weekly structure the user agreed with the coach (services/approach.py)
     "approach": {"obj": {"agreed": "str", "week": {"list": {"kind": "str", "per_week": "int", "minutes": "str",
                                                            "detail": "str"}}}},
@@ -83,6 +93,9 @@ LABELS = {
     "body_weight": "Body weight (latest entry only, for pull-ups, dips and push-ups)",
     "approach": "The weekly approach you agreed with the coach",
     "program": "Your program: name, period, week, split, goals and workouts",
+    "progress": "Progress: the program's goals against their numbers (% of the way, on track or behind), each "
+                "lift's estimated max with trend, best and stall, the strength index, sessions planned and done "
+                "per week",
 }
 
 

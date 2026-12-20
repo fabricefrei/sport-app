@@ -17,6 +17,8 @@ from app.services.programs import active as active_program
 from app.services.programs import to_context as program_context
 from app.services.profile import active_focus_notes, get_profile, own_activities
 from app.services.progress import sets_per_group, week_targets
+from app.services.progress import summary as progress_summary
+from app.services.strength_progress import index as strength_index
 
 QUICK_ACTIONS = [
     {"id": "goal", "label": "Change my goal or time", "icon": "◎"},
@@ -36,6 +38,7 @@ NEVER_SENT = [
 PURPOSES = {"checkin": "Re-plan after check-in", "plan_week": "Weekly planning", "coach_chat": "Coach chat",
             "program": "Write your program", "program_review": "Review your program", "approach": "Suggest an approach",
             "profile": "Understand your profile", "weights": "Next weights", "workout_note": "Note on a recorded workout",
+            "weekly_review": "Weekly check",
             "provider_test": "Connection test",
             "muscle_check": "Check exercise muscles",
             "exercise_pose": "Draw an exercise",
@@ -45,8 +48,7 @@ GROUPS = [  # group title, context keys in it
                        "own_activities", "approach", "program"]),
     ("Focus and check-ins", ["focus_notes"]),
     ("Training summaries", ["weekly_sets", "weekly_set_targets", "recent_sessions", "recent_activities", "endurance_trends",
-                            "power_summary", "hr_summary", "fitness",
-                             "body_weight"]),
+                            "power_summary", "hr_summary", "fitness", "body_weight", "progress"]),
 ]
 
 
@@ -117,7 +119,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
     avail = p.availability if p else {}
     last = lambda metric: db.scalar(select(Metric).where(  # noqa: E731
         Metric.user_id == user.id, Metric.metric == metric).order_by(Metric.measured_on.desc(), Metric.id.desc()))
-    ftp, vo2, strength = last("ftp"), last("vo2max"), last("strength_score")
+    ftp, vo2, strength = last("ftp"), last("vo2max"), strength_index(db, user)
     vo2_cycling = last("vo2max_cycling")
     bw = last(body_weight.METRIC)
     vo2_before = db.scalar(select(Metric).where(
@@ -159,8 +161,9 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
         "fitness": {**({"vo2max": vo2.value} if vo2 else {}),
                     **({"vo2max_4_weeks_ago": vo2_before.value} if vo2_before else {}),
                     **({"vo2max_cycling": vo2_cycling.value} if vo2_cycling else {}),
-                    **({"strength_score": strength.value} if strength else {})},
+                    **({"strength_score": strength["value"]} if strength else {})},
         "body_weight": {"kg": bw.value, "date": bw.measured_on.isoformat()} if bw else {},
+        "progress": progress_summary(db, user),
     }
 
 

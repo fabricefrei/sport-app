@@ -5,14 +5,28 @@
       "measure": "VO2max from 44 to 46",
       "track": "vo2max",
       "now": "46 ml/kg/min",
-      "since": "+1 since the program started"
+      "since": "+1 since the program started",
+      "value": 46,
+      "start": 45,
+      "target": 46,
+      "unit": "ml/kg/min",
+      "pct": 100,
+      "expected": 50,
+      "status": "reached"
     },
     {
       "goal": "Keep strength",
       "measure": "Squat 4 × 6 at 82.5 kg or more",
       "track": "exercise",
       "now": "82.5 kg × 6, 6, 6, 6",
-      "since": "Back squat, 12 Dec"
+      "since": "Back squat, 12 Dec",
+      "value": null,
+      "start": null,
+      "target": null,
+      "unit": "kg (estimated max)",
+      "pct": null,
+      "expected": 50,
+      "status": "no_data"
     }
   ],
   "goals": [
@@ -150,7 +164,7 @@
       "planned"
     ]
   ],
-  "consistency": "19 of 22 in 4 weeks",
+  "consistency": "19 of 22 in 4 weeks, 3 weeks in a row",
   "endurance": {
     "trends": [
       {

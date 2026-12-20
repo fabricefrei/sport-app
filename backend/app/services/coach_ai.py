@@ -436,6 +436,16 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
         shown.append({"approach": approach.show(db, user, a)})
         return {"saved": False, "shown_to_user": True, "next": "Ask the user to check it: apply it or say what to change."}
 
+    def get_progress(_: Any) -> dict[str, Any]:
+        from app.services import progress, strength_progress
+        out = progress.summary(db, user)
+        points = {x["exercise"]: [{"date": r["date"].isoformat(), "kg": r["value"], "top_kg": r["top"], "reps": r["reps"],
+                                   **({"finding_weight": True} if r["finding"] else {})} for r in x["points"]]
+                  for x in strength_progress.lifts(db, user)}
+        for lift in out["lifts"]:
+            lift["points"] = points.get(lift["exercise"], [])
+        return out | {"endurance_trends": raw().get("endurance_trends", {})}
+
     def get_program(_: Any) -> dict[str, Any]:
         from app.services import programs
         return programs.brief(db, user, programs.active(db, user))
@@ -490,7 +500,7 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
         return {"saved": False, "shown_to_user": items, "next": "Ask the user to check it and apply it."}
 
     return {"get_profile": get_profile, "get_intake": get_intake, "get_week_plan": get_week_plan, "get_recent_training": get_recent_training,
-            "search_exercises": search_exercises, "update_profile": update_profile,
+            "get_progress": get_progress, "search_exercises": search_exercises, "update_profile": update_profile,
             "add_own_activity": add_own_activity, "propose_week_plan": propose_week_plan,
             "propose_approach": propose_approach, "get_program": get_program, "propose_program": propose_program}
 
@@ -708,7 +718,9 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
                 "When the sets should differ (a top set and back-off sets, a pyramid), give per_set; "
                 "otherwise one weight_kg and reps for every set. "
                 "For an exercise with body_weight_share, weight_kg is what is added on top of body weight (0 = body "
-                "weight only); the load moved is body_weight_share × the body weight in the context plus weight_kg.",
+                "weight only); the load moved is body_weight_share × the body weight in the context plus weight_kg. "
+                "progress.lifts in the context has each lift's trend: for one marked stalled, consider changing reps "
+                "or sets, or a lighter session, instead of the same weight again.",
         "finished": {"title": s.title, "date": s.date.isoformat(), "feel": result.feel or "", "exercises": list(done.values())},
         "upcoming_sessions": [{"date": n.date.isoformat(), "exercises": [
             {"exercise": x["id"], "sets": x.get("sets"), "reps": x.get("reps"), "weight_kg": x.get("weight"),
@@ -795,3 +807,74 @@ def _workout_note(db: Session, user: User, a: Activity) -> bool:
         a.metrics = {**a.metrics, "coach": note}
         db.commit()
     return bool(note)
+
+
+# ---- the weekly check ----------------------------------------------------------------------------
+REVIEW_HOUR = 18  # on Sunday from this hour the week just ending is checked; until then the week before
+
+
+def review_week(now: dt.datetime) -> dt.date:
+    """The Monday of the week the check is about: this week from Sunday evening on, else the week before."""
+    local = clock.local(now)
+    cur = clock.monday(local.date())
+    return cur if local.weekday() == 6 and local.hour >= REVIEW_HOUR else cur - dt.timedelta(weeks=1)
+
+
+def _review_tried(db: Session, user: User, week: dt.date) -> bool:
+    return db.scalar(select(CoachMessage.id).where(
+        CoachMessage.user_id == user.id, CoachMessage.payload["kind"].astext.in_(("weekly_review", "weekly_review_tried")),
+        CoachMessage.payload["week"].astext == week.isoformat()).limit(1)) is not None
+
+
+def _points_of(text: str) -> list[str]:
+    """The reply's lines that start with "- " (or a bullet), cleaned; at most four."""
+    out = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip() for line in text.splitlines()
+           if re.match(r"^\s*(?:[-*•]|\d+[.)])\s+\S", line)]
+    return [p[:300] for p in out if p][:4]
+
+
+def weekly_review(db: Session, user: User) -> bool:
+    """Once a week (Sunday from 18:00, or later in the week for the week before): the coach reads the week's
+    progress numbers and writes three or four short points for Progress › Coach's weekly check. Saved as a coach
+    message with payload kind `weekly_review` (not shown in the chat). Tried once per week, even if it fails; a
+    week with nothing planned or done is skipped. Without AI nothing happens. Never raises."""
+    try:
+        if not ai_on(db, user):
+            return False
+        week = review_week(clock.now())
+        if _review_tried(db, user, week):
+            return False
+        end = week + dt.timedelta(days=7)
+        sessions = list(db.scalars(select(PlannedSession).where(
+            PlannedSession.user_id == user.id, PlannedSession.date >= week, PlannedSession.date < end)))
+        if not sessions:
+            return False
+        db.add(CoachMessage(user_id=user.id, role="coach", text="",
+                            payload={"kind": "weekly_review_tried", "week": week.isoformat()}))
+        db.commit()
+        week_rows = [{"date": s.date.isoformat(), "kind": s.kind, "title": s.title, "status": s.status} for s in sessions]
+        request = json.dumps({
+            "task": "Write the user's weekly check for the week starting " + week.isoformat() + ". Read the progress "
+                    "numbers in the context (progress: the program's goals against their numbers, each lift's trend "
+                    "and stall, the strength index, planned against done; endurance_trends; weekly_set_targets) and "
+                    "this week's sessions below. Reply with three or four short points, each on its own line starting "
+                    "with '- ': what went well, what is behind or stalled and why it may be, and one concrete next "
+                    "step (for a stalled lift, a change of reps, sets or a lighter week; the user can ask you in the "
+                    "chat to change the program). Plain words, numbers sparingly, no greeting. Training suggestion, "
+                    "not medical advice.",
+            "week_sessions": week_rows}, ensure_ascii=False)
+        res = _run(db, user, "weekly_review", request, {}, tools=[], system=planner.load_prompt("planner"),
+                   timeout=get_settings().ai_quick_timeout_seconds, max_rounds=1, max_invalid_rounds=1, max_tokens=3000)
+        points = _points_of(res.text)
+        if not points:
+            return False
+        sunday = week + dt.timedelta(days=6)
+        db.add(CoachMessage(user_id=user.id, role="coach", text="\n".join(f"- {p}" for p in points),
+                            payload={"kind": "weekly_review", "week": week.isoformat(),
+                                     "date": min(sunday, clock.today()).isoformat(), "points": points}))
+        db.commit()
+        return True
+    except Exception as e:  # noqa: BLE001 - the worker must never fail because of the AI
+        db.rollback()
+        log.warning("weekly check skipped for user %s: %s", user.id, clean(str(e)))
+        return False

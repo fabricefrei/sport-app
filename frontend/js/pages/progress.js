@@ -6,14 +6,30 @@ import { $, fill, renderList } from '../utils/dom.js';
 // The tile that measures the same thing as a program goal is marked.
 const TILE_OF_TRACK = { vo2max: 'vo2', ftp: 'ftp' };
 
+const STATUS = { reached: 'Reached', on_track: 'On track', behind: 'Behind' };
+
+function goalStatus(pg) {
+  if (pg.pct === null || pg.pct === undefined) return '';
+  const to = pg.target !== null ? ` of the way to ${pg.target} ${pg.unit.replace(' (estimated max)', '')}` : '';
+  return `${STATUS[pg.status] ?? ''} · ${pg.pct} %${to}`;
+}
+
 export async function init(root) {
   const [g, p, weeks] = await Promise.all([api.getProgressGoals(), api.getProgress(), api.getActivityWeeks()]);
 
   // The program's goals first: each with its number now, where the app can measure it.
   const pgoals = g.programGoals ?? [];
   $(root, '[data-region="pgoals-card"]').hidden = !pgoals.length;
-  renderList($(root, '[data-region="pgoals"]'), 'tpl-pgoal', pgoals, (el, pg) => {
+  renderList($(root, '[data-region="pgoals"]'), 'tpl-pgoal', pgoals.map((pg) => ({ ...pg, statusText: goalStatus(pg) })), (el, pg) => {
     $(el, '[data-region="now"]').hidden = !pg.now;
+    // With a start, a target and a value: how far along, against how much of the program has passed.
+    const way = pg.pct !== null && pg.pct !== undefined;
+    $(el, '[data-region="way"]').hidden = !way;
+    if (!way) return;
+    el.classList.add(`pgoal--${pg.status}`);
+    el.style.setProperty('--fill', `${Math.max(0, Math.min(100, pg.pct))}%`);
+    el.style.setProperty('--expected', `${Math.max(0, Math.min(100, pg.expected))}%`);
+    $(el, '.pgoal__bar').title = `The mark: ${pg.expected} % of the program has passed`;
   });
   const goalTiles = new Set(pgoals.map((pg) => TILE_OF_TRACK[pg.track]).filter(Boolean));
 
