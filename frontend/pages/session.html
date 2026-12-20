@@ -33,6 +33,12 @@
 
   <ol class="session__list" data-region="exercises"></ol>
 
+  <button class="btn btn--block session__add" type="button" data-action="add" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    <span data-region="add-label">Add exercise</span>
+  </button>
+  <p class="card__meta session__fix-hint" data-region="fix-hint" hidden>Change a weight or reps and it is saved right away. Untick a set that you did not do.</p>
+
 </section>
 
 <!-- Gym exercise card: closed by default, tap the head to open -->
@@ -69,9 +75,19 @@
           <tbody data-region="sets"></tbody>
         </table>
 
+        <!-- Sets can be added or taken away while the session runs; what is ticked stays -->
+        <div class="session__set-actions" data-region="set-actions">
+          <button class="btn session__set-btn" type="button" data-action="add-set">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Add set</span>
+          </button>
+          <button class="btn btn--ghost session__set-btn" type="button" data-action="remove-set">Remove last set</button>
+        </div>
+
         <div class="exercise-card__links">
           <a class="exercise-card__link" href="#/exercise/squat" data-region="how">How it’s done</a>
           <button class="exercise-card__link" type="button" data-action="swap">Swap exercise</button>
+          <button class="exercise-card__link session__remove" type="button" data-action="remove">Remove</button>
         </div>
       </div>
     </details>
@@ -107,6 +123,7 @@
     </p>
     <div class="exercise-card__links">
       <a class="exercise-card__link" href="#/plan" data-region="how">How it’s done</a>
+      <button class="exercise-card__link session__remove" type="button" data-action="remove">Remove</button>
     </div>
   </li>
 </template>

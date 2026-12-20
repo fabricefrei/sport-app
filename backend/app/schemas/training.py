@@ -91,14 +91,16 @@ class PlannedSetIn(BaseModel):
 
 
 class PlannedExerciseIn(BaseModel):
-    """One exercise of a planned session as the user changed it before starting. A known id keeps what the coach
-    wrote about it; a new id must be in the library."""
+    """One exercise of a planned session as the user changed it (before or during the session). A known id keeps
+    what the coach wrote about it; a new id must be in the library."""
     id: str = Field(min_length=1, max_length=96)
     sets: int = Field(ge=1, le=10)
     reps: int | None = Field(default=None, ge=1, le=100)
     seconds: int | None = Field(default=None, ge=5, le=600)  # a hold (plank, stretch)
     weight: float | None = Field(default=None, ge=0, le=500)  # null: no weight (bodyweight, or find it on the day)
     per_set: list[PlannedSetIn] | None = Field(default=None, min_length=1, max_length=10)  # each set on its own
+    # only for an exercise put back right after it was removed (Undo): the note it had, instead of "Added by you."
+    why: str | None = Field(default=None, max_length=600)
 
 
 class SessionEditIn(BaseModel):

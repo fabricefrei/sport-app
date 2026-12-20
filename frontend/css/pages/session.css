@@ -100,5 +100,14 @@ a.exercise-card__name:hover { text-decoration-color: var(--accent); color: var(-
 .swap-missing { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); min-height: var(--tap); }
 .swap-missing input { width: 20px; height: 20px; accent-color: var(--accent); }
 
-/* A hold (plank, stretch inside a gym session) has no weight column. */
-.exercise-card.is-hold .sets th:nth-child(2), .exercise-card.is-hold .sets td:nth-child(2) { display: none; }
+/* A hold (plank, stretch inside a gym session) or an exercise without weight (crunch) has no weight column. */
+.exercise-card.is-hold .sets th:nth-child(2), .exercise-card.is-hold .sets td:nth-child(2),
+.exercise-card.is-unloaded .sets th:nth-child(2), .exercise-card.is-unloaded .sets td:nth-child(2) { display: none; }
+
+/* Changing the session while it runs: sets per exercise, remove, add at the end */
+.session__set-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.session__set-btn { gap: var(--s-1); }
+.session__set-btn svg { width: 16px; height: 16px; }
+.session__remove { color: var(--danger, var(--warn)); }
+.session__add { gap: var(--s-2); margin-top: var(--s-3); }
+.session__fix-hint { margin-top: var(--s-3); font-size: var(--fs-sm); }

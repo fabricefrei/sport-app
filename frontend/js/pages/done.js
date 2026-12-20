@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import { renderMuscleMap, setsPerMuscle, sessionLevels } from '../components/muscle-map.js';
 import { showToast } from '../components/toast.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
+import { formatWeight, setsText } from '../utils/format.js';
 
 export async function init(root, params = []) {
   const id = params[0];
@@ -25,6 +26,8 @@ export async function init(root, params = []) {
   renderList($(root, '[data-region="highlights"]'), 'tpl-done-highlight', result.highlights, (el, h) => {
     if (h.up) el.classList.add('is-up');
   });
+
+  drawWorkout(root, session, log);
 
   const chips = $$(root, '[data-region="feel"] .chip');
   $(root, '.done__coach').hidden = !result.coachNote;
@@ -58,4 +61,26 @@ async function waitForCoachNote(root, id, tries = 12) {
       return;
     }
   }
+}
+
+// Each exercise as planned, and what was logged for it (or "not logged"). A swapped exercise says what was done.
+function drawWorkout(root, session, log) {
+  $(root, '[data-region="fix"]').href = `#/session/${session.id}/fix`;
+  const plannedText = (x) => {
+    if (x.hold) return x.hold;
+    if (x.load === 'none') return setsText(x, () => '');
+    const added = x.load === 'added' || (!x.load && x.bodyweight);
+    return setsText(x, (w) => (w != null ? `${added ? '+' : ''}${formatWeight(w)}` : added ? 'bodyweight' : 'weight found on the day'));
+  };
+  const loggedText = (x) => {
+    const sets = log.sets.filter((s) => s.exercise === x.id).sort((a, b) => a.set - b.set);
+    if (!sets.length) return 'Not logged';
+    const unit = x.hold && x.seconds ? ' s' : '';
+    const done = sets.map((s) => (s.weight ? `${formatWeight(s.weight)} × ${s.reps}${unit}` : `${s.reps}${unit}`)).join(', ');
+    const swapped = log.swaps?.[x.id];
+    return `${swapped ? `${swapped}: ` : 'Done: '}${done}`;
+  };
+  renderList($(root, '[data-region="workout"]'), 'tpl-done-exercise', session.exercises.map((x) => ({
+    ...x, planned: plannedText(x), logged: loggedText(x),
+  })), (el, x) => { $(el, '[data-region="how"]').href = `#/exercise/${x.id}`; });
 }

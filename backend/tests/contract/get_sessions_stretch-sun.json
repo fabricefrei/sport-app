@@ -13,7 +13,8 @@
       "hold": "2 × 45 s per side",
       "why": "Hip flexors shorten in the saddle and at the desk.",
       "logging": "seconds",
-      "sides": "both"
+      "sides": "both",
+      "load": "none"
     },
     {
       "id": "pigeon",
@@ -21,7 +22,8 @@
       "hold": "2 × 45 s per side",
       "why": "Releases glutes and outer hip after pedalling.",
       "logging": "seconds",
-      "sides": "both"
+      "sides": "both",
+      "load": "none"
     },
     {
       "id": "thoracic",
@@ -29,7 +31,8 @@
       "hold": "8 slow reps per side",
       "why": "Gets the upper back moving so the neck does not have to.",
       "logging": "seconds",
-      "sides": "both"
+      "sides": "both",
+      "load": "none"
     },
     {
       "id": "chin",
@@ -37,7 +40,8 @@
       "hold": "2 × 10 reps, 3 s hold",
       "why": "Trains the deep neck muscles; directly targets your neck complaint.",
       "logging": "seconds",
-      "sides": "both"
+      "sides": "both",
+      "load": "none"
     },
     {
       "id": "pec",
@@ -45,7 +49,8 @@
       "hold": "2 × 30 s",
       "why": "Counters the rounded riding position.",
       "logging": "seconds",
-      "sides": "both"
+      "sides": "both",
+      "load": "none"
     },
     {
       "id": "child",
@@ -53,7 +58,8 @@
       "hold": "60 s",
       "why": "Lats and lower back, a calm finish.",
       "logging": "seconds",
-      "sides": "both"
+      "sides": "both",
+      "load": "none"
     }
   ]
 }

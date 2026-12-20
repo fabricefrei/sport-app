@@ -1,6 +1,7 @@
 import { api } from '../api.js';
 import { state } from '../state.js';
-import { startActive, saveTicked, clearActive, elapsed } from '../active-session.js';
+import { startActive, saveTicked, clearActive, elapsed, getActive } from '../active-session.js';
+import { pickExercise, entryFor, perSet, planBody } from '../components/exercise-picker.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
@@ -14,24 +15,69 @@ const enqueue = (task) => { writes = writes.then(task, task); return writes; };
 
 export async function init(root, params) {
   const session = await api.getSession(params[0]);
-  if (session.status === 'done' && session.kind === 'strength') {
+  // `#/session/<id>/fix`: a finished gym session opened from its summary to correct the logged sets
+  const fixing = params[1] === 'fix' && session.status === 'done' && session.kind === 'strength';
+  if (session.status === 'done' && session.kind === 'strength' && !fixing) {
     location.replace(`#/done/${session.id}`); // finished: never start the clock on it again
     return;
   }
   const isGym = session.kind === 'strength';
-
-  fill(root, {
-    day: session.day,
-    title: session.title,
+  const showMeta = () => fill(root, {
     meta: isGym ? `${session.minutes} min · ${session.exercises.length} exercises` : `${session.minutes} min · stretching`,
-    summary: session.summary,
   });
 
+  fill(root, { day: session.day, title: session.title, summary: session.summary });
+  showMeta();
+
   const list = $(root, '[data-region="exercises"]');
-  if (isGym) await renderGym(list, session);
-  else renderMobility(list, session);
-  const gyms = isGym ? await setupGymSelect(root, session) : [];
+  // Changes to the plan while it runs: sent in order with the sets, the server's answer replaces the list.
+  const editable = session.status !== 'done';
+  const savePlan = async () => {
+    try {
+      const fresh = await enqueue(() => api.editSession(session.id, planBody(session.exercises)));
+      session.exercises = fresh.exercises;
+      return true;
+    } catch (error) {
+      showToast(error.message || 'Could not save the change.');
+      session.exercises = (await api.getSession(session.id)).exercises; // show what is saved
+      return false;
+    } finally {
+      showMeta();
+    }
+  };
+  const view = { root, session, list, editable, fixing, savePlan };
+  if (isGym) await renderGym(view);
+  else renderMobility(view);
+  const gyms = isGym && !fixing ? await setupGymSelect(root, session) : [];
   $(root, '[data-region="gym"]').hidden = !isGym || !gyms.length;
+
+  const add = $(root, '[data-action="add"]');
+  add.hidden = !editable;
+  $(root, '[data-region="add-label"]').textContent = isGym ? 'Add exercise' : 'Add stretch';
+  add.addEventListener('click', async () => {
+    const row = await pickExercise({ isGym, taken: new Set(session.exercises.map((x) => x.id)) });
+    if (!row || !root.isConnected) return;
+    session.exercises = [...session.exercises, entryFor(row)];
+    const ok = await savePlan();
+    await view.redraw(ok ? row.id : null);
+    if (ok) showToast(`${row.name} added.`);
+  });
+
+  if (fixing) {
+    // Correcting a finished session: no clock, no Stop; Save goes back to its summary.
+    $(root, '[data-action="stop"]').hidden = true;
+    $(root, '[data-region="timer"]').textContent = 'Correct';
+    $(root, '[data-region="fix-hint"]').hidden = false;
+    const save = $(root, '[data-action="finish"]');
+    save.textContent = 'Save';
+    save.addEventListener('click', async () => {
+      save.disabled = true;
+      await writes.catch(() => {});
+      location.replace(`#/done/${session.id}`);
+    });
+    updateProgress(root);
+    return;
+  }
 
   if (session.status === 'done') {
     // A finished stretching session is shown as it was, without a clock or a Finish button.
@@ -48,7 +94,7 @@ export async function init(root, params) {
 
   // Gym and stretching both keep running when you leave the screen: the clock, Resume and the ticked stretches.
   const active = startActive(session);
-  if (!isGym) restoreTicked(list, active.ticked ?? []);
+  if (!isGym) restoreTicked(list, getActive()?.ticked ?? []);
   updateProgress(root);
   startTimer(root, active);
 
@@ -103,59 +149,106 @@ async function setupGymSelect(root, session) {
   return gyms;
 }
 
-async function renderGym(list, session) {
-  const [media, log] = await Promise.all([api.getAllExerciseMedia(session.exercises.map((ex) => ex.id)), api.getSessionLog(session.id)]);
+async function renderGym(view) {
+  const { root, session, list, editable, fixing, savePlan } = view;
+  let media = {};
+  const extra = {}; // correcting a finished session: rows added for sets done beyond the plan (not saved to it)
+
+  // Redrawing after a change keeps what is typed but not ticked yet, and which cards are open.
+  view.redraw = async (openId = null) => {
+    const typed = {};
+    $$(list, '.exercise-card').forEach((card) => {
+      $$(card, '.sets__row').forEach((row, i) => {
+        if (!row.classList.contains('is-done')) {
+          typed[`${card.dataset.id}:${i + 1}`] = [$(row, '[data-input="weight"]').value, $(row, '[data-input="reps"]').value];
+        }
+      });
+    });
+    const open = new Set($$(list, '.exercise-card').filter((c) => $(c, '.exercise-card__fold').open).map((c) => c.dataset.id));
+    if (openId) open.add(openId);
+    await draw();
+    $$(list, '.exercise-card').forEach((card) => {
+      if (open.has(card.dataset.id)) $(card, '.exercise-card__fold').open = true;
+      $$(card, '.sets__row').forEach((row, i) => {
+        const kept = typed[`${card.dataset.id}:${i + 1}`];
+        if (kept && !row.classList.contains('is-done')) [$(row, '[data-input="weight"]').value, $(row, '[data-input="reps"]').value] = kept;
+      });
+    });
+    updateProgress(root);
+  };
+
+  const draw = async () => {
+    const wanted = session.exercises.map((ex) => ex.id).filter((x) => !media[x]);
+    const [more, log] = await Promise.all([wanted.length ? api.getAllExerciseMedia(wanted) : {}, api.getSessionLog(session.id)]);
+    media = { ...media, ...more };
+    drawCards(log);
+  };
+
   // A hold (plank) has seconds instead of kg and reps. A weight of null means there is none to suggest yet:
   // bodyweight, or the first time with this exercise. On pull-ups, dips and the like the weight is added on top.
   const load = (ex) => (weight) => {
-    if (ex.bodyweight) return weight ? `bodyweight + ${formatWeight(weight)}` : 'bodyweight';
+    if (ex.load === 'none') return '';
+    if (ex.load === 'added' || (!ex.load && ex.bodyweight)) return weight ? `bodyweight + ${formatWeight(weight)}` : 'bodyweight';
     return weight != null ? formatWeight(weight) : 'find your weight';
   };
-  renderList(list, 'tpl-strength-exercise', session.exercises.map((ex) => ({
+
+  // A planned exercise with n sets: added sets copy the last one, removed ones go from the end.
+  const withSets = (ex, n) => (perSet(ex)
+    ? { ...ex, sets: n, targets: n > ex.targets.length ? [...ex.targets, { ...ex.targets[ex.targets.length - 1] }] : ex.targets.slice(0, n) }
+    : { ...ex, sets: n });
+
+  const drawCards = (log) => renderList(list, 'tpl-strength-exercise', session.exercises.map((ex) => ({
     ...ex,
     target: ex.hold ?? setsText(ex, load(ex)),
-  })), (card, ex) => {
+  })), (card, ex, index) => {
     card.dataset.id = ex.id;
     $(card, '[data-region="how"]').href = `#/exercise/${ex.id}`;
     $(card, '[data-region="last-line"]').hidden = !ex.last;
-    $(card, '[data-region="first"]').hidden = !ex.first;
+    $(card, '[data-region="first"]').hidden = !ex.first || ex.load === 'none';
     const timed = Boolean(ex.hold && ex.seconds);
     if (ex.hold) card.classList.add('is-hold');
+    if (ex.load === 'none') card.classList.add('is-unloaded');
     if (timed) $(card, '[data-region="reps-head"]').textContent = 'Seconds';
     const m = media[ex.id] ?? {};
     renderMuscleMap($(card, '[data-region="map"]'), { primary: m.primary ?? [], secondary: m.secondary ?? [] });
 
     // One row per planned set, each filled with its own target (sets can differ: top set and back-offs).
-    const rows = Array.from({ length: ex.targets?.length || ex.sets }, (_, i) => ({ num: i + 1 }));
+    // Sets logged beyond the plan (corrected after the finish) get their rows too.
+    const mine = log.sets.filter((x) => x.exercise === ex.id);
+    const planned = ex.targets?.length || ex.sets;
+    const count = Math.max(planned, ...mine.map((x) => x.set)) + (extra[ex.id] ?? 0);
+    const rows = Array.from({ length: count }, (_, i) => ({ num: i + 1 }));
     renderList($(card, '[data-region="sets"]'), 'tpl-set-row', rows, (row, { num }) => {
       const weight = $(row, '[data-input="weight"]');
       const reps = $(row, '[data-input="reps"]');
-      const planned = ex.targets?.[num - 1] ?? { reps: ex.reps, weight: ex.weight };
-      weight.value = planned.weight ?? '';
-      if (ex.bodyweight) {
+      const target = ex.targets?.[num - 1] ?? ex.targets?.[ex.targets.length - 1] ?? { reps: ex.reps, weight: ex.weight };
+      weight.value = ex.load === 'none' ? '' : target.weight ?? '';
+      if (ex.load === 'added' || (!ex.load && ex.bodyweight)) {
         weight.placeholder = '+0';
         weight.setAttribute('aria-label', 'Weight added to your body weight, in kg');
       }
-      reps.value = (timed ? ex.seconds : planned.reps) ?? '';
+      reps.value = (timed ? ex.seconds : target.reps) ?? '';
       if (timed) reps.setAttribute('aria-label', 'Seconds');
-      const logged = log.sets.find((x) => x.exercise === ex.id && x.set === num);
+      const logged = mine.find((x) => x.set === num);
       const button = $(row, '.sets__check');
       const save = () => enqueue(() => api.logSet(session.id, {
         exercise: ex.id, set: num, weight: Number(weight.value) || 0, reps: Number(reps.value) || 0,
       }));
       if (logged) {
-        weight.value = logged.weight;
+        weight.value = logged.weight || (ex.load === 'none' ? '' : logged.weight);
         reps.value = logged.reps;
         markDone(button, row, true);
       }
       button.addEventListener('click', async () => {
         const done = !row.classList.contains('is-done');
         markDone(button, row, done);
-        if (done && card.classList.contains('is-complete')) moveOn(card);
+        if (done && card.classList.contains('is-complete') && !fixing) moveOn(card);
+        syncCardActions();
         try {
           await (done ? save() : enqueue(() => api.deleteSet(session.id, ex.id, num)));
         } catch {
           markDone(button, row, !done);
+          syncCardActions();
           showToast('Could not save that set. Try again.');
         }
       });
@@ -165,10 +258,53 @@ async function renderGym(list, session) {
       }));
     });
 
+    // Changing the plan while it runs: a set more or less, the exercise out. What is ticked stays.
+    const addSet = $(card, '[data-action="add-set"]');
+    const removeSet = $(card, '[data-action="remove-set"]');
+    const remove = $(card, '[data-action="remove"]');
+    $(card, '[data-region="set-actions"]').hidden = !editable && !fixing;
+    removeSet.hidden = fixing;
+    remove.hidden = !editable;
+    const syncCardActions = () => {
+      const all = $$(card, '.sets__row');
+      const ticked = all.some((r) => r.classList.contains('is-done'));
+      addSet.disabled = all.length >= 10;
+      removeSet.disabled = all.length <= 1 || all[all.length - 1].classList.contains('is-done');
+      remove.disabled = ticked || session.exercises.length <= 1;
+    };
+    syncCardActions();
+    addSet.addEventListener('click', async () => {
+      if (fixing) { extra[ex.id] = (extra[ex.id] ?? 0) + 1; await view.redraw(ex.id); return; }
+      session.exercises = session.exercises.map((x, i) => (i === index ? withSets(x, count + 1) : x));
+      await savePlan();
+      await view.redraw(ex.id);
+    });
+    removeSet.addEventListener('click', async () => {
+      if (count <= 1 || count <= Math.max(0, ...mine.map((x) => x.set))) return;
+      session.exercises = session.exercises.map((x, i) => (i === index ? withSets(x, count - 1) : x));
+      await savePlan();
+      await view.redraw(ex.id);
+    });
+    remove.addEventListener('click', async () => {
+      if (session.exercises.length <= 1) { showToast('A session needs at least one exercise.'); return; }
+      const removed = session.exercises[index];
+      session.exercises = session.exercises.filter((_, i) => i !== index);
+      if (!await savePlan()) { await view.redraw(); return; }
+      await view.redraw();
+      showToast(`${ex.name} removed.`, { action: 'Undo', onAction: async () => {
+        if (!root.isConnected || session.exercises.some((x) => x.id === removed.id)) return;
+        session.exercises = [...session.exercises.slice(0, index), removed, ...session.exercises.slice(index)];
+        await savePlan();
+        await view.redraw(removed.id);
+      } });
+    });
+
     const swapped = log.swaps[ex.id];
     if (swapped) showSwapped(card, ex, swapped);
     $(card, '[data-action="swap"]').addEventListener('click', () => openSwap(card, ex, session.id));
   });
+
+  await draw();
 }
 
 // The last set of an exercise is ticked: fold it away and open the next one that still has sets to do.
@@ -186,14 +322,47 @@ function showSwapped(card, exercise, name) {
   $(card, '.exercise-card__swapped').hidden = false;
 }
 
-function renderMobility(list, session) {
-  renderList(list, 'tpl-mobility-exercise', session.exercises, (card, ex) => {
+function renderMobility(view) {
+  const { root, session, list, editable, savePlan } = view;
+  const ticked = () => (getActive()?.id === session.id ? getActive().ticked ?? [] : tickedIndexes(list));
+  // Stretches are ticked by their place in the list: a stretch taken out or put back moves the later ticks along.
+  const shift = (from, by) => {
+    const now = ticked().filter((i) => by > 0 || i !== from).map((i) => (i >= from + (by < 0 ? 1 : 0) ? i + by : i));
+    saveTicked(session.id, now);
+    return now;
+  };
+  view.redraw = (_openId, keep = ticked()) => {
+    draw();
+    restoreTicked(list, keep);
+    updateProgress(root);
+  };
+  const draw = () => renderList(list, 'tpl-mobility-exercise', session.exercises, (card, ex, index) => {
     $(card, '[data-region="how"]').href = `#/exercise/${ex.id}`;
     $(card, '.sets__check').addEventListener('click', (event) => {
       markDone(event.currentTarget, card, !card.classList.contains('is-done'));
       saveTicked(session.id, tickedIndexes(list));
     });
+    const remove = $(card, '[data-action="remove"]');
+    remove.hidden = !editable;
+    remove.addEventListener('click', async () => {
+      if (session.exercises.length <= 1) { showToast('A session needs at least one stretch.'); return; }
+      const removed = session.exercises[index];
+      const wasTicked = card.classList.contains('is-done');
+      session.exercises = session.exercises.filter((_, i) => i !== index);
+      if (!await savePlan()) { view.redraw(); return; }
+      view.redraw(null, shift(index, -1));
+      showToast(`${ex.name} removed.`, { action: 'Undo', onAction: async () => {
+        if (!root.isConnected) return;
+        session.exercises = [...session.exercises.slice(0, index), removed, ...session.exercises.slice(index)];
+        if (!await savePlan()) { view.redraw(); return; }
+        const keep = shift(index, 1);
+        if (wasTicked) keep.push(index);
+        saveTicked(session.id, keep);
+        view.redraw(null, keep);
+      } });
+    });
   });
+  draw();
 }
 
 // Stretches are remembered by their place in the list (the same stretch can be planned twice).

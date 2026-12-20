@@ -145,6 +145,13 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
   pointer-events: none;
 }
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.toast.has-action { display: flex; align-items: center; gap: var(--s-3); padding-block: var(--s-1); padding-right: var(--s-1); }
+.toast.has-action.is-visible { pointer-events: auto; }
+.toast__action {
+  min-height: var(--tap); padding: 0 var(--s-3);
+  border: 0; border-radius: var(--radius-sm); background: transparent;
+  color: var(--surface); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+}
 
 /* Simple stat */
 .stat { display: flex; flex-direction: column; gap: 2px; }
@@ -290,3 +297,8 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 }
 .stepper__btn:disabled { color: var(--line); cursor: default; }
 .stepper__value { min-width: 3ch; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Library picker sheet (components/exercise-picker.js): one button per exercise, name over muscles and kit */
+.preview__option { flex-direction: column; align-items: flex-start; gap: 2px; padding-block: var(--s-2); text-align: left; }
+.preview__option-name { font-weight: 600; }
+.preview__options { min-height: 120px; }

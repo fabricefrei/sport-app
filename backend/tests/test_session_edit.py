@@ -47,15 +47,61 @@ def test_user_weights_skip_the_ai_safety_cap_and_clearing_means_find_it(demo):
     assert demo.put("/api/sessions/gym-full/plan", json={"exercises": body}).json()["exercises"][0]["weight"] is None
 
 
-def test_edit_refuses_unknown_duplicate_and_started_sessions(demo):
+def test_edit_refuses_unknown_and_duplicate_exercises(demo):
     body = items(demo.get("/api/sessions/gym-full").json())
     assert demo.put("/api/sessions/gym-full/plan", json={"exercises": body + [{"id": "no-such", "sets": 3, "reps": 8}]}).status_code == 409
     assert demo.put("/api/sessions/gym-full/plan", json={"exercises": body + body[:1]}).status_code == 409
     assert demo.put("/api/sessions/gym-full/plan", json={"exercises": []}).status_code == 422
     assert demo.put("/api/sessions/gym-full/plan", json={"exercises": [{**body[0], "sets": 0}]}).status_code == 422
-    demo.post("/api/sessions/gym-full/sets", json={"exercise": body[0]["id"], "set": 1, "weight": 80, "reps": 6})
-    r = demo.put("/api/sessions/gym-full/plan", json={"exercises": body})
-    assert r.status_code == 409 and "started" in r.json()["detail"]
+
+
+def test_a_running_session_can_change_but_keeps_what_is_logged(demo):
+    load_library()
+    body = items(demo.get("/api/sessions/gym-full").json())
+    first = body[0]["id"]
+    for n in (1, 2):
+        demo.post("/api/sessions/gym-full/sets", json={"exercise": first, "set": n, "weight": 80, "reps": 6})
+    # another set, another exercise, one dropped that has nothing logged: all fine while it runs
+    changed = [{**body[0], "sets": body[0]["sets"] + 1}, *body[1:-1], {"id": "trap-bar-deadlift", "sets": 3, "reps": 5}]
+    r = demo.put("/api/sessions/gym-full/plan", json={"exercises": changed})
+    assert r.status_code == 200, r.text
+    assert r.json()["exercises"][0]["sets"] == body[0]["sets"] + 1
+    assert r.json()["exercises"][-1]["id"] == "trap-bar-deadlift"
+    assert len(demo.get("/api/sessions/gym-full/log").json()["sets"]) == 2  # the log is untouched
+    # what is logged stays: the exercise, and at least as many sets as were logged
+    r = demo.put("/api/sessions/gym-full/plan", json={"exercises": changed[1:]})
+    assert r.status_code == 409 and "logged sets" in r.json()["detail"]
+    r = demo.put("/api/sessions/gym-full/plan", json={"exercises": [{**changed[0], "sets": 1}, *changed[1:]]})
+    assert r.status_code == 409 and "at least 2" in r.json()["detail"]
+    # once finished, the plan is closed
+    demo.post("/api/sessions/gym-full/finish", json={"durationSeconds": 1800})
+    r = demo.put("/api/sessions/gym-full/plan", json={"exercises": changed})
+    assert r.status_code == 409 and "finished" in r.json()["detail"]
+
+
+def test_sets_corrected_after_the_finish_update_the_summary(demo):
+    body = items(demo.get("/api/sessions/gym-full").json())
+    first = body[0]["id"]
+    demo.post("/api/sessions/gym-full/sets", json={"exercise": first, "set": 1, "weight": 50, "reps": 10})
+    before = demo.post("/api/sessions/gym-full/finish", json={"durationSeconds": 1800}).json()
+    demo.post("/api/sessions/gym-full/sets", json={"exercise": first, "set": 1, "weight": 60, "reps": 10})
+    after = demo.get("/api/sessions/gym-full/result").json()
+    assert after["volume"] != before["volume"]
+    assert "60" in after["highlights"][0]["title"]
+    assert after["duration"] == before["duration"]  # the time stays as it was
+
+
+def test_each_exercise_says_what_load_it_takes(demo):
+    load_library()
+    gym = demo.get("/api/sessions/gym-full").json()
+    stretch = demo.get("/api/sessions/stretch-sun").json()
+    assert {x["load"] for x in stretch["exercises"]} == {"none"}
+    body = items(gym)
+    body.append({"id": "barbell-squat", "sets": 3, "reps": 5})
+    body.append({"id": "pull-ups", "sets": 3, "reps": 8})
+    body.append({"id": "plank", "sets": 3, "seconds": 40})
+    out = {x["id"]: x["load"] for x in demo.put("/api/sessions/gym-full/plan", json={"exercises": body}).json()["exercises"]}
+    assert (out["barbell-squat"], out["pull-ups"], out["plank"]) == ("weight", "added", "none")
 
 
 def test_stretching_session_can_drop_a_stretch_but_not_take_a_gym_exercise(demo):
@@ -85,3 +131,14 @@ def test_edits_are_per_user(demo):
     body = items(demo.get("/api/sessions/gym-full").json())
     login_other(demo)
     assert demo.put("/api/sessions/gym-full/plan", json={"exercises": body}).status_code == 404
+
+
+def test_an_exercise_put_back_with_undo_keeps_its_note(demo):
+    before = demo.get("/api/sessions/gym-full").json()
+    body = items(before)
+    gone = body.pop(1)
+    assert demo.put("/api/sessions/gym-full/plan", json={"exercises": body}).status_code == 200
+    why = before["exercises"][1]["why"]
+    body.insert(1, {**gone, "why": why})
+    back = demo.put("/api/sessions/gym-full/plan", json={"exercises": body}).json()["exercises"][1]
+    assert back["id"] == gone["id"] and back["why"] == why
