@@ -20,9 +20,6 @@ export const state = {
   // Where the coach waits (Settings › Coach, per device): 'top' = a sparkle at the top right of every tab (default),
   // 'button' = a round button at the end of the tab bar. Neither adds coach links inside the pages.
   coachEntry: 'top',
-  // What the open page offers the coach card: { label, chips: [{ label, text } | { label, run(card) }] }.
-  // The router resets it on every screen; a page sets it in init.
-  coachContext: null,
 };
 
 export const THEMES = ['iris', 'calm-green', 'tide', 'peony', 'mono'];
@@ -107,9 +104,13 @@ export function setCoachEntry(entry) {
   document.documentElement.dataset.coach = entry;
 }
 
-export function setCoachContext(context) {
-  state.coachContext = context;
+// What a page offers the coach's card: { label, chips: [{ label, text } | { label, run(card) }] }. Kept per screen
+// element, because the tabs are built out of sight and stay alive (js/router.js); the card asks the one in view.
+const coachContexts = new WeakMap();
+export function setCoachContext(root, context) {
+  coachContexts.set(root, context);
 }
+export const coachContextOf = (view) => (view && coachContexts.get(view)) || null;
 
 export const isDark = () => state.mode === 'dark' || (state.mode === 'auto' && Boolean(darkQuery?.matches));
 

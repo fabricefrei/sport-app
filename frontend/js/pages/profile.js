@@ -15,7 +15,7 @@ const MOVED = { week: '#/profile/goal', devices: '#/settings/connections' };
 
 // Me is a short menu; each entry opens its own screen (#/profile/<section>) instead of one long page.
 export async function init(root, params = []) {
-  setCoachContext({ label: 'Me', chips: [
+  setCoachContext(root, { label: 'Me', chips: [
     { label: 'Change my goal', text: 'I want to change my goal: ' },
     { label: 'Something hurts', text: 'Something hurts: ' },
     { label: 'Add a sport or class', text: 'I want to add a sport or class I do: ' },

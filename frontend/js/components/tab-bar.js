@@ -134,10 +134,14 @@ export function initTabBar() {
 // Swiping a tab page sideways opens the next tab (Training ← → Progress ← → Plan ← → Me). The page follows the
 // finger and the drop with it; a short or slow swipe springs back.
 function swipePages() {
-  const view = document.getElementById('view');
+  // The screen element changes (the router keeps the tabs alive and swaps them), so listen on the shell.
+  const shell = document.getElementById('shell');
+  let view = null;
   let s = null;
-  const tabAt = () => (document.getElementById('shell').classList.contains('is-detail') ? -1 : current);
-  view.addEventListener('touchstart', (event) => {
+  const tabAt = () => (shell.classList.contains('is-detail') ? -1 : current);
+  shell.addEventListener('touchstart', (event) => {
+    view = document.getElementById('view');
+    if (!view?.contains(event.target)) return;
     if (!phone.matches || event.touches.length !== 1 || document.documentElement.classList.contains('has-coach')) return;
     const i = tabAt();
     if (i < 0) return;
@@ -146,7 +150,7 @@ function swipePages() {
     const t = event.touches[0];
     s = { x0: t.clientX, y0: t.clientY, t0: performance.now(), i, on: false, dead: false, dx: 0 };
   }, { passive: true });
-  view.addEventListener('touchmove', (event) => {
+  shell.addEventListener('touchmove', (event) => {
     if (!s || s.dead) return;
     const t = event.touches[0];
     const dx = t.clientX - s.x0;
@@ -183,9 +187,9 @@ function swipePages() {
     }
     // The old page leaves, the new one comes in from the side it was swiped towards (router: sport:arrive).
     view.classList.add(dir === 1 ? 'is-leaving-left' : 'is-leaving-right');
-    view.dataset.arrive = dir === 1 ? 'right' : 'left';
+    shell.dataset.arrive = dir === 1 ? 'right' : 'left';
     location.hash = links[target].getAttribute('href');
   };
-  view.addEventListener('touchend', end);
-  view.addEventListener('touchcancel', end);
+  shell.addEventListener('touchend', end);
+  shell.addEventListener('touchcancel', end);
 }

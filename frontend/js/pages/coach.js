@@ -1,5 +1,5 @@
 // Coach: the conversation inside the coach's card (components/coach-card.js), plan changes as before/after cards.
-// The card opens about the page behind it: its name on top, its chips (state.coachContext) above the message box;
+// The card opens about the page behind it: its name on top, its chips (setCoachContext in js/state.js) above the message box;
 // earlier messages fold away behind "Earlier", except a card that still waits for an answer. Getting started happens here
 // (#/coach/start, from Today and Plan): while nothing is agreed the coach greets the user and offers two ways in,
 // telling it freely or answering its questions (the template behind them is ai/intake.py). Once the profile card is
@@ -9,7 +9,7 @@ import { showToast } from '../components/toast.js';
 import { waitForPlan } from '../components/plan-job.js';
 import { getActive, elapsed } from '../active-session.js';
 import { $, $$, clone, fill, renderList } from '../utils/dom.js';
-import { state } from '../state.js';
+import { coachContextOf } from '../state.js';
 import { renderRichText } from '../utils/rich-text.js';
 
 export async function init(root, params = []) {
@@ -151,7 +151,7 @@ export async function init(root, params = []) {
 
   // What the page behind offers: its name and its chips. A chip sends its question, fills the box when the
   // question needs more words (it ends with ": "), or runs its own action (the check-ins on Training).
-  const context = state.coachContext;
+  const context = coachContextOf(document.getElementById('view'));
   fill(root, { ctx: context?.label ? `About ${context.label}` : 'Your coach' });
   const cardApi = {
     ask(text) {

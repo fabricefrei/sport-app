@@ -17,7 +17,7 @@ const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 const DAY_NAME = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 
 export async function init(root, params = []) {
-  setCoachContext({ label: 'Plan', chips: [
+  setCoachContext(root, { label: 'Plan', chips: [
     { label: 'Next week lighter', text: 'Please make next week a bit lighter.' },
     { label: 'I am away next week', text: 'I am away next week. Please adjust that week: ' },
     { label: 'What comes after this program?', text: 'What comes after my current program?' },

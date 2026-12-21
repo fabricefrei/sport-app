@@ -170,7 +170,7 @@ export async function init(root, params = []) {
 
   // The coach's card on this page offers the check-ins, for today's open session only.
   const canCheckIn = Boolean(shown) && shown.status !== 'done' && Boolean(nextDay?.today);
-  setCoachContext({ label: 'Training', chips: canCheckIn ? checkinChips() : [
+  setCoachContext(root, { label: 'Training', chips: canCheckIn ? checkinChips() : [
     { label: 'What should I do today?', text: 'What should I do today?' },
     { label: 'How is my week going?', text: 'How is my week going so far?' },
   ] });

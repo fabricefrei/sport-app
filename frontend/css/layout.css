@@ -44,6 +44,11 @@
   padding: var(--s-6) var(--s-5) 96px;
   outline: none;
 }
+/* A tab built out of sight (js/router.js): laid out like the real screen, but invisible and untouchable. */
+.view--pending {
+  position: fixed; inset: 0 0 auto 0; z-index: -1;
+  visibility: hidden; pointer-events: none;
+}
 
 .page { display: flex; flex-direction: column; gap: var(--s-5); }
 .page__header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-3); }

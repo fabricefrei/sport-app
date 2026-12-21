@@ -1,7 +1,7 @@
 // The coach as a card over the page (redesign 2026-12-21, "V2 Karte"): it grows out of where the coach waits,
 // the sparkle at the top right (Settings › Coach › Icon at the top, the default) or the round button next to the
 // tab bar (Round button), and the page stays visible around it. It opens about the page behind it (its name and
-// chips come from state.coachContext). X, a tap beside it, a swipe down, Escape or a link closes it. Every
+// chips come from setCoachContext in js/state.js). X, a tap beside it, a swipe down, Escape or a link closes it. Every
 // [data-open-coach] element and every #/coach/... address open it; the conversation itself is pages/coach.html +
 // js/pages/coach.js, mounted inside.
 import { state } from '../state.js';

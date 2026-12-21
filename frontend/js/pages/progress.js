@@ -24,7 +24,7 @@ const SECTIONS = {
 const TILES_OF = { strength: ['strength'], endurance: ['vo2', 'ftp'] };
 
 export async function init(root, params = []) {
-  setCoachContext({ label: 'Progress', chips: [
+  setCoachContext(root, { label: 'Progress', chips: [
     { label: 'How am I doing?', text: 'How am I doing against my goals?' },
     { label: 'Why is this lift flat?', text: 'Which of my lifts are stalled, and why?' },
     { label: 'What comes next?', text: 'What comes after my current program?' },
