@@ -45,16 +45,6 @@ function parseHash() {
   return { name, params: parts.slice(1).map(decodeURIComponent) };
 }
 
-function ensureStylesheet(name) {
-  const id = `page-css-${name}`;
-  if (document.getElementById(id)) return;
-  const link = document.createElement('link');
-  link.id = id;
-  link.rel = 'stylesheet';
-  link.href = `css/pages/${name}.css`;
-  document.head.appendChild(link);
-}
-
 async function loadHtml(name) {
   if (!htmlCache.has(name)) {
     const res = await fetch(`pages/${name}.html`);
@@ -107,6 +97,69 @@ function markActiveNav(name) {
 
 let renderId = 0;
 
+// The four tabs stay alive between visits (2026-12-21: rebuilding a tab on every tap made switching slow and
+// jumpy). Leaving a tab keeps its finished screen; coming back shows it at once, while a fresh copy is built
+// out of sight (`.view--pending`) and swapped in when its data is there. After the first screen the other tabs
+// are built the same way in the background, so even the first switch is instant. Detail screens are built as before.
+const KEPT = new Set(['today', 'plan', 'progress', 'profile']);
+const kept = new Map(); // route key -> detached <main> of that screen
+const REVEAL_AFTER_MS = 350; // a screen seen for the first time shows half-filled after this, like before
+const routeKey = (name, params) => [name, ...params].join('/');
+
+function ensureStylesheet(name) {
+  const id = `page-css-${name}`;
+  let link = document.getElementById(id);
+  if (!link) {
+    link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = `css/pages/${name}.css`;
+    link.loaded = new Promise((resolve) => {
+      link.addEventListener('load', resolve, { once: true });
+      link.addEventListener('error', resolve, { once: true });
+    });
+    document.head.appendChild(link);
+  }
+  return link.loaded ?? Promise.resolve();
+}
+
+// A screen being built out of sight: attached (templates, layout and alive checks work) but invisible.
+function pendingView(key) {
+  const el = document.createElement('main');
+  el.className = 'view view--pending';
+  el.tabIndex = -1;
+  el.dataset.key = key;
+  el.setAttribute('aria-hidden', 'true');
+  document.getElementById('shell').append(el);
+  return el;
+}
+
+// Puts `next` where the current screen is; a kept tab that is left waits in `kept` for the next visit.
+function showView(next) {
+  const current = document.getElementById('view');
+  if (current === next) return;
+  next.classList.remove('view--pending');
+  next.removeAttribute('aria-hidden');
+  current.removeAttribute('id');
+  next.id = 'view';
+  current.replaceWith(next);
+  if (current.dataset.key && KEPT.has(current.dataset.key.split('/')[0])) kept.set(current.dataset.key, current);
+}
+
+// Typing in a kept screen while its fresh copy loads: keep what is being typed in, skip the swap.
+const busyTyping = (view) => view.contains(document.activeElement) && document.activeElement.matches('input, textarea, select');
+
+async function buildInto(view, name, params) {
+  const module = await import(`./pages/${name}.js`);
+  try {
+    await module.init(view, params);
+  } catch (error) {
+    if (error?.status === 401) return false; // api.js already sent the user to the sign-in screen
+    throw error;
+  }
+  return true;
+}
+
 async function render() {
   const id = (renderId += 1);
   let { name, params } = parseHash();
@@ -114,35 +167,121 @@ async function render() {
   let coachParams = null;
   if (name === 'coach') { coachParams = params; name = 'profile'; params = []; }
   const route = ROUTES[name];
-  const view = document.getElementById('view');
+  const key = routeKey(name, params);
+  const shell = document.getElementById('shell');
+  document.querySelectorAll('.view--pending').forEach((el) => el.remove()); // an older build or a background one
+  if (route.bare) { kept.clear(); prerendered = false; } // signing in again may be someone else
 
-  ensureStylesheet(name);
-  const html = await loadHtml(name);
-  if (id !== renderId) return; // a newer navigation started meanwhile
-  view.innerHTML = html;
-  document.getElementById('shell').classList.toggle('is-bare', Boolean(route.bare));
+  // The tab bar answers the tap at once.
+  shell.classList.toggle('is-bare', Boolean(route.bare));
+  shell.classList.toggle('is-detail', !TABS.has(name));
   document.title = `${route.title} · Sport App`;
   updateTrail(name);
   markActiveNav(name);
-  document.getElementById('shell').classList.toggle('is-detail', !TABS.has(name));
 
-  const module = await import(`./pages/${name}.js`);
-  if (id !== renderId) return;
-  try {
-    await module.init(view, params);
-  } catch (error) {
-    if (error?.status === 401) return; // api.js already sent the user to the sign-in screen
-    throw error;
+  let shown = false;
+  let coachOpened = false;
+  const openCoachOnce = () => {
+    if (coachParams && !coachOpened) { coachOpened = true; openCoach(coachParams); }
+  };
+  const afterShow = () => {
+    shown = true;
+    openCoachOnce();
+    updateMiniSession(name);
+    window.scrollTo(0, 0);
+    document.getElementById('view').focus({ preventScroll: true });
+  };
+  const finish = (view) => {
+    // Detail screens are named by their heading, so the next back button can say where it goes.
+    const top = trail.at(-1);
+    if (top && !top.title) top.title = view.querySelector('h1')?.textContent.trim() || route.title;
+    setupBack(view);
+    if (!shown) afterShow();
+    openCoachOnce();
+  };
+
+  if (KEPT.has(name)) {
+    const old = kept.get(key);
+    const onScreen = document.getElementById('view').dataset.key === key; // a refresh of the screen in view
+    if (old) {
+      kept.delete(key);
+      showView(old);
+      setupBack(old);
+      afterShow();
+    } else if (onScreen) {
+      shown = true;
+      openCoachOnce();
+    }
+    const [html] = await Promise.all([loadHtml(name), ensureStylesheet(name)]);
+    if (id !== renderId) return;
+    const next = pendingView(key);
+    next.innerHTML = html;
+    const reveal = shown ? null : setTimeout(() => { if (id === renderId) { showView(next); afterShow(); } }, REVEAL_AFTER_MS);
+    let ok;
+    try {
+      ok = await buildInto(next, name, params);
+    } catch (error) {
+      // Show what was built rather than leaving the old screen under a new tab.
+      if (id === renderId) { showView(next); if (!shown) afterShow(); }
+      throw error;
+    } finally {
+      clearTimeout(reveal);
+      if (id !== renderId) next.remove(); // a newer navigation took over
+    }
+    if (id !== renderId || !ok) return;
+    const inView = document.getElementById('view');
+    if (inView !== next && inView.dataset.key === key && busyTyping(inView)) { next.remove(); return; }
+    showView(next);
+    finish(next);
+    if (!prerendered) prerenderTabs();
+    return;
   }
-  // Detail screens are named by their heading, so the next back button can say where it goes.
-  const top = trail.at(-1);
-  if (top && !top.title) top.title = view.querySelector('h1')?.textContent.trim() || route.title;
-  setupBack(view);
-  updateMiniSession(name);
-  if (coachParams) openCoach(coachParams);
 
-  window.scrollTo(0, 0);
-  view.focus({ preventScroll: true });
+  // Detail screens: built in place, as before. A kept tab in view is first set aside for its next visit.
+  let view = document.getElementById('view');
+  if (view.dataset.key && KEPT.has(view.dataset.key.split('/')[0])) {
+    const fresh = document.createElement('main');
+    fresh.className = 'view';
+    fresh.tabIndex = -1;
+    showView(fresh);
+    view = fresh;
+  }
+  const [html] = await Promise.all([loadHtml(name), ensureStylesheet(name)]);
+  if (id !== renderId) return;
+  view.dataset.key = key;
+  view.innerHTML = html;
+  if (!(await buildInto(view, name, params)) || id !== renderId) return;
+  finish(view);
+}
+
+// After the first tab is on screen, build the other tabs out of sight one after the other, so that switching to
+// them is instant from the start. Stops as soon as the user navigates.
+let prerendered = false;
+async function prerenderTabs() {
+  prerendered = true;
+  const idle = () => new Promise((resolve) => (window.requestIdleCallback ?? setTimeout)(resolve, { timeout: 1500 }));
+  for (const name of KEPT) {
+    await idle();
+    const startedAt = renderId;
+    const key = routeKey(name, []);
+    if (kept.has(key) || document.getElementById('view').dataset.key === key) continue;
+    if (state.aiMode === 'manual' && AI_ONLY.has(name)) continue;
+    try {
+      const [html] = await Promise.all([loadHtml(name), ensureStylesheet(name)]);
+      if (renderId !== startedAt) return;
+      const view = pendingView(key);
+      view.innerHTML = html;
+      const ok = await buildInto(view, name, []);
+      if (renderId !== startedAt || !ok || !view.isConnected) { view.remove(); return; }
+      view.remove();
+      view.classList.remove('view--pending');
+      view.removeAttribute('aria-hidden');
+      kept.set(key, view);
+    } catch {
+      document.querySelectorAll(`.view--pending[data-key="${key}"]`).forEach((el) => el.remove());
+      return; // the tab is built normally when it is opened
+    }
+  }
 }
 
 export function startRouter() {

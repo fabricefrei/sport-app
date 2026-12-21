@@ -60,7 +60,7 @@
 @media (max-width: 820px) {
   /* The page itself never scrolls or bounces: the view is exactly the visible height (--app-h from
      js/keyboard.js; its padding keeps clear of the status bar, tab bar and Resume strip) and Today fills it. */
-  html:has(.focus), body:has(.focus) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  html:has(#view > .focus), body:has(#view > .focus) { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .view:has(> .focus) { height: var(--app-h, var(--screen-h)); display: flex; flex-direction: column; overflow: hidden; }
   .focus { flex: 1 1 auto; min-height: 0; width: 100%; gap: var(--s-4); overflow: hidden; }
   .focus__greeting { font-size: var(--fs-lg); }
