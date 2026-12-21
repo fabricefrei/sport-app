@@ -45,5 +45,6 @@
   --card-border: 1px solid var(--line);
   --card-shadow: none;
   --radius-card: 12px;
+  --radius-inner: 6px;
   --hr-line: #111111;
 }

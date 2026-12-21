@@ -178,8 +178,8 @@
   background: var(--surface); border: var(--card-border); border-radius: var(--radius-card); box-shadow: var(--card-shadow);
   color: var(--text); text-decoration: none;
 }
-.goals__tile:hover { color: var(--text); box-shadow: var(--shadow); }
-.goals__tile-icon { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; margin-bottom: var(--s-2); background: var(--accent-weak); color: var(--accent-strong); }
+.goals__tile:hover { color: var(--text); }
+.goals__tile-icon { width: 36px; height: 36px; border-radius: var(--radius-inner); display: grid; place-items: center; margin-bottom: var(--s-2); background: var(--accent-weak); color: var(--accent-strong); }
 .goals__tile[data-tile="strength"] .goals__tile-icon { background: var(--strength-weak); color: var(--strength); }
 .goals__tile[data-tile="endurance"] .goals__tile-icon { background: var(--endurance-weak); color: var(--endurance); }
 .goals__tile[data-tile="consistency"] .goals__tile-icon { background: var(--other-weak); color: var(--other); }

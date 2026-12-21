@@ -8,7 +8,7 @@ import { showToast } from '../components/toast.js';
 import { checkinChips } from '../components/checkins.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { $, fill, renderList } from '../utils/dom.js';
-import { dayBlock, dayPanel, isOpen, loadWeekTemplates, renderSessions } from '../components/week.js';
+import { dayPanel, isOpen, loadWeekTemplates, renderSessions } from '../components/week.js';
 import { formatDay, KIND_LABEL, setupHint, startLink, targetText } from '../utils/format.js';
 
 const KIND_ORDER = { strength: 0, endurance: 1, mobility: 2 };
@@ -176,26 +176,27 @@ export async function init(root, params = []) {
   ] });
 }
 
-// What comes after the hero card: the open sessions of this week from today, then next week's. Done ones fold
-// away under one line.
+// What comes after the hero card: the open sessions of this week from today, then next week's, all in one card
+// with the day small in each row (G1, 2026-12-21). Done ones fold away under one line.
 function showUpNext(root, week, nextWeek, shown) {
-  const daysEl = $(root, '[data-region="days"]');
   const todayAt = Math.max(0, week.days.findIndex((d) => d.today));
-  const blocks = [];
+  const rows = [];
   week.days.slice(todayAt).forEach((d) => {
-    const open = d.sessions.filter((s) => isOpen(s) && s.id !== shown?.id);
-    if (open.length) blocks.push(dayBlock(d, open, { quietToday: true, label: d.today ? 'Later today' : undefined }));
+    d.sessions.filter((s) => isOpen(s) && s.id !== shown?.id)
+      .forEach((s) => rows.push({ ...s, dayLabel: d.today ? 'Later today' : `${d.day} ${d.date}`, dayToday: d.today }));
   });
   // Next week only as far as its first two training days; the rest is on Plan.
   const nextDays = (nextWeek?.planned ? nextWeek.days : []).filter((d) => d.sessions.some(isOpen));
   nextDays.slice(0, NEXT_WEEK_DAYS).forEach((d) => {
-    blocks.push(dayBlock({ ...d, today: false }, d.sessions.filter(isOpen), { label: `${d.day} ${d.date} · next week` }));
+    d.sessions.filter(isOpen).forEach((s) => rows.push({ ...s, dayLabel: `${d.day} ${d.date} · next week` }));
   });
-  daysEl.replaceChildren(...blocks);
+  const list = $(root, '[data-region="upnext-list"]');
+  renderSessions(list, rows, { quietToday: true });
+  list.hidden = !rows.length;
   $(root, '[data-region="more"]').hidden = nextDays.length <= NEXT_WEEK_DAYS;
   const done = week.days.flatMap((d) => d.sessions.filter((s) => s.status === 'done').map((s) => ({ ...s, dayName: d.day })));
   $(root, '[data-region="done"]').hidden = !done.length;
   fill(root, { doneTitle: `Done this week: ${done.length}` });
   renderSessions($(root, '[data-region="done-sessions"]'), done, { withDay: true });
-  $(root, '[data-region="upnext"]').hidden = !blocks.length && !done.length;
+  $(root, '[data-region="upnext"]').hidden = !rows.length && !done.length;
 }

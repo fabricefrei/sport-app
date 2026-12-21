@@ -1,9 +1,11 @@
-<!-- Shared by Training and Plan (components/week.js): a session as a row, a day as a circle. -->
+<!-- Shared by Training and Plan (components/week.js): a session as a row (dayLabel: the day, small, when a list
+     mixes days), a day as a circle. -->
 <template id="tpl-wk-session">
   <li>
     <a class="timeline__session">
       <span class="timeline__kind-dot" aria-hidden="true"></span>
       <span class="timeline__main">
+        <span class="timeline__when" data-field="dayLabel"></span>
         <strong data-field="title"></strong>
         <span class="card__meta" data-field="meta"></span>
       </span>

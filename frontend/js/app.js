@@ -5,11 +5,13 @@ import { loadTheme, setAiMode } from './state.js';
 import { watchKeyboard } from './keyboard.js';
 import { openCoach } from './components/coach-card.js';
 import { initTabBar } from './components/tab-bar.js';
+import { initPress } from './components/press.js';
 import { initScrollFeel } from './components/scroll-feel.js';
 
 loadTheme();
 watchKeyboard();
 initTabBar();
+initPress();
 initScrollFeel();
 document.addEventListener('click', (event) => {
   const back = event.target.closest('[data-back]');
