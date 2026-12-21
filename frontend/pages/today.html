@@ -1,5 +1,5 @@
 <!-- Training (redesign 2026-12-21): Today and the week on one page. The week as seven circles, the next session as
-     the hero card, then what comes next. -->
+     the hero card, then what comes next. Check-ins ("I feel weak", "Short on time") are in the coach's card. -->
 <section class="page focus">
   <header class="focus__head">
     <div>
@@ -30,15 +30,6 @@
     <h2 class="focus__title" data-field="title"></h2>
     <p class="focus__why" data-field="summary"></p>
     <ul class="focus__list" data-region="list"></ul>
-
-    <div class="focus__adjusted" data-region="adjusted" data-ai hidden>
-      <div class="row row--between">
-        <strong data-field="adjustedTitle"></strong>
-        <button class="btn btn--ghost btn--small" type="button" data-action="undo">Undo</button>
-      </div>
-      <ul class="focus__changes" data-region="changes"></ul>
-      <p class="focus__adjusted-why" data-field="adjustedWhy"></p>
-    </div>
 
     <!-- Nothing to show: a calm resting figure fills the free space instead of an empty card. -->
     <svg class="focus__rest" data-region="rest" viewBox="0 0 240 150" role="img" aria-label="Someone resting in a hammock" hidden>
@@ -72,15 +63,6 @@
     <button class="btn btn--primary btn--block focus__start" type="button" data-action="plan" hidden>Plan my week</button>
   </article>
 
-  <!-- Hardly used, so folded away: one row that opens the four check-ins. -->
-  <section class="focus__checkin" data-ai>
-    <button class="focus__feel" type="button" data-action="feel" aria-expanded="false">
-      <span>Feel different than planned?</span>
-      <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg>
-    </button>
-    <div class="focus__moods" data-region="moods" hidden></div>
-  </section>
-
   <section class="focus__upnext" data-region="upnext" hidden>
     <h2 class="focus__h">Up next</h2>
     <ol class="timeline__days" data-region="days"></ol>
@@ -94,81 +76,4 @@
 
 <template id="tpl-next-line">
   <li class="focus__line"><span class="focus__line-name" data-field="name"></span><span class="focus__line-target" data-field="target"></span></li>
-</template>
-
-<template id="tpl-mood">
-  <button class="focus__mood" type="button">
-    <span class="focus__mood-icon" aria-hidden="true" data-field="icon"></span>
-    <span data-field="label"></span>
-  </button>
-</template>
-
-<template id="tpl-change-item">
-  <li data-field="text"></li>
-</template>
-
-<template id="tpl-time-sheet">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="time-title">
-    <div class="sheet__grip"></div>
-    <div class="sheet__header">
-      <h2 id="time-title">How much time do you have?</h2>
-      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <p class="card__meta">The coach keeps what matters most for your goal and drops the rest.</p>
-    <div class="focus__time-options" role="radiogroup" aria-label="Minutes" data-region="minutes">
-      <button class="chip" type="button" role="radio" data-minutes="20">20 min</button>
-      <button class="chip" type="button" role="radio" data-minutes="30">30 min</button>
-      <button class="chip is-selected" type="button" role="radio" data-minutes="40">40 min</button>
-      <button class="chip" type="button" role="radio" data-minutes="45">45 min</button>
-    </div>
-    <div class="focus__time-window">
-      <div class="field">
-        <label class="field__label" for="time-from">Or a window: from</label>
-        <input class="input" id="time-from" type="time">
-      </div>
-      <div class="field">
-        <label class="field__label" for="time-to">to</label>
-        <input class="input" id="time-to" type="time">
-      </div>
-    </div>
-    <button class="btn btn--primary btn--block" type="button" data-action="fit-time">Fit today into it</button>
-  </div>
-</template>
-
-<template id="tpl-sore-sheet">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sore-title">
-    <div class="sheet__grip"></div>
-    <div class="sheet__header">
-      <h2 id="sore-title">Where are you sore?</h2>
-      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <div class="row" data-region="groups">
-      <button class="chip" type="button" aria-pressed="false" data-group="Legs">Legs</button>
-      <button class="chip" type="button" aria-pressed="false" data-group="Glutes">Glutes</button>
-      <button class="chip" type="button" aria-pressed="false" data-group="Lower back">Lower back</button>
-      <button class="chip" type="button" aria-pressed="false" data-group="Upper back">Upper back</button>
-      <button class="chip" type="button" aria-pressed="false" data-group="Neck">Neck</button>
-      <button class="chip" type="button" aria-pressed="false" data-group="Shoulders">Shoulders</button>
-      <button class="chip" type="button" aria-pressed="false" data-group="Chest">Chest</button>
-      <button class="chip" type="button" aria-pressed="false" data-group="Arms">Arms</button>
-      <button class="chip" type="button" aria-pressed="false" data-group="Core">Core</button>
-    </div>
-    <div class="field">
-      <span class="field__label">How sore?</span>
-      <div class="segmented" role="radiogroup" aria-label="How sore" data-region="level">
-        <button type="button" role="radio" class="is-selected" data-value="a bit">A bit</button>
-        <button type="button" role="radio" data-value="quite">Quite</button>
-        <button type="button" role="radio" data-value="very">Very</button>
-      </div>
-    </div>
-    <div class="field">
-      <label class="field__label" for="sore-text">Or say it in your words</label>
-      <textarea class="input" id="sore-text" placeholder="e.g. Calves still sore from volleyball"></textarea>
-    </div>
-    <button class="btn btn--primary btn--block" type="button" data-action="submit-sore">Adjust today</button>
-  </div>
 </template>

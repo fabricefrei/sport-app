@@ -129,3 +129,19 @@ body:not(.is-manual) [data-manual] { display: none !important; }
   .has-mini-session .view { padding-bottom: calc(104px + 44px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 821px) { .has-mini-session .view { padding-bottom: calc(96px + 64px); } }
+
+/* Where the coach waits (Settings › Coach): the sparkle in every page header, or this round button. */
+.coach-fab { display: none; }
+:root[data-coach="button"] .coach-icon { display: none; }
+:root[data-coach="button"] .coach-fab {
+  position: fixed; z-index: 22; right: var(--s-5); bottom: var(--s-5);
+  display: grid; place-items: center; width: 60px; height: 60px; border: 0; border-radius: 50%; cursor: pointer;
+  background: linear-gradient(150deg, var(--accent), var(--accent-strong)); color: var(--on-accent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.coach-fab .icon { width: 26px; height: 26px; }
+.shell.is-bare ~ .coach-fab, .has-coach .coach-fab { display: none !important; }
+@media (max-width: 820px) {
+  :root[data-coach="button"] .coach-fab { right: var(--s-4); bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .keyboard-open .coach-fab { display: none !important; }
+}

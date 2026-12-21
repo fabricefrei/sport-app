@@ -2,7 +2,7 @@
 // Settings open their own screens. The program is on Plan. "What the coach sees" also lives here (#/profile/coach) but is opened from Settings › Coach.
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
-import { state } from '../state.js';
+import { setCoachContext, state } from '../state.js';
 import { openAddActivity } from '../components/add-activity.js';
 import { formatDuration } from '../utils/format.js';
 import { $, fill, renderList } from '../utils/dom.js';
@@ -15,6 +15,11 @@ const MOVED = { week: '#/profile/goal', devices: '#/settings/connections' };
 
 // Me is a short menu; each entry opens its own screen (#/profile/<section>) instead of one long page.
 export async function init(root, params = []) {
+  setCoachContext({ label: 'Me', chips: [
+    { label: 'Change my goal', text: 'I want to change my goal: ' },
+    { label: 'Something hurts', text: 'Something hurts: ' },
+    { label: 'Add a sport or class', text: 'I want to add a sport or class I do: ' },
+  ] });
   if (MOVED[params[0]]) { location.replace(MOVED[params[0]]); return; }
   const section = SECTIONS[params[0]] ? params[0] : null;
   const [profile, extra, programData, me] = await Promise.all([api.getProfile(), api.getAvailability(),

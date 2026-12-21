@@ -3,7 +3,7 @@ import { startRouter, goBack } from './router.js';
 import { api } from './api.js';
 import { loadTheme, setAiMode } from './state.js';
 import { watchKeyboard } from './keyboard.js';
-import { openCoach } from './components/coach-sheet.js';
+import { openCoach } from './components/coach-card.js';
 
 loadTheme();
 watchKeyboard();

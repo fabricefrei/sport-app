@@ -1,6 +1,7 @@
 // Progress: each card answers "am I getting closer to what I asked for?" Redesign 2026-12-20: the overview shows
 // the program's goals and four tiles; #/progress/<section> shows the cards behind one tile.
 import { api } from '../api.js';
+import { setCoachContext } from '../state.js';
 import { renderBodyWeight } from '../components/body-weight.js';
 import { $, fill, renderList } from '../utils/dom.js';
 
@@ -23,6 +24,11 @@ const SECTIONS = {
 const TILES_OF = { strength: ['strength'], endurance: ['vo2', 'ftp'] };
 
 export async function init(root, params = []) {
+  setCoachContext({ label: 'Progress', chips: [
+    { label: 'How am I doing?', text: 'How am I doing against my goals?' },
+    { label: 'Why is this lift flat?', text: 'Which of my lifts are stalled, and why?' },
+    { label: 'What comes next?', text: 'What comes after my current program?' },
+  ] });
   const section = SECTIONS[params[0]] ? params[0] : null;
   const [g, p, weeks, bw] = await Promise.all([api.getProgressGoals(), api.getProgress(), api.getActivityWeeks(),
     api.getBodyWeight().catch(() => ({ latest: null, entries: [] }))]);

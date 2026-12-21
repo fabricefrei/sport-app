@@ -1,6 +1,6 @@
-import { state } from './state.js';
+import { setCoachContext, state } from './state.js';
 import { updateMiniSession } from './components/mini-session.js';
-import { openCoach } from './components/coach-sheet.js';
+import { openCoach } from './components/coach-card.js';
 
 // Hash router: #/name/param loads pages/name.html, css/pages/name.css and js/pages/name.js.
 
@@ -39,7 +39,11 @@ const TABS = new Set(['today', 'plan', 'progress', 'profile', 'activities', 'gym
 const trail = [];
 
 function parseHash() {
-  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  return parseHashOf(location.hash);
+}
+
+function parseHashOf(hash) {
+  const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   let name = ROUTES[parts[0]] ? parts[0] : DEFAULT_ROUTE;
   if (state.aiMode === 'manual' && AI_ONLY.has(name)) name = DEFAULT_ROUTE;
   return { name, params: parts.slice(1).map(decodeURIComponent) };
@@ -107,12 +111,18 @@ function markActiveNav(name) {
 
 let renderId = 0;
 
-async function render() {
+async function render({ keepScroll = false } = {}) {
   const id = (renderId += 1);
   let { name, params } = parseHash();
-  // The coach is a sheet, not a screen: #/coach/... (links from other screens) opens it over the Coach tab.
+  // The coach is a card, not a screen: #/coach/... (links from other screens) opens it over the page you were on.
   let coachParams = null;
-  if (name === 'coach') { coachParams = params; name = 'profile'; params = []; }
+  let behind = null;
+  if (name === 'coach') {
+    coachParams = params;
+    const from = trail.at(-1);
+    behind = from && from.name !== 'coach' ? from.hash : '#/today';
+    ({ name, params } = parseHashOf(behind));
+  }
   const route = ROUTES[name];
   const view = document.getElementById('view');
 
@@ -122,12 +132,13 @@ async function render() {
   view.innerHTML = html;
   document.getElementById('shell').classList.toggle('is-bare', Boolean(route.bare));
   document.title = `${route.title} · Sport App`;
-  updateTrail(name);
+  if (!coachParams) updateTrail(name);
   markActiveNav(name);
   document.getElementById('shell').classList.toggle('is-detail', !TABS.has(name));
 
   const module = await import(`./pages/${name}.js`);
   if (id !== renderId) return;
+  setCoachContext(null); // the page sets what the coach's card offers about it
   try {
     await module.init(view, params);
   } catch (error) {
@@ -139,14 +150,17 @@ async function render() {
   if (top && !top.title) top.title = view.querySelector('h1')?.textContent.trim() || route.title;
   setupBack(view);
   updateMiniSession(name);
-  if (coachParams) openCoach(coachParams);
+  if (coachParams) openCoach(coachParams, { behind });
 
+  if (keepScroll) return;
   window.scrollTo(0, 0);
   view.focus({ preventScroll: true });
 }
 
 export function startRouter() {
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', () => render());
+  // Something changed the data behind the open page (a check-in in the coach's card): show it again, in place.
+  window.addEventListener('sport:refresh', () => render({ keepScroll: true }));
   render();
 }
 

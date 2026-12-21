@@ -3,7 +3,7 @@
 // the program repeats. #/plan/<offset> opens that week's row. The coach plans a week that has none, or plans again
 // after the goal or days changed; with a program every week comes from it.
 import { api } from '../api.js';
-import { state } from '../state.js';
+import { setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
 import { openAddActivity } from '../components/add-activity.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
@@ -17,6 +17,11 @@ const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 const DAY_NAME = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 
 export async function init(root, params = []) {
+  setCoachContext({ label: 'Plan', chips: [
+    { label: 'Next week lighter', text: 'Please make next week a bit lighter.' },
+    { label: 'I am away next week', text: 'I am away next week. Please adjust that week: ' },
+    { label: 'What comes after this program?', text: 'What comes after my current program?' },
+  ] });
   const wanted = Number.parseInt(params[0], 10) || 0;
   const [week, programData] = await Promise.all([api.getWeek(0), api.getProgram().catch(() => ({ program: null })), loadWeekTemplates()]);
   const program = programData.program;

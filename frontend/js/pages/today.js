@@ -1,23 +1,15 @@
 // Training (redesign 2026-12-21, Today and the week in one page): the week as seven circles, the one next session
-// of any kind as a hero card with its first exercises (or what to do to get a plan), the check-ins folded behind
-// "Feel different than planned?", then what comes next this week and next week; what is done folds away.
-// Strong and Weak adjust at once; Short on time and Sore open a small sheet first.
+// of any kind as a hero card with its first exercises (or what to do to get a plan), then what comes next this week
+// and next week; what is done folds away. The check-ins are chips in the coach's card (components/checkins.js).
 import { api } from '../api.js';
 import { getActive, elapsed } from '../active-session.js';
-import { state } from '../state.js';
+import { setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
-import { openSheet } from '../components/sheet.js';
+import { checkinChips } from '../components/checkins.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
-import { $, $$, fill, renderList } from '../utils/dom.js';
+import { $, fill, renderList } from '../utils/dom.js';
 import { dayBlock, dayPanel, isOpen, loadWeekTemplates, renderSessions } from '../components/week.js';
 import { formatDay, KIND_LABEL, setupHint, startLink, targetText } from '../utils/format.js';
-
-const MOODS = [
-  { id: 'strong', label: 'Strong', icon: '↑' },
-  { id: 'weak', label: 'Weak', icon: '↓' },
-  { id: 'short', label: 'Short on time', icon: '20' },
-  { id: 'sore', label: 'Sore', icon: '!' },
-];
 
 const KIND_ORDER = { strength: 0, endurance: 1, mobility: 2 };
 // Opens a look at the session first (#/preview): it starts only from there, with its own Start button.
@@ -37,7 +29,6 @@ export async function init(root, params = []) {
   const card = $(root, '.focus__next');
   const start = $(root, '[data-region="start"]');
   const planButton = $(root, '[data-action="plan"]');
-  const checkin = $(root, '.focus__checkin');
   const alive = () => document.body.contains(card);
 
   // The next thing to do: today's open session (gym before endurance before stretching), else the next one this week.
@@ -87,7 +78,6 @@ export async function init(root, params = []) {
     if (link) [start.textContent, start.href] = link;
     planButton.hidden = !plan;
     if (plan) planButton.textContent = plan;
-    checkin.hidden = true;
     $(root, '[data-region="rest"]').removeAttribute('hidden'); // an SVG has no .hidden property
   };
   const planning = () => {
@@ -166,8 +156,6 @@ export async function init(root, params = []) {
       start.textContent = START[shown.kind] ?? 'Open';
       start.href = `#/${shown.detail === 'session' ? 'preview' : shown.detail}/${shown.id}`;
     }
-    // A check-in adjusts today's session; it makes no sense for tomorrow's or for a finished one.
-    checkin.hidden = isDone || !nextDay?.today;
   }
 
   // A running session (gym or stretching) shows here as Resume, with its running time, instead of a floating bar.
@@ -180,50 +168,12 @@ export async function init(root, params = []) {
     const h = setInterval(() => { if (!document.body.contains(start)) clearInterval(h); else tickResume(); }, 1000);
   }
 
-  const showAdjusted = (el, result) => {
-    root.querySelectorAll('.focus__mood').forEach((m) => m.classList.toggle('is-selected', m === el));
-    const region = $(root, '[data-region="adjusted"]');
-    fill(region, { adjustedTitle: result.title, adjustedWhy: result.why ?? '' });
-    renderList($(region, '[data-region="changes"]'), 'tpl-change-item', result.changes.map((text) => ({ text })));
-    region.hidden = false;
-    moods.hidden = false;
-    $(root, '.focus').classList.add('is-adjusted');
-    showToast('The coach adjusted today’s session.');
-  };
-
-  const feel = $(root, '[data-action="feel"]');
-  const moods = $(root, '[data-region="moods"]');
-  feel.addEventListener('click', () => {
-    moods.hidden = !moods.hidden;
-    feel.setAttribute('aria-expanded', String(!moods.hidden));
-  });
-
-  renderList(moods, 'tpl-mood', MOODS, (el, mood) => {
-    el.addEventListener('click', async () => {
-      // Tapping the selected check-in again takes it back.
-      if (el.classList.contains('is-selected')) {
-        $(root, '[data-action="undo"]').click();
-        showToast('Check-in removed. Today is back to the plan.');
-        return;
-      }
-      // The coach can take a while, or fail (no key, no connection): say so instead of doing nothing.
-      const send = (option, note) => {
-        api.submitCheckin(option, note)
-          .then((result) => showAdjusted(el, result))
-          .catch((error) => showToast(error.message));
-      };
-      if (mood.id === 'short') askTime((minutes) => send('short', `${minutes} minutes available`));
-      else if (mood.id === 'sore') askSoreness(({ groups, level, text }) => send('sore',
-        [groups.join(', '), level, text].filter(Boolean).join(' · ').slice(0, 200)));
-      else send(mood.id);
-    });
-  });
-  $(root, '[data-action="undo"]').addEventListener('click', () => {
-    api.undoCheckin().catch((error) => showToast(error.message));
-    $(root, '[data-region="adjusted"]').hidden = true;
-    $(root, '.focus').classList.remove('is-adjusted');
-    root.querySelectorAll('.focus__mood').forEach((m) => m.classList.remove('is-selected'));
-  });
+  // The coach's card on this page offers the check-ins, for today's open session only.
+  const canCheckIn = Boolean(shown) && shown.status !== 'done' && Boolean(nextDay?.today);
+  setCoachContext({ label: 'Training', chips: canCheckIn ? checkinChips() : [
+    { label: 'What should I do today?', text: 'What should I do today?' },
+    { label: 'How is my week going?', text: 'How is my week going so far?' },
+  ] });
 }
 
 // What comes after the hero card: the open sessions of this week from today, then next week's. Done ones fold
@@ -248,47 +198,4 @@ function showUpNext(root, week, nextWeek, shown) {
   fill(root, { doneTitle: `Done this week: ${done.length}` });
   renderSessions($(root, '[data-region="done-sessions"]'), done, { withDay: true });
   $(root, '[data-region="upnext"]').hidden = !blocks.length && !done.length;
-}
-
-function askTime(onDone) {
-  const { root: sheet, close } = openSheet('tpl-time-sheet');
-  let minutes = 40;
-  const chips = $$(sheet, '[data-minutes]');
-  const select = (chip) => chips.forEach((c) => {
-    c.classList.toggle('is-selected', c === chip);
-    c.setAttribute('aria-checked', String(c === chip));
-  });
-  chips.forEach((chip) => chip.addEventListener('click', () => { minutes = Number(chip.dataset.minutes); select(chip); }));
-  // A window overrides the chips: minutes between the two times.
-  const fromWindow = () => {
-    const [fh, fm] = $(sheet, '#time-from').value.split(':').map(Number);
-    const [th, tm] = $(sheet, '#time-to').value.split(':').map(Number);
-    const span = (th * 60 + tm) - (fh * 60 + fm);
-    if (span > 0) { minutes = span; select(null); }
-  };
-  $(sheet, '#time-from').addEventListener('change', fromWindow);
-  $(sheet, '#time-to').addEventListener('change', fromWindow);
-  $(sheet, '[data-action="fit-time"]').addEventListener('click', () => { close(); onDone(minutes); });
-}
-
-function askSoreness(onDone) {
-  const { root: sheet, close } = openSheet('tpl-sore-sheet');
-  $$(sheet, '[data-group]').forEach((chip) => chip.addEventListener('click', () => {
-    const on = chip.getAttribute('aria-pressed') !== 'true';
-    chip.setAttribute('aria-pressed', String(on));
-    chip.classList.toggle('is-selected', on);
-  }));
-  const level = $(sheet, '[data-region="level"]');
-  level.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () =>
-    level.querySelectorAll('button').forEach((b) => b.classList.toggle('is-selected', b === btn))));
-  $(sheet, '[data-action="submit-sore"]').addEventListener('click', () => {
-    const groups = $$(sheet, '[data-group].is-selected').map((c) => c.dataset.group);
-    const text = $(sheet, '#sore-text').value.trim();
-    if (!groups.length && !text) {
-      showToast('Pick a muscle group or write a line.');
-      return;
-    }
-    close();
-    onDone({ groups, level: $(level, '.is-selected').dataset.value, text });
-  });
 }

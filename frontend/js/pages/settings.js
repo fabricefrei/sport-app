@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
-import { setAiMode, setAiProvider, setBodyMap, setCoachDrawings, setMode, setTheme, state } from '../state.js';
+import { setAiMode, setAiProvider, setBodyMap, setCoachDrawings, setCoachEntry, setMode, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
 const DEFAULT_MODEL = { anthropic: 'claude-sonnet-5-5', 'self-hosted': 'qwen3:14b' };
@@ -81,6 +81,16 @@ export async function init(root, params = []) {
   showModeChoice();
   }));
   showTheme();
+
+  // Where the coach waits: the sparkle at the top of every page, or a round button next to the tab bar (per device).
+  const entryButtons = $$(root, '[data-coach-entry]');
+  const showEntry = () => entryButtons.forEach((b) => {
+    const on = state.coachEntry === b.dataset.coachEntry;
+    b.classList.toggle('is-selected', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+  entryButtons.forEach((b) => b.addEventListener('click', () => { setCoachEntry(b.dataset.coachEntry); showEntry(); }));
+  showEntry();
 
   // Provider
   const select = $(root, '#provider');

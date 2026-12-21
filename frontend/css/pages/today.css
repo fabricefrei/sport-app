@@ -20,13 +20,6 @@
 .focus__line { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-sm); }
 .focus__line-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .focus__line-target { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.focus__feel {
-  display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 var(--s-4);
-  border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--card-shadow);
-  color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
-}
-.focus__feel[aria-expanded="true"] .icon { transform: rotate(180deg); }
-.focus__checkin { display: flex; flex-direction: column; gap: var(--s-2); }
 .focus__start { min-height: 56px; font-size: var(--fs-lg); }
 
 /* Resting figure for a card with nothing planned: line art in the app's colours, sized to the free space. */
@@ -41,18 +34,7 @@
 .focus__rest .rest__leaf { fill: var(--accent-weak); stroke: var(--accent); }
 .focus__rest .rest__accent { stroke: var(--accent); }
 
-.focus__adjusted { padding: var(--s-3); background: var(--accent-weak); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: var(--s-2); }
-.focus__changes { padding-left: var(--s-5); font-size: var(--fs-sm); display: flex; flex-direction: column; gap: var(--s-1); }
 
-.focus__moods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
-.focus__mood {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-1);
-  min-height: 72px; padding: var(--s-2) var(--s-1); cursor: pointer; text-align: center;
-  background: var(--surface); border: 1px solid transparent; box-shadow: var(--card-shadow); border-radius: var(--radius); font-size: var(--fs-xs); font-weight: 600;
-}
-.focus__mood:hover { border-color: var(--accent); }
-.focus__mood.is-selected { border-color: var(--accent); background: var(--accent-weak); color: var(--accent-strong); }
-.focus__mood-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); font-size: var(--fs-md); font-weight: 700; }
 
 .focus__time-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
 .focus__time-options .chip { justify-content: center; }
@@ -63,11 +45,7 @@
   .focus__next { padding: var(--s-4); }
   .focus__next > .focus__rest { max-height: 180px; }
 }
-.focus.is-adjusted .focus__why, .focus.is-adjusted .focus__list { display: none; }
 
-.focus__adjusted > .row { flex-wrap: nowrap; align-items: flex-start; }
-.focus__adjusted-why { font-size: var(--fs-sm); color: var(--muted); }
-.focus__adjusted-why:empty { display: none; }
 
 /* While the coach plans: a quiet pulse on the card, no button. */
 .focus__next.is-busy { animation: focus-busy 1.6s ease-in-out infinite; }
