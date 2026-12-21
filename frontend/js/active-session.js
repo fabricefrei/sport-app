@@ -22,6 +22,11 @@ export function saveTicked(id, ticked) {
   localStorage.setItem(KEY, JSON.stringify({ ...current, ticked }));
 }
 
+// Undo after Stop: the same running session again, with its start time and ticked stretches.
+export function resumeActive(active) {
+  localStorage.setItem(KEY, JSON.stringify(active));
+}
+
 export function clearActive() {
   localStorage.removeItem(KEY);
 }

@@ -2,6 +2,7 @@
 // Settings open their own screens. The program is on Plan. "What the coach sees" also lives here (#/profile/coach) but is opened from Settings › Coach.
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
+import { askTwice } from '../components/ask-twice.js';
 import { setCoachContext, state } from '../state.js';
 import { openAddActivity } from '../components/add-activity.js';
 import { formatDuration } from '../utils/format.js';
@@ -108,7 +109,7 @@ export async function init(root, params = []) {
       ...a,
       detail: `${formatDuration(a.minutes)} · ${a.intensity} · ${a.loads}`,
     })), (el, a) => {
-      $(el, '[data-action="remove"]').addEventListener('click', async () => {
+      askTwice($(el, '[data-action="remove"]'), async () => {
         try {
           renderOwn((await api.removeOwnActivity(a.id)).ownActivities);
         } catch {

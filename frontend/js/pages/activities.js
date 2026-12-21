@@ -1,6 +1,7 @@
 // Activities (opened from Progress): week totals, and each activity marked as matched to the plan or extra.
 // Your own fixed classes and sports count on the days already past, as on the Plan.
 import { api } from '../api.js';
+import { busy } from '../components/busy.js';
 import { showToast } from '../components/toast.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
@@ -37,14 +38,11 @@ export async function init(root) {
   }));
   $(root, '[data-action="sync"]').addEventListener('click', async (event) => {
     const button = event.currentTarget;
-    button.disabled = true;
     try {
-      await api.syncGarmin();
+      await busy(button, () => api.syncGarmin(), { done: 'Started' });
       showToast('Import started. New activities appear here in a minute.');
     } catch (error) {
       showToast(error.message || 'Could not start the import. Connect Garmin in Settings first.');
-    } finally {
-      button.disabled = false;
     }
   });
   // A FIT file from the watch or bike computer (or the ZIP Garmin Connect exports), read on the server.

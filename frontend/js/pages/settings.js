@@ -1,6 +1,7 @@
 import { api } from '../api.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
+import { askTwice } from '../components/ask-twice.js';
 import { setAiMode, setAiProvider, setBodyMap, setCoachDrawings, setCoachEntry, setMode, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
@@ -277,13 +278,8 @@ async function manageMcp(onChange) {
     renderList($(sheet, '[data-region="mcp-keys"]'), 'tpl-mcp-key', items, (el, key) => {
       fill(el, { name: key.name, used: `Made ${key.created} · ${key.lastUsed ? `last used ${key.lastUsed}` : 'not used yet'}` });
       const remove = $(el, '[data-action="remove"]');
-      remove.addEventListener('click', () => {
-        // Two taps: an AI app with this key stops working at once.
-        if (!remove.classList.contains('btn--danger')) {
-          remove.classList.add('btn--danger');
-          remove.textContent = 'Really remove';
-          return;
-        }
+      // Asks on the same button (X5): an AI app with this key stops working at once.
+      askTwice(remove, () => {
         api.removeMcpKey(key.id).then((left) => { show(left); onChange(); showToast(`"${key.name}" can no longer connect.`); }).catch(fail);
       });
     });

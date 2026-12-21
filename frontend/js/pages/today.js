@@ -168,6 +168,21 @@ export async function init(root, params = []) {
     const h = setInterval(() => { if (!document.body.contains(start)) clearInterval(h); else tickResume(); }, 1000);
   }
 
+  // P1: the Start of the hero card comes back above the tab bar once it has scrolled out of sight (not for a
+  // finished session's summary link).
+  const mini = $(root, '[data-region="mini"]');
+  const offerMini = (away) => {
+    const on = away && !start.hidden && !/^#\/done\//.test(start.getAttribute('href') ?? '') && !(shown?.status === 'done' && !active);
+    mini.classList.toggle('is-shown', on);
+    mini.tabIndex = on ? 0 : -1;
+    mini.setAttribute('aria-hidden', String(!on));
+    if (!on) return;
+    mini.href = start.getAttribute('href');
+    fill(mini, { miniAction: start.textContent, miniTitle: $(card, '[data-field="title"]').textContent });
+  };
+  new IntersectionObserver(([entry]) => offerMini(!entry.isIntersecting && entry.boundingClientRect.top < 0))
+    .observe(start);
+
   // The coach's card on this page offers the check-ins, for today's open session only.
   const canCheckIn = Boolean(shown) && shown.status !== 'done' && Boolean(nextDay?.today);
   setCoachContext(root, { label: 'Training', chips: canCheckIn ? checkinChips() : [
