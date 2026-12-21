@@ -1,0 +1,34 @@
+<!-- Shared by Training and Plan (components/week.js): a session as a row, a day as a circle. -->
+<template id="tpl-wk-session">
+  <li>
+    <a class="timeline__session">
+      <span class="timeline__kind-dot" aria-hidden="true"></span>
+      <span class="timeline__main">
+        <strong data-field="title"></strong>
+        <span class="card__meta" data-field="meta"></span>
+      </span>
+      <span class="status" data-field="statusLabel"></span>
+      <svg class="icon icon--sm timeline__chev" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-right"/></svg>
+    </a>
+  </li>
+</template>
+
+<template id="tpl-wk-note">
+  <li class="timeline__moved" data-field="text"></li>
+</template>
+
+<template id="tpl-wk-circle">
+  <li>
+    <button class="timeline__circle-btn" type="button">
+      <span class="timeline__circle-day" data-field="letter"></span>
+      <span class="timeline__circle"></span>
+    </button>
+  </li>
+</template>
+
+<template id="tpl-wk-day">
+  <li class="timeline__day">
+    <span class="timeline__date" data-field="when"></span>
+    <ul class="timeline__sessions" data-region="sessions"></ul>
+  </li>
+</template>

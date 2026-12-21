@@ -1,8 +1,8 @@
-// Me: what the coach plans from. Goal and training days, own sports, focus notes; the program and gyms open their
-// own screens. "What the coach sees" also lives here (#/profile/coach) but is opened from Settings › Coach.
+// Me: what the coach plans from. Goal and training days, own sports, focus notes; gyms, the exercise library and
+// Settings open their own screens. The program is on Plan. "What the coach sees" also lives here (#/profile/coach) but is opened from Settings › Coach.
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
-import { state } from '../state.js';
+import { setCoachContext, state } from '../state.js';
 import { openAddActivity } from '../components/add-activity.js';
 import { formatDuration } from '../utils/format.js';
 import { $, fill, renderList } from '../utils/dom.js';
@@ -15,19 +15,28 @@ const MOVED = { week: '#/profile/goal', devices: '#/settings/connections' };
 
 // Me is a short menu; each entry opens its own screen (#/profile/<section>) instead of one long page.
 export async function init(root, params = []) {
+  setCoachContext(root, { label: 'Me', chips: [
+    { label: 'Change my goal', text: 'I want to change my goal: ' },
+    { label: 'Something hurts', text: 'Something hurts: ' },
+    { label: 'Add a sport or class', text: 'I want to add a sport or class I do: ' },
+  ] });
   if (MOVED[params[0]]) { location.replace(MOVED[params[0]]); return; }
   const section = SECTIONS[params[0]] ? params[0] : null;
-  const [profile, extra, programData] = await Promise.all([api.getProfile(), api.getAvailability(), api.getProgram().catch(() => ({ program: null }))]);
+  const [profile, extra, programData, me] = await Promise.all([api.getProfile(), api.getAvailability(),
+    api.getProgram().catch(() => ({ program: null })), api.getMe().catch(() => null)]);
   const program = programData.program;
+  const name = me?.user?.displayName ?? '';
 
   const daysOn = extra.days.filter((d) => d.on).length;
   const short = (text, max = 60) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
   fill(root, {
-    subtitle: profile.setupDone ? 'What I plan from, and your program' : 'New here: start with the coach',
-    programName: program?.name ?? 'No program yet',
+    eyebrow: state.aiMode === 'manual' ? 'What you plan from' : 'What the coach plans from',
+    name,
+    initial: name.charAt(0).toUpperCase(),
+    subtitle: profile.setupDone ? [profile.parsed[0]?.label, `${extra.days.filter((d) => d.on).length} training days`].filter(Boolean).join(' · ')
+      : state.aiMode === 'manual' ? 'Nothing set up yet' : 'New here: start with the coach',
     statement: profile.statement ? `“${profile.statement}”` : 'No goal yet. Tap Edit to write one.',
     detailTitle: SECTIONS[section] ?? '',
-    sumProgram: !program ? 'Not made yet' : program.ended ? 'Ended · review with the coach' : `Week ${program.week} of ${program.weeks}`,
     sumGoal: [profile.parsed[0]?.label ?? (profile.statement ? short(profile.statement, 40) : 'No goal yet'),
       `${daysOn} ${daysOn === 1 ? 'day' : 'days'} a week`].join(' · '),
     sumGyms: 'What each gym has',
@@ -35,9 +44,6 @@ export async function init(root, params = []) {
     sumFocus: `${profile.focusNotes.length} active`,
     constraints: profile.constraints === 'No injuries.' ? 'No injuries entered, so none are assumed.' : `Constraints: ${profile.constraints}`,
   });
-  const fillBar = $(root, '[data-region="program-fill"]');
-  fillBar.style.width = program ? `${Math.min(100, Math.round((program.week / program.weeks) * 100))}%` : '0%';
-  $(root, '[data-region="program-bar"]').hidden = !program;
   root.querySelectorAll('[data-home]').forEach((el) => { el.hidden = Boolean(section); });
   $(root, '[data-detail]').hidden = !section;
   root.querySelectorAll('[data-section]').forEach((el) => { el.hidden = el.dataset.section !== section; });

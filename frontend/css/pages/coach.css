@@ -1,17 +1,66 @@
-/* The Coach fills exactly the visible screen (--app-h, smaller while the keyboard is up): header at the top,
-   the conversation scrolls in between, the message box at the bottom. Nothing else on the page scrolls. */
-.view:has(.coachx) { display: flex; height: var(--app-h, 100dvh); padding-bottom: var(--s-3); }
-.coachx { flex: 1; min-height: 0; width: 100%; max-width: 760px; margin: 0 auto; gap: 0; }
-.coachx__scroll {
-  position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-3) 0 var(--s-4);
+/* The coach's card (components/coach-card.js, redesign 2026-12-21): it grows out of the sparkle at the top right
+   (data-from="top") or out of the round button next to the tab bar (data-from="button"); the page stays visible. */
+.coach-layer { position: fixed; inset: 0; z-index: 45; }
+.coach-card {
+  position: fixed; left: var(--s-3); right: var(--s-3); z-index: 46;
+  display: flex; flex-direction: column; max-height: calc(var(--app-h, 100dvh) - 190px - env(safe-area-inset-top));
+  padding: var(--s-3) var(--s-4) var(--s-3); border-radius: 28px;
+  background: var(--surface); color: var(--text); border: var(--card-border);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--text) 22%, transparent), 0 2px 8px color-mix(in srgb, var(--text) 8%, transparent);
+  animation: coach-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  transform: translateY(var(--drag, 0));
 }
-.coachx__disclaimer { text-align: center; }
+.coach-card[data-from="top"] { top: calc(env(safe-area-inset-top) + 76px); transform-origin: calc(100% - 30px) -40px; }
+.coach-card[data-from="button"] { bottom: calc(100px + env(safe-area-inset-bottom)); transform-origin: calc(100% - 30px) calc(100% + 50px); }
+.coach-card.is-dragging { animation: none; transition: none; }
+.coach-card.is-closing { animation: coach-out 0.18s ease-in forwards; }
+@keyframes coach-in { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
+@keyframes coach-out { to { opacity: 0; scale: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .coach-card, .coach-card.is-closing { animation-duration: 0.01s; } }
+.coach-card__grip { display: none; align-self: center; width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: -4px 0 var(--s-2); }
+.coach-card[data-from="button"] .coach-card__grip { display: block; }
+/* While typing the card sits right above the keyboard (or right under the top), as tall as there is room. */
+.keyboard-open .coach-card { max-height: calc(var(--app-h, 100dvh) - 24px); }
+.keyboard-open .coach-card[data-from="top"] { top: calc(env(safe-area-inset-top) + 12px); }
+.keyboard-open .coach-card[data-from="button"] { bottom: 12px; }
+@media (min-width: 821px) {
+  .coach-card { left: auto; right: var(--s-5); width: 460px; max-height: min(80vh, 760px); }
+  .coach-card[data-from="top"] { top: 88px; }
+  .coach-card[data-from="button"] { bottom: 96px; }
+}
 
-.coachx__thread { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
-.bubble { max-width: 85%; padding: var(--s-3) var(--s-4); border-radius: var(--radius-lg); }
-.bubble--user { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: var(--radius-sm); }
-.bubble--coach { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: var(--radius-sm); display: flex; flex-direction: column; gap: var(--s-3); }
+.coachx { display: flex; flex-direction: column; gap: var(--s-2); flex: 1; min-height: 0; }
+.coachx__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 32px; }
+.coachx__ctx { font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
+.coachx__tools { display: flex; align-items: center; gap: var(--s-2); }
+.coachx__earlier {
+  border: 0; background: none; padding: 4px var(--s-1); color: var(--accent-strong);
+  font: inherit; font-size: var(--fs-sm); font-weight: 650; cursor: pointer;
+}
+.coachx__earlier[hidden] { display: none; }
+.coach-card__close {
+  display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: var(--surface-2); color: var(--muted); cursor: pointer;
+}
+.coachx__scroll {
+  position: relative; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column;
+}
+.coachx__thread { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-1) 0; }
+.coachx__thread:not(:has(> :not(.is-earlier))) { padding: 0; }
+.coach-card:not(.show-earlier) .is-earlier { display: none; }
+.bubble { max-width: 85%; padding: var(--s-2) var(--s-3); border-radius: 20px; font-size: var(--fs-sm); line-height: 1.45; }
+.bubble--user { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 6px; }
+.bubble--coach { align-self: flex-start; max-width: 100%; padding: var(--s-1) 0; display: flex; flex-direction: column; gap: var(--s-3); }
+.bubble.is-waiting { color: var(--muted); }
+
+.coachx__chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.coachx__chips:empty { display: none; }
+.coachx__chip {
+  min-height: 38px; padding: 0 var(--s-3); border: 0; border-radius: 999px;
+  background: var(--accent-weak); color: var(--accent-strong); font: inherit; font-size: var(--fs-sm); font-weight: 650; cursor: pointer;
+}
+.coachx__chip:hover { background: var(--accent); color: var(--on-accent); }
 
 .change-card { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3); background: var(--bg); border-radius: var(--radius); }
 .change-card.is-applied { opacity: 0.7; }
@@ -30,27 +79,26 @@
 .bubble__text ul { list-style: disc; }
 .bubble__text ol { list-style: decimal; }
 
-/* The message box: a rounded bar that grows with the text. */
+/* The message box: a rounded field with a round send button; it grows with the text. */
 .coachx__composer {
-  flex: none; display: flex; align-items: flex-end; gap: var(--s-2); padding: var(--s-2);
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  flex: none; display: flex; align-items: flex-end; gap: var(--s-2); padding: 5px 5px 5px var(--s-4);
+  background: var(--surface-2); border-radius: 26px;
 }
-.coachx__composer:focus-within { border-color: var(--accent); }
+.coachx__composer:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent); }
 textarea.coachx__input {
-  flex: 1; border: 0; background: transparent; min-height: var(--tap); max-height: 160px;
-  resize: none; overflow-y: auto; line-height: 1.4; padding: 10px var(--s-3); box-shadow: none; outline: none;
+  flex: 1; border: 0; background: transparent; color: var(--text); font: inherit; min-height: 42px; max-height: 160px;
+  resize: none; overflow-y: auto; line-height: 1.4; padding: 10px 0; outline: none;
 }
-.coachx__composer .btn--primary { border-radius: 999px; flex: none; }
-
-@media (max-width: 820px) {
-  /* Room for the tab bar below; while typing the keyboard takes its place. */
-  .view:has(.coachx) { height: calc(var(--app-h, 100dvh) - 61px - env(safe-area-inset-bottom)); padding-bottom: var(--s-2); }
-  .keyboard-open .view:has(.coachx) { height: var(--app-h, 100dvh); }
+.coachx__send {
+  display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); cursor: pointer;
 }
+.coachx__send:disabled { opacity: 0.5; }
+.coachx__disclaimer { font-size: var(--fs-xs); color: var(--muted); text-align: center; }
 
 .resume-pill {
   display: inline-flex; align-items: center; gap: var(--s-2);
-  min-height: 40px; padding: 0 var(--s-4); border-radius: 999px;
+  min-height: 32px; padding: 0 var(--s-4); border-radius: 999px;
   background: var(--text); color: var(--bg); text-decoration: none;
   font-size: var(--fs-sm); font-variant-numeric: tabular-nums;
 }
@@ -58,17 +106,6 @@ textarea.coachx__input {
 .resume-pill:hover { color: var(--bg); }
 .resume-pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 
-/* The header stays at the top while the conversation scrolls. */
-.coachx > .page__header {
-  flex: none; z-index: 6;
-  margin: calc(-1 * var(--s-6)) calc(-1 * var(--s-5)) 0;
-  padding: var(--s-4) var(--s-5) var(--s-3);
-  background: var(--bg); border-bottom: 1px solid var(--line);
-  align-items: center;
-}
-@media (max-width: 820px) {
-  .coachx > .page__header { margin: calc(-1 * var(--s-5)) calc(-1 * var(--s-4)) 0; padding-inline: var(--s-4); }
-}
 .bubble.is-waiting { color: var(--muted); font-style: italic; }
 
 /* Getting started: two ways in, full width so they are easy to hit with a thumb. */
@@ -88,20 +125,5 @@ textarea.coachx__input {
 .program-card__split { font-size: var(--fs-sm); font-weight: 700; }
 .bubble--coach:has(.program-card) { max-width: 100%; }
 
-/* The coach as a sheet over any screen (components/coach-sheet.js). Most of the visible height; while typing the
-   whole height above the keyboard. Only the conversation scrolls inside it. */
-.coach-sheet__backdrop { z-index: 45; }
-.sheet.coach-sheet {
-  height: calc(var(--app-h, 100dvh) * 0.9); max-height: none; overflow: hidden;
-  padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom)); gap: var(--s-2);
-}
-.keyboard-open .sheet.coach-sheet { height: var(--app-h, 100dvh); border-radius: 0; padding-bottom: var(--s-2); }
-.keyboard-open .coach-sheet__backdrop { align-items: flex-start; }
-.coach-sheet .coachx { display: flex; flex-direction: column; flex: 1; min-height: 0; max-width: none; }
-.coach-sheet .coachx > .page__header { margin: 0; padding: 0 0 var(--s-2); background: transparent; display: flex; justify-content: space-between; gap: var(--s-2); }
-.coach-sheet .coachx > .page__header h1 { font-size: var(--fs-lg, 1.25rem); }
-.coach-sheet__close { margin-left: auto; }
-html.has-coach-sheet, html.has-coach-sheet body { overflow: hidden; }
-@media (min-width: 821px) {
-  .sheet.coach-sheet { max-width: 640px; height: min(86vh, 820px); }
-}
+.change-card__plain { padding-left: var(--s-4); list-style: disc; font-size: var(--fs-sm); }
+html.has-coach .mini-session { display: none; }

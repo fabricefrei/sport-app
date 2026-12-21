@@ -3,10 +3,12 @@ import { startRouter, goBack } from './router.js';
 import { api } from './api.js';
 import { loadTheme, setAiMode } from './state.js';
 import { watchKeyboard } from './keyboard.js';
-import { openCoach } from './components/coach-sheet.js';
+import { openCoach } from './components/coach-card.js';
+import { initTabBar } from './components/tab-bar.js';
 
 loadTheme();
 watchKeyboard();
+initTabBar();
 document.addEventListener('click', (event) => {
   const back = event.target.closest('[data-back]');
   if (back) goBack(event);

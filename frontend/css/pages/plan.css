@@ -1,98 +1,60 @@
-/* Plan (redesign 2026-12-20): week card with seven circles, then only what comes next. */
-.timeline { max-width: 760px; }
+/* Plan (redesign 2026-12-21): program card, the weeks ahead as rows that open, the normal week.
+   Circles and session rows are shared with Training (components.css, "A week"). */
+.plan { max-width: 760px; }
+.plan__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
 
-.timeline__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
-
-.timeline__week { gap: var(--s-2); }
-.timeline__program {
-  display: inline-flex; align-items: center; gap: var(--s-1); align-self: flex-start;
-  font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.02em; color: var(--muted); text-decoration: none;
-  padding: 4px var(--s-3); border-radius: 999px; background: var(--surface);
+.plan__program { gap: var(--s-2); }
+.plan__program .hero__title { font-size: var(--fs-2xl); }
+.plan__summary { color: var(--muted); }
+.plan__program .btn--primary { margin-top: var(--s-2); }
+/* The block: one bar per week; done ones filled, this week filled as far as its sessions are done. */
+.plan__blocks { display: flex; gap: 5px; margin-top: var(--s-2); }
+.plan__blocks i { flex: 1; height: 7px; border-radius: 4px; background: var(--surface); }
+.plan__blocks i.is-done { background: var(--accent); }
+.plan__blocks i.is-now { background: linear-gradient(90deg, var(--accent) var(--part, 0%), var(--surface) var(--part, 0%)); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.plan__pill {
+  display: inline-flex; align-items: center; gap: var(--s-1); align-self: flex-start; margin-top: var(--s-2);
+  min-height: 38px; padding: 0 var(--s-3) 0 var(--s-4); border-radius: 999px;
+  background: var(--surface); color: var(--text); font-size: var(--fs-sm); font-weight: 650; text-decoration: none;
 }
-.timeline__program:hover { color: var(--accent-strong); }
-.timeline__week-pick {
-  display: inline-flex; align-items: center; gap: var(--s-1); align-self: flex-start;
-  padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; font: inherit;
-}
-.timeline__week-label { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 750; }
-.timeline__tools { display: flex; justify-content: flex-end; }
+.plan__pill:hover { color: var(--accent-strong); }
 
-/* Seven circles: filled = done (in the type's colour), ring = planned, faded = missed, dot = rest. */
-.timeline__circles { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: var(--s-2); }
-.timeline__circle-btn {
-  display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-height: var(--tap);
-  background: none; border: 0; padding: var(--s-1) 0; cursor: pointer; border-radius: 14px;
-  font: inherit; font-size: var(--fs-xs); font-weight: 700; color: var(--muted);
-}
-.timeline__circle-btn[aria-pressed="true"] { background: var(--surface); }
-.is-today .timeline__circle-day { color: var(--accent-strong); }
-.timeline__circle {
-  --type: var(--muted); --type-weak: var(--surface-2);
-  position: relative; display: block; width: 34px; height: 34px; border-radius: 50%;
-}
-.timeline__circle--strength { --type: var(--strength); --type-weak: var(--strength-weak); }
-.timeline__circle--endurance { --type: var(--endurance); --type-weak: var(--endurance-weak); }
-.timeline__circle--mobility { --type: var(--mobility); --type-weak: var(--mobility-weak); }
-.timeline__circle--other { --type: var(--other); --type-weak: var(--other-weak); }
-.timeline__circle.is-done { background: var(--type); }
-.timeline__circle.is-planned { background: var(--surface); box-shadow: inset 0 0 0 3px var(--type); }
-.timeline__circle.is-missed { background: var(--surface); box-shadow: inset 0 0 0 3px var(--type); opacity: 0.35; }
-.timeline__circle.is-rest { width: 34px; height: 34px; background: none; }
-.timeline__circle.is-rest::after { content: ""; position: absolute; inset: 0; margin: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--rest); }
-.is-today .timeline__circle { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* More than one session that day: a small count. */
-.timeline__circle[data-more]::after {
-  content: attr(data-more); position: absolute; right: -6px; top: -6px; min-width: 16px; height: 16px; padding: 0 3px;
-  border-radius: 8px; background: var(--text); color: var(--bg); font-size: 10px; line-height: 16px; text-align: center;
-}
+.plan__list-head { align-items: center; }
+.plan__adds { display: flex; gap: var(--s-1); }
+.plan__adds [hidden] { display: none; }
 
-.timeline__panel { display: flex; flex-direction: column; gap: var(--s-2); }
-.timeline__list-head { align-items: center; }
-.timeline__adds { display: flex; gap: var(--s-1); }
-
-.timeline__days { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
-.timeline__day { display: flex; flex-direction: column; gap: var(--s-2); }
-.timeline__date { font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
-.timeline__day.is-today .timeline__date { color: var(--accent-strong); }
-.timeline__break { margin-top: var(--s-2); padding-top: var(--s-3); border-top: 1px solid var(--line); font-weight: 700; }
-
-.timeline__sessions { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
-.timeline__session {
-  display: flex; align-items: center; gap: var(--s-3); min-height: 60px; padding: var(--s-3) var(--s-4);
-  background: var(--surface); border: var(--card-border); border-radius: var(--radius-card); box-shadow: var(--card-shadow);
-  color: var(--text); text-decoration: none; cursor: pointer;
+.plan__weeks { display: flex; flex-direction: column; gap: var(--s-3); }
+.plan__week { padding: var(--s-2) var(--s-3) var(--s-3); gap: 0; }
+.plan__week-head {
+  display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: var(--tap); padding: var(--s-1);
+  border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
 }
-.timeline__session:hover { color: var(--text); box-shadow: var(--shadow); }
-.timeline__kind-dot { --type: var(--muted); width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 3px var(--type); }
-.timeline__session--strength .timeline__kind-dot { --type: var(--strength); }
-.timeline__session--endurance .timeline__kind-dot { --type: var(--endurance); }
-.timeline__session--mobility .timeline__kind-dot { --type: var(--mobility); }
-.timeline__session--other .timeline__kind-dot { --type: var(--other); }
-.timeline__session.is-done .timeline__kind-dot { background: var(--type); }
-.timeline__session.is-skipped { opacity: 0.55; }
-.timeline__session.is-skipped strong { text-decoration: line-through; }
-.timeline__main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.timeline__chev { color: var(--muted); }
-.status:empty { display: none; }
-.timeline__empty { padding: var(--s-2) 0; }
+.plan__week-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.plan__week-text small { color: var(--muted); font-size: var(--fs-xs); }
+.plan__week-chev { color: var(--muted); transition: transform 0.25s ease; }
+.plan__week.is-open .plan__week-chev { transform: rotate(180deg); }
+.plan__week .timeline__circles { margin-top: 0; }
+.plan__week .timeline__circle-btn { min-height: 0; }
+.plan__week .timeline__circle { width: 28px; height: 28px; }
+.plan__week-body { display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.plan__week-body[hidden] { display: none; }
+.plan__week-body .timeline__session { box-shadow: none; background: var(--surface-2); min-height: 52px; }
+.plan__week-body .btn { align-self: flex-start; }
 
-.timeline__done { display: flex; flex-direction: column; }
-.timeline__done > summary {
+.plan__earlier > summary {
   display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 var(--s-4);
   list-style: none; cursor: pointer; font-weight: 650; color: var(--muted);
   background: var(--surface-2); border-radius: var(--radius-card);
 }
-.timeline__done > summary::-webkit-details-marker { display: none; }
-.timeline__done[open] > summary .icon { transform: rotate(180deg); }
-.timeline__done[open] > .timeline__sessions { margin-top: var(--s-2); }
+.plan__earlier > summary::-webkit-details-marker { display: none; }
+.plan__earlier[open] > summary .icon { transform: rotate(180deg); }
+.plan__earlier[open] > .plan__weeks { margin-top: var(--s-3); }
 
-.timeline__weeks .lrow.is-current { background: var(--accent-weak); }
-.timeline__weeks { margin: 0 calc(-1 * var(--s-5)); }
+.plan__normal { display: flex; flex-direction: column; gap: var(--s-3); }
+.plan__normal .card { padding: 0; overflow: hidden; }
+.plan__normal .lrow__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .timeline__planbox { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
 .timeline__planbox.is-busy { animation: plan-busy 1.6s ease-in-out infinite; }
 @keyframes plan-busy { 50% { opacity: 0.7; } }
 @media (prefers-reduced-motion: reduce) { .timeline__planbox.is-busy { animation: none; } }
-
-/* A session moved away, or a rest day: one quiet line. */
-.timeline__moved { font-size: var(--fs-sm); color: var(--muted); padding: var(--s-1) 0; }

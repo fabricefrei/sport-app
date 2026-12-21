@@ -1,30 +1,54 @@
-<section class="page coachx">
-  <header class="page__header">
-    <div>
-      <p class="page__eyebrow">Plan together</p>
-      <h1>Coach</h1>
-    </div>
-    <!-- A running session shows here instead of the bar above the tab bar, which would cover the message box. -->
-    <a class="resume-pill" href="#/session/gym-full" data-region="resume" hidden>
-      <span class="resume-pill__dot" aria-hidden="true"></span>
-      <span data-field="resumeTime">00:00</span>
-      <strong>Resume</strong>
-    </a>
+<!-- The coach's card (components/coach-card.js mounts this): what the page is about, the answer, chips for the
+     page, the message box. Earlier messages fold away behind "Earlier". -->
+<section class="coachx">
+  <header class="coachx__head">
+    <span class="coachx__ctx" data-field="ctx">Your coach</span>
+    <span class="coachx__tools" data-region="tools">
+      <!-- A running session shows here instead of the bar above the tab bar, which would cover the card. -->
+      <a class="resume-pill" href="#/session/gym-full" data-region="resume" hidden>
+        <span class="resume-pill__dot" aria-hidden="true"></span>
+        <span data-field="resumeTime">00:00</span>
+        <strong>Resume</strong>
+      </a>
+      <button class="coachx__earlier" type="button" data-action="earlier" aria-pressed="false" hidden>Earlier</button>
+    </span>
   </header>
 
-  <!-- The conversation scrolls on its own; header and message box stay where they are. -->
+  <!-- The conversation scrolls on its own; header, chips and message box stay where they are. -->
   <div class="coachx__scroll" data-region="scroll">
-    <p class="card__meta coachx__disclaimer">Training suggestions, not medical advice. Changes only happen after you tap Apply.</p>
     <ol class="coachx__thread" data-region="thread" aria-live="polite"></ol>
   </div>
 
-  <!-- At the bottom edge: above the tab bar, on the keyboard while typing -->
+  <div class="coachx__chips" data-region="chips"></div>
   <form class="coachx__composer" data-region="composer">
     <label class="visually-hidden" for="coachx-input">Message the coach</label>
-    <textarea class="input coachx__input" id="coachx-input" rows="1" placeholder="Tell the coach anything" autocomplete="off"></textarea>
-    <button class="btn btn--primary" type="submit">Send</button>
+    <textarea class="coachx__input" id="coachx-input" rows="1" placeholder="Ask your coach…" autocomplete="off"></textarea>
+    <button class="coachx__send" type="submit" aria-label="Send">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#send"/></svg>
+    </button>
   </form>
+  <p class="coachx__disclaimer">Training suggestions, not medical advice. Nothing changes before you tap Apply.</p>
 </section>
+
+<template id="tpl-chip">
+  <button class="coachx__chip" type="button" data-field="label"></button>
+</template>
+
+<!-- A check-in's answer: what changed today, with Undo. -->
+<template id="tpl-checkin-card">
+  <div class="change-card">
+    <p class="change-card__title" data-field="title"></p>
+    <ul class="change-card__list change-card__plain" data-region="changes"></ul>
+    <p class="card__meta" data-field="why"></p>
+    <div class="row">
+      <button class="btn btn--small" type="button" data-action="undo">Undo</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-checkin-change">
+  <li data-field="text"></li>
+</template>
 
 <template id="tpl-bubble">
   <li class="bubble">

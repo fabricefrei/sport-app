@@ -17,6 +17,9 @@ export const state = {
   // 'male' or 'female': which body map the muscle pictures use. Saved with the account; null until read.
   bodyMap: null,
   coachDrawings: 'missing', // off | missing | all (Settings › Coach drawings), read with the body map
+  // Where the coach waits (Settings › Coach, per device): 'top' = a sparkle at the top right of every tab (default),
+  // 'button' = a round button at the end of the tab bar. Neither adds coach links inside the pages.
+  coachEntry: 'top',
 };
 
 export const THEMES = ['iris', 'calm-green', 'tide', 'peony', 'mono'];
@@ -68,6 +71,8 @@ export function setAiProvider(provider) {
 
 // The theme is remembered in this browser, so a reload keeps it.
 const THEME_KEY = 'sport-app-theme';
+const COACH_ENTRY_KEY = 'sport-app-coach-entry';
+export const COACH_ENTRIES = ['top', 'button'];
 const MODE_KEY = 'sport-app-mode';
 const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
 
@@ -77,7 +82,10 @@ export function loadTheme() {
     if (THEMES.includes(saved)) state.theme = saved;
     const mode = localStorage.getItem(MODE_KEY);
     if (MODES.includes(mode)) state.mode = mode;
+    const entry = localStorage.getItem(COACH_ENTRY_KEY);
+    if (COACH_ENTRIES.includes(entry)) state.coachEntry = entry;
   } catch { /* storage blocked */ }
+  document.documentElement.dataset.coach = state.coachEntry;
   applyTheme();
   darkQuery?.addEventListener?.('change', () => { if (state.mode === 'auto') applyTheme(); });
 }
@@ -88,6 +96,21 @@ export function setMode(mode) {
   try { localStorage.setItem(MODE_KEY, mode); } catch { /* storage blocked */ }
   applyTheme();
 }
+
+export function setCoachEntry(entry) {
+  if (!COACH_ENTRIES.includes(entry)) return;
+  state.coachEntry = entry;
+  try { localStorage.setItem(COACH_ENTRY_KEY, entry); } catch { /* storage blocked */ }
+  document.documentElement.dataset.coach = entry;
+}
+
+// What a page offers the coach's card: { label, chips: [{ label, text } | { label, run(card) }] }. Kept per screen
+// element, because the tabs are built out of sight and stay alive (js/router.js); the card asks the one in view.
+const coachContexts = new WeakMap();
+export function setCoachContext(root, context) {
+  coachContexts.set(root, context);
+}
+export const coachContextOf = (view) => (view && coachContexts.get(view)) || null;
 
 export const isDark = () => state.mode === 'dark' || (state.mode === 'auto' && Boolean(darkQuery?.matches));
 

@@ -1,11 +1,12 @@
 import { state } from './state.js';
 import { updateMiniSession } from './components/mini-session.js';
-import { openCoach } from './components/coach-sheet.js';
+import { openCoach } from './components/coach-card.js';
+import { selectTab } from './components/tab-bar.js';
 
 // Hash router: #/name/param loads pages/name.html, css/pages/name.css and js/pages/name.js.
 
 const ROUTES = {
-  today: { title: 'Today' },
+  today: { title: 'Training' },
   plan: { title: 'Plan' },
   preview: { title: 'Session' },
   session: { title: 'Session' },
@@ -16,7 +17,7 @@ const ROUTES = {
   activities: { title: 'Activities' },
   progress: { title: 'Progress' },
   coach: { title: 'Coach' },
-  profile: { title: 'Coach' },
+  profile: { title: 'Me' },
   program: { title: 'Your program' },
   'program-edit': { title: 'Plan it yourself' },
   gyms: { title: 'Gyms' },
@@ -39,7 +40,11 @@ const TABS = new Set(['today', 'plan', 'progress', 'profile', 'activities', 'gym
 const trail = [];
 
 function parseHash() {
-  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  return parseHashOf(location.hash);
+}
+
+function parseHashOf(hash) {
+  const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   let name = ROUTES[parts[0]] ? parts[0] : DEFAULT_ROUTE;
   if (state.aiMode === 'manual' && AI_ONLY.has(name)) name = DEFAULT_ROUTE;
   return { name, params: parts.slice(1).map(decodeURIComponent) };
@@ -85,9 +90,10 @@ function markActiveNav(name) {
   // A workout is its own place, not part of any tab: nothing in the tab bar lights up.
   if (WORKOUT_SCREENS.has(name)) navName = null;
   if (name === 'activities') navName = 'progress'; // the full history belongs to Progress
-  // On phones Gyms and Settings live under the Coach tab (it used to be Me), so that tab stays highlighted there.
+  // On phones Gyms and Settings live under Me, so that tab stays highlighted there.
   const underMe = ['gyms', 'settings'].includes(navName);
   document.querySelectorAll('[data-route="profile"]').forEach((link) => link.classList.toggle('is-parent', underMe));
+  selectTab(navName);
   document.querySelectorAll('[data-route]').forEach((link) => {
     link.classList.toggle('is-active', link.dataset.route === navName);
     if (link.dataset.route === navName) link.setAttribute('aria-current', 'page');
@@ -96,6 +102,19 @@ function markActiveNav(name) {
 }
 
 let renderId = 0;
+
+// Swiped here from the next tab: the new page comes in from that side (components/tab-bar.js sets the side).
+function arrive() {
+  const shell = document.getElementById('shell');
+  const side = shell.dataset.arrive;
+  if (!side) return;
+  delete shell.dataset.arrive;
+  const view = document.getElementById('view');
+  view.classList.remove('is-leaving-left', 'is-leaving-right', 'is-swiping');
+  view.style.removeProperty('--swipe');
+  view.classList.add(`is-arriving-${side}`);
+  setTimeout(() => view.classList.remove(`is-arriving-${side}`), 300);
+}
 
 // The four tabs stay alive between visits (2026-12-21: rebuilding a tab on every tap made switching slow and
 // jumpy). Leaving a tab keeps its finished screen; coming back shows it at once, while a fresh copy is built
@@ -143,6 +162,9 @@ function showView(next) {
   current.removeAttribute('id');
   next.id = 'view';
   current.replaceWith(next);
+  // A tab left by a page swipe (components/tab-bar.js) is kept as it was before the swipe.
+  current.classList.remove('is-swiping', 'is-settling', 'is-leaving-left', 'is-leaving-right');
+  current.style.removeProperty('--swipe');
   if (current.dataset.key && KEPT.has(current.dataset.key.split('/')[0])) kept.set(current.dataset.key, current);
 }
 
@@ -163,9 +185,15 @@ async function buildInto(view, name, params) {
 async function render() {
   const id = (renderId += 1);
   let { name, params } = parseHash();
-  // The coach is a sheet, not a screen: #/coach/... (links from other screens) opens it over the Coach tab.
+  // The coach is a card, not a screen: #/coach/... (links from other screens) opens it over the page you were on.
   let coachParams = null;
-  if (name === 'coach') { coachParams = params; name = 'profile'; params = []; }
+  let behind = null;
+  if (name === 'coach') {
+    coachParams = params;
+    const from = trail.at(-1);
+    behind = from && from.name !== 'coach' ? from.hash : '#/today';
+    ({ name, params } = parseHashOf(behind));
+  }
   const route = ROUTES[name];
   const key = routeKey(name, params);
   const shell = document.getElementById('shell');
@@ -176,18 +204,19 @@ async function render() {
   shell.classList.toggle('is-bare', Boolean(route.bare));
   shell.classList.toggle('is-detail', !TABS.has(name));
   document.title = `${route.title} · Sport App`;
-  updateTrail(name);
+  if (!coachParams) updateTrail(name);
   markActiveNav(name);
 
   let shown = false;
   let coachOpened = false;
   const openCoachOnce = () => {
-    if (coachParams && !coachOpened) { coachOpened = true; openCoach(coachParams); }
+    if (coachParams && !coachOpened) { coachOpened = true; openCoach(coachParams, { behind }); }
   };
   const afterShow = () => {
     shown = true;
     openCoachOnce();
     updateMiniSession(name);
+    arrive();
     window.scrollTo(0, 0);
     document.getElementById('view').focus({ preventScroll: true });
   };
@@ -221,8 +250,11 @@ async function render() {
     try {
       ok = await buildInto(next, name, params);
     } catch (error) {
+      // A newer navigation removed this copy while it was being built: nothing to show or report.
+      if (id !== renderId) return;
       // Show what was built rather than leaving the old screen under a new tab.
-      if (id === renderId) { showView(next); if (!shown) afterShow(); }
+      showView(next);
+      if (!shown) afterShow();
       throw error;
     } finally {
       clearTimeout(reveal);
@@ -286,6 +318,9 @@ async function prerenderTabs() {
 
 export function startRouter() {
   window.addEventListener('hashchange', render);
+  // Something changed the data behind the open page (a check-in in the coach's card): build it again; a kept tab
+  // on screen is swapped in place without scrolling.
+  window.addEventListener('sport:refresh', render);
   render();
 }
 
