@@ -37,8 +37,6 @@
   .me__days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .me__note--other .me__note-mark { background: var(--other); }
-.me__settings { margin-left: auto; align-self: flex-start; }
-.me__settings svg { width: 24px; height: 24px; }
 /* In a detail screen the page heading already names the section. */
 [data-section] .section-title h2 { display: none; }
 [data-section] .section-title { justify-content: flex-end; }
@@ -74,16 +72,11 @@
 .me__approach { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
 .me__approach-line { display: flex; flex-direction: column; gap: 2px; padding-left: var(--s-3); border-left: 3px solid var(--accent); font-size: var(--fs-sm); }
 
-/* Coach tab home (redesign 2026-12-20) */
+/* Me home (redesign 2026-12-21) */
+.me__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
+.me__who { display: flex; align-items: center; gap: var(--s-4); }
+.me__who strong { font-size: var(--fs-lg); }
+.me__who p { margin: 0; }
 .me__avatar { background: linear-gradient(160deg, var(--accent), var(--accent-strong)); }
-.me__avatar .icon { stroke: var(--on-accent); }
-.me__program { text-decoration: none; }
-.me__program:hover { color: var(--text); }
-.me__program .pbar { margin-top: var(--s-1); }
-.me__ask {
-  display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 52px; padding: 0 var(--s-4);
-  border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--card-shadow); color: var(--muted);
-  font: inherit; text-align: left; cursor: pointer;
-}
-.me__ask .icon { color: var(--accent-strong); }
 .me__menu { padding: var(--s-1) 0; overflow: hidden; }
+.me__hint { text-align: center; }

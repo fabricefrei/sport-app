@@ -322,14 +322,12 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .icon--sm { width: 16px; height: 16px; }
 .icon--lg { width: 26px; height: 26px; }
 
-/* The Coach button at the top right of Today, Plan and Progress: opens the coach sheet. */
-.coach-pill {
-  display: inline-flex; align-items: center; gap: var(--s-1);
-  min-height: 38px; padding: 0 var(--s-3) 0 var(--s-2); border-radius: 999px;
-  border: 0; background: var(--accent-weak); color: var(--accent-strong);
-  font: inherit; font-size: var(--fs-sm); font-weight: 650; cursor: pointer;
+/* The coach's sparkle at the top right of Training, Progress, Plan and Me: opens the coach. */
+.coach-icon {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: var(--surface); color: var(--accent-strong); box-shadow: var(--card-shadow); cursor: pointer;
 }
-.coach-pill:hover { background: var(--accent); color: var(--on-accent); }
+.coach-icon:hover { background: var(--accent-weak); }
 
 /* A list of rows inside one card (menus, overview rows): icon, text, chevron. */
 .lrows { list-style: none; display: flex; flex-direction: column; padding: 0; gap: 0; }
@@ -349,3 +347,71 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .pbar { display: block; position: relative; height: 8px; border-radius: 999px; background: var(--surface); overflow: visible; }
 .pbar__fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 .pbar__mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); border-radius: 1px; }
+
+/* A week (components/week.js, used by Training and Plan): seven circles, sessions as rows, days, done folded. */
+/* Seven circles: filled = done (in the type's colour), ring = planned, faded = missed, dot = rest. */
+.timeline__circles { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: var(--s-2); }
+.timeline__circle-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-height: var(--tap);
+  background: none; border: 0; padding: var(--s-1) 0; cursor: pointer; border-radius: 14px;
+  font: inherit; font-size: var(--fs-xs); font-weight: 700; color: var(--muted);
+}
+.timeline__circle-btn[aria-pressed="true"] { background: var(--surface); }
+.is-today .timeline__circle-day { color: var(--accent-strong); }
+.timeline__circle {
+  --type: var(--muted); --type-weak: var(--surface-2);
+  position: relative; display: block; width: 34px; height: 34px; border-radius: 50%;
+}
+.timeline__circle--strength { --type: var(--strength); --type-weak: var(--strength-weak); }
+.timeline__circle--endurance { --type: var(--endurance); --type-weak: var(--endurance-weak); }
+.timeline__circle--mobility { --type: var(--mobility); --type-weak: var(--mobility-weak); }
+.timeline__circle--other { --type: var(--other); --type-weak: var(--other-weak); }
+.timeline__circle.is-done { background: var(--type); }
+.timeline__circle.is-planned { background: var(--surface); box-shadow: inset 0 0 0 3px var(--type); }
+.timeline__circle.is-missed { background: var(--surface); box-shadow: inset 0 0 0 3px var(--type); opacity: 0.35; }
+.timeline__circle.is-rest { width: 34px; height: 34px; background: none; }
+.timeline__circle.is-rest::after { content: ""; position: absolute; inset: 0; margin: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--rest); }
+.is-today .timeline__circle { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* More than one session that day: a small count. */
+.timeline__circle[data-more]::after {
+  content: attr(data-more); position: absolute; right: -6px; top: -6px; min-width: 16px; height: 16px; padding: 0 3px;
+  border-radius: 8px; background: var(--text); color: var(--bg); font-size: 10px; line-height: 16px; text-align: center;
+}
+
+.timeline__days { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
+.timeline__day { display: flex; flex-direction: column; gap: var(--s-2); }
+.timeline__date { font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
+.timeline__day.is-today .timeline__date { color: var(--accent-strong); }
+
+.timeline__sessions { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
+.timeline__session {
+  display: flex; align-items: center; gap: var(--s-3); min-height: 60px; padding: var(--s-3) var(--s-4);
+  background: var(--surface); border: var(--card-border); border-radius: var(--radius-card); box-shadow: var(--card-shadow);
+  color: var(--text); text-decoration: none; cursor: pointer;
+}
+.timeline__session:hover { color: var(--text); box-shadow: var(--shadow); }
+.timeline__kind-dot { --type: var(--muted); width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 3px var(--type); }
+.timeline__session--strength .timeline__kind-dot { --type: var(--strength); }
+.timeline__session--endurance .timeline__kind-dot { --type: var(--endurance); }
+.timeline__session--mobility .timeline__kind-dot { --type: var(--mobility); }
+.timeline__session--other .timeline__kind-dot { --type: var(--other); }
+.timeline__session.is-done .timeline__kind-dot { background: var(--type); }
+.timeline__session.is-skipped { opacity: 0.55; }
+.timeline__session.is-skipped strong { text-decoration: line-through; }
+.timeline__main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.timeline__chev { color: var(--muted); }
+.status:empty { display: none; }
+
+.timeline__done { display: flex; flex-direction: column; }
+.timeline__done > summary {
+  display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 var(--s-4);
+  list-style: none; cursor: pointer; font-weight: 650; color: var(--muted);
+  background: var(--surface-2); border-radius: var(--radius-card);
+}
+.timeline__done > summary::-webkit-details-marker { display: none; }
+.timeline__done[open] > summary .icon { transform: rotate(180deg); }
+.timeline__done[open] > .timeline__sessions { margin-top: var(--s-2); }
+
+/* A session moved away, or a rest day: one quiet line. */
+.timeline__moved { font-size: var(--fs-sm); color: var(--muted); padding: var(--s-1) 0; }
+.timeline__circle-btn[aria-pressed="true"] { background: var(--surface-2); }

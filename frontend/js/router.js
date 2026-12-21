@@ -5,7 +5,7 @@ import { openCoach } from './components/coach-sheet.js';
 // Hash router: #/name/param loads pages/name.html, css/pages/name.css and js/pages/name.js.
 
 const ROUTES = {
-  today: { title: 'Today' },
+  today: { title: 'Training' },
   plan: { title: 'Plan' },
   preview: { title: 'Session' },
   session: { title: 'Session' },
@@ -16,7 +16,7 @@ const ROUTES = {
   activities: { title: 'Activities' },
   progress: { title: 'Progress' },
   coach: { title: 'Coach' },
-  profile: { title: 'Coach' },
+  profile: { title: 'Me' },
   program: { title: 'Your program' },
   'program-edit': { title: 'Plan it yourself' },
   gyms: { title: 'Gyms' },
@@ -95,7 +95,7 @@ function markActiveNav(name) {
   // A workout is its own place, not part of any tab: nothing in the tab bar lights up.
   if (WORKOUT_SCREENS.has(name)) navName = null;
   if (name === 'activities') navName = 'progress'; // the full history belongs to Progress
-  // On phones Gyms and Settings live under the Coach tab (it used to be Me), so that tab stays highlighted there.
+  // On phones Gyms and Settings live under Me, so that tab stays highlighted there.
   const underMe = ['gyms', 'settings'].includes(navName);
   document.querySelectorAll('[data-route="profile"]').forEach((link) => link.classList.toggle('is-parent', underMe));
   document.querySelectorAll('[data-route]').forEach((link) => {

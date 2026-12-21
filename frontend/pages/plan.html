@@ -1,27 +1,32 @@
-<!-- Plan (redesign 2026-12-20): the week as seven circles in one hero card, then only what comes next.
-     The week title opens a list of the program's weeks; a circle shows that day. -->
-<section class="page timeline">
-  <header class="timeline__head">
-    <h1>Plan</h1>
-    <button class="coach-pill" type="button" data-open-coach data-ai>
-      <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#sparkles"/></svg>Coach
+<!-- Plan (redesign 2026-12-21): the program on top, the weeks ahead as rows that open, then the normal week the
+     program repeats. Today and this week's next sessions are on Training. -->
+<section class="page plan">
+  <header class="plan__head">
+    <div>
+      <p class="page__eyebrow">Your program and the weeks ahead</p>
+      <h1>Plan</h1>
+    </div>
+    <button class="coach-icon" type="button" data-open-coach data-ai aria-label="Coach">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#sparkles"/></svg>
     </button>
   </header>
 
-  <section class="hero timeline__week">
-    <a class="timeline__program" href="#/program" data-region="block" hidden>
-      <span data-field="blockLine"></span>
+  <section class="hero plan__program" data-region="program" hidden>
+    <span class="hero__tag" data-field="programTag"></span>
+    <h2 class="hero__title" data-field="programName"></h2>
+    <p class="plan__summary" data-field="programSummary"></p>
+    <div class="plan__blocks" data-region="blocks" aria-hidden="true"></div>
+    <a class="plan__pill" href="#/program">
+      <span>Goals, split and why</span>
       <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-right"/></svg>
     </a>
-    <button class="timeline__week-pick" type="button" data-action="pick-week" aria-haspopup="dialog">
-      <span class="timeline__week-label" data-field="weekWhich"></span>
-      <svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg>
-    </button>
-    <span class="hero__meta" data-field="weekLabel"></span>
-    <ol class="timeline__circles" data-region="circles" aria-label="Days of the week"></ol>
-    <div class="timeline__tools" data-ai>
-      <button class="btn btn--ghost btn--small" type="button" data-action="replan">Re-plan</button>
-    </div>
+  </section>
+
+  <section class="hero plan__program" data-region="no-program" hidden>
+    <span class="hero__tag">Your program</span>
+    <h2 class="hero__title">No program yet</h2>
+    <p class="plan__summary" data-field="noProgramText"></p>
+    <a class="btn btn--primary" data-region="no-program-link" hidden></a>
   </section>
 
   <section class="card timeline__planbox" data-region="planbox" hidden>
@@ -31,81 +36,44 @@
     <a class="btn btn--primary" href="#/coach/start" data-region="planbox-link" hidden>Start with the coach</a>
   </section>
 
-  <!-- One day, after tapping its circle. -->
-  <section class="timeline__panel" data-region="panel" hidden>
-    <div class="section-title"><h2 data-field="panelTitle"></h2><button class="btn btn--ghost btn--small" type="button" data-action="close-panel">Close</button></div>
-    <ul class="timeline__sessions" data-region="panel-sessions"></ul>
-  </section>
-
-  <div class="section-title timeline__list-head">
-    <h2 data-field="listTitle">Up next</h2>
-    <span class="timeline__adds">
+  <div class="section-title plan__list-head">
+    <h2>Weeks ahead</h2>
+    <span class="plan__adds">
+      <button class="btn btn--ghost btn--small" type="button" data-action="replan" data-ai hidden>Re-plan</button>
       <button class="btn btn--ghost btn--small" type="button" data-action="add-activity">+ Your activity</button>
       <button class="btn btn--ghost btn--small" type="button" data-action="add-session" data-manual>+ Session</button>
     </span>
   </div>
-  <ol class="timeline__days" data-region="days"></ol>
-  <p class="card__meta timeline__empty" data-region="empty" hidden>Nothing more is planned.</p>
+  <div class="plan__weeks" data-region="weeks"></div>
 
-  <details class="timeline__done" data-region="done" hidden>
-    <summary><span data-field="doneTitle"></span><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
-    <ul class="timeline__sessions" data-region="done-sessions"></ul>
+  <details class="plan__earlier" data-region="earlier-box">
+    <summary><span>Earlier weeks</span><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
+    <div class="plan__weeks" data-region="earlier"></div>
   </details>
+
+  <section class="plan__normal" data-region="normal-box" hidden>
+    <h2>Your normal week</h2>
+    <ul class="card lrows" data-region="normal"></ul>
+  </section>
 </section>
 
-<template id="tpl-tl-day">
-  <li class="timeline__day">
-    <span class="timeline__date" data-field="when"></span>
-    <ul class="timeline__sessions" data-region="sessions"></ul>
-  </li>
-</template>
-
-<template id="tpl-tl-break">
-  <li class="timeline__break" data-field="text"></li>
-</template>
-
-<template id="tpl-tl-session">
-  <li>
-    <a class="timeline__session">
-      <span class="timeline__kind-dot" aria-hidden="true"></span>
-      <span class="timeline__main">
-        <strong data-field="title"></strong>
-        <span class="card__meta" data-field="meta"></span>
-      </span>
-      <span class="status" data-field="statusLabel"></span>
-      <svg class="icon icon--sm timeline__chev" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-right"/></svg>
-    </a>
-  </li>
-</template>
-
-<template id="tpl-circle">
-  <li>
-    <button class="timeline__circle-btn" type="button">
-      <span class="timeline__circle-day" data-field="letter"></span>
-      <span class="timeline__circle"></span>
-    </button>
-  </li>
-</template>
-
-<template id="tpl-tl-note">
-  <li class="timeline__moved" data-field="text"></li>
-</template>
-
-<template id="tpl-week-sheet">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="weeks-title">
-    <div class="sheet__grip"></div>
-    <div class="sheet__header">
-      <h2 id="weeks-title">Weeks</h2>
-      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
-        <svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#x"/></svg>
-      </button>
-    </div>
-    <ul class="lrows timeline__weeks" data-region="weeks"></ul>
-  </div>
-</template>
-
 <template id="tpl-week-row">
-  <li><a class="lrow">
+  <section class="card plan__week">
+    <button class="plan__week-head" type="button" aria-expanded="false">
+      <span class="plan__week-text"><strong data-field="title"></strong><small data-field="meta"></small></span>
+      <svg class="icon plan__week-chev" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg>
+    </button>
+    <ol class="timeline__circles" data-region="circles" aria-label="Days of the week"></ol>
+    <div class="plan__week-body" data-region="body" hidden>
+      <ol class="timeline__days" data-region="days"></ol>
+      <button class="btn btn--primary" type="button" data-action="plan-this" data-ai hidden></button>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-normal-row">
+  <li><a class="lrow" href="#/program">
+    <span class="timeline__kind-dot" aria-hidden="true"></span>
     <span class="lrow__text"><span class="lrow__title" data-field="title"></span><span class="lrow__meta" data-field="meta"></span></span>
     <svg class="icon lrow__chev" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-right"/></svg>
   </a></li>

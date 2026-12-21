@@ -1,6 +1,6 @@
-// Today: one fixed phone screen (redesign 2026-12-20). The week in one line, the one next session of any kind as
-// a hero card with its first exercises (or what to do to get a plan), tomorrow in a line, and the check-ins folded
-// behind "Feel different than planned?".
+// Training (redesign 2026-12-21, Today and the week in one page): the week as seven circles, the one next session
+// of any kind as a hero card with its first exercises (or what to do to get a plan), the check-ins folded behind
+// "Feel different than planned?", then what comes next this week and next week; what is done folds away.
 // Strong and Weak adjust at once; Short on time and Sore open a small sheet first.
 import { api } from '../api.js';
 import { getActive, elapsed } from '../active-session.js';
@@ -9,6 +9,7 @@ import { showToast } from '../components/toast.js';
 import { openSheet } from '../components/sheet.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
+import { dayBlock, dayPanel, isOpen, loadWeekTemplates, renderSessions } from '../components/week.js';
 import { formatDay, KIND_LABEL, setupHint, startLink, targetText } from '../utils/format.js';
 
 const MOODS = [
@@ -26,16 +27,13 @@ const byKind = (x, y) => (KIND_ORDER[x.kind] ?? 3) - (KIND_ORDER[y.kind] ?? 3);
 // Shows the screen again from fresh data (after planning finished) without leaving it.
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
-// The card never scrolls and its button must stay whole: when the text does not fit, shorten it step by
-// step (see .fit-1 … .fit-5 in today.css) until it does. Runs again whenever the card changes size.
-const FIT_STEPS = 5;
-function fitCard(card) {
-  for (let i = 1; i <= FIT_STEPS; i += 1) card.classList.remove(`fit-${i}`);
-  for (let i = 1; i <= FIT_STEPS && card.scrollHeight > card.clientHeight + 1; i += 1) card.classList.add(`fit-${i}`);
-}
+// The hero card shows the first exercises or steps; the rest is one "+ n more" line.
+const LINES = 4;
+const NEXT_WEEK_DAYS = 2;
 
-export async function init(root) {
-  const [week, me] = await Promise.all([api.getWeek(), api.getMe()]);
+export async function init(root, params = []) {
+  const [week] = await Promise.all([api.getWeek(), loadWeekTemplates()]);
+  const nextWeek = week.planned ? await api.getWeek(1).catch(() => null) : null;
   const card = $(root, '.focus__next');
   const start = $(root, '[data-region="start"]');
   const planButton = $(root, '[data-action="plan"]');
@@ -55,32 +53,25 @@ export async function init(root) {
   const isWorkout = shown?.detail === 'workout';
   const detail = !shown ? null : isWorkout ? await api.getWorkout(shown.id) : await api.getSession(shown.id);
 
-  // The week's count comes from the backend, so Today and Plan always say the same.
+  // The week's count comes from the backend, so Training and Plan always say the same.
   const { done, total } = week.count;
   const now = new Date();
-  const hour = now.getHours();
-  const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
   const block = week.block && !week.block.past ? week.block : null;
   fill(root, {
     date: now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
-    greeting: `Good ${part}, ${me.user.displayName}`,
-    weekDone: [block ? `Week ${block.week} of ${block.weeks}` : 'This week',
-      total ? `${done} of ${total} done` : 'nothing planned yet'].join(' · '),
+    weekName: block ? `Week ${block.week} of ${block.weeks}` : 'This week',
+    weekDone: total ? `${done} of ${total} done` : 'Nothing planned yet',
     // Only news belongs here; the program's split is on Your program.
     weekNote: week.stale ? 'Your goal or week changed since this plan was made. Plan again under Plan.' : '',
   });
   $(root, '[data-field="weekNote"]').hidden = !week.stale;
-
-  // Tomorrow in one line, so the day after needs no trip to the Plan.
-  const tomorrowDay = week.days[todayAt + 1];
-  const tomorrowText = !tomorrowDay ? '' : tomorrowDay.sessions.filter((s) => s.status !== 'moved').map((s) => s.title).join(' + ') || 'Rest day';
-  fill(root, { tomorrow: tomorrowText && week.planned ? `Tomorrow: ${tomorrowText}` : '' });
-  $(root, '[data-field="tomorrow"]').hidden = !(tomorrowText && week.planned);
+  dayPanel($(root, '[data-region="circles"]'), $(root, '[data-region="panel"]'), week, params[0]);
+  showUpNext(root, week, nextWeek, shown);
 
   const lines = $(root, '[data-region="list"]');
   const showLines = (items) => {
-    const shownItems = items.slice(0, 6);
-    if (items.length > 6) shownItems.push({ name: `+ ${items.length - 6} more`, target: '' });
+    const shownItems = items.slice(0, LINES);
+    if (items.length > LINES) shownItems.push({ name: `+ ${items.length - LINES} more`, target: '' });
     renderList(lines, 'tpl-next-line', shownItems);
   };
 
@@ -90,7 +81,7 @@ export async function init(root) {
     const tagEl = $(root, '[data-region="next-tag"]');
     tagEl.textContent = tag;
     tagEl.className = 'tag tag--neutral';
-    fill(root, { meta: '', title, summary });
+    fill(card, { meta: '', title, summary });
     renderList(lines, 'tpl-next-line', []);
     start.hidden = !link;
     if (link) [start.textContent, start.href] = link;
@@ -157,7 +148,7 @@ export async function init(root) {
     const tagEl = $(root, '[data-region="next-tag"]');
     tagEl.className = `tag tag--${shown.kind}`;
     tagEl.textContent = isDone ? `Done · ${kind}` : nextDay?.today ? `Today · ${kind}` : `Next · ${nextDay.day} · ${kind}`;
-    fill(root, {
+    fill(card, {
       meta: `${detail.minutes} min${detail.gym ? ` · ${detail.gym}` : ''}`,
       title: detail.title,
       summary: detail.summary,
@@ -197,7 +188,6 @@ export async function init(root) {
     region.hidden = false;
     moods.hidden = false;
     $(root, '.focus').classList.add('is-adjusted');
-    fitCard(card);
     showToast('The coach adjusted today’s session.');
   };
 
@@ -206,7 +196,6 @@ export async function init(root) {
   feel.addEventListener('click', () => {
     moods.hidden = !moods.hidden;
     feel.setAttribute('aria-expanded', String(!moods.hidden));
-    fitCard(card);
   });
 
   renderList(moods, 'tpl-mood', MOODS, (el, mood) => {
@@ -234,13 +223,31 @@ export async function init(root) {
     $(root, '[data-region="adjusted"]').hidden = true;
     $(root, '.focus').classList.remove('is-adjusted');
     root.querySelectorAll('.focus__mood').forEach((m) => m.classList.remove('is-selected'));
-    fitCard(card);
   });
+}
 
-  fitCard(card);
-  document.fonts?.ready.then(() => { if (alive()) fitCard(card); });
-  const watcher = new ResizeObserver(() => { if (alive()) fitCard(card); else watcher.disconnect(); });
-  watcher.observe(card);
+// What comes after the hero card: the open sessions of this week from today, then next week's. Done ones fold
+// away under one line.
+function showUpNext(root, week, nextWeek, shown) {
+  const daysEl = $(root, '[data-region="days"]');
+  const todayAt = Math.max(0, week.days.findIndex((d) => d.today));
+  const blocks = [];
+  week.days.slice(todayAt).forEach((d) => {
+    const open = d.sessions.filter((s) => isOpen(s) && s.id !== shown?.id);
+    if (open.length) blocks.push(dayBlock(d, open, { quietToday: true, label: d.today ? 'Later today' : undefined }));
+  });
+  // Next week only as far as its first two training days; the rest is on Plan.
+  const nextDays = (nextWeek?.planned ? nextWeek.days : []).filter((d) => d.sessions.some(isOpen));
+  nextDays.slice(0, NEXT_WEEK_DAYS).forEach((d) => {
+    blocks.push(dayBlock({ ...d, today: false }, d.sessions.filter(isOpen), { label: `${d.day} ${d.date} · next week` }));
+  });
+  daysEl.replaceChildren(...blocks);
+  $(root, '[data-region="more"]').hidden = nextDays.length <= NEXT_WEEK_DAYS;
+  const done = week.days.flatMap((d) => d.sessions.filter((s) => s.status === 'done').map((s) => ({ ...s, dayName: d.day })));
+  $(root, '[data-region="done"]').hidden = !done.length;
+  fill(root, { doneTitle: `Done this week: ${done.length}` });
+  renderSessions($(root, '[data-region="done-sessions"]'), done, { withDay: true });
+  $(root, '[data-region="upnext"]').hidden = !blocks.length && !done.length;
 }
 
 function askTime(onDone) {

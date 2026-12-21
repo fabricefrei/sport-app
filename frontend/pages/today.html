@@ -1,19 +1,26 @@
+<!-- Training (redesign 2026-12-21): Today and the week on one page. The week as seven circles, the next session as
+     the hero card, then what comes next. -->
 <section class="page focus">
   <header class="focus__head">
     <div>
       <p class="page__eyebrow" data-field="date"></p>
-      <h1 class="focus__greeting" data-field="greeting"></h1>
+      <h1 data-field="heading">Training</h1>
     </div>
-    <button class="coach-pill" type="button" data-open-coach data-ai>
-      <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#sparkles"/></svg>Coach
+    <button class="coach-icon" type="button" data-open-coach data-ai aria-label="Coach">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#sparkles"/></svg>
     </button>
   </header>
 
-  <!-- The week in one line (redesign 2026-12-20): the week of the program and the shared count from /plan/week. -->
-  <a class="focus__week" href="#/plan" aria-label="This week">
-    <strong data-field="weekDone"></strong>
-    <span class="focus__week-note" data-field="weekNote"></span>
-  </a>
+  <!-- The week of the program and the shared count from /plan/week; a circle shows that day below. -->
+  <section class="card focus__week" aria-label="This week">
+    <div class="focus__week-head">
+      <strong data-field="weekName"></strong>
+      <span data-field="weekDone"></span>
+    </div>
+    <ol class="timeline__circles" data-region="circles" aria-label="Days of the week"></ol>
+    <p class="focus__week-note" data-field="weekNote" hidden></p>
+  </section>
+  <div class="focus__day" data-region="panel" hidden></div>
 
   <article class="focus__next hero">
     <div class="row row--between">
@@ -65,8 +72,6 @@
     <button class="btn btn--primary btn--block focus__start" type="button" data-action="plan" hidden>Plan my week</button>
   </article>
 
-  <p class="focus__tomorrow" data-field="tomorrow"></p>
-
   <!-- Hardly used, so folded away: one row that opens the four check-ins. -->
   <section class="focus__checkin" data-ai>
     <button class="focus__feel" type="button" data-action="feel" aria-expanded="false">
@@ -76,6 +81,15 @@
     <div class="focus__moods" data-region="moods" hidden></div>
   </section>
 
+  <section class="focus__upnext" data-region="upnext" hidden>
+    <h2 class="focus__h">Up next</h2>
+    <ol class="timeline__days" data-region="days"></ol>
+    <a class="focus__more" href="#/plan/1" data-region="more" hidden>The whole next week is on Plan</a>
+    <details class="timeline__done" data-region="done" hidden>
+      <summary><span data-field="doneTitle"></span><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
+      <ul class="timeline__sessions" data-region="done-sessions"></ul>
+    </details>
+  </section>
 </section>
 
 <template id="tpl-next-line">

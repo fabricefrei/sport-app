@@ -1,29 +1,22 @@
 <section class="page me">
-  <!-- The Coach tab (redesign 2026-12-20, it replaced Me): the coach, the program, what the coach plans from, and
-       the gear for the app's settings. The conversation itself opens as a sheet (components/coach-sheet.js). -->
-  <header class="me__head" data-home>
-    <span class="me__avatar" aria-hidden="true"><svg class="icon icon--lg"><use href="assets/icons/tabler.svg#sparkles"/></svg></span>
+  <!-- Me (redesign 2026-12-21, it replaced the Coach tab): what the coach plans from, and Settings. The program is
+       on Plan; the coach opens from the sparkle at the top. -->
+  <header class="me__top" data-home>
     <div>
-      <h1><span data-ai>Coach</span><span data-manual>Your training</span></h1>
+      <p class="page__eyebrow" data-field="eyebrow"></p>
+      <h1>Me</h1>
+    </div>
+    <button class="coach-icon" type="button" data-open-coach data-ai aria-label="Coach">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#sparkles"/></svg>
+    </button>
+  </header>
+  <div class="me__who" data-home>
+    <span class="me__avatar" aria-hidden="true" data-field="initial"></span>
+    <div>
+      <strong data-field="name"></strong>
       <p class="card__meta" data-field="subtitle"></p>
     </div>
-    <a class="btn btn--ghost btn--icon me__settings" href="#/settings" aria-label="Settings">
-      <svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#settings"/></svg>
-    </a>
-  </header>
-
-  <a class="hero me__program" href="#/program" data-home>
-    <span class="hero__tag">Your program</span>
-    <span class="hero__title" data-field="programName"></span>
-    <span class="hero__meta" data-field="sumProgram"></span>
-    <span class="pbar" data-region="program-bar"><span class="pbar__fill" data-region="program-fill"></span></span>
-  </a>
-
-  <button class="me__ask" type="button" data-open-coach data-ai data-home>
-    <svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#message-circle"/></svg>
-    <span>Ask the coach or change something…</span>
-  </button>
-  <a class="btn btn--primary btn--block" href="#/program-edit" data-manual data-home>Change your program</a>
+  </div>
 
   <!-- What the coach plans from; history is under Progress, the app's own settings behind the gear. -->
   <nav class="card me__menu" data-home aria-label="What the coach plans from">
@@ -35,12 +28,18 @@
       <li><a class="lrow" href="#/gyms"><span class="lrow__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#mountain"/></svg></span><span class="lrow__text"><span class="lrow__title">Gyms and equipment</span><span class="lrow__meta" data-field="sumGyms"></span></span><svg class="icon lrow__chev" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-right"/></svg></a></li>
     </ul>
   </nav>
+  <nav class="card me__menu" data-home aria-label="Settings">
+    <ul class="lrows">
+      <li><a class="lrow" href="#/settings"><span class="lrow__icon"><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#settings"/></svg></span><span class="lrow__text"><span class="lrow__title">Settings</span><span class="lrow__meta">Coach, look, connections, account</span></span><svg class="icon lrow__chev" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-right"/></svg></a></li>
+    </ul>
+  </nav>
+  <p class="card__meta me__hint" data-home>Your program is on the Plan page.</p>
 
   <header class="page__header me__detail-head" data-detail hidden>
     <div>
       <a class="back-link" href="#/profile" data-region="detail-back">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        <span data-field="detailBack">Coach</span>
+        <span data-field="detailBack">Me</span>
       </a>
       <h1 data-field="detailTitle"></h1>
     </div>
