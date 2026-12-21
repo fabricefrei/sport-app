@@ -159,6 +159,7 @@ function showView(next) {
   if (current === next) return;
   next.classList.remove('view--pending');
   next.removeAttribute('aria-hidden');
+  current.scrollMemory = window.scrollY; // a kept tab opens where it was left (js/components/scroll-feel.js)
   current.removeAttribute('id');
   next.id = 'view';
   current.replaceWith(next);
@@ -217,7 +218,9 @@ async function render() {
     openCoachOnce();
     updateMiniSession(name);
     arrive();
-    window.scrollTo(0, 0);
+    // A kept tab comes back where it was left; anything else starts at the top.
+    const inView = document.getElementById('view');
+    window.scrollTo(0, (inView.dataset.key && KEPT.has(inView.dataset.key.split('/')[0]) && inView.scrollMemory) || 0);
     document.getElementById('view').focus({ preventScroll: true });
   };
   const finish = (view) => {

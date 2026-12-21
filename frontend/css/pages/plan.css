@@ -19,7 +19,10 @@
 }
 .plan__pill:hover { color: var(--accent-strong); }
 
-.plan__list-head { align-items: center; }
+.plan__ahead {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-3);
+}
+.plan__ahead > .plan__weeks, .plan__ahead > .plan__earlier { grid-column: 1 / -1; }
 .plan__adds { display: flex; gap: var(--s-1); }
 .plan__adds [hidden] { display: none; }
 
@@ -58,3 +61,7 @@
 .timeline__planbox.is-busy { animation: plan-busy 1.6s ease-in-out infinite; }
 @keyframes plan-busy { 50% { opacity: 0.7; } }
 @media (prefers-reduced-motion: reduce) { .timeline__planbox.is-busy { animation: none; } }
+.plan__ahead > h2 {
+  font-family: var(--font); font-weight: 700; font-size: var(--section-size); text-transform: var(--section-transform);
+  letter-spacing: var(--section-tracking); color: var(--section-color);
+}
