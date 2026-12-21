@@ -1,7 +1,7 @@
 /* Theme "Lilac-breasted roller": soft lilac paper, violet accent, rounded Outfit throughout.
    Active when <html data-theme="iris">. Only overrides tokens. */
 :root[data-theme="iris"] {
-  --bg: #F5F4FB;
+  --bg: #ECE9F6;
   --surface: #FFFFFF;
   --surface-2: #ECEAF7;
   --text: #1C1A2E;

@@ -22,11 +22,13 @@ const STATUS = { done: ['Done', 'status--done'], today: ['Today', 'status--today
 export const isOpen = (s) => !s.movedTo && (s.status === 'today' || s.status === 'planned');
 
 // Sessions as rows: kind colour, title, length and notes, status; each opens its screen (a session to do opens
-// its preview first, it starts only from there). withDay puts the weekday in front of the title.
+// its preview first, it starts only from there). withDay puts the weekday in front of the title; a session's
+// dayLabel shows small above it (Training's Up next: one list over several days).
 export function renderSessions(list, sessions, { withDay = false, quietToday = false } = {}) {
   renderList(list, 'tpl-wk-session', sessions.map((s) => ({
     ...s,
     title: withDay && s.dayName ? `${s.dayName} · ${s.title}` : s.title,
+    dayLabel: s.dayLabel ?? '',
     // fit: how a finished session compares with its plan (as planned, shorter, longer)
     meta: [KIND_LABEL[s.kind], s.minutes ? formatDuration(s.minutes) : '', s.fit ?? '', s.fixed ? 'Yours, fixed' : '',
       s.garmin === 'synced' ? 'Garmin: synced' : '', s.note ?? ''].filter(Boolean).join(' · '),
@@ -36,6 +38,7 @@ export function renderSessions(list, sessions, { withDay = false, quietToday = f
     link.classList.add(`timeline__session--${s.kind}`);
     if (s.status === 'skipped') link.classList.add('is-skipped');
     if (s.status === 'done') link.classList.add('is-done');
+    if (s.dayToday) link.classList.add('is-today');
     if (STATUS[s.status]?.[1] && !(quietToday && s.status === 'today')) $(el, '.status').classList.add(STATUS[s.status][1]);
     if (s.detail) link.href = `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}`;
     else if (s.fixed) link.addEventListener('click', () => showToast(`${s.title} is your own activity. The coach plans around it and never moves it.`));

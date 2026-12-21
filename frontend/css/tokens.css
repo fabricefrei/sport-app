@@ -2,7 +2,7 @@
 :root {
   color-scheme: light;
   /* Colour */
-  --bg: #F4F6F4;
+  --bg: #ECF0EC;
   --surface: #FFFFFF;
   --surface-2: #EEF1EF;
   --text: #15201B;
@@ -73,8 +73,16 @@
   --tap: 44px;
   /* Soft look (2026-12-20 redesign): cards without a border, the one card that matters most on a gentle gradient */
   --card-border: 0;
-  --card-shadow: 0 1px 2px rgba(21, 32, 27, 0.04), 0 2px 10px rgba(21, 32, 27, 0.05);
-  --radius-card: 22px;
+  /* Cards (2026-12-21, owner's picks G1 F2 O1 L3 D1 H0): content lies flat on a slightly darker page, only the
+     header island, the tab bar and the coach float. One corner for every card; what sits inside a card follows the
+     same curve, smaller (radius minus the padding). Padding 16 inside every card; tight within a section, a big gap
+     before the next one. */
+  --card-shadow: none;
+  --radius-card: 24px;
+  --radius-inner: 12px;
+  --card-pad: var(--s-4);
+  --gap-in: var(--s-2);
+  --gap-section: 28px;
   --hero-from: #D3EEE4;
   --hero-to: #EAF3D8;
 
@@ -108,12 +116,12 @@
   --zone-5: #C2410C;
   --hr-line: #15201B;
   /* Fixed previews of each theme (Settings > Design options), the same in every theme */
-  --preview-calm-1: #F4F6F4; --preview-calm-2: #0E7C66; --preview-calm-3: #C8402E;
-  --preview-iris-1: #F5F4FB; --preview-iris-2: #5847C2; --preview-iris-3: #C04F8A;
+  --preview-calm-1: #ECF0EC; --preview-calm-2: #0E7C66; --preview-calm-3: #C8402E;
+  --preview-iris-1: #ECE9F6; --preview-iris-2: #5847C2; --preview-iris-3: #C04F8A;
   --preview-iris-font: "Outfit", system-ui, sans-serif;
-  --preview-tide-1: #EDF5FA; --preview-tide-2: #0062C4; --preview-tide-3: #00A6C0;
+  --preview-tide-1: #E3EEF5; --preview-tide-2: #0062C4; --preview-tide-3: #00A6C0;
   --preview-tide-font: "Figtree", system-ui, sans-serif;
-  --preview-peony-1: #FFF1F6; --preview-peony-2: #D61F69; --preview-peony-3: #2563EB;
+  --preview-peony-1: #FBE5EE; --preview-peony-2: #D61F69; --preview-peony-3: #2563EB;
   --preview-peony-font: "Bricolage Grotesque", system-ui, sans-serif;
   --preview-mono-1: #FFFFFF; --preview-mono-2: #111111; --preview-mono-3: #2F6FB5;
   --preview-mono-font: "Inter", system-ui, sans-serif;
