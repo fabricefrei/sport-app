@@ -415,3 +415,29 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 /* A session moved away, or a rest day: one quiet line. */
 .timeline__moved { font-size: var(--fs-sm); color: var(--muted); padding: var(--s-1) 0; }
 .timeline__circle-btn[aria-pressed="true"] { background: var(--surface-2); }
+
+/* A1: section labels that stay at the top (under the island) while their own items scroll past, then make way
+   for the next one: the days in Training's "Up next", the sections of Plan. Phones only. */
+@media (max-width: 820px) {
+  .sticky-label, .focus__upnext .timeline__date {
+    position: sticky; top: calc(66px + env(safe-area-inset-top)); z-index: 5;
+    justify-self: start; align-self: flex-start; width: fit-content;
+    padding: 4px 12px; border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--text) 8%, transparent);
+  }
+  h2.sticky-label { font-size: var(--fs-md); }
+}
+
+/* E1: on the tab pages cards glide in softly as they scroll into view (scroll-driven, no script; browsers
+   without scroll timelines simply show them). */
+@supports (animation-timeline: view()) {
+  @media (max-width: 820px) and (prefers-reduced-motion: no-preference) {
+    :is(.focus, .plan, .goals, .me) :is(.card, .hero, .goals__tile, .timeline__session) {
+      animation: glide-in cubic-bezier(0.22, 0.8, 0.3, 1) both;
+      animation-timeline: view(); animation-range: entry 0% entry 95%;
+    }
+  }
+}
+@keyframes glide-in { from { opacity: 0.15; transform: translateY(18px) scale(0.975); } }

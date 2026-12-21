@@ -1,7 +1,7 @@
 <!-- Plan (redesign 2026-12-21): the program on top, the weeks ahead as rows that open, then the normal week the
      program repeats. Today and this week's next sessions are on Training. -->
 <section class="page plan">
-  <header class="plan__head">
+  <header class="plan__head island-head">
     <div>
       <p class="page__eyebrow">Your program and the weeks ahead</p>
       <h1>Plan</h1>
@@ -36,23 +36,24 @@
     <a class="btn btn--primary" href="#/coach/start" data-region="planbox-link" hidden>Start with the coach</a>
   </section>
 
-  <div class="section-title plan__list-head">
-    <h2>Weeks ahead</h2>
+  <!-- One section, so its title stays at the top (sticky) only while its weeks scroll past. -->
+  <section class="plan__ahead">
+    <h2 class="sticky-label">Weeks ahead</h2>
     <span class="plan__adds">
       <button class="btn btn--ghost btn--small" type="button" data-action="replan" data-ai hidden>Re-plan</button>
       <button class="btn btn--ghost btn--small" type="button" data-action="add-activity">+ Your activity</button>
       <button class="btn btn--ghost btn--small" type="button" data-action="add-session" data-manual>+ Session</button>
     </span>
-  </div>
-  <div class="plan__weeks" data-region="weeks"></div>
+    <div class="plan__weeks" data-region="weeks"></div>
 
-  <details class="plan__earlier" data-region="earlier-box">
-    <summary><span>Earlier weeks</span><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
-    <div class="plan__weeks" data-region="earlier"></div>
-  </details>
+    <details class="plan__earlier" data-region="earlier-box">
+      <summary><span>Earlier weeks</span><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
+      <div class="plan__weeks" data-region="earlier"></div>
+    </details>
+  </section>
 
   <section class="plan__normal" data-region="normal-box" hidden>
-    <h2>Your normal week</h2>
+    <h2 class="sticky-label">Your normal week</h2>
     <ul class="card lrows" data-region="normal"></ul>
   </section>
 </section>
