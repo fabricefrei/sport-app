@@ -59,7 +59,7 @@ Decided 2026-12-12 (revised): every exercise is shown as two black line drawings
 
 ## Screens
 
-Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings and named after birds: **Lilac-breasted roller** (default, violet, Outfit), **Green woodpecker** (calm green, Inter), **Kingfisher** (ocean blue, Figtree), **Flamingo** (hot pink, Bricolage Grotesque and DM Sans) and **Magpie** (black and white with one colour per training type, Inter). They change only colours and type; Settings shows each one as a small bird in its colours. Every theme also has a dark version (Settings › Look: Light, Dark or Auto). Redesign of 2026-12-20: soft cards, one gradient hero card per screen, Tabler icons (MIT), four tabs (Today, Plan, Progress, Coach) and the coach as a sheet over any screen. Since 2026-12-21 the tabs are Training, Progress, Plan and Me.
+Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile first: the phone layout is final, the desktop layout gets its own pass later. Themes are chosen per device in Settings and named after birds: **Lilac-breasted roller** (default, violet, Outfit), **Green woodpecker** (calm green, Inter), **Kingfisher** (ocean blue, Figtree), **Flamingo** (hot pink, Bricolage Grotesque and DM Sans) and **Magpie** (black and white with one colour per training type, Inter). They change only colours and type; Settings shows each one as a small bird in its colours. Every theme also has a dark version (Settings › Look: Light, Dark or Auto). Redesign of 2026-12-20: soft cards, one gradient hero card per screen, Tabler icons (MIT), four tabs (Today, Plan, Progress, Coach) and the coach as a sheet over any screen. Since 2026-12-21 the tabs are Training, Progress, Plan and Me, in a floating glass bar on phones: a coloured drop glides to the current tab, a finger can slide along the bar, and the pages can be swiped sideways from tab to tab.
 
 | Screen | Design |
 | --- | --- |
@@ -193,7 +193,7 @@ sport-app/
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
 │   │   ├── keyboard.js           Visible screen height and whether the phone keyboard is open
-│   │   ├── components/           Reusable UI: sheet, coach-card, week, checkins, toast, muscle-map, line-figure, exercise-visual, mini-session, add-activity, plan-job, stepper
+│   │   ├── components/           Reusable UI: sheet, coach-card, tab-bar, week, checkins, toast, muscle-map, line-figure, exercise-visual, mini-session, add-activity, plan-job, stepper
 │   │   ├── pages/                One module per page, same names as pages/; exports init()
 │   │   └── utils/                DOM helpers, formatting (dates, weights, durations), coach text (light Markdown)
 │   └── assets/

@@ -1,6 +1,7 @@
 import { setCoachContext, state } from './state.js';
 import { updateMiniSession } from './components/mini-session.js';
 import { openCoach } from './components/coach-card.js';
+import { selectTab } from './components/tab-bar.js';
 
 // Hash router: #/name/param loads pages/name.html, css/pages/name.css and js/pages/name.js.
 
@@ -102,6 +103,7 @@ function markActiveNav(name) {
   // On phones Gyms and Settings live under Me, so that tab stays highlighted there.
   const underMe = ['gyms', 'settings'].includes(navName);
   document.querySelectorAll('[data-route="profile"]').forEach((link) => link.classList.toggle('is-parent', underMe));
+  selectTab(navName);
   document.querySelectorAll('[data-route]').forEach((link) => {
     link.classList.toggle('is-active', link.dataset.route === navName);
     if (link.dataset.route === navName) link.setAttribute('aria-current', 'page');
@@ -153,6 +155,15 @@ async function render({ keepScroll = false } = {}) {
   if (coachParams) openCoach(coachParams, { behind });
 
   if (keepScroll) return;
+  // Swiped here from the next tab: the new page comes in from that side (components/tab-bar.js).
+  if (view.dataset.arrive) {
+    const side = view.dataset.arrive;
+    delete view.dataset.arrive;
+    view.classList.remove('is-leaving-left', 'is-leaving-right');
+    view.style.removeProperty('--swipe');
+    view.classList.add(`is-arriving-${side}`);
+    setTimeout(() => view.classList.remove(`is-arriving-${side}`), 300);
+  }
   window.scrollTo(0, 0);
   view.focus({ preventScroll: true });
 }
