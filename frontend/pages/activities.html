@@ -16,14 +16,14 @@
     </div>
   </header>
 
-  <div class="row" role="group" aria-label="Filter">
+  <div class="row" role="group" aria-label="Filter" data-region="filter">
     <button class="chip is-selected" type="button" data-filter="all">All</button>
     <button class="chip" type="button" data-filter="strength">Gym</button>
     <button class="chip" type="button" data-filter="endurance">Endurance</button>
     <button class="chip" type="button" data-filter="mobility">Stretching</button>
   </div>
 
-  <p class="card__meta" data-region="feed-empty" hidden>Nothing here yet. Sessions you log in the app, Garmin imports and uploaded FIT files all show up in this list.</p>
+  <div data-region="feed-empty" hidden></div>
   <div class="feed__weeks" data-region="weeks"></div>
 </section>
 

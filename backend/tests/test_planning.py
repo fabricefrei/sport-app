@@ -376,3 +376,43 @@ def test_start_over_deletes_the_training_data_but_keeps_the_login(fresh, use, mo
     w = fresh.get("/api/plan/week").json()
     assert sessions(fresh) == [] and not w["planned"] and not w["setupDone"] and w["job"] is None
     assert fresh.get("/api/auth/me").status_code == 200 and fresh.get("/api/profile").json()["statement"] == ""
+
+
+# ---- waiting and undo (2026-12-22) ---------------------------------------------------------------
+def test_the_job_says_which_step_it_is_at_while_the_program_is_written(fresh, use, monday, monkeypatch):
+    from app.services import programs
+    setup(fresh)
+    seen = []
+    real = programs.check
+
+    def check(*args):
+        seen.append(fresh.get("/api/plan/job").json())  # what the waiting screen polls
+        return real(*args)
+
+    monkeypatch.setattr(programs, "check", check)
+    use([[call("propose_program", prog(good(monday)))], "Done."])
+    first = fresh.post("/api/plan/generate", json={"week": "this"}).json()
+    assert [s["state"] for s in first["steps"]] == ["now", "next", "next", "next"]
+    assert [s["state"] for s in seen[0]["steps"]] == ["done", "done", "now", "next"] and seen[0]["status"] == "running"
+    job = fresh.get("/api/plan/job").json()
+    assert job["status"] == "done" and job["steps"] == []
+
+
+def test_an_applied_week_change_can_be_undone_once(fresh, use, monday):
+    setup(fresh)
+    use([[call("propose_program", prog(good(monday)))], "Done."])
+    fresh.post("/api/plan/generate", json={"week": "this"})
+    before = sessions(fresh)
+    details = [fresh.get(f"/api/sessions/{s['id']}").json()["exercises"] for s in before if s["kind"] == "strength"]
+    changed = week(monday, tue=[], wed=[]) | {"confirm": False}
+    changed["days"] = [d for d in changed["days"] if d["date"] == (monday + dt.timedelta(days=1)).isoformat()]
+    use([[call("propose_week_plan", changed)], "Tuesday is free."])
+    fresh.post("/api/coach/messages", json={"text": "Tuesday off please"})
+    assert fresh.post("/api/coach/proposal/undo").status_code == 404  # nothing applied yet
+    assert fresh.post("/api/coach/proposal/confirm").json()["canUndo"] is True
+    assert len(sessions(fresh)) == len(before) - 1
+    assert fresh.post("/api/coach/proposal/undo").json()["ok"] is True
+    after = sessions(fresh)
+    assert after == before
+    assert [fresh.get(f"/api/sessions/{s['id']}").json()["exercises"] for s in after if s["kind"] == "strength"] == details
+    assert fresh.post("/api/coach/proposal/undo").status_code == 404

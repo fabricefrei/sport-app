@@ -1,6 +1,15 @@
 /* Session summary */
 .done { max-width: 640px; }
+.done__head { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); padding-top: var(--s-4); text-align: center; }
 .done__head h1 { margin: 0; }
+.done__tick { width: 72px; margin-bottom: var(--s-1); }
+.done__tick circle { fill: var(--accent); }
+.done__tick path { fill: none; stroke: var(--on-accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.done__bars { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-2); }
+.done__bar { display: grid; grid-template-columns: 6em 1fr 2em; gap: var(--s-3); align-items: center; font-size: var(--fs-sm); }
+.done__bar strong { text-align: right; }
+.done__bar-way { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.done__bar-way i { display: block; height: 100%; width: var(--part); border-radius: inherit; background: var(--accent); transform-origin: left; }
 .done__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
 .done__stat {
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--s-3) var(--s-1);

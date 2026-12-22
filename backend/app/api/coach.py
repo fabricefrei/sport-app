@@ -50,6 +50,12 @@ def confirm_proposal(db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
     return _plan_if_agreed(coach_ai.resolve_proposal(db, user, True), db, user, tasks)
 
 
+@router.post("/proposal/undo")
+def undo_proposal(db: DbDep, user: CurrentUser):
+    """Undo right after Apply (a week change or an own activity); 404 when there is nothing to undo."""
+    return coach_ai.undo_proposal(db, user)
+
+
 @router.post("/proposal/decline")
 def decline_proposal(db: DbDep, user: CurrentUser):
     return coach_ai.resolve_proposal(db, user, False)

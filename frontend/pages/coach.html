@@ -37,13 +37,29 @@
 <!-- A check-in's answer: what changed today, with Undo. -->
 <template id="tpl-checkin-card">
   <div class="change-card">
-    <p class="change-card__title" data-field="title"></p>
+    <p class="change-card__title">Today, changed</p>
     <ul class="change-card__list change-card__plain" data-region="changes"></ul>
-    <p class="card__meta" data-field="why"></p>
     <div class="row">
       <button class="btn btn--small" type="button" data-action="undo">Undo</button>
     </div>
   </div>
+</template>
+
+<!-- An answered card folds to this line. -->
+<template id="tpl-settled">
+  <div class="settled">
+    <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#check"/></svg>
+    <span data-field="text" role="status"></span>
+    <button class="btn btn--small" type="button" data-action="undo">Undo</button>
+  </div>
+</template>
+
+<!-- The reasons behind an answer, folded away until asked for. -->
+<template id="tpl-why">
+  <details class="reasons">
+    <summary>Why?<svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
+    <div class="bubble__part" data-region="why"></div>
+  </details>
 </template>
 
 <template id="tpl-checkin-change">
@@ -79,7 +95,7 @@
     <ul class="change-card__list" data-region="rows"></ul>
     <div class="row">
       <button class="btn btn--primary btn--small" type="button" data-action="apply">Apply</button>
-      <button class="btn btn--small" type="button" data-action="tweak">Change something</button>
+      <button class="btn btn--small" type="button" data-action="decline">Not now</button>
     </div>
   </div>
 </template>
@@ -88,6 +104,7 @@
   <li class="change-card__row">
     <span class="change-card__day" data-field="day"></span>
     <span class="change-card__from" data-field="from"></span>
+    <svg class="icon icon--sm change-card__arrow" aria-hidden="true"><use href="assets/icons/tabler.svg#arrow-right"/></svg>
     <span class="change-card__to" data-field="to"></span>
   </li>
 </template>

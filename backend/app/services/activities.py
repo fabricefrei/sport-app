@@ -141,12 +141,23 @@ def confirm_proposal(db: Session, user: User) -> dict[str, Any]:
     msg = _pending(db, user)
     if msg is None:
         raise NotFound("proposal")
+    undo = None
     if activity := msg.payload.get("activity"):
-        db.add(OwnActivity(user_id=user.id, **activity))
+        own = OwnActivity(user_id=user.id, **activity)
+        db.add(own)
+        db.flush()
+        undo = {"own_activity": own.id}
         profile_svc.touch(db, user)  # the plan was made without it: shown as out of date
-    msg.payload = {**msg.payload, "status": "applied"}
+    msg.payload = {**msg.payload, "status": "applied", "undo": undo}
     db.commit()
     return profile_svc.profile_view(db, user)
+
+
+def undo_confirm(db: Session, user: User, undo: dict[str, Any]) -> None:
+    own = db.scalar(select(OwnActivity).where(OwnActivity.user_id == user.id, OwnActivity.id == undo["own_activity"]))
+    if own is not None:
+        db.delete(own)
+        profile_svc.touch(db, user)
 
 
 def decline_proposal(db: Session, user: User) -> dict[str, Any]:

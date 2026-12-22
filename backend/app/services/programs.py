@@ -13,6 +13,7 @@ import datetime as dt
 import json
 import logging
 import re
+from collections.abc import Callable
 from types import SimpleNamespace
 from typing import Any
 
@@ -457,8 +458,9 @@ def review_facts(db: Session, user: User, p: Program, today: dt.date) -> dict[st
             "sets_first_and_last": {k: {"first": first[k], "last": last[k]} for k in first}}
 
 
-def make(db: Session, user: User, note: str = "") -> Program:
-    """One AI call: the coach writes the program from the agreed approach and saves it (the structure was agreed)."""
+def make(db: Session, user: User, note: str = "", step: Callable[[int], None] = lambda _: None) -> Program:
+    """One AI call: the coach writes the program from the agreed approach and saves it (the structure was agreed).
+    `step` hears where it is (planning.PROGRAM_STEPS); a refused program goes back to writing."""
     from app.config import get_settings
     from app.services import coach_ai
     from app.services.approach import system_prompt
@@ -468,11 +470,19 @@ def make(db: Session, user: User, note: str = "") -> Program:
     made: list[Program] = []
 
     def propose_program(a: Any) -> dict[str, Any]:
-        check(db, user, a, today)
+        step(2)
+        try:
+            check(db, user, a, today)
+        except ToolRejected:
+            step(1)
+            raise
+        step(3)
         made.append(save(db, user, a, today))
         return {"saved": True}
 
-    coach_ai._run(db, user, "program", build_request(db, user, today, note), {"propose_program": propose_program},
+    request = build_request(db, user, today, note)
+    step(1)
+    coach_ai._run(db, user, "program", request, {"propose_program": propose_program},
                   system=system_prompt("program"), timeout=get_settings().ai_plan_timeout_seconds,
                   tools=tool_defs(["propose_program"]), max_rounds=5, max_invalid_rounds=4, max_tokens=32000,
                   stop_after=frozenset({"propose_program"}))

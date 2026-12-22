@@ -5,6 +5,7 @@ import { api } from '../api.js';
 import { setCoachContext } from '../state.js';
 import { renderBodyWeight } from '../components/body-weight.js';
 import { renderLines, spark } from '../components/lines.js';
+import { showEmpty } from '../components/states.js';
 import { renderNamedWeek } from '../components/named-map.js';
 import { setIcon } from '../utils/kind-icon.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
@@ -34,6 +35,16 @@ export async function init(root, params = []) {
   if (!section) {
     showGoals(root, g.programGoals ?? []);
     showTiles(root, g, p, bw);
+    // Nothing done yet: the bird instead of dashes. Body stays, it is the way to add a weight.
+    const nothing = !g.lifts.length && !g.goals.length && !g.endurance?.trends?.length && !g.weeks.some((w) => w.done)
+      && !weeks.some((w) => w.items.length);
+    const empty = $(root, '[data-region="empty"]');
+    empty.hidden = true; // [data-home] was shown above
+    if (nothing) {
+      await showEmpty(empty, { title: 'Your first session starts it all', text: 'After that you see here what changes.', link: ['Go to Training', '#/today'] });
+      $$(root, '.goals__tile:not([data-tile="body"])').forEach((el) => { el.hidden = true; });
+      $(root, '[data-tile="body"]').classList.add('is-alone');
+    }
   }
   if (section === 'muscles' || section === 'strength') await showMuscles(root, g.muscles);
   if (section === 'strength') await showLifts(root, g.lifts);

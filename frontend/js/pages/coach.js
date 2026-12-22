@@ -8,9 +8,17 @@ import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { waitForPlan } from '../components/plan-job.js';
 import { getActive, elapsed } from '../active-session.js';
+import { buzz } from '../components/press.js';
 import { $, $$, clone, fill, renderList } from '../utils/dom.js';
 import { coachContextOf } from '../state.js';
 import { renderRichText } from '../utils/rich-text.js';
+import { icon, renderSteps } from '../components/states.js';
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+// What the coach goes through before it answers. Every call carries these, so the lines are true; the last one stays.
+const READING = ['Reading your week', 'Reading your last sessions', 'Writing the answer'];
+const READING_GOAL = ['Reading your goal', 'Reading your days', 'Writing the suggestion'];
+const READING_TODAY = ['Reading today’s session', 'Reading your last sessions', 'Adjusting today'];
 
 export async function init(root, params = []) {
   showResume(root);
@@ -25,40 +33,126 @@ export async function init(root, params = []) {
     const el = clone('tpl-bubble');
     const body = $(el, '.bubble__text');
     // The coach writes light Markdown; your own words stay exactly as typed.
-    if (from === 'coach') renderRichText(body, text);
+    if (from === 'coach') renderAnswer(body, text);
     else body.textContent = text;
     el.classList.add(`bubble--${from}`);
     thread.append(el);
     return el;
   };
 
-  const changeCard = (change) => {
-    const card = clone('tpl-change-card');
-    renderList($(card, '[data-region="rows"]'), 'tpl-change-row', change.changes);
+  // While the coach works: one line that says what it is reading.
+  const thinking = (lines = READING) => {
+    const el = bubble('coach', '');
+    el.classList.add('is-waiting');
+    const line = document.createElement('p');
+    line.className = 'thinking';
+    $(el, '.bubble__text').replaceChildren(line);
+    let at = 0;
+    const show = () => {
+      line.textContent = lines[at];
+      if (!still.matches) line.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260 });
+    };
+    show();
+    const timer = setInterval(() => {
+      if (!el.isConnected || at >= lines.length - 1) { clearInterval(timer); return; }
+      at += 1;
+      show();
+    }, 2200);
+    return el;
+  };
+
+  // Every card has one Apply. A tap answers on the button; then the card folds to one line, with Undo where the
+  // server can take the change back. `after(done)` runs once it is saved.
+  const bindApply = (card, after = () => {}) => {
     $$(card, 'button').forEach(keepFocus);
-    $(card, '[data-action="apply"]').addEventListener('click', async () => {
-      $$(card, 'button').forEach((b) => { b.disabled = true; });
+    const apply = $(card, '[data-action="apply"]');
+    apply.addEventListener('click', async () => {
+      const others = $$(card, 'button').filter((b) => b !== apply);
+      others.forEach((b) => { b.disabled = true; });
+      let done;
       try {
-        const done = await api.confirmCoachProposal();
-        card.classList.add('is-applied');
-        bubble('coach', done.message);
-        showToast('Saved.');
-        // Getting started: the profile is enough to plan from now, so the coach suggests the week straight away.
-        if (done.suggestApproach) suggestApproach(false);
+        apply.disabled = true;
+        apply.style.minWidth = `${apply.offsetWidth}px`;
+        apply.classList.add('is-busy');
+        const label = [...apply.childNodes];
+        apply.replaceChildren(Object.assign(document.createElement('span'), { className: 'btn__spin' }));
+        try { done = await api.confirmCoachProposal(); } finally { apply.replaceChildren(...label); apply.classList.remove('is-busy'); apply.style.minWidth = ''; }
       } catch (error) {
-        $$(card, 'button').forEach((b) => { b.disabled = false; });
+        apply.disabled = false;
+        others.forEach((b) => { b.disabled = false; });
+        showToast(error.message);
+        return;
+      }
+      if (!done.ok) { settle(card, 'Not applied', 'x'); bubble('coach', done.message); toEnd(true); return; }
+      buzz();
+      settle(card, 'Applied', 'check', done.canUndo ? async () => {
+        await api.undoCoachProposal();
+        window.dispatchEvent(new Event('sport:refresh'));
+      } : null);
+      window.dispatchEvent(new Event('sport:refresh')); // the page behind shows the change at once
+      after(done);
+    });
+  };
+
+  // The answered card folds to one quiet line.
+  const settle = (card, text, name, undo = null) => {
+    const from = card.offsetHeight;
+    const line = clone('tpl-settled');
+    fill(line, { text });
+    icon(line, name);
+    const button = $(line, '[data-action="undo"]');
+    button.hidden = !undo;
+    keepFocus(button);
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        await undo();
+        settle(card, 'Undone', 'x');
+      } catch (error) {
+        button.disabled = false;
         showToast(error.message);
       }
     });
-    $(card, '[data-action="tweak"]').addEventListener('click', () => { setInput('Almost. Please change this: '); input.focus(); });
+    card.className = 'change-card is-settled';
+    card.replaceChildren(line);
+    if (still.matches) return;
+    card.animate([{ height: `${from}px` }, { height: `${card.offsetHeight}px` }], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    line.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+  };
+
+  const changeCard = (change) => {
+    const card = clone('tpl-change-card');
+    renderList($(card, '[data-region="rows"]'), 'tpl-change-row', change.changes, (el, row) => {
+      $(el, '.change-card__arrow').toggleAttribute('hidden', !row.from); // an SVG has no .hidden property
+    });
+    // Getting started: once the profile is enough to plan from, the coach suggests the week straight away.
+    bindApply(card, (done) => { if (done.suggestApproach) suggestApproach(false); });
+    const decline = $(card, '[data-action="decline"]');
+    decline.addEventListener('click', async () => {
+      decline.disabled = true;
+      try {
+        await api.declineCoachProposal();
+        settle(card, 'Not changed', 'x');
+      } catch (error) {
+        decline.disabled = false;
+        showToast(error.message);
+      }
+    });
     return card;
   };
 
   // An agreed approach starts planning the week in the background: say so, and say when the plan is there.
   const followPlan = async (job) => {
     if (!job) return;
-    const done = await waitForPlan(() => document.body.contains(thread));
+    const waiting = bubble('coach', '');
+    const steps = document.createElement('ol');
+    waiting.append(steps);
+    renderSteps(steps, job.steps);
+    toEnd(true);
+    const done = await waitForPlan(() => document.body.contains(thread), (now) => renderSteps(steps, now.steps));
     if (!done) return;
+    waiting.remove();
+    window.dispatchEvent(new Event('sport:refresh'));
     bubble('coach', done.status === 'done' ? `${done.message} You find it on Training and Plan.` : done.message);
     toEnd(true);
   };
@@ -70,20 +164,7 @@ export async function init(root, params = []) {
     renderList($(card, '[data-region="week"]'), 'tpl-approach-line', approach.week, (el, line) => { el.dataset.kind = line.kind; });
     renderList($(card, '[data-region="questions"]'), 'tpl-approach-text', texts(approach.questions));
     $(card, '[data-region="questions-box"]').hidden = !approach.questions.length;
-    $$(card, 'button').forEach(keepFocus);
-    $(card, '[data-action="apply"]').addEventListener('click', async () => {
-      $$(card, 'button').forEach((b) => { b.disabled = true; });
-      try {
-        const done = await api.confirmCoachProposal();
-        card.classList.add('is-applied');
-        bubble('coach', done.message);
-        toEnd(true);
-        followPlan(done.job);
-      } catch (error) {
-        $$(card, 'button').forEach((b) => { b.disabled = false; });
-        showToast(error.message);
-      }
-    });
+    bindApply(card, (done) => { bubble('coach', done.message); toEnd(true); followPlan(done.job); });
     $(card, '[data-action="tweak"]').addEventListener('click', () => { setInput('Change this: '); input.focus(); });
     return card;
   };
@@ -94,19 +175,7 @@ export async function init(root, params = []) {
     fill(card, { name: program.name, weeks: `${program.weeks} ${program.weeks === 1 ? 'week' : 'weeks'}`, summary: program.summary, split: program.split });
     renderList($(card, '[data-region="goals"]'), 'tpl-approach-text', program.goals.map((text) => ({ text })));
     renderList($(card, '[data-region="days"]'), 'tpl-program-card-day', program.days.map((d) => ({ day: d.day, text: d.workouts.join(' + ') || 'Rest' })));
-    $$(card, 'button').forEach(keepFocus);
-    $(card, '[data-action="apply"]').addEventListener('click', async () => {
-      $$(card, 'button').forEach((b) => { b.disabled = true; });
-      try {
-        const done = await api.confirmCoachProposal();
-        card.classList.add('is-applied');
-        bubble('coach', done.message);
-        toEnd(true);
-      } catch (error) {
-        $$(card, 'button').forEach((b) => { b.disabled = false; });
-        showToast(error.message);
-      }
-    });
+    bindApply(card, (done) => { bubble('coach', done.message); toEnd(true); });
     $(card, '[data-action="tweak"]').addEventListener('click', () => { setInput('Change this: '); input.focus(); });
     return card;
   };
@@ -118,7 +187,6 @@ export async function init(root, params = []) {
     if (message.proposal) {
       const card = changeCard({ changes: message.proposal.items.map((i) => ({ day: i.label, from: '', to: i.value })) });
       $(card, '.change-card__title').textContent = message.proposal.title ?? 'Your profile, if you apply';
-      card.classList.add('change-card--labels'); // rows carry words like "Experience", not short day names
       el.append(card);
     }
     if (message.changes?.length) el.append(changeCard({ changes: message.changes }));
@@ -157,16 +225,14 @@ export async function init(root, params = []) {
     ask(text) {
       if (startEl) { startEl.remove(); startEl = null; }
       bubble('user', text);
-      const waiting = bubble('coach', 'Thinking…');
-      waiting.classList.add('is-waiting');
+      const waiting = thinking(READING_TODAY);
       toEnd(true);
       return waiting;
     },
     answer(waiting, result, undo) {
       waiting.remove();
-      const el = bubble('coach', result.why || 'Done. Today is adjusted.');
+      const el = bubble('coach', `${result.title || 'Today is adjusted.'}${result.why ? `\n\nWhy:\n${result.why}` : ''}`);
       const card = clone('tpl-checkin-card');
-      fill(card, { title: result.title, why: '' });
       renderList($(card, '[data-region="changes"]'), 'tpl-checkin-change', (result.changes ?? []).map((text) => ({ text })));
       const undoButton = $(card, '[data-action="undo"]');
       keepFocus(undoButton);
@@ -174,10 +240,8 @@ export async function init(root, params = []) {
         undoButton.disabled = true;
         try {
           await undo();
-          card.classList.add('is-applied');
-          bubble('coach', 'Undone. Today is back to the plan.');
+          settle(card, 'Undone. Today is back to the plan.', 'x');
           window.dispatchEvent(new Event('sport:refresh'));
-          toEnd(true);
         } catch (error) {
           undoButton.disabled = false;
           showToast(error.message);
@@ -257,8 +321,7 @@ export async function init(root, params = []) {
   async function suggestApproach(fromSetup = true) {
     bubble('user', fromSetup ? 'I have set my goal and training days. What did you understand, and what do you suggest for my week?'
       : 'What did you understand, and what do you suggest for my week?');
-    const waiting = bubble('coach', 'Reading your goal…');
-    waiting.classList.add('is-waiting');
+    const waiting = thinking(READING_GOAL);
     toEnd(true);
     try {
       const reply = await api.proposeApproach();
@@ -283,8 +346,7 @@ export async function init(root, params = []) {
     bubble('user', text);
     setInput('');
     const send = $(root, '[data-region="composer"] [type="submit"]');
-    const waiting = bubble('coach', 'Thinking…');
-    waiting.classList.add('is-waiting');
+    const waiting = thinking();
     toEnd(true);
     send.disabled = true;
     let reply;
@@ -307,6 +369,34 @@ export async function init(root, params = []) {
     scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
     followPlan(reply.job);
   });
+}
+
+// An answer starts with its core as a headline; what comes after a line "Why:" waits behind that word. (The prompt
+// asks the coach for this shape, ai/prompts/coach_chat.txt; any other text is shown as it is.)
+const CORE_LENGTH = 70;
+function renderAnswer(body, text) {
+  const [main, why] = String(text ?? '').split(/^[ \t]*\**Why\??:?\**:?[ \t]*$/im, 2);
+  const [first, ...rest] = main.trim().split(/\n\s*\n/);
+  const core = (rest.length || why?.trim()) && first.length <= CORE_LENGTH && !/\n|^\s*([-*•]|\d+[.)])\s|[?:]$/.test(first);
+  body.replaceChildren();
+  if (core) {
+    const head = document.createElement('div');
+    head.className = 'bubble__core';
+    renderRichText(head, first.replace(/^#+\s*/, ''));
+    body.append(head);
+  }
+  const more = core ? rest.join('\n\n') : main;
+  if (more.trim()) {
+    const part = document.createElement('div');
+    part.className = 'bubble__part';
+    renderRichText(part, more);
+    body.append(part);
+  }
+  if (!why?.trim()) return;
+  const box = clone('tpl-why');
+  renderRichText($(box, '[data-region="why"]'), why);
+  keepFocus($(box, 'summary'));
+  body.append(box);
 }
 
 // While the box has the focus the tab bar is hidden and the message bar sits lower. A tap on a button must

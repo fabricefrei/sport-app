@@ -7,6 +7,7 @@ The AI proposes; this module decides what is saved. A plan is plain data in `pla
 import datetime as dt
 import difflib
 import logging
+from collections.abc import Callable
 from typing import Any
 
 from sqlalchemy import delete, func, select
@@ -516,6 +517,51 @@ def save_plan(db: Session, user: User, args: Any, rows: list[dict[str, Any]], to
     return {"saved": True, "sessions": len(rows), "week_start": args.week_start.isoformat()}
 
 
+# ---- undo of an applied change ----------------------------------------------------------------------
+UNDO_FIELDS = ("slug", "kind", "sport", "title", "minutes", "gym_id", "summary", "content")
+
+
+def snapshot(db: Session, user: User, week_start: dt.date, days: list[dt.date]) -> dict[str, Any]:
+    """The not-yet-started sessions of these days as they are now, before a change replaces them (JSON)."""
+    week = db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == week_start))
+    rows = db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.date.in_(days),
+                                                   PlannedSession.status == "planned").order_by(PlannedSession.id))
+    return {"week_start": week_start.isoformat(), "days": [d.isoformat() for d in days],
+            "week": {"split": week.split, "split_reason": week.split_reason} if week else None,
+            "sessions": [{k: getattr(s, k) for k in UNDO_FIELDS} | {"date": s.date.isoformat()}
+                         for s in rows if not _started(db, s)]}
+
+
+def restore(db: Session, user: User, snap: dict[str, Any]) -> None:
+    """Put a snapshot back. A session started or done since then stays and takes the place of its old row."""
+    today = clock.today()
+    days = [d for x in snap["days"] if (d := dt.date.fromisoformat(x)) >= today]
+    kept = []
+    for s in db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.date.in_(days))):
+        if s.status == "planned" and not _started(db, s):
+            db.delete(s)
+        else:
+            kept.append(s)
+    db.flush()
+    week_start = dt.date.fromisoformat(snap["week_start"])
+    week = db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == week_start))
+    if week is not None and snap["week"] is None and not kept:
+        db.delete(week)  # the change had planned an empty week
+        week = None
+    elif week is not None and snap["week"]:
+        week.split, week.split_reason = snap["week"]["split"], snap["week"]["split_reason"]
+    rows = [{**r, "date": dt.date.fromisoformat(r["date"])} for r in snap["sessions"]]
+    rows = without_kept([r for r in rows if r["date"] in days], kept)
+    taken = set(db.scalars(select(PlannedSession.slug).where(PlannedSession.user_id == user.id)))
+    for r in rows:
+        slug, n = r["slug"], 1
+        while r["slug"] in taken:
+            n += 1
+            r["slug"] = f"{slug}-{n}"
+        taken.add(r["slug"])
+        db.add(PlannedSession(user_id=user.id, week_id=week.id if week else None, status="planned", **r))
+
+
 # ---- the AI call ----------------------------------------------------------------------------------
 def missing(db: Session, user: User) -> list[str]:
     """What planning still needs: "goal" (in the user's words) and/or "days" (at least one training day)."""
@@ -533,7 +579,12 @@ def ready(db: Session, user: User) -> bool:
     return not missing(db, user)
 
 
-def generate(db: Session, user: User, week_start: dt.date, note: str = "") -> dict[str, Any]:
+def _no_step(_: int) -> None:
+    pass
+
+
+def generate(db: Session, user: User, week_start: dt.date, note: str = "",
+             step: Callable[[int], None] = _no_step) -> dict[str, Any]:
     """Plan one week (from today on) and the program's later weeks from the program. Only without a program, or when the agreed approach is newer
     than it, the coach is asked (one AI call that writes the program for several weeks); a week is never planned
     from scratch by the AI."""
@@ -546,7 +597,7 @@ def generate(db: Session, user: User, week_start: dt.date, note: str = "") -> di
         raise coach_ai.AiUnavailable("That week is over.")
     p = programs.active(db, user)
     if p is None or programs.outdated(db, user, p):
-        p = programs.make(db, user, note)  # plans every week of the new program itself
+        p = programs.make(db, user, note, step)  # plans every week of the new program itself
         if week_start == clock.monday(today):
             return {"saved": True, "sessions": _count(db, user, week_start, today), "week_start": week_start.isoformat()}
     # this week and every later planned one: they all come from the same program
@@ -576,7 +627,17 @@ def job_view(db: Session, user: User) -> dict[str, Any] | None:
     j = db.scalar(select(Job).where(Job.user_id == user.id, Job.kind == "plan_week").order_by(Job.id.desc()).limit(1))
     if j is None:
         return None
-    return {"id": j.id, "status": j.status, "message": j.message, "weekStart": j.data.get("week_start", "")}
+    return {"id": j.id, "status": j.status, "message": j.message, "weekStart": j.data.get("week_start", ""),
+            "steps": steps_view(j.data.get("step", 0)) if j.status == "running" and j.data.get("writes") else []}
+
+
+# What writing a program goes through, for the user who waits. `programs.make` says where it is (0 = the first one).
+PROGRAM_STEPS = ("Reading your goal and days", "Writing the workouts", "Checking it is safe for you", "Filling your weeks")
+
+
+def steps_view(at: int) -> list[dict[str, str]]:
+    return [{"label": label, "state": "done" if i < at else "now" if i == at else "next"}
+            for i, label in enumerate(PROGRAM_STEPS)]
 
 
 def start_job(db: Session, user: User, week_start: dt.date, note: str = "", now: dt.datetime | None = None
@@ -590,18 +651,20 @@ def start_job(db: Session, user: User, week_start: dt.date, note: str = "", now:
     running = db.scalar(select(Job).where(Job.user_id == user.id, Job.kind == "plan_week", Job.status == "running"))
     if running is not None:
         return job_view(db, user), None  # type: ignore[return-value]
-    j = Job(user_id=user.id, kind="plan_week", status="running", message=_busy(db, user),
-            created_at=now or clock.now(), data={"week_start": week_start.isoformat(), "note": note})
+    writes = _writes_program(db, user)
+    j = Job(user_id=user.id, kind="plan_week", status="running", created_at=now or clock.now(),
+            message="The coach is writing your program…" if writes else "Filling your week from your program…",
+            data={"week_start": week_start.isoformat(), "note": note, "writes": writes})
     db.add(j)
     db.commit()
     return job_view(db, user), j.id  # type: ignore[return-value]
 
 
-def _busy(db: Session, user: User) -> str:
+def _writes_program(db: Session, user: User) -> bool:
+    """The coach writes a program first (a minute or two); else the week is only filled from the one there is."""
     from app.services import programs
     p = programs.active(db, user)
-    return ("The coach is writing your program…" if p is None or programs.outdated(db, user, p)
-            else "Filling your week from your program…")
+    return p is None or programs.outdated(db, user, p)
 
 
 def run_job(job_id: int) -> None:
@@ -613,8 +676,12 @@ def run_job(job_id: int) -> None:
         user = db.get(User, j.user_id) if j else None
         if j is None or user is None:
             return
+        def step(at: int) -> None:
+            j.data = {**j.data, "step": at}
+            db.commit()  # the waiting screen polls it from its own session
+
         try:
-            result = generate(db, user, dt.date.fromisoformat(j.data["week_start"]), j.data.get("note", ""))
+            result = generate(db, user, dt.date.fromisoformat(j.data["week_start"]), j.data.get("note", ""), step)
             j.status, j.message = "done", f"Your plan is ready: {result['sessions']} sessions."
             db.commit()
             from app.services import muscle_check

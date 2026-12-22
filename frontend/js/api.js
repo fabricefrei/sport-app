@@ -170,6 +170,8 @@ export const api = {
   proposeApproach: () => post('/coach/approach'),
   // The Apply / dismiss buttons under a proposal in the chat. Both return { ok, message }, plus job after an agreed approach.
   confirmCoachProposal: () => post('/coach/proposal/confirm'),
+  // Right after Apply (`canUndo` in its answer): a week change or an own activity is taken back.
+  undoCoachProposal: () => post('/coach/proposal/undo'),
   declineCoachProposal: () => post('/coach/proposal/decline'),
 
   // Gyms, integrations, AI settings

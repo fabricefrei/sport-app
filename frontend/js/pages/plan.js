@@ -7,6 +7,7 @@ import { setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
 import { openAddActivity } from '../components/add-activity.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
+import { renderSteps } from '../components/states.js';
 import { loadWeekTemplates, renderCircles, weekDays } from '../components/week.js';
 import { setIcon } from '../utils/kind-icon.js';
 import { $, clone, fill, renderList } from '../utils/dom.js';
@@ -178,17 +179,18 @@ function planBox(root, week, newest, manual) {
     planButton.hidden = !action;
     if (action) planButton.textContent = action;
   };
-  const planning = () => {
-    showBox('Planning your week from your program. The first time, the coach writes the program; that takes a minute or two. The week appears here when it is ready.');
-    box.classList.add('is-busy');
+  const planning = (now) => {
+    const steps = $(root, '[data-region="planbox-steps"]');
+    showBox(`${now?.steps?.length ? 'The coach is writing your program.' : 'Planning your week from your program.'} This takes a minute or two; you can leave this page.`);
+    box.classList.toggle('is-busy', !now?.steps?.length);
+    renderSteps(steps, now?.steps);
     replan.hidden = true;
-    waitForPlan(alive).then((job) => { if (job) refresh(); });
+    waitForPlan(alive, (running) => renderSteps(steps, running.steps)).then((job) => { if (job) refresh(); });
   };
   const go = async (button) => {
     button.disabled = true;
     try {
-      await startPlan('this');
-      planning();
+      planning(await startPlan('this'));
     } catch (error) {
       button.disabled = false;
       showToast(error.message);
@@ -207,7 +209,7 @@ function planBox(root, week, newest, manual) {
   // An empty week before the first planned one (the plan starts next week): say when, not "set up".
   const startsLater = !week.planned && week.planStarts && week.planStarts > week.weekStart;
   if (forThisScreen && week.job.status === 'running') {
-    planning();
+    planning(week.job);
   } else if (startsLater) {
     const at = weeksAfter(week.weekStart, week.planStarts);
     showBox(`Your plan starts on ${formatDay(week.planStarts)}.${week.setupDone ? '' : ` ${setupHint(week.setupMissing, manual)}`}`);

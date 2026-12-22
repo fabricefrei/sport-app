@@ -1,7 +1,8 @@
 <section class="page done">
   <header class="done__head">
-    <p class="page__eyebrow" data-field="day"></p>
+    <svg class="done__tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path pathLength="1" d="M15 27l8 8 15-17"/></svg>
     <h1><span data-field="title"></span> done</h1>
+    <p class="page__eyebrow" data-field="day"></p>
   </header>
 
   <div class="done__stats">
@@ -19,6 +20,7 @@
       <span class="intensity-scale__steps"><span></span><span></span><span></span><span></span></span>
       <span>Very hard</span>
     </div>
+    <ul class="done__bars" data-region="bars" aria-label="Sets per muscle"></ul>
   </section>
 
   <section class="card">
@@ -48,6 +50,10 @@
 
   <a class="btn btn--primary btn--block" href="#/today">Done</a>
 </section>
+
+<template id="tpl-done-bar">
+  <li class="done__bar"><span data-field="name"></span><span class="done__bar-way"><i></i></span><strong data-field="sets"></strong></li>
+</template>
 
 <template id="tpl-done-highlight">
   <li class="done__item">

@@ -1,9 +1,45 @@
-// Brief overview after finishing a session: the numbers, which muscles worked how hard, highlights.
+// Brief overview after finishing a session: the numbers, which muscles worked how hard, highlights. Right after the
+// finish it plays once, in under a second: the tick draws itself, the numbers count up, the bars grow.
 import { api } from '../api.js';
 import { renderMuscleMap, setsPerMuscle, sessionLevels } from '../components/muscle-map.js';
 import { showToast } from '../components/toast.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
+import { muscleName } from '../components/named-map.js';
 import { formatWeight, setsText } from '../utils/format.js';
+
+const BARS = 4;
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const FINISHED = 'sport-app-just-finished'; // set by the session screen, read once
+
+function justFinished(id) {
+  const mine = sessionStorage.getItem(FINISHED) === id;
+  if (mine) sessionStorage.removeItem(FINISHED);
+  return mine;
+}
+
+function celebrate(root) {
+  if (still.matches) return;
+  const start = 160; // the screen before fades away first
+  $(root, '.done__tick').animate([{ transform: 'scale(0.5)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 380, delay: start, fill: 'backwards', easing: 'cubic-bezier(0.34, 1.45, 0.5, 1)' });
+  $(root, '.done__tick path').animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
+    { duration: 360, delay: start + 220, fill: 'backwards', easing: 'ease-out' });
+  $$(root, '.done__bar-way i').forEach((bar, i) => bar.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }],
+    { duration: 600, delay: start + 200 + i * 60, fill: 'backwards', easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }));
+  // "52 min", "14", "6.2 t": the number counts, the unit stays.
+  const numbers = $$(root, '.done__stat strong').map((el) => {
+    const [, digits, unit] = el.textContent.match(/^([\d.]+)(.*)$/) ?? [];
+    return digits ? { el, to: Number(digits), decimals: digits.split('.')[1]?.length ?? 0, unit, text: el.textContent } : null;
+  }).filter(Boolean);
+  const t0 = performance.now() + start;
+  const count = (now) => {
+    const k = Math.min(1, Math.max(0, (now - t0) / 800));
+    const eased = 1 - (1 - k) ** 3;
+    numbers.forEach((n) => { n.el.textContent = k < 1 ? `${(n.to * eased).toFixed(n.decimals)}${n.unit}` : n.text; });
+    if (k < 1 && root.isConnected) requestAnimationFrame(count);
+  };
+  requestAnimationFrame(count);
+}
 
 export async function init(root, params = []) {
   const id = params[0];
@@ -21,13 +57,18 @@ export async function init(root, params = []) {
     coachNote: result.coachNote,
   });
 
-  await renderMuscleMap($(root, '[data-region="map"]'), { levels: sessionLevels(setsPerMuscle(session.exercises, media)) });
+  const worked = setsPerMuscle(session.exercises, media);
+  await renderMuscleMap($(root, '[data-region="map"]'), { levels: sessionLevels(worked) });
+  const most = Object.entries(worked).sort((a, b) => b[1] - a[1]).slice(0, BARS);
+  renderList($(root, '[data-region="bars"]'), 'tpl-done-bar', most.map(([muscle, n]) => ({ name: muscleName(muscle), sets: String(n), n })),
+    (el, bar) => $(el, 'i').style.setProperty('--part', `${(bar.n / most[0][1]) * 100}%`));
 
   renderList($(root, '[data-region="highlights"]'), 'tpl-done-highlight', result.highlights, (el, h) => {
     if (h.up) el.classList.add('is-up');
   });
 
   drawWorkout(root, session, log);
+  if (justFinished(id)) celebrate(root);
 
   const chips = $$(root, '[data-region="feel"] .chip');
   $(root, '.done__coach').hidden = !result.coachNote;

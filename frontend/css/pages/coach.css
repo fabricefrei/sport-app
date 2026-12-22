@@ -63,15 +63,45 @@
 .coachx__chip:hover { background: var(--accent); color: var(--on-accent); }
 
 .change-card { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3); background: var(--bg); border-radius: var(--radius); }
-.change-card.is-applied { opacity: 0.7; }
 .change-card__title { font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
 .change-card__list { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
-.change-card__row { display: grid; grid-template-columns: 44px 1fr; gap: 0 var(--s-2); font-size: var(--fs-sm); }
-.change-card__day { grid-row: span 2; font-weight: 700; }
-.change-card__from { color: var(--muted); text-decoration: line-through; }
+.change-card__row {
+  display: grid; grid-template-columns: 4em minmax(0, 1fr) 18px minmax(0, 1.15fr); gap: var(--s-2); align-items: center;
+  font-size: var(--fs-sm); line-height: 1.3;
+}
+.change-card__day { font-weight: 700; white-space: nowrap; }
+.change-card__row:has(.change-card__from:empty) .change-card__day { white-space: normal; }
+.change-card__from { color: var(--muted); }
+.change-card__arrow { color: var(--accent); }
+.change-card__to { font-weight: 650; }
+/* No "before" (a profile change): the new words take the whole width. */
+.change-card__row:has(.change-card__from:empty) { grid-template-columns: 6.5em minmax(0, 1fr); align-items: start; }
 .change-card__from:empty { display: none; }
-.change-card__to { font-weight: 600; }
-.change-card--labels .change-card__row { grid-template-columns: 6.5em 1fr; }
+
+/* An answered card: one line. */
+.change-card.is-settled { overflow: hidden; padding: var(--s-2) var(--s-3); }
+.bubble--coach:has(.change-card) { align-self: stretch; }
+.settled { display: flex; align-items: center; gap: var(--s-2); min-height: 36px; font-size: var(--fs-sm); font-weight: 650; }
+.settled .icon { color: var(--accent); }
+.settled .btn { margin-left: auto; background: var(--surface); }
+
+/* The core of an answer first, the reasons behind "Why?". */
+.bubble__core { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: var(--display-weight); line-height: 1.2; }
+.bubble__part { display: flex; flex-direction: column; gap: var(--s-2); }
+.reasons summary {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 36px; list-style: none; cursor: pointer;
+  color: var(--accent-strong); font-weight: 650;
+}
+.reasons summary::-webkit-details-marker { display: none; }
+.reasons summary .icon { transition: rotate 0.25s; }
+.reasons[open] summary .icon { rotate: 180deg; }
+
+.thinking {
+  width: fit-content; color: transparent; background: linear-gradient(90deg, var(--muted) 35%, var(--accent) 50%, var(--muted) 65%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; animation: thinking 1.5s linear infinite;
+}
+@keyframes thinking { from { background-position: 120% 0; } to { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .thinking { animation: none; color: var(--muted); background: none; } }
 
 .bubble__text { display: flex; flex-direction: column; gap: var(--s-2); overflow-wrap: anywhere; }
 .bubble--user .bubble__text { display: block; white-space: pre-wrap; }
@@ -105,8 +135,6 @@ textarea.coachx__input {
 .resume-pill[hidden] { display: none; }
 .resume-pill:hover { color: var(--bg); }
 .resume-pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-
-.bubble.is-waiting { color: var(--muted); font-style: italic; }
 
 /* Getting started: two ways in, full width so they are easy to hit with a thumb. */
 .start-card__actions { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-1); }

@@ -350,8 +350,10 @@ def _apply_plan(db: Session, user: User, msg: CoachMessage) -> dict[str, Any]:
         rows = planning.check_plan(db, user, args, clock.today())
     except (ToolArgumentError, ToolRejected) as e:
         raise ToolRejected(f"That plan no longer fits ({clean(str(e), 200)}). Ask the coach for a new one.") from e
-    out = planning.save_plan(db, user, args, rows, clock.today())
-    msg.payload = {**msg.payload, "status": "applied"}
+    today = clock.today()
+    before = planning.snapshot(db, user, args.week_start, sorted({d.date for d in args.days if d.date >= today}))
+    out = planning.save_plan(db, user, args, rows, today)
+    msg.payload = {**msg.payload, "status": "applied", "undo": before}
     db.commit()
     return out
 
@@ -635,6 +637,30 @@ def resolve_proposal(db: Session, user: User, apply: bool) -> dict[str, Any]:
     # coach for the weekly approach next (POST /api/coach/approach), without the user having to ask.
     if apply and msg.payload["kind"] == "profile_proposal" and _ready_for_approach(db, user):
         return {"ok": True, "message": message, "suggestApproach": True}
+    return {"ok": True, "message": message, "canUndo": apply and bool(msg.payload.get("undo"))}
+
+
+def undo_proposal(db: Session, user: User) -> dict[str, Any]:
+    """Undo right after Apply: a week change or an own activity, the last one applied. Profile, approach and program
+    changes have no undo; they are changed again in the chat."""
+    from app.services import planning
+    from app.services.plan import NotFound
+
+    rows = db.scalars(select(CoachMessage).where(CoachMessage.user_id == user.id,
+                                                 CoachMessage.payload["kind"].astext.in_(PROPOSAL_KINDS))
+                      .order_by(CoachMessage.updated_at.desc(), CoachMessage.id.desc()))
+    msg = next((m for m in rows if m.payload.get("status") == "applied"), None)
+    undo = (msg.payload.get("undo") if msg else None) or None
+    if undo is None:
+        raise NotFound("undo")
+    if msg.payload["kind"] == "plan_proposal":
+        planning.restore(db, user, undo)
+    else:
+        activities_svc.undo_confirm(db, user, undo)
+    msg.payload = {k: v for k, v in msg.payload.items() if k != "undo"} | {"status": "undone"}
+    message = "Undone. Everything is back as it was."
+    db.add(CoachMessage(user_id=user.id, role="coach", text=message))
+    db.commit()
     return {"ok": True, "message": message}
 
 

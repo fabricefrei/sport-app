@@ -7,6 +7,7 @@ import { setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
 import { checkinChips } from '../components/checkins.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
+import { birdInto, renderSteps } from '../components/states.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { dayPanel, isOpen, loadWeekTemplates, renderSessions } from '../components/week.js';
 import { formatDay, KIND_LABEL, setupHint, startLink, targetText } from '../utils/format.js';
@@ -68,7 +69,7 @@ export async function init(root, params = []) {
 
   // What the big card says when there is no session to show: { tag, title, summary, link: [label, href], plan: label }
   const manual = state.aiMode === 'manual';
-  const say = ({ tag, title, summary, link, plan }) => {
+  const say = ({ tag, title, summary, link, plan, bird }) => {
     const tagEl = $(root, '[data-region="next-tag"]');
     tagEl.textContent = tag;
     tagEl.className = 'tag tag--neutral';
@@ -78,20 +79,24 @@ export async function init(root, params = []) {
     if (link) [start.textContent, start.href] = link;
     planButton.hidden = !plan;
     if (plan) planButton.textContent = plan;
-    $(root, '[data-region="rest"]').removeAttribute('hidden'); // an SVG has no .hidden property
+    $(root, '[data-region="rest"]').toggleAttribute('hidden', Boolean(bird)); // an SVG has no .hidden property
+    const perch = $(root, '[data-region="bird"]');
+    perch.hidden = !bird;
+    if (bird) birdInto(perch);
   };
-  const planning = () => {
-    say({ tag: 'Coach', title: 'Planning your week from your program',
-      summary: 'The first time, the coach writes the program; that takes a minute or two. You can leave this screen; the plan shows up here when it is ready.' });
-    card.classList.add('is-busy');
+  const planning = (now) => {
+    const steps = $(root, '[data-region="steps"]');
+    say({ tag: 'Coach', title: now?.steps?.length ? 'Writing your program' : 'Planning your week from your program',
+      summary: 'This takes a minute or two. You can leave this page; the plan shows up here when it is ready.' });
+    card.classList.toggle('is-busy', !now?.steps?.length);
+    renderSteps(steps, now?.steps);
     $(root, '[data-region="rest"]').setAttribute('hidden', '');
-    waitForPlan(alive).then((job) => { if (job) refresh(); });
+    waitForPlan(alive, (running) => renderSteps(steps, running.steps)).then((job) => { if (job) refresh(); });
   };
   planButton.addEventListener('click', async () => {
     planButton.disabled = true;
     try {
-      await startPlan('this');
-      planning();
+      planning(await startPlan('this'));
     } catch (error) {
       planButton.disabled = false;
       showToast(error.message);
@@ -103,7 +108,7 @@ export async function init(root, params = []) {
   // Nothing this week, but a plan starts later (planned through the coach, for example): say when.
   const startsLater = !week.planned && week.planStarts;
   if (running) {
-    planning();
+    planning(job);
   } else if (startsLater) {
     const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toLocaleDateString('en-CA') === week.planStarts;
     say({ tag: 'Rest', title: tomorrow ? 'Your plan starts tomorrow' : `Your plan starts on ${formatDay(week.planStarts)}`,
@@ -114,7 +119,7 @@ export async function init(root, params = []) {
       summary: setupHint(week.setupMissing, manual), link: startLink(manual) });
   } else if (!week.setupDone) {
     // A new user: no form to fill first. Everything can be explored; planning starts with the coach.
-    say({ tag: 'Welcome', title: 'Welcome! Have a look around',
+    say({ tag: 'Welcome', title: 'Your first session starts it all', bird: true,
       summary: manual
         ? 'Everything is still empty, and that is fine. When you are ready, write your program: a normal week that repeats for a few weeks.'
         : 'It is all still empty, and that is fine. When you are ready, the coach plans with you: just talk to it.',

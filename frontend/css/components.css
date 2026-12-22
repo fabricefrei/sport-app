@@ -628,3 +628,37 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .swipe__row { position: relative; background: var(--surface); touch-action: pan-y; translate: var(--x, 0) 0; transition: translate 0.35s var(--ease-in-window); }
 .swipe.is-moving .swipe__row { transition: none; }
 .swipe.is-gone { height: 0 !important; opacity: 0; transition: height 0.3s, opacity 0.2s; }
+
+/* The theme's bird (Settings › Look, empty pages); the colours come from where it stands. */
+.theme-bird { stroke: var(--line-art); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.theme-bird__body { fill: var(--bird-main); }
+.theme-bird__wing { fill: var(--bird-second); }
+.theme-bird__belly { fill: var(--bird-light); }
+.theme-bird__beak { fill: var(--bird-second); }
+.theme-bird__eye-white { fill: var(--surface); stroke: none; }
+.theme-bird__eye { fill: var(--line-art); stroke: none; }
+.theme-bird__legs { fill: none; }
+
+/* An empty page: the bird in the colours of the current theme, one sentence, one way on (js/components/states.js). */
+.empty { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: var(--s-7) var(--s-4); text-align: center; }
+.empty .theme-bird, .hero .theme-bird { --bird-main: var(--accent); --bird-second: var(--accent-strong); --bird-light: var(--mobility); width: 150px; overflow: visible; stroke: none; }
+.empty .theme-bird__beak, .hero .theme-bird__beak { fill: var(--other); }
+.empty .theme-bird__eye-white, .hero .theme-bird__eye-white { fill: #fff; }
+.empty .theme-bird__legs, .hero .theme-bird__legs { stroke: var(--other); stroke-width: 2; }
+.hero .theme-bird { display: block; width: 120px; margin: 0 auto; }
+.empty h2 { font-size: var(--fs-lg); margin-top: var(--s-2); }
+.empty p { color: var(--muted); max-width: 30ch; }
+.empty .btn { margin-top: var(--s-3); }
+.theme-bird__hop { animation: bird-hop 3.6s ease-in-out infinite; transform-origin: 30px 46px; }
+@keyframes bird-hop { 0%, 70%, 100% { transform: none; } 76% { transform: translateY(-6px); } 82% { transform: scaleY(0.94); } 88% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .theme-bird__hop { animation: none; } }
+
+/* The steps of a long job: done with a tick, the current one spinning. */
+.steps { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-1) 0; margin: 0; }
+.steps__item { display: flex; align-items: center; gap: var(--s-3); color: var(--muted); }
+.steps__item.is-done { color: var(--text); }
+.steps__item.is-now { color: var(--text); font-weight: 650; }
+.steps__mark { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--text) 8%, var(--surface)); }
+.steps__item.is-done .steps__mark { background: var(--accent); color: var(--on-accent); }
+.steps__mark .icon { width: 16px; height: 16px; }
+.steps__mark .btn__spin { width: 14px; height: 14px; color: var(--accent); }
