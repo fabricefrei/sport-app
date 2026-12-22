@@ -261,6 +261,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .muscle-map__regions [data-muscle] { fill: var(--muscle-base); stroke: var(--surface); stroke-width: 1.5; }
 .muscle-map__regions .is-secondary { fill: var(--muscle-secondary); }
 .muscle-map__regions .is-primary { fill: var(--muscle-primary); }
+.muscle-map__regions .is-share { fill: color-mix(in srgb, var(--accent) var(--share, 0%), var(--muscle-base)); }
 .muscle-map__regions .is-level-1 { fill: var(--heat-1); }
 .muscle-map__regions .is-level-2 { fill: var(--heat-2); }
 .muscle-map__regions .is-level-3 { fill: var(--heat-3); }
@@ -590,3 +591,40 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .rest__line { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--left, 1)); transition: transform 0.25s linear; }
 .has-pad .rest { display: none; }
 @media (prefers-reduced-motion: reduce) { .pad, .rest { animation: none; } }
+
+/* Lines over time (components/lines.js; 2026-12-22): one colour per area, `--line-colour`. */
+.line__path { fill: none; stroke: var(--line-colour, var(--accent)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.line__area { fill: color-mix(in srgb, var(--line-colour, var(--accent)) 14%, transparent); }
+.line__dot { fill: var(--line-colour, var(--accent)); stroke: var(--surface); stroke-width: 2; }
+.spark { display: block; width: 100%; height: auto; overflow: visible; }
+.lines { display: flex; flex-direction: column; gap: var(--s-2); }
+.lines__title { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+.lines__now { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+.lines__now .card__meta { text-align: right; }
+.lines__value { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 650; line-height: 1.2; white-space: nowrap; }
+.lines__chart { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.line__cursor { opacity: 0; transition: opacity 0.15s; }
+.line__cursor.is-on { opacity: 1; }
+.line__cursor path { stroke: var(--muted); stroke-width: 1; }
+.line__cursor circle { fill: var(--line-colour, var(--accent)); stroke: var(--surface); stroke-width: 2.5; }
+.lines__ends { display: flex; justify-content: space-between; }
+.lines__rows { list-style: none; margin: var(--s-2) calc(-1 * var(--card-pad)) 0; }
+.lines__row {
+  display: grid; grid-template-columns: 1fr 64px auto; align-items: center; gap: var(--s-3); width: 100%; min-height: 58px; padding: var(--s-2) var(--card-pad);
+  border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer;
+}
+.lines__row.is-selected { background: color-mix(in srgb, var(--line-colour, var(--accent)) 8%, transparent); }
+.lines__row-text { display: flex; flex-direction: column; min-width: 0; }
+.lines__row-text strong { font-weight: 600; }
+.lines__row-value { min-width: 58px; text-align: right; font-weight: 650; white-space: nowrap; }
+
+/* A row that slides left and shows Delete (components/swipe-row.js) */
+.swipe { position: relative; overflow: hidden; }
+.swipe__delete {
+  position: absolute; inset: 0 0 0 auto; width: 96px; border: 0; background: var(--danger); color: var(--on-accent); font-weight: 650; cursor: pointer;
+  visibility: hidden;
+}
+.swipe.is-moving .swipe__delete, .swipe.is-open .swipe__delete { visibility: visible; }
+.swipe__row { position: relative; background: var(--surface); touch-action: pan-y; translate: var(--x, 0) 0; transition: translate 0.35s var(--ease-in-window); }
+.swipe.is-moving .swipe__row { transition: none; }
+.swipe.is-gone { height: 0 !important; opacity: 0; transition: height 0.3s, opacity 0.2s; }

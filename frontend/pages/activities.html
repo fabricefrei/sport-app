@@ -36,22 +36,20 @@
       </div>
       <strong class="feed__week-total" data-field="total"></strong>
     </header>
-    <ul class="feed__list" data-region="items"></ul>
+    <ul class="card feed__list" data-region="items" data-no-swipe></ul>
   </section>
 </template>
 
 <template id="tpl-feed-item">
-  <li>
-    <a class="feed__item">
-      <span class="feed__icon" aria-hidden="true"></span>
+  <li class="swipe">
+    <button class="swipe__delete" type="button">Delete</button>
+    <a class="swipe__row feed__item">
+      <span class="kind" aria-hidden="true"><svg class="icon"><use href="assets/icons/tabler.svg#barbell"/></svg></span>
       <span class="feed__main">
         <strong data-field="title"></strong>
-        <span class="card__meta" data-field="detail"></span>
+        <span class="card__meta" data-field="meta"></span>
       </span>
-      <span class="feed__side">
-        <span class="feed__when" data-field="when"></span>
-        <span class="feed__match" data-field="matchLabel"></span>
-      </span>
+      <strong class="feed__value" data-field="main"></strong>
     </a>
   </li>
 </template>

@@ -1,0 +1,104 @@
+// Lines over time in one look (3A1, 3C1, 2026-12-22): `spark` is the small curve in a tile or a row, `renderLines` a
+// big number with its line. Slide a finger along the line and the number shows that day; the other lines wait below
+// as rows, a tap brings one up. Up always means better (`lowerBetter` turns a pace around).
+import { $, $$, clone, fill, renderList } from '../utils/dom.js';
+import { loadPartial } from '../utils/partials.js';
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+function node(name, attrs, parent) {
+  const el = document.createElementNS(SVG, name);
+  Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+  parent?.append(el);
+  return el;
+}
+
+// Points spread evenly over the width; a flat series runs through the middle.
+function place(values, w, h, pad, lowerBetter) {
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  return values.map((v, i) => {
+    const up = hi === lo ? 0.5 : lowerBetter ? (hi - v) / (hi - lo) : (v - lo) / (hi - lo);
+    return [values.length > 1 ? pad + (i / (values.length - 1)) * (w - 2 * pad) : w / 2, h - pad - up * (h - 2 * pad)];
+  });
+}
+
+// Soft curve that never swings past its points.
+const curve = (pts) => pts.slice(1).reduce((d, [x, y], i) => {
+  const [px, py] = pts[i];
+  const mid = ((px + x) / 2).toFixed(1);
+  return `${d} C${mid} ${py.toFixed(1)} ${mid} ${y.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+}, `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`);
+
+function draw(svg, values, w, h, pad, { area = true, dot = 4, lowerBetter = false } = {}) {
+  svg.replaceChildren();
+  const pts = place(values, w, h, pad, lowerBetter);
+  if (pts.length > 1) {
+    const d = curve(pts);
+    if (area) node('path', { class: 'line__area', d: `${d} L${pts.at(-1)[0]} ${h} L${pts[0][0]} ${h}Z` }, svg);
+    node('path', { class: 'line__path', d }, svg);
+  }
+  node('circle', { class: 'line__dot', cx: pts.at(-1)[0], cy: pts.at(-1)[1], r: dot }, svg);
+  return pts;
+}
+
+export function spark(values, { w = 112, h = 38, area = true, lowerBetter = false } = {}) {
+  const svg = node('svg', { class: 'spark', viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true' });
+  draw(svg, values, w, h, 5, { area, dot: 3.5, lowerBetter });
+  return svg;
+}
+
+// items: { title, value (text now), note, points: [{ label, value, text }], lowerBetter }
+export async function renderLines(container, items) {
+  await loadPartial('lines');
+  const card = clone('tpl-lines');
+  const svg = $(card, '[data-region="chart"]');
+  // Only the big number's own fields: the rows below carry the same names.
+  const fillTop = (data) => ['.lines__head', '.lines__ends'].forEach((part) => fill($(card, part), data));
+  const [W, H] = [320, 150];
+  let shown = 0;
+
+  const show = () => {
+    const item = items[shown];
+    const last = item.points.length - 1;
+    const rest = () => fillTop( { value: item.value, when: item.note });
+    fillTop( { title: item.title, from: item.points[0].label, to: last ? item.points[last].label : '' });
+    rest();
+    svg.setAttribute('aria-label', `${item.title}: ${item.value}. ${item.note}`);
+    const pts = draw(svg, item.points.map((p) => p.value), W, H, 12, { dot: 5, lowerBetter: item.lowerBetter });
+    const cursor = node('g', { class: 'line__cursor' }, svg);
+    const stem = node('path', {}, cursor);
+    const mark = node('circle', { r: 6.5 }, cursor);
+    const at = (event) => {
+      const box = svg.getBoundingClientRect();
+      const x = ((event.clientX - box.left) / box.width) * W;
+      const i = pts.reduce((best, p, n) => (Math.abs(p[0] - x) < Math.abs(pts[best][0] - x) ? n : best), 0);
+      stem.setAttribute('d', `M${pts[i][0]} 4V${H}`);
+      mark.setAttribute('cx', pts[i][0]);
+      mark.setAttribute('cy', pts[i][1]);
+      cursor.classList.add('is-on');
+      fillTop( { value: item.points[i].text, when: item.points[i].label });
+    };
+    const leave = () => { cursor.classList.remove('is-on'); rest(); };
+    svg.onpointerdown = at;
+    svg.onpointermove = (event) => { if (event.pointerType === 'mouse' || event.pressure > 0) at(event); };
+    svg.onpointerup = (event) => { if (event.pointerType !== 'mouse') leave(); };
+    svg.onpointercancel = leave;
+    svg.onpointerleave = leave;
+    $$(card, '.lines__row').forEach((row, i) => {
+      row.classList.toggle('is-selected', i === shown);
+      row.setAttribute('aria-pressed', String(i === shown));
+    });
+  };
+
+  const rows = $(card, '[data-region="rows"]');
+  rows.hidden = items.length < 2;
+  if (items.length > 1) {
+    renderList(rows, 'tpl-lines-row', items, (row, item, i) => {
+      $(row, '[data-region="spark"]').append(spark(item.points.map((p) => p.value), { w: 64, h: 30, area: false, lowerBetter: item.lowerBetter }));
+      $(row, 'button').addEventListener('click', () => { shown = i; show(); });
+    });
+  }
+  show();
+  container.replaceChildren(card);
+}

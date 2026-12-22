@@ -2,7 +2,9 @@
 // Your own fixed classes and sports count on the days already past, as on the Plan.
 import { api } from '../api.js';
 import { busy } from '../components/busy.js';
+import { swipeToDelete } from '../components/swipe-row.js';
 import { showToast } from '../components/toast.js';
+import { setIcon } from '../utils/kind-icon.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
 export async function init(root) {
@@ -13,23 +15,36 @@ export async function init(root) {
   const container = $(root, '[data-region="weeks"]');
 
   let shown = 'all';
+  const leaving = new Set(); // deleted here, still within Undo: not shown again when the list is drawn anew
   const render = (filter) => {
     shown = filter;
     $(root, '[data-region="feed-empty"]').hidden = weeks.some((w) => w.items.length);
     renderWeeks(filter);
   };
   const renderWeeks = (filter) => renderList(container, 'tpl-feed-week', weeks, (weekEl, week) => {
-    const items = week.items.filter((a) => filter === 'all' || a.kind === filter);
+    const items = week.items.filter((a) => !leaving.has(a.id)).filter((a) => filter === 'all' || a.kind === filter);
     renderList($(weekEl, '[data-region="items"]'), 'tpl-feed-item',
-      items.map((a) => ({ ...a, matchLabel: a.matched ? 'In plan' : 'Extra' })),
+      items.map((a) => {
+        const [main, ...rest] = a.detail.split(' · ');
+        return { ...a, main, meta: [a.when, ...rest, a.matched ? '' : 'extra'].filter(Boolean).join(' · ') };
+      }),
       (el, a) => {
-        $(el, '.feed__icon').classList.add(`feed__icon--${a.kind}`);
-        if (!a.matched) el.classList.add('is-extra');
+        $(el, '.kind').classList.add(`kind--${a.kind}`);
+        setIcon($(el, '.kind'), a);
         const link = $(el, '.feed__item');
         if (a.href) link.href = a.href;
         else link.addEventListener('click', () => showToast('There are no details to show for this activity.'));
+        // Your own fixed classes have no id: they belong to your week (Me › Sports and classes), not to this list.
+        if (!a.id) { $(el, '.swipe__delete').remove(); return; }
+        swipeToDelete(el, {
+          name: a.title,
+          onStart: () => leaving.add(a.id),
+          onUndo: () => { leaving.delete(a.id); render(shown); },
+          remove: async () => { await api.deleteActivity(a.id); if (root.isConnected) await reload(); },
+        });
       });
   });
+  const reload = async () => { weeks = await api.getActivityWeeks(); render(shown); };
   render('all');
 
   $$(root, '[data-filter]').forEach((chip) => chip.addEventListener('click', () => {

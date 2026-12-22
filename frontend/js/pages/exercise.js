@@ -2,11 +2,10 @@ import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
 import { muscleName, renderNamedMuscles } from '../components/named-map.js';
+import { renderLines } from '../components/lines.js';
 import { renderExerciseVisual } from '../components/exercise-visual.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 import { CATEGORY, LEVEL, LOGGING, PATTERN, SIDES, doseText } from '../utils/exercise-info.js';
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export async function init(root, params) {
   const id = params[0];
@@ -86,7 +85,10 @@ export async function init(root, params) {
     const last = details.history.at(-1).e1rm;
     const diff = Math.round((last - first) * 10) / 10;
     fill(root, { trend: `${last} kg max, ${diff >= 0 ? '+' : '−'}${Math.abs(diff)} kg` });
-    drawChart(root, details.history);
+    await renderLines($(root, '[data-region="chart"]'), [{
+      title: 'Estimated max', value: `${last} kg`, note: `${diff >= 0 ? '+' : '−'}${Math.abs(diff)} kg since ${details.history[0].label}`,
+      points: details.history.map((x) => ({ label: x.label, value: x.e1rm, text: `${x.e1rm} kg` })),
+    }]);
   } else {
     $(root, '[data-region="history"]').hidden = true;
   }
@@ -100,45 +102,4 @@ function caption(player) {
   return player.source === 'everkinetic'
     ? 'Start and end position.'
     : 'Start and end position, drawn by the coach.';
-}
-
-function drawChart(root, history) {
-  const w = 640, h = 220, padL = 44, padR = 16, padT = 16, padB = 32;
-  const values = history.map((p) => p.e1rm);
-  const min = Math.floor((Math.min(...values) - 4) / 5) * 5;
-  const max = Math.ceil((Math.max(...values) + 2) / 5) * 5;
-  const x = (i) => padL + (i * (w - padL - padR)) / (history.length - 1);
-  const y = (v) => padT + ((max - v) * (h - padT - padB)) / (max - min);
-
-  const grid = $(root, '[data-region="grid"]');
-  for (let v = min; v <= max; v += 5) {
-    const line = document.createElementNS(SVG_NS, 'line');
-    line.setAttribute('x1', padL); line.setAttribute('x2', w - padR);
-    line.setAttribute('y1', y(v)); line.setAttribute('y2', y(v));
-    const label = document.createElementNS(SVG_NS, 'text');
-    label.setAttribute('x', padL - 8); label.setAttribute('y', y(v) + 4);
-    label.setAttribute('text-anchor', 'end');
-    label.textContent = v;
-    grid.append(line, label);
-  }
-  history.forEach((p, i) => {
-    const label = document.createElementNS(SVG_NS, 'text');
-    label.setAttribute('x', x(i)); label.setAttribute('y', h - 8);
-    label.setAttribute('text-anchor', 'middle');
-    label.textContent = p.label;
-    grid.append(label);
-  });
-
-  $(root, '[data-region="line"]').setAttribute('points', history.map((p, i) => `${x(i)},${y(p.e1rm)}`).join(' '));
-
-  const dots = $(root, '[data-region="dots"]');
-  history.forEach((p, i) => {
-    const dot = document.createElementNS(SVG_NS, 'circle');
-    dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(p.e1rm)); dot.setAttribute('r', 4);
-    dot.setAttribute('class', 'chart__dot');
-    const title = document.createElementNS(SVG_NS, 'title');
-    title.textContent = `${p.label}: ${p.e1rm} kg`;
-    dot.append(title);
-    dots.append(dot);
-  });
 }

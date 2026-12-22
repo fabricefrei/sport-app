@@ -10,7 +10,9 @@
         "when": "Thu",
         "detail": "12 min",
         "source": "App",
-        "matched": true
+        "matched": true,
+        "id": 1,
+        "sport": ""
       },
       {
         "kind": "endurance",
@@ -18,7 +20,9 @@
         "when": "Thu",
         "detail": "31.0 km · 1:01 · 165 W · HR 128",
         "source": "Edge 840",
-        "matched": true
+        "matched": true,
+        "id": 2,
+        "sport": "cycling"
       },
       {
         "kind": "mobility",
@@ -26,7 +30,9 @@
         "when": "Tue",
         "detail": "10 min",
         "source": "App",
-        "matched": true
+        "matched": true,
+        "id": 3,
+        "sport": ""
       },
       {
         "kind": "endurance",
@@ -35,7 +41,9 @@
         "detail": "8.9 km · 47:12 · HR 148 avg",
         "source": "Epix",
         "matched": true,
-        "href": "#/workout/run-vo2"
+        "href": "#/workout/run-vo2",
+        "id": 4,
+        "sport": ""
       },
       {
         "kind": "strength",
@@ -43,6 +51,16 @@
         "when": "Mon",
         "detail": "56 min · 17 sets · 5.1 t",
         "source": "App",
+        "matched": true,
+        "id": 5,
+        "sport": ""
+      },
+      {
+        "kind": "other",
+        "title": "Volleyball",
+        "when": "Tue",
+        "detail": "1 h 30 min · yours, fixed",
+        "source": "",
         "matched": true
       }
     ]
@@ -58,7 +76,9 @@
         "when": "Sun",
         "detail": "52.4 km · 1:52 · 189 W · HR 131",
         "source": "Edge 840",
-        "matched": true
+        "matched": true,
+        "id": 6,
+        "sport": "cycling"
       },
       {
         "kind": "endurance",
@@ -66,7 +86,9 @@
         "when": "Sat",
         "detail": "6.1 km · 1:05",
         "source": "Epix",
-        "matched": false
+        "matched": false,
+        "id": 7,
+        "sport": ""
       },
       {
         "kind": "strength",
@@ -74,7 +96,9 @@
         "when": "Fri",
         "detail": "54 min · 18 sets · 5.4 t",
         "source": "App",
-        "matched": true
+        "matched": true,
+        "id": 8,
+        "sport": ""
       }
     ]
   }

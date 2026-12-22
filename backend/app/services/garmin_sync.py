@@ -50,6 +50,28 @@ def user_dir(user_id: int) -> Path:
     return data_dir() / str(user_id)
 
 
+def _removed(user: User) -> set[str]:
+    """Garmin ids of recordings the user deleted in the app: the import leaves them out."""
+    try:
+        return set(json.loads((user_dir(user.id) / "removed.json").read_text()))
+    except (OSError, ValueError):
+        return set()
+
+
+def forget_recording(user: User, act: Activity) -> None:
+    """A deleted recording: its saved files go too, and a Garmin one is not imported again."""
+    if act.source not in ("garmin", "fit") or not act.external_id:
+        return
+    folder = user_dir(user.id)
+    if act.source == "garmin":
+        _save(folder / "removed.json", json.dumps(sorted(_removed(user) | {act.external_id})).encode())
+        files = [folder / "activities" / f"{act.external_id}.{ext}" for ext in ("json", "zip")]
+    else:
+        files = [folder / "uploads" / f"{act.external_id}.fit"]
+    for path in files:
+        path.unlink(missing_ok=True)
+
+
 def integration(db: Session, user: User) -> Integration:
     row = db.scalar(select(Integration).where(Integration.user_id == user.id, Integration.kind == "garmin"))
     if row is None:
@@ -229,6 +251,8 @@ def import_activity(db: Session, user: User, client: garmin_api.GarminClient, it
     if gid is None or start is None:
         return None
     gid = str(gid)
+    if gid in _removed(user):
+        return None
     if db.scalar(select(Activity.id).where(Activity.user_id == user.id, Activity.source == "garmin",
                                            Activity.external_id == gid)):
         return None

@@ -60,3 +60,23 @@ export async function renderNamedMuscles(container, { primary = [], secondary = 
   });
   draw(container, rows);
 }
+
+// The week's muscle groups (Progress): the closer to the plan, the fuller the colour. A group the plan leaves out
+// has no name; it shows its colour once trained.
+const GROUPS = {
+  Core: [['abdominals', 'obliques', 'lower back'], 110, 150], Neck: [['neck'], 104, 62], Quads: [['quadriceps'], 118, 232],
+  Hamstrings: [['hamstrings'], 283, 241], Glutes: [['glutes'], 284, 193], 'Upper back': [['lats', 'middle back', 'traps'], 282, 122],
+  Chest: [['chest'], 118, 90], Shoulders: [['shoulders'], 132, 87], Arms: [['biceps', 'triceps', 'forearms'], 141, 122],
+};
+
+export async function renderNamedWeek(container, groups) {
+  await renderMuscleMap(container, {});
+  groups.forEach(({ label, share }) => (GROUPS[label]?.[0] ?? []).forEach((muscle) => {
+    container.querySelectorAll(`[data-muscle="${muscle}"]`).forEach((region) => {
+      region.classList.add('is-share');
+      region.style.setProperty('--share', `${Math.round(share > 0 ? 20 + 80 * share ** 2 : 0)}%`);
+    });
+  }));
+  draw(container, groups.filter((g) => g.planned && GROUPS[g.label])
+    .map(({ label }) => ({ label, x: GROUPS[label][1], y: GROUPS[label][2] })));
+}

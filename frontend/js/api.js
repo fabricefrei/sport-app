@@ -155,6 +155,8 @@ export const api = {
   addBodyWeight: (entry) => post('/body-weight', entry), // { kg, date? } (today when no date)
   updateBodyWeight: (entryId, entry) => put(`/body-weight/${id(entryId)}`, entry),
   deleteBodyWeight: (entryId) => del(`/body-weight/${id(entryId)}`),
+  deleteActivity: (activityId) => del(`/activities/${id(activityId)}`),
+
 
   // Coach (AI mode only)
   getCoachExtras: () => get('/coach/extras'),

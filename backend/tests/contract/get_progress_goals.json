@@ -37,7 +37,17 @@
       "unit": "W",
       "change": "+9 W",
       "good": true,
-      "note": "Since Oct · 3.1 W/kg"
+      "note": "Since Oct · 3.1 W/kg",
+      "points": [
+        {
+          "label": "5 Oct",
+          "value": 44
+        },
+        {
+          "label": "21 Dec",
+          "value": 46.5
+        }
+      ]
     },
     {
       "id": "vo2",
@@ -46,7 +56,17 @@
       "unit": "ml/kg/min",
       "change": "+1",
       "good": true,
-      "note": "In 6 weeks · main goal"
+      "note": "In 6 weeks · main goal",
+      "points": [
+        {
+          "label": "5 Oct",
+          "value": 44
+        },
+        {
+          "label": "21 Dec",
+          "value": 46.5
+        }
+      ]
     },
     {
       "id": "strength",
@@ -55,7 +75,17 @@
       "unit": "/ 100",
       "change": "+2",
       "good": true,
-      "note": "Score: best lifts vs. body weight"
+      "note": "Score: best lifts vs. body weight",
+      "points": [
+        {
+          "label": "5 Oct",
+          "value": 44
+        },
+        {
+          "label": "21 Dec",
+          "value": 46.5
+        }
+      ]
     }
   ],
   "muscles": [
@@ -179,7 +209,17 @@
           1.51
         ],
         "lowerBetter": false,
-        "count": 3
+        "count": 3,
+        "labels": [
+          "1 Dec",
+          "1 Dec",
+          "1 Dec"
+        ],
+        "texts": [
+          "1.42",
+          "1.45",
+          "1.51"
+        ]
       }
     ],
     "weeks": [
@@ -190,5 +230,36 @@
         "hard": 18
       }
     ]
-  }
+  },
+  "weeks": [
+    {
+      "label": "30 Nov",
+      "planned": 5,
+      "done": 4
+    },
+    {
+      "label": "7 Dec",
+      "planned": 6,
+      "done": 3
+    }
+  ],
+  "streak": 2,
+  "lifts": [
+    {
+      "id": "squat",
+      "name": "Back squat",
+      "status": "rising",
+      "note": "+9 kg since 5 Oct",
+      "points": [
+        {
+          "label": "5 Oct",
+          "value": 96
+        },
+        {
+          "label": "21 Dec",
+          "value": 105
+        }
+      ]
+    }
+  ]
 }
