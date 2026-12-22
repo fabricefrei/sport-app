@@ -4,7 +4,7 @@ const SPORTS = [
   [/volley|ball|soccer|tennis|basket|handball|squash|badminton/i, 'ball-volleyball'],
   [/yoga|pilates|danc|tanz/i, 'yoga'],
   [/swim|schwimm|row/i, 'swimming'],
-  [/hik|wander|mountain|climb|ski/i, 'mountain'],
+  [/hik|wander|mountain|climb|boulder|ski/i, 'mountain'],
   [/\brid|bike|bik|cycl|velo|rad\b|spin/i, 'bike'],
   [/walk/i, 'walk'],
   [/\brun|jog|lauf|interval/i, 'run'],

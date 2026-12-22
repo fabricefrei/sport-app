@@ -1,11 +1,13 @@
-import { api } from '../api.js';
+import { api, ApiError } from '../api.js';
 import { state } from '../state.js';
-import { startActive, saveTicked, clearActive, elapsed, getActive, resumeActive } from '../active-session.js';
+import { startActive, saveTicked, clearActive, elapsed, getActive, resumeActive, saveEnd } from '../active-session.js';
+import { dropCopy, dropSets, isOffline, lastSetAt, sendSets, waiting, withCopy } from '../offline-sets.js';
 import { pickExercise, entryFor, planBody } from '../components/exercise-picker.js';
 import { renderGymList } from '../components/gym-list.js';
 import { resumeRest, stopRest } from '../components/rest-timer.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
+import { icon } from '../components/states.js';
 import { buzz } from '../components/press.js';
 import { busy } from '../components/busy.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
@@ -16,7 +18,7 @@ let writes = Promise.resolve();
 const enqueue = (task) => { writes = writes.then(task, task); return writes; };
 
 export async function init(root, params) {
-  const session = await api.getSession(params[0]);
+  const session = await withCopy(params[0], 'session', () => api.getSession(params[0]));
   // `#/session/<id>/fix`: a finished gym session opened from its summary to correct the logged sets
   const fixing = params[1] === 'fix' && session.status === 'done' && session.kind === 'strength';
   if (session.status === 'done' && session.kind === 'strength' && !fixing) {
@@ -35,10 +37,11 @@ export async function init(root, params) {
     try {
       const fresh = await enqueue(() => api.editSession(session.id, planBody(session.exercises)));
       session.exercises = fresh.exercises;
+      await withCopy(session.id, 'session', () => ({ ...session, exercises: fresh.exercises }));
       return true;
     } catch (error) {
       showToast(error.message || 'Could not save the change.');
-      session.exercises = (await api.getSession(session.id)).exercises; // show what is saved
+      session.exercises = (await withCopy(session.id, 'session', () => api.getSession(session.id))).exercises; // show what is saved
       return false;
     }
   };
@@ -46,6 +49,7 @@ export async function init(root, params) {
     onProgress: (done, total) => showProgress(root, done, total, 'sets') };
   if (isGym) await renderGymList(view);
   else renderMobility(view);
+  watchConnection(root);
   const gyms = isGym && !fixing ? await setupGymSelect(root, session) : [];
   $(root, '[data-region="gym"]').hidden = !isGym || !gyms.length;
 
@@ -107,7 +111,10 @@ export async function init(root, params) {
     clearActive();
     let undone = false;
     const discard = setTimeout(() => {
-      if (!undone) enqueue(() => api.stopSession(session.id)).catch(() => { /* already finished or gone */ });
+      if (undone) return;
+      dropSets(session.id);
+      dropCopy();
+      enqueue(() => api.stopSession(session.id)).catch(() => { /* already finished or gone */ });
     }, 6500);
     showToast('Session stopped. Nothing was recorded.', {
       action: 'Undo',
@@ -132,17 +139,26 @@ export async function init(root, params) {
 
   $(root, '[data-action="finish"]').addEventListener('click', async (event) => {
     const button = event.currentTarget;
+    // Finished without a connection: the time stops now, whenever the tap that gets through comes.
+    const endedAt = getActive()?.endedAt;
+    const end = endedAt > lastSetAt() ? endedAt : Date.now();
     try {
       // Mobility has no timer worth recording: the server then uses the planned minutes.
-      const durationSeconds = isGym ? Math.round((Date.now() - active.startedAt) / 1000) : undefined;
-      await busy(button, () => enqueue(() => api.finishSession(session.id, { durationSeconds })), { done: 'Saved' });
-    } catch {
-      showToast('Could not save the session. Try again.');
+      const durationSeconds = isGym ? Math.round((end - active.startedAt) / 1000) : undefined;
+      await busy(button, () => enqueue(async () => {
+        if (isGym && !await sendSets()) throw new ApiError(0, '');
+        return api.finishSession(session.id, { durationSeconds });
+      }), { done: 'Saved' });
+    } catch (error) {
+      if (isOffline(error)) saveEnd(end);
+      showToast(isOffline(error) ? 'No connection. Everything is kept on your phone; tap Finish again once you are online.'
+        : 'Could not save the session. Try again.');
       return;
     }
     clearInterval(timerHandle);
     stopRest();
     clearActive();
+    dropCopy();
     buzz(260);
     if (isGym) sessionStorage.setItem('sport-app-just-finished', session.id); // its summary plays once
     showToast(state.aiMode === 'manual' ? 'Session saved. Set next week’s weights in the plan when you like.' : 'Session saved. The coach sets next week’s weights from what you logged.');
@@ -150,9 +166,28 @@ export async function init(root, params) {
   });
 }
 
+// A quiet line while sets wait on the phone; once they are sent it says so for a moment.
+function watchConnection(root) {
+  const line = $(root, '[data-region="offline"]');
+  let hide;
+  const show = () => {
+    if (!line.isConnected) { window.removeEventListener('sport:sets', show); return; }
+    clearTimeout(hide);
+    const off = waiting();
+    if (!off && line.hidden) return;
+    line.hidden = false;
+    line.classList.toggle('is-saved', !off);
+    fill(line, { offlineText: off ? 'Offline. Your sets are kept.' : 'All saved' });
+    icon(line, off ? 'wifi-off' : 'check');
+    if (!off) hide = setTimeout(() => { line.hidden = true; }, 2500);
+  };
+  window.addEventListener('sport:sets', show);
+  show();
+}
+
 // Gym picker: the user's gyms, the session's own gym preselected. Missing equipment feeds the swap sheet.
 async function setupGymSelect(root, session) {
-  const gyms = await api.getGyms();
+  const gyms = await withCopy(session.id, 'gyms', api.getGyms);
   const select = $(root, '#gym-select');
   select.replaceChildren(...gyms.map((g) => new Option(g.name, g.id)));
   select.value = (gyms.find((g) => g.name === session.gym) ?? gyms.find((g) => g.active) ?? gyms[0])?.id ?? '';

@@ -1,4 +1,5 @@
 import datetime as dt
+from statistics import median
 from typing import Any
 
 from sqlalchemy import delete, select
@@ -33,6 +34,55 @@ def source_text(a: Activity) -> str:
     return "App" if a.source == "manual" else a.metrics.get("device") or a.source.capitalize()
 
 
+def sport_name(key: str) -> str:
+    """"beach_volleyball" -> "Beach volleyball"."""
+    return key.replace("_", " ").strip().capitalize()
+
+
+SUGGEST_WEEKS = 8  # how far back a habit is looked for
+SUGGEST_TIMES = 3  # so often on the same weekday, and still going on
+SUGGEST_MOST = 4
+
+
+def suggestions(db: Session, user: User) -> list[dict[str, Any]]:
+    """What the user does every week anyway, seen in the recordings: the same sport on the same weekday at least three
+    times in eight weeks, the last time within three weeks. Left out: what counted for a planned session and what is
+    already a fixed activity on that day. Plain counting, no AI; without recordings the list is empty."""
+    today = clock.today()
+    this_monday = clock.monday(today)
+    since = this_monday - dt.timedelta(weeks=SUGGEST_WEEKS)
+    seen: dict[tuple[str, str], dict[dt.date, Activity]] = {}
+    for a in db.scalars(select(Activity).where(Activity.user_id == user.id, Activity.source != "manual",
+                                               Activity.matched_session_id.is_(None), Activity.kind != "strength",
+                                               Activity.start >= clock.at(since, 0)).order_by(Activity.start)):
+        day = clock.local(a.start).date()
+        name = sport_name(str(a.metrics.get("sport") or "")) or a.title
+        slot = seen.setdefault((name, fmt.wd(day)), {})
+        if day not in slot or slot[day].minutes < a.minutes:  # one per day: the longest
+            slot[day] = a
+    have = {(o.title.lower(), d) for o in profile_svc.own_activities(db, user) for d in (o.schedule or {}).get("days", [])}
+    out = []
+    for (name, wd), days in seen.items():
+        last = max(days)
+        titles = {a.title.lower() for a in days.values()} | {name.lower()}
+        if len(days) < SUGGEST_TIMES or last < today - dt.timedelta(weeks=3) or any((t, wd) in have for t in titles):
+            continue
+        in_a_row = 1
+        while last - dt.timedelta(weeks=in_a_row) in days:
+            in_a_row += 1
+        long_day = fmt.WEEKDAYS_LONG[fmt.WEEKDAYS.index(wd)]
+        starts = [clock.local(a.start) for a in days.values()]
+        at = round(median(s.hour * 60 + s.minute for s in starts) / 15) * 15 % 1440
+        a = days[last]
+        out.append({"title": name, "kind": a.kind, "sport": str(a.metrics.get("sport") or ""), "day": wd,
+                    "time": f"{at // 60:02d}:{at % 60:02d}", "times": len(days),
+                    "minutes": max(10, round(median(a.minutes for a in days.values()) / 5) * 5),
+                    "seen": f"{in_a_row} {long_day}s in a row" if in_a_row >= SUGGEST_TIMES
+                    else f"{len(days)} of the last {SUGGEST_WEEKS} {long_day}s"})
+    out.sort(key=lambda s: (-s["times"], fmt.WEEKDAYS.index(s["day"])))
+    return out[:SUGGEST_MOST]
+
+
 def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
     from app.services import planning  # late: planning imports this module's neighbours
     this_monday = clock.monday(clock.today())
@@ -61,9 +111,9 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
             day = start + dt.timedelta(days=i)
             if day >= clock.today():
                 break
-            recorded = {item["title"] for d, item in rows if d == day}
+            recorded = {name.lower() for d, item in rows if d == day for name in (item["title"], sport_name(item["sport"]))}
             for o in planning.own_on(db, user, day):
-                if o["title"] in recorded:
+                if o["title"].lower() in recorded:
                     continue
                 own_minutes += o["minutes"] or 0
                 rows.append((day, {"kind": "other", "title": o["title"], "when": fmt.wd(day),
