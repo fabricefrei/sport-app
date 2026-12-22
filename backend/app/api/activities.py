@@ -14,6 +14,11 @@ def get_weeks(db: DbDep, user: CurrentUser):
     return svc.weeks_view(db, user)
 
 
+@router.delete("/{activity_id}", status_code=204)
+def delete_activity(activity_id: int, db: DbDep, user: CurrentUser):
+    svc.remove(db, user, activity_id)
+
+
 @router.post("/upload")
 async def upload(request: Request, db: DbDep, user: CurrentUser):
     """A recording as the raw request body (application/octet-stream): a .fit file or a ZIP holding one."""

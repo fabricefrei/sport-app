@@ -175,3 +175,15 @@ def test_no_weekly_check_without_ai_or_without_a_week(fresh, monkeypatch):
     _gym(fresh, clock.today(), "barbell-squat", [(80, 6)])
     with SessionLocal() as db:
         assert coach_ai.weekly_review(db, _user(db, fresh)) is False
+
+
+def test_progress_lines_and_week_bars(fresh, client):
+    today = clock.today()
+    for i, kg in enumerate((100, 102.5, 105)):
+        _gym(fresh, today - dt.timedelta(days=21 - 7 * i), "barbell-squat", [(kg, 5)])
+    data = client.get("/api/progress/goals").json()
+    lift = data["lifts"][0]
+    assert lift["name"] == "Barbell squat" and [p["value"] for p in lift["points"]] == [116.7, 119.6, 122.5]
+    strength = next(g for g in data["goals"] if g["id"] == "strength")
+    assert strength["points"][0]["value"] == 100 and strength["points"][-1]["value"] == 105
+    assert len(data["weeks"]) == 8 and data["weeks"][-2] == {"label": data["weeks"][-2]["label"], "planned": 1, "done": 1}

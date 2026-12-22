@@ -1,0 +1,20 @@
+<!-- A line over time (components/lines.js): big number, the line to slide a finger along, and the other lines as rows -->
+<template id="tpl-lines">
+  <div class="lines">
+    <div class="lines__head">
+      <span class="lines__title" data-field="title"></span>
+      <span class="lines__now"><strong class="lines__value" data-field="value"></strong><span class="card__meta" data-field="when" aria-live="polite"></span></span>
+    </div>
+    <svg class="lines__chart" viewBox="0 0 320 150" role="img" data-region="chart" data-no-swipe></svg>
+    <div class="lines__ends card__meta" aria-hidden="true"><span data-field="from"></span><span data-field="to"></span></div>
+    <ul class="lines__rows" data-region="rows"></ul>
+  </div>
+</template>
+
+<template id="tpl-lines-row">
+  <li><button class="lines__row" type="button">
+    <span class="lines__row-text"><strong data-field="title"></strong><span class="card__meta" data-field="note"></span></span>
+    <span class="lines__row-spark" data-region="spark" aria-hidden="true"></span>
+    <span class="lines__row-value" data-field="value"></span>
+  </button></li>
+</template>

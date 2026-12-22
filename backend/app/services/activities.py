@@ -1,10 +1,10 @@
 import datetime as dt
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.models import Activity, CoachMessage, OwnActivity, PlannedSession, User
+from app.models import Activity, CoachMessage, Metric, OwnActivity, PlannedSession, SessionResult, SetLog, User
 from app.services import clock, fmt
 from app.services import profile as profile_svc
 from app.services.plan import NotFound
@@ -48,7 +48,8 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
             day = clock.local(a.start).date()
             item: dict[str, Any] = {"kind": a.kind, "title": a.title, "when": fmt.wd(day),
                                     "detail": detail_text(a), "source": source_text(a),
-                                    "matched": a.matched_session_id is not None}
+                                    "matched": a.matched_session_id is not None, "id": a.id,
+                                    "sport": str(a.metrics.get("sport") or "")}
             s = sessions.get(a.matched_session_id) if a.matched_session_id else None
             if s is not None and "steps" in s.content:
                 item["href"] = f"#/workout/{s.slug}"
@@ -73,6 +74,35 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
                     "total": fmt.hours_minutes(sum(a.minutes for a in acts) + own_minutes),
                     "items": [item for _, item in rows]})
     return out
+
+
+def remove(db: Session, user: User, activity_id: int) -> None:
+    """Delete one thing that was done. Its planned session is open again, unless another recording or logged sets
+    still say it was done. A gym session logged in the app goes with its sets. A Garmin recording is remembered as
+    removed, so the next import does not bring it back."""
+    from app.services import garmin_sync  # late: it imports this module's neighbours
+
+    a = db.scalar(select(Activity).where(Activity.user_id == user.id, Activity.id == activity_id))
+    if a is None:
+        raise NotFound(str(activity_id))
+    s = db.get(PlannedSession, a.matched_session_id) if a.matched_session_id else None
+    if s is not None and a.source == "manual":
+        day = clock.local(a.start).date()
+        logs = list(db.scalars(select(SetLog).where(SetLog.user_id == user.id, SetLog.session_id == s.id)))
+        slugs = {f"e1rm:{g.exercise_slug}" for g in logs if g.exercise_slug}
+        db.execute(delete(Metric).where(Metric.user_id == user.id, Metric.metric.in_(slugs), Metric.source == "app",
+                                        Metric.measured_on.in_({day} | {clock.local(g.done_at).date() for g in logs})))
+        db.execute(delete(SetLog).where(SetLog.user_id == user.id, SetLog.session_id == s.id))
+        db.execute(delete(SessionResult).where(SessionResult.user_id == user.id, SessionResult.session_id == s.id))
+    garmin_sync.forget_recording(user, a)
+    db.delete(a)
+    db.flush()
+    if s is not None:
+        still = db.scalar(select(Activity.id).where(Activity.user_id == user.id, Activity.matched_session_id == s.id).limit(1)) \
+            or db.scalar(select(SetLog.id).where(SetLog.user_id == user.id, SetLog.session_id == s.id).limit(1))
+        if not still:
+            s.status = "planned"
+    db.commit()
 
 
 def latest_payload(db: Session, user: User, kind: str) -> tuple[CoachMessage | None, dict[str, Any]]:

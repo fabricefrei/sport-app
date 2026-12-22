@@ -151,9 +151,9 @@ def program_lifts(db: Session, user: User) -> tuple[Any, list[str]]:
     return p, slugs
 
 
-def lifts(db: Session, user: User, weeks: int = WEEKS, limit: int = 20) -> list[dict[str, Any]]:
+def lifts(db: Session, user: User, weeks: int = WEEKS, limit: int = 20, recent: int = 8) -> list[dict[str, Any]]:
     """Every lift logged in the last weeks with its trend: the program's lifts first (in program order), then
-    the rest by how often they were done. Each row has `in_program` and up to 8 recent points."""
+    the rest by how often they were done. Each row has `in_program` and its `recent` last points."""
     since = clock.today() - dt.timedelta(weeks=weeks)
     _, in_program = program_lifts(db, user)
     by_slug = points(db, user, since)
@@ -164,7 +164,7 @@ def lifts(db: Session, user: User, weeks: int = WEEKS, limit: int = 20) -> list[
     for slug in order[:limit]:
         rows = by_slug[slug]
         out.append({"exercise": slug, "name": names.get(slug, slug), "in_program": slug in in_program,
-                    **trend(rows), "points": rows[-8:]})
+                    **trend(rows), "points": rows[-recent:]})
     return out
 
 
@@ -188,3 +188,21 @@ def index(db: Session, user: User) -> dict[str, Any] | None:
     return {"value": round(100 * sum(ratios_now) / len(ratios_now), 1),
             "before": round(100 * sum(ratios_before) / len(ratios_before), 1),
             "lifts": len(ratios_now), "since": since, "program": p is not None}
+
+
+def index_series(db: Session, user: User) -> list[tuple[dt.date, float]]:
+    """The strength index over time: its value after each day with a session of one of its lifts. A lift not yet
+    repeated counts as 100, so the line starts at 100 and ends at `index`."""
+    p, in_program = program_lifts(db, user)
+    since = p.starts_on if p is not None else clock.today() - dt.timedelta(weeks=WEEKS)
+    real = [[r for r in rows if not r["finding"]] for rows in
+            points(db, user, since, set(in_program) if p is not None else None).values()]
+    counted = [rows for rows in real if len(rows) >= 2 and rows[0]["value"] > 0]
+    out = []
+    for day in sorted({r["date"] for rows in counted for r in rows}):
+        ratios = []
+        for rows in counted:
+            until = [r for r in rows if r["date"] <= day]
+            ratios.append(until[-1]["value"] / rows[0]["value"] if until else 1.0)
+        out.append((day, round(100 * sum(ratios) / len(ratios), 1)))
+    return out

@@ -1,116 +1,88 @@
-.goals__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
-.goal { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3); min-width: 0; }
-.goal__label { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
-.goal__value { display: flex; align-items: baseline; gap: 3px; flex-wrap: wrap; }
-.goal__value strong { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: var(--display-weight); letter-spacing: -0.02em; line-height: 1.1; }
-.goal__unit { font-size: var(--fs-xs); color: var(--muted); }
-.goal__change { align-self: flex-start; margin-top: 2px; padding: 1px var(--s-2); border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; background: var(--surface-2); color: var(--muted); }
-.goal.is-good .goal__change { background: var(--accent-weak); color: var(--accent-strong); }
-.goal__note { font-size: var(--fs-xs); color: var(--muted); line-height: 1.3; margin-top: 2px; }
+/* Progress (owner's picks of 2026-12-22): each area has its colour, only in its icon and its lines. */
+[data-tile="strength"], .goals__lines--strength { --line-colour: var(--accent); }
+[data-tile="endurance"], .goals__lines--endurance { --line-colour: var(--endurance); }
+[data-tile="consistency"] { --line-colour: var(--other); }
+[data-tile="body"], .goals__lines--body { --line-colour: var(--mobility); }
 
-/* Sets per muscle: the band is the effective range (minimum that works … most that still pays off). */
-.goals__bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
-.mbar { display: grid; grid-template-columns: 92px minmax(0, 1fr) 22px; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); }
-.mbar__label { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mbar.is-focus .mbar__label::after { content: " •"; color: var(--muted); }
-.mbar__track { position: relative; height: 12px; border-radius: 6px; background: var(--surface-2); }
-.mbar__range {
-  position: absolute; top: -3px; bottom: -3px; left: var(--min); width: calc(var(--max) - var(--min));
-  border-radius: 4px; background: var(--range-good-weak); border: 1.5px solid var(--range-good);
+.goals__head { align-items: flex-start; }
+.goals__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-in); }
+.goals__tile {
+  display: flex; flex-direction: column; gap: 3px; padding: 14px; min-width: 0;
+  background: var(--surface); border: var(--card-border); border-radius: var(--radius-card); box-shadow: var(--card-shadow);
+  color: var(--text); text-decoration: none;
 }
-.mbar__fill { position: absolute; top: 2px; bottom: 2px; left: 0; width: var(--fill); border-radius: 4px; background: var(--range-good); }
-.mbar.is-under .mbar__fill { background: var(--range-under); }
-.mbar.is-over .mbar__fill { background: var(--range-over); }
-.mbar.is-free .mbar__range { display: none; }
-.mbar.is-free .mbar__fill { background: var(--muted); }
-.mbar__value { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mbar__value span { font-size: var(--fs-xs); color: var(--muted); }
-.goals__bars-goal { margin: 0 0 var(--s-3); font-size: var(--fs-sm); color: var(--muted); }
-.mbar.is-under .mbar__value { color: var(--range-under); }
-.mbar.is-over .mbar__value { color: var(--range-over); }
-.goals__bar-legend { gap: var(--s-3); font-size: var(--fs-xs); color: var(--muted); margin-top: var(--s-2); }
-.goals__bar-legend .goals__key--range::before { background: var(--accent-weak); border: 1.5px solid var(--accent); width: 10px; height: 10px; }
-.goals__bar-legend .goals__key--focus::before { content: "•"; width: auto; height: auto; color: var(--accent); font-weight: 700; }
+.goals__tile:hover { color: var(--text); }
+.goals__tile-label { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--muted); font-weight: 600; }
+.goals__tile-label .icon { color: var(--line-colour); }
+.goals__tile-value { font-family: var(--font-display); font-size: 1.4375rem; font-weight: 650; line-height: 1.2; }
+.goals__tile-spark { min-height: 38px; margin: var(--s-1) 0; }
+.goals__tile-spark:empty { display: none; }
+.goals__tile-note { margin-top: auto; font-size: var(--fs-sm); color: var(--muted); line-height: 1.3; }
+.goals__rows { padding: var(--s-1) 0; overflow: hidden; }
 
-.goals__cal-head, .goals__calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--s-2); }
-.goals__cal-head { font-size: var(--fs-xs); color: var(--muted); text-align: center; font-weight: 700; }
-.goals__day { height: 28px; border-radius: var(--radius-sm); background: var(--surface-2); }
-.goals__day--split { display: flex; gap: 2px; background: transparent; overflow: hidden; }
-.goals__day-part { flex: 1; border-radius: 0; }
-.goals__day-part:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
-.goals__day-part:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-.goals__day-part:only-child { border-radius: var(--radius-sm); }
-.goals__day--strength { background: var(--strength); }
-.goals__day--endurance { background: var(--endurance); }
-.goals__day--other { background: var(--other); }
-.goals__day--mobility { background: var(--mobility); }
-.goals__day--missed, .goals__day--moved { background: transparent; border: 2px dashed var(--warn); }
-.goals__day--planned { background: transparent; border: 2px solid var(--endurance); }
-.goals__cal-legend { gap: var(--s-3); font-size: var(--fs-sm); color: var(--muted); margin-top: var(--s-2); }
-.goals__key { display: inline-flex; align-items: center; gap: var(--s-1); }
-.goals__key::before { content: ""; width: 12px; height: 12px; border-radius: 3px; }
-.goals__key--strength::before { background: var(--strength); }
-.goals__key--endurance::before { background: var(--endurance); }
-.goals__key--mobility::before { background: var(--mobility); }
-.goals__key--other::before { background: var(--other); }
-.goals__key--planned::before { border: 2px solid var(--endurance); width: 8px; height: 8px; }
-.goals__key--missed::before { border: 2px dashed var(--warn); width: 8px; height: 8px; }
+/* Goals of the program: the way from A to B, a knob where you stand, a mark where the program's time stands. */
+.goals__program-link { text-decoration: none; }
+.pgoals { list-style: none; display: flex; flex-direction: column; }
+.pgoal { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-3) 0; border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent); }
+.pgoal:first-child { border-top: 0; padding-top: 0; }
+.pgoal:last-child { padding-bottom: 0; }
+.pgoal__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+.pgoal__status { flex: none; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+.pgoal--reached .pgoal__status, .pgoal--on_track .pgoal__status { color: var(--accent-strong); }
+.pgoal__way { position: relative; height: 10px; margin: 8px 9px 4px 0; border-radius: 9px; background: var(--surface); }
+.pgoal__fill { position: absolute; inset: 0 auto 0 0; width: var(--fill, 0%); min-width: 10px; background: var(--accent); border-radius: 9px; }
+.pgoal__mark { position: absolute; top: -4px; left: var(--expected, 0%); width: 2px; height: 18px; border-radius: 2px; background: var(--text); opacity: 0.55; }
+.pgoal__knob { position: absolute; top: -4px; left: max(var(--fill, 0%), 9px); width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); }
+.pgoal__ends { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s-2); font-size: var(--fs-sm); color: var(--muted); }
+.pgoal__ends strong { color: var(--text); }
+.pgoal__way[hidden] + .pgoal__ends { display: block; font-size: var(--fs-md); }
+.pgoal__ends span:last-child { text-align: right; }
+
+/* Sets per muscle group as rings (3E3): full means done, never beyond. */
+.rings { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-4) var(--s-1); }
+.ring { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; line-height: 1.25; }
+.ring__dial { position: relative; display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 2px; }
+.ring__dial > svg:first-child { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke: color-mix(in srgb, var(--accent) 18%, var(--surface)); stroke-width: 4.5; stroke-linecap: round; }
+.ring__dial .ring__fill { stroke: var(--accent); stroke-dasharray: var(--done, 0) 100; }
+.ring.is-empty .ring__fill { display: none; }
+.ring__dial .icon { display: none; color: var(--accent-strong); stroke-width: 2.4; }
+.ring.is-done .ring__dial .icon { display: block; }
+.ring.is-done .ring__dial strong { display: none; }
+.ring__label { font-size: var(--fs-sm); font-weight: 600; }
+.ring .card__meta { font-variant-numeric: tabular-nums; }
+
+/* Consistency: a capsule per week (3D1) */
+.weekbars { display: flex; align-items: flex-end; justify-content: space-between; height: 150px; gap: var(--s-1); }
+.weekbar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--fs-sm); cursor: pointer; }
+.weekbar small { font-size: var(--fs-sm); white-space: nowrap; }
+.weekbar__track { display: flex; align-items: flex-end; width: 20px; height: var(--height, 0%); min-height: 20px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.weekbar__fill { width: 100%; height: var(--fill, 0%); border-radius: 99px; background: color-mix(in srgb, var(--accent) 60%, var(--surface)); transition: background-color 0.2s; }
+.weekbar.is-selected { color: var(--text); font-weight: 700; }
+.weekbar.is-selected .weekbar__fill { background: var(--accent); }
+
+/* Easy, moderate, hard minutes a week: one colour in three steps (3F1) */
+.eweeks__list { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
+.eweeks__row { display: grid; grid-template-columns: 4.5em 1fr auto; align-items: center; gap: var(--s-3); font-size: var(--fs-sm); }
+.eweeks__bar { display: flex; gap: 2px; height: 14px; width: 100%; }
+.eweeks__part { height: 100%; width: var(--share, 0%); border-radius: 4px; }
+.eweeks__part--easy, .eweeks__key--easy::before { background: color-mix(in srgb, var(--endurance) 32%, var(--surface)); }
+.eweeks__part--moderate, .eweeks__key--moderate::before { background: color-mix(in srgb, var(--endurance) 64%, var(--surface)); }
+.eweeks__part--hard, .eweeks__key--hard::before { background: color-mix(in srgb, var(--endurance) 88%, var(--text)); }
+.eweeks__time { font-weight: 600; }
+.eweeks__legend { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-top: var(--s-2); font-size: var(--fs-sm); color: var(--muted); }
+.eweeks__key::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 
 .goals__review { padding-left: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); }
 
-@media (max-width: 1000px) {
-  .goals .page__header { margin-bottom: 0; }
-  .goals__day { height: 22px; }
-}
-
 /* Past workouts */
-.goals__past { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.goals__past { list-style: none; display: flex; flex-direction: column; }
 .goals__past li + li { border-top: 1px solid var(--line); }
-.goals__past-item { display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: var(--s-2) 0; color: inherit; text-decoration: none; }
-.goals__past-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--muted); }
-.goals__past-item--strength .goals__past-dot { background: var(--strength); }
-.goals__past-item--endurance .goals__past-dot { background: var(--endurance); }
-.goals__past-item--mobility .goals__past-dot { background: var(--mobility); }
+.goals__past-item { display: flex; align-items: center; gap: var(--s-3); min-height: 60px; padding: var(--s-2) 0; color: inherit; text-decoration: none; }
 .goals__past-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.goals__past-text .card__meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.goals__past-when { flex: none; text-align: right; }
+.goals__past-value { flex: none; font-weight: 650; }
 
-/* Week figure above the bars */
-.goals__map { max-width: 280px; margin: 0 auto; width: 100%; }
-.goals__scale { justify-content: center; margin-bottom: var(--s-3); }
-
-/* Calendar legend: one quiet line */
-.goals__cal-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px var(--s-3); margin-top: var(--s-3); font-size: var(--fs-xs); color: var(--muted); }
-.goals__cal-legend .goals__key { gap: 5px; }
-.goals__cal-legend .goals__key::before { width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; }
-.goals__cal-legend .goals__key--missed::before { border: 1.5px dashed var(--warn); background: transparent; }
-
-/* Week map: each muscle coloured by its goal status */
-.goals__map .muscle-map__regions .is-under { fill: var(--range-under); }
-.goals__map .muscle-map__regions .is-good { fill: var(--range-good); }
-.goals__map .muscle-map__regions .is-over { fill: var(--range-over); }
-.goals__status { display: flex; justify-content: center; gap: var(--s-3); margin: var(--s-1) 0 var(--s-3); font-size: var(--fs-xs); color: var(--muted); }
-.goals__status span { display: inline-flex; align-items: center; gap: 5px; }
-.goals__status span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; }
-.goals__status .s-under::before { background: var(--range-under); }
-.goals__status .s-good::before { background: var(--range-good); }
-.goals__status .s-over::before { background: var(--range-over); }
-
-/* Body weight (optional): latest value, a thin line over time, entries in a sheet */
-.bw { display: flex; flex-direction: column; gap: var(--s-2); }
-.bw__now { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
-.bw__value { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: var(--display-weight); letter-spacing: -0.02em; line-height: 1.1; }
-.bw__unit { font-family: var(--font); font-size: var(--fs-sm); font-weight: 400; color: var(--muted); letter-spacing: 0; }
-.bw__change { padding: 1px var(--s-2); border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; background: var(--surface-2); color: var(--muted); }
-.bw__chart { position: relative; }
-.bw__readout { min-height: 1.3em; margin: 0; font-variant-numeric: tabular-nums; }
-.bw__svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
-.bw__grid { stroke: var(--line); stroke-width: 1; }
-.bw__axis { fill: var(--muted); font-size: 10px; font-family: var(--font); font-variant-numeric: tabular-nums; }
-.bw__line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.bw__dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
-.bw__dot.is-latest, .bw__dot.is-active { fill: var(--accent); }
-.bw__dot.is-active { r: 5; }
+/* Body weight */
+.bw__open { align-self: flex-start; }
 .bw__form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-3); }
 .bw__form .bw__error, .bw__actions { grid-column: 1 / -1; }
 .bw__error { color: var(--danger); }
@@ -121,77 +93,6 @@
 .bw__entry + .bw__entry { border-top: 1px solid var(--line); }
 .bw__entry-date { flex: 1; color: var(--muted); font-size: var(--fs-sm); }
 .bw__entry-kg { font-variant-numeric: tabular-nums; }
-.bw__delete { color: var(--danger); }
 
-/* Endurance: trends per kind of workout and easy / hard minutes a week */
-.etrend { list-style: none; display: flex; flex-direction: column; }
-.etrend__row { display: grid; grid-template-columns: 1fr 64px auto; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--line); }
-.etrend__row:first-child { border-top: 0; padding-top: 0; }
-.etrend__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.etrend__note { font-size: var(--fs-sm); }
-.etrend__row.is-good .etrend__note { color: var(--range-good); }
-.etrend__row.is-under .etrend__note { color: var(--range-under); }
-.etrend__spark { width: 64px; height: 32px; }
-.etrend__spark polyline { fill: none; stroke: var(--endurance); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.etrend__value { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--fs-lg); white-space: nowrap; text-align: right; }
-.eweeks { margin-top: var(--s-4); }
-.eweeks__title { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; margin-bottom: var(--s-2); }
-.eweeks__list { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
-.eweeks__row { display: grid; grid-template-columns: 4em 1fr auto; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); }
-.eweeks__bar { display: flex; height: 10px; border-radius: var(--radius-sm); background: var(--surface-2); overflow: hidden; }
-.eweeks__part { display: block; height: 100%; width: var(--share, 0%); }
-.eweeks__part--easy, .eweeks__key--easy::before { background: var(--zone-2); }
-.eweeks__part--moderate, .eweeks__key--moderate::before { background: var(--zone-3); }
-.eweeks__part--hard, .eweeks__key--hard::before { background: var(--zone-4); }
-.eweeks__time { font-variant-numeric: tabular-nums; color: var(--muted); }
-.eweeks__legend { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-2); font-size: var(--fs-xs); color: var(--muted); }
-.eweeks__key::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
-
-/* Goals of the program: the goal in words, and where you stand now on the right. */
-.pgoals { list-style: none; display: flex; flex-direction: column; }
-.pgoal { display: flex; gap: var(--s-3); justify-content: space-between; align-items: flex-start; padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
-.pgoal:first-child { padding-top: 0; }
-.pgoal:last-child { border-bottom: 0; padding-bottom: 0; }
-.pgoal__text, .pgoal__now { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pgoal__now { text-align: right; flex: none; max-width: 50%; }
-.pgoal__now strong { color: var(--accent-strong); }
-/* How far the goal is: the bar from start to target, a mark where the program's time stands. */
-.pgoal { flex-wrap: wrap; }
-.pgoal__way { flex: 1 0 100%; display: flex; flex-direction: column; gap: var(--s-1); }
-.pgoal__bar { position: relative; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
-.pgoal__fill { position: absolute; inset: 0 auto 0 0; width: var(--fill, 0%); background: var(--range-good); border-radius: 3px; }
-.pgoal__mark { position: absolute; top: 0; bottom: 0; left: var(--expected, 0%); width: 2px; background: var(--muted); }
-.pgoal--behind .pgoal__fill { background: var(--range-under); }
-.pgoal__status { font-size: var(--fs-xs); color: var(--muted); }
-.pgoal--reached .pgoal__status, .pgoal--on_track .pgoal__status { color: var(--range-good); }
-.pgoal--behind .pgoal__status { color: var(--range-under); }
-.goal.is-program-goal { box-shadow: inset 0 0 0 2px var(--accent); }
-
-/* Overview (redesign 2026-12-20): goals in the hero card, four tiles, a few rows. */
-.goals__head { align-items: flex-start; }
-.goals__program-link { text-decoration: none; }
-.hero .pgoal { border-bottom-color: color-mix(in srgb, var(--text) 10%, transparent); }
-.hero .pgoal__bar { background: var(--surface); }
-.goals__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
-.goals__tile {
-  display: flex; flex-direction: column; gap: 2px; min-height: 128px; padding: var(--s-4);
-  background: var(--surface); border: var(--card-border); border-radius: var(--radius-card); box-shadow: var(--card-shadow);
-  color: var(--text); text-decoration: none;
-}
-.goals__tile:hover { color: var(--text); }
-.goals__tile-icon { width: 36px; height: 36px; border-radius: var(--radius-inner); display: grid; place-items: center; margin-bottom: var(--s-2); background: var(--accent-weak); color: var(--accent-strong); }
-.goals__tile[data-tile="strength"] .goals__tile-icon { background: var(--strength-weak); color: var(--strength); }
-.goals__tile[data-tile="endurance"] .goals__tile-icon { background: var(--endurance-weak); color: var(--endurance); }
-.goals__tile[data-tile="consistency"] .goals__tile-icon { background: var(--other-weak); color: var(--other); }
-.goals__tile[data-tile="body"] .goals__tile-icon { background: var(--mobility-weak); color: var(--mobility); }
-.goals__tile-label { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; }
-.goals__tile-value { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 750; line-height: 1.2; }
-.goals__tile-note { font-size: var(--fs-xs); color: var(--muted); }
-.goals__tile.is-good .goals__tile-note { color: var(--range-good); }
-.goals__rows { padding: var(--s-1) 0; overflow: hidden; }
-.goals__grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
-.goals__grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-.goals__weeks { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
-.goals__week { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: var(--s-3); font-size: var(--fs-sm); }
-.goals__week .pbar { background: var(--surface-2); }
-.goals__week-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.goals__lines { overflow: hidden; }
+.goals__lines:not(.bw):has(.lines__rows:not([hidden])) { padding-bottom: 0; }

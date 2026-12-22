@@ -18,6 +18,7 @@ MUSCLE_GROUPS = {
     "middle back": "Upper back", "upper back": "Upper back", "lats": "Upper back", "traps": "Upper back",
     "chest": "Chest", "shoulders": "Shoulders", "biceps": "Arms", "triceps": "Arms", "forearms": "Arms",
 }
+SERIES_WEEKS = 26  # how far back the lines on Progress reach
 GOAL_SPECS = [  # metric, id, label, unit, suffix of the change
     ("ftp", "ftp", "FTP", "W", " W"),
     ("vo2max", "vo2", "VO2max", "ml/kg/min", ""),
@@ -125,17 +126,54 @@ def progress_view(db: Session, user: User) -> dict[str, Any]:
     }
 
 
+def _points(rows: list[tuple[dt.date, float]]) -> list[dict[str, Any]]:
+    """A line's points for the screen, oldest first, one per day (the day's last value)."""
+    by_day = {day: round(value, 1) for day, value in rows}
+    return [{"label": fmt.day_month(day), "value": value} for day, value in sorted(by_day.items())]
+
+
+def lift_lines(db: Session, user: User) -> list[dict[str, Any]]:
+    """Progress › Strength: every lift with two sessions or more as a line of its estimated max."""
+    out = []
+    for x in strength_progress.lifts(db, user, weeks=SERIES_WEEKS, recent=60):
+        if len(x["points"]) < 2:
+            continue
+        change = x.get("change_kg")
+        out.append({"id": x["exercise"], "name": x["name"], "status": x["status"],
+                    "note": (f"{f'{fmt.signed(change)} kg' if change else 'The same'} since {fmt.day_month(x['since'])}"
+                             if change is not None else ""),
+                    "points": _points([(r["date"], r["value"]) for r in x["points"]])})
+    return out
+
+
+def week_bars(db: Session, user: User, weeks: int = 8) -> list[dict[str, Any]]:
+    """Done of planned per week for Progress, oldest first; the running week counts all its sessions, also those
+    still to come (`consistency` leaves them out: it judges, this shows)."""
+    monday = clock.monday(clock.today())
+    first = monday - dt.timedelta(weeks=weeks - 1)
+    counts = {first + dt.timedelta(weeks=i): [0, 0] for i in range(weeks)}
+    for s in db.scalars(select(PlannedSession).where(
+            PlannedSession.user_id == user.id, PlannedSession.date >= first,
+            PlannedSession.date < monday + dt.timedelta(days=7), PlannedSession.status != "moved")):
+        n = counts[clock.monday(s.date)]
+        n[0] += 1
+        n[1] += s.status == "done"
+    return [{"label": fmt.day_month(week), "planned": n[0], "done": n[1]} for week, n in counts.items()]
+
+
 def _goals(db: Session, user: User) -> list[dict[str, Any]]:
     """The three tiles: FTP and VO2max from their measurements, strength from the strength index
     (strength_progress.index: the program's lifts since its start, 100 = where they started)."""
     out = []
+    since = clock.today() - dt.timedelta(weeks=SERIES_WEEKS)
     for metric, gid, label, unit, suffix in GOAL_SPECS:
         if metric == "strength_score":
             if (idx := strength_progress.index(db, user)):
                 out.append({"id": gid, "label": label, "value": fmt.number(round(idx["value"])), "unit": "start = 100",
                             "change": fmt.signed(round(idx["value"] - idx["before"], 1)), "good": idx["value"] >= idx["before"],
                             "note": (f"Program lifts since {fmt.day_month(idx['since'])}" if idx["program"]
-                                     else f"Your lifts since {fmt.day_month(idx['since'])}")})
+                                     else f"Your lifts since {fmt.day_month(idx['since'])}"),
+                            "points": _points(strength_progress.index_series(db, user))})
             continue
         rows = series(db, user, metric)
         if not rows:
@@ -143,7 +181,8 @@ def _goals(db: Session, user: User) -> list[dict[str, Any]]:
         diff = round(rows[-1].value - rows[0].value, 1)
         out.append({"id": gid, "label": label, "value": fmt.number(rows[-1].value), "unit": unit,
                     "change": f"{fmt.signed(diff)}{suffix}", "good": diff >= 0,
-                    "note": f"Since {fmt.MONTHS[rows[0].measured_on.month - 1]}"})
+                    "note": f"Since {fmt.MONTHS[rows[0].measured_on.month - 1]}",
+                    "points": _points([(m.measured_on, m.value) for m in rows if m.measured_on >= since] or [(rows[-1].measured_on, rows[-1].value)])})
     return out
 
 
@@ -349,4 +388,5 @@ def goals_view(db: Session, user: User) -> dict[str, Any]:
     done, total = _adherence(db, user)
     return {"programGoals": program_goals(db, user), "goals": _goals(db, user), "muscles": week_targets(db, user), "calendar": _calendar(db, user),
             "consistency": _consistency_text(db, user, done, total),
+            "weeks": week_bars(db, user), "streak": consistency(db, user)["streak"], "lifts": lift_lines(db, user),
             "endurance": endurance_progress.view(db, user)}

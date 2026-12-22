@@ -137,7 +137,9 @@ def view(db: Session, user: User) -> dict[str, Any]:
             note += f" · drift last time {last['drift_pct']:+.1f} %"
         rows.append({"title": title, "meaning": meaning, "value": _show(t, last["value"]), "note": note,
                      "status": "good" if t["better"] else "same" if change == 0 else "under",
-                     "points": [p["value"] for p in t["points"]], "lowerBetter": t["kind"] == "intervals_pace",
+                     "points": [p["value"] for p in t["points"]],
+                     "labels": [fmt.day_month(dt.date.fromisoformat(p["date"])) for p in t["points"]],
+                     "texts": [_show(t, p["value"]) for p in t["points"]], "lowerBetter": t["kind"] == "intervals_pace",
                      "count": len(t["points"])})
     weeks = [{"label": fmt.day_month(dt.date.fromisoformat(w["week"])), "easy": w["easy"],
               "moderate": w["moderate"], "hard": w["hard"]} for w in data["weeks"]]
