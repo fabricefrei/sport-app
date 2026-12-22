@@ -2,10 +2,15 @@
 // --app-h is the height you can actually see (it shrinks while the keyboard is up), so a full-height
 // screen such as the Coach fits above the keyboard instead of being pushed off the top.
 // html.keyboard-open hides the tab bar only while the keyboard is really there: closing the keyboard
-// with the phone's back gesture leaves the focus in the box, and the tab bar must come back anyway.
+// with the phone's back gesture leaves the focus in the box, and the tab bar must come back anyway. The other way
+// round, a box that loses the focus still has the keyboard below it for a moment: everything waits until the screen
+// has its height back, so nothing shows above the leaving keyboard and then jumps down.
+// `sport:viewport` on window says that the height or the keyboard changed (the coach's card moves along).
 
 const root = document.documentElement;
 const tallest = new Map(); // tallest height seen per orientation = no keyboard
+const LEAVES_MS = 700; // a keyboard is gone by then; still less height means the window itself is smaller
+let leftAt = -Infinity; // when a box last lost the focus
 
 function editableFocused() {
   const el = document.activeElement;
@@ -19,11 +24,16 @@ function update() {
   const fullHeight = Math.max(window.innerHeight, height);
   if (!editableFocused()) tallest.set(orientation, Math.max(tallest.get(orientation) ?? 0, fullHeight));
   const max = tallest.get(orientation) ?? fullHeight;
-  const open = editableFocused() && height < max - 120;
-  root.style.setProperty('--app-h', `${Math.round(height)}px`);
+  const was = root.classList.contains('keyboard-open');
+  const leaving = was && performance.now() - leftAt < LEAVES_MS;
+  const open = (editableFocused() || leaving) && height < max - 120;
+  const appHeight = `${Math.round(height)}px`;
+  const changed = open !== was || root.style.getPropertyValue('--app-h') !== appHeight;
+  root.style.setProperty('--app-h', appHeight);
   root.classList.toggle('keyboard-open', open);
   // Some browsers scroll the page up to show the box; the Coach fits the visible area, so undo that.
   if (open && document.querySelector('.coachx') && window.scrollY) window.scrollTo(0, 0);
+  if (changed) window.dispatchEvent(new Event('sport:viewport'));
 }
 
 export function watchKeyboard() {
@@ -31,5 +41,9 @@ export function watchKeyboard() {
   window.visualViewport?.addEventListener('resize', update);
   window.addEventListener('resize', update);
   document.addEventListener('focusin', () => setTimeout(update, 50));
-  document.addEventListener('focusout', () => setTimeout(update, 50));
+  document.addEventListener('focusout', () => {
+    leftAt = performance.now();
+    setTimeout(update, 50);
+    setTimeout(update, LEAVES_MS + 20);
+  });
 }
