@@ -23,8 +23,6 @@ const READING_TODAY = ['Reading today’s session', 'Reading your last sessions'
 
 export async function init(root, params = []) {
   showResume(root);
-  const [history, profile, programData] = await Promise.all([
-    api.getCoachMessages(), api.getProfile(), api.getProgram().catch(() => ({ program: null }))]);
   const scroller = $(root, '[data-region="scroll"]');
   const thread = $(root, '[data-region="thread"]');
   const input = $(root, '#coachx-input');
@@ -193,33 +191,14 @@ export async function init(root, params = []) {
     if (message.changes?.length) el.append(changeCard({ changes: message.changes }));
   };
 
-  // The conversation so far; a proposal that still waits for an answer comes with its card.
-  history.forEach((m) => {
-    if (m.from === 'you') { bubble('user', m.text); return; }
-    const last = thread.lastElementChild;
-    const el = !m.text && last?.classList.contains('bubble--coach') ? last : bubble('coach', m.text);
-    attach(el, m);
-  });
-  // Earlier messages fold away; a card that still waits for an answer stays in view, with the question before it.
-  const old = [...thread.children];
-  const lastMsg = history.at(-1);
-  let keep = 0;
-  if (lastMsg && ['approach', 'program', 'proposal', 'changes'].some((k) => lastMsg[k])) keep = old.at(-2)?.classList.contains('bubble--user') ? 2 : 1;
-  old.slice(0, old.length - keep).forEach((el) => el.classList.add('is-earlier'));
-  const earlier = $(root, '[data-action="earlier"]');
-  earlier.hidden = old.length - keep <= 0;
-  earlier.addEventListener('click', () => {
-    const on = !root.classList.contains('show-earlier');
-    root.classList.toggle('show-earlier', on);
-    earlier.setAttribute('aria-pressed', String(on));
-    earlier.textContent = on ? 'Hide earlier' : 'Earlier';
-    toEnd();
-  });
-  keepFocus(earlier);
-  toEnd();
+  // Everything that gives the card its height is there before the first server answer, so it opens in one movement.
+  // The conversation comes in as soon as it is here; what is sent before that waits for it.
+  let isLoaded;
+  const loaded = new Promise((resolve) => { isLoaded = resolve; });
 
   // What the page behind offers: its name and its chips. A chip sends its question, fills the box when the
   // question needs more words (it ends with ": "), or runs its own action (the check-ins on Training).
+  let startEl = null; // the way-in card of a new user, until the conversation starts
   const context = coachContextOf(document.getElementById('view'));
   fill(root, { ctx: context?.label ? `About ${context.label}` : 'Your coach' });
   const cardApi = {
@@ -261,7 +240,7 @@ export async function init(root, params = []) {
   renderList($(root, '[data-region="chips"]'), 'tpl-chip', context?.chips ?? [], (el, chip) => {
     keepFocus(el);
     el.addEventListener('click', () => {
-      if (chip.run) { chip.run(cardApi); return; }
+      if (chip.run) { loaded.then(() => chip.run(cardApi)); return; }
       setInput(chip.text);
       input.focus();
       if (!chip.text.endsWith(': ')) $(root, '[data-region="composer"]').requestSubmit();
@@ -282,13 +261,79 @@ export async function init(root, params = []) {
     event.preventDefault();
     $(root, '[data-region="composer"]').requestSubmit();
   });
-  // Keyboard up or down: keep the latest message in view.
-  const keepEnd = () => { if (document.body.contains(scroller)) toEnd(); };
-  window.visualViewport?.addEventListener('resize', keepEnd);
-  window.addEventListener('hashchange', () => window.visualViewport?.removeEventListener('resize', keepEnd), { once: true });
+  $$(root, '[data-region="composer"] button').forEach(keepFocus);
+  $(root, '[data-region="composer"]').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    setInput('');
+    await loaded; // earlier messages come first
+    if (startEl) { startEl.remove(); startEl = null; } // the conversation has started: the way-in card is done
+    input.placeholder = 'Ask your coach…';
+    bubble('user', text);
+    const send = $(root, '[data-region="composer"] [type="submit"]');
+    const waiting = thinking();
+    toEnd(true);
+    send.disabled = true;
+    let reply;
+    try {
+      reply = await api.sendCoachMessage(text);
+    } catch (error) {
+      // No key, no connection or manual mode: show why, and give the text back to edit.
+      waiting.remove();
+      send.disabled = false;
+      bubble('coach', error.message);
+      setInput(text);
+      toEnd(true);
+      return;
+    }
+    waiting.remove();
+    send.disabled = false;
+    const el = bubble('coach', reply.text);
+    attach(el, reply);
+    // Long answers: show where the answer starts, not its last line.
+    scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
+    followPlan(reply.job);
+  });
+
+  let history;
+  let profile;
+  let programData;
+  try {
+    [history, profile, programData] = await Promise.all([
+      api.getCoachMessages(), api.getProfile(), api.getProgram().catch(() => ({ program: null }))]);
+  } catch (error) {
+    bubble('coach', error.message);
+    isLoaded();
+    return;
+  }
+
+  // The conversation so far; a proposal that still waits for an answer comes with its card.
+  history.forEach((m) => {
+    if (m.from === 'you') { bubble('user', m.text); return; }
+    const last = thread.lastElementChild;
+    const el = !m.text && last?.classList.contains('bubble--coach') ? last : bubble('coach', m.text);
+    attach(el, m);
+  });
+  // Earlier messages fold away; a card that still waits for an answer stays in view, with the question before it.
+  const old = [...thread.children];
+  const lastMsg = history.at(-1);
+  let keep = 0;
+  if (lastMsg && ['approach', 'program', 'proposal', 'changes'].some((k) => lastMsg[k])) keep = old.at(-2)?.classList.contains('bubble--user') ? 2 : 1;
+  old.slice(0, old.length - keep).forEach((el) => el.classList.add('is-earlier'));
+  const earlier = $(root, '[data-action="earlier"]');
+  earlier.hidden = old.length - keep <= 0;
+  earlier.addEventListener('click', () => {
+    const on = !root.classList.contains('show-earlier');
+    root.classList.toggle('show-earlier', on);
+    earlier.setAttribute('aria-pressed', String(on));
+    earlier.textContent = on ? 'Hide earlier' : 'Earlier';
+    toEnd();
+  });
+  keepFocus(earlier);
+  toEnd();
 
   // Nothing agreed yet, no program running and no card waiting: greet and offer the two ways in (asking or telling).
-  let startEl = null;
   const last = history.at(-1);
   const cardWaiting = last && ['approach', 'program', 'proposal', 'changes'].some((k) => last[k]);
   if (!profile.approach && !programData.program && !cardWaiting && params[0] !== 'approach') {
@@ -309,6 +354,7 @@ export async function init(root, params = []) {
     startEl.append(card);
     toEnd();
   }
+  isLoaded();
   if (params[0] === 'start') renameAddress('#/coach');
 
   // Opened from another screen with a prepared message (#/coach/ask/<text>): ready to send or edit.
@@ -337,39 +383,6 @@ export async function init(root, params = []) {
     }
   }
 
-  $$(root, '[data-region="composer"] button').forEach(keepFocus);
-  $(root, '[data-region="composer"]').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const text = input.value.trim();
-    if (!text) return;
-    if (startEl) { startEl.remove(); startEl = null; } // the conversation has started: the way-in card is done
-    input.placeholder = 'Ask your coach…';
-    bubble('user', text);
-    setInput('');
-    const send = $(root, '[data-region="composer"] [type="submit"]');
-    const waiting = thinking();
-    toEnd(true);
-    send.disabled = true;
-    let reply;
-    try {
-      reply = await api.sendCoachMessage(text);
-    } catch (error) {
-      // No key, no connection or manual mode: show why, and give the text back to edit.
-      waiting.remove();
-      send.disabled = false;
-      bubble('coach', error.message);
-      setInput(text);
-      toEnd(true);
-      return;
-    }
-    waiting.remove();
-    send.disabled = false;
-    const el = bubble('coach', reply.text);
-    attach(el, reply);
-    // Long answers: show where the answer starts, not its last line.
-    scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
-    followPlan(reply.job);
-  });
 }
 
 // An answer starts with its core as a headline; what comes after a line "Why:" waits behind that word. (The prompt

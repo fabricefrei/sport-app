@@ -3,17 +3,41 @@
 // tab bar (Round button), and the page stays visible around it. It opens about the page behind it (its name and
 // chips come from setCoachContext in js/state.js). X, a tap beside it, a swipe down, Escape or a link closes it. Every
 // [data-open-coach] element and every #/coach/... address open it; the conversation itself is pages/coach.html +
-// js/pages/coach.js, mounted inside.
+// js/pages/coach.js, mounted inside. Every movement is one movement (2026-12-22, the owner saw it jerk): it opens
+// from the tapped button, grows and shrinks with its content, makes room for the keyboard, and closes from where it is.
 import { state } from '../state.js';
 import { replaceAddress } from '../back-stack.js';
 import { closesOnBack } from './back.js';
+import { showToast } from './toast.js';
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const GLIDE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const OPEN_MS = 340;
+const FIT_MS = 280;
+const CLOSE_MS = 220;
 
 let current = null;
+let files = null;
+
+// The card's page, styles and code, loaded once: opening must not wait for them.
+function loadFiles() {
+  files ??= Promise.all([fetch('pages/coach.html').then((r) => { if (!r.ok) throw new Error('coach.html'); return r.text(); }), import('../pages/coach.js'), ensureStylesheet()])
+    .catch((error) => { files = null; throw error; });
+  return files;
+}
 
 function ensureStylesheet() {
-  if (document.getElementById('page-css-coach')) return;
+  if (document.getElementById('page-css-coach')) return null;
   const link = Object.assign(document.createElement('link'), { id: 'page-css-coach', rel: 'stylesheet', href: 'css/pages/coach.css' });
-  document.head.append(link);
+  return new Promise((resolve) => {
+    link.onload = resolve;
+    link.onerror = resolve;
+    document.head.append(link);
+  });
+}
+
+export function warmCoach() {
+  if (state.aiMode !== 'manual') loadFiles().catch(() => { /* tried again when it opens */ });
 }
 
 export const coachOpen = () => Boolean(current);
@@ -21,7 +45,20 @@ export const coachOpen = () => Boolean(current);
 export async function openCoach(params = [], { behind } = {}) {
   if (state.aiMode === 'manual') return;
   if (current) return;
-  ensureStylesheet();
+  const previousFocus = document.activeElement;
+  current = { close() { current = null; } }; // a second tap while the files load opens nothing more
+  const mine = current;
+  let html;
+  let page;
+  try {
+    [html, page] = await loadFiles();
+  } catch {
+    current = null;
+    showToast('The coach could not be opened. Check the connection and try again.');
+    return;
+  }
+  if (current !== mine) return;
+
   const layer = document.createElement('div');
   layer.className = 'coach-layer';
   const card = document.createElement('div');
@@ -31,26 +68,27 @@ export async function openCoach(params = [], { behind } = {}) {
   card.setAttribute('aria-modal', 'true');
   card.setAttribute('aria-label', 'Coach');
   layer.append(card);
-  const previousFocus = document.activeElement;
 
+  let motion = null;
+  let closed = false;
   const close = () => {
-    if (!current) return;
+    if (closed) return;
+    closed = true;
     current = null;
     window.removeEventListener('hashchange', close);
     release();
     document.documentElement.classList.remove('has-coach');
-    card.classList.add('is-closing');
-    const gone = () => layer.remove();
-    card.addEventListener('animationend', gone, { once: true });
-    setTimeout(gone, 300);
+    layer.classList.add('is-closing');
+    motion.leave(() => layer.remove());
     // Opened through an address (#/coach/...): leave the page behind it at its own address.
     if (location.hash.startsWith('#/coach')) replaceAddress(behind || '#/today');
-    else previousFocus?.focus?.();
+    if (previousFocus?.isConnected && previousFocus !== document.body) previousFocus.focus({ preventScroll: true });
+    else document.activeElement?.blur?.(); // the keyboard goes now, not when the card is gone
   };
   const release = closesOnBack(close);
   current = { close };
 
-  card.innerHTML = `<i class="coach-card__grip" aria-hidden="true"></i>${await (await fetch('pages/coach.html')).text()}`;
+  card.innerHTML = `<i class="coach-card__grip" aria-hidden="true"></i>${html}`;
   const x = document.createElement('button');
   x.type = 'button';
   x.className = 'coach-card__close';
@@ -60,20 +98,100 @@ export async function openCoach(params = [], { behind } = {}) {
   card.querySelector('[data-region="tools"]')?.append(x);
   layer.addEventListener('click', (event) => { if (event.target === layer) close(); });
   if (state.coachEntry === 'button') swipeDown(card, close);
+  const button = [...document.querySelectorAll(state.coachEntry === 'button' ? '.coach-fab' : '#view .coach-icon')].find((el) => el.offsetWidth);
+  const from = button?.getBoundingClientRect();
   document.body.append(layer);
   document.documentElement.classList.add('has-coach');
 
-  const module = await import('../pages/coach.js');
-  await module.init(card, params);
+  const ready = page.init(card, params); // draws all it can before its first server answer
+  motion = moveCard(card, from);
+  await ready;
   // Leaving for another screen (a link in the conversation) closes the card. Added after init: the conversation
   // may rewrite its own address on start.
-  window.addEventListener('hashchange', close);
+  if (!closed) window.addEventListener('hashchange', close);
 }
 
 export function closeCoach() { current?.close(); }
 
+// All movements of the card. Its place and size always come from the styles; when they change (content, keyboard) the
+// card glides there from where it is drawn at that moment, also in the middle of another movement.
+function moveCard(card, button) {
+  const scroller = card.querySelector('[data-region="scroll"]');
+  const hangs = card.dataset.from === 'top'; // held at its top edge, else it stands on its lower one
+  const box = () => ({ top: card.offsetTop, height: card.offsetHeight });
+  let from = box();
+  let to = from;
+  let move = null;
+  let gone = false;
+  let atEnd = false; // kept from the last scroll: once the card is shorter it can no longer be told
+  scroller.addEventListener('scroll', () => {
+    atEnd = scroller.scrollTop > 0 && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 8;
+  }, { passive: true });
+
+  // It comes out of its button and goes back into it.
+  const x = button ? button.left + button.width / 2 - card.offsetLeft : card.offsetWidth - 30;
+  const y = button ? button.top + button.height / 2 : to.top + (hangs ? -40 : to.height + 50);
+  const setOrigin = (top) => { card.style.transformOrigin = `${x}px ${y - top}px`; };
+  setOrigin(to.top);
+  const appear = still.matches ? null : card.animate(
+    [{ scale: 0.3, opacity: 0 }, { opacity: 1, offset: 0.35 }, { scale: 1, opacity: 1 }], { duration: OPEN_MS, easing: GLIDE });
+
+  const drawn = () => {
+    const p = move?.playState === 'running' ? move.effect.getComputedTiming().progress ?? 1 : 1;
+    return { top: from.top + (to.top - from.top) * p, height: from.height + (to.height - from.height) * p };
+  };
+
+  function fit() {
+    if (gone || !card.isConnected) return;
+    const now = drawn();
+    move?.cancel();
+    from = now;
+    to = box();
+    if (still.matches || (Math.abs(from.top - to.top) < 1 && Math.abs(from.height - to.height) < 1)) { from = to; move = null; return; }
+    const shift = hangs ? from.top - to.top : from.top + from.height - to.top - to.height;
+    move = card.animate(
+      [{ height: `${from.height}px`, maxHeight: 'none', translate: `0 ${shift}px` }, // its limit has already changed
+        { height: `${to.height}px`, maxHeight: 'none', translate: '0 0' }],
+      { duration: FIT_MS, easing: GLIDE });
+    // Shorter while the conversation was scrolled to its end: the latest message stays in view.
+    if (atEnd && to.height < from.height) {
+      const mine = move;
+      const hold = () => {
+        scroller.scrollTop = scroller.scrollHeight;
+        if (mine.playState === 'running') requestAnimationFrame(hold);
+      };
+      hold();
+    }
+  }
+
+  const content = new ResizeObserver(fit);
+  card.querySelectorAll('[data-region="thread"], [data-region="chips"], [data-region="composer"]').forEach((el) => content.observe(el));
+  window.addEventListener('sport:viewport', fit);
+
+  return {
+    // Closing keeps the place and size it is drawn at: the keyboard leaves at the same time and must not move it.
+    leave(done) {
+      const now = drawn();
+      const { scale, opacity } = getComputedStyle(card);
+      gone = true;
+      content.disconnect();
+      window.removeEventListener('sport:viewport', fit);
+      Object.assign(card.style, { top: `${now.top}px`, bottom: 'auto', height: `${now.height}px`, maxHeight: 'none' });
+      move?.cancel();
+      appear?.cancel();
+      setOrigin(now.top);
+      if (still.matches) { done(); return; }
+      const leave = card.animate(
+        [{ scale: scale === 'none' ? 1 : scale, opacity }, { opacity, offset: 0.4 }, { scale: 0.3, opacity: 0 }],
+        { duration: CLOSE_MS, easing: 'cubic-bezier(0.5, 0, 0.7, 0.6)', fill: 'forwards' });
+      leave.onfinish = done;
+      setTimeout(done, CLOSE_MS + 200); // a page in the background finishes nothing
+    },
+  };
+}
+
 // The card from the round button: pulling it down by its head (or anywhere while its conversation is at the top)
-// closes it.
+// closes it from where the finger lets go.
 function swipeDown(card, close) {
   let y0 = null;
   let dy = 0;
@@ -96,8 +214,8 @@ function swipeDown(card, close) {
     if (y0 === null) return;
     y0 = null;
     card.classList.remove('is-dragging');
-    card.style.removeProperty('--drag');
     if (dy > 70) close();
+    else card.style.removeProperty('--drag'); // glides back
     dy = 0;
   };
   card.addEventListener('pointerup', end);

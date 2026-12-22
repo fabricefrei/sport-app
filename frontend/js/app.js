@@ -3,7 +3,7 @@ import { startRouter, goBack } from './router.js';
 import { api } from './api.js';
 import { loadTheme, setAiMode } from './state.js';
 import { watchKeyboard } from './keyboard.js';
-import { openCoach } from './components/coach-card.js';
+import { openCoach, warmCoach } from './components/coach-card.js';
 import { initTabBar } from './components/tab-bar.js';
 import { initPress } from './components/press.js';
 import { initScrollFeel } from './components/scroll-feel.js';
@@ -38,6 +38,7 @@ try { setAiMode((await api.getAiSettings()).mode); } catch { /* shown on the nex
 await icons;
 startRouter();
 initHealthSync();
+setTimeout(warmCoach, 1500); // the coach's card then opens without waiting for its files
 
 // Offline cache for the shell (installable PWA). Needs HTTPS or localhost.
 if ('serviceWorker' in navigator) {
