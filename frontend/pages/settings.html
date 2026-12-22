@@ -14,7 +14,7 @@
     <ul class="more-list">
       <li><a href="#/settings/coach"><span class="menu-card__text"><span>Coach</span><span class="card__meta">Mode, AI provider, drawings, data sent</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
       <li><a href="#/settings/look"><span class="menu-card__text"><span>Look</span><span class="card__meta">Theme and body figure</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-      <li><a href="#/settings/connections"><span class="menu-card__text"><span>Connections</span><span class="card__meta">Garmin, your devices, AI apps</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/settings/connections"><span class="menu-card__text"><span>Connections</span><span class="card__meta">Garmin, Health Connect, AI apps</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
       <li><a href="#/settings/account"><span class="menu-card__text"><span>Account</span><span class="card__meta">Name, password, other accounts, start over</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
     </ul>
   </nav>
@@ -302,6 +302,27 @@
     <div class="settings__garmin-more" data-region="garmin-connected">
       <button class="btn btn--block" type="button" data-action="garmin-sync">Import now</button>
       <button class="btn btn--ghost btn--block" type="button" data-action="garmin-disconnect">Disconnect (keeps imported data)</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-health-sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="health-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="health-title">Health Connect</h2>
+      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="card__meta">Read only. Workouts that another app on this phone shares with Health Connect (Withings, Samsung Health, Google Fit, …) come in here: time, distance, climbing, heart rate, speed and power, never where you were. The app looks when you open it.</p>
+    <p class="card__meta">Switch on sharing with Health Connect in that app too. The last 30 days are read. A workout that Garmin already brought is not added twice; walks under 15 minutes are left out.</p>
+    <p data-region="health-missing" hidden></p>
+    <button class="btn btn--primary btn--block" type="button" data-action="health-connect">Connect this phone</button>
+    <div class="settings__garmin-more">
+      <button class="btn btn--block" type="button" data-action="health-sync">Sync now</button>
+      <button class="btn btn--block" type="button" data-action="health-settings">What Sport may read</button>
+      <button class="btn btn--ghost btn--block" type="button" data-action="health-disconnect">Disconnect (keeps imported data)</button>
     </div>
   </div>
 </template>

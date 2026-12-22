@@ -7,6 +7,7 @@ import { openCoach } from './components/coach-card.js';
 import { initTabBar } from './components/tab-bar.js';
 import { initPress } from './components/press.js';
 import { initScrollFeel } from './components/scroll-feel.js';
+import { initHealthSync } from './components/health-sync.js';
 import { initSegmented } from './components/segmented.js';
 import { initPageMotion } from './components/page-motion.js';
 
@@ -31,6 +32,7 @@ document.addEventListener('click', (event) => {
 // The planning mode is stored on the server, so a reload keeps manual mode. Not signed in yet: the router sends you to sign in.
 try { setAiMode((await api.getAiSettings()).mode); } catch { /* shown on the next screen */ }
 startRouter();
+initHealthSync();
 
 // Offline cache for the shell (installable PWA). Needs HTTPS or localhost.
 if ('serviceWorker' in navigator) {

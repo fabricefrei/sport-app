@@ -1,4 +1,6 @@
 import { api } from '../api.js';
+import { busy } from '../components/busy.js';
+import { connectHealth, disconnectHealth, healthConnectedHere, healthMessage, healthSupport, openHealthSettings, syncHealth } from '../components/health-sync.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
@@ -37,6 +39,7 @@ export async function init(root, params = []) {
     if (item.id === 'mcp') button.textContent = item.ok ? 'Manage' : 'Set up';
     button.addEventListener('click', () => {
       if (item.id === 'garmin') manageGarmin(item, showIntegrations);
+      else if (item.id === 'health_connect') manageHealth(showIntegrations);
       else if (item.id === 'mcp') manageMcp(() => api.getIntegrations().then(showIntegrations));
       else showToast(`${item.name} is not built yet.`);
     });
@@ -262,6 +265,59 @@ function manageGarmin(item, onChange) {
   });
   $(sheet, '[data-action="garmin-disconnect"]').addEventListener('click', () => {
     api.disconnectGarmin().then((items) => done(items, 'Garmin disconnected. Imported data is kept.')).catch(fail);
+  });
+}
+
+// Health Connect: only the Android app can read it. The sheet says so elsewhere.
+const HEALTH_MISSING = {
+  browser: 'This works in the Android app only: open Settings › Connections there.',
+  'old-app': 'This version of the Android app cannot do it yet. Install the newest one.',
+  'old-android': 'This needs Android 14 or newer.',
+};
+
+async function manageHealth(onChange) {
+  let here;
+  try { here = await healthConnectedHere(); } catch (error) { showToast(error.message); return; }
+  const { root: sheet, close } = openSheet('tpl-health-sheet');
+  const support = healthSupport();
+  const missing = $(sheet, '[data-region="health-missing"]');
+  missing.hidden = support === 'ready';
+  missing.textContent = HEALTH_MISSING[support] ?? '';
+  const connect = $(sheet, '[data-action="health-connect"]');
+  const allow = $(sheet, '[data-action="health-settings"]');
+  connect.hidden = support !== 'ready' || here;
+  allow.hidden = !here;
+  $(sheet, '[data-action="health-sync"]').hidden = !here;
+  const items = await api.getIntegrations().catch(() => []);
+  const off = $(sheet, '[data-action="health-disconnect"]');
+  off.hidden = !items.find((i) => i.id === 'health_connect')?.ok;
+
+  const sync = async (button) => {
+    try {
+      const result = await busy(button, syncHealth);
+      close();
+      showToast(result ? healthMessage(result) : 'This phone is not connected any more.');
+    } catch (error) {
+      showToast(error.message);
+    }
+    api.getIntegrations().then(onChange).catch(() => {});
+  };
+  connect.addEventListener('click', async () => {
+    let connected;
+    try { connected = await connectHealth(); } catch (error) { showToast(error.message); return; }
+    if (!connected) {
+      allow.hidden = false;
+      showToast('Sport may not read your workouts yet. Allow at least "Exercise".');
+      return;
+    }
+    onChange(connected);
+    await sync(connect);
+  });
+  $(sheet, '[data-action="health-sync"]').addEventListener('click', (event) => sync(event.currentTarget));
+  allow.addEventListener('click', openHealthSettings);
+  off.addEventListener('click', () => {
+    disconnectHealth().then((left) => { close(); onChange(left); showToast('Health Connect disconnected. Imported data is kept.'); })
+      .catch((error) => showToast(error.message));
   });
 }
 

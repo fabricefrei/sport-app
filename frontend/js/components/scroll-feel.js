@@ -5,6 +5,7 @@
 // - Pulling the top of a tab page down refreshes it and asks Garmin for new recordings, if Garmin is connected.
 // Sticky day labels, soft edges and cards gliding in are CSS only (layout.css, components.css).
 import { api } from '../api.js';
+import { syncHealthQuietly } from './health-sync.js';
 import { showToast } from './toast.js';
 
 const phone = matchMedia('(max-width: 820px)');
@@ -128,6 +129,7 @@ function pullToRefresh() {
     ind.classList.add('is-busy');
     text.textContent = 'Refreshing …';
     const wait = new Promise((resolve) => setTimeout(resolve, 900));
+    syncHealthQuietly(); // in the Android app; refreshes the page itself when something came in
     let garmin = 'off';
     try {
       await api.syncGarmin();

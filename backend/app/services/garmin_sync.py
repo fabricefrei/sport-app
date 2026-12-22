@@ -34,6 +34,8 @@ ENDURANCE = {"running", "cycling", "swimming", "walking", "hiking", "rowing", "s
              "trail_running", "road_biking", "mountain_biking", "gravel_cycling", "indoor_cycling",
              "virtual_ride", "treadmill_running", "lap_swimming", "open_water_swimming", "cross_country_skiing"}
 STRENGTH = {"strength_training", "indoor_cardio", "hiit", "fitness_equipment"}
+HEALTH = "health"  # Activity.source of a recording from Health Connect (services/health_connect.py)
+RECORDED = ("garmin", "fit", HEALTH)
 MOBILITY = {"yoga", "pilates", "breathwork", "stretching", "mobility"}
 
 
@@ -58,11 +60,53 @@ def _removed(user: User) -> set[str]:
         return set()
 
 
+def removed_spans(user: User) -> list[tuple[dt.datetime, dt.datetime]]:
+    """When the recordings the user deleted took place: a copy of one in Health Connect stays away as well."""
+    try:
+        rows = json.loads((user_dir(user.id) / "removed-times.json").read_text())
+        return [(dt.datetime.fromisoformat(lo), dt.datetime.fromisoformat(hi)) for lo, hi in rows]
+    except (OSError, ValueError):
+        return []
+
+
+def _end(act: Activity) -> dt.datetime:
+    seconds = (act.metrics or {}).get("duration_s") or 0
+    return act.start + dt.timedelta(seconds=max(seconds, act.minutes * 60))
+
+
+def same_time(start: dt.datetime, end: dt.datetime, other_start: dt.datetime, other_end: dt.datetime) -> bool:
+    """Two recordings of one workout: they share at least half of the shorter one."""
+    shared = min(end, other_end) - max(start, other_start)
+    return shared > dt.timedelta(0) and shared * 2 >= min(end - start, other_end - other_start)
+
+
+def overlapping(db: Session, user: User, start: dt.datetime, end: dt.datetime, sources: tuple[str, ...]) -> list[Activity]:
+    near = db.scalars(select(Activity).where(
+        Activity.user_id == user.id, Activity.source.in_(sources), Activity.start < end,
+        Activity.start > start - dt.timedelta(days=1)))
+    return [a for a in near if same_time(start, end, a.start, _end(a))]
+
+
+def replace_health_copy(db: Session, user: User, start: dt.datetime, seconds: float) -> dict[str, Any]:
+    """The recording from the device itself is better than the copy that came through Health Connect: the copy goes.
+    Returns the coach's note on it, to carry over. Its planned session is free to be matched again."""
+    note: dict[str, Any] = {}
+    for old in overlapping(db, user, start, start + dt.timedelta(seconds=seconds), (HEALTH,)):
+        note.update({k: old.metrics[k] for k in ("coach", "coach_tried") if k in old.metrics})
+        db.delete(old)
+    db.flush()
+    return note
+
+
 def forget_recording(user: User, act: Activity) -> None:
-    """A deleted recording: its saved files go too, and a Garmin one is not imported again."""
-    if act.source not in ("garmin", "fit") or not act.external_id:
+    """A deleted recording: its saved files go too, and it is not imported again."""
+    if act.source not in RECORDED or not act.external_id:
         return
     folder = user_dir(user.id)
+    spans = [*removed_spans(user), (act.start, _end(act))]
+    _save(folder / "removed-times.json", json.dumps([[lo.isoformat(), hi.isoformat()] for lo, hi in spans]).encode())
+    if act.source == HEALTH:
+        return
     if act.source == "garmin":
         _save(folder / "removed.json", json.dumps(sorted(_removed(user) | {act.external_id})).encode())
         files = [folder / "activities" / f"{act.external_id}.{ext}" for ext in ("json", "zip")]
@@ -278,6 +322,7 @@ def import_activity(db: Session, user: User, client: garmin_api.GarminClient, it
     metrics["sport"] = type_key
     dist = _num(item.get("distance"))
     secs = metrics.get("duration_s") or _num(item.get("duration")) or 0
+    metrics.update(replace_health_copy(db, user, start, secs))
     session = claim_session(db, user, kind, start, sport_for(type_key))
     act = Activity(user_id=user.id, kind=kind, title=(item.get("activityName") or type_key.replace("_", " ").title()
                                                      or "Activity")[:160],

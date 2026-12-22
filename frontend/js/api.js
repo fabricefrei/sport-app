@@ -187,6 +187,12 @@ export const api = {
   connectGarmin: (apiKey) => put('/integrations/garmin', { apiKey }),
   disconnectGarmin: () => del('/integrations/garmin'),
   syncGarmin: () => post('/integrations/garmin/sync'),
+  // Health Connect (js/components/health-sync.js). Connecting and disconnecting return the integrations.
+  connectHealth: () => put('/integrations/health'),
+  disconnectHealth: () => del('/integrations/health'),
+  // sessions: [{ id, type, start, end }] on the phone → { ids } the app does not have yet; 409 when not connected.
+  getWantedFromHealth: (sessions) => post('/integrations/health/wanted', { sessions }),
+  importFromHealth: (session) => post('/integrations/health/sessions', session),
   // Access keys for the MCP server (an AI app the user runs). [{ id, name, created, lastUsed }]; a key itself is
   // returned once, by addMcpKey: { key, keys }.
   getMcpKeys: () => get('/mcp/keys'),
