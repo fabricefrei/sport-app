@@ -107,7 +107,7 @@ function pullToRefresh() {
     const dy = t.clientY - s.y0;
     if (!s.on) {
       if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      // Sideways is a page swipe (tab-bar.js), up is plain scrolling.
+      // Sideways is not a pull, up is plain scrolling.
       if (Math.abs(dx) > Math.abs(dy) || dy < 0 || window.scrollY > 0) { s = null; return; }
       s.on = true;
       s.view.classList.remove('is-pull-back');

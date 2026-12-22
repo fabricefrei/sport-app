@@ -1,7 +1,9 @@
-// How screens change. Between tabs both pages move the way the marker in the tab bar goes (slideTabs). How a detail screen opens (owner's pick of 2026-12-22, "card becomes page"): the tapped card or row grows into the
+// How screens change. Between tabs one page fades into the other (changeTab). How a detail screen opens (owner's pick of 2026-12-22, "card becomes page"): the tapped card or row grows into the
 // screen, and going back shrinks it into the card again. The old screen stays in view, untouched, until the new one
 // is ready (a thin line runs along the top if that takes a moment). Links outside a card fade softly. Phones only;
 // with reduced motion screens just change.
+import { clearScrub, tabParts } from './tab-scrub.js';
+
 const phone = matchMedia('(max-width: 820px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const FROM = '.timeline__session, .lrow, .goals__tile, .goals__past-item, a.card, .card--link, .list__item, .more-list a';
@@ -10,15 +12,12 @@ const LINE_AFTER_MS = 200;
 
 const opened = new Map(); // address of a screen -> the card it was opened from and the screen that card is on
 let tapped = null;
-let swiped = 0;
 let running = Promise.resolve();
 
 // Resolves when nothing moves: a fresh copy of a screen must not replace it in the middle of its way in.
 export const settled = () => running;
 // The screen a detail screen was opened from by a card, so leaving for that one closes it.
 export const openedFrom = (hash) => opened.get(hash)?.from;
-// A tab page was swiped this far (px) when the finger let go (components/tab-bar.js).
-export const swipedBy = (dx) => { swiped = dx; };
 export const animates = () => phone.matches && !still.matches;
 
 export function initPageMotion() {
@@ -37,6 +36,7 @@ export function holdScreen(screen, top) {
   ghost.className = 'view-ghost';
   ghost.setAttribute('aria-hidden', 'true');
   ghost.inert = true;
+  if (clearScrub()) ghost.style.opacity = 0; // it had faded away under the finger already
   ghost.append(screen);
   document.body.append(ghost);
   ghost.scrollTop = top;
@@ -62,23 +62,22 @@ export async function withLoading(job) {
 const inset = (box, w, h) => `inset(${Math.max(0, box.top)}px ${Math.max(0, w - box.right)}px ${Math.max(0, h - box.bottom)}px ${Math.max(0, box.left)}px round ${RADIUS}px)`;
 const run = (animation, after) => { running = animation.finished.then(after, after); };
 
-// From one tab to another: both pages move the way the marker goes. After a tap they shift a little and cross over;
-// after a swipe they go on from where the finger let go. dir: 1 for a tab further right, -1 for one further left.
-export function slideTabs(screen, top, dir) {
-  const from = swiped;
-  swiped = 0;
+// From one tab to another, as in the Claude app (the owner, 2026-12-22): the old page fades away and the new one fades in
+// where it stands; the island at the top stays. After sliding along the tab bar the old page is gone already
+// (tab-scrub.js). The whole tab animation is in these two files.
+const TAB_OUT = { duration: 90, easing: 'ease-in', fill: 'forwards' };
+const TAB_IN = { duration: 160, easing: 'ease-out', fill: 'backwards' };
+export function changeTab(screen, top) {
+  const gone = clearScrub();
   if (!animates() || !screen.firstElementChild) return;
-  const view = document.getElementById('view');
-  const ghost = holdScreen(screen, top);
-  ghost.classList.add('is-sliding');
-  view.classList.add('is-moving');
-  const x = (px) => ({ transform: `translateX(${px}px)` });
-  const w = innerWidth;
-  const timing = { duration: from ? 280 : 340, easing: 'cubic-bezier(0.22, 0.9, 0.3, 1)' };
-  if (from) ghost.animate([x(from), x(-dir * w)], { ...timing, fill: 'forwards' });
-  else ghost.animate([{ ...x(0), opacity: 1 }, { opacity: 0, offset: 0.45 }, { ...x(-dir * w * 0.22), opacity: 0 }], { ...timing, fill: 'forwards' });
-  run(view.animate(from ? [x(from + dir * w), x(0)] : [{ ...x(dir * w * 0.22), opacity: 0 }, { opacity: 1, offset: 0.6 }, { ...x(0), opacity: 1 }], timing),
-    () => { view.classList.remove('is-moving'); ghost.remove(); });
+  if (!gone) {
+    const ghost = holdScreen(screen, top);
+    ghost.classList.add('is-tab');
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], TAB_OUT).finished.then(() => ghost.remove(), () => ghost.remove());
+  }
+  const { content, heading } = tabParts(document.getElementById('view'));
+  const all = [...content, ...heading].map((el) => el.animate([{ opacity: 0, offset: 0 }], { ...TAB_IN, delay: gone ? 0 : 80 }).finished);
+  running = Promise.allSettled(all);
 }
 
 // The new screen is in place under the ghost: open it from the tapped card, or fade the ghost away.

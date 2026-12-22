@@ -43,7 +43,7 @@ def test_library_loads_and_is_repeatable(migrated):
 
     from app.db import SessionLocal
     from app.models import Exercise
-    from app.services.library import alternatives, load_library
+    from app.services.library import alternatives, load_library, swap_options
 
     with SessionLocal() as db:
         count = load_library(db)
@@ -59,3 +59,9 @@ def test_library_loads_and_is_repeatable(migrated):
         assert db.scalar(select(func.count()).select_from(Exercise).where(Exercise.kind == "mobility")) > 100
         swaps = alternatives(db, bench, missing={"Dumbbells"})
         assert swaps and "dumbbell" not in " ".join(swaps).lower()
+        # the closest first: the same movement with a load, not the bodyweight one that comes first in the alphabet
+        options = swap_options(db, db.get(Exercise, "barbell-squat"), missing=set())
+        assert options[0].slug == "hack-squat-machine" and "bodyweight-squat" not in [e.slug for e in options[:5]]
+        assert len({e.equipment for e in options[:5]}) == 5  # another machine each time, not five barbell squats
+        no_hack = swap_options(db, db.get(Exercise, "barbell-squat"), {"Hack squat machine"}, taken=["leg-press"])
+        assert not {"hack-squat-machine", "leg-press", "barbell-squat"} & {e.slug for e in no_hack}

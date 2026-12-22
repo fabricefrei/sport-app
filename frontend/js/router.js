@@ -2,7 +2,7 @@ import { state } from './state.js';
 import { updateMiniSession } from './components/mini-session.js';
 import { openCoach } from './components/coach-card.js';
 import { selectTab } from './components/tab-bar.js';
-import { animates, closeToCard, holdScreen, openedFrom, openFromCard, settled, slideTabs, withLoading } from './components/page-motion.js';
+import { animates, changeTab, closeToCard, holdScreen, openedFrom, openFromCard, settled, withLoading } from './components/page-motion.js';
 import { snapIsland } from './components/scroll-feel.js';
 import { alreadyShown, here, noteAddress, replaceAddress } from './back-stack.js';
 
@@ -160,9 +160,6 @@ function showView(next) {
   current.removeAttribute('id');
   next.id = 'view';
   current.replaceWith(next);
-  // A tab left by a page swipe (components/tab-bar.js) is kept as it was before the swipe.
-  current.classList.remove('is-swiping', 'is-settling');
-  current.style.removeProperty('--swipe');
   if (current.dataset.key && KEPT.has(current.dataset.key.split('/')[0])) kept.set(current.dataset.key, current);
   return current;
 }
@@ -249,9 +246,9 @@ async function render(event) {
   // From one tab to another both pages move; between a tab and a detail screen (or two of them) the old screen stays
   // on top until the new one is ready.
   const changes = !coachParams && !route.bare && leaving && leaving.hash !== here();
-  const slides = changes && wasTab && toTab && leaving.name !== name;
+  const betweenTabs = changes && wasTab && toTab && leaving.name !== name;
   let ghost = null;
-  if (changes && !slides && animates() && document.getElementById('view').firstElementChild) {
+  if (changes && !betweenTabs && animates() && document.getElementById('view').firstElementChild) {
     const top = window.scrollY;
     ghost = holdScreen(showView(emptyView()), top);
   }
@@ -265,7 +262,6 @@ async function render(event) {
     shown = true;
     openCoachOnce();
     shell.classList.toggle('is-detail', !TABS.has(name));
-    shell.classList.toggle('is-tab', toTab); // only these can be swiped to the next one
     shell.classList.toggle('is-workout', name === 'session');
     updateMiniSession(name);
     const inView = document.getElementById('view');
@@ -276,7 +272,7 @@ async function render(event) {
     snapIsland();
     inView.focus({ preventScroll: true });
     if (way === 'back') closeToCard(ghost, leaving.hash); else openFromCard(ghost, here(), leaving?.hash);
-    if (slides && left) slideTabs(left, left.scrollMemory ?? 0, TAB_ORDER.indexOf(name) > TAB_ORDER.indexOf(leaving.name) ? 1 : -1);
+    if (betweenTabs && left) changeTab(left, left.scrollMemory ?? 0);
   };
   const finish = (view, left) => {
     // Detail screens are named by their heading, so the next back button can say where it goes.

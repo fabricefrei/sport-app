@@ -4,7 +4,7 @@ import datetime as dt
 
 from app.api.deps import CurrentUser, DbDep
 from app.schemas.training import OwnProgramIn, FeelIn, FinishIn, PlanIn, SessionEditIn, SessionGymIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
-from app.services import clock, coach_ai, planning, programs
+from app.services import clock, coach_ai, exercises, planning, programs
 from app.services import plan as svc
 from app.services import training
 
@@ -109,6 +109,11 @@ def log_set(slug: str, body: SetIn, db: DbDep, user: CurrentUser):
 @router.delete("/sessions/{slug}/sets/{exercise}/{set_number}")
 def delete_set(slug: str, exercise: str, set_number: int, db: DbDep, user: CurrentUser):
     return training.delete_set(db, user, slug, exercise, set_number)
+
+
+@router.get("/sessions/{slug}/swaps/{exercise}")
+def get_swaps(slug: str, exercise: str, db: DbDep, user: CurrentUser):
+    return exercises.swaps(db, user, slug, exercise)
 
 
 @router.post("/sessions/{slug}/swap")

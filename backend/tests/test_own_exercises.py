@@ -57,3 +57,22 @@ def test_own_exercise_in_a_session_and_the_admin_list(demo):
     assert demo.delete(f"/api/exercises/{mine}").status_code == 204  # never used: really gone
     assert demo.get(f"/api/exercises/{mine}").status_code == 404
     assert other.status_code == 201
+
+
+def test_swaps_offer_own_exercises_to_their_owner_only(demo):
+    from app.db import SessionLocal
+    from app.models import Exercise
+    from app.services.library import load_library, swap_options
+
+    with SessionLocal() as db:
+        load_library(db)
+    body = {"name": "Belt squat", "category": "strength", "logging": "weight_reps", "sides": "both", "pattern": "squat",
+            "equipment": "Belt squat machine", "primary": ["quadriceps"], "secondary": [], "how": []}
+    own = demo.post("/api/exercises", json=body).json()["id"]
+    rows = demo.get("/api/sessions/gym-full/swaps/barbell-squat").json()
+    ids = [r["id"] for r in rows]
+    assert own in ids and "hack-squat-machine" in ids and not {"squat", "rdl", "barbell-squat"} & set(ids)
+    with SessionLocal() as db:  # without a user, and so for the names in a plan, nobody's own exercises
+        assert own not in [e.slug for e in swap_options(db, db.get(Exercise, "barbell-squat"), set(), limit=100)]
+    login_other(demo)
+    assert demo.get("/api/sessions/gym-full/swaps/barbell-squat").status_code == 404

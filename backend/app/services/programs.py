@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from app.ai.planner import ToolRejected
 from app.models import CoachMessage, Exercise, PlannedSession, PlanWeek, Program, User
 from app.services import body_weight, clock, fmt
+from app.services.library import swap_options
 from app.services import profile as profile_svc
 
 log = logging.getLogger(__name__)
@@ -150,13 +151,8 @@ def check(db: Session, user: User, args: Any, today: dt.date) -> None:
 
 # ---- filling a week (no AI) --------------------------------------------------------------------------
 def _replacement(db: Session, e: Exercise, missing: set[str]) -> Exercise | None:
-    """The same main muscle with equipment the gym has: used when an item was marked missing after the program."""
-    main = (e.primary_muscles or [None])[0]
-    if main is None:
-        return None
-    return db.scalar(select(Exercise).where(Exercise.kind == e.kind, Exercise.slug != e.slug, Exercise.source != "sample",
-                                            Exercise.primary_muscles[0].astext == main,
-                                            Exercise.equipment.not_in(missing or {""})).order_by(Exercise.slug).limit(1))
+    """The closest exercise with equipment the gym has: used when an item was marked missing after the program."""
+    return next(iter(swap_options(db, e, missing, limit=1)), None)
 
 
 def _easy(row: dict[str, Any]) -> dict[str, Any]:

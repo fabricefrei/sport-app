@@ -10,14 +10,15 @@
       </button>
     </div>
     <input class="input" type="search" placeholder="Search, e.g. squat, plank, hip" aria-label="Search exercises" data-input="q">
-    <p class="card__meta" data-region="pick-intro"></p>
-    <div class="stack preview__options" data-region="pick-options"></div>
+    <p class="card__meta" data-region="pick-intro" hidden>Nothing found. Try another word.</p>
+    <ul class="pick-list" data-region="pick-options"></ul>
+    <p class="card__meta" data-region="credit" hidden>Drawings: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic, CC BY-SA 4.0</a></p>
   </div>
 </template>
 
 <template id="tpl-pick-option">
-  <button class="btn btn--block preview__option" type="button">
-    <span class="preview__option-name" data-field="name"></span>
-    <span class="card__meta" data-field="meta"></span>
-  </button>
+  <li><button class="pick-list__row" type="button">
+    <span class="thumb" data-region="thumb" aria-hidden="true"></span>
+    <span class="pick-list__text"><strong data-field="name"></strong><span class="card__meta" data-field="meta"></span></span>
+  </button></li>
 </template>

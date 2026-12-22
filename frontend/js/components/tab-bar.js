@@ -1,9 +1,9 @@
 // The tab bar on phones (redesign 2026-12-21, "C1"): a floating glass island with a gradient drop behind the
 // current tab. The drop glides on a small spring and stretches into a flat ellipse while it moves fast. A finger
-// can slide along the bar (the drop follows; letting go opens the tab under it, a flick goes on with its speed),
-// and the tab pages themselves can be swiped sideways to the next tab. On wide screens the same links are the
-// sidebar and nothing of this runs.
-import { swipedBy } from './page-motion.js';
+// can slide along the bar: the drop and the page follow (tab-scrub.js), letting go opens the tab under it, a flick goes
+// on with its speed. The pages themselves are not swiped sideways (the owner, 2026-12-22: it felt broken). On wide
+// screens the same links are the sidebar and nothing of this runs.
+import { clearScrub, releaseScrub, scrub, startScrub } from './tab-scrub.js';
 
 const phone = window.matchMedia('(max-width: 820px)');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -18,8 +18,10 @@ let raf = 0;
 let last = 0;
 let drag = null;
 let current = -1;
+let scrubbing = false; // the page follows the drop: while the finger is down, and until the drop is home again
 
 const centre = (i) => links[i].offsetLeft + links[i].offsetWidth / 2;
+const position = () => (spring.x - centre(0)) / (centre(1) - centre(0)); // in tabs, they are equally wide
 
 function paint() {
   sp += (Math.min(1, Math.abs(spring.v) / SPEED) - sp) * 0.35;
@@ -33,6 +35,7 @@ function paint() {
     if (d < best) { best = d; near = i; }
   });
   links.forEach((link, i) => link.classList.toggle('is-near', i === near && current >= 0));
+  if (scrubbing) scrub(position(), spring.x, links[near].textContent.trim());
 }
 
 function tick(now) {
@@ -45,7 +48,10 @@ function tick(now) {
   if (Math.abs(spring.t - spring.x) < 0.05 && Math.abs(spring.v) < 0.5) { spring.x = spring.t; spring.v = 0; }
   paint();
   if (drag || spring.v || spring.x !== spring.t || sp > 0.002) raf = requestAnimationFrame(tick);
-  else { raf = 0; last = 0; sp = 0; paint(); }
+  else {
+    raf = 0; last = 0; sp = 0; paint();
+    if (scrubbing) { scrubbing = false; clearScrub(); }
+  }
 }
 
 function run() {
@@ -64,14 +70,6 @@ export function selectTab(route) {
   spring.t = centre(i);
   if (first) { spring.x = spring.t; spring.v = 0; paint(); return; }
   run();
-}
-
-// Follow a page swipe: f is the fraction of the way from tab i towards tab i + dir.
-function follow(i, dir, f) {
-  const j = Math.max(0, Math.min(links.length - 1, i + dir));
-  spring.x = spring.t = centre(i) + (centre(j) - centre(i)) * Math.min(1, Math.abs(f));
-  spring.v = 0;
-  paint();
 }
 
 export function initTabBar() {
@@ -98,6 +96,7 @@ export function initTabBar() {
       drag.on = true;
       try { nav.setPointerCapture(drag.id); } catch { /* finger already up */ }
       nav.classList.add('is-dragging', 'has-drop');
+      if (!reduce.matches && current >= 0) { scrubbing = true; startScrub(nav, links, current); }
     }
     const box = nav.getBoundingClientRect();
     const x = Math.max(16, Math.min(box.width - 16, event.clientX - box.left));
@@ -121,76 +120,15 @@ export function initTabBar() {
     let bd = Infinity;
     links.forEach((link, i) => { const dd = Math.abs(centre(i) - land); if (dd < bd) { bd = dd; best = i; } });
     spring.v = v;
+    const leaves = location.hash !== links[best].getAttribute('href');
+    if (scrubbing) releaseScrub(leaves);
+    if (leaves) scrubbing = false; // the page stays away until the next one is there (page-motion.js)
     current = best;
     spring.t = centre(best);
     run();
-    if (location.hash !== links[best].getAttribute('href')) location.hash = links[best].getAttribute('href');
+    if (leaves) location.hash = links[best].getAttribute('href');
   };
   nav.addEventListener('pointerup', end);
   nav.addEventListener('pointercancel', end);
   nav.addEventListener('click', (event) => { if (suppress) { event.preventDefault(); event.stopPropagation(); } }, true);
-
-  swipePages();
-}
-
-// Swiping a tab page sideways opens the next tab (Training ← → Progress ← → Plan ← → Me). The page follows the
-// finger and the drop with it; a short or slow swipe springs back.
-function swipePages() {
-  // The screen element changes (the router keeps the tabs alive and swaps them), so listen on the shell.
-  const shell = document.getElementById('shell');
-  let view = null;
-  let s = null;
-  const tabAt = () => (shell.classList.contains('is-tab') ? current : -1);
-  shell.addEventListener('touchstart', (event) => {
-    view = document.getElementById('view');
-    if (!view?.contains(event.target)) return;
-    if (!phone.matches || event.touches.length !== 1 || document.documentElement.classList.contains('has-coach')) return;
-    const i = tabAt();
-    if (i < 0) return;
-    // Leave alone what scrolls sideways itself, and fields.
-    if (event.target.closest('input, textarea, select, [data-no-swipe], .sheet')) return;
-    const t = event.touches[0];
-    s = { x0: t.clientX, y0: t.clientY, t0: performance.now(), i, on: false, dead: false, dx: 0 };
-  }, { passive: true });
-  shell.addEventListener('touchmove', (event) => {
-    if (!s || s.dead) return;
-    const t = event.touches[0];
-    const dx = t.clientX - s.x0;
-    const dy = t.clientY - s.y0;
-    if (!s.on) {
-      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { s.dead = true; return; }
-      if (Math.abs(dx) < 14) return;
-      s.on = true;
-      view.classList.add('is-swiping');
-    }
-    const dir = dx < 0 ? 1 : -1;
-    const edge = (dir === 1 && s.i === links.length - 1) || (dir === -1 && s.i === 0);
-    s.dx = edge ? dx / 4 : dx; // rubber band at the first and last tab
-    view.style.setProperty('--swipe', `${s.dx}px`);
-    if (!edge) follow(s.i, dir, s.dx / view.clientWidth);
-  }, { passive: true });
-  const end = () => {
-    if (!s) return;
-    const g = s;
-    s = null;
-    if (!g.on) return;
-    const w = view.clientWidth;
-    const speed = Math.abs(g.dx) / Math.max(1, performance.now() - g.t0); // px/ms
-    const dir = g.dx < 0 ? 1 : -1;
-    const target = g.i + dir;
-    const go = target >= 0 && target < links.length && (Math.abs(g.dx) > w * 0.3 || speed > 0.5);
-    if (!go) {
-      view.classList.remove('is-swiping');
-      view.classList.add('is-settling');
-      view.style.setProperty('--swipe', '0px');
-      setTimeout(() => view.classList.remove('is-settling'), 220);
-      selectTab(links[g.i].dataset.route);
-      return;
-    }
-    // The page stays where the finger left it until the next one is there; then both move on (page-motion.js).
-    swipedBy(g.dx);
-    location.hash = links[target].getAttribute('href');
-  };
-  shell.addEventListener('touchend', end);
-  shell.addEventListener('touchcancel', end);
 }
