@@ -9,9 +9,11 @@ import { initPress } from './components/press.js';
 import { initScrollFeel } from './components/scroll-feel.js';
 import { initHealthSync } from './components/health-sync.js';
 import { initSegmented } from './components/segmented.js';
+import { initOfflineSets } from './offline-sets.js';
 import { initPageMotion } from './components/page-motion.js';
 
 loadTheme();
+initOfflineSets();
 watchKeyboard();
 initTabBar();
 initPress();

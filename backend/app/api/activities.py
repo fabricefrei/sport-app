@@ -14,6 +14,12 @@ def get_weeks(db: DbDep, user: CurrentUser):
     return svc.weeks_view(db, user)
 
 
+@router.get("/suggestions")
+def get_suggestions(db: DbDep, user: CurrentUser):
+    """Weekly habits seen in the recordings, offered as fixed activities."""
+    return svc.suggestions(db, user)
+
+
 @router.delete("/{activity_id}", status_code=204)
 def delete_activity(activity_id: int, db: DbDep, user: CurrentUser):
     svc.remove(db, user, activity_id)

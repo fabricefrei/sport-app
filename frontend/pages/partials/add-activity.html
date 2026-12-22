@@ -1,86 +1,45 @@
-<!-- Sheets for adding one of the user's own activities (class, team sport, hike).
-     Loaded on demand by js/components/add-activity.js from any screen. -->
+<!-- "Your fixed activities" (js/components/add-activity.js): habits seen in the recordings, and one line to write
+     anything else. Opened from Plan and from Me › Sports and classes. -->
 <template id="tpl-add-activity">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="add-activity-title">
     <div class="sheet__grip"></div>
     <div class="sheet__header">
-      <h2 id="add-activity-title">Add your activity</h2>
+      <h2 id="add-activity-title">Your fixed activities</h2>
       <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <p class="card__meta" data-ai>A class, team sport or trip. The coach plans the rest of the week around it and never moves it.</p>
-    <p class="card__meta" data-manual>A class, team sport or trip. It shows in your plan; nothing else moves.</p>
-    <div class="row" data-region="examples">
-      <button class="chip" type="button" data-example="volleyball">Volleyball</button>
-      <button class="chip" type="button" data-example="dance">Dance class</button>
-      <button class="chip" type="button" data-example="hike">Hike</button>
-      <button class="chip" type="button" data-example="climbing">Climbing</button>
+    <div class="own-add__seen" data-region="seen" hidden>
+      <p class="card__meta">Seen in your recordings. Keep these times free?</p>
+      <ul class="own-add__list" data-region="suggestions"></ul>
     </div>
-    <div class="field">
-      <label class="field__label" for="activity-name">What</label>
-      <input class="input" id="activity-name" type="text" placeholder="e.g. Volleyball">
-    </div>
-    <div class="field">
-      <span class="field__label">How often</span>
-      <div class="segmented segmented--block" role="radiogroup" aria-label="How often" data-region="repeat">
-        <button type="button" role="radio" class="is-selected" data-value="weekly">Every week</button>
-        <button type="button" role="radio" data-value="once">Once</button>
-      </div>
-    </div>
-    <div class="add-activity__when">
-      <div class="field">
-        <label class="field__label" for="activity-day">Day</label>
-        <select class="input" id="activity-day" required>
-          <option value="" selected disabled>Pick a day</option>
-          <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
-          <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
-        </select>
-      </div>
-      <div class="field">
-        <label class="field__label" for="activity-time">Start</label>
-        <input class="input" id="activity-time" type="time">
-      </div>
-      <div class="field">
-        <label class="field__label" for="activity-minutes">Minutes</label>
-        <input class="input" id="activity-minutes" type="number" inputmode="numeric" min="10" step="5" placeholder="60">
-      </div>
-    </div>
-    <div class="field">
-      <span class="field__label">How hard is it usually?</span>
-      <div class="segmented segmented--block" role="radiogroup" aria-label="Intensity" data-region="intensity">
-        <button type="button" role="radio" data-value="easy">Easy</button>
-        <button type="button" role="radio" class="is-selected" data-value="moderate">Moderate</button>
-        <button type="button" role="radio" data-value="hard">Hard</button>
-      </div>
-      <span class="field__hint" data-ai>The coach counts it toward your weekly load and recovery, for example jumps and legs for volleyball.</span>
-    </div>
-    <button class="btn btn--primary btn--block" type="button" data-action="save-activity">
-      <span data-ai>Add and adjust my plan</span><span data-manual>Add to my plan</span>
-    </button>
+    <p class="card__meta" data-region="intro">A class, a team sport, a hike. Your training is planned around it.</p>
+    <label class="own-add__label" for="own-add-text">Add one yourself</label>
+    <input class="input own-add__text" id="own-add-text" type="text" maxlength="120" autocomplete="off" enterkeyhint="done">
+    <div data-region="understood" aria-live="polite"></div>
   </div>
 </template>
 
-<template id="tpl-activity-proposal">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="activity-proposal-title">
-    <div class="sheet__grip"></div>
-    <div class="sheet__header">
-      <h2 id="activity-proposal-title" data-field="title"></h2>
-      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <p data-field="intro"></p>
-    <ul class="add-activity__changes" data-region="changes"></ul>
-    <button class="btn btn--primary btn--block" type="button" data-action="apply-activity">Apply these changes</button>
-    <button class="btn btn--ghost btn--block" type="button" data-close data-action="decline-activity">Keep my plan as it is</button>
-  </div>
-</template>
-
-<template id="tpl-activity-change">
-  <li class="add-activity__change">
-    <span class="add-activity__day" data-field="day"></span>
-    <span class="add-activity__from" data-field="from"></span>
-    <span class="add-activity__to" data-field="to"></span>
+<template id="tpl-own-suggestion">
+  <li class="own-add__row">
+    <span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
+    <span class="own-add__words"><strong data-field="title"></strong><small data-field="meta"></small></span>
+    <button class="btn btn--small" type="button" data-action="keep">Keep</button>
   </li>
+</template>
+
+<!-- What the app read from the line; it asks for what is missing. -->
+<template id="tpl-own-understood">
+  <div class="own-add__card">
+    <div class="own-add__row">
+      <span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
+      <span class="own-add__words"><strong data-field="title"></strong><small data-field="meta"></small></span>
+    </div>
+    <div class="own-add__ask" data-region="ask" hidden>
+      <span data-field="question"></span>
+      <div class="own-add__chips" data-region="answers"></div>
+    </div>
+    <label class="own-add__start" data-region="start" hidden><span>Start (optional)</span><input class="input input--compact" type="time"></label>
+    <button class="btn btn--primary btn--block" type="button" data-action="save">Keep this time free</button>
+  </div>
 </template>

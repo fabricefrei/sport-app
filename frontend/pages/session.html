@@ -13,6 +13,10 @@
     <button class="btn btn--primary session__finish" type="button" data-action="finish">Finish</button>
     <span class="session__bar" aria-hidden="true"><span class="session__bar-fill" data-region="progress-bar"></span></span>
   </header>
+  <p class="session__offline" data-region="offline" role="status" hidden>
+    <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#wifi-off"/></svg>
+    <span data-field="offlineText"></span>
+  </p>
   <h1 class="visually-hidden" data-field="title"></h1>
   <p class="card__meta session__fix-hint" data-region="fix-hint" hidden>Tap a set to change it. It is saved right away. Take back the tick of a set you did not do.</p>
   <p class="session__summary" data-field="summary" data-region="summary"></p>

@@ -21,6 +21,9 @@
 .session__bar { position: absolute; left: 28px; right: 28px; bottom: 0; height: 3px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
 .session__bar-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
 
+.session__offline { display: flex; align-items: center; justify-content: center; gap: var(--s-2); font-size: var(--fs-sm); color: var(--muted); }
+.session__offline.is-saved { color: var(--accent); }
+
 .session__list { list-style: none; display: flex; flex-direction: column; gap: var(--gap-in); }
 .session__fix-hint { font-size: var(--fs-sm); }
 

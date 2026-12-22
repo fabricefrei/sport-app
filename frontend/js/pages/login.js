@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { setsBelongTo } from '../offline-sets.js';
 import { navigate } from '../router.js';
 import { setAiMode, state } from '../state.js';
 import { $, $$ } from '../utils/dom.js';
@@ -41,7 +42,9 @@ export async function init(root) {
     button.disabled = true;
     $(root, '[data-region="login-error"]').hidden = true;
     try {
-      await api.login($(root, '#login-user').value.trim(), $(root, '#login-pass').value);
+      const name = $(root, '#login-user').value.trim();
+      await api.login(name, $(root, '#login-pass').value);
+      setsBelongTo(name.toLowerCase());
       await enter();
     } catch (error) {
       fail('login-error', error.status === 401
@@ -65,6 +68,7 @@ export async function init(root) {
     button.disabled = true;
     try {
       await api.signUp($(root, '#signup-user').value.trim(), password, $(root, '#signup-name').value.trim());
+      setsBelongTo($(root, '#signup-user').value.trim().toLowerCase());
       await enter();
     } catch (error) {
       if (error.status === 403) {

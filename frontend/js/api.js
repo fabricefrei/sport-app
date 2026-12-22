@@ -22,8 +22,9 @@ async function readableDetail(res) {
   return text || res.statusText;
 }
 
-async function request(method, path, body) {
-  const res = await fetch(`/api${path}`, {
+async function request(method, path, body, signal) {
+  const res = await reach(`/api${path}`, {
+    signal,
     method,
     credentials: 'same-origin',
     headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
@@ -34,9 +35,18 @@ async function request(method, path, body) {
   return res.status === 204 ? null : res.json();
 }
 
+// No answer at all (no reception, the server is off, or `signal` gave up) is status 0.
+async function reach(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch {
+    throw new ApiError(0, 'No connection. Try again when you are back online.');
+  }
+}
+
 // A file as the raw request body (the backend reads the bytes; no form encoding).
 async function upload(path, file) {
-  const res = await fetch(`/api${path}`, {
+  const res = await reach(`/api${path}`, {
     method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream' }, body: file,
   });
   if (!res.ok) throw new ApiError(res.status, await readableDetail(res));
@@ -44,9 +54,9 @@ async function upload(path, file) {
 }
 
 const get = (path) => request('GET', path);
-const post = (path, body = {}) => request('POST', path, body);
+const post = (path, body = {}, signal = undefined) => request('POST', path, body, signal);
 const put = (path, body = {}) => request('PUT', path, body);
-const del = (path) => request('DELETE', path);
+const del = (path, signal = undefined) => request('DELETE', path, undefined, signal);
 const id = (value) => encodeURIComponent(value);
 
 export const api = {
@@ -104,8 +114,9 @@ export const api = {
 
   // Gym session logging. A set is { exercise: planned exercise id, set: number, weight, reps }.
   getSessionLog: (sessionId) => get(`/sessions/${id(sessionId)}/log`),
-  logSet: (sessionId, set) => post(`/sessions/${id(sessionId)}/sets`, set),
-  deleteSet: (sessionId, exerciseId, setNumber) => del(`/sessions/${id(sessionId)}/sets/${id(exerciseId)}/${setNumber}`),
+  // Screens log sets through js/offline-sets.js, which keeps them while there is no connection.
+  logSet: (sessionId, set, signal) => post(`/sessions/${id(sessionId)}/sets`, set, signal),
+  deleteSet: (sessionId, exerciseId, setNumber, signal) => del(`/sessions/${id(sessionId)}/sets/${id(exerciseId)}/${setNumber}`, signal),
   // swap: { exercise: planned exercise id, name: what was done instead, missing: gym lacks the equipment }
   swapExercise: (sessionId, swap) => post(`/sessions/${id(sessionId)}/swap`, swap),
   // Returns the session result (the same shape as getSessionResult).
@@ -140,11 +151,8 @@ export const api = {
   getActivityWeeks: () => get('/activities/weeks'),
   // A recording from a watch or bike computer (.fit, or a .zip holding one). Returns { title, minutes, matched, message }.
   uploadActivityFile: (file) => upload('/activities/upload', file),
-  getActivityProposal: () => get('/activities/proposal'),
-  // Confirm-first: the activity is only stored when the proposal is confirmed.
-  proposeActivity: (activity) => post('/activities/proposal', activity),
-  confirmActivityProposal: () => post('/activities/proposal/confirm'),
-  declineActivityProposal: () => post('/activities/proposal/decline'),
+  // Weekly habits seen in the recordings: [{ title, kind, sport, day, time, minutes, times, seen }]
+  getActivitySuggestions: () => get('/activities/suggestions'),
 
   // Progress
   getProgress: () => get('/progress'),
