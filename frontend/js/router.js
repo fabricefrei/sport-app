@@ -2,6 +2,7 @@ import { state } from './state.js';
 import { updateMiniSession } from './components/mini-session.js';
 import { openCoach } from './components/coach-card.js';
 import { selectTab } from './components/tab-bar.js';
+import { closeToCard, holdScreen, openFromCard, withLoading } from './components/page-motion.js';
 
 // Hash router: #/name/param loads pages/name.html, css/pages/name.css and js/pages/name.js.
 
@@ -58,11 +59,14 @@ async function loadHtml(name) {
   return htmlCache.get(name);
 }
 
+// Returns 'back' when this address was the one before, so the screen that is left can close instead of the new one opening.
 function updateTrail(name) {
   const hash = location.hash || '#/today';
+  const back = trail.length > 1 && trail[trail.length - 2].hash === hash;
   if (TABS.has(name)) trail.splice(0, trail.length, { name, hash, title: ROUTES[name].title });
-  else if (trail.length > 1 && trail[trail.length - 2].hash === hash) trail.pop(); // went back
+  else if (back) trail.pop();
   else if (trail.at(-1)?.hash !== hash) trail.push({ name, hash, title: '' });
+  return back ? 'back' : 'on';
 }
 
 // Back buttons ([data-back]) name the previous screen; without one they fall back to their href.
@@ -123,6 +127,7 @@ function arrive() {
 const KEPT = new Set(['today', 'plan', 'progress', 'profile']);
 const kept = new Map(); // route key -> detached <main> of that screen
 const REVEAL_AFTER_MS = 350; // a screen seen for the first time shows half-filled after this, like before
+const DETAIL_AFTER_MS = 1500;
 const routeKey = (name, params) => [name, ...params].join('/');
 
 function ensureStylesheet(name) {
@@ -204,8 +209,14 @@ async function render() {
   // The tab bar answers the tap at once.
   shell.classList.toggle('is-bare', Boolean(route.bare));
   shell.classList.toggle('is-detail', !TABS.has(name));
+  shell.classList.toggle('is-workout', name === 'session');
   document.title = `${route.title} · Sport App`;
-  if (!coachParams) updateTrail(name);
+  const leaving = trail.at(-1);
+  const way = coachParams ? 'on' : updateTrail(name);
+  // Between a tab and a detail screen (or two of them) the old screen stays until the new one is ready.
+  const moves = !coachParams && !route.bare && leaving && leaving.hash !== location.hash && (!TABS.has(name) || !TABS.has(leaving.name));
+  const ghost = moves ? holdScreen() : null;
+  const reveal = () => { if (way === 'back') closeToCard(ghost, leaving.hash); else openFromCard(ghost, location.hash); };
   markActiveNav(name);
 
   let shown = false;
@@ -222,6 +233,7 @@ async function render() {
     const inView = document.getElementById('view');
     window.scrollTo(0, (inView.dataset.key && KEPT.has(inView.dataset.key.split('/')[0]) && inView.scrollMemory) || 0);
     document.getElementById('view').focus({ preventScroll: true });
+    reveal();
   };
   const finish = (view) => {
     // Detail screens are named by their heading, so the next back button can say where it goes.
@@ -248,10 +260,10 @@ async function render() {
     if (id !== renderId) return;
     const next = pendingView(key);
     next.innerHTML = html;
-    const reveal = shown ? null : setTimeout(() => { if (id === renderId) { showView(next); afterShow(); } }, REVEAL_AFTER_MS);
+    const early = shown ? null : setTimeout(() => { if (id === renderId) { showView(next); afterShow(); } }, REVEAL_AFTER_MS);
     let ok;
     try {
-      ok = await buildInto(next, name, params);
+      ok = await (shown ? buildInto(next, name, params) : withLoading(() => buildInto(next, name, params)));
     } catch (error) {
       // A newer navigation removed this copy while it was being built: nothing to show or report.
       if (id !== renderId) return;
@@ -260,7 +272,7 @@ async function render() {
       if (!shown) afterShow();
       throw error;
     } finally {
-      clearTimeout(reveal);
+      clearTimeout(early);
       if (id !== renderId) next.remove(); // a newer navigation took over
     }
     if (id !== renderId || !ok) return;
@@ -285,7 +297,16 @@ async function render() {
   if (id !== renderId) return;
   view.dataset.key = key;
   view.innerHTML = html;
-  if (!(await buildInto(view, name, params)) || id !== renderId) return;
+  // A screen that takes long shows half-filled after a while, like before, instead of hiding behind the old one.
+  const early = ghost ? setTimeout(() => { if (id === renderId && !shown) afterShow(); }, DETAIL_AFTER_MS) : null;
+  let ok = false;
+  try {
+    ok = await withLoading(() => buildInto(view, name, params));
+  } finally {
+    clearTimeout(early);
+    if (!ok) ghost?.remove();
+  }
+  if (!ok || id !== renderId) return;
   finish(view);
 }
 

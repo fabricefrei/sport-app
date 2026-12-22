@@ -34,11 +34,11 @@ const THEME_COLOUR = {
 };
 // The night variant's ground, the same way (keep in step with css/themes/dark.css).
 const DARK_COLOUR = {
-  'calm-green': '#0F1513',
-  iris: '#14121F',
-  tide: '#0D141B',
-  peony: '#1A1016',
-  mono: '#0E0E0E',
+  'calm-green': '#0A0F0D',
+  iris: '#0C0A15',
+  tide: '#080D12',
+  peony: '#120A0F',
+  mono: '#060606',
 };
 export const MODES = ['light', 'dark', 'auto'];
 

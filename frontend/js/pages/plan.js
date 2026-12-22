@@ -8,6 +8,7 @@ import { showToast } from '../components/toast.js';
 import { openAddActivity } from '../components/add-activity.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { loadWeekTemplates, renderCircles, weekDays } from '../components/week.js';
+import { setIcon } from '../utils/kind-icon.js';
 import { $, clone, fill, renderList } from '../utils/dom.js';
 import { formatDay, formatDuration, setupHint, startLink, weeksAfter } from '../utils/format.js';
 
@@ -157,7 +158,8 @@ function showNormalWeek(root, program) {
       .filter(Boolean).join(' · '),
   })));
   renderList($(root, '[data-region="normal"]'), 'tpl-normal-row', rows, (el, r) => {
-    $(el, '.lrow').classList.add(`timeline__session--${r.kind}`);
+    $(el, '.kind').classList.add(`kind--${r.kind}`);
+    setIcon($(el, '.kind'), r);
   });
 }
 

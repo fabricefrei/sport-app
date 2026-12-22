@@ -1,34 +1,112 @@
-// Bottom sheet built from a <template> in the current page.
-// Returns { root, close } so the caller can bind events inside it.
+// A window over the page, built from a <template> (owner's picks of 2026-12-22): a floating card with a little air
+// around it that glides in from below. X, a tap beside it, a swipe down, Escape and the phone's back close it.
+// A long list (`tall`) opens at half height; pulling it up, or typing, makes it full. On wide screens it sits in the
+// middle. Returns { root, close, step }: bind events inside root; `step(change)` changes its content in place while
+// the card grows or shrinks to fit, instead of opening a second window on top. `onClose` runs once it is closed.
+import { closesOnBack } from './back.js';
 
-export function openSheet(templateId) {
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const LEAVE_MS = 240;
+
+export function openSheet(templateId, { tall = false, onClose = null } = {}) {
   const template = document.getElementById(templateId);
   const backdrop = document.createElement('div');
   backdrop.className = 'sheet-backdrop';
   backdrop.appendChild(template.content.cloneNode(true));
-  document.body.appendChild(backdrop);
 
   const sheet = backdrop.querySelector('.sheet');
+  // Grip and title stay, everything below them scrolls.
+  const body = document.createElement('div');
+  body.className = 'sheet__body';
+  [...sheet.children].filter((el) => !el.matches('.sheet__grip, .sheet__header')).forEach((el) => body.append(el));
+  sheet.append(body);
+  sheet.classList.toggle('sheet--tall', tall);
+  sheet.tabIndex = -1;
+  document.body.appendChild(backdrop);
   const previousFocus = document.activeElement;
 
-  function close() {
-    backdrop.remove();
-    document.removeEventListener('keydown', onKey);
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    release();
     window.removeEventListener('hashchange', close);
-    previousFocus?.focus?.();
-  }
+    backdrop.classList.add('is-closing');
+    setTimeout(() => backdrop.remove(), still.matches ? 0 : LEAVE_MS);
+    if (previousFocus?.isConnected) previousFocus.focus?.({ preventScroll: true });
+    onClose?.();
+  };
+  const release = closesOnBack(close);
 
-  function onKey(event) {
-    if (event.key === 'Escape') close();
-  }
-
-  backdrop.addEventListener('click', (event) => {
-    if (event.target === backdrop) close();
-  });
-  sheet.querySelectorAll('[data-close]').forEach((btn) => btn.addEventListener('click', close));
-  document.addEventListener('keydown', onKey);
+  backdrop.addEventListener('click', (event) => { if (event.target === backdrop) close(); });
+  sheet.addEventListener('click', (event) => { if (event.target.closest('[data-close]')) close(); });
   window.addEventListener('hashchange', close); // a sheet belongs to its screen
-  sheet.querySelector('button, input, textarea')?.focus();
+  if (tall) sheet.addEventListener('focusin', (event) => { if (event.target.matches('input, textarea')) sheet.classList.add('is-full'); });
+  dragToClose(sheet, body, backdrop, close, tall);
+  sheet.focus({ preventScroll: true });
 
-  return { root: sheet, close };
+  // Second step: the card keeps its place and grows or shrinks to its new content.
+  const step = async (change) => {
+    const from = sheet.offsetHeight;
+    await change(body);
+    body.scrollTop = 0;
+    if (still.matches || !sheet.isConnected) return;
+    const to = sheet.offsetHeight;
+    sheet.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 380, easing: 'cubic-bezier(0.3, 1.12, 0.45, 1)' });
+    body.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+  };
+
+  return { root: sheet, close, step };
+}
+
+// The finger moves the card: down closes it (far enough, or fast), up opens a tall one fully. Inside the list a
+// pull down only takes the card along when the list is at its top.
+function dragToClose(sheet, body, backdrop, close, tall) {
+  let s = null;
+  sheet.addEventListener('touchstart', (event) => {
+    if (event.touches.length !== 1 || event.target.closest('input, textarea, select, [data-no-drag]')) { s = null; return; }
+    const t = event.touches[0];
+    s = { x0: t.clientX, y0: t.clientY, y: t.clientY, at: performance.now(), v: 0, dy: 0, on: false,
+      inBody: body.contains(event.target), height: sheet.offsetHeight, full: sheet.classList.contains('is-full') };
+  }, { passive: true });
+
+  sheet.addEventListener('touchmove', (event) => {
+    if (!s) return;
+    const t = event.touches[0];
+    s.dy = t.clientY - s.y0;
+    if (!s.on) {
+      if (Math.abs(s.dy) < 6) return;
+      if (Math.abs(t.clientX - s.x0) > Math.abs(s.dy)) { s = null; return; }
+      const grows = tall && !s.full && s.dy < 0;
+      const scrolls = s.inBody && body.scrollHeight > body.clientHeight + 1 && !(s.dy > 0 && body.scrollTop <= 0) && !grows;
+      if (scrolls || (s.dy < 0 && !grows)) { s = null; return; }
+      s.on = true;
+      sheet.classList.add('is-dragging');
+    }
+    if (event.cancelable) event.preventDefault();
+    const now = performance.now();
+    if (now > s.at) s.v = 0.6 * s.v + 0.4 * ((t.clientY - s.y) / (now - s.at)); // px per ms
+    s.y = t.clientY;
+    s.at = now;
+    if (tall && !s.full && s.dy < 0) sheet.style.height = `${s.height - s.dy}px`;
+    else {
+      sheet.style.height = '';
+      sheet.style.setProperty('--drag', `${Math.max(0, s.dy)}px`);
+      backdrop.style.setProperty('--dim', String(Math.max(0, 1 - Math.max(0, s.dy) / s.height)));
+    }
+  }, { passive: false });
+
+  const end = () => {
+    const g = s;
+    s = null;
+    if (!g?.on) return;
+    sheet.classList.remove('is-dragging');
+    if (g.dy > g.height * 0.3 || (g.v > 0.5 && g.dy > 10)) { close(); return; }
+    sheet.style.removeProperty('--drag');
+    backdrop.style.removeProperty('--dim');
+    if (tall && !g.full && (g.dy < -60 || g.v < -0.3)) sheet.classList.add('is-full');
+    sheet.style.height = '';
+  };
+  sheet.addEventListener('touchend', end);
+  sheet.addEventListener('touchcancel', end);
 }
