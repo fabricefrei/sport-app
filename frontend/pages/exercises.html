@@ -75,33 +75,24 @@
     <p class="card__meta">Only you see it. It can be planned like any other exercise.</p>
   </form>
 
-  <section class="card exercises__filters" data-region="browse">
-    <label class="visually-hidden" for="exercises-q">Search exercises</label>
-    <input class="input" id="exercises-q" type="search" autocomplete="off" placeholder="Search, e.g. row or plank" data-region="q">
-    <div class="row exercises__chips" role="group" aria-label="Kind of exercise" data-region="categories">
+  <!-- One line to search, one to pick the kind; everything else is in the filter window. What is set there shows as a
+       chip in front of the kinds, a tap on it takes it off. -->
+  <section class="exercises__browse" data-region="browse">
+    <div class="exercises__search">
+      <label class="visually-hidden" for="exercises-q">Search exercises</label>
+      <input class="input" id="exercises-q" type="search" autocomplete="off" placeholder="Search, e.g. row or plank" data-region="q">
+      <button class="btn btn--icon exercises__filter" type="button" data-action="filters" aria-label="Filters" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-adjustments-horizontal"/></svg>
+        <span class="exercises__badge" data-region="filter-count" hidden></span>
+      </button>
+    </div>
+    <div class="exercises__chips" role="group" aria-label="Kind of exercise">
+      <span class="exercises__set" data-region="set"></span>
       <button class="chip is-selected" type="button" data-category="" aria-pressed="true">All</button>
       <button class="chip" type="button" data-category="strength" aria-pressed="false">Strength</button>
       <button class="chip" type="button" data-category="hold" aria-pressed="false">Holds</button>
       <button class="chip" type="button" data-category="stretch" aria-pressed="false">Stretches</button>
       <button class="chip" type="button" data-category="mobility" aria-pressed="false">Mobility</button>
-    </div>
-    <div class="exercises__selects">
-      <label class="field">
-        <span class="field__label">Main muscle</span>
-        <select class="input input--compact" data-region="muscle"><option value="">Any</option></select>
-      </label>
-      <label class="field">
-        <span class="field__label">Movement</span>
-        <select class="input input--compact" data-region="pattern"><option value="">Any</option></select>
-      </label>
-      <label class="field">
-        <span class="field__label">Equipment</span>
-        <select class="input input--compact" data-region="equipment"><option value="">Any</option></select>
-      </label>
-    </div>
-    <div class="row">
-      <button class="chip" type="button" data-action="video" aria-pressed="false">Only with a video</button>
-      <button class="chip" type="button" data-action="own" aria-pressed="false">Only yours</button>
     </div>
   </section>
 
@@ -141,4 +132,43 @@
     </span>
     <span class="tag tag--neutral" data-field="times"></span>
   </li>
+</template>
+
+<template id="tpl-filter-set">
+  <button class="chip is-selected exercises__off" type="button">
+    <span data-field="label"></span>
+    <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+  </button>
+</template>
+
+<template id="tpl-filter-sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="filter-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="filter-title">Filters</h2>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <label class="field">
+      <span class="field__label">Main muscle</span>
+      <select class="input" data-filter="muscle"><option value="">Any</option></select>
+    </label>
+    <label class="field">
+      <span class="field__label">Movement</span>
+      <select class="input" data-filter="pattern"><option value="">Any</option></select>
+    </label>
+    <label class="field">
+      <span class="field__label">Equipment</span>
+      <select class="input" data-filter="equipment"><option value="">Any</option></select>
+    </label>
+    <div class="row">
+      <button class="chip" type="button" data-toggle="video" aria-pressed="false">Only with a video</button>
+      <button class="chip" type="button" data-toggle="own" aria-pressed="false">Only yours</button>
+    </div>
+    <div class="exercises__done">
+      <button class="btn" type="button" data-action="clear">Clear</button>
+      <button class="btn btn--primary" type="button" data-close data-region="show"></button>
+    </div>
+  </div>
 </template>

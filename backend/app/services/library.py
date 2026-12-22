@@ -2,10 +2,11 @@
 from Everkinetic and free-exercise-db). Loading is repeatable: it runs at every start and only updates."""
 import json
 import logging
+from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import null, select
+from sqlalchemy import null, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import Exercise
@@ -22,6 +23,7 @@ VIDEOS_FILE = LIBRARY_FILE.with_name("exercise_videos.json")
 # The muscle names of the library and the body map (frontend/assets/svg/muscle-map.svg).
 MUSCLES = ("abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
            "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "shoulders", "traps", "triceps")
+LEVELS = {"beginner": 0, "intermediate": 1, "advanced": 2}
 
 
 def muscle_text(primary: list[str], secondary: list[str]) -> str:
@@ -114,30 +116,40 @@ def load_videos(exercises: dict[str, Exercise], path: Path) -> int:
     return len(wanted)
 
 
-def alternatives(db: Session, exercise: Exercise, missing: set[str], limit: int = 3) -> list[str]:
-    """Names of exercises for the same job with equipment the gym has: the entry's own alternatives first (same
-    main muscle and movement), then others that train the same main muscle with other equipment."""
-    out: list[str] = []
-    if exercise.alternatives:
-        linked = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(exercise.alternatives)))}
-        for slug in exercise.alternatives:
-            e = linked.get(slug)
-            if e is not None and not e.hidden and e.equipment not in missing and e.name not in out:
-                out.append(e.name)
-        if len(out) >= limit:
-            return out[:limit]
+def swap_options(db: Session, exercise: Exercise, missing: set[str], user_id: int | None = None,
+                 taken: Collection[str] = (), limit: int = 12) -> list[Exercise]:
+    """What can stand in for an exercise with equipment the gym has, the closest first: the same movement, then loaded
+    the same way (for a barbell squat a hack squat comes before a bodyweight squat). Among equals each kind of
+    equipment comes once before any comes twice (the exercise's own is probably taken), then what is not harder to
+    learn, the entry's own alternatives, and one with a video."""
     main = (exercise.primary_muscles or [None])[0]
-    if main is None:
-        return out
-    rows = db.scalars(select(Exercise).where(Exercise.kind == exercise.kind, Exercise.slug != exercise.slug,
-                                             Exercise.hidden.is_(False),
-                                             Exercise.primary_muscles[0].astext == main).order_by(Exercise.slug))
-    seen = {exercise.equipment}
-    for e in rows:  # one per kind of equipment first, so a taken machine has a real alternative
-        if e.equipment in seen or e.equipment in missing or e.name in out:
-            continue
+    linked = list(exercise.alternatives or [])
+    fits = Exercise.slug.in_(linked)
+    if main is not None:
+        fits = or_(fits, Exercise.primary_muscles[0].astext == main)
+    rows = db.scalars(select(Exercise).where(
+        fits, Exercise.kind == exercise.kind, Exercise.hidden.is_(False), Exercise.slug.not_in([exercise.slug, *taken]),
+        Exercise.equipment.not_in(missing), or_(Exercise.owner_id.is_(None), Exercise.owner_id == user_id)))
+
+    def harder(e: Exercise) -> int:
+        return max(0, LEVELS.get(e.level, 0) - LEVELS.get(exercise.level, 0))
+
+    def job(e: Exercise) -> tuple[bool, bool]:
+        return e.pattern != exercise.pattern or harder(e) > 1, e.logging != exercise.logging
+
+    def rank(e: Exercise) -> tuple[Any, ...]:
+        return *job(e), harder(e), e.slug not in linked, not e.video, e.name
+
+    ranked = sorted(rows, key=rank)
+    seen, again = {exercise.equipment}, set()
+    for e in ranked:
+        if e.equipment in seen:
+            again.add(e.slug)
         seen.add(e.equipment)
-        out.append(e.name)
-        if len(out) == limit:
-            break
-    return out
+    return sorted(ranked, key=lambda e: (*job(e), e.slug in again))[:limit]  # stable: the rank stays within each part
+
+
+def alternatives(db: Session, exercise: Exercise, missing: set[str], limit: int = 3) -> list[str]:
+    """Names of the best exercises to swap to."""
+    return [e.name for e in swap_options(db, exercise, missing, limit=limit)]
+

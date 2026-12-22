@@ -390,9 +390,18 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .stepper__value { min-width: 3ch; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Library picker sheet (components/exercise-picker.js): one button per exercise, name over muscles and kit */
-.preview__option { flex-direction: column; align-items: flex-start; gap: 2px; padding-block: var(--s-2); text-align: left; }
-.preview__option-name { font-weight: 600; }
-.preview__options { min-height: 120px; }
+/* Exercises to pick from, each with a small picture (components/exercise-picker.js, exercise-thumb.js) */
+.pick-list { list-style: none; flex: none; min-height: 120px; }
+.pick-list li + li { border-top: 1px solid var(--line); }
+.pick-list__row { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 80px; padding: var(--s-2) 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.pick-list__row:active { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.pick-list__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pick-list__text strong { font-weight: 600; }
+.thumb { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius-inner); overflow: hidden; background: var(--figure-bg); }
+.thumb > :is(img, video, svg) { width: 100%; height: 100%; object-fit: contain; display: block; }
+.thumb > video { object-fit: cover; }
+.thumb > img { mix-blend-mode: multiply; } /* some drawings come on white */
+.thumb--muscles { background: none; }
 
 /* Redesign 2026-12-20: soft cards, a gradient hero card for the one thing that matters on a screen, Tabler icons. */
 .hero {

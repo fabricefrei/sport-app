@@ -110,10 +110,6 @@
 .swap__text { display: flex; flex-direction: column; }
 .swap__text strong { font-size: var(--fs-lg); font-weight: 650; }
 .swap__more { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s-2); }
-.swap__results { list-style: none; }
-.swap__results li + li { border-top: 1px solid var(--line); }
-.swap__row { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 58px; padding: var(--s-2) 0; border: 0; background: none; text-align: left; cursor: pointer; }
-.swap__row strong { font-weight: 600; }
 .swap-missing { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); min-height: var(--tap); }
 .swap-missing input { width: 20px; height: 20px; accent-color: var(--accent); }
 

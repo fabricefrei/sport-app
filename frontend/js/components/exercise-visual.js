@@ -14,15 +14,22 @@
 import { canDraw, renderLineFigure } from './line-figure.js';
 import { state } from '../state.js';
 
+// Which drawing shows for this account: 'coach' (the posed figure), 'everkinetic' or null.
+export function drawingOf(media) {
+  const mode = state.coachDrawings;
+  const posed = canDraw(media.rig) && !(mode === 'off' && media.rig.by === 'coach');
+  if (posed && (state.bodyMap === 'female' || mode === 'all' || !media.everkinetic)) return 'coach';
+  return media.everkinetic ? 'everkinetic' : null;
+}
+
 export function renderExerciseVisual(container, media) {
   const body = state.bodyMap === 'female' ? 'female' : 'male';
   if (media.video && (media.video[body] || media.video[body === 'female' ? 'male' : 'female'])) {
     return renderVideo(container, media, body);
   }
-  const mode = state.coachDrawings;
-  const posed = canDraw(media.rig) && !(mode === 'off' && media.rig.by === 'coach');
-  const useCoach = posed && (body === 'female' || mode === 'all' || !media.everkinetic);
-  if (!media.everkinetic && !posed) {
+  const drawing = drawingOf(media);
+  const useCoach = drawing === 'coach';
+  if (!drawing) {
     container.replaceChildren();
     return null;
   }
@@ -66,7 +73,7 @@ export function renderExerciseVisual(container, media) {
   return {
     toggle() { paused = !paused; wrap.classList.toggle('is-paused', paused); return paused; },
     get paused() { return paused; },
-    source: useCoach ? 'coach' : 'everkinetic',
+    source: drawing,
   };
 }
 

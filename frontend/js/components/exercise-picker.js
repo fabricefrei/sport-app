@@ -1,6 +1,7 @@
 // Changing a gym or stretching session's exercises: the library picker sheet, a new entry for a picked exercise,
 // and the body for PUT /sessions/{id}/plan. Used by the preview (before the start) and the running session.
 import { api } from '../api.js';
+import { renderThumb } from './exercise-thumb.js';
 import { openSheet } from './sheet.js';
 import { $, renderList } from '../utils/dom.js';
 import { loadPartial } from '../utils/partials.js';
@@ -30,9 +31,27 @@ export function entryFor(row, current = null) {
     ...(hold ? {} : { targets: Array.from({ length: base.sets }, () => ({ reps: base.reps, weight: null })) }) };
 }
 
+// Library rows to pick from, each with its picture. `box` holds the list and, below it, the credit for the drawings.
+export async function renderPickRows(box, list, rows, onPick) {
+  await loadTemplates();
+  const thumbs = [];
+  renderList(list, 'tpl-pick-option', rows.map((r) => ({
+    ...r, meta: [(r.primary ?? []).slice(0, 2).join(', '), r.equipment || 'Bodyweight'].filter(Boolean).join(' · '),
+  })), (row, r) => {
+    thumbs.push([$(row, '[data-region="thumb"]'), r.id]);
+    $(row, 'button').addEventListener('click', (event) => onPick(r, event.currentTarget));
+  });
+  const credit = $(box, '[data-region="credit"]');
+  credit.hidden = true;
+  if (!rows.length) return;
+  const media = await api.getAllExerciseMedia(rows.map((r) => r.id)).catch(() => ({})); // the names are enough without
+  const shown = await Promise.all(thumbs.map(([el, id]) => media[id] && el.isConnected && renderThumb(el, media[id])));
+  if (thumbs[0][0].isConnected) credit.hidden = !shown.includes('everkinetic');
+}
+
 // Opens the library sheet. Resolves with the picked library row, or null when the sheet is closed.
-// A swap (`current`) starts with exercises for the same main muscle (`muscle`); typing searches the whole library.
-export async function pickExercise({ isGym, taken, current = null, muscle = '' }) {
+// A swap (`current`) starts with what fits best instead; typing searches the whole library.
+export async function pickExercise({ isGym, taken, session, current = null }) {
   await loadTemplates();
   return new Promise((resolve) => {
     let picked = null;
@@ -43,20 +62,25 @@ export async function pickExercise({ isGym, taken, current = null, muscle = '' }
     const options = $(sheet, '[data-region="pick-options"]');
     const kind = isGym ? 'strength' : 'mobility';
 
-    const show = async (query) => {
-      const rows = (await api.searchExercises(query)).filter((r) => !taken.has(r.id) && (isGym || r.kind === 'mobility')).slice(0, 12);
-      intro.textContent = rows.length ? '' : 'Nothing found. Try another word.';
-      renderList(options, 'tpl-pick-option', rows.map((r) => ({
-        ...r, meta: [(r.primary ?? []).slice(0, 2).join(', '), r.equipment || 'Bodyweight'].filter(Boolean).join(' · '),
-      })), (button, r) => button.addEventListener('click', () => { picked = r; close(); }));
+    let asked = 0;
+    const show = async (find) => {
+      asked += 1;
+      const mine = asked;
+      const found = await find();
+      if (mine !== asked) return; // a newer search is on its way
+      const rows = found.filter((r) => !taken.has(r.id) && (isGym || r.kind === 'mobility')).slice(0, 12);
+      intro.hidden = rows.length > 0;
+      renderPickRows(sheet, options, rows, (r) => { picked = r; close(); });
     };
 
-    const start = muscle ? { muscle, kind } : { kind };
+    const any = () => api.searchExercises({ kind });
+    const start = current ? async () => { const best = await api.getSwaps(session.id, current.id).catch(() => []); return best.length ? best : any(); } : any;
     const input = $(sheet, '[data-input="q"]');
     let wait;
     input.addEventListener('input', () => {
       clearTimeout(wait);
-      wait = setTimeout(() => show(input.value.trim() ? { q: input.value.trim(), kind: isGym ? '' : kind } : start), 250);
+      const q = input.value.trim();
+      wait = setTimeout(() => show(q ? () => api.searchExercises({ q, kind: isGym ? '' : kind }) : start), 250);
     });
     show(start);
   });

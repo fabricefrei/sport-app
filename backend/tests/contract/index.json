@@ -4,6 +4,7 @@
   "GET /api/plan/week": "get_plan_week.json",
   "GET /api/plan/week?offset=1": "get_plan_week_offset_1.json",
   "GET /api/sessions/gym-full": "get_sessions_gym-full.json",
+  "GET /api/sessions/gym-full/swaps/squat": "get_sessions_gym-full_swaps_squat.json",
   "GET /api/sessions/stretch-sun": "get_sessions_stretch-sun.json",
   "GET /api/sessions/gym-full/result": "get_sessions_gym-full_result.json",
   "GET /api/workouts/run-vo2": "get_workouts_run-vo2.json",

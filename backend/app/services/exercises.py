@@ -4,10 +4,10 @@ from typing import Any
 from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.orm import Session
 
-from app.models import Exercise, Metric, PlannedSession, SetLog, User
+from app.models import Exercise, GymMissingEquipment, Metric, PlannedSession, SetLog, User
 from app.services import fmt
-from app.services.library import MUSCLES, set_muscles
-from app.services.plan import NotFound
+from app.services.library import MUSCLES, set_muscles, swap_options
+from app.services.plan import NotFound, find_session
 from app.services.training import Conflict
 
 
@@ -78,6 +78,24 @@ def all_media_view(db: Session, slugs: list[str] | None = None, user: User | Non
     return {e.slug: {k: v for k, v in media_of(e).items() if k != "instructions"} for e in db.scalars(query)}
 
 
+def row_of(e: Exercise) -> dict[str, Any]:
+    """One exercise in a list to pick from."""
+    return {"id": e.slug, "name": e.name, "kind": e.kind, "category": e.category, "logging": e.logging,
+            "sides": e.sides, "pattern": e.pattern, "level": e.level, "primary": e.primary_muscles,
+            "equipment": e.equipment, "drawing": bool(e.everkinetic_id or e.rig), "video": bool(e.video),
+            "own": e.owner_id is not None}
+
+
+def swaps(db: Session, user: User, session_slug: str, slug: str) -> list[dict[str, Any]]:
+    """What to do instead of an exercise of this session, the closest first: only what the session's gym has, and
+    nothing the session already holds."""
+    s = find_session(db, user, session_slug)
+    missing = set(db.scalars(select(GymMissingEquipment.item).where(
+        GymMissingEquipment.user_id == user.id, GymMissingEquipment.gym_id == s.gym_id)))
+    taken = [x["id"] for x in s.content.get("exercises", [])]
+    return [row_of(e) for e in swap_options(db, get_exercise(db, slug, user), missing, user.id, taken)]
+
+
 def search(db: Session, q: str = "", muscle: str = "", kind: str = "", limit: int = 40, category: str = "",
            pattern: str = "", equipment: str = "", video: bool = False, user_id: int | None = None) -> list[dict[str, Any]]:
     """Library search by words in the name, main muscle, kind, category, movement pattern, equipment ("none" for
@@ -99,11 +117,7 @@ def search(db: Session, q: str = "", muscle: str = "", kind: str = "", limit: in
         query = query.where(Exercise.equipment == ("" if equipment == "none" else equipment))
     if video:
         query = query.where(Exercise.video.is_not(None))
-    return [{"id": e.slug, "name": e.name, "kind": e.kind, "category": e.category, "logging": e.logging,
-             "sides": e.sides, "pattern": e.pattern, "level": e.level, "primary": e.primary_muscles,
-             "equipment": e.equipment, "drawing": bool(e.everkinetic_id or e.rig), "video": bool(e.video),
-             "own": e.owner_id is not None}
-            for e in db.scalars(query.limit(limit))]
+    return [row_of(e) for e in db.scalars(query.limit(limit))]
 
 
 # ---- the user's own exercises ------------------------------------------------------------------------------

@@ -61,7 +61,7 @@ export async function init(root, params) {
   add.hidden = !editable;
   $(root, '[data-region="add-label"]').textContent = isGym ? 'Add exercise' : 'Add stretch';
   add.addEventListener('click', async () => {
-    const row = await pickExercise({ isGym, taken: new Set(session.exercises.map((x) => x.id)) });
+    const row = await pickExercise({ isGym, session, taken: new Set(session.exercises.map((x) => x.id)) });
     if (!row || !root.isConnected) return;
     session.exercises = [...session.exercises, entryFor(row)];
     const ok = await savePlan();

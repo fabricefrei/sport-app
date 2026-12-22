@@ -1,0 +1,20 @@
+[
+  {
+    "id": "hack-squat-machine",
+    "name": "Hack squat machine",
+    "kind": "strength",
+    "category": "strength",
+    "logging": "weight_reps",
+    "sides": "both",
+    "pattern": "squat",
+    "level": "beginner",
+    "primary": [
+      "quadriceps",
+      "glutes"
+    ],
+    "equipment": "Hack squat machine",
+    "drawing": true,
+    "video": false,
+    "own": false
+  }
+]

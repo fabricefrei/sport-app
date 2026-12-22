@@ -304,7 +304,7 @@ export async function renderGymList(view) {
     });
     showMore();
     $(el, '[data-field="why"]').hidden = !ex.why;
-    $(el, '[data-action="swap"]').addEventListener('click', () => openSwap({ exercise: planned, session, enqueue, media,
+    $(el, '[data-action="swap"]').addEventListener('click', () => openSwap({ exercise: planned, session, enqueue,
       onSwapped: () => { sets.delete(ex.id); return view.redraw(ex.id); } })); // the weights planned for the first one do not count
 
     const addSet = $(el, '[data-action="add-set"]');

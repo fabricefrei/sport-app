@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { CATEGORY, LEVEL, PATTERN, capital } from '../utils/exercise-info.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
@@ -19,39 +20,51 @@ export async function init(root, params) {
   showUnlisted(root);
 }
 
-function browse(root, rows) {
-  const filter = { q: '', category: '', muscle: '', pattern: '', equipment: '', video: false, own: false };
+const NO_FILTER = { muscle: '', pattern: '', equipment: '', video: false, own: false };
 
-  const options = (region, values, label) => {
-    const select = $(root, `[data-region="${region}"]`);
-    values.forEach((value) => select.append(new Option(label(value), value)));
-    select.addEventListener('change', () => { filter[region] = select.value; render(); });
-  };
-  options('muscle', [...new Set(rows.map((r) => r.primary[0]).filter(Boolean))].sort(), capital);
-  options('pattern', Object.keys(PATTERN), (p) => PATTERN[p]);
-  options('equipment', ['none', ...[...new Set(rows.map((r) => r.equipment).filter(Boolean))].sort()],
-    (e) => (e === 'none' ? 'None (body weight)' : e));
+function browse(root, rows) {
+  const filter = { q: '', category: '', ...NO_FILTER };
+  const kitName = (e) => (e === 'none' ? 'Body weight' : e);
+  const nameOf = { muscle: capital, pattern: (p) => PATTERN[p], equipment: kitName, video: () => 'With a video', own: () => 'Yours' };
 
   $(root, '[data-region="q"]').addEventListener('input', (event) => { filter.q = event.target.value.trim().toLowerCase(); render(); });
   $$(root, '[data-category]').forEach((chip) => chip.addEventListener('click', () => {
     filter.category = chip.dataset.category;
-    $$(root, '[data-category]').forEach((c) => {
-      c.classList.toggle('is-selected', c === chip);
-      c.setAttribute('aria-pressed', String(c === chip));
-    });
+    $$(root, '[data-category]').forEach((c) => press(c, c === chip));
     render();
   }));
-  ['video', 'own'].forEach((key) => {
-    const chip = $(root, `[data-action="${key}"]`);
-    chip.hidden = key === 'own' && !rows.some((r) => r.own);
-    chip.addEventListener('click', () => {
-      filter[key] = !filter[key];
-      chip.classList.toggle('is-selected', filter[key]);
-      chip.setAttribute('aria-pressed', String(filter[key]));
-      render();
-    });
-  });
+  $(root, '[data-action="filters"]').addEventListener('click', openFilters);
 
+  function openFilters() {
+    const { root: sheet } = openSheet('tpl-filter-sheet');
+    const values = {
+      muscle: [...new Set(rows.map((r) => r.primary[0]).filter(Boolean))].sort(),
+      pattern: Object.keys(PATTERN),
+      equipment: ['none', ...[...new Set(rows.map((r) => r.equipment).filter(Boolean))].sort()],
+    };
+    const selects = $$(sheet, '[data-filter]');
+    const toggles = $$(sheet, '[data-toggle]');
+    const show = () => {
+      selects.forEach((select) => { select.value = filter[select.dataset.filter]; });
+      toggles.forEach((chip) => press(chip, filter[chip.dataset.toggle]));
+      const n = render();
+      $(sheet, '[data-region="show"]').textContent = n === 1 ? 'Show 1 exercise' : `Show ${n} exercises`;
+    };
+    selects.forEach((select) => {
+      const key = select.dataset.filter;
+      select.append(...values[key].map((value) => new Option(nameOf[key](value), value)));
+      select.addEventListener('change', () => { filter[key] = select.value; show(); });
+    });
+    toggles.forEach((chip) => {
+      const key = chip.dataset.toggle;
+      chip.hidden = key === 'own' && !rows.some((r) => r.own);
+      chip.addEventListener('click', () => { filter[key] = !filter[key]; show(); });
+    });
+    $(sheet, '[data-action="clear"]').addEventListener('click', () => { Object.assign(filter, NO_FILTER); show(); });
+    show();
+  }
+
+  // Lists what fits and says how many.
   function render() {
     const words = filter.q.split(/\s+/).filter(Boolean);
     const shown = rows.filter((r) => (!filter.category || r.category === filter.category)
@@ -73,8 +86,23 @@ function browse(root, rows) {
     });
     fill(root, { count: `${shown.length} of ${rows.length} exercises` });
     $(root, '[data-region="empty"]').hidden = shown.length > 0;
+
+    const set = Object.keys(NO_FILTER).filter((key) => filter[key]);
+    renderList($(root, '[data-region="set"]'), 'tpl-filter-set', set.map((key) => ({ key, label: nameOf[key](filter[key]) })), (chip, { key, label }) => {
+      chip.setAttribute('aria-label', `Remove filter: ${label}`);
+      chip.addEventListener('click', () => { filter[key] = NO_FILTER[key]; render(); });
+    });
+    const badge = $(root, '[data-region="filter-count"]');
+    badge.hidden = !set.length;
+    badge.textContent = set.length;
+    return shown.length;
   }
   render();
+}
+
+function press(chip, on) {
+  chip.classList.toggle('is-selected', on);
+  chip.setAttribute('aria-pressed', String(on));
 }
 
 // Only the first account gets the list; the others get a 409 and see nothing.

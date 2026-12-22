@@ -138,7 +138,8 @@
     </div>
     <div class="swap" data-region="search" hidden>
       <input class="input" id="swap-q" type="search" placeholder="Search, or type what you did" aria-label="Search the library, or type what you did instead">
-      <ul class="swap__results" data-region="results"></ul>
+      <ul class="pick-list" data-region="results"></ul>
+      <p class="card__meta" data-region="credit" hidden>Drawings: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic, CC BY-SA 4.0</a></p>
       <button class="btn btn--block" type="button" data-action="own-words" hidden></button>
     </div>
     <label class="swap-missing">
@@ -146,8 +147,4 @@
       <span data-field="missingLabel"></span>
     </label>
   </div>
-</template>
-
-<template id="tpl-swap-row">
-  <li><button class="swap__row" type="button"><strong data-field="name"></strong><span class="card__meta" data-field="meta"></span></button></li>
 </template>

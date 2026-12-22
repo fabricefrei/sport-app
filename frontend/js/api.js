@@ -154,6 +154,8 @@ export const api = {
   getAllExerciseMedia: (ids = []) => get(`/exercises/media${ids.length ? `?ids=${ids.map(id).join(',')}` : ''}`),
   // Library search: { q, muscle, kind } → [{ id, name, kind, primary, equipment, drawing }]
   searchExercises: (query = {}) => get(`/exercises?${new URLSearchParams(query)}`),
+  // What to do instead of an exercise of this session, the closest first, with equipment its gym has: rows as above
+  getSwaps: (sessionId, exerciseId) => get(`/sessions/${id(sessionId)}/swaps/${id(exerciseId)}`),
   // Own exercises (only this account sees them): { name, category, logging, sides, pattern, equipment, primary,
   // secondary, what, how }. Deleting one that is in a plan or a log hides it instead.
   createExercise: (body) => post('/exercises', body),

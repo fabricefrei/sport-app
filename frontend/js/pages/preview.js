@@ -173,8 +173,7 @@ export async function init(root, params) {
   // Library sheet: add an exercise, or swap one for another (it keeps the sets of the one it replaces).
   const pick = async ({ replace = -1 } = {}) => {
     const current = replace >= 0 ? exercises[replace] : null;
-    const row = await pickExercise({ isGym, taken: new Set(exercises.map((x) => x.id)), current,
-      muscle: current ? (media[current.id]?.primary ?? [])[0] ?? '' : '' });
+    const row = await pickExercise({ isGym, taken: new Set(exercises.map((x) => x.id)), session, current });
     if (!row || !root.isConnected) return;
     const added = entryFor(row, current);
     if (replace >= 0) exercises = exercises.map((x, i) => (i === replace ? added : x));
