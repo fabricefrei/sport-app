@@ -2,6 +2,9 @@
 // delete entries. Fully optional: without entries the card only explains what it is for.
 import { api } from '../api.js';
 import { openSheet } from './sheet.js';
+import { askTwice } from './ask-twice.js';
+import { busy } from './busy.js';
+import { showToast } from './toast.js';
 import { $, fill, renderList } from '../utils/dom.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -116,10 +119,17 @@ function openEditor(card, state) {
         cancel.hidden = false;
         kg.focus();
       });
-      $(row, '[data-action="delete"]').addEventListener('click', async () => {
+      // Asks on the same button (X5); Undo puts the entry back with its day.
+      askTwice($(row, '[data-action="delete"]'), async () => {
         try {
           update(await api.deleteBodyWeight(entry.id));
           if (editing === entry.id) reset();
+          showToast(`Deleted ${kgText(entry.kg)}.`, {
+            action: 'Undo',
+            onAction: async () => {
+              try { update(await api.addBodyWeight({ kg: entry.kg, date: entry.date })); } catch { showToast('Could not put it back.'); }
+            },
+          });
         } catch (err) {
           error.textContent = err.detail ?? 'Could not delete that entry.';
           error.hidden = false;
@@ -139,7 +149,7 @@ function openEditor(card, state) {
     }
     const entry = { kg: value, date: date.value || todayIso() };
     try {
-      update(await (editing ? api.updateBodyWeight(editing, entry) : api.addBodyWeight(entry)));
+      update(await busy(submit, () => (editing ? api.updateBodyWeight(editing, entry) : api.addBodyWeight(entry)), { done: 'Saved' }));
       reset();
     } catch (err) {
       error.textContent = err.detail ?? 'Could not save that. Try again.';

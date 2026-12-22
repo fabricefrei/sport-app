@@ -81,8 +81,11 @@ a.exercise-card__name:hover { text-decoration-color: var(--accent); color: var(-
 .session__count { font-size: var(--fs-xs); color: var(--muted); }
 .session__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--line); }
 .session__bar-fill { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
-.session__controls .session__stop { border: 1.5px solid currentColor; border-radius: 50%; width: 40px; height: 40px; min-height: 40px; padding: 0; }
+.session__controls .session__stop { background: var(--btn-soft); width: 40px; height: 40px; min-height: 40px; padding: 0; flex: none; }
 .session__controls .session__stop svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+/* X5: Stop asks on itself; while it asks it takes the whole strip and Finish steps aside. */
+.session__controls .session__stop.is-asking { background: var(--danger); color: var(--on-accent); flex: 1; width: auto; padding: 0 var(--s-4); font-size: var(--fs-sm); }
+.session__controls:has(.session__stop.is-asking) :is(.session__status, .session__finish) { display: none; }
 .session__finish { flex: none; }
 
 @media (max-width: 820px) {
@@ -91,7 +94,6 @@ a.exercise-card__name:hover { text-decoration-color: var(--accent); color: var(-
 }
 
 .session__stop { color: var(--danger, var(--warn)); }
-.session__discard { color: var(--danger, var(--warn)); border-color: currentColor; }
 
 /* Quiet links at the bottom of an open exercise instead of a row of boxed buttons */
 .exercise-card__links { display: flex; justify-content: space-between; gap: var(--s-3); }

@@ -1,5 +1,6 @@
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
+import { askTwice } from '../components/ask-twice.js';
 import { setActiveGym } from '../state.js';
 import { $, renderList } from '../utils/dom.js';
 
@@ -12,13 +13,8 @@ export async function init(root) {
     const active = gym.active;
     $(el, '.gym__full').hidden = gym.missing.length > 0;
     const remove = $(el, '[data-action="remove"]');
-    // Removing asks once more on the same button, so a slip of the thumb does nothing.
-    remove.addEventListener('click', async () => {
-      if (remove.dataset.armed !== 'yes') {
-        remove.dataset.armed = 'yes';
-        remove.textContent = 'Tap again to remove';
-        return;
-      }
+    // Removing asks on the same button (X5), so a slip of the thumb does nothing.
+    askTwice(remove, async () => {
       try {
         gyms = await api.removeGym(gym.id);
       } catch (error) {

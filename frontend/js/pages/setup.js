@@ -2,6 +2,7 @@
 // with the coach, or in manual mode from Today); opened from Me to change either. With the coach on, saving opens the coach, who first says what it
 // understood and suggests a weekly approach; the week is planned once the user applies it.
 import { api } from '../api.js';
+import { busy } from '../components/busy.js';
 import { state } from '../state.js';
 import { $, fill, renderList } from '../utils/dom.js';
 
@@ -58,16 +59,14 @@ export async function init(root) {
     error.textContent = problem;
     if (problem) return;
 
-    save.disabled = true;
-    save.textContent = 'Saving…';
     try {
-      await api.saveProfile(statement);
-      await api.saveAvailability(chosen);
-      const gym = $(root, '#setup-gym').value.trim();
-      if (gym && !gyms.length) await api.addGym(gym);
+      await busy(save, async () => {
+        await api.saveProfile(statement);
+        await api.saveAvailability(chosen);
+        const gym = $(root, '#setup-gym').value.trim();
+        if (gym && !gyms.length) await api.addGym(gym);
+      }, { done: 'Saved' });
     } catch (e) {
-      save.disabled = false;
-      save.textContent = saveLabel;
       error.hidden = false;
       error.textContent = e.message || 'Could not save. Try again.';
       return;

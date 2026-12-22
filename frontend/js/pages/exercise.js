@@ -1,5 +1,6 @@
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
+import { askTwice } from '../components/ask-twice.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
 import { renderExerciseVisual } from '../components/exercise-visual.js';
 import { $, fill, renderList } from '../utils/dom.js';
@@ -48,12 +49,7 @@ export async function init(root, params) {
     $(root, '[data-region="own-actions"]').hidden = false;
     $(root, '[data-region="edit-own"]').href = `#/exercises/edit/${encodeURIComponent(id)}`;
     const remove = $(root, '[data-action="delete-own"]');
-    remove.addEventListener('click', async () => {
-      if (remove.dataset.armed !== 'yes') {
-        remove.dataset.armed = 'yes';
-        remove.textContent = 'Tap again to remove';
-        return;
-      }
+    askTwice(remove, async () => {
       try {
         await api.deleteExercise(id);
         location.hash = '#/exercises';

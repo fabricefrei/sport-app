@@ -1,9 +1,11 @@
 import { api } from '../api.js';
 import { state } from '../state.js';
-import { startActive, saveTicked, clearActive, elapsed, getActive } from '../active-session.js';
+import { startActive, saveTicked, clearActive, elapsed, getActive, resumeActive } from '../active-session.js';
 import { pickExercise, entryFor, perSet, planBody } from '../components/exercise-picker.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
+import { askTwice } from '../components/ask-twice.js';
+import { busy } from '../components/busy.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 import { formatWeight, setsText } from '../utils/format.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
@@ -98,19 +100,26 @@ export async function init(root, params) {
   updateProgress(root);
   startTimer(root, active);
 
-  $(root, '[data-action="stop"]').addEventListener('click', () => {
-    const sheet = openSheet('tpl-stop-sheet');
-    $(sheet.root, '[data-action="discard"]').addEventListener('click', async () => {
-      sheet.close();
-      clearInterval(timerHandle);
-      try {
-        await enqueue(() => api.stopSession(session.id));
-      } catch { /* already finished or gone: nothing left to discard */ }
-      clearActive();
-      showToast('Session stopped. Nothing was recorded.');
-      location.hash = '#/today';
+  // Stop asks on itself (X5). Stopping then waits a few seconds behind Undo before the server discards anything.
+  askTwice($(root, '[data-action="stop"]'), () => {
+    clearInterval(timerHandle);
+    const kept = getActive();
+    clearActive();
+    let undone = false;
+    const discard = setTimeout(() => {
+      if (!undone) enqueue(() => api.stopSession(session.id)).catch(() => { /* already finished or gone */ });
+    }, 6500);
+    showToast('Session stopped. Nothing was recorded.', {
+      action: 'Undo',
+      onAction: () => {
+        undone = true;
+        clearTimeout(discard);
+        if (kept) resumeActive(kept);
+        location.hash = `#/session/${session.id}`;
+      },
     });
-  });
+    location.hash = '#/today';
+  }, { question: 'Tap again to stop' });
 
   $(root, '#gym-select').addEventListener('change', async (event) => {
     const gym = gyms.find((g) => g.id === event.target.value);
@@ -123,20 +132,18 @@ export async function init(root, params) {
 
   $(root, '[data-action="finish"]').addEventListener('click', async (event) => {
     const button = event.currentTarget;
-    button.disabled = true;
     try {
       // Mobility has no timer worth recording: the server then uses the planned minutes.
       const durationSeconds = isGym ? Math.round((Date.now() - active.startedAt) / 1000) : undefined;
-      await enqueue(() => api.finishSession(session.id, { durationSeconds }));
+      await busy(button, () => enqueue(() => api.finishSession(session.id, { durationSeconds })), { done: 'Saved' });
     } catch {
-      button.disabled = false;
       showToast('Could not save the session. Try again.');
       return;
     }
     clearInterval(timerHandle);
     clearActive();
     showToast(state.aiMode === 'manual' ? 'Session saved. Set next week’s weights in the plan when you like.' : 'Session saved. The coach sets next week’s weights from what you logged.');
-    setTimeout(() => { location.hash = isGym ? `#/done/${session.id}` : '#/today'; }, 900);
+    location.hash = isGym ? `#/done/${session.id}` : '#/today';
   });
 }
 

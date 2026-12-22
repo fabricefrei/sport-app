@@ -1,23 +1,55 @@
 /* Reusable components: buttons, cards, chips, forms, sheet, toast. */
 
-/* Buttons */
+/* Buttons (owner's picks of 2026-12-21, codes A1 T3 C2 R2 G3 D3 X5 Z1): one capsule shape for everything you tap,
+   one filled main button per screen in the theme colour, every other button a quiet grey (white on the gradient
+   hero card), and a risky one grey with red text. Pressed, a button sinks and springs back; the main ones also
+   buzz briefly on Android (components/press.js). */
 .btn {
+  --btn-soft: color-mix(in srgb, var(--text) 7%, var(--surface));
+  position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
-  min-height: var(--tap); padding: 0 var(--s-4);
-  border: 1px solid var(--line); border-radius: var(--radius-sm);
-  background: var(--surface); color: var(--text);
+  min-height: var(--tap); padding: 0 18px;
+  border: 0; border-radius: 999px;
+  background: var(--btn-soft); color: var(--text);
   font-weight: 600; font-size: var(--fs-sm);
   text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1), background-color 0.2s, color 0.2s;
 }
-.btn:hover { background: var(--surface-2); color: var(--text); }
+.btn:hover { background: color-mix(in srgb, var(--text) 11%, var(--surface)); color: var(--text); }
+.btn:active:not(:disabled) { scale: 0.94; transition: scale 0.08s ease-out, background-color 0.2s, color 0.2s; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.btn--primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn--primary { background: var(--accent); color: var(--on-accent); }
 .btn--primary:hover { background: var(--accent-strong); color: var(--on-accent); }
-.btn--ghost { background: transparent; border-color: transparent; color: var(--accent-strong); }
-.btn--ghost:hover { background: var(--accent-weak); }
+/* G3: the one main button of a screen (full width) is a little taller; every other button stays 44 px. */
+.btn--primary.btn--block { min-height: 50px; font-size: var(--fs-md); }
+.btn--ghost { background: transparent; color: var(--accent-strong); }
+.btn--ghost:hover { background: var(--btn-soft); color: var(--accent-strong); }
 .btn--block { width: 100%; }
 .btn--small { min-height: 36px; padding: 0 var(--s-3); }
 .btn--icon { width: var(--tap); padding: 0; }
+.btn--small.btn--icon { width: 36px; }
+/* On the gradient hero card a quiet button is white, so it still reads as a button. */
+.hero .btn:not(.btn--primary):not(.btn--ghost) { background: var(--surface); }
+@media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { scale: 1; } }
+
+/* Z1: while a button's job runs it shows a small spinner, then a tick for a moment (components/busy.js). */
+.btn.is-busy, .btn.is-done { pointer-events: none; }
+.btn__spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: btn-spin 0.7s linear infinite; }
+@keyframes btn-spin { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .btn__spin { animation-duration: 2s; } }
+
+/* X5: a risky button asks on itself (components/ask-twice.js). The first tap turns it red with its question and a
+   thin line that runs down the 3 seconds; a second tap does it; otherwise it springs back. */
+.btn.is-asking { background: var(--danger); color: var(--on-accent); }
+.btn.is-asking:hover { background: var(--danger); color: var(--on-accent); }
+.btn__ask-line {
+  position: absolute; left: 18px; right: 18px; bottom: 5px; height: 2.5px; border-radius: 2px;
+  background: currentColor; opacity: 0.75; transform-origin: left; animation: ask-line 3s linear forwards;
+}
+@keyframes ask-line { to { scale: 0 1; } }
 
 /* Cards */
 .card {
@@ -283,8 +315,9 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .lf .lf-line { fill: none; stroke-width: 1.3; }
 .lf .lf-hem { stroke-width: 1.7; }
 .lf .lf-patch { fill: var(--line-art-paper); stroke: none; }
-.btn--danger { background: transparent; border-color: var(--danger); color: var(--danger); }
-.btn--danger:hover { background: var(--danger); color: var(--on-accent); }
+/* C2: risky buttons are quiet grey with red text; the red only fills when they ask (X5). */
+.btn--danger { color: var(--danger); }
+.btn--danger:hover { color: var(--danger); }
 
 /* Stepper: minus / value / plus (js/components/stepper.js) */
 .stepper {
@@ -317,7 +350,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 }
 .hero__title { font-family: var(--font-display, var(--font)); font-size: var(--fs-xl); font-weight: 750; line-height: 1.15; }
 .hero__meta { font-size: var(--fs-sm); color: var(--muted); }
-.hero .btn--primary { width: 100%; border-radius: var(--radius-inner); }
+.hero .btn--primary { width: 100%; }
 .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .icon--sm { width: 16px; height: 16px; }
 .icon--lg { width: 26px; height: 26px; }

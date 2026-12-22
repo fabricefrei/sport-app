@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { busy } from '../components/busy.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
 import { $, fill, renderList } from '../utils/dom.js';
@@ -85,13 +86,12 @@ export async function init(root, params) {
     $(root, '#done-minutes').value = total;
     $(root, '[data-action="mark-done"]').addEventListener('click', async (event) => {
       const number = (selector) => Number($(root, selector).value) || undefined;
-      event.currentTarget.disabled = true;
+      const button = event.currentTarget;
       try {
-        await api.markWorkoutDone(w.id, { minutes: number('#done-minutes'), distanceKm: number('#done-km'), avgHr: number('#done-hr') });
+        await busy(button, () => api.markWorkoutDone(w.id, { minutes: number('#done-minutes'), distanceKm: number('#done-km'), avgHr: number('#done-hr') }));
         showToast('Marked as done.');
         refresh();
       } catch (error) {
-        event.currentTarget.disabled = false;
         showToast(error.message);
       }
     });
@@ -178,13 +178,12 @@ function setupEdit(root, w, refresh) {
   });
   $(root, '[data-action="edit-cancel"]').addEventListener('click', () => toggle(false));
   $(root, '[data-action="edit-save"]').addEventListener('click', async (event) => {
-    event.currentTarget.disabled = true;
+    const button = event.currentTarget;
     try {
-      await api.editWorkout(w.id, toSteps(blocks));
+      await busy(button, () => api.editWorkout(w.id, toSteps(blocks)), { done: 'Saved' });
       showToast('Workout changed.');
       refresh();
     } catch (error) {
-      event.currentTarget.disabled = false;
       showToast(error.message);
     }
   });
