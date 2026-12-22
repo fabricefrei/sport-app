@@ -111,6 +111,7 @@ export function dayPanel(list, panel, week, openDay) {
     panel.replaceChildren(dayBlock(day, real, { notes, label: day.today ? `Today, ${day.day} ${day.date}` : `${day.day} ${day.date}` }));
   };
   renderCircles(list, week, show);
+  list.querySelectorAll('.timeline__circle-btn').forEach((b, i) => { b.dataset.keep = `day-${i}`; }); // router.js
   const at = week.days.findIndex((d) => d.id === openDay);
   if (at >= 0) show(at);
 }

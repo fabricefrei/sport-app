@@ -43,10 +43,33 @@ def log_view(db: Session, user: User, slug: str) -> dict[str, Any]:
     """What is logged so far, so a reloaded session screen can show it again."""
     s = find_session(db, user, slug)
     return {
+        # `exercise` is the planned one the set stands for, `done` the one lifted (null: typed by name in a swap)
         "sets": [{"exercise": log.planned_exercise_slug, "set": log.set_number, "weight": log.weight,
-                  "reps": log.reps} for log in _logs(db, user, s)],
+                  "reps": log.reps, "done": log.exercise_slug} for log in _logs(db, user, s)],
         "swaps": {k: v["name"] for k, v in s.content.get("swaps", {}).items()},
+        "swapped": _swapped_view(db, user, s),
     }
+
+
+def _swapped_view(db: Session, user: User, s: PlannedSession) -> dict[str, Any]:
+    """What the session screen needs to log the exercise really done: its muscles by id, kg or not (`load` as in the
+    session, "free" for one typed by name: a weight is possible, not needed), seconds for a hold, the last weight."""
+    swaps = s.content.get("swaps", {})
+    if not swaps:
+        return {}
+    from app.services import planning  # late: it imports this module
+
+    library = {e.slug: e for e in db.scalars(select(Exercise).where(
+        Exercise.slug.in_([v["slug"] for v in swaps.values() if v["slug"]])))}
+    lifts = planning.last_lifts(db, user)
+    out = {}
+    for planned, v in swaps.items():
+        e = library.get(v["slug"])
+        seconds = planning.hold_seconds(e, None, None) if e else None
+        load = "free" if e is None else planning.load_kind(e, {"seconds": seconds})
+        out[planned] = {"id": e.slug if e else None, "name": v["name"], "load": load, "seconds": seconds,
+                        "weight": (lifts.get(v["slug"]) or {}).get("top") or None}
+    return out
 
 
 def log_set(db: Session, user: User, slug: str, exercise: str, set_number: int, weight: float, reps: int) -> dict[str, Any]:
@@ -124,8 +147,15 @@ def _name_of(db: Session, log: SetLog, names: dict[str, str]) -> str:
 
 
 def _highlights(db: Session, user: User, s: PlannedSession, logs: list[SetLog]) -> list[dict[str, Any]]:
-    names = {e.slug: e.name for e in db.scalars(select(Exercise))}
+    library = {e.slug: e for e in db.scalars(select(Exercise))}
+    names = {slug: e.name for slug, e in library.items()}
     holds = {x["id"] for x in (s.content or {}).get("exercises", []) if x.get("seconds")}
+
+    def timed(log: SetLog) -> bool:  # a swapped exercise counts by what was done, not by what was planned
+        if log.exercise_slug != log.planned_exercise_slug and log.exercise_slug in library:
+            return library[log.exercise_slug].logging == "seconds"
+        return (log.planned_exercise_slug or log.exercise_slug) in holds
+
     groups: dict[str, list[SetLog]] = {}
     for log in logs:
         groups.setdefault(log.planned_exercise_slug or log.exercise_slug or "", []).append(log)
@@ -141,7 +171,7 @@ def _highlights(db: Session, user: User, s: PlannedSession, logs: list[SetLog]) 
         weights = {g.weight or 0 for g in group}
         reps = ", ".join(str(g.reps or 0) for g in group)
         if weights == {0}:  # bodyweight or a hold: no "0 kg"
-            title = f"{name} {reps} s" if (group[0].planned_exercise_slug or group[0].exercise_slug) in holds else f"{name} × {reps}"
+            title = f"{name} {reps} s" if timed(group[0]) else f"{name} × {reps}"
         elif len(weights) == 1:
             title = f"{name} {plus}{fmt.number(group[0].weight or 0)} kg × {reps}"
         else:

@@ -1,6 +1,8 @@
 // How the tab pages feel while they scroll (scrolling round, picked by the owner on 2026-12-21: T12 R1 B1 A1 E1 Z2 W0).
 // - The page header is an island at the top (css: .island-head). It gets flatter and narrower as the page scrolls:
-//   --q on <html> goes from 0 to 1 over the first 90 px, eased so it follows the finger softly, never in steps.
+//   --q on the header goes from 0 to 1 over the first 90 px, eased so it follows the finger softly, never in steps.
+//   Only the header carries it and only drawing follows from it (layout.css): on <html> every scrolled frame styled
+//   and laid out the whole page again.
 // - Each tab remembers where it was scrolled to (router.js); tapping the tab you are on goes back to the top.
 // - Pulling the top of a tab page down refreshes it and asks Garmin for new recordings, if Garmin is connected.
 // Sticky day labels, soft edges and cards gliding in are CSS only (layout.css, components.css).
@@ -19,6 +21,9 @@ export function initScrollFeel() {
   pullToRefresh();
 }
 
+// The header takes the size that fits the scroll position at once (another screen came into view).
+export let snapIsland = () => {};
+
 function islandFollowsScroll() {
   let target = 0;
   let now = 0;
@@ -26,7 +31,7 @@ function islandFollowsScroll() {
   let last = 0;
   const paint = () => {
     const e = now < 0.5 ? 2 * now * now : 1 - ((-2 * now + 2) ** 2) / 2; // ease in and out
-    root.style.setProperty('--q', e.toFixed(4));
+    document.querySelector('#view .island-head')?.style.setProperty('--q', e.toFixed(3));
   };
   const step = (t) => {
     const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016;
@@ -41,7 +46,10 @@ function islandFollowsScroll() {
     if (!raf) raf = requestAnimationFrame(step);
   };
   window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('hashchange', () => requestAnimationFrame(update));
+  snapIsland = () => {
+    target = now = clamp(window.scrollY / 90);
+    paint();
+  };
   update();
 }
 
@@ -62,7 +70,7 @@ function pullToRefresh() {
   const ind = document.createElement('div');
   ind.className = 'pull';
   ind.setAttribute('aria-hidden', 'true');
-  ind.innerHTML = '<span class="pull__drop"><svg class="icon"><use href="assets/icons/tabler.svg#refresh"/></svg></span><span class="pull__text"></span>';
+  ind.innerHTML = '<span class="pull__drop"><svg class="icon"><use href="#i-refresh"/></svg></span><span class="pull__text"></span>';
   document.body.append(ind);
   const text = ind.querySelector('.pull__text');
   const MARK = 80;

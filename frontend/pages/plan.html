@@ -7,7 +7,7 @@
       <h1>Plan</h1>
     </div>
     <button class="coach-icon" type="button" data-open-coach data-ai aria-label="Coach">
-      <svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#sparkles"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
     </button>
   </header>
 
@@ -18,7 +18,7 @@
     <div class="plan__blocks" data-region="blocks" aria-hidden="true"></div>
     <a class="plan__pill" href="#/program">
       <span>Goals, split and why</span>
-      <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-right"/></svg>
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>
     </a>
   </section>
 
@@ -48,7 +48,7 @@
     <div class="plan__weeks" data-region="weeks"></div>
 
     <details class="plan__earlier" data-region="earlier-box">
-      <summary><span>Earlier weeks</span><svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
+      <summary><span>Earlier weeks</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
       <div class="plan__weeks" data-region="earlier"></div>
     </details>
   </section>
@@ -63,7 +63,7 @@
   <section class="card plan__week">
     <button class="plan__week-head" type="button" aria-expanded="false">
       <span class="plan__week-text"><strong data-field="title"></strong><small data-field="meta"></small></span>
-      <svg class="icon plan__week-chev" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg>
+      <svg class="icon plan__week-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
     </button>
     <ol class="timeline__circles" data-region="circles" aria-label="Days of the week"></ol>
     <div class="plan__week-body" data-region="body" hidden>
@@ -73,10 +73,13 @@
   </section>
 </template>
 
+<!-- The place of a week that is still loading, as high as a closed week, so nothing below moves when it arrives. -->
+<template id="tpl-week-wait"><div class="card plan__week plan__week--wait" aria-hidden="true"></div></template>
+
 <template id="tpl-normal-row">
   <li><a class="lrow" href="#/program">
     <span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
     <span class="lrow__text"><span class="lrow__title" data-field="title"></span><span class="lrow__meta" data-field="meta"></span></span>
-    <svg class="icon lrow__chev" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-right"/></svg>
+    <svg class="icon lrow__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
   </a></li>
 </template>

@@ -4,6 +4,7 @@
 // (#/coach/start, from Today and Plan): while nothing is agreed the coach greets the user and offers two ways in,
 // telling it freely or answering its questions (the template behind them is ai/intake.py). Once the profile card is
 // applied, or Setup is saved (#/coach/approach), the coach suggests a weekly approach; applying it plans the week.
+import { renameAddress } from '../back-stack.js';
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { waitForPlan } from '../components/plan-job.js';
@@ -308,13 +309,13 @@ export async function init(root, params = []) {
     startEl.append(card);
     toEnd();
   }
-  if (params[0] === 'start') window.history.replaceState(null, '', '#/coach');
+  if (params[0] === 'start') renameAddress('#/coach');
 
   // Opened from another screen with a prepared message (#/coach/ask/<text>): ready to send or edit.
   if (params[0] === 'ask' && params[1]) { setInput(params[1]); input.focus(); }
   // Opened from Setup (#/coach/approach): the coach reads the goal and suggests the week before planning.
   if (params[0] === 'approach') {
-    window.history.replaceState(null, '', '#/coach'); // a reload must not ask again (`history` is the chat here)
+    renameAddress('#/coach'); // a reload must not ask again (`history` is the chat here)
     suggestApproach();
   }
 

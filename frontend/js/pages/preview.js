@@ -185,7 +185,7 @@ export async function init(root, params) {
   const start = $(root, '[data-action="start"]');
   start.textContent = isGym ? 'Start session' : 'Start stretching';
   start.addEventListener('click', async () => {
-    start.disabled = true;
+    start.classList.add('is-busy'); // no second tap
     if (timer) save();
     await writes;
     replaceWith(`#/session/${session.id}`);

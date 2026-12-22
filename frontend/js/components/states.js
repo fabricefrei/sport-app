@@ -3,7 +3,7 @@
 import { clone, fill, $ } from '../utils/dom.js';
 import { loadPartial } from '../utils/partials.js';
 
-export const icon = (el, name) => $(el, 'use').setAttribute('href', `assets/icons/tabler.svg#${name}`);
+export const icon = (el, name) => $(el, 'use').setAttribute('href', `#i-${name}`);
 
 // An empty page: the bird of the theme, a title, a line and a link. Fills `box` and shows it.
 export async function showEmpty(box, { title, text, link }) {
@@ -37,7 +37,7 @@ export function renderSteps(list, steps = []) {
     const mark = document.createElement('span');
     mark.className = 'steps__mark';
     mark.setAttribute('aria-hidden', 'true');
-    if (state === 'done') mark.innerHTML = '<svg class="icon"><use href="assets/icons/tabler.svg#check"/></svg>';
+    if (state === 'done') mark.innerHTML = '<svg class="icon"><use href="#i-check"/></svg>';
     if (state === 'now') mark.append(Object.assign(document.createElement('span'), { className: 'btn__spin' }));
     li.append(mark, label);
     return li;

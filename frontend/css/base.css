@@ -1,6 +1,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+/* What you tap answers in its own way (components/press.js, :active); no flash of the browser on top. */
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+
+.icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 body {
   margin: 0;
@@ -20,7 +23,7 @@ p { margin: 0; }
 ul, ol { margin: 0; padding: 0; }
 
 a { color: var(--accent-strong); }
-a:hover { color: var(--accent); }
+@media (hover: hover) { a:hover { color: var(--accent); } }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 

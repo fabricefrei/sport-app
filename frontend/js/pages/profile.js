@@ -1,6 +1,7 @@
 // Me: what the coach plans from. Goal and training days, own sports, focus notes; gyms, the exercise library and
 // Settings open their own screens. The program is on Plan. "What the coach sees" also lives here (#/profile/coach) but is opened from Settings › Coach.
 import { api } from '../api.js';
+import { replaceAddress } from '../back-stack.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
 import { setCoachContext, state } from '../state.js';
@@ -21,7 +22,7 @@ export async function init(root, params = []) {
     { label: 'Something hurts', text: 'Something hurts: ' },
     { label: 'Add a sport or class', text: 'I want to add a sport or class I do: ' },
   ] });
-  if (MOVED[params[0]]) { location.replace(MOVED[params[0]]); return; }
+  if (MOVED[params[0]]) { replaceAddress(MOVED[params[0]]); return; }
   const section = SECTIONS[params[0]] ? params[0] : null;
   const [profile, extra, programData, me] = await Promise.all([api.getProfile(), api.getAvailability(),
     api.getProgram().catch(() => ({ program: null })), api.getMe().catch(() => null)]);

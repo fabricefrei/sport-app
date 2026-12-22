@@ -2,7 +2,7 @@
   "program": {
     "name": "Base and VO2max",
     "weeks": 6,
-    "goal": "Raise VO2max",
+    "goals": ["Raise VO2max", "Keep strength"],
     "byYou": false,
     "weekOfBlock": 3,
     "workouts": [

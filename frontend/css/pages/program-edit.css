@@ -17,9 +17,12 @@
 .program-edit__errors ul { padding-left: var(--s-5); display: flex; flex-direction: column; gap: var(--s-1); }
 .program-edit__save { position: sticky; bottom: var(--s-3); }
 @media (max-width: 820px) {
-  /* above the tab bar (61 px, as the mini-session strip in layout.css) */
-  .program-edit__save { bottom: calc(61px + var(--s-2) + env(safe-area-inset-bottom)); }
+  /* above the tab bar and the soft edge behind it (layout.css), and above the strip of a running session */
+  .program-edit__save { bottom: calc(90px + env(safe-area-inset-bottom)); z-index: 20; }
+  .has-mini-session .program-edit__save { bottom: calc(142px + env(safe-area-inset-bottom)); }
 }
 .program-edit [hidden] { display: none; }
 .program-edit .stepper__value { min-width: 4.5ch; white-space: nowrap; }
 .program-edit .stepper__btn { width: 36px; }
+.program-edit__goal + .program-edit__goal { margin-top: var(--s-2); }
+.program-edit__add-goal { align-self: flex-start; }

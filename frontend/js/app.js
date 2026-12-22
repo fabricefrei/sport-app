@@ -11,8 +11,10 @@ import { initHealthSync } from './components/health-sync.js';
 import { initSegmented } from './components/segmented.js';
 import { initOfflineSets } from './offline-sets.js';
 import { initPageMotion } from './components/page-motion.js';
+import { loadIcons } from './utils/icons.js';
 
 loadTheme();
+const icons = loadIcons();
 initOfflineSets();
 watchKeyboard();
 initTabBar();
@@ -33,6 +35,7 @@ document.addEventListener('click', (event) => {
 });
 // The planning mode is stored on the server, so a reload keeps manual mode. Not signed in yet: the router sends you to sign in.
 try { setAiMode((await api.getAiSettings()).mode); } catch { /* shown on the next screen */ }
+await icons;
 startRouter();
 initHealthSync();
 
