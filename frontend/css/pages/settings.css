@@ -38,14 +38,6 @@
 /* Previews show each theme's own font and colours, whatever theme is active: a small bird drawn in the palette */
 .settings__choice:has(.theme-bird) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); align-items: center; }
 .settings__choice .theme-bird { grid-row: span 2; width: 56px; height: 42px; }
-.theme-bird { stroke: var(--line-art); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-.theme-bird__body { fill: var(--bird-main); }
-.theme-bird__wing { fill: var(--bird-second); }
-.theme-bird__belly { fill: var(--bird-light); }
-.theme-bird__beak { fill: var(--bird-second); }
-.theme-bird__eye-white { fill: var(--surface); stroke: none; }
-.theme-bird__eye { fill: var(--line-art); stroke: none; }
-.theme-bird__legs { fill: none; }
 [data-value="calm-green"] .theme-bird { --bird-light: var(--preview-calm-1); --bird-main: var(--preview-calm-2); --bird-second: var(--preview-calm-3); }
 
 @media (max-width: 600px) {

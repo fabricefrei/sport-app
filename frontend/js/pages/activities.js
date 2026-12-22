@@ -3,6 +3,7 @@
 import { api } from '../api.js';
 import { busy } from '../components/busy.js';
 import { swipeToDelete } from '../components/swipe-row.js';
+import { showEmpty } from '../components/states.js';
 import { showToast } from '../components/toast.js';
 import { setIcon } from '../utils/kind-icon.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
@@ -18,7 +19,14 @@ export async function init(root) {
   const leaving = new Set(); // deleted here, still within Undo: not shown again when the list is drawn anew
   const render = (filter) => {
     shown = filter;
-    $(root, '[data-region="feed-empty"]').hidden = weeks.some((w) => w.items.length);
+    const empty = $(root, '[data-region="feed-empty"]');
+    empty.hidden = true;
+    container.hidden = !weeks.some((w) => w.items.length);
+    $(root, '[data-region="filter"]').hidden = container.hidden;
+    if (!weeks.some((w) => w.items.length)) {
+      showEmpty(empty, { title: 'Your first session starts it all', link: ['Go to Training', '#/today'],
+        text: 'What you log here, Garmin recordings and uploaded files all show up in this list.' });
+    }
     renderWeeks(filter);
   };
   const renderWeeks = (filter) => renderList(container, 'tpl-feed-week', weeks, (weekEl, week) => {

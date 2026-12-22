@@ -96,3 +96,4 @@
 
 .goals__lines { overflow: hidden; }
 .goals__lines:not(.bw):has(.lines__rows:not([hidden])) { padding-bottom: 0; }
+.goals__tile.is-alone { grid-column: 1 / -1; }

@@ -144,6 +144,7 @@ export async function init(root, params) {
     stopRest();
     clearActive();
     buzz(260);
+    if (isGym) sessionStorage.setItem('sport-app-just-finished', session.id); // its summary plays once
     showToast(state.aiMode === 'manual' ? 'Session saved. Set next week’s weights in the plan when you like.' : 'Session saved. The coach sets next week’s weights from what you logged.');
     location.hash = isGym ? `#/done/${session.id}` : '#/today';
   });
