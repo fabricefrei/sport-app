@@ -1,6 +1,5 @@
-// Plan (redesign 2026-12-21): this week day by day, the program as the hero card (week n of N, the block as bars,
-// Goals, split and why), the weeks ahead as rows with seven circles that open day by day, earlier weeks folded away, and the normal week
-// the program repeats. #/plan/<offset> opens that week's row. The coach plans a week that has none, or plans again
+// Plan (lean since 2026-12-22): one card with every week as a row of seven circles that opens day by day, earlier weeks
+// folded at its end, and the program as one line with its bars (opens Your program). #/plan/<offset> opens that week's row. The coach plans a week that has none, or plans again
 // after the goal or days changed; with a program every week comes from it.
 import { api } from '../api.js';
 import { setCoachContext, state } from '../state.js';
@@ -9,14 +8,12 @@ import { openAddActivity } from '../components/add-activity.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { renderSteps } from '../components/states.js';
 import { loadWeekTemplates, renderCircles, weekDays } from '../components/week.js';
-import { setIcon } from '../utils/kind-icon.js';
-import { $, clone, fill, renderList } from '../utils/dom.js';
-import { formatDay, formatDuration, setupHint, startLink, weeksAfter } from '../utils/format.js';
+import { $, clone, fill } from '../utils/dom.js';
+import { formatDay, setupHint, startLink, weeksAfter } from '../utils/format.js';
 
 const FURTHEST = 26; // a program block is planned up front; the list reaches as far as weeks are planned
 const EARLIER = 4;
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
-const DAY_NAME = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 
 export async function init(root, params = [], { first = false } = {}) {
   setCoachContext(root, { label: 'Plan', chips: [
@@ -47,7 +44,7 @@ export async function init(root, params = [], { first = false } = {}) {
   }));
   if (!first || wanted > 0) await ahead;
   const open = rows.find((r) => r.offset === wanted) ?? rows[0];
-  open.toggle(true);
+  if (wanted > 0) open.toggle(true);
   if (wanted > 0) requestAnimationFrame(() => open.el.scrollIntoView({ block: 'start' }));
 
   // Earlier weeks load when they are opened.
@@ -62,7 +59,6 @@ export async function init(root, params = [], { first = false } = {}) {
   earlier.addEventListener('toggle', () => { if (earlier.open) loadEarlier(); });
   if (wanted < 0) { earlier.open = true; }
 
-  showNormalWeek(root, program);
   planBox(root, week, newest, manual);
 
   $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity());
@@ -87,11 +83,9 @@ function showProgram(root, program, week, manual) {
     return;
   }
   fill(box, {
-    programTag: program.ended ? 'Your program · ended' : `Your program · Week ${program.week} of ${program.weeks}`,
+    programTag: program.ended ? 'ended' : `Week ${program.week} of ${program.weeks}`,
     programName: program.name,
-    programSummary: program.summary,
   });
-  $(box, '[data-field="programSummary"]').hidden = !program.summary;
   const blocks = $(box, '[data-region="blocks"]');
   blocks.replaceChildren(...Array.from({ length: program.weeks }, (_, i) => {
     const bar = document.createElement('i');
@@ -109,13 +103,7 @@ function showProgram(root, program, week, manual) {
 // The program's week number of a week, when it lies inside the program.
 const programWeekOf = (w) => (w.block && !w.block.past && w.block.week >= 1 && w.block.week <= w.block.weeks ? w.block.week : null);
 
-const weekTitle = (w) => {
-  const o = w.offset;
-  const n = programWeekOf(w);
-  const name = o === 0 ? 'This week' : o === 1 ? 'Next week' : o === -1 ? 'Last week'
-    : n ? `Week ${n}` : o > 1 ? `In ${o} weeks` : `${-o} weeks ago`;
-  return `${name} · ${w.label}`;
-};
+const weekTitle = (w) => ({ 0: 'This week', 1: 'Next week' })[w.offset] ?? w.label;
 
 // The row of next week has its own button when it is not planned yet.
 async function planWeek(button) {
@@ -135,9 +123,9 @@ function weekRow(w) {
   const el = clone('tpl-week-row');
   const o = w.offset;
   const programWeek = programWeekOf(w);
-  const count = !w.planned ? (o === 1 ? 'Not planned yet · planned on Sunday evening' : 'Nothing planned')
-    : o > 0 ? `${w.count.total} planned` : `${w.count.done} of ${w.count.total} done`;
-  const last = programWeek && programWeek === w.block.weeks && o >= 0 ? 'last week of the program' : '';
+  const count = !w.planned ? (o === 1 ? 'Planned on Sunday evening' : 'Nothing planned')
+    : o > 0 ? '' : `${w.count.done} of ${w.count.total}`;
+  const last = programWeek && programWeek === w.block.weeks && o >= 0 ? 'last of the program' : o === 1 && w.count.total ? w.label : '';
   fill(el, { title: weekTitle(w), meta: [count, last].filter(Boolean).join(' · ') });
   if (o === 0) el.classList.add('is-now');
   const head = $(el, '.plan__week-head');
@@ -159,22 +147,6 @@ function weekRow(w) {
     planThis.addEventListener('click', () => planWeek(planThis));
   }
   return { el, offset: o, toggle };
-}
-
-// The normal week of the program, one row per workout; each opens Your program.
-function showNormalWeek(root, program) {
-  const days = program?.days?.filter((d) => d.workouts.length) ?? [];
-  $(root, '[data-region="normal-box"]').hidden = !days.length;
-  const rows = days.flatMap((d) => d.workouts.map((w) => ({
-    kind: w.kind,
-    title: `${DAY_NAME[d.day] ?? d.day} · ${w.title}`,
-    meta: [w.exercises?.length ? w.exercises.slice(0, 4).map((e) => e.name).join(', ') : w.summary, formatDuration(w.minutes)]
-      .filter(Boolean).join(' · '),
-  })));
-  renderList($(root, '[data-region="normal"]'), 'tpl-normal-row', rows, (el, r) => {
-    $(el, '.kind').classList.add(`kind--${r.kind}`);
-    setIcon($(el, '.kind'), r);
-  });
 }
 
 // The planning box: says what state this week is in, and offers the one fitting action.

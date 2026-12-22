@@ -25,37 +25,39 @@
       <a class="btn btn--primary" data-region="ended-link" data-ai href="#/coach"></a>
     </section>
 
-    <section class="card stack">
-      <div class="section-title"><h2>Why this program</h2></div>
-      <p data-field="summary"></p>
+    <section class="card folds" data-region="days"></section>
+
+    <section class="card folds">
+      <details class="fold">
+        <summary><span class="fold__title">Goals</span><span class="fold__value" data-field="nGoals"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="fold__body">
+          <ul class="program__goals" data-region="goals"></ul>
+        </div>
+      </details>
+      <details class="fold">
+        <summary><span class="fold__title">Why this program</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="fold__body">
+          <p data-field="summary"></p>
+          <p class="card__meta" data-field="splitReason"></p>
+        </div>
+      </details>
+      <details class="fold">
+        <summary><span class="fold__title">How it progresses</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="fold__body">
+          <p data-field="progression"></p>
+        </div>
+      </details>
+      <details class="fold" data-region="exceptions-box" hidden>
+        <summary><span class="fold__title">Dates to plan around</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="fold__body">
+          <ul class="program__exceptions" data-region="exceptions"></ul>
+        </div>
+      </details>
     </section>
-
-    <section class="card stack">
-      <div class="section-title"><h2>Goals for this period</h2><a class="btn btn--ghost btn--small" href="#/progress">Where you stand</a></div>
-      <ul class="program__goals" data-region="goals"></ul>
-    </section>
-
-    <section class="card stack">
-      <div class="section-title"><h2>Your week</h2></div>
-      <p><strong data-field="split"></strong></p>
-      <p class="card__meta" data-field="splitReason"></p>
-      <p class="card__meta" data-field="restLine"></p>
-    </section>
-
-    <div class="stack" data-region="days"></div>
-
-    <section class="card stack">
-      <div class="section-title"><h2>How it progresses</h2></div>
-      <p data-field="progression"></p>
-    </section>
-
-    <section class="card stack" data-region="exceptions-box" hidden>
-      <div class="section-title"><h2>Dates to plan around</h2></div>
-      <ul class="program__exceptions" data-region="exceptions"></ul>
-    </section>
-
-    <a class="btn" data-region="change" data-ai href="#/coach">Change it with the coach</a>
-    <a class="btn" href="#/program-edit">Change it yourself</a>
+    <div class="row">
+      <a class="btn" data-region="change" data-ai href="#/coach">Change with coach</a>
+      <a class="btn" href="#/program-edit">Edit</a>
+    </div>
   </div>
 </section>
 
@@ -63,24 +65,13 @@
   <li><strong data-field="goal"></strong><span class="card__meta" data-field="measure"></span></li>
 </template>
 
-<template id="tpl-program-day">
-  <section class="card stack program__day">
-    <div class="section-title"><h2 data-field="day"></h2></div>
-    <div class="stack" data-region="workouts"></div>
-  </section>
-</template>
-
 <template id="tpl-program-workout">
-  <details class="program__workout">
+  <details class="program__workout fold">
     <summary>
-      <span class="program__mark" aria-hidden="true"></span>
-      <span class="program__sum">
-        <strong data-field="title"></strong>
-        <span class="card__meta"><span data-field="kindLabel"></span> · <span data-field="minutes"></span></span>
-      </span>
-      <svg class="program__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      <span class="prow__day" data-field="day"></span><span class="fold__title" data-field="title"></span>
+      <span class="fold__value" data-field="minutes"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
     </summary>
-    <div class="program__body stack">
+    <div class="fold__body">
       <p data-field="summary"></p>
       <ul class="program__list" data-region="exercises"></ul>
       <ul class="program__list" data-region="steps"></ul>
@@ -92,7 +83,6 @@
 <template id="tpl-program-exercise">
   <li>
     <span class="program__row"><span data-field="name"></span><span class="card__meta" data-field="doseWeight"></span></span>
-    <span class="card__meta program__why" data-field="why"></span>
   </li>
 </template>
 

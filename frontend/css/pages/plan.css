@@ -1,4 +1,4 @@
-/* Plan (redesign 2026-12-21): program card, the weeks ahead as rows that open, the normal week.
+/* Plan (lean since 2026-12-22): every week a row of one card that opens day by day, then the program in one line.
    Circles and session rows are shared with Training (components.css, "A week"). */
 .plan { max-width: 760px; }
 .plan__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
@@ -12,58 +12,42 @@
 .plan__blocks i { flex: 1; height: 7px; border-radius: 4px; background: var(--surface); }
 .plan__blocks i.is-done { background: var(--accent); }
 .plan__blocks i.is-now { background: linear-gradient(90deg, var(--accent) var(--part, 0%), var(--surface) var(--part, 0%)); box-shadow: inset 0 0 0 1.5px var(--accent); }
-.plan__pill {
-  display: inline-flex; align-items: center; gap: var(--s-1); align-self: flex-start; margin-top: var(--s-2);
-  min-height: 38px; padding: 0 var(--s-3) 0 var(--s-4); border-radius: 999px;
-  background: var(--surface); color: var(--text); font-size: var(--fs-sm); font-weight: 650; text-decoration: none;
-}
-.plan__pill:hover { color: var(--accent-strong); }
-
-.plan__ahead {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-3);
-}
-.plan__ahead > .plan__weeks, .plan__ahead > .plan__earlier { grid-column: 1 / -1; }
-.plan__adds { display: flex; gap: var(--s-1); }
-.plan__adds [hidden] { display: none; }
-
-.plan__weeks { display: flex; flex-direction: column; gap: var(--s-3); }
-.plan__week { padding: var(--s-2) var(--s-3) var(--s-3); gap: 0; }
+.plan__all { padding: var(--s-1) 0; gap: 0; overflow: hidden; }
+.plan__week { padding: var(--s-2) var(--s-3) var(--s-3); gap: 0; background: none; border: 0; border-radius: 0; animation: none; }
 .plan__week { scroll-margin-top: calc(82px + env(safe-area-inset-top)); } /* below the header island */
-.plan__week--wait { min-height: 104px; opacity: 0.55; }
+.plan__all :is([data-region="weeks"] > .plan__week, .plan__week + .plan__week), .plan__all > .fold { border-top: 1px solid var(--line); }
+.plan__week--wait { min-height: 94px; }
 .plan__week-head {
-  display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: var(--tap); padding: var(--s-1);
+  display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: 40px; padding: 0 var(--s-1);
   border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
 }
-.plan__week-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.plan__week-text small { color: var(--muted); font-size: var(--fs-xs); }
-.plan__week-chev { color: var(--muted); transition: transform 0.25s ease; }
-.plan__week.is-open .plan__week-chev { transform: rotate(180deg); }
+.plan__week-text { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); min-width: 0; }
+.plan__week-text small { color: var(--muted); font-size: var(--fs-sm); }
+.plan__week-chev { width: 18px; height: 18px; color: var(--muted); transition: rotate 0.35s var(--ease-in-window); }
+.plan__week.is-open .plan__week-chev { rotate: 180deg; }
 .plan__week .timeline__circles { margin-top: 0; }
 .plan__week .timeline__circle-btn { min-height: 0; }
 .plan__week .timeline__circle { width: 28px; height: 28px; }
-.plan__week-body { display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.plan__all :is([data-region="weeks"], [data-region="earlier"]) .timeline__circle-day { display: none; } /* the letters stand once, on this week */
+.plan__week-body { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .plan__week-body[hidden] { display: none; }
-.plan__week-body .timeline__session { box-shadow: none; background: var(--surface-2); min-height: 52px; }
+.plan__week-body .timeline__day { display: grid; grid-template-columns: 44px 1fr; align-items: start; }
+.plan__week-body .timeline__date { padding-top: 13px; }
+.plan__week-body .timeline__session { min-height: 44px; padding: var(--s-2) var(--s-3); box-shadow: none; background: var(--surface-2); }
+.plan__week-body .card__meta { display: none; }
+.plan__week-body .kind { width: 28px; height: 28px; border-radius: 9px; }
+.plan__week-body .kind .icon { width: 16px; height: 16px; }
 .plan__week-body .btn { align-self: flex-start; }
 
-.plan__earlier > summary {
-  display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 var(--s-4);
-  list-style: none; cursor: pointer; font-weight: 650; color: var(--muted);
-  background: var(--surface-2); border-radius: var(--radius-card);
-}
-.plan__earlier > summary::-webkit-details-marker { display: none; }
-.plan__earlier[open] > summary .icon { transform: rotate(180deg); }
-.plan__earlier[open] > .plan__weeks { margin-top: var(--s-3); }
-
-.plan__normal { display: flex; flex-direction: column; gap: var(--s-3); }
-.plan__normal .card { padding: 0; overflow: hidden; }
-.plan__normal .lrow__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The program in one line: name, week n of N, one bar per week. */
+.plan__slim { display: flex; flex-direction: column; gap: var(--s-2); color: var(--text); text-decoration: none; }
+.plan__slim:hover { color: var(--text); }
+.plan__slim > span { display: flex; align-items: center; gap: var(--s-2); }
+.plan__slim strong { flex: 1; font-size: var(--fs-lg); font-family: var(--font-display); }
+.plan__slim .icon { width: 18px; height: 18px; color: var(--muted); }
+.plan__slim .plan__blocks { margin: var(--s-1) 0 0; }
 
 .timeline__planbox { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
 .timeline__planbox.is-busy { animation: plan-busy 1.6s ease-in-out infinite; }
 @keyframes plan-busy { 50% { opacity: 0.7; } }
 @media (prefers-reduced-motion: reduce) { .timeline__planbox.is-busy { animation: none; } }
-.plan__ahead > h2 {
-  font-family: var(--font); font-weight: 700; font-size: var(--section-size); text-transform: var(--section-transform);
-  letter-spacing: var(--section-tracking); color: var(--section-color);
-}

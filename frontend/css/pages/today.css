@@ -1,6 +1,4 @@
 .focus { max-width: 600px; margin: 0 auto; gap: var(--s-5); }
-.focus__greeting { font-size: var(--fs-xl); }
-.focus__label { font-family: var(--font); font-size: var(--fs-sm); font-weight: 700; color: var(--muted); margin-bottom: var(--s-2); }
 
 .focus__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
 .focus__week { padding: var(--s-3) var(--s-3) var(--s-2); gap: 0; }
@@ -9,10 +7,8 @@
 .focus__week .timeline__circles { margin-top: var(--s-1); }
 .focus__week-note { color: var(--warn); font-size: var(--fs-sm); padding: 0 var(--s-1); }
 .focus__day:empty { display: none; }
-.focus__h { font-size: var(--fs-lg); }
-.focus__upnext { display: flex; flex-direction: column; gap: var(--s-3); }
 
-.focus__next { box-shadow: var(--card-shadow); }
+.focus__next { box-shadow: var(--card-shadow); gap: var(--s-2); }
 .focus__next .tag { background: var(--surface); }
 .focus__title { font-size: var(--fs-2xl); line-height: 1.1; }
 .focus__why { color: var(--muted); }
@@ -34,8 +30,6 @@
 .focus__rest .rest__leaf { fill: var(--accent-weak); stroke: var(--accent); }
 .focus__rest .rest__accent { stroke: var(--accent); }
 
-
-
 .focus__time-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
 .focus__time-options .chip { justify-content: center; }
 .focus__time-window { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
@@ -46,13 +40,10 @@
   .focus__next > .focus__rest { max-height: 180px; }
 }
 
-
 /* While the coach plans: a quiet pulse on the card, no button. */
 .focus__next.is-busy { animation: focus-busy 1.6s ease-in-out infinite; }
 @keyframes focus-busy { 50% { opacity: 0.7; } }
 @media (prefers-reduced-motion: reduce) { .focus__next.is-busy { animation: none; } }
-.focus__more { font-size: var(--fs-sm); font-weight: 650; }
-.focus__more[hidden] { display: none; }
 
 /* P1 (2026-12-21): the hero's Start again, above the tab bar, once the hero has scrolled away. Phones only. */
 .focus__mini { display: none; }
@@ -80,3 +71,17 @@
 }
 @media (prefers-reduced-motion: reduce) { .focus__mini { transition: opacity 0.2s; translate: none; } }
 .focus__look[hidden] { display: none; }
+
+/* The picture of the sport on top of the hero card, edge to edge; the kind and the length lie on it. */
+.focus__art { aspect-ratio: 2.2; margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) var(--s-1); mask-image: linear-gradient(#000 84%, transparent); }
+.focus__art[hidden] { display: none; }
+.has-art { position: relative; overflow: hidden; }
+.has-art > .row--between { position: absolute; inset: var(--card-pad) var(--card-pad) auto; }
+.has-art:has(.sport-art--night) > .row--between .card__meta { color: #efeaff; }
+/* "6 exercises" folds open inside the hero card. */
+.focus__next .fold { margin: 0 calc(-1 * var(--card-pad)); }
+.focus__next .fold > summary { min-height: 40px; padding-block: 0; }
+.focus__next .fold > summary .fold__title { flex: none; font-weight: 500; color: var(--muted); }
+.focus__next .fold__body { padding-bottom: var(--s-2); }
+.next-row .fold__day { width: 42px; flex: none; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
+.next-row + .next-row, .fold > summary + div > .next-row:first-child { border-top: 1px solid var(--line); }

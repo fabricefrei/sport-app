@@ -7,15 +7,13 @@ import { swipeToDelete } from '../components/swipe-row.js';
 import { showEmpty } from '../components/states.js';
 import { showToast } from '../components/toast.js';
 import { setIcon } from '../utils/kind-icon.js';
-import { $, $$, fill, renderList } from '../utils/dom.js';
+import { $, $$, renderList } from '../utils/dom.js';
 
 export async function init(root) {
   let [weeks, integrations] = await Promise.all([api.getActivityWeeks(), api.getIntegrations()]);
   const garmin = integrations.find((i) => i.id === 'garmin');
   const health = integrations.find((i) => i.id === 'health_connect');
   const healthHere = Boolean(health?.ok) && await healthConnectedHere();
-  const status = [garmin, health].filter((i) => i?.ok).map((i) => `${i === garmin ? 'Garmin' : 'Health Connect'}: ${i.detail || i.status}`);
-  fill(root, { syncStatus: status.join(' · ') || 'Connect Garmin or Health Connect in Settings › Connections, or upload a FIT file.' });
   $(root, '[data-action="sync"]').hidden = !garmin?.ok && !healthHere;
   const container = $(root, '[data-region="weeks"]');
 
@@ -37,8 +35,8 @@ export async function init(root) {
     const items = week.items.filter((a) => !leaving.has(a.id)).filter((a) => filter === 'all' || a.kind === filter);
     renderList($(weekEl, '[data-region="items"]'), 'tpl-feed-item',
       items.map((a) => {
-        const [main, ...rest] = a.detail.split(' · ');
-        return { ...a, main, meta: [a.when, ...rest, a.matched ? '' : 'extra'].filter(Boolean).join(' · ') };
+        // The rest of the numbers is behind the row; an activity outside the plan says so.
+        return { ...a, main: a.detail.split(' · ')[0], meta: [a.when, a.matched ? '' : 'extra'].filter(Boolean).join(' · ') };
       }),
       (el, a) => {
         $(el, '.kind').classList.add(`kind--${a.kind}`);

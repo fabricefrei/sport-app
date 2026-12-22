@@ -1,46 +1,17 @@
 .me { max-width: 760px; }
-.me__head { display: flex; align-items: center; gap: var(--s-4); }
-.me__avatar {
-  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
-  background: var(--accent); color: var(--on-accent); font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 700;
-}
-
-.me__goal { gap: var(--s-3); }
-.me__quote {
-  margin: 0; padding-left: var(--s-4); border-left: 3px solid var(--accent);
-  font-family: var(--font-display); font-size: 1.125rem; line-height: 1.45;
-}
-
+/* The goal in one line and the training days as seven circles; a tap switches a day. */
+.me__plan { gap: var(--s-3); }
+.me__plan-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
+.me__plan-goal { font-size: var(--fs-lg); font-weight: 650; line-height: 1.25; text-wrap: balance; }
 .me__days { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-2); }
 .me__day {
-  width: 100%; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--s-1);
-  padding: var(--s-2) var(--s-1); cursor: pointer; text-align: center;
-  background: var(--surface-2); border: 2px solid transparent; border-radius: var(--radius); color: var(--muted);
+  display: grid; place-items: center; width: 100%; max-width: 52px; aspect-ratio: 1; margin: 0 auto; padding: 0; cursor: pointer;
+  border: 0; border-radius: 50%; background: var(--surface-2); color: var(--muted); font: inherit; font-weight: 700;
 }
-.me__day.is-on { background: var(--accent-weak); border-color: var(--accent); color: var(--accent-strong); }
-.me__day-name { font-weight: 700; }
-.me__day-slot { font-size: var(--fs-xs); line-height: 1.3; }
-
-.me__notes, .me__devices { list-style: none; display: flex; flex-direction: column; }
-.me__note, .me__device { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
-.me__note:last-child, .me__device:last-child { border-bottom: 0; }
-.me__note-body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.me__note-mark { width: 10px; align-self: stretch; border-radius: 5px; background: var(--strength); }
-.me__note--complaint .me__note-mark { background: var(--warn); }
-.me__device-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--surface-2); }
-.me__device-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--text); stroke-width: 1.8; }
-
-@media (min-width: 821px) {
-  .me__more { display: none; }
-}
-@media (max-width: 600px) {
-  .me__days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-.me__note--other .me__note-mark { background: var(--other); }
-/* In a detail screen the page heading already names the section. */
-[data-section] .section-title h2 { display: none; }
-[data-section] .section-title { justify-content: flex-end; }
-[data-section] .section-title:empty { display: none; }
+.me__day.is-on { background: var(--accent); color: var(--on-accent); }
+.me__quote { margin: 0; color: var(--muted); line-height: 1.45; }
+.me__remove { min-width: 44px; padding: 0 var(--s-2); background: none; color: var(--muted); }
+.me__remove:not(.is-asking) { margin-right: -13px; } /* the cross stands under the arrows */
 
 /* What the coach sees */
 .me__coach-head { gap: var(--s-2); }
@@ -72,11 +43,4 @@
 .me__approach { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
 .me__approach-line { display: flex; flex-direction: column; gap: 2px; padding-left: var(--s-3); border-left: 3px solid var(--accent); font-size: var(--fs-sm); }
 
-/* Me home (redesign 2026-12-21) */
 .me__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
-.me__who { display: flex; align-items: center; gap: var(--s-4); }
-.me__who strong { font-size: var(--fs-lg); }
-.me__who p { margin: 0; }
-.me__avatar { background: linear-gradient(160deg, var(--accent), var(--accent-strong)); }
-.me__menu { padding: var(--s-1) 0; overflow: hidden; }
-.me__hint { text-align: center; }

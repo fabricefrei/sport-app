@@ -4,20 +4,6 @@
 .program__goals, .program__exceptions { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
 .program__goals li, .program__exceptions li { display: flex; flex-direction: column; gap: 2px; }
 .program__exceptions li > strong { display: inline; }
-.program__day { gap: var(--s-2); }
-.program__workout { border-top: 1px solid var(--line); }
-.program__day .program__workout:first-child { border-top: 0; }
-.program__workout summary {
-  display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-2) 0; cursor: pointer; list-style: none;
-}
-.program__workout summary::-webkit-details-marker { display: none; }
-.program__mark { align-self: stretch; width: 6px; flex: none; border-radius: 3px; background: var(--strength); }
-.program__workout[data-kind="endurance"] .program__mark { background: var(--endurance); }
-.program__workout[data-kind="mobility"] .program__mark { background: var(--mobility); }
-.program__sum { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.program__chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; transition: transform 0.15s; }
-.program__workout[open] .program__chev { transform: rotate(90deg); }
-.program__body { padding: 0 0 var(--s-3) calc(6px + var(--s-3)); }
 .program__list, .program__notes { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
 .program__list:empty, .program__notes:empty { display: none; }
 .program__notes { list-style: disc; padding-left: var(--s-4); gap: var(--s-1); font-size: var(--fs-sm); color: var(--muted); }
@@ -27,3 +13,9 @@
 .program__row > :last-child { flex: none; text-align: right; }
 .program__why { font-size: var(--fs-xs); display: block; }
 .program__why:empty { display: none; }
+
+/* The normal week: one row per workout; the day stands once when it has more than one. */
+.prow__day { width: 34px; flex: none; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
+.program .folds > .is-same-day { border-top: 0; }
+.is-same-day > summary { position: relative; }
+.is-same-day > summary::before { content: ""; position: absolute; top: 0; right: 0; left: calc(var(--card-pad) + 34px + var(--s-3)); border-top: 1px solid var(--line); }

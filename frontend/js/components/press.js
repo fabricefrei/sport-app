@@ -1,7 +1,7 @@
 // D1 (2026-12-21): what you tap gives way under the finger and springs back. A card on its own (a tile, a week on
 // Plan, the folded "Done this week") sinks a little; a row inside a card (menus, sessions) tints instead. Only things
 // that do something react: links, buttons and summaries. The look is in components.css (.press-card, .press-row).
-const ROWS = '.lrow, .timeline__session, .goals__rows a';
+const ROWS = '.fold-link, .fold > summary, .timeline__session';
 const CARDS = 'a.card, .goals__tile, .plan__week, .timeline__done > summary';
 // D3 (2026-12-21): buttons sink in CSS (components.css); the main ones, set ticks and risky ones also buzz briefly.
 // Only phones that can vibrate (Android) feel it; a browser allows it once the page has been tapped.

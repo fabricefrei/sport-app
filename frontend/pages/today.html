@@ -23,13 +23,23 @@
   <div class="focus__day" data-region="panel" hidden></div>
 
   <article class="focus__next hero">
+    <!-- The picture of the session's sport, edge to edge on top of the card. Its own place: another picture only needs
+         another module instead of components/sport-art.js. -->
+    <div class="focus__art" data-region="art" hidden></div>
     <div class="row row--between">
       <span class="tag" data-region="next-tag"></span>
       <span class="card__meta" data-field="meta"></span>
     </div>
     <h2 class="focus__title" data-field="title"></h2>
     <p class="focus__why" data-field="summary"></p>
-    <ul class="focus__list" data-region="list"></ul>
+    <details class="fold" data-region="inside" hidden>
+      <summary><span class="fold__title" data-field="count"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <ul class="focus__list" data-region="list"></ul>
+        <p class="card__meta" data-field="why"></p>
+        <a class="btn btn--small focus__look" data-region="look" href="#/plan" hidden>Change</a>
+      </div>
+    </details>
     <!-- While the coach writes a program: its steps. A new user: the theme's bird. -->
     <ol data-region="steps" hidden></ol>
     <div class="focus__bird" data-region="bird" hidden></div>
@@ -63,7 +73,6 @@
     </svg>
 
     <a class="btn btn--primary btn--block focus__start" data-region="start" href="#/plan">Start session</a>
-    <a class="btn focus__look" data-region="look" href="#/plan" hidden>Look at it or change it</a>
     <button class="btn btn--primary btn--block focus__start" type="button" data-action="plan" hidden>Plan my week</button>
   </article>
 
@@ -74,17 +83,19 @@
     <span class="focus__mini-play"><svg class="icon" aria-hidden="true"><use href="#i-player-play"/></svg></span>
   </a>
 
-  <section class="focus__upnext" data-region="upnext" hidden>
-    <h2 class="focus__h">Up next</h2>
-    <ul class="timeline__sessions" data-region="upnext-list"></ul>
-    <a class="focus__more" href="#/plan/1" data-region="more" hidden>The whole next week is on Plan</a>
-    <details class="timeline__done" data-region="done" hidden>
-      <summary><span data-field="doneTitle"></span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <ul class="timeline__sessions" data-region="done-sessions"></ul>
+  <section class="card folds" data-region="upnext" hidden>
+    <div data-region="upnext-list"></div>
+    <details class="fold" data-region="later" hidden>
+      <summary><span class="fold__title" data-field="laterTitle"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div data-region="later-list"></div>
     </details>
   </section>
 </section>
 
 <template id="tpl-next-line">
   <li class="focus__line"><span class="focus__line-name" data-field="name"></span><span class="focus__line-target" data-field="target"></span></li>
+</template>
+
+<template id="tpl-next-row">
+  <a class="fold-link next-row"><span class="fold__day" data-field="dayLabel"></span><span class="fold__title" data-field="title"></span><span class="fold__value" data-field="time"></span></a>
 </template>

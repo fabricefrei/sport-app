@@ -22,11 +22,8 @@
     </div>
     <div>
       <h1 class="exercise__name" data-field="name"></h1>
-      <p class="card__meta"><strong class="exercise__primary" data-field="primary"></strong><span data-field="secondary"></span></p>
+      <p class="card__meta"><strong class="exercise__primary" data-field="primary"></strong></p>
     </div>
-    <p data-field="what" data-region="what"></p>
-    <ol class="exercise__steps" data-region="how"></ol>
-    <p class="card__meta" data-region="figure-caption"></p>
     <div class="row" data-region="own-actions" hidden>
       <a class="btn btn--small" data-region="edit-own">Change</a>
       <button class="btn btn--small btn--danger" type="button" data-action="delete-own">Remove</button>
@@ -34,38 +31,47 @@
     </div>
   </section>
 
-  <section class="card exercise__more">
-    <details class="exercise__fold" data-region="history">
-      <summary class="exercise__row"><span>Your progress</span><span class="card__meta" data-field="trend"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="exercise__fold-body">
+  <section class="card folds">
+    <details class="fold" data-region="how-fold">
+      <summary><span class="fold__title">How it’s done</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <p data-field="what" data-region="what"></p>
+        <ol class="exercise__steps" data-region="how"></ol>
+        <p class="card__meta" data-region="figure-caption" hidden></p>
+      </div>
+    </details>
+    <details class="fold" data-region="history">
+      <summary><span class="fold__title">Your progress</span><span class="fold__value" data-field="trend"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
         <div data-region="chart"></div>
       </div>
     </details>
-    <details class="exercise__fold" data-region="mistakes-card">
-      <summary class="exercise__row"><span>Common mistakes</span><span class="card__meta"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="exercise__fold-body">
+    <details class="fold" data-region="mistakes-card">
+      <summary><span class="fold__title">Common mistakes</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
         <ul class="exercise__mistakes" data-region="mistakes"></ul>
       </div>
     </details>
-    <details class="exercise__fold" data-region="variants-card">
-      <summary class="exercise__row"><span>Easier and harder</span><span class="card__meta"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="exercise__fold-body">
+    <details class="fold" data-region="variants-card">
+      <summary><span class="fold__title">Easier and harder</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
         <dl class="exercise__variants">
           <dt>Easier</dt><dd data-field="easier"></dd>
           <dt>Harder</dt><dd data-field="harder"></dd>
         </dl>
       </div>
     </details>
-    <details class="exercise__fold" data-region="alternatives-box">
-      <summary class="exercise__row"><span>Alternatives</span><span class="card__meta"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="exercise__fold-body">
+    <details class="fold" data-region="alternatives-box">
+      <summary><span class="fold__title">Alternatives</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
         <ul class="list" data-region="alternatives"></ul>
       </div>
     </details>
-    <details class="exercise__fold" data-region="about">
-      <summary class="exercise__row"><span>About this exercise</span><span class="card__meta" data-field="equipmentText"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="exercise__fold-body">
+    <details class="fold" data-region="about">
+      <summary><span class="fold__title">Details</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
         <dl class="exercise__facts">
+          <dt>Equipment</dt><dd data-field="equipmentText"></dd>
           <dt>Kind</dt><dd data-field="category"></dd>
           <dt>Movement</dt><dd data-field="pattern"></dd>
           <dt>Logged as</dt><dd data-field="logging"></dd>

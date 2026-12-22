@@ -1,9 +1,8 @@
 // Your program: the multi-week plan agreed with the coach. Every week is filled from it.
 import { api } from '../api.js';
-import { $, fill, renderList, clone } from '../utils/dom.js';
+import { $, fill, renderList } from '../utils/dom.js';
+import { formatDuration } from '../utils/format.js';
 
-const KIND = { strength: 'Gym', mobility: 'Stretch' };
-const kindLabel = (w) => KIND[w.kind] ?? (w.sport ? w.sport.charAt(0).toUpperCase() + w.sport.slice(1) : 'Endurance');
 const ask = (text) => `#/coach/ask/${encodeURIComponent(text)}`;
 
 export async function init(root) {
@@ -16,10 +15,9 @@ export async function init(root) {
     name: program.name,
     when: `Week ${program.week} of ${program.weeks} · ${program.period}`,
     summary: program.summary,
-    split: program.split,
     splitReason: program.splitReason,
     progression: program.progression,
-    restLine: restLine(program),
+    nGoals: String(program.goals.length),
   });
   const bar = $(root, '[data-region="bar"]');
   const pct = Math.min(100, Math.round((program.week / program.weeks) * 100));
@@ -38,29 +36,21 @@ export async function init(root) {
 
   renderList($(root, '[data-region="goals"]'), 'tpl-program-goal', program.goals);
 
-  const trainingDays = program.days.filter((d) => d.workouts.length);
-  renderList($(root, '[data-region="days"]'), 'tpl-program-day', trainingDays, (el, d) => {
-    renderList($(el, '[data-region="workouts"]'), 'tpl-program-workout', d.workouts, (w, workout) => renderWorkout(w, workout));
-  });
+  // One row per workout; a day's second one stands under the first, without the day again.
+  renderList($(root, '[data-region="days"]'), 'tpl-program-workout',
+    program.days.flatMap((d) => d.workouts.map((w, i) => ({ ...w, day: i ? '' : d.day }))), renderWorkout);
 
   $(root, '[data-region="exceptions-box"]').hidden = !program.exceptions.length;
   renderList($(root, '[data-region="exceptions"]'), 'tpl-program-exception', program.exceptions);
 }
 
-function restLine(program) {
-  const rest = program.days.filter((d) => !d.workouts.length).map((d) => d.day);
-  const parts = [];
-  if (program.restDays != null) parts.push(`${program.restDays} rest ${program.restDays === 1 ? 'day' : 'days'} a week`);
-  if (rest.length) parts.push(`Rest: ${rest.join(', ')}`);
-  return parts.join(' · ');
-}
-
 function renderWorkout(el, w) {
   el.dataset.kind = w.kind;
-  fill(el, { title: w.title, kindLabel: kindLabel(w), minutes: `${w.minutes} min`, summary: w.summary });
-  $(el, '.program__body > p').hidden = !w.summary;
+  el.classList.toggle('is-same-day', !w.day);
+  fill(el, { minutes: formatDuration(w.minutes), summary: w.summary });
+  $(el, '.fold__body > p').hidden = !w.summary;
   renderList($(el, '[data-region="exercises"]'), 'tpl-program-exercise',
-    (w.exercises ?? []).map((e) => ({ name: e.name, doseWeight: [e.dose, e.weight].filter(Boolean).join(' · '), why: e.why })));
+    (w.exercises ?? []).map((e) => ({ name: e.name, doseWeight: [e.dose, e.weight].filter(Boolean).join(' · ') })));
   renderList($(el, '[data-region="steps"]'), 'tpl-program-step',
     (w.steps ?? []).map((s) => ({
       label: s.label,

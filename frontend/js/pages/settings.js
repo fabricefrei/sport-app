@@ -101,7 +101,6 @@ export async function init(root, params = []) {
   const showProvider = () => {
     const key = select.value;
     $(root, '[data-region="base-url"]').hidden = key !== 'self-hosted';
-    $(root, '[data-region="api-key"]').hidden = key === 'self-hosted';
     fill(root, { providerStatus: providers[key].status, providerDetail: providers[key].detail });
   };
   select.value = state.aiProvider;
@@ -217,6 +216,26 @@ async function setupAccount(root) {
     }
   }));
   showDrawings();
+
+  // The coach's few sentences after a workout cost tokens, so they are off until you want them.
+  const noteButtons = $$(root, '[data-coach-note]');
+  const showNote = (on) => noteButtons.forEach((b) => {
+    const mine = (b.dataset.coachNote === 'on') === on;
+    b.classList.toggle('is-selected', mine);
+    b.setAttribute('aria-checked', String(mine));
+  });
+  noteButtons.forEach((b) => b.addEventListener('click', async () => {
+    const on = b.dataset.coachNote === 'on';
+    showNote(on);
+    try {
+      await api.updateMyAccount({ coachNote: on });
+    } catch (error) {
+      showNote(!on);
+      showToast(error.message || 'Could not save. Try again.');
+    }
+  }));
+  showNote(me.coachNote);
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     try {

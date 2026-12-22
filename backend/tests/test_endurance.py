@@ -154,11 +154,26 @@ def test_a_recorded_workout_gets_one_coach_note(client, user, garmin, monkeypatc
     monkeypatch.setattr(coach_ai, "make_provider", lambda db, u, timeout: fake)
     with SessionLocal() as db:
         u = db.get(User, user)
+        u.coach_note = True
+        db.commit()
         assert coach_ai.workout_notes(db, u) == 1
         assert coach_ai.workout_notes(db, u) == 0  # one note per workout
         sent = db.scalar(select(AiCall).where(AiCall.user_id == user, AiCall.purpose == "workout_note")).sent_summary
     assert '"planned"' in sent and '"curve"' not in sent
     assert client.get("/api/workouts/ride-1").json()["actual"]["coach"].startswith("Steady")
+
+
+def test_without_the_note_and_nothing_to_change_there_is_no_call(client, user, garmin, monkeypatch):  # noqa: F811
+    from app.db import SessionLocal
+    from app.models import User
+    from app.services import coach_ai
+    from tests.ai.conftest import FakeProvider
+    _plan(user, clock.local(START).date(), ("ride-1", "ride", "Interval ride", PLAN_4X4))
+    client.put("/api/integrations/garmin", json={"apiKey": "k" * 40})
+    fake = FakeProvider(["Must not be asked for."])
+    monkeypatch.setattr(coach_ai, "make_provider", lambda db, u, timeout: fake)
+    with SessionLocal() as db:
+        assert coach_ai.workout_notes(db, db.get(User, user)) == 0 and not fake.calls
 
 
 def _history(user_id, weeks=4):
@@ -221,10 +236,10 @@ def test_the_coach_can_change_the_next_session_of_that_sport(client, user, garmi
     fake = FakeProvider([
         [call("set_next_workout", {"steps": five * 5, "why": "too long"})],  # 245 min: refused
         [call("set_next_workout", {"title": "Interval ride 5x4 min", "steps": five, "why": "All four were easy."}, "c2")],
-        "All four intervals in zone 4. Next time five."])
+        "Must not be asked for: the note is off."])
     monkeypatch.setattr(coach_ai, "make_provider", lambda db, u, timeout: fake)
     with SessionLocal() as db:
-        assert coach_ai.workout_notes(db, db.get(User, user)) == 1
+        assert coach_ai.workout_notes(db, db.get(User, user)) == 0 and len(fake.calls) == 2  # changed, nothing written
         nxt = db.scalar(select(PlannedSession).where(PlannedSession.user_id == user, PlannedSession.slug == "ride-2"))
         run = db.scalar(select(PlannedSession).where(PlannedSession.user_id == user, PlannedSession.slug == "run-2"))
         sent = db.scalar(select(AiCall).where(AiCall.user_id == user, AiCall.purpose == "workout_note")).sent_summary

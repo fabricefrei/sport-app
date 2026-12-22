@@ -1,9 +1,8 @@
-<!-- Plan (redesign 2026-12-21; this week first since 2026-12-22): this week day by day, the program, the weeks ahead
-     as rows that open, then the normal week the program repeats. Today and this week's next sessions are on Training. -->
+<!-- Plan (lean since 2026-12-22): one card with the weeks as rows that open day by day, then the program in one line.
+     Its normal week, goals and reasons are on Your program; today and the next sessions are on Training. -->
 <section class="page plan">
   <header class="plan__head island-head">
     <div>
-      <p class="page__eyebrow">This week, your program, the weeks ahead</p>
       <h1>Plan</h1>
     </div>
     <button class="coach-icon" type="button" data-open-coach data-ai aria-label="Coach">
@@ -26,39 +25,29 @@
     <a class="btn btn--primary" href="#/coach/start" data-region="planbox-link" hidden>Start with the coach</a>
   </section>
 
-  <div class="plan__this" data-region="this-week"></div>
-
-  <section class="hero plan__program" data-region="program" hidden>
-    <span class="hero__tag" data-field="programTag"></span>
-    <h2 class="hero__title" data-field="programName"></h2>
-    <p class="plan__summary" data-field="programSummary"></p>
-    <div class="plan__blocks" data-region="blocks" aria-hidden="true"></div>
-    <a class="plan__pill" href="#/program">
-      <span>Goals, split and why</span>
-      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-    </a>
-  </section>
-
-  <!-- One section, so its title stays at the top (sticky) only while its weeks scroll past. -->
-  <section class="plan__ahead">
-    <h2 class="sticky-label">Weeks ahead</h2>
-    <span class="plan__adds">
-      <button class="btn btn--ghost btn--small" type="button" data-action="replan" data-ai hidden>Re-plan</button>
-      <button class="btn btn--ghost btn--small" type="button" data-action="add-activity">+ Your activity</button>
-      <button class="btn btn--ghost btn--small" type="button" data-action="add-session" data-manual>+ Session</button>
-    </span>
-    <div class="plan__weeks" data-region="weeks"></div>
-
-    <details class="plan__earlier" data-region="earlier-box">
-      <summary><span>Earlier weeks</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="plan__weeks" data-region="earlier"></div>
+  <section class="card plan__all">
+    <div data-region="this-week"></div>
+    <div data-region="weeks"></div>
+    <details class="fold" data-region="earlier-box">
+      <summary><span class="fold__title fold__value">Earlier weeks</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div data-region="earlier"></div>
     </details>
   </section>
 
-  <section class="plan__normal" data-region="normal-box" hidden>
-    <h2 class="sticky-label">Your normal week</h2>
-    <ul class="card lrows" data-region="normal"></ul>
-  </section>
+  <a class="hero plan__slim" data-region="program" href="#/program" hidden>
+    <span>
+      <strong class="one" data-field="programName"></strong>
+      <span class="fold__value" data-field="programTag"></span>
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+    </span>
+    <span class="plan__blocks" data-region="blocks" aria-hidden="true"></span>
+  </a>
+
+  <div class="row">
+    <button class="btn btn--small" type="button" data-action="add-activity">+ Your activity</button>
+    <button class="btn btn--small" type="button" data-action="replan" data-ai hidden>Re-plan</button>
+    <button class="btn btn--small" type="button" data-action="add-session" data-manual>+ Session</button>
+  </div>
 </section>
 
 <template id="tpl-week-row">
@@ -77,11 +66,3 @@
 
 <!-- The place of a week that is still loading, as high as a closed week, so nothing below moves when it arrives. -->
 <template id="tpl-week-wait"><div class="card plan__week plan__week--wait" aria-hidden="true"></div></template>
-
-<template id="tpl-normal-row">
-  <li><a class="lrow" href="#/program">
-    <span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
-    <span class="lrow__text"><span class="lrow__title" data-field="title"></span><span class="lrow__meta" data-field="meta"></span></span>
-    <svg class="icon lrow__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-  </a></li>
-</template>

@@ -133,7 +133,8 @@ def ai_on(db: Session, user: User) -> bool:
 def _run(db: Session, user: User, purpose: str, request: str, handlers: dict[str, planner.Handler], *, system: str,
          timeout: float, history: list[Message] | None = None, tools: list | None = None, max_rounds: int = 6,
          max_invalid_rounds: int = 3, max_tokens: int = 8000,
-         stop_after: frozenset[str] = frozenset()) -> planner.PlannerResult:
+         stop_after: frozenset[str] = frozenset(),
+         stop_when: Callable[[], bool] | None = None) -> planner.PlannerResult:
     if not ai_on(db, user):
         raise AiOff("AI is switched off (manual mode). Switch it on in Settings to use the coach.")
     provider = make_provider(db, user, timeout)
@@ -142,7 +143,7 @@ def _run(db: Session, user: User, purpose: str, request: str, handlers: dict[str
     try:
         return planner.run(purpose, UserContext(user.id, "ai", ctx), request, handlers, _recorder(db, user, summary),
                            provider=provider, system=system, history=history, tools=tools, max_rounds=max_rounds,
-                           max_invalid_rounds=max_invalid_rounds, max_tokens=max_tokens, stop_after=stop_after)
+                           max_invalid_rounds=max_invalid_rounds, max_tokens=max_tokens, stop_after=stop_after, stop_when=stop_when)
     except PlannerError as e:
         raise AiUnavailable(readable(e)) from e
 
@@ -672,7 +673,8 @@ def _ready_for_approach(db: Session, user: User) -> bool:
 
 # ---- next weights after a finished session -----------------------------------------------------
 def next_weights(db: Session, user: User, slug: str) -> None:
-    """Best effort, never raises: set next targets and write the coach note. Without AI nothing happens."""
+    """Best effort, never raises: set next targets and, when the user wants it (`users.coach_note`), write the coach
+    note. Without AI nothing happens."""
     try:
         if not ai_on(db, user):
             return
@@ -716,6 +718,8 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
         PlannedSession.user_id == user.id, PlannedSession.id != s.id, PlannedSession.status == "planned",
         PlannedSession.kind == "strength", PlannedSession.date >= clock.today()).order_by(PlannedSession.date, PlannedSession.id).limit(6)))
 
+    decided: set[str] = set()
+
     def set_next_weights(a: Any) -> dict[str, Any]:
         if a.exercise not in done:
             raise ToolRejected(f"{a.exercise!r} was not logged in this session. Use one of: {', '.join(done)}.")
@@ -725,6 +729,7 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
         per_set = [{"reps": st.reps, "weight": st.weight_kg} for st in a.per_set] if a.per_set else None
         programs.set_target(db, user, a.exercise, a.weight_kg, a.reps, a.why, per_set)  # every later week of the program
         db.commit()
+        decided.add(a.exercise)
         target = {"weight": a.weight_kg, "reps": a.reps, "why": a.why, "per_set": per_set}
         for nxt in upcoming:
             exercises = nxt.content.get("exercises", [])
@@ -739,8 +744,10 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
 
     request = json.dumps({
         "task": "A gym session just finished. For each exercise decide the next weight and reps with set_next_weights "
-                "(one call per exercise, only for exercises in 'finished'). Then reply with one or two plain sentences "
-                "for the user about how the session went and what comes next. Training suggestion, not medical advice. "
+                "(one call per exercise, only for exercises in 'finished'). "
+                + ("Then reply with one or two plain sentences for the user about how the session went and what comes "
+                   "next. Training suggestion, not medical advice. " if user.coach_note else
+                   "Make all calls in one reply and write no text: the user does not read any. ") +
                 "When the sets should differ (a top set and back-off sets, a pyramid), give per_set; "
                 "otherwise one weight_kg and reps for every set. "
                 "For an exercise with body_weight_share, weight_kg is what is added on top of body weight (0 = body "
@@ -753,16 +760,19 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
              **planning.per_set_out(x)} for x in n.content.get("exercises", [])]} for n in upcoming]}, ensure_ascii=False)
     res = _run(db, user, "weights", request, {"set_next_weights": set_next_weights}, system=planner.load_prompt("planner"),
                timeout=get_settings().ai_quick_timeout_seconds, tools=tool_defs(["set_next_weights"]), max_rounds=4,
-               max_invalid_rounds=2, max_tokens=4000)
-    result.coach_note = res.text.strip()[:500]
-    db.commit()
+               max_invalid_rounds=2, max_tokens=4000,
+               stop_when=None if user.coach_note else lambda: decided >= done.keys())  # no extra round just for "done"
+    if user.coach_note:
+        result.coach_note = res.text.strip()[:500]
+        db.commit()
 
 
 # ---- note after a recorded endurance workout ----------------------------------------------------
 def workout_notes(db: Session, user: User, limit: int = 2) -> int:
     """For recorded endurance workouts of the last two days that counted for a planned session: one short
     coach note on how it went against the plan (shown on the workout screen). Best effort, each tried once;
-    never raises. Without AI nothing happens. Returns how many notes were written."""
+    never raises. Without AI nothing happens. With the note switched off (`users.coach_note`) the coach only looks
+    whether the next planned session of that sport should change. Returns how many notes were written."""
     try:
         if not ai_on(db, user):
             return 0
@@ -794,6 +804,9 @@ def _workout_note(db: Session, user: User, a: Activity) -> bool:
         PlannedSession.sport == done_as, PlannedSession.date > clock.local(a.start).date(),
         PlannedSession.date >= clock.today()).order_by(PlannedSession.date, PlannedSession.id).limit(1))
 
+    if nxt is None and not user.coach_note:
+        return False  # nothing to change and nothing to write
+
     def set_next_workout(args: Any) -> dict[str, Any]:
         if nxt is None:
             raise ToolRejected("There is no planned session of this sport to change. Just write the note.")
@@ -816,19 +829,22 @@ def _workout_note(db: Session, user: User, a: Activity) -> bool:
     request = json.dumps({
         "task": "An endurance workout was just recorded. If the recording gives a reason (intervals clearly too "
                 "easy or not reached, poor recovery, another sport done), change the next session of this sport "
-                "with set_next_workout, keeping its purpose; otherwise leave it. Then reply with two or three plain "
-                "sentences for the user: how it went against the plan (were the intervals in the planned zone, how "
-                "did heart rate recover, did anything differ such as another sport or length), how it compares "
-                "with earlier workouts in endurance_trends when that shows a change, and what comes next. Use "
-                "numbers sparingly. Training suggestion, not medical advice.",
+                "with set_next_workout, keeping its purpose; otherwise leave it. "
+                + ("Then reply with two or three plain "
+                   "sentences for the user: how it went against the plan (were the intervals in the planned zone, how "
+                   "did heart rate recover, did anything differ such as another sport or length), how it compares "
+                   "with earlier workouts in endurance_trends when that shows a change, and what comes next. Use "
+                   "numbers sparingly. Training suggestion, not medical advice." if user.coach_note else
+                   "Write no text for the user; if nothing should change, reply only with: ok"),
         "workout": row,
         "next_session_of_this_sport": ({"date": nxt.date.isoformat(), "title": nxt.title, "minutes": nxt.minutes,
                                         "steps": nxt.content.get("steps", [])} if nxt else None)},
         ensure_ascii=False)
     res = _run(db, user, "workout_note", request, {"set_next_workout": set_next_workout},
                tools=tool_defs(["set_next_workout"]) if nxt else [], system=planner.load_prompt("planner"),
-               timeout=get_settings().ai_quick_timeout_seconds, max_rounds=3, max_invalid_rounds=2, max_tokens=3000)
-    note = res.text.strip()[:600]
+               timeout=get_settings().ai_quick_timeout_seconds, max_rounds=3, max_invalid_rounds=2, max_tokens=3000,
+               stop_after=frozenset() if user.coach_note else frozenset({"set_next_workout"}))
+    note = res.text.strip()[:600] if user.coach_note else ""
     if note:
         a.metrics = {**a.metrics, "coach": note}
         db.commit()

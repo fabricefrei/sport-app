@@ -215,7 +215,8 @@ def _highlights(db: Session, user: User, s: PlannedSession, logs: list[SetLog]) 
                 detail = "Same weight as last time"
             else:
                 detail = f"{fmt.number(round(-diff, 2))} kg lighter than last time"
-        out.append({"up": up, "title": title, "detail": detail})
+        out.append({"up": up, "title": title, "detail": detail,
+                    **({"name": name, "now": f"{plus}{fmt.number(best)} kg", "gain": fmt.signed(round(diff, 2))} if up else {})})
     return out
 
 
