@@ -10,6 +10,7 @@ from app.services import garmin_sync, mcp_tokens
 
 KINDS = {  # kind -> name shown, in display order
     "garmin": "Garmin Connect",
+    "health_connect": "Health Connect (Android)",
     "mcp": "MCP server (plan from an AI app)",
 }
 STATUS_LABELS = {"connected": "Connected", "running": "Running", "ready": "Ready", "off": "Not connected", "error": "Error"}
@@ -26,6 +27,8 @@ def integrations_view(db: Session, user: User) -> list[dict[str, Any]]:
         if kind == "garmin" and status != "off" and not garmin_connected(user):
             # No key on this server (for example a row left from an old import or a test says "connected"): say so.
             status, detail = "off", "Paste your personal API key from Garmin Connect to import your activities."
+        if kind == "health_connect" and not detail:
+            detail = "Workouts from other watches and apps on your phone, such as Withings or Samsung Health."
         if kind == "mcp":  # it runs inside the app; what counts is whether an AI app has a key
             detail = mcp_tokens.status_text(db, user)
             status = "ready" if detail else "off"

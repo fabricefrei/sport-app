@@ -2,6 +2,7 @@
 // Your own fixed classes and sports count on the days already past, as on the Plan.
 import { api } from '../api.js';
 import { busy } from '../components/busy.js';
+import { healthConnectedHere, healthMessage, syncHealth } from '../components/health-sync.js';
 import { swipeToDelete } from '../components/swipe-row.js';
 import { showEmpty } from '../components/states.js';
 import { showToast } from '../components/toast.js';
@@ -11,8 +12,11 @@ import { $, $$, fill, renderList } from '../utils/dom.js';
 export async function init(root) {
   let [weeks, integrations] = await Promise.all([api.getActivityWeeks(), api.getIntegrations()]);
   const garmin = integrations.find((i) => i.id === 'garmin');
-  fill(root, { garminStatus: garmin?.ok ? `Garmin: ${garmin.detail || garmin.status}` : 'Garmin is not connected. Connect it in Settings › Connections, or upload a FIT file.' });
-  $(root, '[data-action="sync"]').hidden = !garmin?.ok;
+  const health = integrations.find((i) => i.id === 'health_connect');
+  const healthHere = Boolean(health?.ok) && await healthConnectedHere();
+  const status = [garmin, health].filter((i) => i?.ok).map((i) => `${i === garmin ? 'Garmin' : 'Health Connect'}: ${i.detail || i.status}`);
+  fill(root, { syncStatus: status.join(' · ') || 'Connect Garmin or Health Connect in Settings › Connections, or upload a FIT file.' });
+  $(root, '[data-action="sync"]').hidden = !garmin?.ok && !healthHere;
   const container = $(root, '[data-region="weeks"]');
 
   let shown = 'all';
@@ -25,7 +29,7 @@ export async function init(root) {
     $(root, '[data-region="filter"]').hidden = container.hidden;
     if (!weeks.some((w) => w.items.length)) {
       showEmpty(empty, { title: 'Your first session starts it all', link: ['Go to Training', '#/today'],
-        text: 'What you log here, Garmin recordings and uploaded files all show up in this list.' });
+        text: 'What you log here, recordings from your watch and uploaded files all show up in this list.' });
     }
     renderWeeks(filter);
   };
@@ -62,10 +66,16 @@ export async function init(root) {
   $(root, '[data-action="sync"]').addEventListener('click', async (event) => {
     const button = event.currentTarget;
     try {
+      if (healthHere) {
+        const result = await busy(button, syncHealth);
+        if (result?.imported.length) await reload();
+        if (result) showToast(healthMessage(result));
+      }
+      if (!garmin?.ok) return;
       await busy(button, () => api.syncGarmin(), { done: 'Started' });
       showToast('Import started. New activities appear here in a minute.');
     } catch (error) {
-      showToast(error.message || 'Could not start the import. Connect Garmin in Settings first.');
+      showToast(error.message || 'Could not start the import.');
     }
   });
   // A FIT file from the watch or bike computer (or the ZIP Garmin Connect exports), read on the server.

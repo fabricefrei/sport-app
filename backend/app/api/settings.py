@@ -4,8 +4,9 @@ from pydantic import BaseModel, Field
 
 from app.api.deps import CurrentUser, DbDep
 from app.schemas.ai import AiSettingsIn
+from app.schemas.health import HealthListIn, HealthSessionIn
 from app.schemas.training import GymIn, MissingIn
-from app.services import ai_settings, coach_ai, gyms, integrations, mcp_tokens
+from app.services import ai_settings, coach_ai, gyms, health_connect, integrations, mcp_tokens
 
 router = APIRouter(tags=["settings"])
 
@@ -56,6 +57,29 @@ def sync_garmin(db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
         raise HTTPException(status_code=409, detail="Garmin is not connected. Paste your key in Settings, Connections.")
     tasks.add_task(integrations.garmin_sync_in_background, user.id)
     return {"detail": "Import started"}
+
+
+# Health Connect: the Android app reads the phone's health store and sends what is new (js/components/health-sync.js).
+@router.put("/integrations/health")
+def connect_health(db: DbDep, user: CurrentUser):
+    health_connect.connect(db, user)
+    return integrations.integrations_view(db, user)
+
+
+@router.delete("/integrations/health")
+def disconnect_health(db: DbDep, user: CurrentUser):
+    health_connect.disconnect(db, user)
+    return integrations.integrations_view(db, user)
+
+
+@router.post("/integrations/health/wanted")
+def wanted_from_health(body: HealthListIn, db: DbDep, user: CurrentUser):
+    return {"ids": health_connect.wanted(db, user, body.sessions)}
+
+
+@router.post("/integrations/health/sessions")
+def import_from_health(body: HealthSessionIn, db: DbDep, user: CurrentUser):
+    return health_connect.import_session(db, user, body)
 
 
 class McpKeyIn(BaseModel):

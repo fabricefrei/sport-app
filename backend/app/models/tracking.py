@@ -20,7 +20,7 @@ class Activity(Timestamps, Base):
     minutes: Mapped[int] = mapped_column(Integer, default=0)
     distance_km: Mapped[float | None] = mapped_column(Float)
     metrics: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
-    source: Mapped[str] = mapped_column(String(16))  # garmin | fit | manual
+    source: Mapped[str] = mapped_column(String(16))  # garmin | fit | health (Health Connect) | manual
     external_id: Mapped[str | None] = mapped_column(String(64))  # e.g. the Garmin activity id
     matched_session_id: Mapped[int | None] = mapped_column(
         ForeignKey("planned_sessions.id", ondelete="SET NULL")

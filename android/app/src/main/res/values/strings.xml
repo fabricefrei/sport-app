@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sport</string>
+    <string name="health_privacy">Sport reads your recorded workouts from Health Connect: kind of sport, time, distance, climbing, heart rate, speed and power. It never writes there and never reads where you were.\n\nThe data goes only to your own server, the address you typed on first start. The server keeps summary numbers and a coarse curve of each workout. If you use the coach, the AI provider you chose gets summary numbers.\n\nYou can stop this at any time in Sport under Settings, Connections, or in the Health Connect settings of your phone.</string>
 </resources>

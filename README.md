@@ -76,7 +76,7 @@ Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile firs
 | Me | What the coach plans from: your goal and week (your words, what the coach understood, the training days to tap on or off; Edit opens Setup), sports and classes, focus notes and complaints (typed in directly or told to the coach), the exercise library, gyms (add, remove, equipment), and Settings. |
 | Log in / Sign up | Two tabs on the start screen. A wrong password says so and creates nothing. Sign-up works only while the app has no account (the first start); after that a signed-in person adds others under Settings › Account › Other accounts. |
 | Accounts | Under Settings › Account: who can log in. Add a person (name, user name, password), or delete another account with all its data after typing your own password. |
-| Settings | A short menu under Me. Coach: planning mode, where the coach waits (icon at the top or round button), AI provider and model, coach drawings, What the coach sees (every call, model, cost, what is sent and never sent). Look: light or dark, theme and body figure. Connections: Garmin, MCP keys and your devices. Account: name, user name, password (no email, the app sends no mail), other accounts, and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
+| Settings | A short menu under Me. Coach: planning mode, where the coach waits (icon at the top or round button), AI provider and model, coach drawings, What the coach sees (every call, model, cost, what is sent and never sent). Look: light or dark, theme and body figure. Connections: Garmin, Health Connect, MCP keys and your devices. Account: name, user name, password (no email, the app sends no mail), other accounts, and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
 
 During a workout no tab in the bottom bar is highlighted.
 
@@ -280,6 +280,10 @@ Notes:
 Switching mode never deletes anything: plans, logs and notes stay, and an AI can pick up a manually built plan later.
 
 Privacy: each planning call sends only what it needs, as summaries (weekly sets, power and heart-rate summaries, focus notes). Name, birthday, location, GPS tracks and second-by-second recordings are never sent; the "What the coach sees" screen shows exactly what goes out. The provider is a per-user setting, so a privacy-friendly or self-hosted model can be used instead of Claude (any OpenAI-compatible API with tool calling fits the provider layer, for example Proton Lumo or Ollama). Which provider is the default is still open.
+
+## Health Connect (Android, without Garmin)
+
+Any watch or app that writes to Android's Health Connect (Withings, Samsung Health, Google Fit, Fitbit, Zepp, …) can bring its recorded workouts into the app. It needs the [Android app](#android-app) on Android 14 or newer: Settings › Connections › Health Connect › Connect this phone. The other app must share its workouts with Health Connect too. Read are the kind of sport, time, distance, climbing, heart rate, speed and power of the last 30 days, never the route. The app looks each time it is opened (at most every ten minutes); there is no sync in the background. The data goes from the phone straight to your server. A workout that is already there from Garmin or a second phone app is not added twice. In a browser and on an iPhone this is not available.
 
 ## Garmin access
 

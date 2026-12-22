@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.health.connect.HealthConnectManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -24,6 +25,11 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import org.json.JSONObject;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 /**
  * The Android app is a shell around the web app on the user's own server: it opens the address saved
  * on first start in a full-screen WebView. Screens, data and updates all come from the server, so the
@@ -36,11 +42,15 @@ public class MainActivity extends Activity {
     private static final String KEY_BAR = "barColour";
     private static final String SETUP_PAGE = "file:///android_asset/setup.html";
     private static final int PICK_FILE = 1;
+    private static final int ASK_HEALTH = 2;
 
     private SharedPreferences prefs;
     private FrameLayout root;
     private WebView web;
     private ValueCallback<Uri[]> pendingFiles;
+    private HealthReader health; // null before Android 14
+    private String pendingHealth; // the page's call that waits for the permission screen
+    private final ExecutorService background = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +73,10 @@ public class MainActivity extends Activity {
         settings.setUserAgentString(settings.getUserAgentString() + " SportAppAndroid/" + versionName());
         CookieManager.getInstance().setAcceptCookie(true);
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            HealthReader reader = new HealthReader(this);
+            if (reader.available()) health = reader;
+        }
         web.addJavascriptInterface(new Bridge(), "SportShell");
         web.setWebViewClient(new ShellClient());
         web.setWebChromeClient(new ShellChrome());
@@ -185,6 +199,91 @@ public class MainActivity extends Activity {
                 // Not a colour: keep the current one.
             }
         }
+
+        // Health Connect (js/components/health-sync.js). Each call is answered later through
+        // window.sportHealthReply(call, { value } or { error }).
+
+        @JavascriptInterface
+        public boolean healthAvailable() {
+            return health != null;
+        }
+
+        @JavascriptInterface
+        public void healthGranted(String call) {
+            forServerPage(() -> answer(call, () -> health.granted()));
+        }
+
+        /** Shows Android's permission screen. After two refusals Android answers no without showing it. */
+        @JavascriptInterface
+        public void healthAsk(String call) {
+            forServerPage(() -> {
+                pendingHealth = call;
+                requestPermissions(HealthReader.PERMISSIONS, ASK_HEALTH);
+            });
+        }
+
+        @JavascriptInterface
+        public void healthList(String call) {
+            forServerPage(() -> answer(call, () -> health.list()));
+        }
+
+        @JavascriptInterface
+        public void healthDetails(String call, String id) {
+            forServerPage(() -> answer(call, () -> health.details(id)));
+        }
+
+        /** This app's page in the phone's Health Connect settings. */
+        @JavascriptInterface
+        public void healthSettings() {
+            forServerPage(() -> {
+                try {
+                    startActivity(new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
+                            .putExtra(Intent.EXTRA_PACKAGE_NAME, getPackageName()));
+                } catch (ActivityNotFoundException | SecurityException ignored) {
+                    // The phone has no such page.
+                }
+            });
+        }
+    }
+
+    /** Runs a health call of the page, but only for a page of the user's own server. */
+    private void forServerPage(Runnable call) {
+        runOnUiThread(() -> {
+            if (isDestroyed()) return;
+            String url = web.getUrl();
+            if (health == null || url == null || url.startsWith("file:") || !belongsToApp(Uri.parse(url))) return;
+            call.run();
+        });
+    }
+
+    private interface HealthCall {
+        Object run() throws Exception;
+    }
+
+    private void answer(String call, HealthCall work) {
+        background.execute(() -> {
+            JSONObject reply = new JSONObject();
+            try {
+                try {
+                    reply.put("value", work.run());
+                } catch (Exception e) {
+                    reply.put("error", String.valueOf(e.getMessage()));
+                }
+            } catch (org.json.JSONException impossible) {
+                return;
+            }
+            String script = "window.sportHealthReply && window.sportHealthReply("
+                    + JSONObject.quote(call) + "," + reply + ")";
+            forServerPage(() -> web.evaluateJavascript(script, null));
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (requestCode != ASK_HEALTH || pendingHealth == null) return;
+        String call = pendingHealth;
+        pendingHealth = null;
+        answer(call, () -> health.granted());
     }
 
     private class ShellClient extends WebViewClient {
@@ -278,6 +377,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        background.shutdownNow();
         web.destroy();
         super.onDestroy();
     }

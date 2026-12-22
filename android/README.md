@@ -10,6 +10,8 @@ What the shell adds over the browser:
 - Its own icon and full screen without browser bars; the phone's bars take the colour of the chosen theme
   (the web app calls `window.SportShell.setBarColour`, which only exists inside the app).
 - The FIT upload under Activities opens the phone's file picker.
+- Workouts from Health Connect (Android 14 or newer), read only and only after you allow it: Settings ›
+  Connections › Health Connect. The app reads them while it is open and sends new ones to your server.
 - Links to other sites open in the browser; the back button goes back inside the app.
 - When the server cannot be reached (Tailscale off, NAS down) it says so, with Try again and a way to change
   the address.

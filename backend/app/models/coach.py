@@ -24,7 +24,7 @@ class Integration(Timestamps, Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = user_fk()
-    kind: Mapped[str] = mapped_column(String(16))  # garmin | withings | ai
+    kind: Mapped[str] = mapped_column(String(16))  # garmin | health_connect | mcp
     status: Mapped[str] = mapped_column(String(16), default="off")
     detail: Mapped[str] = mapped_column(Text, default="")
     data: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)  # e.g. Garmin devices
