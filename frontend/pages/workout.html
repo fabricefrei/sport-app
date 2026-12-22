@@ -98,15 +98,15 @@
         <div class="workout__done-fields">
           <div class="field">
             <label class="field__label" for="done-minutes">Minutes</label>
-            <input class="input" id="done-minutes" type="number" inputmode="numeric" min="1" max="1440">
+            <input class="input" id="done-minutes" type="text" inputmode="numeric" maxlength="5" autocomplete="off">
           </div>
           <div class="field">
             <label class="field__label" for="done-km">Distance (km)</label>
-            <input class="input" id="done-km" type="number" inputmode="decimal" min="0" max="1000" step="0.1" placeholder="optional">
+            <input class="input" id="done-km" type="text" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="optional">
           </div>
           <div class="field">
             <label class="field__label" for="done-hr">Avg heart rate</label>
-            <input class="input" id="done-hr" type="number" inputmode="numeric" min="30" max="250" placeholder="optional">
+            <input class="input" id="done-hr" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="optional">
           </div>
         </div>
         <button class="btn btn--primary btn--block" type="button" data-action="mark-done">Mark as done</button>

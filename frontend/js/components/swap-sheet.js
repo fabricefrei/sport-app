@@ -26,7 +26,7 @@ async function suggestions(exercise, taken, muscle) {
 }
 
 export async function openSwap({ exercise, session, enqueue, media, onSwapped }) {
-  const gym = document.getElementById('gym-select')?.selectedOptions[0]?.text ?? '';
+  const gym = session.gym ?? '';
   const main = media[exercise.id]?.primary?.[0] ?? '';
   const taken = session.exercises.map((x) => x.id);
   const { root: sheet, close, step } = openSheet('tpl-swap-sheet');

@@ -56,6 +56,23 @@ def test_swap_to_a_library_exercise_keeps_its_slug(demo):
         assert log.exercise_slug == "squat"
 
 
+def test_another_gym_for_one_session(demo):
+    """Choosing the gym when a session starts is about that session: the active gym and the plan stay as they are."""
+    gyms = demo.get("/api/gyms").json()
+    home, active = next(g for g in gyms if not g["active"]), next(g for g in gyms if g["active"])
+    r = demo.put("/api/sessions/gym-full/gym", json={"gym": home["id"]})
+    assert r.status_code == 200 and r.json()["gym"] == home["name"]
+    assert next(g for g in demo.get("/api/gyms").json() if g["active"])["id"] == active["id"]
+    assert demo.get("/api/plan/week").json()["stale"] is False
+    # "not here" in a swap is now about that gym
+    demo.post("/api/sessions/gym-full/swap", json={"exercise": "row", "name": "Band row", "missing": True})
+    item = next(x for x in demo.get("/api/sessions/gym-full").json()["exercises"] if x["id"] == "row")["equipment"]
+    after = {g["id"]: g["missing"] for g in demo.get("/api/gyms").json()}
+    assert item in after[home["id"]] and item not in after[active["id"]]
+    assert demo.put("/api/sessions/gym-full/gym", json={"gym": "999999"}).status_code == 404
+    assert demo.put("/api/sessions/gym-full/gym", json={"gym": "x"}).status_code == 404
+
+
 def test_a_swap_says_how_the_new_exercise_is_logged(demo):
     """The session screen asks for kg, reps or seconds by what is done, not by what was planned."""
     from app.db import SessionLocal

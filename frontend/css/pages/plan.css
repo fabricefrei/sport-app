@@ -28,6 +28,7 @@
 
 .plan__weeks { display: flex; flex-direction: column; gap: var(--s-3); }
 .plan__week { padding: var(--s-2) var(--s-3) var(--s-3); gap: 0; }
+.plan__week { scroll-margin-top: calc(82px + env(safe-area-inset-top)); } /* below the header island */
 .plan__week--wait { min-height: 104px; opacity: 0.55; }
 .plan__week-head {
   display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: var(--tap); padding: var(--s-1);

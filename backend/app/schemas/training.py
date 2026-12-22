@@ -19,6 +19,10 @@ class SwapIn(BaseModel):
     missing: bool = False  # the gym simply lacks the equipment: do not plan it there again
 
 
+class SessionGymIn(BaseModel):
+    gym: str = Field(min_length=1, max_length=20)  # the id from /api/gyms
+
+
 class FinishIn(BaseModel):
     durationSeconds: int | None = Field(default=None, ge=0, le=86400)
     feel: Feel | None = None

@@ -3,6 +3,7 @@ import { busy } from '../components/busy.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
 import { $, fill, renderList } from '../utils/dom.js';
+import { numberBetween } from '../utils/number.js';
 import { formatDuration } from '../utils/format.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -85,10 +86,15 @@ export async function init(root, params) {
     $(root, '[data-region="mark-done"]').hidden = false;
     $(root, '#done-minutes').value = total;
     $(root, '[data-action="mark-done"]').addEventListener('click', async (event) => {
-      const number = (selector) => Number($(root, selector).value) || undefined;
       const button = event.currentTarget;
+      const number = (selector, name, min, max, more = {}) => numberBetween($(root, selector), name, min, max, { optional: true, ...more }) ?? undefined;
       try {
-        await busy(button, () => api.markWorkoutDone(w.id, { minutes: number('#done-minutes'), distanceKm: number('#done-km'), avgHr: number('#done-hr') }));
+        const known = {
+          minutes: number('#done-minutes', 'Minutes', 1, 1440, { whole: true }),
+          distanceKm: number('#done-km', 'Distance', 0, 1000, { unit: 'km' }),
+          avgHr: number('#done-hr', 'Avg heart rate', 30, 250, { whole: true }),
+        };
+        await busy(button, () => api.markWorkoutDone(w.id, known));
         showToast('Marked as done.');
         refresh();
       } catch (error) {

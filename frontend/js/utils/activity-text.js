@@ -6,6 +6,10 @@ const DAYS = [
   ['Fri', /\bfri(?:day)?(s)?\b|\bfreitag(s)?\b/], ['Sat', /\bsat(?:urday)?(s)?\b|\bsamstag(s)?\b/],
   ['Sun', /\bsun(?:day)?(s)?\b|\bsonntag(s)?\b/],
 ];
+// "Mo", "Do": German short days, only where a time, a comma or the end follows ("do 60 min" is no Thursday)
+const SHORT = [['Mon', 'mo'], ['Tue', 'di'], ['Wed', 'mi'], ['Thu', 'do'], ['Fri', 'fr'], ['Sat', 'sa'], ['Sun', 'so']]
+  .map(([day, word]) => [day, new RegExp(`\\b${word}\\b\\.?(?=\\s*(?:,|$|um\\b|ab\\b|\\d{1,2}(?:[:.]\\d\\d|\\s*(?:-|–|uhr|bis))))`)]);
+const DAILY = /\b(?:every ?day|daily|täglich|jeden tag)\b/;
 const EVERY = /\b(?:every|each|weekly|jede[nrs]?|wöchentlich)\b(?:\s+(?:week|woche))?/;
 const HARD = /\b(?:hard|intense|tough|hart|streng|intensiv)\b/;
 const EASY = /\b(?:easy|light|gentle|locker|leicht)\b/;
@@ -25,6 +29,8 @@ export function readActivity(text) {
     if (hit) rest = rest.replace(hit[0], ' , ');
     return hit;
   };
+  const daily = Boolean(take(DAILY));
+  const short = SHORT.filter(([, pattern]) => take(pattern)).map(([day]) => day); // before the times, which they need
   let time = null;
   let minutes = null;
   const range = take(RANGE);
@@ -44,12 +50,13 @@ export function readActivity(text) {
     if (half === 'am' && hour === 12) hour = 0;
     if (hour < 24 && Number(clock[2] ?? 0) < 60) time = `${pad(hour)}:${clock[2] ?? '00'}`;
   }
-  let weekly = Boolean(take(EVERY));
-  const days = DAYS.filter(([, pattern]) => {
+  let weekly = Boolean(take(EVERY)) || daily;
+  const named = DAYS.filter(([, pattern]) => {
     const hit = take(pattern);
     if (hit && (hit[1] || hit[2])) weekly = true; // "Fridays"
     return hit;
   }).map(([day]) => day);
+  const days = DAYS.map(([day]) => day).filter((day) => daily || named.includes(day) || short.includes(day));
   const intensity = take(HARD) ? 'hard' : take(EASY) ? 'easy' : take(MODERATE) ? 'moderate' : null;
   const words = rest.replace(FILLER, ' ').replace(/[^\p{L}\p{N}\s&/-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
   const title = /\p{L}{2}/u.test(words) ? words[0].toUpperCase() + words.slice(1) : null;

@@ -142,6 +142,28 @@ def swap(db: Session, user: User, slug: str, exercise: str, name: str, missing: 
     return log_view(db, user, slug)
 
 
+def set_gym(db: Session, user: User, slug: str, gym_id: str) -> dict[str, Any]:
+    """This one session is at another gym: what that gym lacks decides the swaps offered. The active gym, and with it
+    the plan, stays as it is."""
+    from app.services import gyms, planning  # late: planning imports this module's neighbours
+    from app.services.plan import session_view
+
+    s = find_session(db, user, slug)
+    if s.kind != "strength":
+        raise NotFound(slug)
+    _still_open(db, user, s)
+    gym = gyms.find(db, user, gym_id)
+    missing = set(db.scalars(select(GymMissingEquipment.item).where(
+        GymMissingEquipment.user_id == user.id, GymMissingEquipment.gym_id == gym.id)))
+    entries = s.content.get("exercises", [])
+    library = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_([x["id"] for x in entries])))}
+    s.gym_id = gym.id
+    s.content = {**s.content, "exercises": [
+        {**x, "swaps": planning.alternatives(db, library[x["id"]], missing)} if x["id"] in library else x for x in entries]}
+    db.commit()
+    return session_view(db, user, slug)
+
+
 def _name_of(db: Session, log: SetLog, names: dict[str, str]) -> str:
     return log.exercise_name or names.get(log.exercise_slug or log.planned_exercise_slug or "", "Exercise")
 

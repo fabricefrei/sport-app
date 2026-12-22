@@ -1,26 +1,15 @@
-<!-- Plan (redesign 2026-12-21): the program on top, the weeks ahead as rows that open, then the normal week the
-     program repeats. Today and this week's next sessions are on Training. -->
+<!-- Plan (redesign 2026-12-21; this week first since 2026-12-22): this week day by day, the program, the weeks ahead
+     as rows that open, then the normal week the program repeats. Today and this week's next sessions are on Training. -->
 <section class="page plan">
   <header class="plan__head island-head">
     <div>
-      <p class="page__eyebrow">Your program and the weeks ahead</p>
+      <p class="page__eyebrow">This week, your program, the weeks ahead</p>
       <h1>Plan</h1>
     </div>
     <button class="coach-icon" type="button" data-open-coach data-ai aria-label="Coach">
       <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
     </button>
   </header>
-
-  <section class="hero plan__program" data-region="program" hidden>
-    <span class="hero__tag" data-field="programTag"></span>
-    <h2 class="hero__title" data-field="programName"></h2>
-    <p class="plan__summary" data-field="programSummary"></p>
-    <div class="plan__blocks" data-region="blocks" aria-hidden="true"></div>
-    <a class="plan__pill" href="#/program">
-      <span>Goals, split and why</span>
-      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-    </a>
-  </section>
 
   <section class="hero plan__program" data-region="no-program" hidden>
     <span class="hero__tag">Your program</span>
@@ -35,6 +24,19 @@
     <button class="btn btn--primary" type="button" data-action="plan-week" hidden>Plan this week</button>
     <a class="btn btn--primary" href="#/plan/1" data-region="planbox-later" hidden>See next week</a>
     <a class="btn btn--primary" href="#/coach/start" data-region="planbox-link" hidden>Start with the coach</a>
+  </section>
+
+  <div class="plan__this" data-region="this-week"></div>
+
+  <section class="hero plan__program" data-region="program" hidden>
+    <span class="hero__tag" data-field="programTag"></span>
+    <h2 class="hero__title" data-field="programName"></h2>
+    <p class="plan__summary" data-field="programSummary"></p>
+    <div class="plan__blocks" data-region="blocks" aria-hidden="true"></div>
+    <a class="plan__pill" href="#/program">
+      <span>Goals, split and why</span>
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+    </a>
   </section>
 
   <!-- One section, so its title stays at the top (sticky) only while its weeks scroll past. -->

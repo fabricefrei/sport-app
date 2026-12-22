@@ -21,6 +21,12 @@
   <p class="card__meta session__fix-hint" data-region="fix-hint" hidden>Tap a set to change it. It is saved right away. Take back the tick of a set you did not do.</p>
   <p class="session__summary" data-field="summary" data-region="summary"></p>
 
+  <!-- First of all where you train: what that gym lacks decides the swaps -->
+  <div class="session__gym" data-region="gym" hidden>
+    <label class="field__label" for="gym-select">Gym</label>
+    <select class="input input--compact session__gym-select" id="gym-select"></select>
+  </div>
+
   <ol class="session__list" data-region="exercises"></ol>
 
   <!-- The end of the list: what is needed once in a while -->
@@ -30,10 +36,6 @@
       <span data-region="add-label">Add exercise</span>
     </button>
     <button class="btn btn--danger session__stop" type="button" data-action="stop">Stop session</button>
-    <div class="session__gym" data-region="gym">
-      <label class="field__label" for="gym-select">Gym</label>
-      <select class="input input--compact session__gym-select" id="gym-select"></select>
-    </div>
   </div>
 
 </section>

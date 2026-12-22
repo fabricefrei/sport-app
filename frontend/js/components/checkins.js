@@ -39,15 +39,22 @@ function askTime(onDone) {
   });
   chips.forEach((chip) => chip.addEventListener('click', () => { minutes = Number(chip.dataset.minutes); select(chip); }));
   // A window overrides the chips: minutes between the two times.
-  const fromWindow = () => {
-    const [fh, fm] = $(sheet, '#time-from').value.split(':').map(Number);
-    const [th, tm] = $(sheet, '#time-to').value.split(':').map(Number);
-    const span = (th * 60 + tm) - (fh * 60 + fm);
-    if (span > 0) { minutes = span; select(null); }
+  const times = [$(sheet, '#time-from'), $(sheet, '#time-to')];
+  chips.forEach((chip) => chip.addEventListener('click', () => times.forEach((t) => { t.value = ''; })));
+  const span = () => {
+    const [from, to] = times.map((t) => { const [h, m] = t.value.split(':').map(Number); return h * 60 + m; });
+    return to - from;
   };
-  $(sheet, '#time-from').addEventListener('change', fromWindow);
-  $(sheet, '#time-to').addEventListener('change', fromWindow);
-  $(sheet, '[data-action="fit-time"]').addEventListener('click', () => { close(); onDone(minutes); });
+  times.forEach((t) => t.addEventListener('change', () => { if (t.value) select(null); }));
+  $(sheet, '[data-action="fit-time"]').addEventListener('click', () => {
+    if (times.some((t) => t.value)) {
+      if (times.some((t) => !t.value)) { showToast('Give both times, or pick the minutes.'); return; }
+      if (span() < 5) { showToast('The second time has to be later than the first.'); return; }
+      minutes = span();
+    }
+    close();
+    onDone(minutes);
+  });
 }
 
 function askSoreness(onDone) {

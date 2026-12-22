@@ -10,8 +10,8 @@ let current = null;
 
 export function closePad() { current?.(); }
 
-// { value, unit, label, step, decimals, onChange, onClose(confirmed) }: confirmed is true when the tick closed it
-export async function openPad(field, { value, unit, label, step = 1, decimals = false, onChange, onClose }) {
+// { value, unit, label, step, decimals, max, onChange, onClose(confirmed) }: confirmed is true when the tick closed it
+export async function openPad(field, { value, unit, label, step = 1, decimals = false, max = 1000, onChange, onClose }) {
   await loadPartial('number-pad');
   current?.();
   if (!field.isConnected) return;
@@ -31,18 +31,20 @@ export async function openPad(field, { value, unit, label, step = 1, decimals = 
     button.addEventListener('click', () => {
       typed = '';
       buzz(6);
-      set(Math.max(0, Math.round(((now ?? 0) + by) * 100) / 100));
+      set(Math.min(max, Math.max(0, Math.round(((now ?? 0) + by) * 100) / 100)));
     });
   });
   $(pad, '[data-key="."]').disabled = !decimals;
 
   const press = (key) => {
     if (key === 'ok') { close(true); return; }
+    const before = typed;
     if (key === 'back') typed = (typed || String(now ?? '')).slice(0, -1);
     else if (key === '.') {
       if (!decimals || typed.includes('.')) return;
       typed = `${typed || '0'}.`;
     } else if (typed.replace('.', '').length < (decimals ? 5 : 3)) typed += key;
+    if (Number(typed) > max) { typed = before; return; } // a digit too many does nothing
     now = typed === '' ? null : Number(typed);
     show();
     if (typed === '') out.textContent = '–';
