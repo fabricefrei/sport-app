@@ -6,6 +6,7 @@ import { openSheet } from './sheet.js';
 import { showToast } from './toast.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 import { state } from '../state.js';
+import { loadPartial } from '../utils/partials.js';
 
 const EXAMPLES = {
   volleyball: { name: 'Volleyball', day: 'Tuesday', time: '19:30', minutes: 90, intensity: 'hard', repeat: 'weekly' },
@@ -14,18 +15,7 @@ const EXAMPLES = {
   climbing: { name: 'Climbing', day: 'Thursday', time: '18:30', minutes: 120, intensity: 'moderate', repeat: 'weekly' },
 };
 
-let templatesLoaded = null;
-
-function loadTemplates() {
-  templatesLoaded ??= fetch('pages/partials/add-activity.html')
-    .then((res) => res.text())
-    .then((html) => {
-      const holder = document.createElement('div');
-      holder.innerHTML = html;
-      holder.querySelectorAll('template').forEach((tpl) => document.body.appendChild(tpl));
-    });
-  return templatesLoaded;
-}
+const loadTemplates = () => loadPartial('add-activity');
 
 function bindSegmented(group) {
   group.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => selectSegment(group, btn.dataset.value)));

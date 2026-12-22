@@ -5,7 +5,7 @@ const ROWS = '.lrow, .timeline__session, .goals__rows a';
 const CARDS = 'a.card, .goals__tile, .plan__week, .timeline__done > summary';
 // D3 (2026-12-21): buttons sink in CSS (components.css); the main ones, set ticks and risky ones also buzz briefly.
 // Only phones that can vibrate (Android) feel it; a browser allows it once the page has been tapped.
-const BUZZ = '.btn--primary, .sets__check, .btn--danger, .focus__mini';
+const BUZZ = '.btn--primary, .set__check, .btn--danger, .focus__mini';
 
 export function buzz(ms = 10) {
   try { navigator.vibrate?.(ms); } catch { /* not allowed yet: no buzz */ }
@@ -16,7 +16,7 @@ export function initPress(root = document) {
     if (event.button > 0) return;
     const hit = event.target.closest('a, button, summary');
     if (!hit) return;
-    if (hit.matches(BUZZ) && !hit.disabled) buzz(hit.matches('.sets__check') ? 8 : 12);
+    if (hit.matches(BUZZ) && !hit.disabled) buzz(hit.matches('.set__check') ? 8 : 12);
     const row = hit.closest(ROWS);
     const el = row ?? hit.closest(CARDS);
     if (!el || (el.matches('.plan__week') && !hit.matches('.plan__week-head'))) return;

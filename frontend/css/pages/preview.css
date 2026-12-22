@@ -1,6 +1,15 @@
 /* Session preview: the exercise cards look like the session's own (session.css), with change controls. */
 @import url('session.css');
 
+.preview .session__list { gap: var(--s-3); }
+.exercise-card__fold > summary { list-style: none; cursor: pointer; }
+.exercise-card__fold > summary::-webkit-details-marker { display: none; }
+.exercise-card__chev { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 2; transition: transform 0.2s; }
+.exercise-card__fold[open] .exercise-card__chev { transform: rotate(180deg); }
+.preview .exercise-card__name { font-weight: 700; }
+.exercise-card__body { display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.exercise-card__target { font-weight: 600; color: var(--muted); text-wrap: balance; }
+
 .preview__summary { max-width: 70ch; }
 .preview__add { gap: var(--s-2); }
 .preview__hint { font-size: var(--fs-sm); }
@@ -26,7 +35,6 @@
 .preview__set-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .preview__set-btn { gap: var(--s-1); }
 .preview__set-btn svg { width: 16px; height: 16px; }
-.preview__remove { color: var(--danger); }
 
 
 /* Start stays in reach at the bottom of the screen, above the tab bar on phones. */
@@ -36,5 +44,5 @@
 }
 .preview__start-btn { min-height: 52px; font-size: var(--fs-md); box-shadow: var(--shadow); }
 @media (max-width: 820px) {
-  .preview__start { bottom: calc(61px + env(safe-area-inset-bottom) + var(--s-3)); }
+  .preview__start { bottom: calc(90px + env(safe-area-inset-bottom)); z-index: 20; } /* above the soft edge behind the tab bar */
 }

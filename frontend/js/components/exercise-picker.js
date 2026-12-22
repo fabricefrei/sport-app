@@ -3,21 +3,11 @@
 import { api } from '../api.js';
 import { openSheet } from './sheet.js';
 import { $, renderList } from '../utils/dom.js';
+import { loadPartial } from '../utils/partials.js';
 
 const HOLD = /plank|wall sit|hollow hold|dead hang|\bhold\b/i;
 
-let templatesLoaded = null;
-
-function loadTemplates() {
-  templatesLoaded ??= fetch('pages/partials/exercise-picker.html')
-    .then((res) => res.text())
-    .then((html) => {
-      const holder = document.createElement('div');
-      holder.innerHTML = html;
-      holder.querySelectorAll('template').forEach((tpl) => document.body.appendChild(tpl));
-    });
-  return templatesLoaded;
-}
+const loadTemplates = () => loadPartial('exercise-picker');
 
 // Reps and weights go set by set (`per_set`); a hold or a stretch has sets and seconds (or reps) only.
 export const perSet = (x) => !x.hold && Boolean(x.targets?.length);

@@ -1,118 +1,118 @@
+/* The running session (owner's picks of 2026-12-22): one island with a large clock, the open exercise with its current
+   set large, the others as rows of one card, a rest capsule and the app's own number pad at the bottom. */
+.session { gap: var(--s-3); padding-bottom: 88px; }
 .session__summary { color: var(--muted); max-width: 70ch; }
-.session__gym { gap: var(--s-3); }
-.session__gym-select { width: auto; }
-
-.session__timer {
-  display: inline-flex; align-items: center; gap: var(--s-2);
-  min-height: var(--tap); padding: 0 var(--s-4);
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
-  font-variant-numeric: tabular-nums; font-weight: 700;
-}
-.session__timer svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
-
-.session__list { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
-
-.exercise-card__fold > summary { list-style: none; cursor: pointer; }
-.exercise-card__fold > summary::-webkit-details-marker { display: none; }
-.exercise-card__head { display: flex; align-items: center; gap: var(--s-3); min-height: var(--tap); }
-.exercise-card__map { flex: none; width: 76px; }
-.exercise-card__title { flex: 1; }
-.exercise-card__chev { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 2; transition: transform 0.2s; }
-.exercise-card__fold[open] .exercise-card__chev { transform: rotate(180deg); }
-.exercise-card__body { display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
-
-.exercise-card__done { font-size: var(--fs-sm); }
-.exercise-card { scroll-margin-top: 150px; }
-/* All sets of an exercise ticked: tinted card and a filled check badge, visible with the card folded. */
-.exercise-card.is-complete { background: var(--accent-weak); border-color: var(--accent); }
-.exercise-card.is-complete .exercise-card__done { color: var(--accent-strong); font-weight: 700; }
-.exercise-card.is-complete .exercise-card__target { color: var(--muted); font-weight: 600; }
-.exercise-card.is-complete .exercise-card__map { opacity: 0.45; }
-.exercise-card__badge {
-  display: none; flex: none; place-items: center;
-  width: 32px; height: 32px; border-radius: 50%;
-  background: var(--accent); color: var(--on-accent);
-}
-.exercise-card__badge svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.exercise-card.is-complete .exercise-card__badge { display: grid; }
-.exercise-card__title { gap: var(--s-1); min-width: 0; }
-.exercise-card__swapped { align-self: flex-start; }
-.exercise-card__name { font-size: var(--fs-lg); font-weight: 700; color: var(--text); }
-a.exercise-card__name { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
-a.exercise-card__name:hover { text-decoration-color: var(--accent); color: var(--text); }
-.exercise-card__target { font-weight: 700; color: var(--accent-strong); text-wrap: balance; }
-.exercise-card--mobility.is-done { background: var(--accent-weak); }
-
-.sets { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-.sets th { text-align: left; font-weight: 600; color: var(--muted); padding: 0 var(--s-1) var(--s-1); }
-.sets td { padding: var(--s-1); }
-.sets__num { font-weight: 700; width: 36px; text-align: center; }
-/* Last time, per set: quiet, so the eye goes to today's inputs. */
-.sets__last { width: 64px; color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sets__last-head { width: 64px; }
-.sets__input { width: 100%; min-width: 56px; text-align: center; }
-.sets__row.is-done td { background: var(--accent-weak); }
-.sets__row.is-done td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
-.sets__row.is-done td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-.sets__check svg { width: 20px; height: 20px; }
-
-.swap-option { justify-content: flex-start; }
 
 .session__top {
-  position: sticky; top: env(safe-area-inset-top); z-index: 5;
-  margin: calc(-1 * var(--s-6)) calc(-1 * var(--s-5)) 0;
-  padding: var(--s-3) var(--s-5) 0;
-  background: var(--bg);
+  position: sticky; top: calc(10px + env(safe-area-inset-top)); z-index: 12; overflow: hidden;
+  display: flex; align-items: center; gap: var(--s-3); min-height: 64px; padding: var(--s-2) 10px;
+  border-radius: 32px; background: var(--surface); box-shadow: 0 6px 24px color-mix(in srgb, var(--text) 12%, transparent);
 }
-.session__head { display: flex; flex-direction: column; gap: 2px; }
-.session__title { font-size: var(--fs-lg); line-height: 1.2; }
-.session__when { margin-top: calc(-1 * var(--s-2)); }
-.session__controls {
-  position: relative;
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  margin-inline: calc(-1 * var(--s-5));
-  padding: var(--s-2) var(--s-5) calc(var(--s-2) + 3px);
+.session__back {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%;
+  background: var(--surface-2); color: var(--text);
 }
-.session__status { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
-.session__controls .session__timer {
-  border: 0; background: none; min-height: 0; padding: 0;
-  font-size: var(--fs-lg); font-weight: 700; font-variant-numeric: tabular-nums;
-}
-.session__count { font-size: var(--fs-xs); color: var(--muted); }
-.session__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--line); }
-.session__bar-fill { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
-.session__controls .session__stop { background: var(--btn-soft); width: 40px; height: 40px; min-height: 40px; padding: 0; flex: none; }
-.session__controls .session__stop svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
-/* X5: Stop asks on itself; while it asks it takes the whole strip and Finish steps aside. */
-.session__controls .session__stop.is-asking { background: var(--danger); color: var(--on-accent); flex: 1; width: auto; padding: 0 var(--s-4); font-size: var(--fs-sm); }
-.session__controls:has(.session__stop.is-asking) :is(.session__status, .session__finish) { display: none; }
+.session__status { flex: 1; display: flex; flex-direction: column; line-height: 1.1; }
+.session__timer { font-family: var(--font-display); font-size: 1.5625rem; font-weight: 700; }
+.session__count { font-size: var(--fs-sm); color: var(--muted); }
 .session__finish { flex: none; }
+.session__finish.is-ready { animation: finish-ready 0.5s var(--ease-in-window); }
+@keyframes finish-ready { 40% { scale: 1.08; } }
+.session__bar { position: absolute; left: 28px; right: 28px; bottom: 0; height: 3px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.session__bar-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
 
-@media (max-width: 820px) {
-  .session__top { margin: calc(-1 * var(--s-5)) calc(-1 * var(--s-4)) 0; padding-inline: var(--s-4); }
-  .session__controls { margin-inline: calc(-1 * var(--s-4)); padding-inline: var(--s-4); }
+.session__list { list-style: none; display: flex; flex-direction: column; gap: var(--gap-in); }
+.session__fix-hint { font-size: var(--fs-sm); }
+
+/* The open exercise */
+.exercise-card { gap: var(--s-3); }
+.exercise-card__head { display: flex; align-items: center; gap: var(--s-3); min-height: var(--tap); }
+.exercise-card__map { flex: none; width: 66px; }
+.exercise-card__title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.exercise-card__name { font-size: var(--fs-lg); font-weight: 650; }
+.exercise-card__swapped { align-self: flex-start; }
+.exercise-card__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.exercise-card__actions .btn { min-height: 40px; }
+.exercise-card__more.is-selected { background: var(--accent-weak); color: var(--accent-strong); }
+.exercise-card__extras { display: flex; flex-direction: column; gap: var(--s-3); }
+.exercise-card--mobility.is-done { background: var(--accent-weak); }
+
+/* Sets: lines, the current one large (2B1) */
+.set-list { list-style: none; display: flex; flex-direction: column; }
+.set { display: flex; align-items: center; gap: var(--s-2); min-height: 46px; }
+.set__num { width: 24px; flex: none; text-align: center; font-weight: 600; color: var(--muted); }
+.set__line {
+  flex: 1; display: flex; align-items: baseline; gap: var(--s-2); min-height: 46px; padding: 0; border: 0; background: none;
+  align-content: center; flex-wrap: wrap; font-weight: 600; text-align: left; cursor: pointer;
 }
-
-.session__stop { color: var(--danger, var(--warn)); }
-
-/* Quiet links at the bottom of an open exercise instead of a row of boxed buttons */
-.exercise-card__links { display: flex; justify-content: space-between; gap: var(--s-3); }
-.exercise-card__link {
-  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer;
-  font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--accent-strong); text-decoration: none;
+.set__line small { font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
+.set__check {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--surface-2); color: var(--muted); transition: scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1), background-color 0.2s;
 }
-.exercise-card__link:hover { text-decoration: underline; }
+.set__check:active { scale: 0.88; transition-duration: 0.08s; }
+.set.is-done .set__check, .exercise-card--mobility.is-done .set__check { background: none; color: var(--accent); }
+.set__check.is-popped .icon { animation: tick-pop 0.45s cubic-bezier(0.34, 1.6, 0.5, 1); }
+@keyframes tick-pop { from { scale: 0.2; } 60% { scale: 1.35; } }
+.set.is-current { gap: var(--s-2); min-height: 76px; margin: var(--s-1) calc(-1 * var(--s-2)); padding: var(--s-2); border-radius: 20px; background: var(--surface-2); animation: set-comes 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes set-comes { from { opacity: 0.5; transform: translateY(-8px); } }
+.set__fields { flex: 1; display: flex; gap: var(--s-2); min-width: 0; }
+.set__field {
+  flex: 1; min-width: 0; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15;
+  border: 0; border-radius: 16px; background: var(--surface); cursor: pointer; transition: scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1), box-shadow 0.2s;
+}
+.set__field:active { scale: 0.95; transition-duration: 0.08s; }
+.set__field.is-editing { box-shadow: inset 0 0 0 2px var(--accent); }
+.set__field strong { font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; }
+.set__field span { font-size: var(--fs-sm); color: var(--muted); }
+.set.is-current .set__check { width: 60px; height: 60px; background: var(--accent); color: var(--on-accent); }
+.set.is-current.is-done .set__check { background: var(--accent-weak); color: var(--accent-strong); }
+.set.is-current .set__check .icon { width: 28px; height: 28px; stroke-width: 2.4; }
+
+/* The other exercises */
+.session__others { padding: var(--s-1) 0; }
+.session__others ul { list-style: none; }
+.session__others li + li { border-top: 1px solid var(--line); }
+.session__row {
+  display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 68px; padding: var(--s-2) var(--s-4);
+  border: 0; background: none; text-align: left; cursor: pointer;
+}
+.session__row:active { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.session__row-map { width: 52px; flex: none; }
+.session__row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.session__row-text strong { font-weight: 600; }
+.session__dots { display: flex; gap: 5px; flex: none; }
+.session__dots i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--text) 14%, var(--surface)); }
+.session__dots i.is-on { background: var(--accent); }
+.session__row-tick { display: none; color: var(--accent); }
+.is-done > .session__row .session__row-tick { display: block; }
+.is-done > .session__row :is(.session__row-map, .session__row-text) { opacity: 0.55; }
+
+/* The end of the list */
+.session__end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-3); }
+.session__gym { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.session__gym-select { width: auto; }
+.session__stop { background: color-mix(in srgb, var(--text) 7%, var(--bg)); }
+.session__add { background: color-mix(in srgb, var(--text) 7%, var(--bg)); }
+
+/* Swap (components/swap-sheet.js) */
+.swap { padding: 4px; margin: -4px; display: flex; flex-direction: column; gap: var(--s-3); }
+.swap[hidden] { display: none; }
+.swap.is-loading { opacity: 0; min-height: 260px; }
+.swap__picture { aspect-ratio: 16 / 10; border-radius: 20px; }
+.swap__picture:has(.ex-video) { aspect-ratio: 16 / 10; }
+.swap__picture:has(.muscle-map__svg) { aspect-ratio: auto; background: none; }
+.swap__picture .muscle-map__svg { width: 60%; margin: 0 auto; }
+.swap__text { display: flex; flex-direction: column; }
+.swap__text strong { font-size: var(--fs-lg); font-weight: 650; }
+.swap__more { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s-2); }
+.swap__results { list-style: none; }
+.swap__results li + li { border-top: 1px solid var(--line); }
+.swap__row { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 58px; padding: var(--s-2) 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.swap__row strong { font-weight: 600; }
 .swap-missing { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); min-height: var(--tap); }
 .swap-missing input { width: 20px; height: 20px; accent-color: var(--accent); }
 
-/* A hold (plank, stretch inside a gym session) or an exercise without weight (crunch) has no weight column. */
-.exercise-card.is-hold .sets th:nth-child(3), .exercise-card.is-hold .sets td:nth-child(3),
-.exercise-card.is-unloaded .sets th:nth-child(3), .exercise-card.is-unloaded .sets td:nth-child(3) { display: none; }
-
-/* Changing the session while it runs: sets per exercise, remove, add at the end */
-.session__set-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.session__set-btn { gap: var(--s-1); }
-.session__set-btn svg { width: 16px; height: 16px; }
-.session__remove { color: var(--danger, var(--warn)); }
-.session__add { gap: var(--s-2); margin-top: var(--s-3); }
-.session__fix-hint { margin-top: var(--s-3); font-size: var(--fs-sm); }
+@media (prefers-reduced-motion: reduce) {
+  .set.is-current, .set__check.is-popped .icon, .session__finish.is-ready { animation: none; }
+}

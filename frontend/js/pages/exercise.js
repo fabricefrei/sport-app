@@ -1,9 +1,9 @@
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
-import { renderMuscleMap } from '../components/muscle-map.js';
+import { muscleName, renderNamedMuscles } from '../components/named-map.js';
 import { renderExerciseVisual } from '../components/exercise-visual.js';
-import { $, fill, renderList } from '../utils/dom.js';
+import { $, $$, fill, renderList } from '../utils/dom.js';
 import { CATEGORY, LEVEL, LOGGING, PATTERN, SIDES, doseText } from '../utils/exercise-info.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -12,22 +12,35 @@ export async function init(root, params) {
   const id = params[0];
   const [media, details] = await Promise.all([api.getExerciseMedia(id), api.getExercise(id)]);
 
-  fill(root, { name: media.name, eyebrow: details.equipment ? `Exercise library · ${details.equipment}` : 'Exercise library' });
+  const names = (list, others) => list.map((m, i) => (i || others ? muscleName(m).toLowerCase() : muscleName(m))).join(', ');
+  const helpers = media.secondary.filter((m) => !media.primary.includes(m));
+  fill(root, { name: media.name, primary: names(media.primary), secondary: helpers.length ? ` · also ${names(helpers, true)}` : '' });
 
-  // Muscle map from the SVG template
-  await renderMuscleMap($(root, '[data-region="muscle-map"]'), media);
+  await renderNamedMuscles($(root, '[data-region="muscle-map"]'), media);
 
-  // The exercise's video where it has one, else the start and end drawing, crossfading: Everkinetic where it
-  // exists, otherwise drawn by the coach. An exercise without any shows the muscle map and the steps only.
+  // The exercise's video where it has one, else the start and end drawing, crossfading. The switch below the
+  // stage changes to the muscles; an exercise without a picture shows only those.
   const player = renderExerciseVisual($(root, '[data-region="figure"]'), media);
-  if (!player) {
-    $(root, '[data-region="figure-panel"]').hidden = true;
-  } else {
+  const stage = $(root, '[data-region="stage"]');
+  const toggle = $(root, '[data-action="toggle-figure"]');
+  const show = (what) => {
+    stage.dataset.show = what;
+    toggle.hidden = what === 'muscles';
+    $$(root, '[data-show]').forEach((b) => {
+      if (b === stage) return;
+      b.classList.toggle('is-selected', b.dataset.show === what);
+      b.setAttribute('aria-pressed', String(b.dataset.show === what));
+    });
+  };
+  show(player ? 'movement' : 'muscles');
+  $(root, '[data-region="switch"]').hidden = !player;
+  $(root, '[data-region="figure-caption"]').hidden = !player;
+  if (player) {
     $(root, '[data-region="figure-caption"]').textContent = caption(player);
-    const toggle = $(root, '[data-action="toggle-figure"]');
+    $$(root, 'button[data-show]').forEach((b) => b.addEventListener('click', () => show(b.dataset.show)));
     const label = () => {
-      toggle.textContent = player.paused ? 'Play' : 'Pause';
-      toggle.setAttribute('aria-pressed', String(player.paused));
+      toggle.setAttribute('aria-label', player.paused ? 'Play' : 'Pause');
+      $(toggle, 'use').setAttribute('href', `assets/icons/tabler.svg#player-${player.paused ? 'play' : 'pause'}`);
     };
     label();
     toggle.addEventListener('click', () => { player.toggle(); label(); });
@@ -59,10 +72,6 @@ export async function init(root, params) {
     });
   }
 
-  renderList($(root, '[data-region="muscles"]'), 'tpl-muscle',
-    [...media.primary, ...media.secondary].map((muscle) => ({ muscle })),
-    (el, m) => { if (media.primary.includes(m.muscle)) el.classList.add('is-selected'); });
-
   // Text: what is written is shown; empty parts are left out instead of filled with placeholders.
   fill(root, { what: details.what, easier: details.easier, harder: details.harder });
   $(root, '[data-region="what"]').hidden = !details.what;
@@ -70,14 +79,13 @@ export async function init(root, params) {
   renderList($(root, '[data-region="mistakes"]'), 'tpl-text-item', details.mistakes.map((text) => ({ text })));
   $(root, '[data-region="mistakes-card"]').hidden = !details.mistakes.length;
   $(root, '[data-region="variants-card"]').hidden = !details.easier && !details.harder;
-  $(root, '[data-region="extra"]').hidden = !details.mistakes.length && !details.easier && !details.harder;
 
   // Estimated max from your own logged sets: needs at least two sessions to draw a line.
   if (details.history.length >= 2) {
     const first = details.history[0].e1rm;
     const last = details.history.at(-1).e1rm;
     const diff = Math.round((last - first) * 10) / 10;
-    fill(root, { trend: `${last} kg now, ${diff >= 0 ? '+' : ''}${diff} kg since ${details.history[0].label}` });
+    fill(root, { trend: `${last} kg max, ${diff >= 0 ? '+' : '−'}${Math.abs(diff)} kg` });
     drawChart(root, details.history);
   } else {
     $(root, '[data-region="history"]').hidden = true;
@@ -90,8 +98,8 @@ function caption(player) {
     return `${player.hold ? 'The hold' : 'One repetition'}. Red: main muscles, orange: also working.${sides}`;
   }
   return player.source === 'everkinetic'
-    ? 'Start and end position. Worked muscles are on the map.'
-    : 'Start and end position, drawn by the coach. Worked muscles are on the map.';
+    ? 'Start and end position.'
+    : 'Start and end position, drawn by the coach.';
 }
 
 function drawChart(root, history) {

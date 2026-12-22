@@ -5,18 +5,9 @@ import { api } from '../api.js';
 import { openSheet } from './sheet.js';
 import { showToast } from './toast.js';
 import { $, $$ } from '../utils/dom.js';
+import { loadPartial } from '../utils/partials.js';
 
-let templatesLoaded = null;
-function loadTemplates() {
-  templatesLoaded ??= fetch('pages/partials/checkins.html')
-    .then((res) => res.text())
-    .then((html) => {
-      const holder = document.createElement('div');
-      holder.innerHTML = html;
-      holder.querySelectorAll('template').forEach((tpl) => document.body.appendChild(tpl));
-    });
-  return templatesLoaded;
-}
+const loadTemplates = () => loadPartial('checkins');
 
 // One chip per check-in. card.ask(label) shows what you said, card.answer(result) the coach's change with Undo.
 export function checkinChips() {
