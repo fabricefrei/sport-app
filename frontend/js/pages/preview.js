@@ -42,10 +42,8 @@ export async function init(root, params) {
   const saveSoon = () => { clearTimeout(timer); timer = setTimeout(save, 600); };
 
   const showHead = () => fill(root, {
-    day: session.day,
     title: session.title,
-    meta: [`${session.minutes} min`, `${exercises.length} ${isGym ? 'exercises' : 'stretches'}`, session.gym].filter(Boolean).join(' · '),
-    summary: session.summary,
+    meta: [session.day, `${session.minutes} min`].filter(Boolean).join(' · '),
   });
 
   const list = $(root, '[data-region="exercises"]');

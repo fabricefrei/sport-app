@@ -6,7 +6,7 @@ import { clearScrub, tabParts } from './tab-scrub.js';
 
 const phone = matchMedia('(max-width: 820px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const FROM = '.timeline__session, .lrow, .goals__tile, .goals__past-item, a.card, .card--link, .list__item, .more-list a';
+const FROM = '.timeline__session, .fold-link, .goals__tile, .goals__past-item, a.card, .card--link, .list__item, .more-list a';
 const RADIUS = 24;
 const LINE_AFTER_MS = 200;
 

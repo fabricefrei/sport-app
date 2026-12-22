@@ -415,7 +415,6 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
   font-size: var(--fs-xs); font-weight: 650; letter-spacing: 0.02em;
 }
 .hero__title { font-family: var(--font-display, var(--font)); font-size: var(--fs-xl); font-weight: 750; line-height: 1.15; }
-.hero__meta { font-size: var(--fs-sm); color: var(--muted); }
 .hero .btn--primary { width: 100%; }
 .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .icon--sm { width: 16px; height: 16px; }
@@ -428,19 +427,31 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 }
 .coach-icon:hover { background: var(--accent-weak); }
 
-/* A list of rows inside one card (menus, overview rows): icon, text, chevron. */
-.lrows { list-style: none; display: flex; flex-direction: column; padding: 0; gap: 0; }
-.lrow {
-  display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-2) var(--s-4);
-  color: inherit; text-decoration: none; border-top: 1px solid var(--line);
+/* Rows of one card (the lean pages of 2026-12-22): a row with a chevron down opens in place, one with a chevron right
+   leads on. Closed it already says the answer in .fold__value. */
+.folds { padding: 0; gap: 0; overflow: hidden; }
+.folds > :not([hidden]) ~ * { border-top: 1px solid var(--line); }
+.fold > summary, .fold-link {
+  display: flex; align-items: center; gap: var(--s-3); min-height: 54px; padding: var(--s-2) var(--card-pad);
+  list-style: none; cursor: pointer; color: var(--text); text-decoration: none; -webkit-tap-highlight-color: transparent;
 }
-.lrows > li:first-child .lrow, .lrows > .lrow:first-child { border-top: 0; }
-@media (hover: hover) { .lrow:hover { color: inherit; background: var(--surface-2); } }
-.lrow__icon { width: 36px; height: 36px; border-radius: var(--radius-inner); display: grid; place-items: center; background: var(--accent-weak); color: var(--accent-strong); flex: none; }
-.lrow__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.lrow__title { font-weight: 650; }
-.lrow__meta { font-size: var(--fs-sm); color: var(--muted); }
-.lrow__chev { color: var(--muted); }
+.fold > summary::-webkit-details-marker { display: none; }
+@media (hover: hover) { .fold > summary:hover, .fold-link:hover { color: var(--text); background: color-mix(in srgb, var(--text) 3%, transparent); } }
+.fold__title { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fold__value { color: var(--muted); font-size: var(--fs-sm); white-space: nowrap; }
+:is(.fold > summary, .fold-link) > .icon:last-child { width: 18px; height: 18px; color: var(--muted); }
+.fold > summary > .icon:last-child { transition: rotate 0.35s var(--ease-in-window); }
+.fold[open] > summary > .icon:last-child { rotate: 180deg; }
+.fold__body { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-1) var(--card-pad) var(--card-pad); }
+.fold__body > .btn { align-self: flex-start; }
+.fold__list { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
+.fold__list li { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; }
+/* Opening glides where the browser can (Chrome 131 and newer); elsewhere it opens at once. */
+.fold { interpolate-size: allow-keywords; }
+.fold::details-content { height: 0; overflow: clip; opacity: 0; transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s, content-visibility 0.38s allow-discrete; }
+.fold[open]::details-content { height: auto; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .fold::details-content, .fold > summary > .icon:last-child { transition: none; } }
+.one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Progress bar used by the program hero and goals. */
 .pbar { display: block; position: relative; height: 8px; border-radius: 999px; background: var(--surface); overflow: visible; }
@@ -525,20 +536,6 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .timeline__moved { font-size: var(--fs-sm); color: var(--muted); padding: var(--s-1) 0; }
 .timeline__circle-btn[aria-pressed="true"] { background: var(--surface-2); }
 
-/* A1: section labels that stay at the top (under the island) while their own items scroll past, then make way
-   for the next one: the days in Training's "Up next", the sections of Plan. Phones only. */
-@media (max-width: 820px) {
-  .sticky-label {
-    position: sticky; top: calc(66px + env(safe-area-inset-top)); z-index: 5;
-    justify-self: start; align-self: flex-start; width: fit-content;
-    padding: 4px 12px; border-radius: 999px;
-    background: color-mix(in srgb, var(--surface) 82%, transparent);
-    backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5);
-    box-shadow: 0 2px 10px color-mix(in srgb, var(--text) 8%, transparent);
-  }
-  h2.sticky-label { font-size: var(--fs-md); }
-}
-
 /* E1: on the tab pages cards glide in softly as they scroll into view (scroll-driven, no script; browsers
    without scroll timelines simply show them). */
 @supports (animation-timeline: view()) {
@@ -553,8 +550,6 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 
 /* L3 (2026-12-21): on the tab pages cards that belong together sit close, a new section starts after a big gap. */
 :is(.focus, .plan, .goals, .me).page { gap: var(--s-3); }
-:is(.focus__upnext, .plan__ahead, .plan__normal, .plan__weeks) { gap: var(--gap-in); }
-:is(.focus__upnext, .plan__ahead, .plan__normal, .goals__rows, .me__menu + .me__menu) { margin-top: calc(var(--gap-section) - var(--s-3)); }
 .focus__week { padding: var(--s-3) var(--card-pad) var(--card-pad); }
 
 /* D1: a card or row gives way under the finger and springs back (components/press.js sets .is-pressed). A card on
@@ -675,3 +670,33 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .steps__item.is-done .steps__mark { background: var(--accent); color: var(--on-accent); }
 .steps__mark .icon { width: 16px; height: 16px; }
 .steps__mark .btn__spin { width: 14px; height: 14px; color: var(--accent); }
+
+/* The moving picture of the session's sport (js/components/sport-art.js): drawn in the theme's colour, at night darker. */
+.sport-art { display: block; width: 100%; height: 100%; --art-ink: color-mix(in srgb, var(--accent) 34%, #140d28); --art-skin: color-mix(in srgb, var(--accent) 52%, #fff); }
+.sport-art__sun { fill: color-mix(in srgb, var(--surface) 62%, transparent); }
+.sport-art--low .sport-art__sun { fill: color-mix(in srgb, #ffc9a3 72%, transparent); }
+.sport-art--night .sport-art__sun, .sport-art__stars { fill: #fff8e6; }
+.sport-art__clouds { fill: color-mix(in srgb, #fff 55%, transparent); }
+.sport-art__far { fill: color-mix(in srgb, var(--accent) 12%, var(--hero-to)); }
+.sport-art__near { fill: color-mix(in srgb, var(--accent) 21%, var(--hero-to)); }
+.sport-art__trees, .sport-art__rack { fill: color-mix(in srgb, var(--accent) 38%, var(--hero-to)); }
+.sport-art__kit { fill: color-mix(in srgb, var(--accent) 50%, var(--hero-to)); }
+.sport-art__ground { fill: color-mix(in srgb, var(--accent) 30%, var(--hero-to)); }
+.sport-art__mat { fill: var(--accent); }
+.sport-art__skin, .sport-art__over { fill: var(--art-skin); }
+.sport-art__shirt, .sport-art__sleeve, .sport-art__helmet { fill: var(--accent); }
+.sport-art__shorts, .sport-art__shoe, .sport-art__hair { fill: var(--art-ink); }
+.sport-art__over { stroke: var(--accent); stroke-width: 1.6; paint-order: stroke; }
+.sport-art__back { fill: color-mix(in srgb, var(--art-skin) 72%, var(--accent)); }
+.sport-art__backWear, .sport-art__backShoe { fill: color-mix(in srgb, var(--art-ink) 74%, var(--accent)); }
+.sport-art__extra { fill: var(--text); }
+.sport-art__lines { fill: none; stroke: var(--text); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.sport-art__thin { stroke: var(--text); stroke-width: 0.7; opacity: 0.45; }
+.sport-art--night .sport-art__far { fill: color-mix(in srgb, var(--accent) 44%, var(--hero-to)); }
+.sport-art--night .sport-art__near { fill: color-mix(in srgb, var(--accent) 54%, var(--hero-to)); }
+.sport-art--night .sport-art__ground { fill: color-mix(in srgb, var(--accent) 64%, var(--hero-to)); }
+.sport-art--night :is(.sport-art__trees, .sport-art__rack, .sport-art__kit) { fill: color-mix(in srgb, var(--accent) 82%, #140d28); }
+.sport-art--night .sport-art__clouds { opacity: 0.4; }
+.sport-art--night .sport-art__extra { fill: #efeaff; }
+.sport-art--night :is(.sport-art__lines, .sport-art__thin) { stroke: #efeaff; }
+.sport-art--night { background: linear-gradient(color-mix(in srgb, var(--accent) 62%, #140d28), transparent 88%); }

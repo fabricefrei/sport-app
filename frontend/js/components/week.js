@@ -49,21 +49,21 @@ export function addNote(list, text) {
 export function dayBlock(day, sessions, { notes = [], quietToday = false, label } = {}) {
   const el = clone('tpl-wk-day');
   if (day.today) el.classList.add('is-today');
-  fill(el, { when: label ?? (day.today ? 'Today' : `${day.day} ${day.date}`) });
+  fill(el, { when: label ?? `${day.day} ${day.date}` });
   const list = $(el, '[data-region="sessions"]');
   if (sessions.length) renderSessions(list, sessions, { quietToday });
   notes.forEach((text) => addNote(list, text));
   return el;
 }
 
-// The whole week day by day: moved sessions as a note, an empty day as rest (or nothing planned).
+// The week's days that hold something, moved sessions as a note. Rest days are the empty circles above.
 export function weekDays(container, week) {
-  container.replaceChildren(...week.days.map((d) => {
+  container.replaceChildren(...week.days.filter((d) => d.sessions.length).map((d) => {
     const real = d.sessions.filter((s) => !s.movedTo);
     const notes = d.sessions.filter((s) => s.movedTo).map((s) => `${s.title} moved to ${s.movedTo}`);
-    if (!real.length && !notes.length) notes.push(week.planned ? 'Rest day' : 'Nothing planned');
     return dayBlock(d, real, { notes });
   }));
+  if (!container.childElementCount) addNote(container, week.planned ? 'Nothing on this week.' : 'Nothing planned');
 }
 
 // Seven circles: each with the icon of the day's main session. Filled in its colour when done, only the icon

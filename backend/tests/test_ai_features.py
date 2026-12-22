@@ -224,7 +224,7 @@ def add_upcoming_squat_session():
     from app.models import PlannedSession, User
     from app.services import clock
     with SessionLocal() as db:
-        user = db.scalar(select(User))
+        user = db.scalar(select(User).order_by(User.id))
         db.add(PlannedSession(user_id=user.id, slug="gym-next", date=clock.today() + dt.timedelta(days=3), kind="strength",
                               title="Full body C", minutes=50, content={"exercises": [
                                   {"id": "squat", "sets": 4, "reps": 6, "weight": 82.5, "why": "plan"}]}))
@@ -239,6 +239,7 @@ def next_target():
 
 
 def test_finish_writes_coach_note_and_sets_next_weight_within_the_cap(demo, use):
+    assert demo.put("/api/accounts/me", json={"coachNote": True}).json()["user"]["coachNote"] is True
     use([[call("set_next_weights", {"exercise": "squat", "weight_kg": 130, "reps": 6, "why": "big"})],
          [call("set_next_weights", {"exercise": "squat", "weight_kg": 85, "reps": 6, "why": "All sets solid."}, "c2")],
          "Solid session. Squat goes up a little."])
@@ -248,6 +249,18 @@ def test_finish_writes_coach_note_and_sets_next_weight_within_the_cap(demo, use)
     assert r.status_code == 200  # the note is written after the response (background task)
     assert len(calls(purpose="weights")) == 3
     assert demo.get("/api/sessions/gym-full/result").json()["coachNote"].startswith("Solid")
+
+
+def test_without_the_coach_note_the_weights_are_set_and_no_text_is_asked_for(demo, use):
+    """The default: no note, and no extra call once every exercise has its weight."""
+    assert demo.get("/api/auth/me").json()["user"]["coachNote"] is False
+    fake = use([[call("set_next_weights", {"exercise": "squat", "weight_kg": 85, "reps": 6, "why": "All sets solid."})],
+                "Must not be asked for."])
+    add_upcoming_squat_session()
+    assert finish_with_sets(demo).status_code == 200
+    assert next_target()["weight"] == 85
+    assert len(calls(purpose="weights")) == 1 and "write no text" in fake.calls[0]["messages"][0].text
+    assert demo.get("/api/sessions/gym-full/result").json()["coachNote"] == ""
 
 
 def test_finish_still_works_when_the_ai_fails(demo, use):

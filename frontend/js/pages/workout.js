@@ -15,20 +15,13 @@ export async function init(root, params) {
   const total = w.steps.reduce((sum, s) => sum + s.minutes, 0);
 
   fill(root, {
-    day: w.day,
     title: w.title,
-    // Done: the length here is the plan's; what was recorded is under Numbers.
-    meta: done ? `${w.sport}${w.plannedSport ? ` (planned: ${w.plannedSport})` : ''} · planned ${formatDuration(total)} · done`
-      : `${w.sport} · ${formatDuration(total)}`,
-    stepsTitle: done ? 'Planned steps' : 'Steps',
-    deviceStatus: done ? w.deviceStatus : '', // sending workouts to a device is not built
+    meta: [w.day, w.sport + (w.plannedSport ? ` (planned: ${w.plannedSport})` : ''), done ? '' : formatDuration(total)].filter(Boolean).join(' · '),
+    headline: headline(w, done),
+    stepsTitle: done ? 'As planned' : 'Steps',
     summary: w.summary,
   });
-  // After the workout the result comes first: the planned steps move below How it went.
-  root.querySelector('.workout').classList.toggle('is-done', done);
   const recorded = done && w.actual?.hr?.length;
-  $(root, '[data-region="chart-title"]').textContent = recorded ? 'Your heart rate' : 'Structure';
-
   if (recorded) drawRecording(root, w.actual);
   else drawChart(root, w, total);
 
@@ -37,15 +30,23 @@ export async function init(root, params) {
     $(el, '.workout__zone').classList.add(`workout__zone--${s.zone}`);
   });
 
+  const notes = done ? [] : w.notes ?? [];
+  $(root, '[data-region="notes"]').hidden = !w.summary && !notes.length;
+  $(root, '[data-field="summary"]').hidden = !w.summary;
+  renderList($(root, '[data-region="note-list"]'), 'tpl-note', notes.map((text) => ({ text })));
+
   const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
   if (done) {
     const actual = w.actual ?? { stats: [], intervals: [], coach: '' };
     $(root, '[data-region="stats-card"]').hidden = !actual.stats.length;
     renderList($(root, '[data-region="stats"]'), 'tpl-stat', actual.stats);
+    const big = actual.stats.slice(0, 3);
+    $(root, '[data-region="big3"]').hidden = !big.length;
+    renderList($(root, '[data-region="big3"]'), 'tpl-big', big);
     renderZones(root, actual);
     // The interval table and the coach's note only exist for recorded workouts.
-    $(root, '[data-region="result"]').hidden = !actual.intervals.length && !actual.coach;
-    $(root, '.workout__intervals').hidden = !actual.intervals.length;
+    $(root, '[data-region="result"]').hidden = !actual.intervals.length;
+    $(root, '[data-region="coach-note"]').hidden = !actual.coach;
     const main = actual.intervalMain ?? '';
     const head = $(root, '[data-region="main-head"]');
     head.textContent = main;
@@ -57,7 +58,6 @@ export async function init(root, params) {
       });
     fill(root, { coach: actual.coach, intervalNote: actual.intervalNote ?? '' });
     $(root, '.workout__interval-note').hidden = !actual.intervalNote;
-    $(root, '[data-region="result"] .why').hidden = !actual.coach;
     $(root, '[data-region="by-hand"]').hidden = !w.byHand;
     $(root, '[data-action="undo-done"]').addEventListener('click', async (event) => {
       event.currentTarget.disabled = true;
@@ -71,9 +71,6 @@ export async function init(root, params) {
     });
   } else {
     setupEdit(root, w, refresh);
-    const notes = w.notes ?? [];
-    $(root, '[data-region="notes"]').hidden = !notes.length;
-    renderList($(root, '[data-region="note-list"]'), 'tpl-note', notes.map((text) => ({ text })));
     $(root, '[data-region="planned-actions"]').hidden = false;
     // Changes go through the coach: the message is prepared there and sent when you tap Send.
     const ask = (text) => { location.hash = `#/coach/ask/${encodeURIComponent(text)}`; };
@@ -83,7 +80,9 @@ export async function init(root, params) {
     indoor.addEventListener('click', () => ask(`I will do “${w.title}” indoors on the trainer. Please adapt it.`));
 
     // No watch, or not recorded: say it is done, with whatever is known about it.
-    $(root, '[data-region="mark-done"]').hidden = false;
+    const openDone = $(root, '[data-region="open-done"]');
+    openDone.hidden = false;
+    openDone.addEventListener('click', () => { openDone.hidden = true; $(root, '[data-region="mark-done"]').hidden = false; });
     $(root, '#done-minutes').value = total;
     $(root, '[data-action="mark-done"]').addEventListener('click', async (event) => {
       const button = event.currentTarget;
@@ -102,6 +101,17 @@ export async function init(root, params) {
       }
     });
   }
+}
+
+// The one sentence of this page: what the hard part is, or how it went.
+function headline(w, done) {
+  const found = (w.actual?.intervals ?? []).filter((i) => i.result);
+  if (done && found.length) return `${found.filter((i) => i.result === 'reached').length} of ${found.length} intervals reached`;
+  if (done) return 'Done';
+  const main = groupSteps(w.steps).sort((a, b) => b.zone - a.zone || b.minutes - a.minutes)[0];
+  if (!main) return w.summary ?? '';
+  const feel = (main.target ?? '').split('. ')[0].replace(/\.$/, '');
+  return `${/×/.test(main.label) ? main.label : `${main.minutes} min in zone ${main.zone}`}.${feel ? ` ${feel}.` : ''}`;
 }
 
 // ---- changing the steps before the workout --------------------------------------------------------
@@ -238,13 +248,27 @@ function drawRecording(root, actual) {
   const points = [];
   actual.hr.forEach((bpm, i) => { if (bpm != null) points.push(`${x((i + 0.5) * stepS / 60).toFixed(1)},${y(bpm).toFixed(1)}`); });
   $(root, '[data-region="hr"]').setAttribute('points', points.join(' '));
+  drawScale(root, lo, hi);
   $(root, '[data-region="chart"]').setAttribute('aria-label', 'Heart rate over the workout, with the intervals marked');
 
   drawAxis(root, total);
-  const zones = [...new Set(found.map((i) => i.zone))].sort();
-  renderList($(root, '[data-region="legend"]'), 'tpl-legend',
-    [...zones.map((z) => ({ label: `Interval Z${z}`, z })), { label: 'Heart rate', z: 'hr' }],
-    (el, item) => el.classList.add(`workout__legend-item--${item.z}`));
+}
+
+// A quiet scale for the heart rate: two or three round values with a thin line across the picture.
+function drawScale(root, lo, hi) {
+  const figure = $(root, '.workout__chart');
+  const step = hi - lo > 90 ? 40 : hi - lo > 40 ? 20 : 10;
+  const scale = document.createElement('div');
+  scale.className = 'workout__scale';
+  scale.setAttribute('aria-hidden', 'true');
+  scale.append(Object.assign(document.createElement('small'), { textContent: 'bpm' }));
+  for (let v = Math.ceil((lo + 3) / step) * step; v < hi - (hi - lo) * 0.12; v += step) {
+    const line = Object.assign(document.createElement('span'), { textContent: String(v) });
+    line.style.setProperty('--at', `${(1 - (v - lo) / (hi - lo)) * 100}%`);
+    scale.append(line);
+  }
+  figure.classList.add('has-scale');
+  figure.prepend(scale);
 }
 
 function renderZones(root, actual) {
@@ -252,7 +276,6 @@ function renderZones(root, actual) {
   const card = $(root, '[data-region="zones-card"]');
   card.hidden = !zones.length;
   if (!zones.length) return;
-  fill(card, { zonesBy: `by ${actual.zonesBy}` });
   const most = Math.max(...zones.map((z) => z.minutes), 1);
   renderList($(root, '[data-region="zones"]'), 'tpl-zone',
     zones.map((z) => ({ ...z, name: `Z${z.zone} ${ZONE_NAME[z.zone]}`, time: formatDuration(Math.round(z.minutes)) })),
@@ -265,7 +288,7 @@ function renderZones(root, actual) {
 
 function drawAxis(root, total) {
   const axis = $(root, '[data-region="axis"]');
-  const step = total > 60 ? 15 : 10;
+  const step = total > 90 ? 30 : total > 60 ? 15 : 10;
   for (let m = 0; m <= total; m += step) {
     const label = document.createElement('span');
     label.textContent = `${m}′`;
@@ -274,16 +297,21 @@ function drawAxis(root, total) {
     axis.append(label);
   }
   // Position ticks with a CSS custom property set from JS (no inline style attributes in HTML).
-  axis.querySelectorAll('.workout__tick').forEach((el) => el.style.setProperty('--at', `${el.dataset.at}%`));
+  axis.querySelectorAll('.workout__tick').forEach((el) => {
+    const at = Number(el.dataset.at);
+    el.style.setProperty('--at', `${at}%`);
+    el.style.setProperty('--shift', at < 3 ? '0%' : at > 96 ? '-100%' : '-50%'); // the outer ones stay inside
+  });
 }
 
 function drawChart(root, w, total) {
   const W = 640, H = 200;
   const x = (min) => (min / total) * W;
   const bars = $(root, '[data-region="bars"]');
+  const top = Math.max(3, ...w.steps.map((s) => s.zone)); // an easy workout fills the picture too
   let t = 0;
   w.steps.forEach((s) => {
-    const h = (s.zone / 5) * (H - 20);
+    const h = (s.zone / top) * H;
     const rect = document.createElementNS(NS, 'rect');
     rect.setAttribute('x', x(t) + 0.5); rect.setAttribute('width', Math.max(1, x(s.minutes) - 1));
     rect.setAttribute('y', H - h); rect.setAttribute('height', h);
@@ -297,9 +325,4 @@ function drawChart(root, w, total) {
 
   $(root, '[data-region="hr"]').remove();
   drawAxis(root, total);
-
-  const zones = [...new Set(w.steps.map((s) => s.zone))].sort();
-  renderList($(root, '[data-region="legend"]'), 'tpl-legend',
-    zones.map((z) => ({ label: `Z${z} ${ZONE_NAME[z]}`, z })),
-    (el, item) => el.classList.add(`workout__legend-item--${item.z}`));
 }

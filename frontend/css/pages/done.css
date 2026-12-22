@@ -1,32 +1,25 @@
 /* Session summary */
-.done { max-width: 640px; }
-.done__head { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); padding-top: var(--s-4); text-align: center; }
+.done { max-width: 640px; gap: var(--s-3); }
+.done__head { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); text-align: center; }
 .done__head h1 { margin: 0; }
-.done__tick { width: 72px; margin-bottom: var(--s-1); }
+.done__tick { width: 52px; margin-bottom: var(--s-1); }
 .done__tick circle { fill: var(--accent); }
 .done__tick path { fill: none; stroke: var(--on-accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
-.done__bars { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-2); }
-.done__bar { display: grid; grid-template-columns: 6em 1fr 2em; gap: var(--s-3); align-items: center; font-size: var(--fs-sm); }
-.done__bar strong { text-align: right; }
-.done__bar-way { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-.done__bar-way i { display: block; height: 100%; width: var(--part); border-radius: inherit; background: var(--accent); transform-origin: left; }
-.done__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
-.done__stat {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--s-3) var(--s-1);
-  border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); text-align: center;
-}
-.done__stat strong { font-family: var(--font-display); font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
-.done__stat span { font-size: var(--fs-xs); color: var(--muted); }
-.done__muscles { gap: var(--s-2); }
-.done__map { max-width: 360px; margin: 0 auto; width: 100%; }
+.done__line { color: var(--muted); }
+.done__muscles { gap: var(--s-2); padding-block: var(--s-3); }
+.done__map { max-width: 250px; margin: 0 auto; width: 100%; }
 .done__muscles .intensity-scale { justify-content: center; }
 .done__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
-.done__item { display: flex; gap: var(--s-3); align-items: flex-start; }
-.done__item-mark { width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--muted); flex: none; }
-.done__item.is-up .done__item-mark { background: var(--accent); }
-.done__item-text { display: flex; flex-direction: column; }
-.done__coach p { margin: 0; }
-.done__feel { display: flex; flex-direction: column; gap: var(--s-2); }
+.done__coach[open] .fold__title { visibility: hidden; } /* the first sentence is the row; open, the whole note stands below */
+.done__feel { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: 0; background: none; border: 0; }
+.done__feel .row { justify-content: center; gap: 6px; flex-wrap: nowrap; }
+.done__feel .chip { padding: 0 14px; background: var(--surface); }
+.done__feel .chip.is-selected { background: var(--accent); }
+/* What went up: the lift, its new weight, the gain. */
+.up-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 40px; }
+.up-row strong { font-weight: 600; }
+.up-row b { font-weight: 650; }
+.up-row small { margin-left: 6px; font-size: var(--fs-sm); font-weight: 650; color: var(--accent-strong); }
 .done__exercise { display: flex; flex-direction: column; gap: 2px; padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
 .done__exercise:last-child { padding-bottom: 0; border-bottom: 0; }
 .done__exercise-name { font-weight: 700; color: var(--text); text-decoration: none; }

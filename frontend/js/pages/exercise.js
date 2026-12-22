@@ -11,9 +11,9 @@ export async function init(root, params) {
   const id = params[0];
   const [media, details] = await Promise.all([api.getExerciseMedia(id), api.getExercise(id)]);
 
-  const names = (list, others) => list.map((m, i) => (i || others ? muscleName(m).toLowerCase() : muscleName(m))).join(', ');
-  const helpers = media.secondary.filter((m) => !media.primary.includes(m));
-  fill(root, { name: media.name, primary: names(media.primary), secondary: helpers.length ? ` · also ${names(helpers, true)}` : '' });
+  // The helping muscles are orange in the video and named under Muscles.
+  const primary = media.primary.map((m, i) => (i ? muscleName(m).toLowerCase() : muscleName(m))).join(', ');
+  fill(root, { name: media.name, primary });
 
   await renderNamedMuscles($(root, '[data-region="muscle-map"]'), media);
 
@@ -74,6 +74,7 @@ export async function init(root, params) {
   // Text: what is written is shown; empty parts are left out instead of filled with placeholders.
   fill(root, { what: details.what, easier: details.easier, harder: details.harder });
   $(root, '[data-region="what"]').hidden = !details.what;
+  $(root, '[data-region="how-fold"]').hidden = !details.what && !details.how.length && !player;
   renderList($(root, '[data-region="how"]'), 'tpl-text-item', details.how.map((text) => ({ text })));
   renderList($(root, '[data-region="mistakes"]'), 'tpl-text-item', details.mistakes.map((text) => ({ text })));
   $(root, '[data-region="mistakes-card"]').hidden = !details.mistakes.length;
@@ -84,7 +85,7 @@ export async function init(root, params) {
     const first = details.history[0].e1rm;
     const last = details.history.at(-1).e1rm;
     const diff = Math.round((last - first) * 10) / 10;
-    fill(root, { trend: `${last} kg max, ${diff >= 0 ? '+' : '−'}${Math.abs(diff)} kg` });
+    fill(root, { trend: `${last} kg` });
     await renderLines($(root, '[data-region="chart"]'), [{
       title: 'Estimated max', value: `${last} kg`, note: `${diff >= 0 ? '+' : '−'}${Math.abs(diff)} kg since ${details.history[0].label}`,
       points: details.history.map((x) => ({ label: x.label, value: x.e1rm, text: `${x.e1rm} kg` })),

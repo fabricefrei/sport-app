@@ -1,30 +1,27 @@
 // Training (redesign 2026-12-21, Today and the week in one page): the week as seven circles, the one next session
-// of any kind as a hero card with its first exercises (or what to do to get a plan), then what comes next this week
-// and next week; what is done folds away. The check-ins are chips in the coach's card (components/checkins.js).
+// of any kind as a hero card with a moving picture of its sport (or what to do to get a plan), then the next two; what is
+// inside a session and the rest of the week fold open. The check-ins are chips in the coach's card (components/checkins.js).
 import { api } from '../api.js';
 import { getActive, elapsed } from '../active-session.js';
 import { setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
 import { checkinChips } from '../components/checkins.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
+import { scene, sportArt } from '../components/sport-art.js';
 import { birdInto, renderSteps } from '../components/states.js';
 import { $, fill, renderList } from '../utils/dom.js';
-import { dayPanel, isOpen, loadWeekTemplates, renderSessions } from '../components/week.js';
-import { formatDay, KIND_LABEL, setupHint, startLink, targetText } from '../utils/format.js';
+import { dayPanel, isOpen, loadWeekTemplates } from '../components/week.js';
+import { formatDuration, formatDay, KIND_LABEL, setupHint, startLink, targetText } from '../utils/format.js';
 
 const KIND_ORDER = { strength: 0, endurance: 1, mobility: 2 };
 // Today's gym or stretching session starts right from the card (the owner, 2026-12-22); a look at it, and changing it,
-// is the button below. One of a later day opens that look (#/preview), with its own Start button.
+// is Change among its exercises. One of a later day opens that look (#/preview), with its own Start button.
 const START = { strength: 'Start session', mobility: 'Start stretching' };
 const OPEN = { strength: 'Open session', mobility: 'Open stretching', endurance: 'Open workout' };
 const open = (s) => s.status === 'today' || s.status === 'planned';
 const byKind = (x, y) => (KIND_ORDER[x.kind] ?? 3) - (KIND_ORDER[y.kind] ?? 3);
 // Shows the screen again from fresh data (after planning finished) without leaving it.
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
-
-// The hero card shows the first exercises or steps; the rest is one "+ n more" line.
-const LINES = 4;
-const NEXT_WEEK_DAYS = 2;
 
 export async function init(root, params = []) {
   const [week] = await Promise.all([api.getWeek(), loadWeekTemplates()]);
@@ -64,11 +61,6 @@ export async function init(root, params = []) {
   showUpNext(root, week, nextWeek, shown);
 
   const lines = $(root, '[data-region="list"]');
-  const showLines = (items) => {
-    const shownItems = items.slice(0, LINES);
-    if (items.length > LINES) shownItems.push({ name: `+ ${items.length - LINES} more`, target: '' });
-    renderList(lines, 'tpl-next-line', shownItems);
-  };
 
   // What the big card says when there is no session to show: { tag, title, summary, link: [label, href], plan: label }
   const manual = state.aiMode === 'manual';
@@ -77,7 +69,6 @@ export async function init(root, params = []) {
     tagEl.textContent = tag;
     tagEl.className = 'tag tag--neutral';
     fill(card, { meta: '', title, summary });
-    renderList(lines, 'tpl-next-line', []);
     start.hidden = !link;
     if (link) [start.textContent, start.href] = link;
     planButton.hidden = !plan;
@@ -142,16 +133,27 @@ export async function init(root, params = []) {
       link: ['See next week', '#/plan/1'] });
   } else {
     const isDone = shown.status === 'done';
+    const picture = scene({ kind: shown.kind, sport: detail.sport, title: detail.title });
+    if (picture) {
+      card.classList.add('has-art');
+      $(root, '[data-region="art"]').hidden = false;
+      sportArt($(root, '[data-region="art"]'), picture);
+    }
     const kind = KIND_LABEL[shown.kind] ?? 'Session';
     const tagEl = $(root, '[data-region="next-tag"]');
     tagEl.className = `tag tag--${shown.kind}`;
-    tagEl.textContent = isDone ? `Done · ${kind}` : nextDay?.today ? `Today · ${kind}` : `Next · ${nextDay.day} · ${kind}`;
+    tagEl.textContent = isDone ? `Done · ${kind}` : nextDay?.today ? 'Today' : nextDay.day;
+    const inside = isWorkout ? [detail.steps.length, 'step'] : [detail.exercises.length, shown.kind === 'mobility' ? 'stretch' : 'exercise'];
     fill(card, {
-      meta: `${detail.minutes} min${detail.gym ? ` · ${detail.gym}` : ''}`,
+      meta: formatDuration(detail.minutes),
       title: detail.title,
-      summary: detail.summary,
+      count: `${inside[0]} ${inside[1]}${inside[0] === 1 ? '' : inside[1] === 'stretch' ? 'es' : 's'}`,
+      why: detail.summary,
     });
-    showLines(isWorkout
+    $(root, '[data-field="summary"]').hidden = true;
+    $(root, '[data-field="why"]').hidden = !detail.summary;
+    $(root, '[data-region="inside"]').hidden = !inside[0];
+    renderList(lines, 'tpl-next-line', isWorkout
       ? detail.steps.map((x) => ({ name: x.label, target: `${x.minutes} min${x.zone ? ` · Z${x.zone}` : ''}` }))
       : detail.exercises.map((e) => ({ name: e.name, target: targetText(e) })));
     planButton.hidden = true;
@@ -203,27 +205,21 @@ export async function init(root, params = []) {
   ] });
 }
 
-// What comes after the hero card: the open sessions of this week from today, then next week's, all in one card
-// with the day small in each row (G1, 2026-12-21). Done ones fold away under one line.
+// The next two sessions as one-line rows; the rest of the week opens below them. Next week is on Plan: only its first
+// session shows here once this week has nothing left.
 function showUpNext(root, week, nextWeek, shown) {
   const todayAt = Math.max(0, week.days.findIndex((d) => d.today));
-  const rows = [];
-  week.days.slice(todayAt).forEach((d) => {
-    d.sessions.filter((s) => isOpen(s) && s.id !== shown?.id)
-      .forEach((s) => rows.push({ ...s, dayLabel: d.today ? 'Later today' : `${d.day} ${d.date}`, dayToday: d.today }));
+  const of = (days) => days.flatMap((d) => d.sessions.filter((s) => isOpen(s) && s.id !== shown?.id).map((s) => ({
+    ...s, dayLabel: d.today ? 'Today' : d.day, time: s.minutes ? formatDuration(s.minutes) : '',
+  })));
+  let rows = of(week.days.slice(todayAt));
+  if (!rows.length && nextWeek?.planned) rows = of(nextWeek.days).slice(0, 1).map((s) => ({ ...s, time: 'Next week' }));
+  const draw = (box, list) => renderList(box, 'tpl-next-row', list, (el, s) => {
+    el.href = s.detail ? `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}` : '#/plan';
   });
-  // Next week only as far as its first two training days; the rest is on Plan.
-  const nextDays = (nextWeek?.planned ? nextWeek.days : []).filter((d) => d.sessions.some(isOpen));
-  nextDays.slice(0, NEXT_WEEK_DAYS).forEach((d) => {
-    d.sessions.filter(isOpen).forEach((s) => rows.push({ ...s, dayLabel: `${d.day} ${d.date} · next week` }));
-  });
-  const list = $(root, '[data-region="upnext-list"]');
-  renderSessions(list, rows, { quietToday: true });
-  list.hidden = !rows.length;
-  $(root, '[data-region="more"]').hidden = nextDays.length <= NEXT_WEEK_DAYS;
-  const done = week.days.flatMap((d) => d.sessions.filter((s) => s.status === 'done').map((s) => ({ ...s, dayName: d.day })));
-  $(root, '[data-region="done"]').hidden = !done.length;
-  fill(root, { doneTitle: `Done this week: ${done.length}` });
-  renderSessions($(root, '[data-region="done-sessions"]'), done, { withDay: true });
-  $(root, '[data-region="upnext"]').hidden = !rows.length && !done.length;
+  draw($(root, '[data-region="upnext-list"]'), rows.slice(0, 2));
+  draw($(root, '[data-region="later-list"]'), rows.slice(2));
+  $(root, '[data-region="later"]').hidden = rows.length <= 2;
+  fill(root, { laterTitle: `${rows.length - 2} more this week` });
+  $(root, '[data-region="upnext"]').hidden = !rows.length;
 }

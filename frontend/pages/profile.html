@@ -1,96 +1,83 @@
 <section class="page me">
-  <!-- Me (redesign 2026-12-21, it replaced the Coach tab): what the coach plans from, and Settings. The program is
-       on Plan; the coach opens from the sparkle at the top. -->
+  <!-- Me: what the coach plans from, and Settings. The program is on Plan; the coach opens from the sparkle at the top. -->
   <header class="me__top island-head" data-home>
     <div>
-      <p class="page__eyebrow" data-field="eyebrow"></p>
       <h1>Me</h1>
     </div>
     <button class="coach-icon" type="button" data-open-coach data-ai aria-label="Coach">
       <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
     </button>
   </header>
-  <div class="me__who" data-home>
-    <span class="me__avatar" aria-hidden="true" data-field="initial"></span>
-    <div>
-      <strong data-field="name"></strong>
-      <p class="card__meta" data-field="subtitle"></p>
-    </div>
-  </div>
+  <section class="card me__plan" data-home>
+    <div class="me__plan-row"><p class="me__plan-goal" data-field="goalLine"></p><a class="btn btn--small" href="#/setup">Edit</a></div>
+    <ul class="me__days" data-region="days" aria-label="Your training days"></ul>
+  </section>
 
-  <!-- What the coach plans from; history is under Progress, the app's own settings behind the gear. -->
-  <nav class="card me__menu" data-home aria-label="What the coach plans from">
-    <ul class="lrows">
-      <li><a class="lrow" href="#/profile/goal"><span class="lrow__icon"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg></span><span class="lrow__text"><span class="lrow__title">Your goal and week</span><span class="lrow__meta" data-field="sumGoal"></span></span><svg class="icon lrow__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
-      <li><a class="lrow" href="#/profile/sports"><span class="lrow__icon"><svg class="icon" aria-hidden="true"><use href="#i-bike"/></svg></span><span class="lrow__text"><span class="lrow__title">Your sports and classes</span><span class="lrow__meta" data-field="sumSports"></span></span><svg class="icon lrow__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
-      <li><a class="lrow" href="#/profile/focus"><span class="lrow__icon"><svg class="icon" aria-hidden="true"><use href="#i-heart-rate-monitor"/></svg></span><span class="lrow__text"><span class="lrow__title">Focus and complaints</span><span class="lrow__meta" data-field="sumFocus"></span></span><svg class="icon lrow__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
-      <li><a class="lrow" href="#/exercises"><span class="lrow__icon"><svg class="icon" aria-hidden="true"><use href="#i-barbell"/></svg></span><span class="lrow__text"><span class="lrow__title">Exercise library</span><span class="lrow__meta">Every exercise you can plan with</span></span><svg class="icon lrow__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
-      <li><a class="lrow" href="#/gyms"><span class="lrow__icon"><svg class="icon" aria-hidden="true"><use href="#i-mountain"/></svg></span><span class="lrow__text"><span class="lrow__title">Gyms and equipment</span><span class="lrow__meta" data-field="sumGyms"></span></span><svg class="icon lrow__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
-    </ul>
-  </nav>
-  <nav class="card me__menu" data-home aria-label="Settings">
-    <ul class="lrows">
-      <li><a class="lrow" href="#/settings"><span class="lrow__icon"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></span><span class="lrow__text"><span class="lrow__title">Settings</span><span class="lrow__meta">Coach, look, connections, account</span></span><svg class="icon lrow__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
-    </ul>
-  </nav>
-  <p class="card__meta me__hint" data-home>Your program is on the Plan page.</p>
+  <section class="card folds" data-home>
+    <details class="fold">
+      <summary><span class="fold__title">In your words</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <blockquote class="me__quote" data-field="statement"></blockquote>
+        <div class="stack" data-ai data-region="parsed-box" hidden>
+          <span class="field__label">The coach understood</span>
+          <div class="row" data-region="parsed"></div>
+        </div>
+        <div class="stack" data-ai data-region="approach-box" hidden>
+          <span class="field__label">Your week, agreed with the coach <span class="me__agreed" data-field="agreedOn"></span></span>
+          <ul class="me__approach" data-region="approach"></ul>
+        </div>
+        <a class="btn btn--small" href="#/coach/approach" data-ai>New suggestion from the coach</a>
+      </div>
+    </details>
+    <details class="fold">
+      <summary><span class="fold__title">Sports and classes</span><span class="fold__value" data-field="nSports"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <ul class="fold__list" data-region="own"></ul>
+        <p class="card__meta" data-region="own-empty" hidden>A class, a team sport or a hike you do anyway.</p>
+        <button class="btn btn--small" type="button" data-action="add-activity">Add</button>
+      </div>
+    </details>
+    <details class="fold">
+      <summary><span class="fold__title">Focus and complaints</span><span class="fold__value" data-field="nFocus"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <ul class="fold__list" data-region="notes"></ul>
+        <p class="card__meta" data-region="notes-empty" hidden>Like “more legs” or “neck hurts on the bike”.</p>
+        <p class="card__meta" data-field="constraints"></p>
+        <form class="me__note-form" data-region="note-form" hidden>
+          <div class="row" role="group" aria-label="Kind of note">
+            <button class="chip is-selected" type="button" data-kind="focus" aria-pressed="true">Focus</button>
+            <button class="chip" type="button" data-kind="complaint" aria-pressed="false">Complaint</button>
+          </div>
+          <label class="visually-hidden" for="me-note-text">Your note</label>
+          <input class="input" id="me-note-text" maxlength="200" autocomplete="off" placeholder="e.g. More work for legs">
+          <div class="row">
+            <button class="btn btn--primary btn--small" type="submit">Save</button>
+            <button class="btn btn--small" type="button" data-action="cancel-note">Cancel</button>
+          </div>
+        </form>
+        <button class="btn btn--small" type="button" data-action="add-note">Add</button>
+      </div>
+    </details>
+    <a class="fold-link" href="#/gyms"><span class="fold__title">Gyms</span><span class="fold__value" data-field="gymName"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+  </section>
 
-  <header class="page__header me__detail-head" data-detail hidden>
+  <section class="card folds" data-home>
+    <a class="fold-link" href="#/exercises"><span class="fold__title">Exercise library</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+    <a class="fold-link" href="#/settings"><span class="fold__title">Settings</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+  </section>
+
+  <!-- What the coach sees: opened from Settings › Coach. -->
+  <header class="page__header me__detail-head" data-coach-view hidden>
     <div>
-      <a class="back-link" href="#/profile" data-region="detail-back">
+      <a class="back-link" href="#/settings/coach">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        <span data-field="detailBack">Me</span>
+        <span>Settings</span>
       </a>
-      <h1 data-field="detailTitle"></h1>
+      <h1>What the coach sees</h1>
     </div>
   </header>
 
-  <section class="card me__goal" data-section="goal" hidden>
-    <div class="section-title"><h2>In your words</h2><a class="btn btn--ghost btn--small" href="#/setup">Edit</a></div>
-    <blockquote class="me__quote" data-field="statement"></blockquote>
-    <div class="stack" data-ai>
-      <span class="field__label">The coach understood</span>
-      <div class="row" data-region="parsed"></div>
-    </div>
-    <div class="stack" data-ai data-region="approach-box" hidden>
-      <span class="field__label">Your week, agreed with the coach <span class="me__agreed" data-field="agreedOn"></span></span>
-      <ul class="me__approach" data-region="approach"></ul>
-    </div>
-    <div class="stack me__week">
-      <span class="field__label">Your training days <span class="card__meta">tap a day to switch it on or off</span></span>
-      <ul class="me__days" data-region="days"></ul>
-    </div>
-    <a class="btn" href="#/coach/approach" data-ai>Ask the coach for a new suggestion</a>
-    <button class="btn" type="button" data-action="edit-goal" data-ai>Change it by talking to the coach</button>
-  </section>
-
-  <section class="card" data-section="sports" hidden>
-    <div class="section-title"><h2>Your sports and classes</h2><button class="btn btn--ghost btn--small" type="button" data-action="add-activity">Add</button></div>
-    <ul class="me__notes" data-region="own"></ul>
-    <p class="card__meta" data-region="own-empty" hidden>Nothing yet. Add a class, a team sport or a hike you do anyway.</p>
-    <p class="card__meta" data-ai>Fixed points. The coach counts them toward your load and plans around them.</p>
-  </section>
-
-  <section class="card" data-section="focus" hidden>
-    <div class="section-title"><h2>Focus and complaints</h2><button class="btn btn--ghost btn--small" type="button" data-action="add-note">Add</button></div>
-    <form class="me__note-form" data-region="note-form" hidden>
-      <div class="row" role="group" aria-label="Kind of note">
-        <button class="chip is-selected" type="button" data-kind="focus" aria-pressed="true">Focus</button>
-        <button class="chip" type="button" data-kind="complaint" aria-pressed="false">Complaint</button>
-      </div>
-      <label class="visually-hidden" for="me-note-text">Your note</label>
-      <input class="input" id="me-note-text" maxlength="200" autocomplete="off" placeholder="e.g. More work for legs">
-      <div class="row">
-        <button class="btn btn--primary btn--small" type="submit">Save</button>
-        <button class="btn btn--small" type="button" data-action="cancel-note">Cancel</button>
-      </div>
-    </form>
-    <ul class="me__notes" data-region="notes"></ul>
-    <p class="card__meta" data-region="notes-empty" hidden>Nothing yet. A focus (“more legs”) or a complaint (“neck hurts on the bike”) shapes every plan until you drop it.</p>
-    <p class="card__meta" data-field="constraints"></p>
-  </section>
-
-  <section class="stack me__coach" data-section="coach" data-ai hidden>
+  <section class="stack me__coach" data-coach-view data-ai hidden>
     <div class="card me__coach-head">
       <span class="me__coach-badge" data-field="networkBadge"></span>
       <p><strong data-field="coachProvider"></strong></p>
@@ -153,34 +140,13 @@
 </template>
 
 <template id="tpl-me-day">
+  <li><button class="me__day" type="button" aria-pressed="false"><span data-field="letter"></span></button></li>
+</template>
+
+<!-- A sport or a note in one line. -->
+<template id="tpl-me-line">
   <li>
-    <button class="me__day" type="button" aria-pressed="true">
-      <span class="me__day-name" data-field="day"></span>
-      <span class="me__day-slot" data-field="slot"></span>
-    </button>
+    <span class="fold__title" data-field="title"></span><span class="fold__value" data-field="when"></span>
+    <button class="btn btn--small me__remove" type="button"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
   </li>
 </template>
-
-<template id="tpl-me-note">
-  <li class="me__note">
-    <span class="me__note-mark" aria-hidden="true"></span>
-    <div class="me__note-body">
-      <strong data-field="text"></strong>
-      <span class="card__meta" data-field="effect" data-ai></span>
-    </div>
-    <button class="btn btn--small btn--ghost" type="button" data-action="drop">Drop</button>
-  </li>
-</template>
-
-<template id="tpl-me-own">
-  <li class="me__note me__note--other">
-    <span class="me__note-mark" aria-hidden="true"></span>
-    <div class="me__note-body">
-      <strong data-field="title"></strong>
-      <span class="card__meta" data-field="when"></span>
-      <span class="card__meta" data-field="detail"></span>
-    </div>
-    <button class="btn btn--small btn--danger" type="button" data-action="remove">Remove</button>
-  </li>
-</template>
-

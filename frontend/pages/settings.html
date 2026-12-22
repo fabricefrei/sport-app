@@ -12,76 +12,83 @@
   <!-- Settings is a short menu like Me; each entry opens one group (#/settings/<group>). -->
   <nav class="card menu-card" data-region="menu" aria-label="Settings">
     <ul class="more-list">
-      <li><a href="#/settings/coach"><span class="menu-card__text"><span>Coach</span><span class="card__meta">Mode, AI provider, drawings, data sent</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-      <li><a href="#/settings/look"><span class="menu-card__text"><span>Look</span><span class="card__meta">Theme and body figure</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-      <li><a href="#/settings/connections"><span class="menu-card__text"><span>Connections</span><span class="card__meta">Garmin, Health Connect, AI apps</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-      <li><a href="#/settings/account"><span class="menu-card__text"><span>Account</span><span class="card__meta">Name, password, other accounts, start over</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/settings/coach"><span class="menu-card__text"><span>Coach</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/settings/look"><span class="menu-card__text"><span>Look</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/settings/connections"><span class="menu-card__text"><span>Connections</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/settings/account"><span class="menu-card__text"><span>Account</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
     </ul>
   </nav>
 
-  <section class="card" data-group="coach">
-    <div class="section-title"><h2>Planning mode</h2></div>
-    <div class="settings__modes" role="radiogroup" aria-label="Planning mode">
-      <button class="settings__mode" type="button" role="radio" data-mode="ai">
-        <span class="settings__mode-title">With coach</span>
-        <span class="card__meta">The AI plans your week, sets weights, adapts to check-ins and reviews your progress.</span>
-      </button>
-      <button class="settings__mode" type="button" role="radio" data-mode="manual">
-        <span class="settings__mode-title">Without coach</span>
-        <span class="card__meta">You write your program (Plan › Your program) and set weights yourself. Logging, Garmin, charts and the library keep working. Nothing is sent to any AI.</span>
-      </button>
-    </div>
-    <p class="card__meta">Switching never deletes anything. Plans, logs and notes stay as they are.</p>
-  </section>
-
-  <section class="card" data-ai data-group="coach">
-    <div class="section-title"><h2>Open the coach with</h2><span class="card__meta">On this device</span></div>
-    <div class="settings__choices" role="radiogroup" aria-label="Open the coach with">
-      <button class="settings__choice" type="button" role="radio" data-coach-entry="top">
-        <span class="settings__choice-title">Icon at the top</span>
-        <span class="card__meta">A small sparkle at the top right of every page</span>
-      </button>
-      <button class="settings__choice" type="button" role="radio" data-coach-entry="button">
-        <span class="settings__choice-title">Round button</span>
-        <span class="card__meta">A round button next to the tab bar</span>
-      </button>
-    </div>
-  </section>
-
-  <section class="card" data-ai data-group="coach">
-    <div class="section-title"><h2>AI provider</h2><span class="card__meta" data-field="providerStatus"></span></div>
-    <div class="grid-2">
-      <div class="field">
-        <label class="field__label" for="provider">Provider</label>
-        <select class="input" id="provider">
-          <option value="anthropic">Claude (Anthropic API)</option>
-          <option value="self-hosted">Self-hosted (OpenAI-compatible)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label class="field__label" for="model">Model</label>
-        <input class="input" id="model" placeholder="claude-sonnet-5-5" list="model-list" autocapitalize="off" autocorrect="off" spellcheck="false">
-        <datalist id="model-list">
-          <option value="claude-sonnet-5-5">
-          <option value="claude-haiku-5-5">
-          <option value="claude-opus-5-5">
-        </datalist>
-        <span class="field__hint" data-field="modelInUse"></span>
-      </div>
-      <div class="field" data-region="base-url" hidden>
-        <label class="field__label" for="base-url">Server URL</label>
-        <input class="input" id="base-url" type="url" placeholder="http://your-server:11434/v1">
-        <span class="field__hint">For example an Ollama server elsewhere in your tailnet.</span>
-      </div>
-      <div class="field" data-region="api-key">
-        <span class="field__label">API key</span>
-        <span class="card__meta">Set in the server’s .env file on the NAS. It is never shown or sent to this screen.</span>
+  <section class="card folds" data-group="coach">
+    <div class="settings__line">
+      <span class="field__label">Planning</span>
+      <div class="segmented segmented--block" role="radiogroup" aria-label="Planning mode">
+        <button type="button" role="radio" data-mode="ai">With coach</button>
+        <button type="button" role="radio" data-mode="manual">Without coach</button>
       </div>
     </div>
-    <p class="card__meta" data-field="providerDetail"></p>
-    <div class="row">
-      <button class="btn" type="button" data-action="test">Test connection</button>
+    <div class="settings__line" data-ai>
+      <span class="field__label">Coach’s note after a workout</span>
+      <div class="segmented segmented--block" role="radiogroup" aria-label="Coach’s note after a workout">
+        <button type="button" role="radio" data-coach-note="off">Off</button>
+        <button type="button" role="radio" data-coach-note="on">On</button>
+      </div>
     </div>
+    <div class="settings__line" data-ai>
+      <span class="field__label">Open the coach with</span>
+      <div class="segmented segmented--block" role="radiogroup" aria-label="Open the coach with">
+        <button type="button" role="radio" data-coach-entry="top">Icon at the top</button>
+        <button type="button" role="radio" data-coach-entry="button">Round button</button>
+      </div>
+    </div>
+    <details class="fold" data-ai>
+      <summary><span class="fold__title">AI provider</span><span class="fold__value" data-field="providerStatus"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <div class="grid-2">
+          <div class="field">
+            <label class="field__label" for="provider">Provider</label>
+            <select class="input" id="provider">
+              <option value="anthropic">Claude (Anthropic API)</option>
+              <option value="self-hosted">Self-hosted (OpenAI-compatible)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="model">Model</label>
+            <input class="input" id="model" placeholder="claude-sonnet-5-5" list="model-list" autocapitalize="off" autocorrect="off" spellcheck="false">
+            <datalist id="model-list">
+              <option value="claude-sonnet-5-5">
+              <option value="claude-haiku-5-5">
+              <option value="claude-opus-5-5">
+            </datalist>
+            <span class="field__hint" data-field="modelInUse"></span>
+          </div>
+          <div class="field" data-region="base-url" hidden>
+            <label class="field__label" for="base-url">Server URL</label>
+            <input class="input" id="base-url" type="url" placeholder="http://your-server:11434/v1">
+            <span class="field__hint">For example an Ollama server elsewhere in your tailnet.</span>
+          </div>
+        </div>
+        <p class="card__meta" data-field="providerDetail"></p>
+        <button class="btn" type="button" data-action="test">Test connection</button>
+      </div>
+    </details>
+    <details class="fold" data-ai>
+      <summary><span class="fold__title">Coach drawings</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <div class="settings__choices settings__choices--stack" role="radiogroup" aria-label="Coach drawings">
+          <button class="settings__choice" type="button" role="radio" data-coach-drawings data-value="off">
+            <span class="settings__choice-title">Off</span>
+          </button>
+          <button class="settings__choice" type="button" role="radio" data-coach-drawings data-value="missing">
+            <span class="settings__choice-title">Only where a drawing is missing</span>
+          </button>
+          <button class="settings__choice" type="button" role="radio" data-coach-drawings data-value="all">
+            <span class="settings__choice-title">Every exercise</span>
+          </button>
+        </div>
+      </div>
+    </details>
+    <a class="fold-link" data-ai href="#/profile/coach"><span class="fold__title">What the coach sees</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
   </section>
 
   <section class="card" data-group="look">
@@ -111,7 +118,6 @@
               <path class="theme-bird__legs" d="M26 40 V46 M34 40 V46"/>
             </svg>
             <span class="settings__choice-title settings__choice-title--iris">Lilac-breasted roller</span>
-            <span class="card__meta">Soft lilac and violet, rounded Outfit.</span>
           </button>
           <button class="settings__choice" type="button" role="radio" data-theme-choice data-value="calm-green">
             <svg class="theme-bird" viewBox="0 0 64 48" aria-hidden="true" focusable="false">
@@ -126,7 +132,6 @@
               <path class="theme-bird__legs" d="M26 40 V46 M34 40 V46"/>
             </svg>
             <span class="settings__choice-title">Green woodpecker</span>
-            <span class="card__meta">Calm green with a red cap, Inter.</span>
           </button>
           <button class="settings__choice" type="button" role="radio" data-theme-choice data-value="tide">
             <svg class="theme-bird" viewBox="0 0 64 48" aria-hidden="true" focusable="false">
@@ -141,7 +146,6 @@
               <path class="theme-bird__legs" d="M26 40 V46 M34 40 V46"/>
             </svg>
             <span class="settings__choice-title settings__choice-title--tide">Kingfisher</span>
-            <span class="card__meta">Ocean blue and aqua, Figtree.</span>
           </button>
           <button class="settings__choice" type="button" role="radio" data-theme-choice data-value="peony">
             <svg class="theme-bird" viewBox="0 0 64 48" aria-hidden="true" focusable="false">
@@ -156,7 +160,6 @@
               <path class="theme-bird__legs" d="M26 40 V46 M34 40 V46"/>
             </svg>
             <span class="settings__choice-title settings__choice-title--peony">Flamingo</span>
-            <span class="card__meta">Vivid hot pink and blue, Bricolage headings.</span>
           </button>
           <button class="settings__choice" type="button" role="radio" data-theme-choice data-value="mono">
             <svg class="theme-bird" viewBox="0 0 64 48" aria-hidden="true" focusable="false">
@@ -171,7 +174,6 @@
               <path class="theme-bird__legs" d="M26 40 V46 M34 40 V46"/>
             </svg>
             <span class="settings__choice-title settings__choice-title--mono">Magpie</span>
-            <span class="card__meta">Black and white, clear colours per training type, Inter.</span>
           </button>
         </div>
       </div>
@@ -191,31 +193,6 @@
     </div>
   </section>
 
-  <section class="card" data-ai data-group="coach">
-    <div class="section-title"><h2>Coach drawings</h2><span class="card__meta">Saved with your account</span></div>
-    <p class="card__meta">Exercises with a video always show the video. The others show a drawing: Everkinetic, or the coach's figure where a pose exists. The coach no longer draws new ones.</p>
-    <div class="settings__choices settings__choices--stack" role="radiogroup" aria-label="Coach drawings">
-      <button class="settings__choice" type="button" role="radio" data-coach-drawings data-value="off">
-        <span class="settings__choice-title">Off</span>
-        <span class="card__meta">Everkinetic and hand-made drawings only</span>
-      </button>
-      <button class="settings__choice" type="button" role="radio" data-coach-drawings data-value="missing">
-        <span class="settings__choice-title">Only where a drawing is missing</span>
-        <span class="card__meta">Everkinetic stays where it exists</span>
-      </button>
-      <button class="settings__choice" type="button" role="radio" data-coach-drawings data-value="all">
-        <span class="settings__choice-title">Every exercise</span>
-        <span class="card__meta">The coach's figure everywhere, as far as poses exist</span>
-      </button>
-    </div>
-  </section>
-
-  <nav class="card menu-card" data-ai data-group="coach" aria-label="What the coach sees">
-    <ul class="more-list">
-      <li><a href="#/profile/coach"><span class="menu-card__text"><span>What the coach sees</span><span class="card__meta">The data sent to the AI, models and cost</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
-    </ul>
-  </nav>
-
   <section class="card" data-group="connections">
     <div class="section-title"><h2>Services</h2></div>
     <ul class="list" data-region="integrations"></ul>
@@ -226,7 +203,6 @@
     <ul class="list" data-region="devices"></ul>
     <p class="card__meta" data-region="devices-empty" hidden>Your watch and bike computer show here after the first Garmin import.</p>
   </section>
-
 
   <section class="card" data-group="account">
     <div class="section-title"><h2>You</h2></div>

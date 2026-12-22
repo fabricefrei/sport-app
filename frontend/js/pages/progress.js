@@ -1,5 +1,5 @@
-// Progress: each card answers "am I getting closer to what I asked for?" The overview shows the program's goals and
-// four tiles; #/progress/<section> shows the cards behind one tile. Look of 2026-12-22: curves in the colour of
+// Progress: each card answers "am I getting closer to what I asked for?" The overview shows the program's goals, four
+// tiles (icon, number, curve) and the weekly check; #/progress/<section> shows the cards behind one tile. Look of 2026-12-22: curves in the colour of
 // their area, goals as a way from A to B, rings and a named body map for the week's sets.
 import { api } from '../api.js';
 import { setCoachContext } from '../state.js';
@@ -7,14 +7,17 @@ import { renderBodyWeight } from '../components/body-weight.js';
 import { renderLines, spark } from '../components/lines.js';
 import { showEmpty } from '../components/states.js';
 import { renderNamedWeek } from '../components/named-map.js';
+import { replaceWith } from '../router.js';
 import { setIcon } from '../utils/kind-icon.js';
-import { $, $$, fill, renderList } from '../utils/dom.js';
+import { $, $$, clone, fill, renderList } from '../utils/dom.js';
 
 const STATUS = { reached: 'Reached', on_track: 'On track', behind: 'Behind' };
 const SECTIONS = {
-  strength: 'Strength', endurance: 'Endurance', consistency: 'Consistency', body: 'Body', muscles: 'Sets this week',
-  review: 'Coach’s weekly check',
+  strength: 'Strength', endurance: 'Endurance', consistency: 'Consistency', body: 'Body',
 };
+const OLD = { muscles: '#/progress/strength', review: '#/progress' }; // screens of their own until 2026-12-22
+// The unit after a goal's number; ml/kg/min says nothing next to "VO2max".
+const UNIT = { kg: ' kg', 'kg (estimated max)': ' kg', W: ' W' };
 const number = (n) => String(Math.round(n * 10) / 10);
 const clamp = (n) => `${Math.max(0, Math.min(100, n))}%`;
 
@@ -24,13 +27,14 @@ export async function init(root, params = []) {
     { label: 'Why is this lift flat?', text: 'Which of my lifts are stalled, and why?' },
     { label: 'What comes next?', text: 'What comes after my current program?' },
   ] });
+  if (OLD[params[0]]) { replaceWith(OLD[params[0]]); return; }
   const section = SECTIONS[params[0]] ? params[0] : null;
   const [g, p, weeks, bw] = await Promise.all([api.getProgressGoals(), api.getProgress(), api.getActivityWeeks(),
     api.getBodyWeight().catch(() => ({ latest: null, entries: [] }))]);
   $$(root, '[data-home]').forEach((el) => { el.hidden = Boolean(section); });
   $(root, '[data-detail]').hidden = !section;
   $$(root, '[data-sec]').forEach((el) => { el.hidden = !section || !el.dataset.sec.split(' ').includes(section); });
-  fill(root, { detailTitle: SECTIONS[section] ?? '', reviewDate: p.review.date });
+  fill(root, { detailTitle: SECTIONS[section] ?? '' });
 
   if (!section) {
     showGoals(root, g.programGoals ?? []);
@@ -46,34 +50,25 @@ export async function init(root, params = []) {
       $(root, '[data-tile="body"]').classList.add('is-alone');
     }
   }
-  if (section === 'muscles' || section === 'strength') await showMuscles(root, g.muscles);
-  if (section === 'strength') await showLifts(root, g.lifts);
+  if (section === 'strength') { await showMuscles(root, g.muscles); await showLifts(root, g.lifts); }
   if (section === 'endurance') await showEndurance(root, g);
   if (section === 'consistency') { showWeeks(root, g); showPast(root, weeks); }
   if (section === 'body') await renderBodyWeight($(root, '[data-region="body-weight"]'));
-  if (section === 'review') {
-    const points = p.review.points.length ? p.review.points
-      : ['No weekly check yet. The coach writes one on Sunday evening for the week that ends.'];
-    renderList($(root, '[data-region="review"]'), 'tpl-goal-point', points.map((text) => ({ text })));
-  }
 }
 
-// The program's goals: from the start to the target, a knob where you stand and a mark for the time passed. A goal
-// the app can't place on such a way shows its words and the last value.
+// The program's goals: where you stand and the target, on a way with a knob for you and a mark for the time passed. A
+// goal that is behind has the way in another colour. A goal the app can't place on such a way shows its last value.
 function showGoals(root, goals) {
   $(root, '[data-region="pgoals-card"]').hidden = !goals.length;
   renderList($(root, '[data-region="pgoals"]'), 'tpl-pgoal', goals.map((pg) => {
-    const unit = pg.unit.replace(' (estimated max)', '');
-    const way = pg.pct !== null && pg.pct !== undefined;
-    return { ...pg, statusText: STATUS[pg.status] ?? '',
-      startText: way && pg.start !== null ? number(pg.start) : '',
-      nowText: way ? `${number(pg.value)} ${unit}` : pg.now,
-      targetText: way && pg.target !== null ? number(pg.target) : '' };
-  }), (el, pg) => {
+    const unit = UNIT[pg.unit] ?? '';
+    const target = pg.target !== null && pg.target !== undefined ? `/ ${number(pg.target)}${unit}` : '';
+    return { goal: pg.goal, statusText: STATUS[pg.status] ?? '', targetText: target,
+      nowText: typeof pg.value === 'number' ? `${number(pg.value)}${target ? '' : unit}` : target ? '–' : '' };
+  }), (el, _, i) => {
+    const pg = goals[i];
     const way = pg.pct !== null && pg.pct !== undefined;
     $(el, '[data-region="way"]').hidden = !way;
-    $(el, '[data-region="ends"]').hidden = !way && !pg.now;
-    $(el, '[data-region="measure"]').hidden = way || !pg.measure;
     if (!way) return;
     el.classList.add(`pgoal--${pg.status}`);
     el.style.setProperty('--fill', clamp(pg.pct));
@@ -82,29 +77,23 @@ function showGoals(root, goals) {
   });
 }
 
-// The four tiles of the overview: one number, its curve and a short line; the screen behind has the details.
+// The four tiles of the overview: one number and its curve; only a tile without a number says what it needs.
 function showTiles(root, g, p, bw) {
   const tile = (id) => g.goals.find((x) => x.id === id);
   const strength = tile('strength');
   const endurance = tile('vo2') ?? tile('ftp');
   const trend = g.endurance?.trends?.[0];
   const gained = strength ? Math.round(Number(strength.value) - 100) : 0;
-  const [doneText, ...rest] = (g.consistency || '').split(' in ');
-  const planned = g.muscles.filter((m) => m.planned !== 0);
-  const enough = planned.filter((m) => m.sets >= m.min).length;
+  const [doneText] = (g.consistency || '').split(' in ');
   fill(root, {
     strengthValue: strength ? `${gained > 0 ? '+' : gained < 0 ? '−' : ''}${Math.abs(gained)} %` : '–',
-    strengthNote: strength ? strength.note : 'Shows after a few gym sessions',
+    strengthNote: strength ? '' : 'After a few gym sessions',
     enduranceValue: endurance ? endurance.value : trend ? trend.value : '–',
-    enduranceNote: endurance ? `${endurance.label}, ${endurance.change} ${endurance.note.toLowerCase()}`.replace(/since (\w)/, (_, c) => `since ${c.toUpperCase()}`)
-      : trend ? trend.meaning : 'Shows with recorded workouts',
+    enduranceNote: endurance || trend ? '' : 'With recorded workouts',
     consistencyValue: g.streak >= 2 ? `${g.streak} weeks` : doneText || '–',
-    consistencyNote: g.streak >= 2 ? 'in a row with most of the plan done' : rest.length ? `sessions in ${rest.join(' in ')}` : 'sessions done',
     bodyValue: bw.latest ? `${number(bw.latest.kg)} kg` : '–',
-    bodyNote: bw.latest ? (bw.latest.change || bw.latest.label) : 'Optional: add your weight',
-    musclesNote: !g.muscles.length ? 'Comes with your first plan' : !g.muscles.some((m) => m.sets) ? 'No gym sets logged yet'
-      : planned.length ? `${enough} of ${planned.length} muscle groups done` : 'Sets per muscle group',
-    reviewNote: p.review.points.length ? p.review.date : 'Comes on Sunday evening',
+    bodyNote: bw.latest ? '' : 'Add your weight',
+    reviewNote: p.review.points.length ? p.review.date.replace('Weekly check, ', '') : '',
   });
   const line = (id, values, options) => {
     if (values.length > 1) $(root, `[data-region="${id}-spark"]`).append(spark(values, options));
@@ -114,6 +103,9 @@ function showTiles(root, g, p, bw) {
   else if (trend) line('endurance', trend.points, { lowerBetter: trend.lowerBetter });
   line('consistency', g.weeks.slice(0, -1).filter((w) => w.planned).map((w) => w.done / w.planned));
   line('body', [...bw.entries].reverse().map((e) => e.kg));
+
+  const points = p.review.points.length ? p.review.points : ['The coach writes one on Sunday evening for the week that ends.'];
+  renderList($(root, '[data-region="review"]'), 'tpl-goal-point', points.map((text) => ({ text })));
 }
 
 // The week's sets against the plan: the body map with names, fuller the closer to it, and the rings with the numbers.
@@ -121,7 +113,6 @@ async function showMuscles(root, muscles) {
   const goal = (m) => m.planned ?? m.min;
   const done = (m) => goal(m) > 0 && m.sets >= goal(m);
   fill(root, {
-    setsGoal: muscles.some((m) => 'planned' in m) ? 'against your plan' : '',
     focusNote: !muscles.length ? 'Comes with your first plan.' : !muscles.some((m) => m.sets) ? 'No gym sets logged this week yet.' : '',
   });
   const note = $(root, '[data-region="focus-note"]');
@@ -141,13 +132,27 @@ async function showMuscles(root, muscles) {
   });
 }
 
+// Your lifts, folded: the ones that changed first; those that stayed the same wait behind one line.
 async function showLifts(root, lifts) {
   $(root, '[data-region="lifts-empty"]').hidden = lifts.length > 0;
+  $(root, '[data-region="lifts-fold"]').hidden = !lifts.length;
   if (!lifts.length) return;
-  await renderLines($(root, '[data-region="lift-lines"]'), lifts.map((x) => ({
-    title: x.name, value: `${number(x.points.at(-1).value)} kg`, note: x.note || 'Estimated max',
+  const same = (x) => !x.note || x.note.startsWith('The same');
+  const changed = lifts.filter((x) => !same(x));
+  const stronger = changed.filter((x) => x.note.startsWith('+')).length;
+  fill(root, { liftsNote: stronger ? `${stronger} of ${lifts.length} stronger` : String(lifts.length) });
+  const list = $(root, '[data-region="lift-lines"]');
+  await renderLines(list, [...changed, ...lifts.filter(same)].map((x) => ({
+    title: x.name, value: `${number(x.points.at(-1).value)} kg`, note: same(x) ? 'Same' : x.note.replace(/ since.*/, ''),
     points: x.points.map((pt) => ({ ...pt, text: `${number(pt.value)} kg` })),
   })));
+  const rest = $$(list, '.lines__rows > li').slice(changed.length);
+  if (!changed.length || rest.length < 2) return;
+  rest.forEach((el) => { el.hidden = true; });
+  const more = clone('tpl-lifts-same');
+  fill(more, { text: `${rest.length} unchanged` });
+  $(more, 'button').addEventListener('click', () => { rest.forEach((el) => { el.hidden = false; }); more.remove(); });
+  $(list, '.lines__rows').append(more);
 }
 
 // VO2max and FTP, then a line per kind of recorded workout; below them easy / moderate / hard minutes a week.
@@ -155,10 +160,10 @@ async function showEndurance(root, g) {
   const e = g.endurance ?? { trends: [], weeks: [] };
   const items = [
     ...['vo2', 'ftp'].map((id) => g.goals.find((x) => x.id === id)).filter(Boolean).map((x) => ({
-      title: x.label, value: x.id === 'ftp' ? `${x.value} ${x.unit}` : x.value, note: `${x.change} since ${x.note.replace(/^Since /, '')}`,
+      title: x.label, value: x.id === 'ftp' ? `${x.value} ${x.unit}` : x.value, note: x.change,
       points: x.points.map((pt) => ({ ...pt, text: x.id === 'ftp' ? `${number(pt.value)} ${x.unit}` : number(pt.value) })),
     })),
-    ...e.trends.map((t) => ({ title: t.title, value: t.value, note: t.note, lowerBetter: t.lowerBetter,
+    ...e.trends.map((t) => ({ title: t.title, value: t.value, note: t.note.split(' since')[0], lowerBetter: t.lowerBetter,
       points: t.points.map((value, i) => ({ value, label: t.labels[i], text: t.texts[i] })) })),
   ];
   $(root, '[data-region="trends-empty"]').hidden = items.length > 0;

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, false, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, Timestamps, user_fk
@@ -17,6 +17,8 @@ class User(Timestamps, Base):
     body_map: Mapped[str] = mapped_column(String(8), default="male", server_default="male")
     # When the coach draws an exercise: "off" never, "missing" where there is no drawing, "all" every exercise.
     coach_drawings: Mapped[str] = mapped_column(String(8), default="missing", server_default="missing")
+    # The coach writes a few sentences after a workout (Settings › Coach). Off saves those tokens; it still sets weights.
+    coach_note: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class AuthSession(Base):

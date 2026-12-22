@@ -1,21 +1,18 @@
-// Me: what the coach plans from. Goal and training days, own sports, focus notes; gyms, the exercise library and
-// Settings open their own screens. The program is on Plan. "What the coach sees" also lives here (#/profile/coach) but is opened from Settings › Coach.
+// Me (lean since 2026-12-22): the goal in one line and the training days as circles, both changed right here; the rest
+// folds open in place: your words with what the coach understood, sports and classes, focus and complaints. Gyms, the
+// exercise library and Settings open their own screens, the program is on Plan. "What the coach sees" also lives here
+// (#/profile/coach) but is opened from Settings › Coach.
 import { api } from '../api.js';
 import { replaceAddress } from '../back-stack.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
 import { setCoachContext, state } from '../state.js';
 import { openAddActivity } from '../components/add-activity.js';
-import { formatDuration } from '../utils/format.js';
-import { $, fill, renderList } from '../utils/dom.js';
+import { $, $$, fill, renderList } from '../utils/dom.js';
 
-const SECTIONS = {
-  goal: 'Your goal and week', sports: 'Your sports and classes', focus: 'Focus and complaints', coach: 'What the coach sees',
-};
-// Old addresses: the week is part of the goal screen now, devices are listed under Settings › Connections.
-const MOVED = { week: '#/profile/goal', devices: '#/settings/connections' };
+// Old addresses: goal, week, sports and focus were screens of their own; devices are listed under Settings › Connections.
+const MOVED = { goal: '#/profile', week: '#/profile', sports: '#/profile', focus: '#/profile', devices: '#/settings/connections' };
 
-// Me is a short menu; each entry opens its own screen (#/profile/<section>) instead of one long page.
 export async function init(root, params = []) {
   setCoachContext(root, { label: 'Me', chips: [
     { label: 'Change my goal', text: 'I want to change my goal: ' },
@@ -23,36 +20,32 @@ export async function init(root, params = []) {
     { label: 'Add a sport or class', text: 'I want to add a sport or class I do: ' },
   ] });
   if (MOVED[params[0]]) { replaceAddress(MOVED[params[0]]); return; }
-  const section = SECTIONS[params[0]] ? params[0] : null;
-  const [profile, extra, programData, me] = await Promise.all([api.getProfile(), api.getAvailability(),
-    api.getProgram().catch(() => ({ program: null })), api.getMe().catch(() => null)]);
-  const program = programData.program;
-  const name = me?.user?.displayName ?? '';
+  const coachView = params[0] === 'coach';
+  $$(root, '[data-home]').forEach((el) => { el.hidden = coachView; });
+  $$(root, '[data-coach-view]').forEach((el) => { el.hidden = !coachView; });
+  await (coachView ? showCoachView(root) : showHome(root));
+}
 
-  const daysOn = extra.days.filter((d) => d.on).length;
-  const short = (text, max = 60) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
+async function showHome(root) {
+  const [profile, extra, programData, gyms] = await Promise.all([api.getProfile(), api.getAvailability(),
+    api.getProgram().catch(() => ({ program: null })), api.getGyms().catch(() => [])]);
+
+  // The goal in one line: what the coach understood first, else the start of the user's own words.
+  const short = (text, max = 70) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
+  const understood = (profile.parsed[0]?.label ?? '').replace(/^Priority: /, '');
+  const goal = understood || short(profile.statement ?? '') || 'No goal yet';
   fill(root, {
-    eyebrow: state.aiMode === 'manual' ? 'What you plan from' : 'What the coach plans from',
-    name,
-    initial: name.charAt(0).toUpperCase(),
-    subtitle: profile.setupDone ? [profile.parsed[0]?.label, `${extra.days.filter((d) => d.on).length} training days`].filter(Boolean).join(' · ')
-      : state.aiMode === 'manual' ? 'Nothing set up yet' : 'New here: start with the coach',
+    goalLine: goal.charAt(0).toUpperCase() + goal.slice(1),
     statement: profile.statement ? `“${profile.statement}”` : 'No goal yet. Tap Edit to write one.',
-    detailTitle: SECTIONS[section] ?? '',
-    sumGoal: [profile.parsed[0]?.label ?? (profile.statement ? short(profile.statement, 40) : 'No goal yet'),
-      `${daysOn} ${daysOn === 1 ? 'day' : 'days'} a week`].join(' · '),
-    sumGyms: 'What each gym has',
-    sumSports: profile.ownActivities.map((a) => a.title).join(', ') || 'None yet',
-    sumFocus: `${profile.focusNotes.length} active`,
-    constraints: profile.constraints === 'No injuries.' ? 'No injuries entered, so none are assumed.' : `Constraints: ${profile.constraints}`,
+    gymName: gyms.find((g) => g.active)?.name ?? '',
+    constraints: profile.constraints === 'No injuries.' ? '' : `Constraints: ${profile.constraints}`,
   });
-  root.querySelectorAll('[data-home]').forEach((el) => { el.hidden = Boolean(section); });
-  $(root, '[data-detail]').hidden = !section;
-  root.querySelectorAll('[data-section]').forEach((el) => { el.hidden = el.dataset.section !== section; });
+  $(root, '[data-field="constraints"]').hidden = profile.constraints === 'No injuries.';
   renderList($(root, '[data-region="parsed"]'), 'tpl-me-parsed', profile.parsed);
+  $(root, '[data-region="parsed-box"]').hidden = !profile.parsed.length;
   // The weekly structure agreed with the coach before planning; every weekly plan follows it.
   // Once a program exists it carries the agreed week (Your program), so it is not repeated here.
-  const approach = program ? null : profile.approach;
+  const approach = programData.program ? null : profile.approach;
   $(root, '[data-region="approach-box"]').hidden = !approach;
   if (approach) {
     fill(root, { agreedOn: approach.agreedOn ? `(${approach.agreedOn})` : '' });
@@ -62,13 +55,16 @@ export async function init(root, params = []) {
     })));
   }
 
-  renderList($(root, '[data-region="days"]'), 'tpl-me-day', extra.days, (el, d) => {
+  // The training days: a tap switches one on or off.
+  renderList($(root, '[data-region="days"]'), 'tpl-me-day', extra.days.map((d) => ({ letter: d.day.charAt(0) })), (el, _, i) => {
+    const d = extra.days[i];
     const btn = $(el, '.me__day');
-    const show = (on) => {
-      btn.classList.toggle('is-on', on);
-      btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', d.day);
+    const show = () => {
+      btn.classList.toggle('is-on', d.on);
+      btn.setAttribute('aria-pressed', String(d.on));
     };
-    show(d.on);
+    show();
     btn.addEventListener('click', async () => {
       const on = !d.on;
       try {
@@ -78,18 +74,20 @@ export async function init(root, params = []) {
         return;
       }
       d.on = on;
-      show(d.on);
+      show();
       showToast(state.aiMode === 'manual' ? `${d.day} ${d.on ? 'added' : 'removed'}.`
         : `${d.day} ${d.on ? 'added' : 'removed'}. Plan the week again on the Plan screen to use it.`);
     });
   });
 
   const renderNotes = (notes) => {
+    fill(root, { nFocus: notes.length ? String(notes.length) : '' });
     $(root, '[data-region="notes-empty"]').hidden = notes.length > 0;
-    fill(root, { sumFocus: `${notes.length} active` });
-    renderList($(root, '[data-region="notes"]'), 'tpl-me-note', notes, (el, n) => {
-      el.classList.add(`me__note--${n.kind}`);
-      $(el, '[data-action="drop"]').addEventListener('click', async () => {
+    renderList($(root, '[data-region="notes"]'), 'tpl-me-line', notes.map((n) => ({ title: n.text, when: '' })), (el, _, i) => {
+      const n = notes[i];
+      const remove = $(el, 'button');
+      remove.setAttribute('aria-label', `Drop “${n.text}”`);
+      askTwice(remove, async () => {
         try {
           renderNotes((await api.dropFocusNote(n.id)).focusNotes);
         } catch {
@@ -103,14 +101,16 @@ export async function init(root, params = []) {
   renderNotes(profile.focusNotes);
   bindNoteForm(root, renderNotes);
 
+  // "Every Tuesday, 20:00" is "Tue, 20:00" in a row.
+  const when = (a) => a.when.replace(/^(?:Every|Once ·) (\w{3})\w*/, '$1');
   const renderOwn = (activities) => {
+    fill(root, { nSports: activities.length ? String(activities.length) : '' });
     $(root, '[data-region="own-empty"]').hidden = activities.length > 0;
-    fill(root, { sumSports: activities.map((a) => a.title).join(', ') || 'None yet' });
-    renderList($(root, '[data-region="own"]'), 'tpl-me-own', activities.map((a) => ({
-      ...a,
-      detail: `${formatDuration(a.minutes)} · ${a.intensity} · ${a.loads}`,
-    })), (el, a) => {
-      askTwice($(el, '[data-action="remove"]'), async () => {
+    renderList($(root, '[data-region="own"]'), 'tpl-me-line', activities.map((a) => ({ title: a.title, when: when(a) })), (el, _, i) => {
+      const a = activities[i];
+      const remove = $(el, 'button');
+      remove.setAttribute('aria-label', `Remove ${a.title}`);
+      askTwice(remove, async () => {
         try {
           renderOwn((await api.removeOwnActivity(a.id)).ownActivities);
         } catch {
@@ -123,38 +123,31 @@ export async function init(root, params = []) {
   };
   renderOwn(profile.ownActivities);
   $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity(async () => renderOwn((await api.getProfile()).ownActivities)));
+}
 
-  if (section === 'coach') {
-    // Opened from Settings › Coach: back goes there.
-    $(root, '[data-region="detail-back"]').href = '#/settings/coach';
-    fill(root, { detailBack: 'Settings' });
-    const view = await api.getCoachView();
-    fill(root, {
-      coachProvider: `Your coach runs on ${view.provider}${view.model ? `, model ${view.model}` : ''}.`,
-      networkBadge: view.leavesNetwork ? 'Leaves your network' : 'Stays in your network',
-      coachLast: `Last call: ${[view.lastCall.when, view.lastCall.purpose, view.lastCall.model, view.lastCall.size].filter(Boolean).join(' · ')}`,
-      usageMonth: view.usage.month,
-      usageModels: view.usage.models ? `Models that answered: ${view.usage.models}` : '',
-      sample: view.sample,
-    });
-    $(root, '.me__coach-badge').classList.toggle('is-local', !view.leavesNetwork);
-    renderList($(root, '[data-region="sent"]'), 'tpl-me-sent', view.sent, (el, g) => {
-      renderList($(el, '[data-region="items"]'), 'tpl-me-li', g.items.map((text) => ({ text })));
-    });
-    renderList($(root, '[data-region="never"]'), 'tpl-me-li', view.never.map((text) => ({ text })));
-    // Every call with the model that really answered, so a model set in Settings can be checked here.
-    renderList($(root, '[data-region="calls"]'), 'tpl-me-call', view.usage.calls.map((c) => ({
-      purpose: c.purpose,
-      cost: c.cost,
-      line: [c.when, c.model, c.tokens, ['ok', 'tool_use'].includes(c.outcome) ? '' : c.outcome].filter(Boolean).join(' · '),
-    })));
-    $(root, '[data-region="calls-empty"]').hidden = view.usage.calls.length > 0;
-  }
-
-  // The goal can also be changed by telling the coach, who shows what it understood before saving.
-  $(root, '[data-action="edit-goal"]').addEventListener('click', () => {
-    location.hash = `#/coach/ask/${encodeURIComponent('I want to change my goal: ')}`;
+// What the coach sees: what goes out with each call, the models and the cost.
+async function showCoachView(root) {
+  const view = await api.getCoachView();
+  fill(root, {
+    coachProvider: `Your coach runs on ${view.provider}${view.model ? `, model ${view.model}` : ''}.`,
+    networkBadge: view.leavesNetwork ? 'Leaves your network' : 'Stays in your network',
+    coachLast: `Last call: ${[view.lastCall.when, view.lastCall.purpose, view.lastCall.model, view.lastCall.size].filter(Boolean).join(' · ')}`,
+    usageMonth: view.usage.month,
+    usageModels: view.usage.models ? `Models that answered: ${view.usage.models}` : '',
+    sample: view.sample,
   });
+  $(root, '.me__coach-badge').classList.toggle('is-local', !view.leavesNetwork);
+  renderList($(root, '[data-region="sent"]'), 'tpl-me-sent', view.sent, (el, g) => {
+    renderList($(el, '[data-region="items"]'), 'tpl-me-li', g.items.map((text) => ({ text })));
+  });
+  renderList($(root, '[data-region="never"]'), 'tpl-me-li', view.never.map((text) => ({ text })));
+  // Every call with the model that really answered, so a model set in Settings can be checked here.
+  renderList($(root, '[data-region="calls"]'), 'tpl-me-call', view.usage.calls.map((c) => ({
+    purpose: c.purpose,
+    cost: c.cost,
+    line: [c.when, c.model, c.tokens, ['ok', 'tool_use'].includes(c.outcome) ? '' : c.outcome].filter(Boolean).join(' · '),
+  })));
+  $(root, '[data-region="calls-empty"]').hidden = view.usage.calls.length > 0;
 }
 
 // Focus notes and complaints are typed in directly; they reach every plan until dropped.
@@ -172,8 +165,10 @@ function bindNoteForm(root, renderNotes) {
     input.placeholder = k === 'complaint' ? 'e.g. Neck hurts on the bike' : 'e.g. More work for legs';
   };
   kinds.forEach((b) => b.addEventListener('click', () => pick(b.dataset.kind)));
-  $(root, '[data-action="add-note"]').addEventListener('click', () => { form.hidden = false; input.focus(); });
-  $(root, '[data-action="cancel-note"]').addEventListener('click', () => { form.hidden = true; input.value = ''; });
+  const add = $(root, '[data-action="add-note"]');
+  const open = (on) => { form.hidden = !on; add.hidden = on; };
+  add.addEventListener('click', () => { open(true); input.focus(); });
+  $(root, '[data-action="cancel-note"]').addEventListener('click', () => { open(false); input.value = ''; });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const text = input.value.trim();
@@ -185,7 +180,7 @@ function bindNoteForm(root, renderNotes) {
       return;
     }
     input.value = '';
-    form.hidden = true;
+    open(false);
     showToast(state.aiMode === 'manual' ? 'Saved.' : 'Saved. The coach uses it from the next plan.');
   });
 }
