@@ -17,7 +17,7 @@
 .focus__title { font-size: var(--fs-2xl); line-height: 1.1; }
 .focus__why { color: var(--muted); }
 .focus__list { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; }
-.focus__line { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-sm); }
+.focus__line { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-md); }
 .focus__line-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .focus__line-target { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .focus__start { min-height: 56px; font-size: var(--fs-lg); }

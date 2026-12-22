@@ -45,12 +45,8 @@ export function entryFor(row, current = null) {
 export async function pickExercise({ isGym, taken, current = null, muscle = '' }) {
   await loadTemplates();
   return new Promise((resolve) => {
-    const { root: sheet, close } = openSheet('tpl-pick-sheet');
     let picked = null;
-    const observer = new MutationObserver(() => {
-      if (!sheet.isConnected) { observer.disconnect(); resolve(picked); }
-    });
-    observer.observe(document.body, { childList: true });
+    const { root: sheet, close } = openSheet('tpl-pick-sheet', { tall: true, onClose: () => resolve(picked) });
 
     $(sheet, '[data-region="pick-title"]').textContent = current ? `Swap ${current.name}` : (isGym ? 'Add exercise' : 'Add stretch');
     const intro = $(sheet, '[data-region="pick-intro"]');

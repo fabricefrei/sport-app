@@ -256,8 +256,12 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        // An open window of the web app (a sheet, the coach) closes first; only then does back leave the page.
+        web.evaluateJavascript("Boolean(window.sportBack && window.sportBack())", closed -> {
+            if ("true".equals(closed)) return;
+            if (web.canGoBack()) web.goBack();
+            else super.onBackPressed();
+        });
     }
 
     @Override

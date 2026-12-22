@@ -3,6 +3,7 @@
 import { showToast } from './toast.js';
 import { $, clone, fill, renderList } from '../utils/dom.js';
 import { formatDuration, KIND_LABEL } from '../utils/format.js';
+import { setIcon } from '../utils/kind-icon.js';
 
 let templatesLoaded = null;
 
@@ -21,7 +22,7 @@ const STATUS = { done: ['Done', 'status--done'], today: ['Today', 'status--today
 
 export const isOpen = (s) => !s.movedTo && (s.status === 'today' || s.status === 'planned');
 
-// Sessions as rows: kind colour, title, length and notes, status; each opens its screen (a session to do opens
+// Sessions as rows: icon in the kind's colour, title, length and notes, status; each opens its screen (a session to do opens
 // its preview first, it starts only from there). withDay puts the weekday in front of the title; a session's
 // dayLabel shows small above it (Training's Up next: one list over several days).
 export function renderSessions(list, sessions, { withDay = false, quietToday = false } = {}) {
@@ -35,7 +36,9 @@ export function renderSessions(list, sessions, { withDay = false, quietToday = f
     statusLabel: quietToday && s.status === 'today' ? '' : STATUS[s.status]?.[0] ?? '',
   })), (el, s) => {
     const link = $(el, '.timeline__session');
-    link.classList.add(`timeline__session--${s.kind}`);
+    const tile = $(el, '.kind');
+    tile.classList.add(`kind--${s.kind}`);
+    setIcon(tile, s);
     if (s.status === 'skipped') link.classList.add('is-skipped');
     if (s.status === 'done') link.classList.add('is-done');
     if (s.dayToday) link.classList.add('is-today');
@@ -73,8 +76,8 @@ export function weekDays(container, week) {
   }));
 }
 
-// Seven circles: filled in the colour of the day's main session when it is done, a ring while it is planned,
-// faded when the day passed without it, a small dot for a rest day. onDay(i) runs when a day is tapped.
+// Seven circles: each with the icon of the day's main session. Filled in its colour when done, only the icon
+// coloured while planned, faded when the day passed without it, empty for a rest day. onDay(i) runs when a day is tapped.
 export function renderCircles(list, week, onDay) {
   const todayAt = week.days.findIndex((d) => d.today);
   const pastWeek = todayAt < 0 && week.offset < 0;
@@ -87,6 +90,7 @@ export function renderCircles(list, week, onDay) {
     const circle = $(el, '.timeline__circle');
     if (!main) circle.classList.add('is-rest');
     else {
+      setIcon(circle, main);
       const allDone = real.every((s) => s.status === 'done');
       circle.classList.add(`timeline__circle--${main.kind}`, allDone ? 'is-done' : over ? 'is-missed' : 'is-planned');
       if (real.length > 1) circle.dataset.more = String(real.length);

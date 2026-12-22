@@ -45,16 +45,18 @@
   --display-weight: 700;
   --display-tracking: -0.01em;
   /* Small section titles */
-  --section-transform: uppercase;
-  --section-tracking: 0.06em;
+  --section-transform: none;
+  --section-tracking: 0;
   --section-size: var(--fs-md);
   --section-color: var(--muted);
-  --fs-xs: 0.75rem;
-  --fs-sm: 0.875rem;
+  /* Four sizes (owner's pick 2026-12-22): 30 a page's title or number, 20 cards, 16 text, 13 side notes. The other
+     two names stay for older rules and point at the nearest of the four. */
+  --fs-sm: 0.8125rem;
   --fs-md: 1rem;
   --fs-lg: 1.25rem;
-  --fs-xl: 1.625rem;
-  --fs-2xl: 2.125rem;
+  --fs-xl: 1.875rem;
+  --fs-xs: var(--fs-sm);
+  --fs-2xl: var(--fs-xl);
 
   /* Space */
   --s-1: 4px;
@@ -85,6 +87,11 @@
   --gap-section: 28px;
   --hero-from: #D3EEE4;
   --hero-to: #EAF3D8;
+
+  /* Windows (components/sheet.js): in with a small overshoot, out quicker */
+  --ease-in-window: cubic-bezier(0.3, 1.22, 0.45, 1);
+  --ease-out-window: cubic-bezier(0.4, 0, 0.8, 0.4);
+  --shadow-window: 0 18px 50px color-mix(in srgb, #000 24%, transparent);
 
   --sidebar-w: 232px;
 }

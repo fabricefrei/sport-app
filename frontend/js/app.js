@@ -7,12 +7,16 @@ import { openCoach } from './components/coach-card.js';
 import { initTabBar } from './components/tab-bar.js';
 import { initPress } from './components/press.js';
 import { initScrollFeel } from './components/scroll-feel.js';
+import { initSegmented } from './components/segmented.js';
+import { initPageMotion } from './components/page-motion.js';
 
 loadTheme();
 watchKeyboard();
 initTabBar();
 initPress();
 initScrollFeel();
+initSegmented();
+initPageMotion();
 document.addEventListener('click', (event) => {
   const back = event.target.closest('[data-back]');
   if (back) goBack(event);

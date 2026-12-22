@@ -104,7 +104,7 @@ export async function init(root) {
   };
 
   const pick = (w) => {
-    const { root: sheet, close } = openSheet('tpl-pick-sheet');
+    const { root: sheet, close } = openSheet('tpl-pick-sheet', { tall: true });
     const fits = library.filter((r) => FITS[w.kind].includes(r.category) && !w.exercises.some((x) => x.id === r.id));
     const show = (q) => {
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);

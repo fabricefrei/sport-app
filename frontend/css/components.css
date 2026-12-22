@@ -11,7 +11,7 @@
   min-height: var(--tap); padding: 0 18px;
   border: 0; border-radius: 999px;
   background: var(--btn-soft); color: var(--text);
-  font-weight: 600; font-size: var(--fs-sm);
+  font-weight: 600; font-size: var(--fs-md);
   text-decoration: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   transition: scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1), background-color 0.2s, color 0.2s;
@@ -28,7 +28,7 @@
 .btn--ghost { background: transparent; color: var(--accent-strong); }
 .btn--ghost:hover { background: var(--btn-soft); color: var(--accent-strong); }
 .btn--block { width: 100%; }
-.btn--small { min-height: 36px; padding: 0 var(--s-3); }
+.btn--small { min-height: 36px; padding: 0 14px; font-size: var(--fs-sm); }
 .btn--icon { width: var(--tap); padding: 0; }
 .btn--small.btn--icon { width: 36px; }
 /* On the gradient hero card a quiet button is white, so it still reads as a button. */
@@ -66,21 +66,21 @@
 .card__meta { font-size: var(--fs-sm); color: var(--muted); }
 .card--hero { padding: var(--card-pad); border: 0; }
 
-/* Chips and tags */
+/* Chips: grey, the chosen one filled in the theme colour (2H1, 2026-12-22). */
 .chip {
   display: inline-flex; align-items: center; gap: var(--s-1);
   min-height: 28px; padding: 0 var(--s-3);
-  border-radius: 999px; border: 1px solid var(--line);
-  background: var(--surface); font-size: var(--fs-sm); font-weight: 500;
+  border-radius: 999px; border: 0; background: color-mix(in srgb, var(--text) 7%, var(--surface));
+  font-size: var(--fs-sm); font-weight: 600; transition: background-color 0.2s, color 0.2s, scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1);
 }
-button.chip { cursor: pointer; min-height: 36px; }
-button.chip:hover { border-color: var(--accent); }
-.chip.is-selected { background: var(--accent-weak); border-color: var(--accent); color: var(--accent-strong); }
+button.chip { cursor: pointer; min-height: 40px; padding: 0 var(--s-4); }
+button.chip:active { scale: 0.94; transition-duration: 0.08s; }
+.chip.is-selected { background: var(--accent); color: var(--on-accent); }
 
 .tag {
   display: inline-flex; align-items: center; gap: var(--s-1);
   padding: 2px var(--s-2); border-radius: 6px;
-  font-size: var(--fs-xs); font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em;
+  font-size: var(--fs-sm); font-weight: 650;
 }
 .tag--strength { background: var(--strength-weak); color: var(--strength); }
 .tag--endurance { background: var(--endurance-weak); color: var(--endurance); }
@@ -145,62 +145,108 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
 .section-title h2 { font-family: var(--font); font-weight: 700; font-size: var(--section-size); text-transform: var(--section-transform); letter-spacing: var(--section-tracking); color: var(--section-color); }
 
-/* Bottom sheet (check-in, swap) */
+/* A window over the page (components/sheet.js; owner's picks of 2026-12-22: floating card, grip and X, soft dim,
+   glides in with a small overshoot). Grip and title stay, `.sheet__body` scrolls. */
 .sheet-backdrop {
   position: fixed; inset: 0; z-index: 40;
-  background: rgba(21, 32, 27, 0.4);
-  display: flex; align-items: flex-end; justify-content: center;
+  display: flex; align-items: flex-end; justify-content: center; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+}
+.sheet-backdrop::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: rgba(20, 16, 40, 0.42); opacity: var(--dim, 1); animation: sheet-dim 0.3s ease-out;
 }
 .sheet {
-  width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
-  background: var(--surface);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  padding: var(--s-5) var(--s-5) calc(var(--s-5) + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; gap: var(--s-4);
+  position: relative; width: 100%; max-width: 560px; max-height: calc(var(--app-h, 100dvh) - 56px - env(safe-area-inset-top));
+  background: var(--surface); border-radius: 28px; box-shadow: var(--shadow-window);
+  padding: var(--s-3) var(--s-4) var(--s-4); outline: none; overflow: hidden;
+  display: flex; flex-direction: column; gap: var(--s-3);
+  transform: translateY(var(--drag, 0px)); transition: transform 0.35s var(--ease-in-window), height 0.4s var(--ease-in-window);
+  animation: sheet-in 0.5s var(--ease-in-window);
+}
+.sheet.is-dragging { transition: none; }
+.sheet__body {
+  display: flex; flex-direction: column; gap: var(--s-4); min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  margin: 0 calc(-1 * var(--s-4)) calc(-1 * var(--s-4)); padding: 0 var(--s-4) var(--s-4);
 }
 .sheet__header { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
-.sheet__grip { width: 40px; height: 4px; border-radius: 2px; background: var(--line); align-self: center; }
+.sheet__header h2 { font-size: var(--fs-lg); }
+.sheet__header .btn--icon { background: var(--surface-2); color: var(--muted); width: 40px; min-height: 40px; }
+.sheet__grip { width: 40px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text) 22%, var(--surface)); align-self: center; flex: none; margin-bottom: -4px; }
+/* A long list opens at half height; pulled up, or with the keyboard open, it takes the whole screen. */
+.sheet--tall { height: calc(var(--app-h, 100dvh) * 0.56); }
+.sheet--tall.is-full, .keyboard-open .sheet--tall { height: calc(var(--app-h, 100dvh) - 56px - env(safe-area-inset-top)); }
+.sheet--tall .sheet__body { flex: 1; }
+.sheet-backdrop.is-closing { pointer-events: none; }
+.sheet-backdrop.is-closing::before { opacity: 0; transition: opacity 0.24s; }
+.sheet-backdrop.is-closing .sheet { animation: none; transform: translateY(calc(100% + 40px)); transition: transform 0.24s var(--ease-out-window); }
+@keyframes sheet-in { from { transform: translateY(calc(100% + 40px)); } }
+@keyframes sheet-dim { from { opacity: 0; } }
 @media (min-width: 821px) {
   .sheet-backdrop { align-items: center; }
-  .sheet { border-radius: var(--radius-lg); }
+  .sheet__grip { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .sheet-backdrop::before { animation: none; }
+  .sheet, .sheet-backdrop.is-closing .sheet { transition: none; }
 }
 
-/* Toast */
+/* A short note: a capsule above the tab bar, with its button (Undo) inside. */
 .toast {
-  position: fixed; left: 50%; bottom: 88px; z-index: 50;
-  transform: translate(-50%, 20px); opacity: 0;
-  max-width: calc(100vw - 32px);
-  padding: var(--s-3) var(--s-4);
-  border-radius: var(--radius-sm);
+  position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 50;
+  transform: translate(-50%, 28px) scale(0.94); opacity: 0;
+  width: max-content; max-width: calc(100vw - 32px);
+  padding: 13px 20px; border-radius: 26px;
   background: var(--text); color: var(--surface);
-  font-size: var(--fs-sm); font-weight: 500;
-  transition: opacity 0.2s, transform 0.2s;
+  font-size: var(--fs-sm); font-weight: 550; line-height: 1.35;
+  box-shadow: 0 10px 30px color-mix(in srgb, #000 22%, transparent);
+  transition: opacity 0.2s, transform 0.24s var(--ease-out-window);
   pointer-events: none;
 }
-.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
-.toast.has-action { display: flex; align-items: center; gap: var(--s-3); padding-block: var(--s-1); padding-right: var(--s-1); }
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); transition: opacity 0.2s, transform 0.45s var(--ease-in-window); }
+.toast.has-action { display: flex; align-items: center; gap: var(--s-3); padding: 6px 6px 6px 20px; }
 .toast.has-action.is-visible { pointer-events: auto; }
 .toast__action {
-  min-height: var(--tap); padding: 0 var(--s-3);
-  border: 0; border-radius: var(--radius-sm); background: transparent;
-  color: var(--surface); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+  min-height: 40px; padding: 0 var(--s-4); flex: none;
+  border: 0; border-radius: 999px; background: color-mix(in srgb, var(--surface) 18%, transparent);
+  color: var(--surface); font: inherit; font-weight: 700; cursor: pointer;
 }
+.is-workout ~ .toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
+@media (min-width: 821px) { .toast { bottom: 32px; } }
+@media (prefers-reduced-motion: reduce) { .toast, .toast.is-visible { transition: opacity 0.2s; } }
+
+/* The kind of training as a small tile: its icon in 15 % of its colour (utils/kind-icon.js). The only place where the
+   kinds bring colour into a list, next to the week's circles. */
+.kind {
+  --type: var(--muted);
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: var(--radius-inner);
+  background: color-mix(in srgb, var(--type) 15%, var(--surface)); color: var(--type);
+}
+.kind--strength { --type: var(--strength); }
+.kind--endurance { --type: var(--endurance); }
+.kind--mobility { --type: var(--mobility); }
+.kind--other { --type: var(--other); }
 
 /* Simple stat */
 .stat { display: flex; flex-direction: column; gap: 2px; }
 .stat__value { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: var(--display-weight); letter-spacing: -0.02em; }
 .stat__label { font-size: var(--fs-sm); color: var(--muted); }
 
-/* Segmented control */
-.segmented { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-2); border-radius: var(--radius-sm); }
+/* Segmented control: a filled pill glides to the chosen part (components/segmented.js moves it). */
+.segmented { position: relative; display: inline-flex; padding: 4px; background: color-mix(in srgb, var(--text) 7%, var(--surface)); border-radius: 999px; }
 .segmented button {
-  min-height: 36px; padding: 0 var(--s-3); border: 0; border-radius: 6px;
-  background: transparent; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); cursor: pointer;
+  position: relative; z-index: 1; min-height: 38px; padding: 0 var(--s-4); border: 0; border-radius: 999px;
+  background: transparent; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); cursor: pointer; transition: color 0.2s;
 }
-.segmented button.is-selected { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
-/* In a form: as tall as a text field, full width, equal parts. */
+.segmented button.is-selected { color: var(--on-accent); }
+.segmented:not(.has-pill) button.is-selected { background: var(--accent); }
+.segmented__pill {
+  position: absolute; top: 4px; bottom: 4px; left: 0; width: var(--w, 0); translate: var(--x, 0) 0; border-radius: 999px; background: var(--accent);
+  transition: translate 0.4s var(--ease-in-window), width 0.4s var(--ease-in-window);
+}
+@media (prefers-reduced-motion: reduce) { .segmented__pill { transition: none; } }
+/* In a form: full width, equal parts. */
 .segmented--block { display: flex; }
-.segmented--block button { flex: 1; min-height: calc(var(--tap) - 6px); }
+.segmented--block button { flex: 1; padding: 0 var(--s-2); }
 
 /* Charts */
 .chart__grid line { stroke: var(--line); stroke-width: 1; }
@@ -382,7 +428,8 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .pbar__mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); border-radius: 1px; }
 
 /* A week (components/week.js, used by Training and Plan): seven circles, sessions as rows, days, done folded. */
-/* Seven circles: filled = done (in the type's colour), ring = planned, faded = missed, dot = rest. */
+/* Seven circles with the icon of the day's main session: filled in its colour = done, only the icon coloured = planned,
+   faded = missed, empty = rest. */
 .timeline__circles { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: var(--s-2); }
 .timeline__circle-btn {
   display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-height: var(--tap);
@@ -393,17 +440,18 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .is-today .timeline__circle-day { color: var(--accent-strong); }
 .timeline__circle {
   --type: var(--muted); --type-weak: var(--surface-2);
-  position: relative; display: block; width: 34px; height: 34px; border-radius: 50%;
+  position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
 }
+.timeline__circle .icon { width: 18px; height: 18px; }
 .timeline__circle--strength { --type: var(--strength); --type-weak: var(--strength-weak); }
 .timeline__circle--endurance { --type: var(--endurance); --type-weak: var(--endurance-weak); }
 .timeline__circle--mobility { --type: var(--mobility); --type-weak: var(--mobility-weak); }
 .timeline__circle--other { --type: var(--other); --type-weak: var(--other-weak); }
-.timeline__circle.is-done { background: var(--type); }
-.timeline__circle.is-planned { background: var(--surface); box-shadow: inset 0 0 0 3px var(--type); }
-.timeline__circle.is-missed { background: var(--surface); box-shadow: inset 0 0 0 3px var(--type); opacity: 0.35; }
-.timeline__circle.is-rest { width: 34px; height: 34px; background: none; }
-.timeline__circle.is-rest::after { content: ""; position: absolute; inset: 0; margin: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--rest); }
+.timeline__circle.is-done { background: var(--type); color: var(--on-accent); }
+.timeline__circle.is-planned { background: var(--surface-2); color: var(--type); }
+.timeline__circle.is-missed { background: var(--surface-2); color: var(--muted); opacity: 0.45; }
+.timeline__circle.is-rest { background: var(--surface-2); opacity: 0.6; }
+.timeline__circle.is-rest .icon { display: none; }
 .is-today .timeline__circle { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* More than one session that day: a small count. */
 .timeline__circle[data-more]::after {
@@ -436,12 +484,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .timeline__when { display: block; font-size: var(--fs-xs); font-weight: 700; color: var(--muted); line-height: 1.3; }
 .timeline__when:empty { display: none; }
 .timeline__session.is-today .timeline__when { color: var(--accent-strong); }
-.timeline__kind-dot { --type: var(--muted); width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 3px var(--type); }
-.timeline__session--strength .timeline__kind-dot { --type: var(--strength); }
-.timeline__session--endurance .timeline__kind-dot { --type: var(--endurance); }
-.timeline__session--mobility .timeline__kind-dot { --type: var(--mobility); }
-.timeline__session--other .timeline__kind-dot { --type: var(--other); }
-.timeline__session.is-done .timeline__kind-dot { background: var(--type); }
+.timeline__session.is-done .kind { opacity: 0.75; }
 .timeline__session.is-skipped { opacity: 0.55; }
 .timeline__session.is-skipped strong { text-decoration: line-through; }
 .timeline__main { flex: 1; display: flex; flex-direction: column; min-width: 0; }

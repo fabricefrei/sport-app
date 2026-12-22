@@ -58,7 +58,7 @@ export function selectTab(route) {
   const first = current === -1 && i >= 0 && !nav.classList.contains('has-drop');
   current = i;
   nav.classList.toggle('has-drop', i >= 0);
-  if (i < 0) return;
+  if (i < 0) { links.forEach((link) => link.classList.remove('is-near')); return; }
   spring.t = centre(i);
   if (first) { spring.x = spring.t; spring.v = 0; paint(); return; }
   run();

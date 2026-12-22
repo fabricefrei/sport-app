@@ -70,18 +70,18 @@ export async function init(root, params = []) {
   themeButtons.forEach((b) => b.addEventListener('click', () => {
     setTheme(b.dataset.value);
     showTheme();
+  }));
+  showTheme();
 
   // Light, dark or like the phone (per device); every theme has a dark version.
-  const modeButtons = $$(root, '[data-mode-choice]');
-  const showModeChoice = () => modeButtons.forEach((b) => {
+  const lookButtons = $$(root, '[data-mode-choice]');
+  const showModeChoice = () => lookButtons.forEach((b) => {
     const on = state.mode === b.dataset.modeChoice;
     b.classList.toggle('is-selected', on);
     b.setAttribute('aria-checked', String(on));
   });
-  modeButtons.forEach((b) => b.addEventListener('click', () => { setMode(b.dataset.modeChoice); showModeChoice(); }));
+  lookButtons.forEach((b) => b.addEventListener('click', () => { setMode(b.dataset.modeChoice); showModeChoice(); }));
   showModeChoice();
-  }));
-  showTheme();
 
   // Where the coach waits: the sparkle at the top of every page, or a round button next to the tab bar (per device).
   const entryButtons = $$(root, '[data-coach-entry]');

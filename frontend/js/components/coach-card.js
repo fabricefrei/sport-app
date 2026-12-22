@@ -5,6 +5,7 @@
 // [data-open-coach] element and every #/coach/... address open it; the conversation itself is pages/coach.html +
 // js/pages/coach.js, mounted inside.
 import { state } from '../state.js';
+import { closesOnBack } from './back.js';
 
 let current = null;
 
@@ -35,7 +36,7 @@ export async function openCoach(params = [], { behind } = {}) {
     if (!current) return;
     current = null;
     window.removeEventListener('hashchange', close);
-    document.removeEventListener('keydown', onKey);
+    release();
     document.documentElement.classList.remove('has-coach');
     card.classList.add('is-closing');
     const gone = () => layer.remove();
@@ -45,7 +46,7 @@ export async function openCoach(params = [], { behind } = {}) {
     if (location.hash.startsWith('#/coach')) location.replace(behind || '#/today');
     else previousFocus?.focus?.();
   };
-  const onKey = (event) => { if (event.key === 'Escape') close(); };
+  const release = closesOnBack(close);
   current = { close };
 
   card.innerHTML = `<i class="coach-card__grip" aria-hidden="true"></i>${await (await fetch('pages/coach.html')).text()}`;
@@ -57,7 +58,6 @@ export async function openCoach(params = [], { behind } = {}) {
   x.addEventListener('click', close);
   card.querySelector('[data-region="tools"]')?.append(x);
   layer.addEventListener('click', (event) => { if (event.target === layer) close(); });
-  document.addEventListener('keydown', onKey);
   if (state.coachEntry === 'button') swipeDown(card, close);
   document.body.append(layer);
   document.documentElement.classList.add('has-coach');
