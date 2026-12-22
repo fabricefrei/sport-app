@@ -317,18 +317,20 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .menu-card__text .card__meta { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .menu-card__chev { flex: none; }
 
-/* Add your own activity (sheet + coach proposal) */
-.add-activity__when { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2); }
-.add-activity__when .input { min-width: 0; }
-.add-activity__changes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
-.add-activity__change {
-  display: grid; grid-template-columns: 3rem 1fr; gap: 2px var(--s-3);
-  padding: var(--s-3); background: var(--surface-2); border-radius: var(--radius-sm);
-}
-.add-activity__day { grid-row: span 2; font-weight: 600; color: var(--other); }
-.add-activity__from { color: var(--muted); text-decoration: line-through; font-size: 0.875rem; }
-.add-activity__from:empty { display: none; }
-.add-activity__to { font-weight: 500; }
+/* Your fixed activities (js/components/add-activity.js): habits seen in the recordings, one line for the rest. */
+.own-add__seen { display: flex; flex-direction: column; gap: var(--s-2); }
+.own-add__list { list-style: none; display: flex; flex-direction: column; }
+.own-add__row { display: flex; align-items: center; gap: var(--s-3); min-height: 60px; }
+.own-add__words { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.own-add__words small { color: var(--muted); font-size: var(--fs-sm); }
+.own-add__row .is-kept { background: none; color: var(--accent-strong); }
+.own-add__label { font-weight: 650; margin-bottom: calc(-1 * var(--s-2)); }
+.own-add__text { width: 100%; min-height: 50px; border-radius: 999px; padding: 0 var(--s-4); }
+.own-add__card { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-3) var(--card-pad) var(--card-pad); border-radius: var(--radius-card); background: var(--bg); }
+.own-add__ask { display: flex; flex-direction: column; gap: var(--s-2); font-size: var(--fs-sm); font-weight: 650; }
+.own-add__start { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-sm); font-weight: 650; }
+.own-add__start .input { width: auto; }
+.own-add__chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 
 /* Everkinetic start/end drawings, crossfading (js/components/exercise-visual.js) */
 .ek { position: relative; width: 100%; height: 100%; background: var(--figure-bg); }

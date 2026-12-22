@@ -3,6 +3,7 @@
 // the app's number pad. The other exercises wait below as rows of one card, each with its muscles and a dot per set.
 // Ticking the last set of an exercise brings the next one. Used by pages/session.js, also to correct a finished one.
 import { api } from '../api.js';
+import { saveSet, withCopy, withWaiting } from '../offline-sets.js';
 import { perSet } from './exercise-picker.js';
 import { closePad, openPad } from './number-pad.js';
 import { startRest, stopRest } from './rest-timer.js';
@@ -75,7 +76,11 @@ export async function renderGymList(view) {
 
   const load = async () => {
     const wanted = session.exercises.map((ex) => ex.id).filter((x) => !media[x]);
-    const [fresh, log] = await Promise.all([wanted.length ? api.getAllExerciseMedia(wanted) : {}, api.getSessionLog(session.id)]);
+    // Without a connection the copy on the phone answers; sets that still wait here count as logged.
+    const [fresh, saved] = await Promise.all([
+      wanted.length ? withCopy(session.id, 'media', async () => ({ ...media, ...await api.getAllExerciseMedia(wanted) })) : {},
+      withCopy(session.id, 'log', () => api.getSessionLog(session.id))]);
+    const log = withWaiting(session.id, saved);
     media = { ...media, ...fresh };
     swaps = log.swaps ?? {};
     sync(log);
@@ -90,7 +95,9 @@ export async function renderGymList(view) {
 
   const save = (ex, i) => {
     const s = rowsOf(ex.id)[i];
-    return enqueue(() => api.logSet(session.id, { exercise: ex.id, set: i + 1, weight: s.weight || 0, reps: s.reps || 0 }));
+    // Written down on the phone at once; `enqueue` only keeps Finish behind it.
+    const saving = saveSet(session.id, ex.id, i + 1, { weight: s.weight || 0, reps: s.reps || 0 });
+    return enqueue(() => saving);
   };
 
   const open = (id, { move = false } = {}) => {
@@ -128,7 +135,11 @@ export async function renderGymList(view) {
       setTimeout(() => { if (root.isConnected && openId === ex.id && complete(ex.id)) open(next.id, { move: true }); }, MOVE_ON_MS);
     }
     try {
-      await (s.done ? save(ex, i) : enqueue(() => api.deleteSet(session.id, ex.id, i + 1)));
+      if (s.done) await save(ex, i);
+      else {
+        const taking = saveSet(session.id, ex.id, i + 1, null);
+        await enqueue(() => taking);
+      }
     } catch {
       s.done = !s.done;
       draw();

@@ -8,9 +8,11 @@ import { initTabBar } from './components/tab-bar.js';
 import { initPress } from './components/press.js';
 import { initScrollFeel } from './components/scroll-feel.js';
 import { initSegmented } from './components/segmented.js';
+import { initOfflineSets } from './offline-sets.js';
 import { initPageMotion } from './components/page-motion.js';
 
 loadTheme();
+initOfflineSets();
 watchKeyboard();
 initTabBar();
 initPress();
