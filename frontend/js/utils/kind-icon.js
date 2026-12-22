@@ -18,5 +18,5 @@ export function iconName({ kind, sport = '', title = '' } = {}) {
 }
 
 export function setIcon(el, item) {
-  el.querySelector('use').setAttribute('href', `assets/icons/tabler.svg#${iconName(item)}`);
+  el.querySelector('use').setAttribute('href', `#i-${iconName(item)}`);
 }

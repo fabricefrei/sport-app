@@ -619,13 +619,66 @@ def draft_view(db: Session, user: User) -> dict[str, Any]:
         for st in w.get("steps") or []:
             out["steps"].append({"kind": st.get("kind", "work"), "minutes": st["minutes"], "zone": st["zone"]})
         workouts.append(out)
-    goals = [g["goal"] for g in d.get("goals", []) if g.get("goal")]
-    return {"program": {"name": p.name, "weeks": p.weeks, "goal": goals[0] if goals else "", "byYou": bool(d.get("by_you")),
+    return {"program": {"name": p.name, "weeks": p.weeks, "goals": [g["goal"] for g in d.get("goals", []) if g.get("goal")],
+                        "byYou": bool(d.get("by_you")),
                         "weekOfBlock": week_number(p, clock.today()), "workouts": workouts}}
 
 
+CHANGED_WEEK = "You changed the week. Before: "
+
+
+def _old_workout(w: dict[str, Any], old: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The workout of the program before that `w` came from: same kind, with the same title or on the same day."""
+    same = [o for o in old if o["kind"] == w["kind"]]
+    for fits in (lambda o: o["title"] == w["title"] and o["day"] == w["day"], lambda o: o["title"] == w["title"],
+                 lambda o: o["day"] == w["day"]):
+        if (found := next((o for o in same if fits(o)), None)) is not None:
+            return found
+    return None
+
+
+def _keep_texts(workouts: list[dict[str, Any]], old: list[dict[str, Any]]) -> None:
+    """The editor knows only numbers. Put back what the coach wrote about each workout, exercise and step that is
+    still there, and reps that differ per set where the user left sets and reps as they were."""
+    whys = {x["exercise"]: x["why"] for o in old for x in o.get("exercises") or [] if (x.get("why") or "").strip()}
+    for w in workouts:
+        o = _old_workout(w, old)
+        if o is not None:
+            w["summary"] = o.get("summary") or ""
+            if w["kind"] == "endurance" and o.get("notes"):
+                w["notes"] = o["notes"]
+        before = {x["exercise"]: x for x in (o or {}).get("exercises") or []}
+        for x in w.get("exercises") or []:
+            was = before.get(x["exercise"], {})
+            x["why"] = (was.get("why") or "").strip() or whys.get(x["exercise"], x["why"])
+            if was.get("reps_per_set") and (was["sets"], was.get("reps")) == (x["sets"], x.get("reps")):
+                x["reps_per_set"] = was["reps_per_set"]
+        steps = list((o or {}).get("steps") or [])
+        for st in w.get("steps") or []:
+            alike = [q for q in steps if (q.get("kind", "work"), q["zone"]) == (st["kind"], st["zone"])]
+            q = next((q for q in alike if q["minutes"] == st["minutes"]), alike[0] if alike else None)
+            if q is None:
+                continue
+            steps.remove(q)
+            for key in ("label", "target"):  # a text that names the old length is wrong once the length changed
+                if q.get(key) and (q["minutes"] == st["minutes"] or not re.search(rf"\b{q['minutes']}\b", q[key])):
+                    st[key] = q[key]
+
+
+def _own_goals(goals: list[str] | None, old: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The goals the user left in the editor. One with the same words keeps its measure and numbers; None (the
+    editor did not send any) keeps them all."""
+    from app.ai.tools import ProgramGoal
+
+    known = {g["goal"]: {k: v for k, v in g.items() if k in ProgramGoal.model_fields} for g in old if g.get("goal")}
+    texts = list(known) if goals is None else list(dict.fromkeys(g.strip() for g in goals if g.strip()))
+    return [known.get(t, {"goal": t}) for t in texts] or [{"goal": "Train the week you planned"}]
+
+
 def save_own(db: Session, user: User, body: Any, today: dt.date | None = None) -> Program:
-    """Save the program the user wrote in the editor as the active one and plan its weeks (no AI, no coach texts).
+    """Save the program the user wrote in the editor as the active one and plan its weeks (no AI). When it changes
+    the active program, everything the editor does not show stays: the coach's reasons, how the goals are measured,
+    how it progresses, days off.
     Checked like the coach's: the library (the user's own exercises included), the shape of each workout, at most
     three a day. The user's own days and time limits are not checked: it is their plan. Changing the active
     program keeps its start, so the week count goes on; a new one starts this Monday."""
@@ -664,22 +717,32 @@ def save_own(db: Session, user: User, body: Any, today: dt.date | None = None) -
         problems.append("Add at least one workout.")
     if problems:
         raise ToolRejected("\n".join(problems[:10]))
-    kinds = [w["kind"] for w in workouts]
+    old = active(db, user)
+    was = old.data if old is not None and body.keep_start else {}
+    _keep_texts(workouts, was.get("workouts", []))
+    kinds = sorted(w["kind"] for w in workouts)
     split = ", ".join(f"{kinds.count(k)} {KIND_WORDS[k]}" for k in ("strength", "endurance", "mobility") if k in kinds)
-    goal = body.goal.strip() or "Train the week you planned"
+    reason = was.get("split_reason") or "Set up by you."
+    if was and kinds == sorted(w["kind"] for w in was.get("workouts", [])):
+        split = was.get("split") or split
+    elif was and reason != "Set up by you.":
+        reason = CHANGED_WEEK + reason.removeprefix(CHANGED_WEEK)
     try:
         args = validate_args("propose_program", {
-            "name": body.name.strip() or "Your program", "weeks": body.weeks, "summary": "Your own program.",
-            "goals": [{"goal": goal[:120]}], "split": split[:60], "split_reason": "Set up by you.",
-            "progression": "You decide the weights; the app shows last time.", "workouts": workouts, "confirm": True})
+            "name": body.name.strip() or "Your program", "weeks": body.weeks,
+            "summary": was.get("summary") or "Your own program.", "goals": _own_goals(body.goals, was.get("goals", [])),
+            "split": split[:60], "split_reason": reason[:400],
+            "progression": was.get("progression") or "You decide the weights; the app shows last time.",
+            "rest_days_per_week": was.get("rest_days_per_week"), "ramp_up": bool(was.get("ramp_up")),
+            "exceptions": was.get("exceptions") or [], "workouts": workouts, "confirm": True})
     except ToolArgumentError as err:
         raise ToolRejected(str(err).split("\n", 1)[-1]) from err
-    for w in args.workouts:  # the editor has no reasons per exercise: a blank one (stripped to "") shows none
+    for w in args.workouts:  # no reason known for an exercise: a blank one (stripped to "") shows none
         for x in w.exercises or []:
-            x.why = " "
-    old = active(db, user)
+            if x.why == "-":
+                x.why = " "
     p = save(db, user, args, today)
-    p.data = {**p.data, "by_you": True}
+    p.data = {**p.data, "by_you": True, **{k: was[k] for k in ("understood", "focus_groups") if was.get(k)}}
     if old is not None and body.keep_start and ends_on(old) > today:
         p.starts_on = old.starts_on
     db.commit()

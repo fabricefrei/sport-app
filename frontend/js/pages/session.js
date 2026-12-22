@@ -1,5 +1,6 @@
 import { api, ApiError } from '../api.js';
 import { state } from '../state.js';
+import { replaceWith } from '../router.js';
 import { startActive, saveTicked, clearActive, elapsed, getActive, resumeActive, saveEnd } from '../active-session.js';
 import { dropCopy, dropSets, isOffline, lastSetAt, sendSets, waiting, withCopy } from '../offline-sets.js';
 import { pickExercise, entryFor, planBody } from '../components/exercise-picker.js';
@@ -11,6 +12,7 @@ import { icon } from '../components/states.js';
 import { buzz } from '../components/press.js';
 import { busy } from '../components/busy.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
+import { loadPartial } from '../utils/partials.js';
 
 let timerHandle;
 // Set ticks, swaps and finish are sent in order, so a quick Finish never overtakes the last set.
@@ -22,7 +24,7 @@ export async function init(root, params) {
   // `#/session/<id>/fix`: a finished gym session opened from its summary to correct the logged sets
   const fixing = params[1] === 'fix' && session.status === 'done' && session.kind === 'strength';
   if (session.status === 'done' && session.kind === 'strength' && !fixing) {
-    location.replace(`#/done/${session.id}`); // finished: never start the clock on it again
+    replaceWith(`#/done/${session.id}`); // finished: never start the clock on it again
     return;
   }
   const isGym = session.kind === 'strength';
@@ -47,6 +49,7 @@ export async function init(root, params) {
   };
   const view = { root, session, list, editable, fixing, savePlan, enqueue,
     onProgress: (done, total) => showProgress(root, done, total, 'sets') };
+  if (isGym) loadPartial('number-pad').catch(() => {}); // the pad and the rest capsule must be there without a connection
   if (isGym) await renderGymList(view);
   else renderMobility(view);
   watchConnection(root);
@@ -77,7 +80,7 @@ export async function init(root, params) {
     save.addEventListener('click', async () => {
       save.disabled = true;
       await writes.catch(() => {});
-      location.replace(`#/done/${session.id}`);
+      replaceWith(`#/done/${session.id}`);
     });
     updateProgress(root);
     return;
@@ -137,15 +140,16 @@ export async function init(root, params) {
       : `Training at ${gym.name}.`);
   });
 
-  $(root, '[data-action="finish"]').addEventListener('click', async (event) => {
-    const button = event.currentTarget;
+  // With sets still open Finish asks on itself first: one tap too early would end the session for good.
+  const finish = $(root, '[data-action="finish"]');
+  askTwice(finish, async () => {
     // Finished without a connection: the time stops now, whenever the tap that gets through comes.
     const endedAt = getActive()?.endedAt;
     const end = endedAt > lastSetAt() ? endedAt : Date.now();
     try {
       // Mobility has no timer worth recording: the server then uses the planned minutes.
       const durationSeconds = isGym ? Math.round((end - active.startedAt) / 1000) : undefined;
-      await busy(button, () => enqueue(async () => {
+      await busy(finish, () => enqueue(async () => {
         if (isGym && !await sendSets()) throw new ApiError(0, '');
         return api.finishSession(session.id, { durationSeconds });
       }), { done: 'Saved' });
@@ -162,8 +166,10 @@ export async function init(root, params) {
     buzz(260);
     if (isGym) sessionStorage.setItem('sport-app-just-finished', session.id); // its summary plays once
     showToast(state.aiMode === 'manual' ? 'Session saved. Set next week’s weights in the plan when you like.' : 'Session saved. The coach sets next week’s weights from what you logged.');
-    location.hash = isGym ? `#/done/${session.id}` : '#/today';
-  });
+    // The summary takes the place of the running session: back must not lead into a session that is over.
+    if (isGym) replaceWith(`#/done/${session.id}`);
+    else location.hash = '#/today';
+  }, { question: 'Finish early?', when: () => !finish.classList.contains('is-ready') });
 }
 
 // A quiet line while sets wait on the phone; once they are sent it says so for a moment.

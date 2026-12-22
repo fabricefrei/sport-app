@@ -3,6 +3,8 @@
 // can slide along the bar (the drop follows; letting go opens the tab under it, a flick goes on with its speed),
 // and the tab pages themselves can be swiped sideways to the next tab. On wide screens the same links are the
 // sidebar and nothing of this runs.
+import { swipedBy } from './page-motion.js';
+
 const phone = window.matchMedia('(max-width: 820px)');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const SPEED = 1100; // px/s at which the drop is fully stretched
@@ -138,7 +140,7 @@ function swipePages() {
   const shell = document.getElementById('shell');
   let view = null;
   let s = null;
-  const tabAt = () => (shell.classList.contains('is-detail') ? -1 : current);
+  const tabAt = () => (shell.classList.contains('is-tab') ? current : -1);
   shell.addEventListener('touchstart', (event) => {
     view = document.getElementById('view');
     if (!view?.contains(event.target)) return;
@@ -177,17 +179,16 @@ function swipePages() {
     const dir = g.dx < 0 ? 1 : -1;
     const target = g.i + dir;
     const go = target >= 0 && target < links.length && (Math.abs(g.dx) > w * 0.3 || speed > 0.5);
-    view.classList.remove('is-swiping');
     if (!go) {
+      view.classList.remove('is-swiping');
       view.classList.add('is-settling');
       view.style.setProperty('--swipe', '0px');
       setTimeout(() => view.classList.remove('is-settling'), 220);
       selectTab(links[g.i].dataset.route);
       return;
     }
-    // The old page leaves, the new one comes in from the side it was swiped towards (router: sport:arrive).
-    view.classList.add(dir === 1 ? 'is-leaving-left' : 'is-leaving-right');
-    shell.dataset.arrive = dir === 1 ? 'right' : 'left';
+    // The page stays where the finger left it until the next one is there; then both move on (page-motion.js).
+    swipedBy(g.dx);
     location.hash = links[target].getAttribute('href');
   };
   shell.addEventListener('touchend', end);

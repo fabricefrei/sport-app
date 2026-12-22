@@ -15,10 +15,11 @@
       <span class="field__label">Name</span>
       <input class="input" data-input="name" maxlength="60" autocomplete="off" placeholder="e.g. Winter block">
     </label>
-    <label class="field">
-      <span class="field__label">Goal for this period <span class="card__meta">optional</span></span>
-      <input class="input" data-input="goal" maxlength="120" autocomplete="off" placeholder="e.g. Keep strength, more endurance">
-    </label>
+    <div class="field">
+      <span class="field__label">Goals for this period <span class="card__meta">optional</span></span>
+      <ul class="list" data-region="goals"></ul>
+      <button class="btn btn--small program-edit__add-goal" type="button" data-action="add-goal">+ Add goal</button>
+    </div>
     <div class="program-edit__line">
       <span class="field__label">Weeks</span>
       <div class="stepper" data-region="weeks">
@@ -41,6 +42,13 @@
     <button class="btn btn--primary btn--block" type="button" data-action="save">Save and plan the weeks</button>
   </div>
 </section>
+
+<template id="tpl-goal">
+  <li class="program-edit__line program-edit__goal">
+    <input class="input" data-input="goal" maxlength="120" autocomplete="off" aria-label="Goal" placeholder="e.g. Keep strength, more endurance">
+    <button class="btn btn--ghost btn--small" type="button" data-action="remove" aria-label="Remove goal">✕</button>
+  </li>
+</template>
 
 <template id="tpl-day">
   <section class="card program-edit__day">

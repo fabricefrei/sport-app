@@ -24,7 +24,7 @@
     <label class="visually-hidden" for="coachx-input">Message the coach</label>
     <textarea class="coachx__input" id="coachx-input" rows="1" placeholder="Ask your coach…" autocomplete="off"></textarea>
     <button class="coachx__send" type="submit" aria-label="Send">
-      <svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#send"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>
     </button>
   </form>
   <p class="coachx__disclaimer">Training suggestions, not medical advice. Nothing changes before you tap Apply.</p>
@@ -48,7 +48,7 @@
 <!-- An answered card folds to this line. -->
 <template id="tpl-settled">
   <div class="settled">
-    <svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#check"/></svg>
+    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>
     <span data-field="text" role="status"></span>
     <button class="btn btn--small" type="button" data-action="undo">Undo</button>
   </div>
@@ -57,7 +57,7 @@
 <!-- The reasons behind an answer, folded away until asked for. -->
 <template id="tpl-why">
   <details class="reasons">
-    <summary>Why?<svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
+    <summary>Why?<svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
     <div class="bubble__part" data-region="why"></div>
   </details>
 </template>
@@ -104,7 +104,7 @@
   <li class="change-card__row">
     <span class="change-card__day" data-field="day"></span>
     <span class="change-card__from" data-field="from"></span>
-    <svg class="icon icon--sm change-card__arrow" aria-hidden="true"><use href="assets/icons/tabler.svg#arrow-right"/></svg>
+    <svg class="icon icon--sm change-card__arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
     <span class="change-card__to" data-field="to"></span>
   </li>
 </template>

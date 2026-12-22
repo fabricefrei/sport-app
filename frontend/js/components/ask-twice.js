@@ -1,11 +1,12 @@
 // X5 (owner's pick, 2026-12-21): a risky button asks on itself instead of opening a window. The first tap turns it
 // red with its question and a thin line that runs down 3 seconds (and buzzes on Android); a second tap does it;
-// without one it springs back. Undo afterwards, where the action can be taken back, is up to `onConfirm`.
+// without one it springs back. Undo afterwards, where the action can be taken back, is up to `onConfirm`. With `when`, it
+// only asks while that is true (Finish with sets still open) and does it on the first tap otherwise.
 import { buzz } from './press.js';
 
 const WAIT = 3000;
 
-export function askTwice(button, onConfirm, { question = 'Tap again to remove' } = {}) {
+export function askTwice(button, onConfirm, { question = 'Tap again to remove', when = () => true } = {}) {
   let timer = null;
   let before = null;
   const reset = () => {
@@ -24,6 +25,7 @@ export function askTwice(button, onConfirm, { question = 'Tap again to remove' }
       onConfirm();
       return;
     }
+    if (!when()) { onConfirm(); return; }
     before = { nodes: [...button.childNodes], label: button.getAttribute('aria-label') };
     const text = document.createElement('span');
     text.textContent = question;

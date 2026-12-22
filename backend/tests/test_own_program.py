@@ -4,7 +4,7 @@ from tests.test_read_endpoints import demo  # noqa: F401  (fixture)
 from tests.test_write_endpoints import login_other
 
 PROGRAM = {
-    "name": "My winter block", "weeks": 6, "goal": "Keep strength, more endurance",
+    "name": "My winter block", "weeks": 6, "goals": ["Keep strength, more endurance"],
     "workouts": [
         {"day": "mon", "kind": "strength", "title": "Legs", "minutes": 45,
          "exercises": [{"id": "squat", "sets": 3, "reps": 8}]},
@@ -22,7 +22,7 @@ def test_write_a_program_and_change_it(demo):
     view = r.json()["program"]
     assert view["name"] == "My winter block"
     draft = demo.get("/api/program/draft").json()["program"]
-    assert draft["byYou"] is True and draft["weeks"] == 6 and draft["goal"] == "Keep strength, more endurance"
+    assert draft["byYou"] is True and draft["weeks"] == 6 and draft["goals"] == ["Keep strength, more endurance"]
     days = {w["day"]: w for w in draft["workouts"]}
     assert days["mon"]["exercises"][0] == {"id": "squat", "name": days["mon"]["exercises"][0]["name"],
                                            "logging": days["mon"]["exercises"][0]["logging"], "sets": 3, "reps": 8,
@@ -30,9 +30,12 @@ def test_write_a_program_and_change_it(demo):
     assert days["sun"]["title"] == "Stretching" and days["wed"]["steps"] == [{"kind": "work", "minutes": 60, "zone": 2}]
 
     # the weeks are planned from it, without the coach
-    week = demo.get("/api/plan/week", params={"offset": 1}).json()
-    titles = [i.get("title") for d in week["days"] for i in d.get("sessions", [])]
-    assert "Legs" in titles and "Easy ride" in titles
+    def titles(offset):
+        week = demo.get("/api/plan/week", params={"offset": offset}).json()
+        return [i.get("title") for d in week["days"] for i in d.get("sessions", [])]
+
+    assert "Legs" in titles(2) and "Easy ride" in titles(2)
+    assert "Legs" in titles(1) and "Easy ride" not in titles(1)  # the trip the program before knew about stays free
 
     changed = {**PROGRAM, "workouts": [{**PROGRAM["workouts"][0], "title": "Legs and core"}, *PROGRAM["workouts"][1:]]}
     assert demo.put("/api/program", json=changed).status_code == 200
@@ -87,3 +90,68 @@ def test_without_the_coach_the_worker_fills_weeks_from_the_own_program(client, m
         db.commit()
         assert planning.auto_plan(db, user) is not None
         assert db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == later))  # filled again
+
+
+def _editor_body(draft: dict) -> dict:
+    """What the editor sends back when nothing was changed in it."""
+    return {"name": draft["name"], "weeks": draft["weeks"], "goals": draft["goals"], "workouts": [
+        {**{k: w[k] for k in ("day", "kind", "title", "minutes", "sport")},
+         "exercises": [{k: x[k] for k in ("id", "sets", "reps", "seconds") if x[k] is not None} for x in w["exercises"]],
+         "steps": w["steps"]} for w in draft["workouts"]]}
+
+
+def test_changing_a_coach_program_keeps_what_the_coach_wrote(demo):
+    """One more week must not cost the reasons, the measures of the goals or a day off."""
+    from sqlalchemy import select
+
+    from app.db import SessionLocal
+    from app.models import Program
+
+    def stored(db):
+        return db.scalar(select(Program).where(Program.status == "active", Program.name == "Winter"))
+
+    assert demo.put("/api/program", json={**PROGRAM, "name": "Winter"}).status_code == 200
+    coach = {
+        "summary": "Endurance first.", "split": "1 gym + 1 ride", "split_reason": "You sit all day.",
+        "progression": "2.5 kg more when all sets are done.", "rest_days_per_week": 3, "ramp_up": True,
+        "exceptions": [{"date": "2026-12-30", "allow": "nothing", "why": "Trip"}],
+        "goals": [{"goal": "Raise VO2max", "measure": "from 44 to 46", "track": "vo2max", "exercise": "", "start": 44, "target": 46},
+                  {"goal": "Keep the squat", "measure": "82.5 kg", "track": "exercise", "exercise": "squat", "start": 95, "target": 95},
+                  {"goal": "Move better", "measure": "", "track": "", "exercise": "", "start": None, "target": None}]}
+    with SessionLocal() as db:
+        p = stored(db)
+        legs, ride, stretch = p.data["workouts"]
+        legs = {**legs, "summary": "Strong legs for the bike.", "exercises": [
+            {**legs["exercises"][0], "sets": 3, "reps": 5, "reps_per_set": [5, 8, 8], "why": "Legs for climbing."}]}
+        ride = {**ride, "summary": "Easy base.", "notes": ["Eat before."], "steps": [
+            {"kind": "work", "zone": 2, "minutes": 60, "label": "60 min easy", "target": "you can still talk"}]}
+        p.data = {**p.data, **coach, "workouts": [legs, ride, stretch]}
+        db.commit()
+
+    body = _editor_body(demo.get("/api/program/draft").json()["program"])
+    assert body["goals"] == ["Raise VO2max", "Keep the squat", "Move better"]
+    assert demo.put("/api/program", json={**body, "weeks": 7}).status_code == 200
+    with SessionLocal() as db:
+        p = stored(db)
+        assert p.weeks == 7
+        assert {k: p.data[k] for k in coach} == coach
+        assert [w["summary"] for w in p.data["workouts"]][:2] == ["Strong legs for the bike.", "Easy base."]
+        x = p.data["workouts"][0]["exercises"][0]
+        assert (x["why"], x["reps_per_set"]) == ("Legs for climbing.", [5, 8, 8])
+        assert p.data["workouts"][1]["notes"] == ["Eat before."]
+        assert p.data["workouts"][1]["steps"][0]["target"] == "you can still talk"
+
+    # what the user does change wins: a goal reworded, one removed, other reps, a longer ride, no stretching
+    legs, ride, _ = body["workouts"]
+    changed = {**body, "goals": ["Raise VO2max", "Keep my legs"], "workouts": [
+        {**legs, "day": "tue", "exercises": [{"id": "squat", "sets": 3, "reps": 10}]},
+        {**ride, "steps": [{**ride["steps"][0], "minutes": 90}]}]}
+    assert demo.put("/api/program", json=changed).status_code == 200
+    with SessionLocal() as db:
+        d = stored(db).data
+        assert [(g["goal"], g["target"]) for g in d["goals"]] == [("Raise VO2max", 46), ("Keep my legs", None)]
+        assert d["split"] == "1 gym, 1 endurance" and d["split_reason"] == "You changed the week. Before: You sit all day."
+        x = d["workouts"][0]["exercises"][0]
+        assert (x["reps"], x["reps_per_set"], x["why"]) == (10, None, "Legs for climbing.")
+        step = d["workouts"][1]["steps"][0]
+        assert (step["label"], step["target"]) == (None, "you can still talk")  # the label named the old length

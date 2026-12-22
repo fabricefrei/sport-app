@@ -18,7 +18,7 @@ const EARLIER = 4;
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 const DAY_NAME = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 
-export async function init(root, params = []) {
+export async function init(root, params = [], { first = false } = {}) {
   setCoachContext(root, { label: 'Plan', chips: [
     { label: 'Next week lighter', text: 'Please make next week a bit lighter.' },
     { label: 'I am away next week', text: 'I am away next week. Please adjust that week: ' },
@@ -28,17 +28,26 @@ export async function init(root, params = []) {
   const [week, programData] = await Promise.all([api.getWeek(0), api.getProgram().catch(() => ({ program: null })), loadWeekTemplates()]);
   const program = programData.program;
   const newest = Math.min(FURTHEST, Math.max(1, week.ahead ?? 0)); // next week always (planned on Sunday), else as far as planned
-  const ahead = await Promise.all(Array.from({ length: newest }, (_, i) => api.getWeek(i + 1).catch(() => null)));
   const manual = state.aiMode === 'manual';
 
   showProgram(root, program, week, manual);
 
-  // Weeks ahead: this week and every planned week after it.
-  const rows = [week, ...ahead].filter(Boolean).map((w) => weekRow(w));
-  $(root, '[data-region="weeks"]').replaceChildren(...rows.map((r) => r.el));
+  // Weeks ahead: this week and every planned week after it. Opened for the first time the page shows this week at once
+  // and the others take their places as they arrive; a fresh copy of a page in view waits for all of them.
+  const rows = [weekRow(week)];
+  const places = Array.from({ length: newest }, () => clone('tpl-week-wait'));
+  $(root, '[data-region="weeks"]').replaceChildren(rows[0].el, ...places);
+  const ahead = Promise.all(places.map(async (place, i) => {
+    const w = await api.getWeek(i + 1).catch(() => null);
+    if (!w) { place.remove(); return; }
+    const row = weekRow(w);
+    rows.push(row);
+    place.replaceWith(row.el);
+  }));
+  if (!first || wanted > 0) await ahead;
   const open = rows.find((r) => r.offset === wanted) ?? rows[0];
-  open?.toggle(true);
-  if (wanted > 0 && open) requestAnimationFrame(() => open.el.scrollIntoView({ block: 'start' }));
+  open.toggle(true);
+  if (wanted > 0) requestAnimationFrame(() => open.el.scrollIntoView({ block: 'start' }));
 
   // Earlier weeks load when they are opened.
   const earlier = $(root, '[data-region="earlier-box"]');
@@ -55,18 +64,6 @@ export async function init(root, params = []) {
   showNormalWeek(root, program);
   planBox(root, week, newest, manual);
 
-  // The row of next week has its own button when it is not planned yet.
-  root.querySelectorAll('[data-action="plan-this"]').forEach((button) => button.addEventListener('click', async () => {
-    button.disabled = true;
-    try {
-      await startPlan(button.dataset.target);
-      showToast('Planning that week. It shows up here when it is ready.');
-      waitForPlan(() => document.body.contains(button)).then((job) => { if (job) refresh(); });
-    } catch (error) {
-      button.disabled = false;
-      showToast(error.message);
-    }
-  }));
   $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity());
   $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Adding one session to a single week is not built yet. Change your normal week in Your program.'));
 }
@@ -119,6 +116,19 @@ const weekTitle = (w) => {
   return `${name} · ${w.label}`;
 };
 
+// The row of next week has its own button when it is not planned yet.
+async function planWeek(button) {
+  button.disabled = true;
+  try {
+    await startPlan(button.dataset.target);
+    showToast('Planning that week. It shows up here when it is ready.');
+    waitForPlan(() => document.body.contains(button)).then((job) => { if (job) refresh(); });
+  } catch (error) {
+    button.disabled = false;
+    showToast(error.message);
+  }
+}
+
 // One week as a row: title, count, seven circles; tapping it shows the week day by day.
 function weekRow(w) {
   const el = clone('tpl-week-row');
@@ -136,6 +146,7 @@ function weekRow(w) {
     head.setAttribute('aria-expanded', String(on));
     el.classList.toggle('is-open', on);
   };
+  head.dataset.keep = `week-${o}`; // stays open when the page is refreshed (router.js)
   head.addEventListener('click', () => toggle());
   renderCircles($(el, '[data-region="circles"]'), w, () => toggle(true));
   weekDays($(el, '[data-region="days"]'), w);
@@ -144,6 +155,7 @@ function weekRow(w) {
     planThis.hidden = false;
     planThis.textContent = 'Plan next week now';
     planThis.dataset.target = 'next';
+    planThis.addEventListener('click', () => planWeek(planThis));
   }
   return { el, offset: o, toggle };
 }

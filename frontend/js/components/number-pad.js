@@ -10,7 +10,7 @@ let current = null;
 
 export function closePad() { current?.(); }
 
-// { value, unit, label, step, decimals, onChange, onClose }
+// { value, unit, label, step, decimals, onChange, onClose(confirmed) }: confirmed is true when the tick closed it
 export async function openPad(field, { value, unit, label, step = 1, decimals = false, onChange, onClose }) {
   await loadPartial('number-pad');
   current?.();
@@ -37,7 +37,7 @@ export async function openPad(field, { value, unit, label, step = 1, decimals = 
   $(pad, '[data-key="."]').disabled = !decimals;
 
   const press = (key) => {
-    if (key === 'ok') { close(); return; }
+    if (key === 'ok') { close(true); return; }
     if (key === 'back') typed = (typed || String(now ?? '')).slice(0, -1);
     else if (key === '.') {
       if (!decimals || typed.includes('.')) return;
@@ -62,7 +62,7 @@ export async function openPad(field, { value, unit, label, step = 1, decimals = 
   };
 
   let closed = false;
-  const close = () => {
+  const close = (confirmed = false) => {
     if (closed) return;
     closed = true;
     current = null;
@@ -73,7 +73,7 @@ export async function openPad(field, { value, unit, label, step = 1, decimals = 
     document.documentElement.classList.remove('has-pad');
     pad.classList.add('is-closing');
     setTimeout(() => pad.remove(), 240);
-    onClose?.();
+    onClose?.(confirmed === true);
   };
   const release = closesOnBack(close);
   current = close;
@@ -82,10 +82,12 @@ export async function openPad(field, { value, unit, label, step = 1, decimals = 
   window.addEventListener('hashchange', close);
   show();
   document.body.append(pad);
+  document.documentElement.style.setProperty('--pad-h', `${pad.offsetHeight}px`); // the rest capsule sits on top of it
   document.documentElement.classList.add('has-pad');
   // Keep the set in view above the pad.
   requestAnimationFrame(() => {
-    const over = field.getBoundingClientRect().bottom + 24 - (window.innerHeight - pad.offsetHeight - 16);
+    const rest = document.querySelector('.rest')?.offsetHeight ?? 0;
+    const over = field.getBoundingClientRect().bottom + 24 - (window.innerHeight - pad.offsetHeight - rest - 16);
     if (over > 0) window.scrollBy({ top: over, behavior: 'smooth' });
   });
 }

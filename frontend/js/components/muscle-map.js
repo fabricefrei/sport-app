@@ -45,7 +45,7 @@ export async function renderMuscleMap(container, { primary = [], secondary = [],
   });
 }
 
-// Hard sets per muscle from a list of exercises: a main muscle counts a full set, a helper half a set.
+// Hard sets per muscle from a list of exercises ({ id, sets }): a main muscle counts a full set, a helper half a set.
 export function setsPerMuscle(exercises, media) {
   const sets = {};
   exercises.forEach((ex) => {

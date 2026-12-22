@@ -10,6 +10,7 @@ const DAYS = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu
   ['sat', 'Saturday'], ['sun', 'Sunday']];
 const KIND = { strength: 'Gym', mobility: 'Stretching', endurance: 'Endurance' };
 const TAG = { strength: 'tag--strength', mobility: 'tag--mobility', endurance: 'tag--endurance' };
+const MAX_GOALS = 4;
 const MINUTES = { strength: 45, mobility: 15, endurance: 45 };
 // which library entries fit a workout: gym takes strength and holds, stretching takes stretches and mobility
 const FITS = { strength: ['strength', 'hold'], mobility: ['stretch', 'mobility'] };
@@ -17,16 +18,31 @@ const FITS = { strength: ['strength', 'hold'], mobility: ['stretch', 'mobility']
 export async function init(root) {
   const [{ program }, library] = await Promise.all([api.getProgramDraft(), api.searchExercises({ limit: 600 })]);
   const plan = program
-    ? { name: program.name, weeks: program.weeks, goal: program.goal, workouts: program.workouts }
-    : { name: '', weeks: 6, goal: '', workouts: [] };
+    ? { name: program.name, weeks: program.weeks, goals: program.goals, workouts: program.workouts }
+    : { name: '', weeks: 6, goals: [], workouts: [] };
   fill(root, { heading: program ? 'Change your program' : 'Write your program' });
 
   const name = $(root, '[data-input="name"]');
-  const goal = $(root, '[data-input="goal"]');
   name.value = plan.name;
-  goal.value = plan.goal;
   name.addEventListener('input', () => { plan.name = name.value; });
-  goal.addEventListener('input', () => { plan.goal = goal.value; });
+  const drawGoals = () => {
+    if (!plan.goals.length) plan.goals.push('');
+    renderList($(root, '[data-region="goals"]'), 'tpl-goal', plan.goals.map((text) => ({ text })), (row, { text }, i) => {
+      const input = $(row, '[data-input="goal"]');
+      input.value = text;
+      input.addEventListener('input', () => { plan.goals[i] = input.value; });
+      const remove = $(row, '[data-action="remove"]');
+      remove.hidden = plan.goals.length === 1;
+      remove.addEventListener('click', () => { plan.goals.splice(i, 1); drawGoals(); });
+    });
+    $(root, '[data-action="add-goal"]').hidden = plan.goals.length >= MAX_GOALS;
+  };
+  $(root, '[data-action="add-goal"]').addEventListener('click', () => {
+    plan.goals.push('');
+    drawGoals();
+    $$(root, '[data-input="goal"]').at(-1).focus();
+  });
+  drawGoals();
   bindStepper($(root, '[data-region="weeks"]'), { value: plan.weeks, min: 3, max: 16, label: 'weeks',
     onChange: (weeks) => { plan.weeks = weeks; } });
 
@@ -128,7 +144,7 @@ export async function init(root) {
 
   $(root, '[data-action="save"]').addEventListener('click', async () => {
     const body = {
-      name: plan.name.trim(), weeks: plan.weeks, goal: plan.goal.trim(),
+      name: plan.name.trim(), weeks: plan.weeks, goals: plan.goals.map((g) => g.trim()).filter(Boolean),
       workouts: plan.workouts.map((w) => ({
         day: w.day, kind: w.kind, title: w.title.trim(), minutes: w.minutes,
         ...(w.kind === 'endurance'

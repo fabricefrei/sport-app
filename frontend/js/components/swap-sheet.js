@@ -45,7 +45,7 @@ export async function openSwap({ exercise, session, enqueue, media, onSwapped })
       return;
     }
     close();
-    onSwapped(name);
+    onSwapped();
     showToast(noKit ? `Noted: no ${exercise.equipment.toLowerCase()} at ${gym}. Logging ${name}.` : `Swapped to ${name} for today.`);
   };
 

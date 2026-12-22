@@ -2,7 +2,9 @@ import { state } from './state.js';
 import { updateMiniSession } from './components/mini-session.js';
 import { openCoach } from './components/coach-card.js';
 import { selectTab } from './components/tab-bar.js';
-import { closeToCard, holdScreen, openFromCard, withLoading } from './components/page-motion.js';
+import { animates, closeToCard, holdScreen, openedFrom, openFromCard, settled, slideTabs, withLoading } from './components/page-motion.js';
+import { snapIsland } from './components/scroll-feel.js';
+import { alreadyShown, here, noteAddress, replaceAddress } from './back-stack.js';
 
 // Hash router: #/name/param loads pages/name.html, css/pages/name.css and js/pages/name.js.
 
@@ -39,6 +41,9 @@ const AI_ONLY = new Set(['coach']);
 const WORKOUT_SCREENS = new Set(['session', 'workout', 'done']);
 const TABS = new Set(['today', 'plan', 'progress', 'profile', 'activities', 'gyms', 'settings']);
 const trail = [];
+// The four tabs in the order of the tab bar. A section of Me or Progress is a page of its own, one step further in.
+const TAB_ORDER = ['today', 'progress', 'plan', 'profile'];
+const isTabPage = (name, params) => TAB_ORDER.includes(name) && !(params.length && ['progress', 'profile'].includes(name));
 
 function parseHash() {
   return parseHashOf(location.hash);
@@ -61,7 +66,7 @@ async function loadHtml(name) {
 
 // Returns 'back' when this address was the one before, so the screen that is left can close instead of the new one opening.
 function updateTrail(name) {
-  const hash = location.hash || '#/today';
+  const hash = here();
   const back = trail.length > 1 && trail[trail.length - 2].hash === hash;
   if (TABS.has(name)) trail.splice(0, trail.length, { name, hash, title: ROUTES[name].title });
   else if (back) trail.pop();
@@ -81,8 +86,7 @@ function setupBack(view) {
 }
 
 export function goBack(event) {
-  // Plain hash navigation, not history.back(): the trail knows where "back" is, and this also
-  // works when the app runs inside a frame that shares the browser history.
+  // Plain hash navigation, not history.back(): the trail knows where "back" is; back-stack.js then shortens the history.
   if (trail.length > 1) {
     event.preventDefault();
     location.hash = trail[trail.length - 2].hash;
@@ -107,24 +111,12 @@ function markActiveNav(name) {
 
 let renderId = 0;
 
-// Swiped here from the next tab: the new page comes in from that side (components/tab-bar.js sets the side).
-function arrive() {
-  const shell = document.getElementById('shell');
-  const side = shell.dataset.arrive;
-  if (!side) return;
-  delete shell.dataset.arrive;
-  const view = document.getElementById('view');
-  view.classList.remove('is-leaving-left', 'is-leaving-right', 'is-swiping');
-  view.style.removeProperty('--swipe');
-  view.classList.add(`is-arriving-${side}`);
-  setTimeout(() => view.classList.remove(`is-arriving-${side}`), 300);
-}
-
 // The four tabs stay alive between visits (2026-12-21: rebuilding a tab on every tap made switching slow and
 // jumpy). Leaving a tab keeps its finished screen; coming back shows it at once, while a fresh copy is built
 // out of sight (`.view--pending`) and swapped in when its data is there. After the first screen the other tabs
 // are built the same way in the background, so even the first switch is instant. Detail screens are built as before.
 const KEPT = new Set(['today', 'plan', 'progress', 'profile']);
+const scrolls = new Map(); // address of a detail screen -> where it was left, for coming back to it
 const kept = new Map(); // route key -> detached <main> of that screen
 const REVEAL_AFTER_MS = 350; // a screen seen for the first time shows half-filled after this, like before
 const DETAIL_AFTER_MS = 1500;
@@ -158,10 +150,10 @@ function pendingView(key) {
   return el;
 }
 
-// Puts `next` where the current screen is; a kept tab that is left waits in `kept` for the next visit.
+// Puts `next` where the current screen is and returns the one that was there; a tab that is left waits in `kept`.
 function showView(next) {
   const current = document.getElementById('view');
-  if (current === next) return;
+  if (current === next) return null;
   next.classList.remove('view--pending');
   next.removeAttribute('aria-hidden');
   current.scrollMemory = window.scrollY; // a kept tab opens where it was left (js/components/scroll-feel.js)
@@ -169,18 +161,45 @@ function showView(next) {
   next.id = 'view';
   current.replaceWith(next);
   // A tab left by a page swipe (components/tab-bar.js) is kept as it was before the swipe.
-  current.classList.remove('is-swiping', 'is-settling', 'is-leaving-left', 'is-leaving-right');
+  current.classList.remove('is-swiping', 'is-settling');
   current.style.removeProperty('--swipe');
   if (current.dataset.key && KEPT.has(current.dataset.key.split('/')[0])) kept.set(current.dataset.key, current);
+  return current;
 }
+
+function emptyView() {
+  const el = document.createElement('main');
+  el.className = 'view';
+  el.tabIndex = -1;
+  return el;
+}
+
+// What is open on the screen in view (a week, a folded list, the day under the circles) opens in the fresh copy too, so
+// swapping it in changes nothing that did not change. [data-keep] marks the buttons that open something.
+function carryOver(from, to) {
+  const folds = to.querySelectorAll('details');
+  from.querySelectorAll('details').forEach((el, i) => { if (folds[i]) folds[i].open = el.open; });
+  const isOn = (el) => (el.getAttribute('aria-expanded') ?? el.getAttribute('aria-pressed')) === 'true';
+  const was = [...from.querySelectorAll('[data-keep]')];
+  const flip = (on) => was.filter((el) => isOn(el) === on).forEach((el) => {
+    const twin = to.querySelector(`[data-keep="${el.dataset.keep}"]`);
+    if (twin && isOn(twin) !== on) twin.click();
+  });
+  flip(false);
+  flip(true);
+}
+
+const content = (view) => view.innerHTML.replace(/ style="--q:[^"]*"/, '').replace(/ press-(card|row)/g, '');
+const sameContent = (a, b) => content(a) === content(b);
 
 // Typing in a kept screen while its fresh copy loads: keep what is being typed in, skip the swap.
 const busyTyping = (view) => view.contains(document.activeElement) && document.activeElement.matches('input, textarea, select');
 
-async function buildInto(view, name, params) {
+// `first`: nothing of this screen is in view yet, so it may show what it has and fill in the rest.
+async function buildInto(view, name, params, { first = false } = {}) {
   const module = await import(`./pages/${name}.js`);
   try {
-    await module.init(view, params);
+    await module.init(view, params, { first });
   } catch (error) {
     if (error?.status === 401) return false; // api.js already sent the user to the sign-in screen
     throw error;
@@ -188,8 +207,9 @@ async function buildInto(view, name, params) {
   return true;
 }
 
-async function render() {
-  const id = (renderId += 1);
+let shownKey = ''; // the screen in view, once it is built
+
+async function render(event) {
   let { name, params } = parseHash();
   // The coach is a card, not a screen: #/coach/... (links from other screens) opens it over the page you were on.
   let coachParams = null;
@@ -202,46 +222,71 @@ async function render() {
   }
   const route = ROUTES[name];
   const key = routeKey(name, params);
+  // The coach opens over the screen in view, or closed again: that screen stays as it is.
+  if (event?.isTrusted && shownKey === key && (coachParams || trail.at(-1)?.hash === here())) {
+    noteAddress('page');
+    if (coachParams) openCoach(coachParams, { behind });
+    return;
+  }
+  const id = (renderId += 1);
+  shownKey = '';
   const shell = document.getElementById('shell');
+  document.querySelectorAll('.view-ghost').forEach((el) => el.remove());
   document.querySelectorAll('.view--pending').forEach((el) => el.remove()); // an older build or a background one
   if (route.bare) { kept.clear(); prerendered = false; } // signing in again may be someone else
 
-  // The tab bar answers the tap at once.
-  shell.classList.toggle('is-bare', Boolean(route.bare));
-  shell.classList.toggle('is-detail', !TABS.has(name));
-  shell.classList.toggle('is-workout', name === 'session');
   document.title = `${route.title} · Sport App`;
+  shell.classList.toggle('is-bare', Boolean(route.bare));
   const leaving = trail.at(-1);
-  const way = coachParams ? 'on' : updateTrail(name);
-  // Between a tab and a detail screen (or two of them) the old screen stays until the new one is ready.
-  const moves = !coachParams && !route.bare && leaving && leaving.hash !== location.hash && (!TABS.has(name) || !TABS.has(leaving.name));
-  const ghost = moves ? holdScreen() : null;
-  const reveal = () => { if (way === 'back') closeToCard(ghost, leaving.hash); else openFromCard(ghost, location.hash); };
+  const wasTab = leaving && isTabPage(...Object.values(parseHashOf(leaving.hash)));
+  const toTab = isTabPage(name, params);
+  if (leaving) scrolls.set(leaving.hash, window.scrollY);
+  noteAddress(name === DEFAULT_ROUTE || route.bare ? 'bottom' : toTab && !coachParams ? 'tab' : 'page');
+  let way = coachParams ? 'on' : updateTrail(name);
+  if (leaving && openedFrom(leaving.hash) === here()) way = 'back';
+  // The tab bar answers the tap at once.
   markActiveNav(name);
+  // From one tab to another both pages move; between a tab and a detail screen (or two of them) the old screen stays
+  // on top until the new one is ready.
+  const changes = !coachParams && !route.bare && leaving && leaving.hash !== here();
+  const slides = changes && wasTab && toTab && leaving.name !== name;
+  let ghost = null;
+  if (changes && !slides && animates() && document.getElementById('view').firstElementChild) {
+    const top = window.scrollY;
+    ghost = holdScreen(showView(emptyView()), top);
+  }
 
   let shown = false;
   let coachOpened = false;
   const openCoachOnce = () => {
     if (coachParams && !coachOpened) { coachOpened = true; openCoach(coachParams, { behind }); }
   };
-  const afterShow = () => {
+  const afterShow = (left = null) => {
     shown = true;
     openCoachOnce();
+    shell.classList.toggle('is-detail', !TABS.has(name));
+    shell.classList.toggle('is-tab', toTab); // only these can be swiped to the next one
+    shell.classList.toggle('is-workout', name === 'session');
     updateMiniSession(name);
-    arrive();
-    // A kept tab comes back where it was left; anything else starts at the top.
     const inView = document.getElementById('view');
-    window.scrollTo(0, (inView.dataset.key && KEPT.has(inView.dataset.key.split('/')[0]) && inView.scrollMemory) || 0);
-    document.getElementById('view').focus({ preventScroll: true });
-    reveal();
+    inView.classList.remove('is-behind');
+    // A kept tab comes back where it was left, and so does a screen you go back to; anything else starts at the top.
+    const top = inView.dataset.key && KEPT.has(inView.dataset.key.split('/')[0]) ? inView.scrollMemory : way === 'back' ? scrolls.get(here()) : 0;
+    window.scrollTo(0, top || 0);
+    snapIsland();
+    inView.focus({ preventScroll: true });
+    if (way === 'back') closeToCard(ghost, leaving.hash); else openFromCard(ghost, here(), leaving?.hash);
+    if (slides && left) slideTabs(left, left.scrollMemory ?? 0, TAB_ORDER.indexOf(name) > TAB_ORDER.indexOf(leaving.name) ? 1 : -1);
   };
-  const finish = (view) => {
+  const finish = (view, left) => {
     // Detail screens are named by their heading, so the next back button can say where it goes.
     const top = trail.at(-1);
     if (top && !top.title) top.title = view.querySelector('h1')?.textContent.trim() || route.title;
     setupBack(view);
-    if (!shown) afterShow();
+    if (!shown) afterShow(left);
+    else snapIsland();
     openCoachOnce();
+    shownKey = key;
   };
 
   if (KEPT.has(name)) {
@@ -249,9 +294,9 @@ async function render() {
     const onScreen = document.getElementById('view').dataset.key === key; // a refresh of the screen in view
     if (old) {
       kept.delete(key);
-      showView(old);
+      const left = showView(old);
       setupBack(old);
-      afterShow();
+      afterShow(left);
     } else if (onScreen) {
       shown = true;
       openCoachOnce();
@@ -260,26 +305,37 @@ async function render() {
     if (id !== renderId) return;
     const next = pendingView(key);
     next.innerHTML = html;
-    const early = shown ? null : setTimeout(() => { if (id === renderId) { showView(next); afterShow(); } }, REVEAL_AFTER_MS);
+    const early = shown ? null : setTimeout(() => { if (id === renderId) afterShow(showView(next)); }, REVEAL_AFTER_MS);
     let ok;
     try {
-      ok = await (shown ? buildInto(next, name, params) : withLoading(() => buildInto(next, name, params)));
+      ok = await (shown ? buildInto(next, name, params) : withLoading(() => buildInto(next, name, params, { first: true })));
     } catch (error) {
       // A newer navigation removed this copy while it was being built: nothing to show or report.
       if (id !== renderId) return;
       // Show what was built rather than leaving the old screen under a new tab.
-      showView(next);
-      if (!shown) afterShow();
+      const left = showView(next);
+      if (!shown) afterShow(left);
       throw error;
     } finally {
       clearTimeout(early);
       if (id !== renderId) next.remove(); // a newer navigation took over
     }
     if (id !== renderId || !ok) return;
+    if (shown) await settled(); // not in the middle of the way in
+    if (id !== renderId) { next.remove(); return; }
     const inView = document.getElementById('view');
-    if (inView !== next && inView.dataset.key === key && busyTyping(inView)) { next.remove(); return; }
-    showView(next);
-    finish(next);
+    if (inView !== next && inView.dataset.key === key) {
+      if (!busyTyping(inView)) carryOver(inView, next);
+      setupBack(next);
+      // Nothing new: the screen stays as it is.
+      if (busyTyping(inView) || sameContent(next, inView)) {
+        next.remove();
+        shownKey = key;
+        if (!prerendered) prerenderTabs();
+        return;
+      }
+    }
+    finish(next, showView(next));
     if (!prerendered) prerenderTabs();
     return;
   }
@@ -287,24 +343,22 @@ async function render() {
   // Detail screens: built in place, as before. A kept tab in view is first set aside for its next visit.
   let view = document.getElementById('view');
   if (view.dataset.key && KEPT.has(view.dataset.key.split('/')[0])) {
-    const fresh = document.createElement('main');
-    fresh.className = 'view';
-    fresh.tabIndex = -1;
-    showView(fresh);
-    view = fresh;
+    showView(emptyView());
+    view = document.getElementById('view');
   }
   const [html] = await Promise.all([loadHtml(name), ensureStylesheet(name)]);
   if (id !== renderId) return;
   view.dataset.key = key;
+  view.classList.toggle('is-behind', Boolean(ghost)); // nothing of it may show through the old screen
   view.innerHTML = html;
   // A screen that takes long shows half-filled after a while, like before, instead of hiding behind the old one.
   const early = ghost ? setTimeout(() => { if (id === renderId && !shown) afterShow(); }, DETAIL_AFTER_MS) : null;
   let ok = false;
   try {
-    ok = await withLoading(() => buildInto(view, name, params));
+    ok = await withLoading(() => buildInto(view, name, params, { first: true }));
   } finally {
     clearTimeout(early);
-    if (!ok) ghost?.remove();
+    if (!ok) { ghost?.remove(); view.classList.remove('is-behind'); }
   }
   if (!ok || id !== renderId) return;
   finish(view);
@@ -341,10 +395,10 @@ async function prerenderTabs() {
 }
 
 export function startRouter() {
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', (event) => { if (!alreadyShown(event)) render(); });
   // Something changed the data behind the open page (a check-in in the coach's card): build it again; a kept tab
   // on screen is swapped in place without scrolling.
-  window.addEventListener('sport:refresh', render);
+  window.addEventListener('sport:refresh', () => render());
   render();
 }
 
@@ -352,7 +406,7 @@ export function startRouter() {
 // next screen's back button skips it.
 export function replaceWith(hash) {
   if (trail.length > 1) trail.pop();
-  location.replace(hash);
+  replaceAddress(hash);
 }
 
 export function navigate(path) {

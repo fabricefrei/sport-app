@@ -15,9 +15,9 @@ def set_body(ex="squat", n=1, w=82.5, reps=6):
 
 def test_log_set_is_an_upsert_and_visible_in_the_log(demo):
     r = demo.post("/api/sessions/gym-full/sets", json=set_body())
-    assert r.status_code == 200 and r.json()["sets"] == [{"exercise": "squat", "set": 1, "weight": 82.5, "reps": 6}]
+    assert r.status_code == 200 and r.json()["sets"] == [{"exercise": "squat", "set": 1, "weight": 82.5, "reps": 6, "done": "squat"}]
     r = demo.post("/api/sessions/gym-full/sets", json=set_body(w=85, reps=5))
-    assert r.json()["sets"] == [{"exercise": "squat", "set": 1, "weight": 85, "reps": 5}]
+    assert r.json()["sets"] == [{"exercise": "squat", "set": 1, "weight": 85, "reps": 5, "done": "squat"}]
     assert demo.get("/api/sessions/gym-full/log").json() == r.json()
     r = demo.delete("/api/sessions/gym-full/sets/squat/1")
     assert r.status_code == 200 and r.json()["sets"] == []
@@ -56,6 +56,31 @@ def test_swap_to_a_library_exercise_keeps_its_slug(demo):
         assert log.exercise_slug == "squat"
 
 
+def test_a_swap_says_how_the_new_exercise_is_logged(demo):
+    """The session screen asks for kg, reps or seconds by what is done, not by what was planned."""
+    from app.db import SessionLocal
+    from app.models import Exercise
+    with SessionLocal() as db:
+        db.add(Exercise(slug="air-squat", name="Air squat", kind="strength", equipment="Bodyweight", logging="reps",
+                        primary_muscles=["quadriceps"], secondary_muscles=[], muscles=["Quadriceps"]))
+        db.add(Exercise(slug="wall-sit", name="Wall sit", kind="strength", equipment="Bodyweight", logging="seconds",
+                        primary_muscles=["quadriceps"], secondary_muscles=[], muscles=["Quadriceps"]))
+        db.commit()
+    for planned, name in (("squat", "Air squat"), ("rdl", "Wall sit"), ("row", "Something at the park")):
+        r = demo.post("/api/sessions/gym-full/swap", json={"exercise": planned, "name": name})
+    got = r.json()["swapped"]
+    assert (got["squat"]["id"], got["squat"]["load"], got["squat"]["seconds"]) == ("air-squat", "none", None)
+    assert got["rdl"]["load"] == "none" and got["rdl"]["seconds"] >= 5
+    assert (got["row"]["id"], got["row"]["load"]) == (None, "free")
+
+    demo.post("/api/sessions/gym-full/sets", json=set_body("squat", 1, 0, 12))
+    demo.post("/api/sessions/gym-full/sets", json=set_body("rdl", 1, 0, 40))
+    log = demo.get("/api/sessions/gym-full/log").json()
+    assert [(x["exercise"], x["done"]) for x in log["sets"]] == [("squat", "air-squat"), ("rdl", "wall-sit")]
+    done = demo.post("/api/sessions/gym-full/finish", json={"durationSeconds": 600}).json()
+    assert {h["title"] for h in done["highlights"]} == {"Air squat × 12", "Wall sit 40 s"}
+
+
 def test_finish_creates_result_from_logged_sets(demo):
     demo.post("/api/sessions/gym-full/sets", json=set_body(n=1, w=100, reps=5))
     demo.post("/api/sessions/gym-full/sets", json=set_body(n=2, w=100, reps=5))
@@ -86,7 +111,7 @@ def test_stop_discards_sets_result_and_swaps(demo):
     demo.post("/api/sessions/gym-full/sets", json=set_body())
     assert demo.get("/api/sessions/gym-full/result").status_code == 200  # the test week has one
     assert demo.post("/api/sessions/gym-full/stop").status_code == 204
-    assert demo.get("/api/sessions/gym-full/log").json() == {"sets": [], "swaps": {}}
+    assert demo.get("/api/sessions/gym-full/log").json() == {"sets": [], "swaps": {}, "swapped": {}}
     assert demo.get("/api/sessions/gym-full/result").status_code == 404
     s = next(x for d in demo.get("/api/plan/week").json()["days"] for x in d["sessions"] if x["id"] == "gym-full")
     assert s["status"] == "today"

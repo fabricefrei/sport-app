@@ -5,6 +5,7 @@
 // [data-open-coach] element and every #/coach/... address open it; the conversation itself is pages/coach.html +
 // js/pages/coach.js, mounted inside.
 import { state } from '../state.js';
+import { replaceAddress } from '../back-stack.js';
 import { closesOnBack } from './back.js';
 
 let current = null;
@@ -43,7 +44,7 @@ export async function openCoach(params = [], { behind } = {}) {
     card.addEventListener('animationend', gone, { once: true });
     setTimeout(gone, 300);
     // Opened through an address (#/coach/...): leave the page behind it at its own address.
-    if (location.hash.startsWith('#/coach')) location.replace(behind || '#/today');
+    if (location.hash.startsWith('#/coach')) replaceAddress(behind || '#/today');
     else previousFocus?.focus?.();
   };
   const release = closesOnBack(close);
@@ -54,7 +55,7 @@ export async function openCoach(params = [], { behind } = {}) {
   x.type = 'button';
   x.className = 'coach-card__close';
   x.setAttribute('aria-label', 'Close');
-  x.innerHTML = '<svg class="icon icon--sm" aria-hidden="true"><use href="assets/icons/tabler.svg#x"/></svg>';
+  x.innerHTML = '<svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg>';
   x.addEventListener('click', close);
   card.querySelector('[data-region="tools"]')?.append(x);
   layer.addEventListener('click', (event) => { if (event.target === layer) close(); });

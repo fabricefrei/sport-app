@@ -23,7 +23,7 @@ It runs on a home NAS with Docker Compose and is reached privately over Tailscal
 | Exercise explanations | Every exercise links to a library entry: what it trains, how to do it, common mistakes, easier and harder variants. The AI writes missing explanations once and they are stored; in manual mode you can write your own. |
 | Exercise pictures | A prerendered video per exercise (one repetition looped, worked muscles in red and orange, male or female), where one exists; otherwise a start and an end line drawing that crossfade, from the open Everkinetic library or a hand-posed figure in the same style; plus a muscle map. See [Exercise visuals](#exercise-visuals). |
 | Gym logging | Weight and reps per set, logged on the phone in the gym. Effort (reps in reserve) is not tracked: training hard is a given. Each exercise is a collapsed card with a small muscle map; open it to log its sets. |
-| Running session | Sets are kept on the phone when there is no reception and sent once it is back. A started session keeps running when you leave the screen: a Resume strip sits above the tab bar (on the Coach screen, a Resume pill in the header). Stop discards the session without recording anything. Finishing a gym session opens a summary: time, sets and volume, a body map coloured by how hard each muscle worked, highlights, the coach's note and "How hard did it feel?". |
+| Running session | Sets are kept on the phone when there is no reception and sent once it is back. A started session keeps running when you leave the screen: a Resume strip sits above the tab bar (on the Coach screen, a Resume pill in the header). Stop discards the session without recording anything. Finish asks once more while sets are open. Finishing a gym session opens a summary: time, sets and volume, a body map coloured by how hard each muscle really worked, highlights, the coach's note and "How hard did it feel?". |
 | Adaptive progression | No fixed rule. The AI sets next-session weights from logged sets, recent trends and active focus notes ("focus on legs", "neck hurts on the bike"), and says why in one line. The app only caps extreme jumps. In manual mode you set them, with last time and the trend shown. |
 | Focus notes and complaints | Each becomes an active note on the profile that shapes volume, exercise choice and progression until it is dropped. |
 | Gyms and equipment | Each gym starts with full equipment. One "Swap exercise" action covers both cases: pick what you do instead (the log records what was actually done), and tick "this gym doesn't have it" to remove the item for that gym from then on. |
@@ -34,7 +34,7 @@ It runs on a home NAS with Docker Compose and is reached privately over Tailscal
 | Garmin | Activities (including FIT files) and health data are imported; planned workouts are pushed to Garmin Connect, which syncs them to the watch and bike computer. |
 | Two planning modes | "Plan for me": the app asks the configured AI. "Plan with me": you talk to an AI in an MCP client (Claude Desktop, Claude Code or any other) and it reads and writes the plan through the app's MCP server. Both use the same tools and rules. |
 | Swappable AI | The AI sits behind one provider interface. Built in: Claude through the Anthropic API, and any self-hosted model with an OpenAI-compatible API (Ollama, llama.cpp server, vLLM, LM Studio). Chosen in Settings, per user. |
-| Planning yourself | Me › Your program › Write it yourself: an editor for the normal week (gym and stretching workouts from the exercise library or your own exercises, endurance workouts as steps with zone and minutes), saved without any AI and planned for every week of the period like a coach's program. A coach's program can be changed there too. |
+| Planning yourself | Me › Your program › Write it yourself: an editor for the normal week (gym and stretching workouts from the exercise library or your own exercises, endurance workouts as steps with zone and minutes), saved without any AI and planned for every week of the period like a coach's program. A coach's program can be changed there too; its reasons, goals and days off stay. |
 | Without coach | Settings › Coach › Planning mode: "Without coach" turns all AI off (nothing is sent to any AI, nothing is deleted). You plan with the editor above, and the worker fills every week from your program. AI features sit on top of plain plan data, and AI-only UI is marked and hidden. |
 | Several users | Separate accounts, profiles, plans and integrations, so a partner can use it too. |
 
@@ -189,13 +189,14 @@ sport-app/
 │   ├── js/
 │   │   ├── app.js                Entry point: boots the shell and the router
 │   │   ├── router.js             Hash router: loads pages/<name>.html + js/pages/<name>.js
+│   │   ├── back-stack.js         What the phone's back does: keeps the history as short as the way in
 │   │   ├── api.js                The only place that calls the backend (fetch wrapper)
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
 │   │   ├── keyboard.js           Visible screen height and whether the phone keyboard is open
 │   │   ├── components/           Reusable UI: sheet, back, page-motion, segmented, coach-card, tab-bar, week, checkins, toast, muscle-map, line-figure, exercise-visual, mini-session, gym-list, number-pad, rest-timer, swap-sheet, named-map, lines, swipe-row, add-activity, plan-job, stepper
 │   │   ├── pages/                One module per page, same names as pages/; exports init()
-│   │   └── utils/                DOM helpers, formatting (dates, weights, durations), coach text (light Markdown)
+│   │   └── utils/                DOM helpers, formatting (dates, weights, durations), coach text (light Markdown), icons (the sprite, put in the page once)
 │   └── assets/
 │       ├── fonts/            Inter, Outfit, Figtree, DM Sans, Bricolage Grotesque (SIL Open Font License)
 │       ├── icons/                App icon; tabler.svg, a sprite of Tabler icons (MIT, TABLER-LICENSE)

@@ -44,20 +44,23 @@ function celebrate(root) {
 export async function init(root, params = []) {
   const id = params[0];
   const [session, result, log] = await Promise.all([api.getSession(id), api.getSessionResult(id), api.getSessionLog(id)]);
-  const media = await api.getAllExerciseMedia(session.exercises.map((ex) => ex.id));
+  // What was really done, set by set: after a swap the muscles of the other exercise (one typed by name has no entry of
+  // its own: the planned one stands in).
+  const done = log.sets.map((s) => ({ id: s.done ?? s.exercise, sets: 1 }));
+  const media = done.length ? await api.getAllExerciseMedia([...new Set(done.map((x) => x.id))]) : {};
 
   fill(root, {
     day: result.when,
     title: session.title,
     duration: result.duration,
-    // What was logged; a result without logged sets falls back to the plan.
-    sets: String(log.sets.length || session.exercises.reduce((n, ex) => n + ex.sets, 0)),
+    sets: String(log.sets.length),
     volume: result.volume,
     ups: String(result.highlights.filter((h) => h.up).length),
     coachNote: result.coachNote,
   });
 
-  const worked = setsPerMuscle(session.exercises, media);
+  const worked = setsPerMuscle(done, media);
+  $(root, '.done__muscles').hidden = !done.length;
   await renderMuscleMap($(root, '[data-region="map"]'), { levels: sessionLevels(worked) });
   const most = Object.entries(worked).sort((a, b) => b[1] - a[1]).slice(0, BARS);
   renderList($(root, '[data-region="bars"]'), 'tpl-done-bar', most.map(([muscle, n]) => ({ name: muscleName(muscle), sets: String(n), n })),
@@ -116,7 +119,8 @@ function drawWorkout(root, session, log) {
   const loggedText = (x) => {
     const sets = log.sets.filter((s) => s.exercise === x.id).sort((a, b) => a.set - b.set);
     if (!sets.length) return 'Not logged';
-    const unit = x.hold && x.seconds ? ' s' : '';
+    const other = log.swapped?.[x.id];
+    const unit = (other ? other.seconds : x.hold && x.seconds) ? ' s' : '';
     const done = sets.map((s) => (s.weight ? `${formatWeight(s.weight)} × ${s.reps}${unit}` : `${s.reps}${unit}`)).join(', ');
     const swapped = log.swaps?.[x.id];
     return `${swapped ? `${swapped}: ` : 'Done: '}${done}`;

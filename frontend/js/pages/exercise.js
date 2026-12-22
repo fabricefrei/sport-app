@@ -39,7 +39,7 @@ export async function init(root, params) {
     $$(root, 'button[data-show]').forEach((b) => b.addEventListener('click', () => show(b.dataset.show)));
     const label = () => {
       toggle.setAttribute('aria-label', player.paused ? 'Play' : 'Pause');
-      $(toggle, 'use').setAttribute('href', `assets/icons/tabler.svg#player-${player.paused ? 'play' : 'pause'}`);
+      $(toggle, 'use').setAttribute('href', `#i-player-${player.paused ? 'play' : 'pause'}`);
     };
     label();
     toggle.addEventListener('click', () => { player.toggle(); label(); });

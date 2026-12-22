@@ -1,5 +1,5 @@
 import datetime as dt
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
@@ -146,6 +146,7 @@ class OwnProgramIn(BaseModel):
     """A program the user writes in the editor (PUT /api/program)."""
     name: str = Field(default="", max_length=60)
     weeks: int = Field(ge=3, le=16)
-    goal: str = Field(default="", max_length=120)
+    # None (left out) keeps the goals of the program that is changed
+    goals: list[Annotated[str, Field(max_length=120)]] | None = Field(default=None, max_length=4)
     workouts: list[OwnProgramWorkout] = Field(max_length=14)
     keep_start: bool = Field(default=True, description="Changing the active program keeps its start and week count")
