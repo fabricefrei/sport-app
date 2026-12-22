@@ -1,5 +1,5 @@
-// Plan (redesign 2026-12-21): the program as the hero card (week n of N, the block as bars, Goals, split and why),
-// the weeks ahead as rows with seven circles that open day by day, earlier weeks folded away, and the normal week
+// Plan (redesign 2026-12-21): this week day by day, the program as the hero card (week n of N, the block as bars,
+// Goals, split and why), the weeks ahead as rows with seven circles that open day by day, earlier weeks folded away, and the normal week
 // the program repeats. #/plan/<offset> opens that week's row. The coach plans a week that has none, or plans again
 // after the goal or days changed; with a program every week comes from it.
 import { api } from '../api.js';
@@ -32,11 +32,12 @@ export async function init(root, params = [], { first = false } = {}) {
 
   showProgram(root, program, week, manual);
 
-  // Weeks ahead: this week and every planned week after it. Opened for the first time the page shows this week at once
+  // This week, then every planned week after it. Opened for the first time the page shows this week at once
   // and the others take their places as they arrive; a fresh copy of a page in view waits for all of them.
   const rows = [weekRow(week)];
   const places = Array.from({ length: newest }, () => clone('tpl-week-wait'));
-  $(root, '[data-region="weeks"]').replaceChildren(rows[0].el, ...places);
+  $(root, '[data-region="this-week"]').replaceChildren(rows[0].el);
+  $(root, '[data-region="weeks"]').replaceChildren(...places);
   const ahead = Promise.all(places.map(async (place, i) => {
     const w = await api.getWeek(i + 1).catch(() => null);
     if (!w) { place.remove(); return; }

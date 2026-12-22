@@ -14,6 +14,10 @@ import { showToast } from './toast.js';
 import { $, $$, clone, fill, renderList } from '../utils/dom.js';
 import { formatWeight, setsText } from '../utils/format.js';
 
+const MAX_KG = 1000;
+const MAX_REPS = 200;
+const MAX_SECONDS = 1000;
+
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const MOVE_ON_MS = 650; // the last tick stays in view for a moment before the next exercise comes
 
@@ -182,6 +186,11 @@ export async function renderGymList(view) {
       edit($(list, '.set.is-current [data-field-of="weight"]'), ex, i, 'weight', { ask: true });
       return;
     }
+    if (!s.done && !s.reps) { // the same for a set without reps
+      if (i !== at) { at = i; draw(); }
+      edit($(list, '.set.is-current [data-field-of="reps"]'), ex, i, 'reps', { ask: true });
+      return;
+    }
     s.done = !s.done;
     const last = s.done && complete(ex.id);
     const allDone = session.exercises.every((x) => complete(x.id));
@@ -217,8 +226,9 @@ export async function renderGymList(view) {
     const unit = key === 'weight' ? 'kg' : isTimed(ex) ? 'seconds' : 'reps';
     field.classList.add('is-editing');
     openPad(field, {
-      value: s[key], unit: ask ? 'Which weight? kg' : `${unit} · set ${i + 1}`, label: `${unit === 'kg' ? 'Weight' : unit}, set ${i + 1}`,
+      value: s[key], unit: ask ? (key === 'weight' ? 'Which weight? kg' : `How many ${unit}?`) : `${unit} · set ${i + 1}`, label: `${unit === 'kg' ? 'Weight' : unit}, set ${i + 1}`,
       step: key === 'weight' ? 2.5 : isTimed(ex) ? 5 : 1, decimals: key === 'weight',
+      max: key === 'weight' ? MAX_KG : isTimed(ex) ? MAX_SECONDS : MAX_REPS,
       onChange: (value) => {
         s[key] = value;
         $(field, 'strong').textContent = value ?? '–';
@@ -229,9 +239,10 @@ export async function renderGymList(view) {
         if (key === 'weight' && !s.done) {
           rowsOf(ex.id).slice(i + 1).forEach((later) => { if (!later.done && later.weight === before) later.weight = s.weight; });
         }
+        if (s.done && !s[key] && (key === 'reps' || needsWeight(ex))) s[key] = before; // a done set keeps its number
         if (s.done && s[key] !== before) save(ex, i).catch(() => showToast('Could not save that set.'));
         draw();
-        if (ask && confirmed && s.weight) tick(ex, i);
+        if (ask && confirmed && s[key]) tick(ex, i);
       },
     });
   };

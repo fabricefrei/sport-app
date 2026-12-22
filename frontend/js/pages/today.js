@@ -13,8 +13,10 @@ import { dayPanel, isOpen, loadWeekTemplates, renderSessions } from '../componen
 import { formatDay, KIND_LABEL, setupHint, startLink, targetText } from '../utils/format.js';
 
 const KIND_ORDER = { strength: 0, endurance: 1, mobility: 2 };
-// Opens a look at the session first (#/preview): it starts only from there, with its own Start button.
-const START = { strength: 'Open session', mobility: 'Open stretching', endurance: 'Open workout' };
+// Today's gym or stretching session starts right from the card (the owner, 2026-12-22); a look at it, and changing it,
+// is the button below. One of a later day opens that look (#/preview), with its own Start button.
+const START = { strength: 'Start session', mobility: 'Start stretching' };
+const OPEN = { strength: 'Open session', mobility: 'Open stretching', endurance: 'Open workout' };
 const open = (s) => s.status === 'today' || s.status === 'planned';
 const byKind = (x, y) => (KIND_ORDER[x.kind] ?? 3) - (KIND_ORDER[y.kind] ?? 3);
 // Shows the screen again from fresh data (after planning finished) without leaving it.
@@ -29,6 +31,7 @@ export async function init(root, params = []) {
   const nextWeek = week.planned ? await api.getWeek(1).catch(() => null) : null;
   const card = $(root, '.focus__next');
   const start = $(root, '[data-region="start"]');
+  const look = $(root, '[data-region="look"]');
   const planButton = $(root, '[data-action="plan"]');
   const alive = () => document.body.contains(card);
 
@@ -158,8 +161,11 @@ export async function init(root, params = []) {
       start.textContent = shown.detail === 'done' ? 'See summary' : 'Look at it again';
       start.href = `#/${shown.detail}/${shown.id}`;
     } else {
-      start.textContent = START[shown.kind] ?? 'Open';
-      start.href = `#/${shown.detail === 'session' ? 'preview' : shown.detail}/${shown.id}`;
+      const startsHere = shown.detail === 'session' && nextDay?.today;
+      start.textContent = (startsHere ? START : OPEN)[shown.kind] ?? 'Open';
+      start.href = `#/${shown.detail === 'session' && !startsHere ? 'preview' : shown.detail}/${shown.id}`;
+      look.hidden = !startsHere;
+      look.href = `#/preview/${shown.id}`;
     }
   }
 
@@ -167,6 +173,7 @@ export async function init(root, params = []) {
   const active = getActive();
   if (active) {
     start.hidden = false;
+    look.hidden = true;
     start.href = `#/session/${active.id}`;
     const tickResume = () => { start.textContent = `Resume session · ${elapsed(active)}`; };
     tickResume();

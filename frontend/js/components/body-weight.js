@@ -7,6 +7,7 @@ import { askTwice } from './ask-twice.js';
 import { busy } from './busy.js';
 import { showToast } from './toast.js';
 import { $, renderList } from '../utils/dom.js';
+import { readNumber } from '../utils/number.js';
 
 const kgText = (kg) => `${Number.isInteger(kg) ? kg : kg.toFixed(1)} kg`;
 const todayIso = () => {
@@ -79,13 +80,14 @@ function openEditor(card, state) {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const value = Number(kg.value);
-    if (!kg.value || !(value >= 25 && value <= 300)) {
+    const value = readNumber(kg);
+    if (!(value >= 25 && value <= 300)) {
       error.textContent = 'A body weight between 25 and 300 kg, please.';
       error.hidden = false;
       kg.focus();
       return;
     }
+    error.hidden = true;
     const entry = { kg: value, date: date.value || todayIso() };
     try {
       update(await busy(submit, () => (editing ? api.updateBodyWeight(editing, entry) : api.addBodyWeight(entry)), { done: 'Saved' }));

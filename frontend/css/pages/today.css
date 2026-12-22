@@ -79,3 +79,4 @@
   .focus { padding-bottom: 72px; }
 }
 @media (prefers-reduced-motion: reduce) { .focus__mini { transition: opacity 0.2s; translate: none; } }
+.focus__look[hidden] { display: none; }

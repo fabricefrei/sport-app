@@ -11,13 +11,27 @@ export class ApiError extends Error {
   }
 }
 
+// A value the backend did not take, in words: which field, and what fits there.
+const FITS = {
+  string_too_short: () => 'is missing or too short', string_too_long: (c) => `is too long (${c.max_length} characters at most)`,
+  greater_than_equal: (c) => `must be ${c.ge} or more`, less_than_equal: (c) => `must be ${c.le} or less`,
+  too_long: () => 'has too many entries', too_short: () => 'needs at least one entry', missing: () => 'is missing',
+};
+function whatIsWrong({ loc = [], type, msg = '', ctx = {} } = {}) {
+  if (type === 'value_error') return `${msg.replace('Value error, ', '')}.`; // the backend's own sentence
+  const field = loc.filter((x) => typeof x === 'string' && x !== 'body').at(-1);
+  if (!field) return 'Something in the request was not valid.';
+  const name = field.replace(/([A-Z])/g, ' $1').replaceAll('_', ' ').toLowerCase();
+  return `${name[0].toUpperCase()}${name.slice(1)} ${FITS[type]?.(ctx) ?? 'does not look right'}.`;
+}
+
 // The backend answers errors as {"detail": "..."}; pages show that text to the user.
 async function readableDetail(res) {
   const text = await res.text();
   try {
     const { detail } = JSON.parse(text);
     if (typeof detail === 'string') return detail;
-    if (Array.isArray(detail)) return 'Something in the request was not valid.';
+    if (Array.isArray(detail)) return whatIsWrong(detail[0]);
   } catch { /* not JSON */ }
   return text || res.statusText;
 }
@@ -118,6 +132,7 @@ export const api = {
   logSet: (sessionId, set, signal) => post(`/sessions/${id(sessionId)}/sets`, set, signal),
   deleteSet: (sessionId, exerciseId, setNumber, signal) => del(`/sessions/${id(sessionId)}/sets/${id(exerciseId)}/${setNumber}`, signal),
   // swap: { exercise: planned exercise id, name: what was done instead, missing: gym lacks the equipment }
+  setSessionGym: (sessionId, gym) => put(`/sessions/${id(sessionId)}/gym`, { gym }),
   swapExercise: (sessionId, swap) => post(`/sessions/${id(sessionId)}/swap`, swap),
   // Returns the session result (the same shape as getSessionResult).
   finishSession: (sessionId, { durationSeconds } = {}) => post(`/sessions/${id(sessionId)}/finish`, { durationSeconds }),

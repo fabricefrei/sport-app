@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Response
 import datetime as dt
 
 from app.api.deps import CurrentUser, DbDep
-from app.schemas.training import OwnProgramIn, FeelIn, FinishIn, PlanIn, SessionEditIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
+from app.schemas.training import OwnProgramIn, FeelIn, FinishIn, PlanIn, SessionEditIn, SessionGymIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
 from app.services import clock, coach_ai, planning, programs
 from app.services import plan as svc
 from app.services import training
@@ -114,6 +114,11 @@ def delete_set(slug: str, exercise: str, set_number: int, db: DbDep, user: Curre
 @router.post("/sessions/{slug}/swap")
 def swap_exercise(slug: str, body: SwapIn, db: DbDep, user: CurrentUser):
     return training.swap(db, user, slug, body.exercise, body.name, body.missing)
+
+
+@router.put("/sessions/{slug}/gym")
+def set_session_gym(slug: str, body: SessionGymIn, db: DbDep, user: CurrentUser):
+    return training.set_gym(db, user, slug, body.gym)
 
 
 @router.post("/sessions/{slug}/finish")

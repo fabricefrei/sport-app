@@ -9,8 +9,9 @@ import { bindStepper } from '../components/stepper.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 import { targetText } from '../utils/format.js';
+import { numberBetween } from '../utils/number.js';
 
-const WEIGHT_STEP = 2.5;
+const MAX_KG = 500;
 
 export async function init(root, params) {
   const id = params[0];
@@ -114,12 +115,18 @@ export async function init(root, params) {
         weight.value = t.weight ?? '';
         weight.hidden = x.load === 'none';
         weight.placeholder = added ? 'none' : 'on the day';
-        weight.step = String(WEIGHT_STEP / 5);
         weight.setAttribute('aria-label', `${added ? 'Added weight' : 'Weight'} in set ${i + 1}, kg`);
         weight.addEventListener('change', () => {
-          const kg = Number.parseFloat(weight.value);
-          const value = Number.isFinite(kg) && kg > 0 ? Math.min(500, kg) : null;
           const before = exercises[index].targets[i].weight ?? null;
+          let value;
+          try {
+            value = numberBetween(weight, 'Weight', 0, MAX_KG, { unit: 'kg', optional: true }) || null;
+          } catch (error) {
+            weight.value = before ?? '';
+            showToast(error.message);
+            return;
+          }
+          weight.value = value ?? '';
           const next = exercises[index].targets.map((s, n) => (
             n === i || (n > i && (s.weight ?? null) === before) ? { ...s, weight: value } : s));
           setTargets(next);

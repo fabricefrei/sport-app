@@ -49,12 +49,13 @@ export async function init(root, params) {
   };
   const view = { root, session, list, editable, fixing, savePlan, enqueue,
     onProgress: (done, total) => showProgress(root, done, total, 'sets') };
+  // Before the list, which it sits on: nothing may move down afterwards. One gym is no choice.
+  const gyms = isGym && !fixing ? await setupGymSelect(root, session) : [];
+  $(root, '[data-region="gym"]').hidden = gyms.length < 2;
   if (isGym) loadPartial('number-pad').catch(() => {}); // the pad and the rest capsule must be there without a connection
   if (isGym) await renderGymList(view);
   else renderMobility(view);
   watchConnection(root);
-  const gyms = isGym && !fixing ? await setupGymSelect(root, session) : [];
-  $(root, '[data-region="gym"]').hidden = !isGym || !gyms.length;
 
   const add = $(root, '[data-action="add"]');
   add.hidden = !editable;
@@ -134,10 +135,20 @@ export async function init(root, params) {
   $(root, '#gym-select').addEventListener('change', async (event) => {
     const gym = gyms.find((g) => g.id === event.target.value);
     if (!gym) return;
-    await api.setActiveGym(gym.id);
-    showToast(gym.missing.length
-      ? `${gym.name} has no ${gym.missing.join(', ').toLowerCase()}: those exercises would need swaps.`
-      : `Training at ${gym.name}.`);
+    let fresh;
+    try {
+      fresh = await enqueue(() => api.setSessionGym(session.id, gym.id));
+    } catch (error) {
+      event.target.value = gyms.find((g) => g.name === session.gym)?.id ?? '';
+      showToast(isOffline(error) ? 'No connection. Choose the gym again once you are online.' : 'Could not change the gym. Try again.');
+      return;
+    }
+    session.gym = fresh.gym;
+    // what to do instead depends on the gym; the sets and weights in view stay as they are
+    session.exercises.forEach((x) => { x.swaps = fresh.exercises.find((f) => f.id === x.id)?.swaps ?? x.swaps; });
+    withCopy(session.id, 'session', async () => session);
+    const lacks = session.exercises.filter((x) => gym.missing.includes(x.equipment)).map((x) => x.name);
+    showToast(lacks.length ? `Not possible at ${gym.name}: ${lacks.join(', ')}. Swap ${lacks.length > 1 ? 'them' : 'it'}.` : `Training at ${gym.name} today.`);
   });
 
   // With sets still open Finish asks on itself first: one tap too early would end the session for good.
