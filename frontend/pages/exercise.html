@@ -1,96 +1,88 @@
 <section class="page exercise">
-  <header class="page__header">
-    <div>
-      <a class="back-link" href="#/plan" data-back>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-        <span data-back-label>Plan</span>
-      </a>
-      <p class="page__eyebrow" data-field="eyebrow">Exercise library</p>
-      <h1 data-field="name"></h1>
-    </div>
-  </header>
+  <a class="exercise__back" href="#/exercises" data-back aria-label="Back">
+    <svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-left"/></svg>
+    <span class="visually-hidden" data-back-label>Exercise library</span>
+  </a>
 
-  <div class="exercise__media">
-    <figure class="card exercise__panel exercise__panel--figure" data-region="figure-panel">
-      <div class="figure" data-region="figure"></div>
-      <figcaption class="exercise__figure-bar">
-        <span class="card__meta" data-region="figure-caption"></span>
-        <button class="btn btn--small" type="button" data-action="toggle-figure" aria-pressed="false">Pause</button>
-      </figcaption>
-    </figure>
-
-    <figure class="card exercise__panel">
-      <div class="muscle-map" data-region="muscle-map"></div>
-      <figcaption class="exercise__legend">
-        <span class="legend legend--primary">Main muscles</span>
-        <span class="legend legend--secondary">Also working</span>
-      </figcaption>
-      <div class="row" data-region="muscles"></div>
-    </figure>
+  <!-- The stage: the movement, or the muscles with their names. The switch sits below it, never on the picture. -->
+  <div class="exercise__stage" data-region="stage">
+    <div class="figure" data-region="figure"></div>
+    <div class="exercise__muscles"><div data-region="muscle-map"></div></div>
   </div>
 
-  <section class="card">
-    <h2>About this exercise</h2>
-    <dl class="exercise__facts">
-      <dt>Kind</dt><dd data-field="category"></dd>
-      <dt>Movement</dt><dd data-field="pattern"></dd>
-      <dt>Equipment</dt><dd data-field="equipmentText"></dd>
-      <dt>Logged as</dt><dd data-field="logging"></dd>
-      <dt>Sides</dt><dd data-field="sides"></dd>
-      <dt>Level</dt><dd data-field="level"></dd>
-      <dt>Usual dose</dt><dd data-field="dose"></dd>
-    </dl>
+  <section class="card exercise__main">
+    <div class="exercise__switch" data-region="switch">
+      <div class="segmented segmented--block" role="group" aria-label="Show">
+        <button type="button" data-show="movement">Movement</button>
+        <button type="button" data-show="muscles">Muscles</button>
+      </div>
+      <button class="btn btn--icon" type="button" data-action="toggle-figure" aria-label="Pause">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#player-pause"/></svg>
+      </button>
+    </div>
+    <div>
+      <h1 class="exercise__name" data-field="name"></h1>
+      <p class="card__meta"><strong class="exercise__primary" data-field="primary"></strong><span data-field="secondary"></span></p>
+    </div>
+    <p data-field="what" data-region="what"></p>
+    <ol class="exercise__steps" data-region="how"></ol>
+    <p class="card__meta" data-region="figure-caption"></p>
     <div class="row" data-region="own-actions" hidden>
       <a class="btn btn--small" data-region="edit-own">Change</a>
       <button class="btn btn--small btn--danger" type="button" data-action="delete-own">Remove</button>
       <span class="card__meta">Your own exercise: only you see it.</span>
     </div>
-    <div class="stack" data-region="alternatives-box">
-      <span class="field__label">Alternatives</span>
-      <ul class="list" data-region="alternatives"></ul>
-    </div>
   </section>
 
-  <div class="grid-2">
-    <section class="card">
-      <div data-region="what">
-        <h2>What it does</h2>
-        <p data-field="what"></p>
+  <section class="card exercise__more">
+    <details class="exercise__fold" data-region="history">
+      <summary class="exercise__row"><span>Your progress</span><span class="card__meta" data-field="trend"></span><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
+      <div class="exercise__fold-body">
+        <figure class="exercise__chart">
+          <svg viewBox="0 0 640 220" role="img" aria-label="Estimated one-rep max over time" data-region="chart">
+            <g class="chart__grid" data-region="grid"></g>
+            <polyline class="chart__line" data-region="line" points=""></polyline>
+            <g data-region="dots"></g>
+          </svg>
+        </figure>
       </div>
-      <h2>How to do it</h2>
-      <ol class="exercise__steps" data-region="how"></ol>
-    </section>
-
-    <div class="stack" data-region="extra">
-      <section class="card" data-region="mistakes-card">
-        <h2>Common mistakes</h2>
+    </details>
+    <details class="exercise__fold" data-region="mistakes-card">
+      <summary class="exercise__row"><span>Common mistakes</span><span class="card__meta"></span><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
+      <div class="exercise__fold-body">
         <ul class="exercise__mistakes" data-region="mistakes"></ul>
-      </section>
-      <section class="card" data-region="variants-card">
-        <h2>Variants</h2>
+      </div>
+    </details>
+    <details class="exercise__fold" data-region="variants-card">
+      <summary class="exercise__row"><span>Easier and harder</span><span class="card__meta"></span><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
+      <div class="exercise__fold-body">
         <dl class="exercise__variants">
           <dt>Easier</dt><dd data-field="easier"></dd>
           <dt>Harder</dt><dd data-field="harder"></dd>
         </dl>
-      </section>
-    </div>
-  </div>
-
-  <section class="card" data-region="history">
-    <div class="section-title"><h2>Your estimated max</h2><span class="card__meta" data-field="trend"></span></div>
-    <figure class="exercise__chart">
-      <svg viewBox="0 0 640 220" role="img" aria-label="Estimated one-rep max over time" data-region="chart">
-        <g class="chart__grid" data-region="grid"></g>
-        <polyline class="chart__line" data-region="line" points=""></polyline>
-        <g data-region="dots"></g>
-      </svg>
-    </figure>
+      </div>
+    </details>
+    <details class="exercise__fold" data-region="alternatives-box">
+      <summary class="exercise__row"><span>Alternatives</span><span class="card__meta"></span><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
+      <div class="exercise__fold-body">
+        <ul class="list" data-region="alternatives"></ul>
+      </div>
+    </details>
+    <details class="exercise__fold" data-region="about">
+      <summary class="exercise__row"><span>About this exercise</span><span class="card__meta" data-field="equipmentText"></span><svg class="icon" aria-hidden="true"><use href="assets/icons/tabler.svg#chevron-down"/></svg></summary>
+      <div class="exercise__fold-body">
+        <dl class="exercise__facts">
+          <dt>Kind</dt><dd data-field="category"></dd>
+          <dt>Movement</dt><dd data-field="pattern"></dd>
+          <dt>Logged as</dt><dd data-field="logging"></dd>
+          <dt>Sides</dt><dd data-field="sides"></dd>
+          <dt>Level</dt><dd data-field="level"></dd>
+          <dt>Usual dose</dt><dd data-field="dose"></dd>
+        </dl>
+      </div>
+    </details>
   </section>
 </section>
-
-<template id="tpl-muscle">
-  <span class="chip" data-field="muscle"></span>
-</template>
 
 <template id="tpl-alternative">
   <li><a class="list__item exercise__alt"><span class="list__main"><span data-field="name"></span><span class="list__sub" data-field="sub"></span></span></a></li>

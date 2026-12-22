@@ -211,6 +211,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
   color: var(--surface); font: inherit; font-weight: 700; cursor: pointer;
 }
 .is-workout ~ .toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
+:root:has(.rest) .is-workout ~ .toast { bottom: calc(92px + env(safe-area-inset-bottom)); } /* above the rest capsule */
 @media (min-width: 821px) { .toast { bottom: 32px; } }
 @media (prefers-reduced-motion: reduce) { .toast, .toast.is-visible { transition: opacity 0.2s; } }
 
@@ -273,6 +274,13 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .intensity-scale__steps span:nth-child(3) { background: var(--heat-3); }
 .intensity-scale__steps span:nth-child(4) { background: var(--heat-4); }
 .muscle-map__labels text { fill: var(--muted); font-size: 13px; font-family: var(--font); }
+
+/* Names on the map (components/named-map.js) */
+.named-map { position: relative; }
+.named-map__names { position: absolute; inset: 0; width: 100%; height: 100%; margin: auto; }
+.named-map__names path { stroke: color-mix(in srgb, var(--text) 55%, transparent); stroke-width: 1.2; fill: none; }
+.named-map__names text { font: 650 18px var(--font); fill: var(--text); text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+.named-map__names .is-quiet { font-size: 15px; font-weight: 400; fill: var(--muted); }
 
 /* Exercise picture container */
 .figure { aspect-ratio: 15 / 14; background: var(--figure-bg); border-radius: var(--radius-sm); overflow: hidden; }
@@ -543,3 +551,42 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .press-card.is-pressed { scale: 0.97; transition-duration: 0.1s; transition-timing-function: ease-out; }
 .press-row.is-pressed { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 @media (prefers-reduced-motion: reduce) { .press-card.is-pressed { scale: 1; } }
+
+/* The app's own number pad and the rest capsule (components/number-pad.js, rest-timer.js; 2026-12-22). */
+.pad {
+  position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 42; max-width: 460px; margin: 0 auto;
+  padding: 14px; border-radius: 28px; background: var(--surface); box-shadow: var(--shadow-window); animation: sheet-in 0.4s var(--ease-in-window);
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.pad.is-closing { animation: none; transform: translateY(calc(100% + 40px)); transition: transform 0.24s var(--ease-out-window); pointer-events: none; }
+.pad__top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pad__step { min-width: 84px; min-height: 56px; }
+.pad__now { flex: 1; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.pad__now strong { font-family: var(--font-display); font-size: 2rem; font-weight: 700; }
+.pad__now span { font-size: var(--fs-sm); color: var(--muted); }
+.pad__keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pad__keys button {
+  display: grid; place-items: center; min-height: 50px; border: 0; border-radius: 16px; background: var(--surface-2);
+  font-size: var(--fs-lg); font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.pad__keys button:active { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+.pad__keys button:disabled { visibility: hidden; }
+.pad__keys .pad__ok { grid-row: span 2; background: var(--accent); color: var(--on-accent); }
+.pad__keys .pad__ok .icon { width: 28px; height: 28px; stroke-width: 2.4; }
+.pad__keys .pad__zero { grid-column: 1 / 4; }
+.has-pad .view { padding-bottom: 420px; }
+
+.rest {
+  position: fixed; left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 24; max-width: 460px; margin: 0 auto; overflow: hidden;
+  display: flex; align-items: center; gap: var(--s-2); min-height: 64px; padding: 0 10px; border-radius: 32px;
+  background: var(--surface); box-shadow: 0 6px 24px color-mix(in srgb, #000 18%, transparent); animation: rest-in 0.45s var(--ease-in-window);
+}
+.rest.is-closing { animation: none; transform: translateY(120px); transition: transform 0.24s var(--ease-out-window); }
+@keyframes rest-in { from { transform: translateY(120px); } }
+.rest__btn { min-height: 44px; min-width: 52px; }
+.rest__now { flex: 1; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.rest__now strong { font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; }
+.rest__now span { font-size: var(--fs-sm); color: var(--muted); }
+.rest__line { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--left, 1)); transition: transform 0.25s linear; }
+.has-pad .rest { display: none; }
+@media (prefers-reduced-motion: reduce) { .pad, .rest { animation: none; } }

@@ -4,19 +4,9 @@ import { showToast } from './toast.js';
 import { $, clone, fill, renderList } from '../utils/dom.js';
 import { formatDuration, KIND_LABEL } from '../utils/format.js';
 import { setIcon } from '../utils/kind-icon.js';
+import { loadPartial } from '../utils/partials.js';
 
-let templatesLoaded = null;
-
-export function loadWeekTemplates() {
-  templatesLoaded ??= fetch('pages/partials/week.html')
-    .then((res) => res.text())
-    .then((html) => {
-      const holder = document.createElement('div');
-      holder.innerHTML = html;
-      holder.querySelectorAll('template').forEach((tpl) => document.body.appendChild(tpl));
-    });
-  return templatesLoaded;
-}
+export const loadWeekTemplates = () => loadPartial('week');
 
 const STATUS = { done: ['Done', 'status--done'], today: ['Today', 'status--today'], skipped: ['Moved', 'status--skipped'], planned: ['', ''] };
 
