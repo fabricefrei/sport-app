@@ -4,6 +4,7 @@
   --bg: #F1EFEB; --surface: #FFFFFF; --surface-2: #F2F0EC; --text: #1F1B14; --muted: #615D56; --line: #E2DFDA;
   --accent: #24211F; --accent-strong: #0F0D0B; --accent-weak: #ECEBEA; --on-accent: #FFFFFF; --sheen: #46423D; --partner: #B5B1A7;
   --hero-from: #E0DEDB; --hero-to: #EBE9E5;
+  --widget-from: #4B4641; --widget-to: #141110; --widget-ring: #BFBCB3;
   --strength: #24211F; --strength-weak: #ECEBEA; --endurance: #2C6776; --endurance-weak: #E2EDF4;
   --mobility: #77413D; --mobility-weak: #F7E7E8; --other: #6C8D6D; --other-weak: #E5EEE6;
   --rest: #94928D; --rest-weak: #F2F0EC; --warn: #9B4805; --warn-weak: #FEEDDB; --danger: #C51E21;

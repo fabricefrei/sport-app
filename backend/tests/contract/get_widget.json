@@ -1,0 +1,126 @@
+{
+  "days": [
+    {
+      "date": "2026-12-26",
+      "state": "open",
+      "tag": "Today",
+      "title": "Full body B (from Fri)",
+      "meta": "55 min · 6 exercises",
+      "short": "55 min",
+      "href": "#/preview/gym-full",
+      "button": {
+        "label": "Start session",
+        "href": "#/session/gym-full"
+      },
+      "quick": {
+        "label": "Start",
+        "sub": "Full body B (from Fri)",
+        "href": "#/session/gym-full",
+        "starts": true
+      },
+      "picture": "strength||Full body B (from Fri)|Back squat",
+      "look": {
+        "kind": "strength",
+        "sport": "",
+        "title": "Full body B (from Fri)",
+        "exercises": [
+          {
+            "name": "Back squat",
+            "pattern": ""
+          },
+          {
+            "name": "Romanian deadlift",
+            "pattern": ""
+          },
+          {
+            "name": "Seated cable row",
+            "pattern": ""
+          },
+          {
+            "name": "Incline dumbbell press",
+            "pattern": ""
+          },
+          {
+            "name": "Pallof press",
+            "pattern": ""
+          },
+          {
+            "name": "Face pull",
+            "pattern": ""
+          }
+        ]
+      }
+    },
+    {
+      "date": "2026-12-27",
+      "state": "open",
+      "tag": "Today",
+      "title": "Long ride · Zone 2",
+      "meta": "1 h 45 min · Ride",
+      "short": "1 h 45 min",
+      "href": "#/workout/ride-long",
+      "button": {
+        "label": "Open workout",
+        "href": "#/workout/ride-long"
+      },
+      "quick": {
+        "label": "Open",
+        "sub": "Long ride · Zone 2",
+        "href": "#/workout/ride-long",
+        "starts": true
+      },
+      "picture": "endurance|ride|Long ride · Zone 2",
+      "look": {
+        "kind": "endurance",
+        "sport": "ride",
+        "title": "Long ride · Zone 2",
+        "exercises": []
+      }
+    },
+    {
+      "date": "2026-12-28",
+      "state": "own",
+      "tag": "Today",
+      "title": "Dance class",
+      "meta": "18:00 · 1 h 0 min",
+      "short": "18:00 · 1 h 0 min",
+      "href": "#/today",
+      "button": null,
+      "quick": {
+        "label": "Training",
+        "sub": "See your week",
+        "href": "#/today",
+        "starts": false
+      },
+      "picture": "other||Dance class",
+      "look": {
+        "kind": "other",
+        "sport": "",
+        "title": "Dance class",
+        "exercises": []
+      }
+    },
+    {
+      "date": "2026-12-30",
+      "state": "empty",
+      "tag": "Sport",
+      "title": "Nothing planned",
+      "meta": "Open the app to plan",
+      "short": "Open the app to plan",
+      "href": "#/today",
+      "button": {
+        "label": "Open Sport",
+        "href": "#/today"
+      },
+      "quick": {
+        "label": "Training",
+        "sub": "See your week",
+        "href": "#/today",
+        "starts": false
+      },
+      "picture": "unknown",
+      "look": null
+    }
+  ],
+  "coach": true
+}

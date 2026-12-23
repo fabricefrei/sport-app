@@ -18,6 +18,7 @@
   --bg: #13101E; --surface: #221E32; --surface-2: #312D44; --text: #F0EFF8; --muted: #AEABC0; --line: #3B374F;
   --accent: #C391EE; --accent-strong: #E1C2FE; --accent-weak: #412955; --on-accent: #100D1B; --sheen: #E3A0F8; --partner: #50CEC7;
   --hero-from: #482860; --hero-to: #262853;
+  --widget-from: #7F379D; --widget-to: #470F71;
   --strength: #C391EE; --strength-weak: #412955; --endurance: #83E4E1; --endurance-weak: #0C3D3F;
   --mobility: #DA697E; --mobility-weak: #53223A; --other: #DBB357; --other-weak: #4B2E09;
   --rest: #747380; --rest-weak: #312D44; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
@@ -30,6 +31,7 @@
   --bg: #0C1609; --surface: #192615; --surface-2: #263621; --text: #ECF2EA; --muted: #A5B3A0; --line: #30402A;
   --accent: #8DBB65; --accent-strong: #BEDCA8; --accent-weak: #273D13; --on-accent: #091206; --sheen: #B9C956; --partner: #F95B58;
   --hero-from: #27420A; --hero-to: #0A371B;
+  --widget-from: #566C0E; --widget-to: #223C00;
   --strength: #8DBB65; --strength-weak: #273D13; --endurance: #C2CFFF; --endurance-weak: #18365B;
   --mobility: #FE96B4; --mobility-weak: #572124; --other: #F0CD79; --other-weak: #45320A;
   --rest: #6F776C; --rest-weak: #263621; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
@@ -42,6 +44,7 @@
   --bg: #05151D; --surface: #0F2430; --surface-2: #1A3443; --text: #E9F2F7; --muted: #9CB1BF; --line: #243E4D;
   --accent: #5FB4ED; --accent-strong: #A7D8FC; --accent-weak: #0E3953; --on-accent: #02111B; --sheen: #58D1E5; --partner: #FFA759;
   --hero-from: #013D5E; --hero-to: #01353C;
+  --widget-from: #026981; --widget-to: #003653;
   --strength: #5FB4ED; --strength-weak: #0E3953; --endurance: #EE9942; --endurance-weak: #552707;
   --mobility: #D06AA1; --mobility-weak: #4C2449; --other: #A1E5A6; --other-weak: #183E27;
   --rest: #6A777F; --rest-weak: #1A3443; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
@@ -54,6 +57,7 @@
   --bg: #1C0E13; --surface: #2F1B22; --surface-2: #412832; --text: #F7EDF0; --muted: #BEA7AF; --line: #4B323B;
   --accent: #FF68A0; --accent-strong: #FFBBCD; --accent-weak: #552132; --on-accent: #1A0A10; --sheen: #FE99C7; --partner: #FFA0C0;
   --hero-from: #601E37; --hero-to: #471D33;
+  --widget-from: #B62D72; --widget-to: #7F0040;
   --strength: #FF68A0; --strength-weak: #552132; --endurance: #78E4F3; --endurance-weak: #0D3B4B;
   --mobility: #F2B64D; --mobility-weak: #4F2C00; --other: #8792F4; --other-weak: #392B5A;
   --rest: #7E7075; --rest-weak: #412832; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
@@ -66,6 +70,7 @@
   --bg: #141211; --surface: #23211F; --surface-2: #33302D; --text: #F1F0EF; --muted: #B0ADAB; --line: #3D3A37;
   --accent: #F1EEE9; --accent-strong: #FFFFFF; --accent-weak: #363534; --on-accent: #170D02; --sheen: #AFAAA4; --partner: #C8C4BB;
   --hero-from: #3B3936; --hero-to: #2F2E2A;
+  --widget-from: #3A3733; --widget-to: #100D0C;
   --strength: #F1EEE9; --strength-weak: #363534; --endurance: #7EA8C3; --endurance-weak: #253844;
   --mobility: #B98180; --mobility-weak: #462D31; --other: #A8D2BB; --other-weak: #2A3A2D;
   --rest: #757472; --rest-weak: #33302D; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;

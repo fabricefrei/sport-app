@@ -8,6 +8,7 @@ import { initTabBar } from './components/tab-bar.js';
 import { initPress } from './components/press.js';
 import { initScrollFeel } from './components/scroll-feel.js';
 import { initHealthSync } from './components/health-sync.js';
+import { initPhoneWidgets } from './phone-widgets.js';
 import { initSegmented } from './components/segmented.js';
 import { askForStart, initAhead } from './ahead.js';
 import { initOfflineSets } from './offline-sets.js';
@@ -41,6 +42,7 @@ try { setAiMode((await api.getAiSettings()).mode); } catch { /* shown on the nex
 await icons;
 startRouter();
 initHealthSync();
+initPhoneWidgets();
 setTimeout(() => { warmCoach(); warmScreens(); }, 1500); // the coach's card and other screens then open without waiting for their files
 
 // Offline cache for the shell (installable PWA). Needs HTTPS or localhost.
