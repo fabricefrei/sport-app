@@ -93,6 +93,11 @@
   <div class="change-card">
     <p class="change-card__title">Your week, if you apply</p>
     <ul class="change-card__list" data-region="rows"></ul>
+    <p class="change-card__load" data-region="load" data-field="load" hidden></p>
+    <div data-region="left-out-box" hidden>
+      <p class="change-card__title">Left out this week</p>
+      <ul class="change-card__left" data-region="left-out"></ul>
+    </div>
     <div class="row">
       <button class="btn btn--primary btn--small" type="button" data-action="apply">Apply</button>
       <button class="btn btn--small" type="button" data-action="decline">Not now</button>
@@ -107,6 +112,10 @@
     <svg class="icon icon--sm change-card__arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
     <span class="change-card__to" data-field="to"></span>
   </li>
+</template>
+
+<template id="tpl-left-out">
+  <li><strong data-field="workout"></strong> <span data-field="why"></span></li>
 </template>
 
 <!-- Before planning: what the coach understood and the week it suggests, each line with its reason. -->

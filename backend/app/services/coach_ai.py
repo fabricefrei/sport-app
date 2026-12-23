@@ -329,7 +329,9 @@ def _week_plan(db: Session, user: User, start: dt.date | None) -> dict[str, Any]
     start = start or clock.monday(clock.today())
     days = [start + dt.timedelta(days=i) for i in range(7)]
     return {"week_start": start.isoformat(),
-            "sessions": [planning._session_brief(s) | {"why": s.summary} for s in week_sessions(db, user, start)],
+            "sessions": [planning._session_brief(s) | {"why": s.summary}
+                         | ({"status": "missed"} if s.status == "planned" and s.date < clock.today() else {})
+                         for s in week_sessions(db, user, start)],
             "own_activities": [{"date": d.isoformat(), "title": a["title"], "minutes": a["minutes"],
                                 "intensity": a["intensity"]} for d in days for a in planning.own_on(db, user, d)]}
 
@@ -369,7 +371,7 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
 
     `pending_before` are the proposals that existed before this turn (only those can be confirmed);
     `shown` collects the proposals made in this turn."""
-    from app.services import planning  # late: it imports this module
+    from app.services import planning, short_week  # late: they import this module
 
     def raw() -> dict[str, Any]:
         ctx, _ = build_context(coach_svc.raw_context(db, user))
@@ -416,13 +418,21 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
         changes = planning.preview(db, user, a, rows)
         if not changes:
             raise ToolRejected("This is the plan the user already has: nothing would change.")
+        change = short_week.compare(db, user, a, rows)
+        if lost := short_week.problems(db, change, a.left_out):
+            raise ToolRejected("This change deletes planned work from the week:\n- " + "\n- ".join(lost[:10])
+                               + "\nMove it to a day the user can train, shorten it, or put its main exercises into another "
+                               "session. What really has no place (or the user wants gone) goes into left_out with a reason. "
+                               "Then call propose_week_plan again with all days that change.")
+        card = {"changes": changes, "leftOut": short_week.left_out_view(change, a.left_out),
+                "load": short_week.load_text(change)}
         _decline_pending(db, user, "plan_proposal")
         db.add(CoachMessage(user_id=user.id, role="coach", text="Proposed plan change: " + "; ".join(
             f"{c['day']}: {c['from']} -> {c['to']}" for c in changes), payload={
-                "kind": "plan_proposal", "status": "pending", "args": a.model_dump(mode="json"), "changes": changes}))
+                "kind": "plan_proposal", "status": "pending", "args": a.model_dump(mode="json"), **card}))
         db.commit()
-        shown.append({"changes": changes})
-        return {"saved": False, "shown_to_user": changes, "next": "Ask the user to check it and apply it."}
+        shown.append(card)
+        return {"saved": False, "shown_to_user": card, "next": "Ask the user to check it and apply it."}
 
     def propose_approach(a: Any) -> dict[str, Any]:
         from app.services import approach
@@ -529,7 +539,7 @@ def send_message(db: Session, user: User, text: str) -> dict[str, Any]:
     cards = [x for x in shown if not x.get("plan_week")]
     if cards:
         last = cards[-1]
-        out.update({k: last[k] for k in ("changes", "approach", "program") if k in last} or {"proposal": last})
+        out.update({k: last[k] for k in ("changes", "leftOut", "load", "approach", "program") if k in last} or {"proposal": last})
     return out
 
 
@@ -545,7 +555,8 @@ def messages_view(db: Session, user: User, limit: int = 40) -> list[dict[str, An
             if r.payload.get("status", "pending") != "pending":
                 continue
             if kind == "plan_proposal":
-                card = {"changes": r.payload.get("changes", [])}
+                card = {"changes": r.payload.get("changes", []), "leftOut": r.payload.get("leftOut", []),
+                        "load": r.payload.get("load", "")}
             elif kind == "approach_proposal":
                 from app.services.approach import card as approach_card
                 card = {"approach": approach_card(r.payload.get("approach", {}))}

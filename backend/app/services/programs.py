@@ -163,8 +163,9 @@ def _easy(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict[str, Any]]:
-    """The program's sessions on these days, with today's weights and the gym's equipment."""
-    from app.services import planning
+    """The program's sessions on these days, with today's weights and the gym's equipment. In a week with dated
+    exceptions the workouts of the lost days move to the days that remain (`short_week.place`)."""
+    from app.services import planning, short_week
 
     gym, missing = planning._missing_equipment(db, user)
     lifts = planning.last_lifts(db, user)
@@ -172,10 +173,16 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
     lib = {e.slug: e for e in db.scalars(select(Exercise))}
     first_week = week_number(p, days[0]) == 1 and p.data.get("ramp_up")
     rules = {dt.date.fromisoformat(r["date"]): r["allow"] for r in p.data.get("exceptions", [])}
+    week_start = clock.monday(days[0])
+    # A week with exceptions is worked out whole, so filling it again on a later day finds the same places; the days
+    # before the program was made take nothing.
+    short = any(clock.monday(d) == week_start for d in rules)
+    since = min(days[0], max(week_start, clock.local(p.created_at).date())) if short else days[0]
     out: list[dict[str, Any]] = []
+    lost: list[dict[str, Any]] = []
     hard_kept = False
     for d in args.days:
-        if d.date not in days or rules.get(d.date) == "nothing":
+        if d.date < since:
             continue
         for s in d.sessions:
             row: dict[str, Any] = {"date": d.date, "kind": s.kind, "sport": s.sport or "", "title": s.title.strip(),
@@ -186,9 +193,10 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
                 row["content"] = {"steps": planning.endurance_steps(s.steps),
                                   "notes": [n.strip() for n in (s.notes or []) if n.strip()]}
                 hard = planning._hard(row["content"]["steps"])
+                gone = rules.get(d.date) in ("nothing", "stretch")
                 if hard and (rules.get(d.date) == "easy" or (first_week and hard_kept)):
                     row = _easy(row)
-                hard_kept = hard_kept or (hard and planning._hard(row["content"]["steps"]))
+                hard_kept = hard_kept or (not gone and hard and planning._hard(row["content"]["steps"]))
             else:
                 entries = []
                 for x in s.exercises:
@@ -220,13 +228,24 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
                 if not entries:
                     continue
             rule = rules.get(d.date)
+            if rule == "nothing":
+                lost.append(row)
+                continue
             if rule == "stretch" and (row["kind"] != "mobility" or row["minutes"] > planning.STRETCH_ON_OFF_DAY_MINUTES):
+                lost.append(row)
                 continue
             if rule == "easy" and row["kind"] == "strength" and any(
                     planning._sets_by_group(db, [row]).get(m) for m in planning.LEGS):
+                lost.append(row)
                 continue
             out.append(row)
-    return out
+    if lost:
+        prof = profile_svc.get_profile(db, user)
+        free = [d.date for d in args.days if d.date >= since and rules.get(d.date) not in ("nothing", "stretch")]
+        out = short_week.place(db, user, out, lost, free, {d for d in free if rules.get(d) == "easy"},
+                               (prof.availability if prof else {}) or {}, max(1, p.data.get("rest_days_per_week") or 0),
+                               bool(first_week))
+    return [r for r in out if r["date"] in days]
 
 
 def fill_week(db: Session, user: User, p: Program, week_start: dt.date, today: dt.date | None = None) -> dict[str, Any]:

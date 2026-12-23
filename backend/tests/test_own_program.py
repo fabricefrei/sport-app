@@ -35,7 +35,9 @@ def test_write_a_program_and_change_it(demo):
         return [i.get("title") for d in week["days"] for i in d.get("sessions", [])]
 
     assert "Legs" in titles(2) and "Easy ride" in titles(2)
-    assert "Legs" in titles(1) and "Easy ride" not in titles(1)  # the trip the program before knew about stays free
+    # the trip the program before knew about stays free, and its ride moves to a day that is left
+    days = {d["id"]: [s["title"] for s in d["sessions"]] for d in demo.get("/api/plan/week?offset=1").json()["days"]}
+    assert "Easy ride" not in days["wed"] and "Easy ride" in titles(1) and "Legs" in days["mon"]
 
     changed = {**PROGRAM, "workouts": [{**PROGRAM["workouts"][0], "title": "Legs and core"}, *PROGRAM["workouts"][1:]]}
     assert demo.put("/api/program", json=changed).status_code == 200

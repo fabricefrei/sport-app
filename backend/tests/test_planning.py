@@ -307,17 +307,21 @@ def test_chat_plan_change_is_shown_first_and_saved_on_apply(fresh, use, monday):
     setup(fresh)
     use([[call("propose_program", prog(good(monday)))], "Done."])
     fresh.post("/api/plan/generate", json={})
-    change = week(monday, tue=[], wed=[]) | {"confirm": False}
+    change = week(monday, tue=[], wed=[]) | {"confirm": False, "left_out": [
+        {"workout": "VO2max intervals", "why": "Saturday has the same intervals."}]}
     change["days"] = [d for d in change["days"] if d["date"] == (monday + dt.timedelta(days=1)).isoformat()]
     fake = use([[call("get_week_plan", {})], [call("propose_week_plan", change, "c2")], "I moved Tuesday to a rest day."])
     r = fresh.post("/api/coach/messages", json={"text": "I can't train on Tuesday"}).json()
     assert r["changes"] == [{"day": f"Tue {(monday + dt.timedelta(days=1)).day}", "from": "VO2max intervals", "to": "Rest"}]
+    assert r["leftOut"] == [{"workout": "VO2max intervals", "why": "Saturday has the same intervals."}]
+    assert r["load"] == "Cardio 105 → 60 min"
     seen = fake.calls[1]["messages"][-1].tool_results[0].content
     assert "VO2max intervals" in seen and "barbell-squat" in seen
     assert len(sessions(fresh)) == 5  # nothing changed yet
     history = fresh.get("/api/coach/messages").json()
     # the card that waits for an answer sits on the coach's reply, after the user's message
     assert [m["from"] for m in history] == ["you", "claude"] and history[1]["changes"] == r["changes"]
+    assert history[1]["leftOut"] == r["leftOut"] and history[1]["load"] == r["load"]
     assert history[1]["text"] == "I moved Tuesday to a rest day."
     done = fresh.post("/api/coach/proposal/confirm").json()
     assert done["ok"] and "plan is updated" in done["message"] and len(sessions(fresh)) == 4
@@ -404,7 +408,8 @@ def test_an_applied_week_change_can_be_undone_once(fresh, use, monday):
     fresh.post("/api/plan/generate", json={"week": "this"})
     before = sessions(fresh)
     details = [fresh.get(f"/api/sessions/{s['id']}").json()["exercises"] for s in before if s["kind"] == "strength"]
-    changed = week(monday, tue=[], wed=[]) | {"confirm": False}
+    changed = week(monday, tue=[], wed=[]) | {"confirm": False, "left_out": [
+        {"workout": "VO2max intervals", "why": "You asked for a free Tuesday."}]}
     changed["days"] = [d for d in changed["days"] if d["date"] == (monday + dt.timedelta(days=1)).isoformat()]
     use([[call("propose_week_plan", changed)], "Tuesday is free."])
     fresh.post("/api/coach/messages", json={"text": "Tuesday off please"})

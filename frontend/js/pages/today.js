@@ -214,6 +214,7 @@ export async function init(root, params = []) {
   const canCheckIn = Boolean(shown) && shown.status !== 'done' && Boolean(nextDay?.today);
   setCoachContext(root, { label: 'Training', chips: canCheckIn ? checkinChips() : [
     { label: 'What should I do today?', text: 'What should I do today?' },
+    { label: 'Less time this week', text: 'I have less time this week. Fit my training into: ' },
     { label: 'How is my week going?', text: 'How is my week going so far?' },
   ] });
 }

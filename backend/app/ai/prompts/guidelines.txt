@@ -38,6 +38,13 @@ Programs
 - A block of several weeks with the same workouts lets progress show and keeps training consistent; change exercises at the review, not week to week. Progress inside the block (load, reps, interval length or count). A longer block can end with a lighter week.
 - Review at the end against the block's goals: keep what worked, change what stalled, set the next goals.
 
+A week with less time (days off, shorter days, a missed session)
+- One or two short weeks cost next to nothing as long as every main muscle group is trained at least once with its usual weights and one intense endurance session stays (Spiering 2021). So keep the weights and the intensity, and cut volume: fewer sets, fewer small exercises, shorter easy sessions.
+- In this order: move a whole workout to a free day of the week; if there is none, merge two gym sessions into one with the main compound lifts of both (1-3 sets each: legs, push and pull first, then hips and hamstrings, last arms and calves); shorten what stays; leave out only what is left then.
+- What counts most is what the program's goals need: the key session of the main goal first, then one session or a few sets for each muscle group, then easy volume. Stretching fits in 5-10 minutes after a session.
+- Do not cram: no hard endurance session next to another or next to heavy legs, no two gym sessions for the same muscles on neighbouring days, keep at least one rest day. Leave work out rather than do that.
+- Missed work is not added on top of next week: next week follows the program, and each lift goes on from its last weights. After two or more short weeks in a row, start the next full week a little lighter.
+
 Specific situations (only when the user's profile matches)
 - An endurance sport: strengthen what the sport underuses (for example the posterior chain and trunk for cyclists, calves and hips for runners) and stretch what it tightens; heavy, low-rep strength work supports endurance performance without much bulk (Rønnestad and Mujika 2014). Raise running volume gradually. A test (FTP, a time trial) sets zones before threshold work when the user trains with power or pace.
 - Much sitting, or neck and upper-back complaints: regular specific neck and upper-back strengthening reduces neck pain (Gross 2016); hip flexors and the thoracic spine are typical areas to stretch.

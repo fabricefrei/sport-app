@@ -80,6 +80,10 @@
 /* No "before" (a profile change): the new words take the whole width. */
 .change-card__row:has(.change-card__from:empty) { grid-template-columns: 6.5em minmax(0, 1fr); align-items: start; }
 .change-card__from:empty { display: none; }
+/* A week with less time: the load before and after, and what found no place. */
+.change-card__load { font-size: var(--fs-sm); color: var(--muted); }
+.change-card__left { list-style: none; margin-top: var(--s-1); display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--fs-sm); line-height: 1.35; }
+.change-card__left span { color: var(--muted); }
 
 /* An answered card: one line. */
 .change-card.is-settled { overflow: hidden; padding: var(--s-2) var(--s-3); }

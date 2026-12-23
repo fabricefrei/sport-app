@@ -124,6 +124,12 @@ export async function init(root, params = []) {
     renderList($(card, '[data-region="rows"]'), 'tpl-change-row', change.changes, (el, row) => {
       $(el, '.change-card__arrow').toggleAttribute('hidden', !row.from); // an SVG has no .hidden property
     });
+    // A change of the week also says what it costs: the load before and after, and what is left out.
+    const loadLine = $(card, '[data-region="load"]');
+    loadLine.hidden = !change.load;
+    fill(card, { load: change.load ?? '' });
+    $(card, '[data-region="left-out-box"]').hidden = !change.leftOut?.length;
+    renderList($(card, '[data-region="left-out"]'), 'tpl-left-out', change.leftOut ?? []);
     // Getting started: once the profile is enough to plan from, the coach suggests the week straight away.
     bindApply(card, (done) => { if (done.suggestApproach) suggestApproach(false); });
     const decline = $(card, '[data-action="decline"]');
@@ -188,7 +194,7 @@ export async function init(root, params = []) {
       $(card, '.change-card__title').textContent = message.proposal.title ?? 'Your profile, if you apply';
       el.append(card);
     }
-    if (message.changes?.length) el.append(changeCard({ changes: message.changes }));
+    if (message.changes?.length) el.append(changeCard(message));
   };
 
   // Everything that gives the card its height is there before the first server answer, so it opens in one movement.
