@@ -5,7 +5,7 @@
    hero card), and a risky one grey with red text. Pressed, a button sinks and springs back; the main ones also
    buzz briefly on Android (components/press.js). */
 .btn {
-  --btn-soft: color-mix(in srgb, var(--text) 7%, var(--surface));
+  --btn-soft: var(--soft);
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: var(--tap); padding: 0 18px;
@@ -16,7 +16,7 @@
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   transition: scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1), background-color 0.2s, color 0.2s;
 }
-.btn:hover { background: color-mix(in srgb, var(--text) 11%, var(--surface)); color: var(--text); }
+.btn:hover { background: color-mix(in srgb, var(--soft), var(--text) 5%); color: var(--text); }
 .btn:active:not(:disabled) { scale: 0.94; transition: scale 0.08s ease-out, background-color 0.2s, color 0.2s; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -70,7 +70,7 @@
 .chip {
   display: inline-flex; align-items: center; gap: var(--s-1);
   min-height: 28px; padding: 0 var(--s-3);
-  border-radius: 999px; border: 0; background: color-mix(in srgb, var(--text) 7%, var(--surface));
+  border-radius: 999px; border: 0; background: var(--soft);
   font-size: var(--fs-sm); font-weight: 600; transition: background-color 0.2s, color 0.2s, scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1);
 }
 button.chip { cursor: pointer; min-height: 40px; padding: 0 var(--s-4); }
@@ -233,7 +233,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .stat__label { font-size: var(--fs-sm); color: var(--muted); }
 
 /* Segmented control: a filled pill glides to the chosen part (components/segmented.js moves it). */
-.segmented { position: relative; display: inline-flex; padding: 4px; background: color-mix(in srgb, var(--text) 7%, var(--surface)); border-radius: 999px; }
+.segmented { position: relative; display: inline-flex; padding: 4px; background: var(--soft); border-radius: 999px; }
 .segmented button {
   position: relative; z-index: 1; min-height: 38px; padding: 0 var(--s-4); border: 0; border-radius: 999px;
   background: transparent; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); cursor: pointer; transition: color 0.2s;
@@ -261,7 +261,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .muscle-map__regions [data-muscle] { fill: var(--muscle-base); stroke: var(--surface); stroke-width: 1.5; }
 .muscle-map__regions .is-secondary { fill: var(--muscle-secondary); }
 .muscle-map__regions .is-primary { fill: var(--muscle-primary); }
-.muscle-map__regions .is-share { fill: color-mix(in srgb, var(--accent) var(--share, 0%), var(--muscle-base)); }
+.muscle-map__regions .is-share { fill: color-mix(in srgb, var(--muscle-primary) var(--share), var(--muscle-tint)); }
 .muscle-map__regions .is-level-1 { fill: var(--heat-1); }
 .muscle-map__regions .is-level-2 { fill: var(--heat-2); }
 .muscle-map__regions .is-level-3 { fill: var(--heat-3); }
@@ -637,22 +637,41 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .swipe.is-moving .swipe__row { transition: none; }
 .swipe.is-gone { height: 0 !important; opacity: 0; transition: height 0.3s, opacity 0.2s; }
 
-/* The theme's bird (Settings › Look, empty pages); the colours come from where it stands. */
+/* The theme's bird: every one in Settings › Look, the chosen one on empty pages. */
+:is([data-value="iris"], :root[data-theme="iris"] :is(.empty, .hero)) .theme-bird {
+  --bird-main: var(--preview-iris-1); --bird-second: var(--preview-iris-2); --bird-light: var(--preview-iris-3);
+  --bird-head: var(--preview-iris-4); --bird-beak: var(--preview-iris-5); --bird-eye: var(--preview-iris-6);
+}
+:is([data-value="calm-green"], :root[data-theme="calm-green"] :is(.empty, .hero)) .theme-bird {
+  --bird-main: var(--preview-calm-1); --bird-second: var(--preview-calm-2); --bird-light: var(--preview-calm-3);
+  --bird-head: var(--preview-calm-4); --bird-beak: var(--preview-calm-5); --bird-eye: var(--preview-calm-6);
+}
+:is([data-value="tide"], :root[data-theme="tide"] :is(.empty, .hero)) .theme-bird {
+  --bird-main: var(--preview-tide-1); --bird-second: var(--preview-tide-2); --bird-light: var(--preview-tide-3);
+  --bird-head: var(--preview-tide-4); --bird-beak: var(--preview-tide-5); --bird-eye: var(--preview-tide-6);
+}
+:is([data-value="peony"], :root[data-theme="peony"] :is(.empty, .hero)) .theme-bird {
+  --bird-main: var(--preview-peony-1); --bird-second: var(--preview-peony-2); --bird-light: var(--preview-peony-3);
+  --bird-head: var(--preview-peony-4); --bird-beak: var(--preview-peony-5); --bird-eye: var(--preview-peony-6);
+}
+:is([data-value="mono"], :root[data-theme="mono"] :is(.empty, .hero)) .theme-bird {
+  --bird-main: var(--preview-mono-1); --bird-second: var(--preview-mono-2); --bird-light: var(--preview-mono-3);
+  --bird-head: var(--preview-mono-4); --bird-beak: var(--preview-mono-5); --bird-eye: var(--preview-mono-6);
+}
 .theme-bird { stroke: var(--line-art); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 .theme-bird__body { fill: var(--bird-main); }
 .theme-bird__wing { fill: var(--bird-second); }
 .theme-bird__belly { fill: var(--bird-light); }
-.theme-bird__beak { fill: var(--bird-second); }
-.theme-bird__eye-white { fill: var(--surface); stroke: none; }
+.theme-bird__head { fill: var(--bird-head); }
+.theme-bird__beak { fill: var(--bird-beak); }
+.theme-bird__eye-white { fill: var(--bird-eye); stroke: none; }
 .theme-bird__eye { fill: var(--line-art); stroke: none; }
 .theme-bird__legs { fill: none; }
 
 /* An empty page: the bird in the colours of the current theme, one sentence, one way on (js/components/states.js). */
 .empty { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: var(--s-7) var(--s-4); text-align: center; }
-.empty .theme-bird, .hero .theme-bird { --bird-main: var(--accent); --bird-second: var(--accent-strong); --bird-light: var(--mobility); width: 150px; overflow: visible; stroke: none; }
-.empty .theme-bird__beak, .hero .theme-bird__beak { fill: var(--other); }
-.empty .theme-bird__eye-white, .hero .theme-bird__eye-white { fill: #fff; }
-.empty .theme-bird__legs, .hero .theme-bird__legs { stroke: var(--other); stroke-width: 2; }
+.empty .theme-bird, .hero .theme-bird { width: 150px; overflow: visible; stroke: none; }
+.empty .theme-bird__legs, .hero .theme-bird__legs { stroke: var(--muted); stroke-width: 2; }
 .hero .theme-bird { display: block; width: 120px; margin: 0 auto; }
 .empty h2 { font-size: var(--fs-lg); margin-top: var(--s-2); }
 .empty p { color: var(--muted); max-width: 30ch; }

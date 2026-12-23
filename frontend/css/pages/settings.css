@@ -26,7 +26,6 @@
 /* Previews show each theme's own font and colours, whatever theme is active: a small bird drawn in the palette */
 .settings__choice:has(.theme-bird) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); align-items: center; }
 .settings__choice .theme-bird { grid-row: span 2; width: 56px; height: 42px; }
-[data-value="calm-green"] .theme-bird { --bird-light: var(--preview-calm-1); --bird-main: var(--preview-calm-2); --bird-second: var(--preview-calm-3); }
 
 @media (max-width: 600px) {
   .settings__choices { grid-template-columns: minmax(0, 1fr); }
@@ -51,7 +50,3 @@
 .settings__choice-title--tide { font-family: var(--preview-tide-font); font-weight: 800; }
 .settings__choice-title--peony { font-family: var(--preview-peony-font); font-weight: 750; }
 .settings__choice-title--mono { font-family: var(--preview-mono-font); font-weight: 600; }
-[data-value="iris"] .theme-bird { --bird-light: var(--preview-iris-1); --bird-main: var(--preview-iris-2); --bird-second: var(--preview-iris-3); }
-[data-value="tide"] .theme-bird { --bird-light: var(--preview-tide-1); --bird-main: var(--preview-tide-2); --bird-second: var(--preview-tide-3); }
-[data-value="peony"] .theme-bird { --bird-light: var(--preview-peony-1); --bird-main: var(--preview-peony-2); --bird-second: var(--preview-peony-3); }
-[data-value="mono"] .theme-bird { --bird-light: var(--preview-mono-1); --bird-main: var(--preview-mono-2); --bird-second: var(--preview-mono-3); }

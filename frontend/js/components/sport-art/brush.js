@@ -43,7 +43,7 @@ export function draw(s, J) {
       const a = rad(118 + (i / 60) * 322 * drawn);
       circle.push([cx + Math.cos(a) * r * (1.04 + 0.03 * Math.sin(a * 2)), cy + Math.sin(a) * r * 0.98]);
     }
-    stroke(c, circle, (u) => (5.5 * (1 - u) ** 0.7 + 1.4 + Math.sin(u * 9) * 0.7) / k, mix(p.mobility, p.paper, p.dark ? 0.8 : 0.72),
+    stroke(c, circle, (u) => (5.5 * (1 - u) ** 0.7 + 1.4 + Math.sin(u * 9) * 0.7) / k, mix(p.partner, p.paper, p.dark ? 0.8 : 0.72),
       { seed: 2, dry: 0.6, hairs: 16, run: 0.4, inner: (u) => (5 * (1 - u) ** 0.8 + 1.2) / k });
     gear(s, J, p.dark ? mix(p.accent, '#ffffff', 0.7) : mix(p.accent, p.paper, 0.6), 1.8 / k);
 
@@ -64,7 +64,7 @@ export function draw(s, J) {
     }
     c.fillStyle = ink; c.beginPath(); rounded(c, dab, true); c.fill();
   });
-  stamp(c, 26, ground - 32, p.mobility, p.dark ? p.paper : '#ffffff');
+  stamp(c, 26, ground - 32, p.partner, p.dark ? p.paper : '#ffffff');
 }
 
 const BIRD = new Path2D('M3.4 7.6Q8 4.6 11.2 9Q13.6 7.2 18.2 7.4Q15.6 10 14.6 13Q12.4 17.4 6 17Q9.6 14.6 8.6 11.4Q7 8.6 3.4 7.6Z');

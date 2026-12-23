@@ -1,47 +1,23 @@
-/* Theme "Flamingo": pink paper, vivid peony pink, clear blue endurance. Bricolage Grotesque headings, DM Sans text.
-   Active when <html data-theme="peony">. Only overrides tokens. */
+/* Theme "Flamingo": hot pink, by night on wine red, blue muscles. Bricolage Grotesque headings, DM Sans text.
+   Active when <html data-theme="peony">. Only overrides tokens; the night version is in dark.css. */
 :root[data-theme="peony"] {
-  --bg: #FBE5EE;
-  --surface: #FFFFFF;
-  --surface-2: #FFE0EC;
-  --text: #2A0B19;
-  --muted: #7A5065;
-  --line: #F9D0E0;
-  --range-under: #E58A00;
-  --range-good: #10A06A;
-  --range-good-weak: #D9F4E8;
-  --range-over: #A8154F;
-  --accent: #D61F69;
-  --accent-strong: #A8154F;
-  --accent-weak: #FFE0EC;
-  --on-accent: #FFFFFF;
-
-  --strength: #D61F69;
-  --strength-weak: #FFE0EC;
-  --endurance: #2563EB;
-  --endurance-weak: #E0E9FD;
-  --mobility: #E0602A;
-  --mobility-weak: #FDE7DB;
-  --other: #0E8F86;
-  --other-weak: #D6F1EE;
-  --rest-weak: #FFE0EC;
+  --bg: #F8EBEE; --surface: #FFFFFF; --surface-2: #F8EDEF; --text: #29151A; --muted: #6E565C; --line: #EBDBDF;
+  --accent: #D10069; --accent-strong: #B5005A; --accent-weak: #FEE3E9; --on-accent: #FFFFFF; --sheen: #EB4B9F; --partner: #F486AD;
+  --hero-from: #FFCFDB; --hero-to: #FEE0E9;
+  --strength: #D10069; --strength-weak: #FEE3E9; --endurance: #117CA8; --endurance-weak: #D9EFF9;
+  --mobility: #BB7501; --mobility-weak: #FDE7D3; --other: #682BA1; --other-weak: #ECE8FE;
+  --rest: #9D8D91; --rest-weak: #F8EDEF; --warn: #9B4805; --warn-weak: #FEEDDB; --danger: #C51E21;
+  --range-under: #C47502; --range-good: #038754; --range-good-weak: #DCF6E6; --range-over: #7F47C7;
+  --muscle-base: #E6D6DA; --muscle-primary: #037EAF; --muscle-secondary: #77C5F2;
+  --heat-1: #ABDCF9; --heat-2: #4ABAF4; --heat-3: #068BC0; --heat-4: #035476;
+  --zone-1: #B6C6D7; --zone-2: #679DD4; --zone-3: #226BC0; --zone-4: #E38928; --zone-5: #C8331A; --hr-line: #29151A;
+  --figure-bg: #F8EDEF; --figure-far: #F8EDEF; --figure-floor: #EBDBDF;
 
   --font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
   --display-weight: 750;
   --display-tracking: -0.02em;
-
   --radius-sm: 12px;
   --radius: 18px;
   --radius-lg: 24px;
-
-  --muscle-base: #F9D0E0;
-  --muscle-primary: #D61F69;
-  --muscle-secondary: #F7A3C3;
-  --figure-bg: #FBE5EE;
-  --figure-far: #FFE0EC;
-  --figure-floor: #F9D0E0;
-  --hero-from: #FBD9E6;
-  --hero-to: #FFE6D6;
-  --hr-line: #2A0B19;
 }
