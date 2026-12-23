@@ -101,24 +101,26 @@ function flying(c, path, v, r, flap, lean, turned = 1) {
   bird(c, x, y, r, dx / n, dy / n, flap, lean);
 }
 // Birds beat their wings for a while, then glide.
+// With `loop` (seconds) everything about them comes round after that time (the widget's animations, widget-loops.js).
+const turning = (speed, loop) => (loop ? (TAU * Math.round((speed * loop) / TAU)) / loop : speed);
 const beating = (t, speed, own, share) => wingbeat(t * speed + own) * share + 0.95 * (1 - share);
 
 // Birds that come loose from the person and glide off slowly to the left, in small strings. `nest` = the person at rest:
 // a bird that has left does not swing along with the body any more.
 const PLACES = [['spine'], ['legs', 1], ['spine'], ['legs', 0], ['spine'], ['arms', 1]];
 function looseBirds(s, t, now, nest, tones, boat) {
-  const { c, k, still } = s; const flocks = tones.map(() => []);
+  const { c, k, still, loop } = s; const flocks = tones.map(() => []);
   const spot = (body, [part, side], u, q) => {
     const line = part === 'spine' ? body.spine : body[part][side]; const v = clamp(u) * (line.length - 1.001); const i = Math.floor(v);
     const [a, b] = [line[i], line[i + 1]]; const [x, y] = mid(a, b, v - i); const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     return [s.x + (x - ((b[1] - a[1]) / d) * q) * k, s.ground + (y + ((b[0] - a[0]) / d) * q) * k];
   };
   PLACES.forEach((place, h) => {
-    const seconds = 9.5 + 2.5 * noise(h * 2.1); const from = 0.12 + 0.7 * noise(h * 5.3 + 7); const wave = noise(h * 4.1) * TAU;
+    const seconds = loop ?? 9.5 + 2.5 * noise(h * 2.1); const from = 0.12 + 0.7 * noise(h * 5.3 + 7); const wave = noise(h * 4.1) * TAU;
     const reach = 175 + 105 * noise(h * 8.7); const rise = 22 + 46 * noise(h * 6.3); const spine = place[0] === 'spine';
     const outside = spine ? -1 : place[0] === 'legs' ? 0.5 * (1 - from) : 0;
     for (let j = 0; j < 3 + (h % 3); j += 1) {
-      const round = still ? (h * 0.618 + 0.2) % 1 : (t - 2.7 - h * 1.1) / seconds - j * 0.045; if (round < 0) continue;
+      const round = still ? (h * 0.618 + 0.2) % 1 : (t - 2.7 - h * (loop ? loop / PLACES.length : 1.1)) / seconds - j * 0.045; if (round < 0) continue;
       const a = frac(round); const v = clamp((a - 0.05) / 0.95); const side = (j % 2 ? 1 : -1) * Math.ceil(j / 2);
       const q = outside * (4.4 + 1.6 * noise(h + j * 7.9)) + (noise(h * 3 + j * 5.1) - 0.5) * 1.5; const u = from + side * 0.15;
       const left = spot(nest, place, u, q); if (boat) left[0] -= 42;
@@ -127,9 +129,9 @@ function looseBirds(s, t, now, nest, tones, boat) {
         home[1] - rise * w ** 1.1 + side * 9 * ease(w * 3) + (Math.sin(w * 5 + wave) - Math.sin(wave)) * 11 * w];
       const r = 4.1 * (0.88 + 0.4 * noise(h * 3 + j)) * (1 + 0.3 * ease(v * 4)) * (1 - ease((v - 0.62) / 0.38)) * ease(clamp(a / 0.06) * 1.4);
       if (r < 0.5) continue;
-      const share = v < 0.12 ? 1 : ease((Math.sin(t * 1.25 + h * 2 - j * 0.35) - 0.25) / 0.4);
+      const share = v < 0.12 ? 1 : ease((Math.sin(t * turning(1.25, loop) + h * 2 - j * 0.35) - 0.25) / 0.4);
       flocks[j === 0 && h % 2 === 0 ? 1 : (h + j) % 4 === 3 ? 2 : 0]
-        .push([path, v, r, beating(t, 9.5, j * 1.1 + h, share), 0.12 + 0.4 * (0.5 + 0.5 * Math.cos(v * 5 + wave)), ease(v * 9)]);
+        .push([path, v, r, beating(t, turning(9.5, loop), j * 1.1 + h, share), 0.12 + 0.4 * (0.5 + 0.5 * Math.cos(v * 5 + wave)), ease(v * 9)]);
     }
   });
   flocks.forEach((flock, i) => { if (!flock.length) return; c.fillStyle = tones[i]; c.beginPath(); for (const one of flock) flying(c, ...one); c.fill(); });
@@ -170,15 +172,15 @@ function paintCircle(c, s, share) {
 }
 // The dry end of the circle turns into birds.
 function circleBirds(s, t) {
-  const { c, still } = s; c.fillStyle = s.colours.partner; c.beginPath();
+  const { c, still, loop } = s; c.fillStyle = s.colours.partner; c.beginPath();
   for (let i = 0; i < 26; i += 1) {
-    const round = still ? (i * 0.618) % 1 : (t - 1.5) / 8.5 - ((i * 0.618) % 1) * 0.82; if (round < 0) continue;
+    const round = still ? (i * 0.618) % 1 : (t - 1.5) / (loop ?? 8.5) - ((i * 0.618) % 1) * 0.82; if (round < 0) continue;
     const a = frac(round); const u = 0.76 + 0.24 * noise(i * 3.7); const out = (noise(i * 5.1) - 0.5) * 8; const home = onCircle(s, u, out);
     const wave = noise(i * 4.1) * TAU; const reach = 105 + 75 * noise(i * 8.7); const rise = -4 + 26 * noise(i * 6.3);
     const path = (v) => mid(onCircle(s, u + v * 0.3, out), [home[0] - reach * (0.45 * v + 0.55 * v ** 1.7),
       home[1] - rise * v + (Math.sin(v * 4.5 + wave) - Math.sin(wave)) * 9 * v], ease(v * 2.4)); // first along the circle, then free
     const r = (2.4 + 2.6 * ease(a * 3) * (0.6 + 0.6 * noise(i * 2.9))) * ease(a * 9) * (1 - ease((a - 0.62) / 0.38)); if (r < 0.4) continue;
-    flying(c, path, a, r, beating(t, 10, i * 2.3, ease((Math.sin(t * 1.3 + i) - 0.1) / 0.4)), 0.12 + 0.4 * noise(i * 1.9));
+    flying(c, path, a, r, beating(t, turning(10, loop), i * 2.3, ease((Math.sin(t * turning(1.3, loop) + i) - 0.1) / 0.4)), 0.12 + 0.4 * noise(i * 1.9));
   }
   c.fill();
 }
@@ -198,6 +200,7 @@ function seal(s, t, up) {
 const newCanvas = () => (globalThis.document ? document.createElement('canvas') : new OffscreenCanvas(1, 1)); // in a worker there is no document
 
 // Paints one picture after the other of the same movement: { c, W, H, x, ground, k, scale, colours, info, still, clock }.
+// `only` paints one part alone, for the widget's animations: 'circle', 'circleBirds', 'looseBirds' or 'person'.
 export function painter() {
   let nest = null; let sheet = null; // the finished circle is kept, painting it is the most work
   const layCircle = (s, share) => {
@@ -212,19 +215,22 @@ export function painter() {
   };
   return (s) => {
     const { c, info, clock, colours } = s; const t = s.still ? FINISHED : clock.time; const share = ease((t * 0.85) / 1.25);
-    if (info.circleOnly) { layCircle(s, share); circleBirds(s, t); return; }
+    if (info.circleOnly) { if (!s.only) { layCircle(s, share); circleBirds(s, t); } return; }
     const { dark, accent, from, paper } = colours; const J = info.pose(clock.phase); const now = bodyNow(s, J);
     const ink = dark ? '#F4F0FA' : mix(accent, '#0d0a14', 0.2); const wash = dark ? mix(accent, from, 0.6) : mix(accent, paper, 0.4);
     const gear = dark ? mix(accent, '#ffffff', 0.7) : mix(accent, paper, 0.6);
-    paintPerson(s, J, now, t, { ink, wash });
+    const has = (part) => !s.only || s.only === part; const person = has('person');
+    if (person) paintPerson(s, J, now, t, { ink, wash });
     c.globalCompositeOperation = 'destination-over'; // under what is there already
-    paintGear(s, J.behind, gear, t);
-    layCircle(s, share);
+    if (person) paintGear(s, J.behind, gear, t);
+    if (has('circle')) layCircle(s, share);
     c.globalCompositeOperation = 'source-over';
-    circleBirds(s, t);
-    nest ??= chains(info.pose(info.rest));
-    looseBirds(s, t, now, nest, [ink, ink, accent], J.boat);
-    paintGear(s, J.before, gear, t);
+    if (has('circleBirds')) circleBirds(s, t);
+    if (has('looseBirds')) {
+      nest ??= chains(info.pose(info.rest));
+      looseBirds(s, t, now, nest, [ink, ink, accent], J.boat);
+    }
+    if (person) paintGear(s, J.before, gear, t);
     seal(s, t, J.boat ? 40 : 13);
   };
 }

@@ -12,6 +12,7 @@ import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.DisplayMetrics;
 import android.util.SizeF;
 import android.widget.RemoteViews;
 
@@ -30,9 +31,6 @@ import java.util.concurrent.Executors;
  */
 abstract class SportWidget extends AppWidgetProvider {
 
-    // Android refuses a widget whose pictures take more than one and a half screens of memory; this stays well below.
-    private static final float MOST_BYTES = 10_000_000f;
-
     private static final ExecutorService LATER = Executors.newSingleThreadExecutor();
 
     /** Runs what the web app hands over, one after the other, beside the page. */
@@ -40,16 +38,21 @@ abstract class SportWidget extends AppWidgetProvider {
         LATER.execute(work);
     }
 
-    /** The picture and the taps for one size. `bitmaps` holds the picture by day and, where it follows the phone, by night. */
+    /** The pictures and the taps for one size. */
     abstract RemoteViews views(Context context, JSONObject state, JSONObject entry, float w, float h, Paint paint);
 
+    /** How pictures get into a widget: by day, by night or both, when the home screen changes them with the phone. */
     interface Paint {
-        /** Puts the picture into R.id.widget_picture: `draw` paints it for one size of dot, by day or by night. */
-        void into(RemoteViews views, Draw draw);
+        /** Dots of the picture per dp. */
+        float scale();
+
+        boolean needs(boolean night);
+
+        void into(RemoteViews views, int id, Draw draw);
     }
 
     interface Draw {
-        Bitmap at(float scale, boolean night);
+        Bitmap at(boolean night);
     }
 
     @Override
@@ -99,14 +102,29 @@ abstract class SportWidget extends AppWidgetProvider {
                 : "dark".equals(mode);
         float area = 0;
         for (SizeF size : sizes) area += size.getWidth() * size.getHeight();
-        float scale = Math.min(context.getResources().getDisplayMetrics().density,
-                (float) Math.sqrt(MOST_BYTES / (area * 4 * (both ? 2 : 1))));
-        Paint paint = (views, draw) -> {
-            if (both) {
-                views.setIcon(R.id.widget_picture, "setImageIcon",
-                        Icon.createWithBitmap(draw.at(scale, false)), Icon.createWithBitmap(draw.at(scale, true)));
-            } else {
-                views.setImageViewBitmap(R.id.widget_picture, draw.at(scale, night));
+        // Android refuses a widget whose pictures take more than one and a half screens of memory. These stay below one: the
+        // picture itself, and a third more for the words on top of it (TodayWidget).
+        DisplayMetrics screen = context.getResources().getDisplayMetrics();
+        float scale = Math.min(screen.density, (float) Math.sqrt(
+                (float) screen.widthPixels * screen.heightPixels / (area * 1.33f * (both ? 2 : 1))));
+        Paint paint = new Paint() {
+            @Override
+            public float scale() {
+                return scale;
+            }
+
+            @Override
+            public boolean needs(boolean dark) {
+                return both || dark == night;
+            }
+
+            @Override
+            public void into(RemoteViews views, int id, Draw draw) {
+                if (both) {
+                    views.setIcon(id, "setImageIcon", Icon.createWithBitmap(draw.at(false)), Icon.createWithBitmap(draw.at(true)));
+                } else {
+                    views.setImageViewBitmap(id, draw.at(night));
+                }
             }
         };
         List<RemoteViews> made = new ArrayList<>();

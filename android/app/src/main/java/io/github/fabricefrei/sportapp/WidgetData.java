@@ -159,7 +159,7 @@ final class WidgetData {
         return name.equals("unknown") || name.equals(movement(state, entry(state, System.currentTimeMillis())));
     }
 
-    private static String movement(JSONObject state, JSONObject entry) {
+    static String movement(JSONObject state, JSONObject entry) {
         String key = entry.optString("picture");
         JSONObject movements = state.optJSONObject("movements");
         return movements == null ? key : movements.optString(key, key);

@@ -30,6 +30,12 @@ Both are drawn as pictures (`WidgetPainter.java`), because Android widgets canno
 over them (`res/layout/widget_*.xml`). The fonts in `assets/fonts/` are the web app's (`frontend/assets/fonts`, SIL Open
 Font License) saved as TrueType: a theme with a new font needs its file there too, else the phone's font is used.
 
+On Android 9 or newer the figure on **Today** moves without end, birds and all: three animated WebP files from the APK
+(`res/drawable-v28`, `res/drawable-nodpi`) lie over the picture, and Android plays them only while the home screen is in
+view. They stand still when the phone saves battery or its animations are switched off (the widget notices within half
+an hour). `scripts/build_widget_animations.mjs` builds them from the web app's own drawing code; run it after a movement
+in `frontend/js/components/sport-art/` changed or was added. A movement this APK does not know shows its still picture.
+
 ## Getting the APK
 
 GitHub builds it (`.github/workflows/android.yml`) whenever `android/` changes on `main`, and puts it on the

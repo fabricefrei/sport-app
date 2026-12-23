@@ -11,6 +11,7 @@ import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.RectF;
 import android.graphics.Shader;
@@ -38,7 +39,10 @@ import java.util.Map;
 final class WidgetPainter {
 
     // The picture of a movement (frontend/js/components/sport-art/still.js): 384 x 176, the circle around x 268, 80 to each side.
-    private static final float ART_W = 384f, ART_H = 176f, RING_X = 268f, RING_R = 80f;
+    static final float ART_W = 384f;
+    static final float FIGURE_X = 160f; // where the moving figures begin (scripts/build_widget_animations.mjs)
+    private static final float ART_H = 176f, RING_X = 268f, RING_R = 80f;
+    private static final int RING = 0xFF3DC5BF;
     static final int LARGE_W = 260, LARGE_H = 200;
 
     private static final Map<String, Typeface> FONTS = new HashMap<>();
@@ -48,18 +52,28 @@ final class WidgetPainter {
     private final JSONObject colours;
     private final Bitmap bitmap;
     private final Canvas canvas;
-    private final float w, h;
+    private final float w, h, scale;
 
     WidgetPainter(Context context, JSONObject state, boolean night, float w, float h, float scale) {
         this.context = context;
         this.state = state;
         this.w = w;
         this.h = h;
+        this.scale = scale;
         JSONObject found = state.optJSONObject(night ? "dark" : "light");
         colours = found == null ? new JSONObject() : found;
         bitmap = Bitmap.createBitmap(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), Bitmap.Config.ARGB_8888);
         canvas = new Canvas(bitmap);
         canvas.scale(scale, scale);
+    }
+
+    static int ring(JSONObject state) {
+        JSONObject colours = state.optJSONObject("light"); // the same by day and by night
+        try {
+            return Color.parseColor(colours == null ? "" : colours.optString("ring"));
+        } catch (IllegalArgumentException | StringIndexOutOfBoundsException e) {
+            return RING;
+        }
     }
 
     static boolean isLarge(float w, float h) {
@@ -68,7 +82,17 @@ final class WidgetPainter {
 
     // ---- Today: the bird's full colour, the white figure, the training
 
-    Bitmap today(JSONObject entry, Bitmap art) {
+    /**
+     * The widget and what of it moves. `ground` alone is the whole widget standing still. With a movement it carries the
+     * colours, the circle and the button, the moving pictures come over it at `art`, and `words` go on top at `wordsAt`
+     * (dp from the left, top, right and bottom edge): they bring a piece of the ground along, so no bird flies through them.
+     */
+    static final class Today {
+        Bitmap ground, words;
+        RectF art, wordsAt;
+    }
+
+    Today today(JSONObject entry, Bitmap still, Drawable circle) {
         Paint ground = new Paint(Paint.ANTI_ALIAS_FLAG);
         ground.setShader(new LinearGradient(w * 0.15f, 0, w * 0.85f, h, colour("from", 0xFFA347C9), colour("to", 0xFF5B1391), Shader.TileMode.CLAMP));
         float corner = corner();
@@ -123,9 +147,42 @@ final class WidgetPainter {
                 artLeft = w / 2 - RING_X * artH / ART_H + 2;
             }
         }
-        if (art != null && artH > 0) art(art, artLeft, artTop, artH, corner, words);
-        for (Words one : words) one.draw();
-        return bitmap;
+
+        Today made = new Today();
+        made.ground = bitmap;
+        RectF place = new RectF(artLeft, artTop, artLeft + ART_W * artH / ART_H, artTop + artH);
+        if (circle != null && artH > 0) {
+            made.art = place;
+            canvas.save();
+            canvas.translate(place.left, place.top);
+            canvas.scale(artH / ART_H, artH / ART_H);
+            circle.mutate().setColorFilter(new PorterDuffColorFilter(ring(state), PorterDuff.Mode.SRC_IN));
+            circle.setBounds(0, 0, (int) ART_W, (int) ART_H);
+            circle.draw(canvas);
+            canvas.restore();
+            wordsOnTop(made, words, ground);
+            return made;
+        }
+        if (still != null && artH > 0) art(still, place, corner, words);
+        for (Words one : words) one.draw(canvas);
+        return made;
+    }
+
+    /** The words as a picture of their own, only as large as they are. */
+    private void wordsOnTop(Today made, List<Words> words, Paint ground) {
+        RectF box = new RectF();
+        for (Words one : words) if (one.high > 0) box.union(one.x, one.y, one.x + one.wide, one.y + one.high);
+        box.inset(-14, -14);
+        if (!box.intersect(0, 0, w, h)) return;
+        Bitmap top = Bitmap.createBitmap(Math.max(1, Math.round(box.width() * scale)), Math.max(1, Math.round(box.height() * scale)), Bitmap.Config.ARGB_8888);
+        Canvas on = new Canvas(top);
+        on.scale(scale, scale);
+        on.translate(-box.left, -box.top);
+        ground.setMaskFilter(new BlurMaskFilter(5, BlurMaskFilter.Blur.NORMAL));
+        for (Words one : words) if (one.high > 0) one.around(on, ground);
+        for (Words one : words) one.draw(on);
+        made.words = top;
+        made.wordsAt = new RectF(box.left, box.top, w - box.right, h - box.bottom);
     }
 
     /** A title of two parts ("Long ride · Zone 2") breaks between them, when it has to break. */
@@ -135,13 +192,12 @@ final class WidgetPainter {
                 ? new Words(title.replaceFirst(" · ", "\n"), wide, font(true, 0), size, Color.WHITE, lines) : whole;
     }
 
-    /** Lays the movement's picture into the widget's rounded corners. No bird flies through the words. */
-    private void art(Bitmap art, float left, float top, float height, float corner, List<Words> words) {
-        float wide = ART_W * height / ART_H;
+    /** Lays the movement's still picture into the widget's rounded corners. No bird flies through the words. */
+    private void art(Bitmap art, RectF at, float corner, List<Words> words) {
         BitmapShader shader = new BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
         Matrix place = new Matrix();
-        place.setScale(wide / art.getWidth(), height / art.getHeight());
-        place.postTranslate(left, top);
+        place.setScale(at.width() / art.getWidth(), at.height() / art.getHeight());
+        place.postTranslate(at.left, at.top);
         shader.setLocalMatrix(place);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         paint.setShader(shader);
@@ -150,10 +206,10 @@ final class WidgetPainter {
         away.setMaskFilter(new BlurMaskFilter(5, BlurMaskFilter.Blur.NORMAL));
         canvas.saveLayer(0, 0, w, h, null);
         canvas.save();
-        canvas.clipRect(Math.max(0, left), top, Math.min(w, left + wide), top + height);
+        canvas.clipRect(Math.max(0, at.left), at.top, Math.min(w, at.right), at.bottom);
         canvas.drawRoundRect(new RectF(0, 0, w, h), corner, corner, paint);
         canvas.restore();
-        for (Words one : words) canvas.drawRoundRect(new RectF(one.x - 4, one.y, one.x + one.wide + 5, one.y + one.high), 6, 6, away);
+        for (Words one : words) one.around(canvas, away);
         canvas.restore();
     }
 
@@ -176,13 +232,13 @@ final class WidgetPainter {
         float wide = pill.right - x - (small ? 6 : 20);
         if (small) {
             Words label = new Words(quick.optString("label"), wide, font(false, 600), 17, on, 1);
-            label.at(x, pill.centerY() - label.high / 2).draw();
+            label.at(x, pill.centerY() - label.high / 2).draw(canvas);
         } else {
             Words label = new Words(quick.optString("label"), wide, font(false, 600), 17, on, 1);
             Words sub = new Words(quick.optString("sub"), wide, font(false, 400), 14, on, 1);
             float at = pill.centerY() - (label.high + sub.high) / 2;
-            label.at(x, at).draw();
-            sub.at(x, at + label.high).draw();
+            label.at(x, at).draw(canvas);
+            sub.at(x, at + label.high).draw(canvas);
         }
         float centre = w - pad - inner / 2;
         canvas.drawCircle(centre, pill.centerY(), inner / 2, fill(colour("accentWeak", 0xFFF2E5FF)));
@@ -277,16 +333,21 @@ final class WidgetPainter {
             return this;
         }
 
-        void draw() {
-            canvas.save();
-            canvas.translate(x, y);
-            layout.draw(canvas);
-            canvas.restore();
+        void draw(Canvas on) {
+            on.save();
+            on.translate(x, y);
+            layout.draw(on);
+            on.restore();
+        }
+
+        /** The place around the words, with soft edges when the paint has a blur. */
+        void around(Canvas on, Paint paint) {
+            on.drawRoundRect(new RectF(x - 4, y, x + wide + 5, y + high), 6, 6, paint);
         }
     }
 
     private void centred(String text, RectF box, Typeface font, float size, int colour) {
         Words words = new Words(text, box.width() - 32, font, size, colour, 1);
-        words.at(box.centerX() - words.wide / 2, box.centerY() - words.high / 2).draw();
+        words.at(box.centerX() - words.wide / 2, box.centerY() - words.high / 2).draw(canvas);
     }
 }
