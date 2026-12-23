@@ -1,5 +1,5 @@
 // Training (redesign 2026-12-21, Today and the week in one page): the week as seven circles, the one next session
-// of any kind as a hero card with a moving picture of its sport (or what to do to get a plan), then the next two; what is
+// of any kind as a hero card with a moving picture of its sport (the user's own activity on a day without training, or what to do to get a plan), then the next two; what is
 // inside a session and the rest of the week fold open. The check-ins are chips in the coach's card (components/checkins.js).
 import { api } from '../api.js';
 import { getActive, elapsed } from '../active-session.js';
@@ -41,9 +41,11 @@ export async function init(root, params = []) {
     if (next) { nextDay = day; break; }
   }
   const doneToday = week.days[todayAt].sessions.filter((s) => s.detail && s.status === 'done').sort(byKind)[0];
-  const shown = next ?? doneToday ?? null;
+  // No training left today, but a class or a sport of the user's own: the card shows that, with nothing to start.
+  const own = nextDay?.today ? null : week.days[todayAt].sessions.find((s) => s.kind === 'other' && !s.detail && open(s));
+  const shown = own ?? next ?? doneToday ?? null;
   const isWorkout = shown?.detail === 'workout';
-  const detail = !shown ? null : isWorkout ? await api.getWorkout(shown.id) : await api.getSession(shown.id);
+  const detail = !shown?.detail ? null : isWorkout ? await api.getWorkout(shown.id) : await api.getSession(shown.id);
 
   // The week's count comes from the backend, so Training and Plan always say the same.
   const { done, total } = week.count;
@@ -139,6 +141,14 @@ export async function init(root, params = []) {
     say({ tag: 'This week', title: 'Nothing left this week',
       summary: 'No more sessions are planned for this week. Next week is planned on Sunday evening, or earlier if you ask for it.',
       link: ['See next week', '#/plan/1'] });
+  } else if (own) {
+    showPicture(scene(own));
+    const tagEl = $(root, '[data-region="next-tag"]');
+    tagEl.className = 'tag tag--other';
+    tagEl.textContent = 'Today';
+    fill(card, { meta: '', title: own.title, summary: [own.note, own.minutes && formatDuration(own.minutes)].filter(Boolean).join(' · ') });
+    start.hidden = true;
+    planButton.hidden = true;
   } else {
     const isDone = shown.status === 'done';
     showPicture(isDone ? 'done' : scene({ kind: shown.kind, sport: detail.sport, title: detail.title, exercises: detail.exercises }));
