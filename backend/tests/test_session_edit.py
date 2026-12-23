@@ -100,8 +100,11 @@ def test_each_exercise_says_what_load_it_takes(demo):
     body.append({"id": "barbell-squat", "sets": 3, "reps": 5})
     body.append({"id": "pull-ups", "sets": 3, "reps": 8})
     body.append({"id": "plank", "sets": 3, "seconds": 40})
-    out = {x["id"]: x["load"] for x in demo.put("/api/sessions/gym-full/plan", json={"exercises": body}).json()["exercises"]}
+    exercises = demo.put("/api/sessions/gym-full/plan", json={"exercises": body}).json()["exercises"]
+    out = {x["id"]: x["load"] for x in exercises}
     assert (out["barbell-squat"], out["pull-ups"], out["plank"]) == ("weight", "added", "none")
+    patterns = {x["id"]: x["pattern"] for x in exercises}  # what the picture on Training shows
+    assert (patterns["barbell-squat"], patterns["pull-ups"], patterns["plank"]) == ("squat", "pull_vertical", "core")
 
 
 def test_stretching_session_can_drop_a_stretch_but_not_take_a_gym_exercise(demo):

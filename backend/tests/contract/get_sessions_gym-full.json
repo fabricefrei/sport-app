@@ -44,6 +44,7 @@
       ],
       "logging": "weight_reps",
       "sides": "both",
+      "pattern": "squat",
       "load": "weight"
     },
     {
@@ -78,6 +79,7 @@
       ],
       "logging": "weight_reps",
       "sides": "both",
+      "pattern": "hinge",
       "load": "weight"
     },
     {
@@ -112,6 +114,7 @@
       ],
       "logging": "weight_reps",
       "sides": "both",
+      "pattern": "pull_horizontal",
       "load": "weight"
     },
     {
@@ -145,6 +148,7 @@
       ],
       "logging": "weight_reps",
       "sides": "both",
+      "pattern": "push_horizontal",
       "load": "weight"
     },
     {
@@ -180,6 +184,7 @@
       ],
       "logging": "weight_reps",
       "sides": "both",
+      "pattern": "core",
       "load": "added"
     },
     {
@@ -213,6 +218,7 @@
       ],
       "logging": "weight_reps",
       "sides": "both",
+      "pattern": "pull_horizontal",
       "load": "weight"
     }
   ]
