@@ -37,6 +37,8 @@ function openEditor(card, state) {
   const submit = $(root, '[data-region="bw-submit"]');
   const cancel = $(root, '[data-action="bw-cancel"]');
   let editing = null;
+  const yearsAgo = new Date().getFullYear() - 20; // the server takes nothing older
+  date.min = `${yearsAgo + 1}-01-01`;
 
   const reset = () => {
     editing = null;

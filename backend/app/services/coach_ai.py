@@ -295,6 +295,14 @@ PROPOSAL_KINDS = ("profile_proposal", "activity_proposal", "plan_proposal", "app
 PLANNING_NOW = ("Agreed. I am writing your program along these lines now; your week shows on Today and Plan in a minute "
                 "or two, the whole program under Me, Your program.")
 PROGRAM_SAVED = "Your program is saved. The rest of this week follows it, and so does every week until the review."
+PROGRAM_SAVED_NEXT = ("Your program is saved. This week stays as we changed it for once; from next week on every week "
+                      "follows the program until the review.")
+
+
+def _program_saved(db: Session, user: User) -> str:
+    from app.services import programs
+    this_week = clock.monday(clock.today()) in programs.agreed_weeks(db, user)
+    return PROGRAM_SAVED_NEXT if this_week else PROGRAM_SAVED
 
 
 def _pending(db: Session, user: User, kind: str) -> CoachMessage | None:
@@ -349,7 +357,9 @@ def _apply_plan(db: Session, user: User, msg: CoachMessage) -> dict[str, Any]:
     from app.services import planning
 
     try:
-        args = validate_args("propose_week_plan", msg.payload["args"])
+        # two fields the tool had until 2026-12-23: a card shown before may still carry them
+        old = {k: v for k, v in msg.payload["args"].items() if k not in ("understood", "focus_groups")}
+        args = validate_args("propose_week_plan", old)
         rows = planning.check_plan(db, user, args, clock.today())
     except (ToolArgumentError, ToolRejected) as e:
         raise ToolRejected(f"That plan no longer fits ({clean(str(e), 200)}). Ask the coach for a new one.") from e
@@ -476,7 +486,7 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
             if msg is None:
                 raise ToolRejected("There is no program the user has seen yet. Call with confirm=false, show it, and wait for the user.")
             programs.accept(db, user, msg)
-            return {"saved": True, "next": PROGRAM_SAVED}
+            return {"saved": True, "next": _program_saved(db, user)}
         shown.append({"program": programs.show(db, user, a)})
         return {"saved": False, "shown_to_user": True, "next": "Ask the user to check it and apply it."}
 
@@ -617,7 +627,7 @@ def resolve_proposal(db: Session, user: User, apply: bool) -> dict[str, Any]:
                 msg.payload = {**msg.payload, "status": "declined"}
                 db.commit()
                 return {"ok": False, "message": str(e)}
-            message = PROGRAM_SAVED
+            message = _program_saved(db, user)
         else:
             msg.payload = {**msg.payload, "status": "declined"}
             message = "Okay, your program stays as it is. Tell me what to change and I suggest it again."
@@ -684,9 +694,11 @@ def undo_proposal(db: Session, user: User) -> dict[str, Any]:
 
 
 def _ready_for_approach(db: Session, user: User) -> bool:
-    from app.services import planning
+    """The profile is enough to plan from and nothing is agreed or running yet. A program the user started or wrote
+    themselves is a choice too: the coach does not suggest another one over it."""
+    from app.services import planning, programs
     p = profile_svc.get_profile(db, user)
-    return bool(p and not p.approach and ai_on(db, user) and planning.ready(db, user))
+    return bool(p and not p.approach and programs.active(db, user) is None and ai_on(db, user) and planning.ready(db, user))
 
 
 # ---- next weights after a finished session -----------------------------------------------------

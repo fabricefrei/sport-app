@@ -26,6 +26,8 @@ class SessionGymIn(BaseModel):
 class FinishIn(BaseModel):
     durationSeconds: int | None = Field(default=None, ge=0, le=86400)
     feel: Feel | None = None
+    # Finish tapped without a connection: how long ago that was when it gets through
+    endedSecondsAgo: int = Field(default=0, ge=0, le=7 * 86400)
 
 
 class FeelIn(BaseModel):

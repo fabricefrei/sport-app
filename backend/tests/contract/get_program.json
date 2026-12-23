@@ -2,6 +2,7 @@
   "program": {
     "name": "Base and VO2max",
     "summary": "Health first: more VO2max, strength kept.",
+    "weekAgreed": false,
     "period": "7 Dec – 17 Jan",
     "startsOn": "2026-12-07",
     "endsOn": "2027-01-17",

@@ -7,7 +7,7 @@ from typing import Any
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.models import Activity, Exercise, GymMissingEquipment, Metric, PlannedSession, SessionResult, SetLog, User
+from app.models import Activity, Exercise, GymMissingEquipment, Metric, PlannedSession, PlanWeek, SessionResult, SetLog, User
 from app.ai.planner import ToolRejected
 from app.services import body_weight, clock, fmt, strength_progress
 from app.services.plan import NotFound, find_session, result_view
@@ -220,10 +220,34 @@ def _highlights(db: Session, user: User, s: PlannedSession, logs: list[SetLog]) 
     return out
 
 
-def finish(db: Session, user: User, slug: str, duration_seconds: int | None, feel: str | None) -> dict[str, Any]:
+def _put_on(db: Session, s: PlannedSession, day: dt.date) -> None:
+    s.date = day
+    s.week_id = db.scalar(select(PlanWeek.id).where(PlanWeek.user_id == s.user_id,
+                                                    PlanWeek.week_start == clock.monday(day)))
+
+
+def done_on(db: Session, s: PlannedSession, day: dt.date) -> None:
+    """The session is done: it stands on the day it was done, and `moved_from` keeps the day it was planned for."""
+    s.status = "done"
+    if s.date != day:
+        s.moved_from = s.date
+        _put_on(db, s, day)
+
+
+def open_again(db: Session, s: PlannedSession) -> None:
+    """Not done after all: back to the day it was planned for."""
+    s.status = "planned"
+    if s.moved_from is not None:
+        _put_on(db, s, s.moved_from)
+        s.moved_from = None
+
+
+def finish(db: Session, user: User, slug: str, duration_seconds: int | None, feel: str | None,
+           ended_seconds_ago: int = 0) -> dict[str, Any]:
+    """`ended_seconds_ago`: Finish was tapped without a connection and gets through only now."""
     s = find_session(db, user, slug)
     logs = _logs(db, user, s)
-    now = clock.now()
+    now = clock.now() - dt.timedelta(seconds=ended_seconds_ago)
     seconds = duration_seconds if duration_seconds is not None else s.minutes * 60
     result = db.scalar(select(SessionResult).where(SessionResult.user_id == user.id, SessionResult.session_id == s.id))
     if result is None:
@@ -238,7 +262,8 @@ def finish(db: Session, user: User, slug: str, duration_seconds: int | None, fee
     result.coach_note = ""  # written by the coach once the AI features exist
     if feel is not None:
         result.feel = feel
-    s.status = "done"
+    if s.status != "done":
+        done_on(db, s, clock.local(result.started_at).date())
     _record_activity(db, user, s, result.started_at, seconds, {
         **({"sets": len(logs), "volume_kg": round(result.volume)} if logs else {}), "duration_s": seconds})
     _record_e1rm(db, user, logs, now.date(), body)
@@ -304,7 +329,8 @@ def workout_done(db: Session, user: User, slug: str, minutes: int | None, distan
     if feel:
         metrics["feel"] = feel
     _record_activity(db, user, s, start, seconds, metrics, distance_km)
-    s.status = "done"
+    if s.status != "done":
+        done_on(db, s, min(s.date, clock.today()))  # ticked off later: it was done as planned; before its day: today
     db.commit()
 
 
@@ -317,7 +343,7 @@ def workout_undo(db: Session, user: User, slug: str) -> None:
     if act is None or recorded is not None:
         raise Conflict("This session has a recording, so it stays done.")
     db.delete(act)
-    s.status = "planned"
+    open_again(db, s)
     db.commit()
 
 
