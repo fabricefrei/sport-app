@@ -1,7 +1,7 @@
 .login { min-height: 80vh; display: flex; align-items: center; justify-content: center; }
 .login__card { width: 100%; max-width: 380px; gap: var(--s-4); }
 .login__brand { display: flex; align-items: center; gap: var(--s-2); }
-.login__brand svg { width: 32px; height: 32px; fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.login__brand img { width: 40px; height: 40px; }
 .login__switch { display: flex; }
 .login__switch button { flex: 1; min-height: 44px; font-size: var(--fs-md); }
 .login__error { color: var(--danger); font-size: var(--fs-sm); font-weight: 600; }

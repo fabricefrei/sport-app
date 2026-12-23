@@ -19,7 +19,7 @@
   color: var(--text); text-decoration: none;
   padding: 0 var(--s-2);
 }
-.brand__mark { width: 28px; height: 28px; fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.brand__mark { width: 32px; height: 32px; }
 
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav--secondary { padding-top: var(--s-4); border-top: 1px solid var(--line); }
