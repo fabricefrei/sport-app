@@ -1,8 +1,12 @@
 import { state } from './state.js';
+import { forgetAnswers, noteAnswers, sameAnswers } from './api.js';
+import { askForBehind, askForLinks } from './ahead.js';
+import { getActive } from './active-session.js';
 import { updateMiniSession } from './components/mini-session.js';
 import { openCoach } from './components/coach-card.js';
 import { selectTab } from './components/tab-bar.js';
 import { animates, changeTab, closeToCard, holdScreen, openedFrom, openFromCard, settled, withLoading } from './components/page-motion.js';
+import { warmMuscleMap } from './components/muscle-map.js';
 import { snapIsland } from './components/scroll-feel.js';
 import { alreadyShown, here, noteAddress, replaceAddress } from './back-stack.js';
 
@@ -120,6 +124,9 @@ let renderId = 0;
 const KEPT = new Set(['today', 'plan', 'progress', 'profile']);
 const scrolls = new Map(); // address of a detail screen -> where it was left, for coming back to it
 const kept = new Map(); // route key -> detached <main> of that screen
+// Lists that lead on to other screens: while such a screen lies on them they wait like a tab, so going back is instant.
+const STAYS = new Set(['exercises', 'program', 'sample-plans', 'sample-plan', 'activities']);
+const waits = (key) => Boolean(key) && (KEPT.has(key.split('/')[0]) || STAYS.has(key.split('/')[0]));
 const REVEAL_AFTER_MS = 350; // a screen seen for the first time shows half-filled after this, like before
 const DETAIL_AFTER_MS = 1500;
 const routeKey = (name, params) => [name, ...params].join('/');
@@ -162,7 +169,7 @@ function showView(next) {
   current.removeAttribute('id');
   next.id = 'view';
   current.replaceWith(next);
-  if (current.dataset.key && KEPT.has(current.dataset.key.split('/')[0])) kept.set(current.dataset.key, current);
+  if (waits(current.dataset.key) && (current.answers || KEPT.has(current.dataset.key.split('/')[0]))) kept.set(current.dataset.key, current);
   return current;
 }
 
@@ -194,11 +201,17 @@ const sameContent = (a, b) => content(a) === content(b);
 // Typing in a kept screen while its fresh copy loads: keep what is being typed in, skip the swap.
 const busyTyping = (view) => view.contains(document.activeElement) && document.activeElement.matches('input, textarea, select');
 
+// What a screen shows besides the server's answers.
+const circumstances = () => [new Date().toDateString(), getActive()?.id, state.aiMode, state.bodyMap, state.coachDrawings].join();
+// A screen that comes back is only built again when the server says something else than when it was built.
+const unchanged = async (view) => Boolean(view.answers) && view.madeIn === circumstances() && await sameAnswers(view.answers).catch(() => false);
+
 // `first`: nothing of this screen is in view yet, so it may show what it has and fill in the rest.
 async function buildInto(view, name, params, { first = false } = {}) {
   const module = await import(`./pages/${name}.js`);
   try {
-    await module.init(view, params, { first });
+    view.madeIn = circumstances();
+    view.answers = (await noteAnswers(() => module.init(view, params, { first }))).answers;
   } catch (error) {
     if (error?.status === 401) return false; // api.js already sent the user to the sign-in screen
     throw error;
@@ -227,6 +240,7 @@ async function render(event) {
     if (coachParams) openCoach(coachParams, { behind });
     return;
   }
+  if (!event?.isTrusted) forgetAnswers(); // asked for a fresh screen, not for another one
   const id = (renderId += 1);
   shownKey = '';
   const shell = document.getElementById('shell');
@@ -242,6 +256,9 @@ async function render(event) {
   if (leaving) scrolls.set(leaving.hash, window.scrollY);
   noteAddress(name === DEFAULT_ROUTE || route.bare ? 'bottom' : toTab && !coachParams ? 'tab' : 'page');
   let way = coachParams ? 'on' : updateTrail(name);
+  for (const waiting of kept.keys()) { // a list is no longer below the screen in view
+    if (!KEPT.has(waiting.split('/')[0]) && !trail.some((x) => routeKey(...Object.values(parseHashOf(x.hash))) === waiting)) kept.delete(waiting);
+  }
   if (leaving && openedFrom(leaving.hash) === here()) way = 'back';
   // The tab bar answers the tap at once.
   markActiveNav(name);
@@ -284,10 +301,20 @@ async function render(event) {
     if (!shown) afterShow(left);
     else snapIsland();
     openCoachOnce();
+    standsStill();
+  };
+  // The screen is there and nothing moves: ask for what comes next.
+  const standsStill = () => {
     shownKey = key;
+    const still = () => id === renderId;
+    settled().then(() => {
+      if (!still()) return;
+      if (KEPT.has(name)) askForLinks(document.getElementById('view'), still);
+      else if (trail.length > 1) askForBehind(trail.at(-2).hash, still);
+    });
   };
 
-  if (KEPT.has(name)) {
+  if (KEPT.has(name) || (kept.has(key) && way === 'back')) {
     const old = kept.get(key);
     const onScreen = document.getElementById('view').dataset.key === key; // a refresh of the screen in view
     if (old) {
@@ -295,6 +322,12 @@ async function render(event) {
       const left = showView(old);
       setupBack(old);
       afterShow(left);
+      if (event?.isTrusted && await unchanged(old)) {
+        if (id === renderId) { standsStill(); if (!prerendered) prerenderTabs(); }
+        return;
+      }
+      await settled(); // building takes the time that the way in needs
+      if (id !== renderId) return;
     } else if (onScreen) {
       shown = true;
       openCoachOnce();
@@ -328,7 +361,8 @@ async function render(event) {
       // Nothing new: the screen stays as it is.
       if (busyTyping(inView) || sameContent(next, inView)) {
         next.remove();
-        shownKey = key;
+        if (sameContent(next, inView)) Object.assign(inView, { answers: next.answers, madeIn: next.madeIn });
+        standsStill();
         if (!prerendered) prerenderTabs();
         return;
       }
@@ -338,15 +372,17 @@ async function render(event) {
     return;
   }
 
-  // Detail screens: built in place, as before. A kept tab in view is first set aside for its next visit.
+  // Detail screens: built in place, as before. A kept screen in view is first set aside for its next visit.
+  kept.delete(key);
   let view = document.getElementById('view');
-  if (view.dataset.key && KEPT.has(view.dataset.key.split('/')[0])) {
+  if (waits(view.dataset.key)) {
     showView(emptyView());
     view = document.getElementById('view');
   }
   const [html] = await Promise.all([loadHtml(name), ensureStylesheet(name)]);
   if (id !== renderId) return;
   view.dataset.key = key;
+  view.answers = null;
   view.classList.toggle('is-behind', Boolean(ghost)); // nothing of it may show through the old screen
   view.innerHTML = html;
   // A screen that takes long shows half-filled after a while, like before, instead of hiding behind the old one.
@@ -364,10 +400,10 @@ async function render(event) {
 
 // After the first tab is on screen, build the other tabs out of sight one after the other, so that switching to
 // them is instant from the start. Stops as soon as the user navigates.
-let prerendered = false;
+const idle = () => new Promise((resolve) => (window.requestIdleCallback ?? setTimeout)(resolve, { timeout: 1500 }));
+let prerendered = false; // done, or on its way; set back when the user went on before the last tab
 async function prerenderTabs() {
   prerendered = true;
-  const idle = () => new Promise((resolve) => (window.requestIdleCallback ?? setTimeout)(resolve, { timeout: 1500 }));
   for (const name of KEPT) {
     await idle();
     const startedAt = renderId;
@@ -376,11 +412,11 @@ async function prerenderTabs() {
     if (state.aiMode === 'manual' && AI_ONLY.has(name)) continue;
     try {
       const [html] = await Promise.all([loadHtml(name), ensureStylesheet(name)]);
-      if (renderId !== startedAt) return;
+      if (renderId !== startedAt) { prerendered = false; return; }
       const view = pendingView(key);
       view.innerHTML = html;
       const ok = await buildInto(view, name, []);
-      if (renderId !== startedAt || !ok || !view.isConnected) { view.remove(); return; }
+      if (renderId !== startedAt || !ok || !view.isConnected) { view.remove(); prerendered = false; return; }
       view.remove();
       view.classList.remove('view--pending');
       view.removeAttribute('aria-hidden');
@@ -392,8 +428,18 @@ async function prerenderTabs() {
   }
 }
 
+// The files of all screens, once after the start and one after the other: opening one then only waits for its data.
+export async function warmScreens() {
+  warmMuscleMap();
+  for (const name of Object.keys(ROUTES)) {
+    if (name === 'coach') continue; // the coach's card loads its own (components/coach-card.js)
+    await idle();
+    try { await Promise.all([loadHtml(name), import(`./pages/${name}.js`), ensureStylesheet(name)]); } catch { return; }
+  }
+}
+
 export function startRouter() {
-  window.addEventListener('hashchange', (event) => { if (!alreadyShown(event)) render(); });
+  window.addEventListener('hashchange', (event) => { if (!alreadyShown(event)) render(event); });
   // Something changed the data behind the open page (a check-in in the coach's card): build it again; a kept tab
   // on screen is swapped in place without scrolling.
   window.addEventListener('sport:refresh', () => render());

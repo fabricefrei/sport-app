@@ -25,8 +25,8 @@ const position = () => (spring.x - centre(0)) / (centre(1) - centre(0)); // in t
 
 function paint() {
   sp += (Math.min(1, Math.abs(spring.v) / SPEED) - sp) * 0.35;
-  nav.style.setProperty('--cx', `${spring.x}px`);
-  nav.style.setProperty('--sp', sp.toFixed(3));
+  drop.style.setProperty('--cx', `${spring.x}px`);
+  drop.style.setProperty('--sp', sp.toFixed(3));
   // The icon nearest to the drop turns white, so it reads well on the gradient while the drop moves.
   let near = 0;
   let best = Infinity;

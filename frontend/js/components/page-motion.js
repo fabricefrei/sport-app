@@ -1,13 +1,17 @@
-// How screens change. Between tabs one page fades into the other (changeTab). How a detail screen opens (owner's pick of 2026-12-22, "card becomes page"): the tapped card or row grows into the
-// screen, and going back shrinks it into the card again. The old screen stays in view, untouched, until the new one
-// is ready (a thin line runs along the top if that takes a moment). Links outside a card fade softly. Phones only;
-// with reduced motion screens just change.
+// How screens change, the same everywhere (2026-12-23):
+// - From one tab to another, or without a place to come from: one page fades into the other where it stands.
+// - Opening a screen from a card, a row or a button (owner's pick of 2026-12-22, "card becomes page"): what was tapped
+//   grows into the page. Going back, also with the phone's back, shrinks the page into it again.
+// Only transforms and opacity move, so the phone's graphics chip does it alone and nothing the page still works on can
+// make it stutter. The old screen stays in view, untouched, until the new one is ready (a thin line runs along the top
+// if that takes a moment). Phones only; with reduced motion screens just change.
 import { clearScrub, tabParts } from './tab-scrub.js';
 
 const phone = matchMedia('(max-width: 820px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const FROM = '.timeline__session, .fold-link, .goals__tile, .goals__past-item, a.card, .card--link, .list__item, .more-list a';
-const RADIUS = 24;
+const OPEN = { duration: 320, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' };
+const CLOSE = { duration: 260, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' };
 const LINE_AFTER_MS = 200;
 
 const opened = new Map(); // address of a screen -> the card it was opened from and the screen that card is on
@@ -23,8 +27,9 @@ export const animates = () => phone.matches && !still.matches;
 export function initPageMotion() {
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href^="#/"]');
-    const card = link?.closest(FROM);
-    tapped = card ? { hash: link.getAttribute('href'), box: card.getBoundingClientRect(), at: performance.now() } : null;
+    const from = link?.closest(FROM) ?? link;
+    tapped = from && !from.matches('.nav__link, [data-back], .back-link')
+      ? { hash: link.getAttribute('href'), box: from.getBoundingClientRect(), at: performance.now() } : null;
   }, true);
 }
 
@@ -59,8 +64,17 @@ export async function withLoading(job) {
   try { return await job(); } finally { clearTimeout(timer); showLoading(false); }
 }
 
-const inset = (box, w, h) => `inset(${Math.max(0, box.top)}px ${Math.max(0, w - box.right)}px ${Math.max(0, h - box.bottom)}px ${Math.max(0, box.left)}px round ${RADIUS}px)`;
-const run = (animation, after) => { running = animation.finished.then(after, after); };
+const run = (animations, after) => { running = Promise.allSettled(animations.map((x) => x.finished)).then(after); };
+
+// The empty page that grows out of what was tapped, or shrinks back into it: one plain surface under the content.
+function surface(box, steps, timing) {
+  const el = document.createElement('div');
+  el.className = 'view-surface';
+  el.setAttribute('aria-hidden', 'true');
+  document.body.append(el);
+  const small = `translate(${box.left}px, ${box.top}px) scale(${box.width / innerWidth}, ${box.height / innerHeight})`;
+  return { el, animation: el.animate(steps(small), { ...timing, fill: 'both' }) };
+}
 
 // From one tab to another, as in the Claude app (the owner, 2026-12-22): the old page fades away and the new one fades in
 // where it stands; the island at the top stays. After sliding along the tab bar the old page is gone already
@@ -80,46 +94,40 @@ export function changeTab(screen, top) {
   running = Promise.allSettled(all);
 }
 
-// The new screen is in place under the ghost: open it from the tapped card, or fade the ghost away.
+// The new screen is in place under the ghost: open it from what was tapped, or fade over.
 export function openFromCard(ghost, hash, behind) {
   if (!ghost?.isConnected) return;
-  const view = document.getElementById('view');
-  const from = tapped && tapped.hash === hash && performance.now() - tapped.at < 8000 ? tapped.box : null;
+  const from = tapped && tapped.hash === hash && tapped.box.width && performance.now() - tapped.at < 8000 ? tapped.box : null;
   tapped = null;
   if (!from) { fade(ghost); return; }
   opened.set(hash, { box: from, from: behind });
-  const w = innerWidth;
-  const h = Math.max(view.offsetHeight, innerHeight);
-  const rest = h - innerHeight; // what is below the screen's edge does not need to move
+  const view = document.getElementById('view');
   ghost.classList.add('is-under');
-  view.classList.add('is-opening');
-  const card = { top: from.top, right: from.right, bottom: from.bottom + rest, left: from.left };
-  run(view.animate([
-    { clipPath: inset({ ...card, bottom: from.bottom }, w, h), opacity: 0.4 },
-    { opacity: 1, offset: 0.35 },
-    { clipPath: `inset(0px 0px ${rest}px 0px round 0px)`, opacity: 1 },
-  ], { duration: 400, easing: 'cubic-bezier(0.3, 0.9, 0.3, 1)' }), () => { view.classList.remove('is-opening'); ghost.remove(); });
+  view.classList.add('is-moving');
+  const { el, animation } = surface(from, (small) => [{ transform: small, opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: 'none', opacity: 1 }], OPEN);
+  run([animation,
+    ghost.animate([{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0 }], { duration: OPEN.duration, fill: 'forwards' }),
+    view.animate([{ opacity: 0 }, { opacity: 0, offset: 0.2 }, { opacity: 1, offset: 0.65 }, { opacity: 1 }], { duration: OPEN.duration, fill: 'backwards' }),
+  ], () => { view.classList.remove('is-moving'); ghost.remove(); el.remove(); });
 }
 
-// Back: the screen that is left (the ghost) shrinks into the card it came from.
+// Back: the screen that is left (the ghost) shrinks into what it came from.
 export function closeToCard(ghost, hash) {
   if (!ghost?.isConnected) return;
   const to = opened.get(hash)?.box;
   opened.delete(hash);
   if (!to) { fade(ghost); return; }
-  run(ghost.animate([
-    { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
-    { opacity: 1, offset: 0.55 },
-    { clipPath: inset(to, innerWidth, innerHeight), opacity: 0 },
-  ], { duration: 320, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }), () => ghost.remove());
+  const { el, animation } = surface(to, (small) => [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: small, opacity: 0 }], CLOSE);
+  ghost.classList.add('is-leaving');
+  run([animation, ghost.animate([{ opacity: 1 }, { opacity: 0, offset: 0.35 }, { opacity: 0 }], { duration: CLOSE.duration, fill: 'forwards' })],
+    () => { ghost.remove(); el.remove(); });
 }
 
-// No card to grow from: the old screen fades quickly, the new one comes up behind it, so the two never read as one.
+// No place to grow from: the old screen fades away and the new one comes where it stands, as between two tabs.
 function fade(ghost) {
   const view = document.getElementById('view');
   view.classList.add('is-moving');
-  run(view.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
-    { duration: 280, delay: 60, fill: 'backwards', easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }),
-    () => { view.classList.remove('is-moving'); ghost.remove(); });
-  ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: 'ease-out', fill: 'forwards' });
+  run([view.animate([{ opacity: 0 }, { opacity: 1 }], { ...TAB_IN, delay: 80 }),
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], TAB_OUT)],
+  () => { view.classList.remove('is-moving'); ghost.remove(); });
 }

@@ -24,8 +24,7 @@ const byKind = (x, y) => (KIND_ORDER[x.kind] ?? 3) - (KIND_ORDER[y.kind] ?? 3);
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
 export async function init(root, params = []) {
-  const [week] = await Promise.all([api.getWeek(), loadWeekTemplates()]);
-  const nextWeek = week.planned ? await api.getWeek(1).catch(() => null) : null;
+  const [week, nextWeek] = await Promise.all([api.getWeek(), api.getWeek(1).catch(() => null), loadWeekTemplates()]);
   const card = $(root, '.focus__next');
   const start = $(root, '[data-region="start"]');
   const look = $(root, '[data-region="look"]');

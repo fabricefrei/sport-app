@@ -195,13 +195,15 @@ function seal(s, t, up) {
 
 // ---- the picture
 
+const newCanvas = () => (globalThis.document ? document.createElement('canvas') : new OffscreenCanvas(1, 1)); // in a worker there is no document
+
 // Paints one picture after the other of the same movement: { c, W, H, x, ground, k, scale, colours, info, still, clock }.
 export function painter() {
   let nest = null; let sheet = null; // the finished circle is kept, painting it is the most work
   const layCircle = (s, share) => {
     const key = `${s.colours.partner} ${s.scale}`;
     if (sheet?.key !== key || !sheet.done) {
-      const canvas = sheet?.canvas ?? document.createElement('canvas'); const scale = Math.min(2, s.scale);
+      const canvas = sheet?.canvas ?? newCanvas(); const scale = Math.min(2, s.scale);
       canvas.width = Math.round(s.W * scale); canvas.height = Math.round(s.H * scale);
       const c = canvas.getContext('2d'); c.scale(scale, scale); paintCircle(c, s, share);
       sheet = { canvas, key, done: share >= 1 };
