@@ -49,6 +49,9 @@ export async function init(root) {
         stage.workouts.map((w) => ({ title: w.title, meta: `${w.day} · ${formatDuration(w.minutes)}` })));
     });
 
+  fill(root, { swiss: program.recommendation.value });
+  renderList($(root, '[data-region="swiss-lines"]'), 'tpl-program-line', program.recommendation.lines.map((text) => ({ text })));
+
   $(root, '[data-region="exceptions-box"]').hidden = !program.exceptions.length;
   renderList($(root, '[data-region="exceptions"]'), 'tpl-program-exception', program.exceptions);
 }

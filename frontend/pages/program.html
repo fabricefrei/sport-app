@@ -11,8 +11,9 @@
   </header>
 
   <section class="card stack" data-region="empty" hidden>
-    <p>No program yet. <span data-ai>Plan with the coach: once you agree how your week should look, it writes the program for the next weeks. Or </span>write it yourself: a normal week that repeats for a few weeks.</p>
+    <p>No program yet.</p>
     <a class="btn btn--primary" href="#/coach/start" data-ai>Start with the coach</a>
+    <a class="btn" href="#/sample-plans">Choose a sample plan</a>
     <a class="btn" href="#/program-edit">Write it yourself</a>
   </section>
 
@@ -57,6 +58,11 @@
           <ul class="program__exceptions" data-region="exceptions"></ul>
         </div>
       </details>
+      <details class="fold">
+        <summary><span class="fold__title">Swiss recommendation</span><span class="fold__value" data-field="swiss"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="fold__body program__later" data-region="swiss-lines"></div>
+      </details>
+      <a class="fold-link" href="#/sample-plans"><span class="fold__title">Sample plans</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
     </section>
     <div class="row">
       <a class="btn" data-region="change" data-ai href="#/coach">Change with coach</a>
@@ -109,6 +115,8 @@
     <span class="program__row"><span data-field="title"></span><span class="card__meta" data-field="meta"></span></span>
   </li>
 </template>
+
+<template id="tpl-program-line"><p data-field="text"></p></template>
 
 <template id="tpl-program-text">
   <li data-field="text"></li>

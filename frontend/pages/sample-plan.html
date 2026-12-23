@@ -1,0 +1,87 @@
+<!-- One sample plan: what it is and Start on top, the example week, then the reasons folded. -->
+<section class="page splan">
+  <header class="page__header">
+    <div>
+      <a class="back-link back-link--phone" href="#/sample-plans" data-back>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span data-back-label>Sample plans</span>
+      </a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 class="hero__title" data-field="name"></h1>
+    <p data-field="who"></p>
+    <dl class="splan__facts" data-region="facts"></dl>
+    <button class="btn btn--primary" type="button" data-action="start">Start this plan</button>
+  </section>
+
+  <div class="segmented segmented--block" role="group" aria-label="Variant" data-region="variants" hidden></div>
+  <div class="segmented segmented--block" role="group" aria-label="Weeks" data-region="stages" hidden></div>
+  <div class="splan__weeks" role="group" aria-label="Weeks" data-region="many-stages" hidden></div>
+
+  <section class="card folds" data-region="days"></section>
+
+  <section class="card folds" data-region="texts"></section>
+</section>
+
+<template id="tpl-splan-fact"><div><dt data-field="label"></dt><dd data-field="value"></dd></div></template>
+<template id="tpl-splan-choice"><button type="button" data-field="name"></button></template>
+
+<template id="tpl-splan-day">
+  <details class="fold">
+    <summary>
+      <span class="fold__title" data-field="title"></span><span class="fold__value" data-field="value"></span>
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    </summary>
+    <div class="fold__body"><ul class="splan__list" data-region="items"></ul></div>
+  </details>
+</template>
+
+<template id="tpl-splan-item">
+  <li><a data-field="name"></a><span class="card__meta" data-field="dose"></span></li>
+</template>
+
+<template id="tpl-splan-text">
+  <details class="fold">
+    <summary>
+      <span class="fold__title" data-field="title"></span><span class="fold__value" data-field="value"></span>
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    </summary>
+    <div class="fold__body" data-region="body"></div>
+  </details>
+</template>
+
+<template id="tpl-splan-start">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Start this plan">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header"><h2 data-field="name"></h2>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="splan__field">
+      <span class="field__label" data-field="daysLabel"></span>
+      <ul class="splan__days" data-region="start-days"></ul>
+    </div>
+    <div class="splan__field" data-region="sport-field" hidden>
+      <span class="field__label">Sport</span>
+      <div class="row" role="group" aria-label="Sport" data-region="sports"></div>
+    </div>
+    <div class="splan__line">
+      <span class="field__label">Weeks</span>
+      <div class="stepper" data-region="weeks">
+        <button class="stepper__btn" type="button" data-step="-1">−</button>
+        <output class="stepper__value"></output>
+        <button class="stepper__btn" type="button" data-step="1">+</button>
+      </div>
+    </div>
+    <div class="splan__field" data-region="keep-field" hidden>
+      <span class="field__label">Your program now</span>
+      <div class="segmented segmented--block" role="group" aria-label="Your program now" data-region="keep"></div>
+    </div>
+    <button class="btn btn--primary btn--block" type="button" data-action="go">Start</button>
+  </div>
+</template>
+
+<template id="tpl-splan-start-day">
+  <li><button class="splan__day" type="button" aria-pressed="false" data-field="letter"></button></li>
+</template>
+<template id="tpl-splan-sport"><button class="chip" type="button" data-field="name"></button></template>
