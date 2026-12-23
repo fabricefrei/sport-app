@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What shows under the finger on a button of a widget: the button itself is part of the picture. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40808080">
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <corners android:radius="40dp" />
+            <solid android:color="#FFFFFF" />
+        </shape>
+    </item>
+</ripple>

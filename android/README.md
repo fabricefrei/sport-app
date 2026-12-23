@@ -12,9 +12,23 @@ What the shell adds over the browser:
 - The FIT upload under Activities opens the phone's file picker.
 - Workouts from Health Connect (Android 14 or newer), read only and only after you allow it: Settings ›
   Connections › Health Connect. The app reads them while it is open and sends new ones to your server.
+- Two home screen widgets, **Today** (today's training with its picture; small, square and large, the large one
+  with a start button) and **Quick start** (start today's session, open the coach). See below.
 - Links to other sites open in the browser; the back button goes back inside the app.
 - When the server cannot be reached (Tailscale off, NAS down) it says so, with Try again and a way to change
   the address.
+
+## Home screen widgets
+
+Hold a finger on the empty home screen › Widgets › Sport, after the app was opened once. The web app hands the
+widgets everything they show while it is open (`frontend/js/phone-widgets.js`): the next 14 days, the theme's
+colours, the running session and a still picture of each movement. So they turn to the next day by themselves and
+work without a connection. About every half hour, the shortest time Android allows, they also ask the server for
+the days (`GET /api/widget`, with the web app's sign-in). Signing out empties them.
+
+Both are drawn as pictures (`WidgetPainter.java`), because Android widgets cannot use the app's fonts; the taps lie
+over them (`res/layout/widget_*.xml`). The fonts in `assets/fonts/` are the web app's (`frontend/assets/fonts`, SIL Open
+Font License) saved as TrueType: a theme with a new font needs its file there too, else the phone's font is used.
 
 ## Getting the APK
 

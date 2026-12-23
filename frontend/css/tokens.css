@@ -93,6 +93,8 @@
   --gap-section: 28px;
   --hero-from: #D0E7BF;
   --hero-to: #F3ECB5;
+  /* The Android app's home screen widget (js/phone-widgets.js): its ground and the brush's circle, like the app icon */
+  --widget-from: #6E8A12; --widget-to: #2B4D00; --widget-ring: #ED575A;
 
   /* Windows (components/sheet.js): in with a small overshoot, out quicker */
   --ease-in-window: cubic-bezier(0.3, 1.22, 0.45, 1);

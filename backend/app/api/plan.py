@@ -6,7 +6,7 @@ from app.api.deps import CurrentUser, DbDep
 from app.schemas.training import OwnProgramIn, FeelIn, FinishIn, PlanIn, SessionEditIn, SessionGymIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
 from app.services import clock, coach_ai, exercises, planning, programs
 from app.services import plan as svc
-from app.services import training
+from app.services import training, widget
 
 router = APIRouter(tags=["plan"])
 
@@ -14,6 +14,12 @@ router = APIRouter(tags=["plan"])
 @router.get("/plan/week")
 def get_week(db: DbDep, user: CurrentUser, offset: int = 0):
     return svc.week_view(db, user, offset)
+
+
+@router.get("/widget")
+def get_widget(db: DbDep, user: CurrentUser):
+    """The next days as the Android app's home screen widgets show them."""
+    return widget.view(db, user)
 
 
 @router.post("/plan/generate", status_code=202)

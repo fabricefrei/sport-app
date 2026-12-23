@@ -195,6 +195,7 @@ sport-app/
 │   │   ├── ahead.js              Asks for a screen's data before it is opened
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
+│   │   ├── phone-widgets.js      What the Android app's home screen widgets show (days, colours, pictures)
 │   │   ├── keyboard.js           Visible screen height and whether the phone keyboard is open
 │   │   ├── components/           Reusable UI: sheet, back, page-motion, segmented, coach-card, tab-bar, tab-scrub, week, checkins, toast, muscle-map, line-figure, exercise-visual, exercise-thumb, mini-session, gym-list, number-pad, rest-timer, swap-sheet, named-map, sport-art (the moving picture on Training; its movements, the words that choose one and the brush are in sport-art/), lines, swipe-row, add-activity, plan-job, stepper
 │   │   ├── pages/                One module per page, same names as pages/; exports init()
@@ -362,7 +363,7 @@ An update is then `docker compose up -d` (or Up in a compose GUI).
 
 ### Android app
 
-Besides the web app in the browser, there is an Android app: a shell that opens the same web app from your server, with its own icon, full screen and the theme's colours in the phone's bars. Install https://github.com/fabricefrei/sport-app/releases/download/android/sport-app.apk on the phone and type your server address on first start. How it is built and signed: [android/README.md](android/README.md).
+Besides the web app in the browser, there is an Android app: a shell that opens the same web app from your server, with its own icon, full screen and the theme's colours in the phone's bars. Install https://github.com/fabricefrei/sport-app/releases/download/android/sport-app.apk on the phone and type your server address on first start. It has two home screen widgets: Today (today's training, in the colours of your bird) and Quick start (start the session or open the coach). How it is built and signed: [android/README.md](android/README.md).
 
 ## Licence
 

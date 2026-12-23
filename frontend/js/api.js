@@ -192,6 +192,8 @@ export const api = {
 
   // Plan, sessions and workouts
   // offset 0 = this week, 1 = next week, -1 = last week. Carries planned, stale, canPlan, setupDone and job.
+  // Not through get(): it belongs to no screen (js/phone-widgets.js).
+  getWidget: async () => JSON.parse(await ask('GET', '/widget')),
   getWeek: (offset = 0) => get(`/plan/week${offset ? `?offset=${offset}` : ''}`),
   // The coach plans 'this' week (from today) or the 'next' one, in the background. Returns the job;
   // poll getPlanJob until status is 'done' or 'error'.

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.health.connect.HealthConnectManager;
@@ -37,8 +38,10 @@ import java.util.concurrent.Executors;
  */
 public class MainActivity extends Activity {
 
-    private static final String PREFS = "shell";
-    private static final String KEY_SERVER = "server";
+    static final String PREFS = "shell";
+    static final String KEY_SERVER = "server";
+    /** A tap on a widget: the screen of the web app stands in the data ("sport:#/preview/12"). */
+    static final String ACTION_SCREEN = "io.github.fabricefrei.sportapp.SCREEN";
     private static final String KEY_BAR = "barColour";
     private static final String SETUP_PAGE = "file:///android_asset/setup.html";
     private static final int PICK_FILE = 1;
@@ -50,6 +53,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> pendingFiles;
     private HealthReader health; // null before Android 14
     private String pendingHealth; // the page's call that waits for the permission screen
+    private boolean webAppShown; // a page of the server has loaded, not the setup page or an error
     private final ExecutorService background = Executors.newSingleThreadExecutor();
 
     @Override
@@ -82,7 +86,28 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new ShellChrome());
 
         if (savedInstanceState != null && web.restoreState(savedInstanceState) != null) return;
-        openStart();
+        openStart(screenOf(getIntent()));
+    }
+
+    /** The app is open already and a widget was tapped: the web app changes its screen, nothing loads anew. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String screen = screenOf(intent);
+        if (screen == null) return;
+        if (webAppShown) web.evaluateJavascript("location.hash = " + JSONObject.quote(screen), null);
+        else openStart(screen);
+    }
+
+    /**
+     * The screen a widget asks for, or null. An app opened again from the list of recent apps gets its first intent once
+     * more: then it must not start a session again. Other apps may send this too, so only an address inside the web app counts.
+     */
+    static String screenOf(Intent intent) {
+        if (intent == null || !ACTION_SCREEN.equals(intent.getAction()) || intent.getData() == null) return null;
+        if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return null;
+        String screen = intent.getData().getSchemeSpecificPart();
+        return screen != null && screen.matches("#/[A-Za-z0-9/_.-]{1,200}") ? screen : null;
     }
 
     private String versionName() {
@@ -93,9 +118,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void openStart() {
+    private void openStart(String screen) {
         String server = server();
-        web.loadUrl(server == null ? SETUP_PAGE : server + "/");
+        web.loadUrl(server == null ? SETUP_PAGE : server + "/" + (screen == null ? "" : screen));
     }
 
     private String server() {
@@ -176,6 +201,10 @@ public class MainActivity extends Activity {
         public boolean saveServer(String typed) {
             String server = normalise(typed);
             if (server == null) return false;
+            if (!server.equals(server())) SportWidget.later(() -> {
+                WidgetData.clear(getApplicationContext());
+                SportWidget.showAll(getApplicationContext());
+            });
             prefs.edit().putString(KEY_SERVER, server).apply();
             runOnUiThread(() -> {
                 web.clearHistory();
@@ -186,7 +215,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void retry() {
-            runOnUiThread(MainActivity.this::openStart);
+            runOnUiThread(() -> openStart(null));
         }
 
         @JavascriptInterface
@@ -200,6 +229,30 @@ public class MainActivity extends Activity {
             }
         }
 
+        // The home screen widgets (js/phone-widgets.js): what they show, and the pictures of the movements.
+
+        @JavascriptInterface
+        public void setWidgets(String json) {
+            forServerPage(() -> SportWidget.later(() -> {
+                WidgetData.save(getApplicationContext(), json);
+                SportWidget.showAll(getApplicationContext());
+            }));
+        }
+
+        /** Which pictures the phone has: { name: tag }. */
+        @JavascriptInterface
+        public String widgetPictures() {
+            return WidgetData.pictures(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void setWidgetPicture(String name, String tag, String base64) {
+            forServerPage(() -> SportWidget.later(() -> {
+                boolean shown = WidgetData.savePicture(getApplicationContext(), name, tag, base64);
+                if (shown) SportWidget.showAll(getApplicationContext());
+            }));
+        }
+
         // Health Connect (js/components/health-sync.js). Each call is answered later through
         // window.sportHealthReply(call, { value } or { error }).
 
@@ -210,13 +263,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void healthGranted(String call) {
-            forServerPage(() -> answer(call, () -> health.granted()));
+            forHealth(() -> answer(call, () -> health.granted()));
         }
 
         /** Shows Android's permission screen. After two refusals Android answers no without showing it. */
         @JavascriptInterface
         public void healthAsk(String call) {
-            forServerPage(() -> {
+            forHealth(() -> {
                 pendingHealth = call;
                 requestPermissions(HealthReader.PERMISSIONS, ASK_HEALTH);
             });
@@ -224,18 +277,18 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void healthList(String call) {
-            forServerPage(() -> answer(call, () -> health.list()));
+            forHealth(() -> answer(call, () -> health.list()));
         }
 
         @JavascriptInterface
         public void healthDetails(String call, String id) {
-            forServerPage(() -> answer(call, () -> health.details(id)));
+            forHealth(() -> answer(call, () -> health.details(id)));
         }
 
         /** This app's page in the phone's Health Connect settings. */
         @JavascriptInterface
         public void healthSettings() {
-            forServerPage(() -> {
+            forHealth(() -> {
                 try {
                     startActivity(new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
                             .putExtra(Intent.EXTRA_PACKAGE_NAME, getPackageName()));
@@ -246,14 +299,18 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Runs a health call of the page, but only for a page of the user's own server. */
+    /** Runs what the page asks for, but only for a page of the user's own server. */
     private void forServerPage(Runnable call) {
         runOnUiThread(() -> {
             if (isDestroyed()) return;
             String url = web.getUrl();
-            if (health == null || url == null || url.startsWith("file:") || !belongsToApp(Uri.parse(url))) return;
+            if (url == null || url.startsWith("file:") || !belongsToApp(Uri.parse(url))) return;
             call.run();
         });
+    }
+
+    private void forHealth(Runnable call) {
+        if (health != null) forServerPage(call);
     }
 
     private interface HealthCall {
@@ -307,7 +364,13 @@ public class MainActivity extends Activity {
         }
 
         @Override
+        public void onPageStarted(WebView view, String url, Bitmap favicon) {
+            webAppShown = false;
+        }
+
+        @Override
         public void onPageFinished(WebView view, String url) {
+            webAppShown = url != null && !url.startsWith("file:") && belongsToApp(Uri.parse(url));
             CookieManager.getInstance().flush();
         }
     }
