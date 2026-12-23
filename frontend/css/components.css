@@ -671,32 +671,5 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .steps__mark .icon { width: 16px; height: 16px; }
 .steps__mark .btn__spin { width: 14px; height: 14px; color: var(--accent); }
 
-/* The moving picture of the session's sport (js/components/sport-art.js): drawn in the theme's colour, at night darker. */
-.sport-art { display: block; width: 100%; height: 100%; --art-ink: color-mix(in srgb, var(--accent) 34%, #140d28); --art-skin: color-mix(in srgb, var(--accent) 52%, #fff); }
-.sport-art__sun { fill: color-mix(in srgb, var(--surface) 62%, transparent); }
-.sport-art--low .sport-art__sun { fill: color-mix(in srgb, #ffc9a3 72%, transparent); }
-.sport-art--night .sport-art__sun, .sport-art__stars { fill: #fff8e6; }
-.sport-art__clouds { fill: color-mix(in srgb, #fff 55%, transparent); }
-.sport-art__far { fill: color-mix(in srgb, var(--accent) 12%, var(--hero-to)); }
-.sport-art__near { fill: color-mix(in srgb, var(--accent) 21%, var(--hero-to)); }
-.sport-art__trees, .sport-art__rack { fill: color-mix(in srgb, var(--accent) 38%, var(--hero-to)); }
-.sport-art__kit { fill: color-mix(in srgb, var(--accent) 50%, var(--hero-to)); }
-.sport-art__ground { fill: color-mix(in srgb, var(--accent) 30%, var(--hero-to)); }
-.sport-art__mat { fill: var(--accent); }
-.sport-art__skin, .sport-art__over { fill: var(--art-skin); }
-.sport-art__shirt, .sport-art__sleeve, .sport-art__helmet { fill: var(--accent); }
-.sport-art__shorts, .sport-art__shoe, .sport-art__hair { fill: var(--art-ink); }
-.sport-art__over { stroke: var(--accent); stroke-width: 1.6; paint-order: stroke; }
-.sport-art__back { fill: color-mix(in srgb, var(--art-skin) 72%, var(--accent)); }
-.sport-art__backWear, .sport-art__backShoe { fill: color-mix(in srgb, var(--art-ink) 74%, var(--accent)); }
-.sport-art__extra { fill: var(--text); }
-.sport-art__lines { fill: none; stroke: var(--text); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.sport-art__thin { stroke: var(--text); stroke-width: 0.7; opacity: 0.45; }
-.sport-art--night .sport-art__far { fill: color-mix(in srgb, var(--accent) 44%, var(--hero-to)); }
-.sport-art--night .sport-art__near { fill: color-mix(in srgb, var(--accent) 54%, var(--hero-to)); }
-.sport-art--night .sport-art__ground { fill: color-mix(in srgb, var(--accent) 64%, var(--hero-to)); }
-.sport-art--night :is(.sport-art__trees, .sport-art__rack, .sport-art__kit) { fill: color-mix(in srgb, var(--accent) 82%, #140d28); }
-.sport-art--night .sport-art__clouds { opacity: 0.4; }
-.sport-art--night .sport-art__extra { fill: #efeaff; }
-.sport-art--night :is(.sport-art__lines, .sport-art__thin) { stroke: #efeaff; }
-.sport-art--night { background: linear-gradient(color-mix(in srgb, var(--accent) 62%, #140d28), transparent 88%); }
+/* The moving picture of the session's sport (js/components/sport-art.js), a canvas in the theme's colours. */
+.sport-art { display: block; width: 100%; height: 100%; }
