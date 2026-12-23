@@ -36,6 +36,10 @@ async function readableDetail(res) {
   return text || res.statusText;
 }
 
+// `sport:changed` on window: something was saved, so tabs built before show old numbers (js/router.js).
+const CHANGES_NOTHING = new Set(['/coach/messages', '/ai/providers/test', '/integrations/health/wanted']);
+export const sayChanged = () => window.dispatchEvent(new Event('sport:changed'));
+
 async function request(method, path, body, signal) {
   try {
     const text = await ask(method, path, body, signal);
@@ -55,6 +59,7 @@ async function ask(method, path, body, signal) {
   });
   if (res.status === 401 && !location.hash.startsWith('#/login')) location.hash = '#/login';
   if (!res.ok) throw new ApiError(res.status, await readableDetail(res));
+  if (method !== 'GET' && !CHANGES_NOTHING.has(path)) sayChanged();
   return res.status === 204 ? '' : res.text();
 }
 
@@ -103,11 +108,11 @@ export async function noteAnswers(build) {
   notes.add(answers);
   try { return { result: await build(), answers }; } finally { notes.delete(answers); }
 }
-// Asks the server again for the answers a screen was built from. True when nothing is different; what came is kept for
+// Asks the server again for the answers a screen was built from. True when all are there and nothing is different; what came is kept for
 // building the screen again.
 export async function sameAnswers(answers) {
   const now = await Promise.all([...answers.keys()].map((path) => keep(path, ask('GET', path))));
-  return [...answers.values()].every((text, i) => now[i] === null || now[i] === text);
+  return [...answers.values()].every((text, i) => now[i] === text);
 }
 
 // Pictures and muscles of exercises do not change while the app is open: each is asked for once.
@@ -138,6 +143,7 @@ async function upload(path, file) {
   });
   forgetAnswers();
   if (!res.ok) throw new ApiError(res.status, await readableDetail(res));
+  sayChanged();
   return res.json();
 }
 
@@ -212,7 +218,8 @@ export const api = {
   setSessionGym: (sessionId, gym) => put(`/sessions/${id(sessionId)}/gym`, { gym }),
   swapExercise: (sessionId, swap) => post(`/sessions/${id(sessionId)}/swap`, swap),
   // Returns the session result (the same shape as getSessionResult).
-  finishSession: (sessionId, { durationSeconds } = {}) => post(`/sessions/${id(sessionId)}/finish`, { durationSeconds }),
+  // endedSecondsAgo: Finish was tapped without a connection and gets through only now.
+  finishSession: (sessionId, { durationSeconds, endedSecondsAgo } = {}) => post(`/sessions/${id(sessionId)}/finish`, { durationSeconds, endedSecondsAgo }),
   // feel: 'easy' | 'just_right' | 'hard' | 'too_hard' | null
   setSessionFeel: (sessionId, feel) => put(`/sessions/${id(sessionId)}/feel`, { feel }),
   // Discards the running session: logged sets are deleted, nothing is recorded.

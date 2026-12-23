@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.models import Gym, GymMissingEquipment, User
 from app.services import profile as profile_svc
 from app.services.plan import NotFound
+from app.services.training import Conflict
 
 
 def gyms_view(db: Session, user: User) -> list[dict[str, Any]]:
@@ -27,6 +28,8 @@ def find(db: Session, user: User, gym_id: str) -> Gym:
 
 def add(db: Session, user: User, name: str, note: str = "") -> list[dict[str, Any]]:
     """A new gym starts with full equipment. The first gym becomes the active one."""
+    if any(g["name"].strip().lower() == name.strip().lower() for g in gyms_view(db, user)):
+        raise Conflict(f"You already have a gym called {name.strip()}.")
     first = db.scalar(select(Gym).where(Gym.user_id == user.id).limit(1)) is None
     db.add(Gym(user_id=user.id, name=name.strip(), note=note.strip(), active=first))
     profile_svc.touch(db, user)

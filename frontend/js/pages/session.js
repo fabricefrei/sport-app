@@ -20,7 +20,11 @@ let writes = Promise.resolve();
 const enqueue = (task) => { writes = writes.then(task, task); return writes; };
 
 export async function init(root, params) {
-  const session = await withCopy(params[0], 'session', () => api.getSession(params[0]));
+  const session = await withCopy(params[0], 'session', () => api.getSession(params[0])).catch((error) => {
+    // A new plan took its place: nothing to resume any more.
+    if (error.status === 404 && getActive()?.id === params[0]) { clearActive(); dropCopy(); dropSets(params[0]); }
+    throw error;
+  });
   // `#/session/<id>/fix`: a finished gym session opened from its summary to correct the logged sets
   const fixing = params[1] === 'fix' && session.status === 'done' && session.kind === 'strength';
   if (session.status === 'done' && session.kind === 'strength' && !fixing) {
@@ -162,7 +166,7 @@ export async function init(root, params) {
       const durationSeconds = isGym ? Math.round((end - active.startedAt) / 1000) : undefined;
       await busy(finish, () => enqueue(async () => {
         if (isGym && !await sendSets()) throw new ApiError(0, '');
-        return api.finishSession(session.id, { durationSeconds });
+        return api.finishSession(session.id, { durationSeconds, endedSecondsAgo: Math.max(0, Math.round((Date.now() - end) / 1000)) });
       }), { done: 'Saved' });
     } catch (error) {
       if (isOffline(error)) saveEnd(end);

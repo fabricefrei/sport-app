@@ -3,6 +3,7 @@
 import { api } from '../api.js';
 import { openSheet } from '../components/sheet.js';
 import { bindStepper } from '../components/stepper.js';
+import { showToast } from '../components/toast.js';
 import { CATEGORY, capital } from '../utils/exercise-info.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
@@ -155,7 +156,8 @@ export async function init(root) {
     };
     const errors = $(root, '[data-region="errors"]');
     try {
-      await api.saveOwnProgram(body);
+      const { program } = await api.saveOwnProgram(body);
+      if (program?.weekAgreed) showToast('Saved. This week stays as you changed it with the coach; next week follows the program.');
       location.hash = '#/program';
     } catch (error) {
       renderList($(root, '[data-region="error-list"]'), 'tpl-error',

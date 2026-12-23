@@ -16,6 +16,7 @@ from app.services.plan import NotFound
 
 METRIC = "body_weight"
 MIN_KG, MAX_KG = 25.0, 300.0
+MAX_YEARS_BACK = 20  # room for an old diary, not for a mistyped year
 
 # Share of body weight an exercise moves, for volume and the estimated max. The logged weight of these
 # exercises is what is added on top (a belt, a vest); 0 means body weight only. The shares are common
@@ -78,6 +79,8 @@ def _check(kg: float, day: dt.date) -> float:
         raise Conflict(f"A body weight between {fmt.number(MIN_KG)} and {fmt.number(MAX_KG)} kg, please.")
     if day > clock.today():
         raise Conflict("A body weight can't be entered for a day in the future.")
+    if day < (first := clock.today() - dt.timedelta(days=365 * MAX_YEARS_BACK)):
+        raise Conflict(f"Check the year: the earliest day is {fmt.day_month(first)} {first.year}.")
     return round(kg, 1)
 
 

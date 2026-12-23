@@ -1,7 +1,7 @@
 import re
 from typing import Any
 
-from sqlalchemy import ColumnElement, or_, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import Exercise, GymMissingEquipment, Metric, PlannedSession, SetLog, User
@@ -156,8 +156,18 @@ def check_own(data: Any) -> None:
         raise ValueError(f"Unknown muscle: {', '.join(bad)}")
 
 
+def _check_name(db: Session, user: User, name: str, slug: str = "") -> None:
+    """Two own exercises with one name could not be told apart in a list."""
+    same = db.scalar(select(Exercise.slug).where(
+        Exercise.owner_id == user.id, Exercise.hidden.is_(False), Exercise.slug != slug,
+        func.lower(Exercise.name) == name.strip().lower()).limit(1))
+    if same is not None:
+        raise Conflict(f"You already have an exercise called {name.strip()}.")
+
+
 def create_own(db: Session, user: User, data: Any) -> dict[str, Any]:
     check_own(data)
+    _check_name(db, user, data.name)
     e = Exercise(slug=_slug(db, user, data.name), source="own", owner_id=user.id, mistakes=[], easier="", harder="",
                  alternatives=[], hidden=False, level="beginner")
     _apply(e, data)
@@ -176,6 +186,7 @@ def _own(db: Session, user: User, slug: str) -> Exercise:
 def update_own(db: Session, user: User, slug: str, data: Any) -> dict[str, Any]:
     check_own(data)
     e = _own(db, user, slug)
+    _check_name(db, user, data.name, slug)
     _apply(e, data)
     db.commit()
     return exercise_view(db, user, e.slug)

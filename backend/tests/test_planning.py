@@ -71,7 +71,7 @@ def week(monday, **days):
     """days: mon=[sessions], ...; days not given are rest days."""
     names = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
     return {"week_start": monday.isoformat(), "split": "2 gym days + 2 endurance", "split_reason": "Health and VO2max first.",
-            "understood": ["Health first", "Raise VO2max"], "focus_groups": ["Core"], "limits": {}, "confirm": True,
+            "limits": {}, "confirm": True,
             "days": [{"date": (monday + dt.timedelta(days=i)).isoformat(), "sessions": days.get(n, [])} for i, n in enumerate(names)]}
 
 
@@ -95,7 +95,8 @@ def prog(plan, weeks=6, **extra):
            "goals": [{"goal": "Raise VO2max", "measure": "VO2max +2"}], "split": plan["split"],
            "split_reason": plan["split_reason"], "progression": "Weights rise when all reps are done.",
            "workouts": workouts, "confirm": plan.get("confirm", True)}
-    out |= {k: plan[k] for k in ("understood", "focus_groups") if k in plan}
+    out |= {"understood": ["Health first", "Raise VO2max"], "focus_groups": ["Core"]} | {
+        k: plan[k] for k in ("understood", "focus_groups") if k in plan}
     if limits.get("rest_days_per_week") is not None:
         out["rest_days_per_week"] = limits["rest_days_per_week"]
     if limits.get("ramp_up"):

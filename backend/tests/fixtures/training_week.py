@@ -323,7 +323,7 @@ def fill_week(db: Session, user: User, today: dt.date | None = None, path: Path 
     db.add(CoachMessage(user_id=user.id, role="coach", text="Weekly check",
                         payload={"kind": "weekly_review", "date": cur.isoformat(), "points": data["progress"]["review"]["points"]}))
     db.add(AiCall(user_id=user.id, provider="anthropic", model=get_settings().ai_model, purpose="checkin",
-                  outcome="ok", sent_summary=data["coachView"]["sample"], created_at=clock.at(today, 7, 2)))
+                  outcome="ok", sent_summary=data["coachView"]["sample"], created_at=min(clock.at(today, 7, 2), clock.now())))
     db.commit()
 
 

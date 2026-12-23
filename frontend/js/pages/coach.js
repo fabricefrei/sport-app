@@ -197,6 +197,15 @@ export async function init(root, params = []) {
     if (message.changes?.length) el.append(changeCard(message));
   };
 
+  // A reply on the screen. One with a card needs an answer by tap, not by typing: the phone's keyboard goes, so the card
+  // and its Apply have room. Words already typed keep it.
+  const showReply = (el, reply) => {
+    attach(el, reply);
+    if ($(el, '.change-card') && !input.value.trim() && matchMedia('(pointer: coarse)').matches) input.blur();
+    // Long answers: show where the answer starts, not its last line.
+    scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
+  };
+
   // Everything that gives the card its height is there before the first server answer, so it opens in one movement.
   // The conversation comes in as soon as it is here; what is sent before that waits for it.
   let isLoaded;
@@ -248,8 +257,8 @@ export async function init(root, params = []) {
     el.addEventListener('click', () => {
       if (chip.run) { loaded.then(() => chip.run(cardApi)); return; }
       setInput(chip.text);
-      input.focus();
-      if (!chip.text.endsWith(': ')) $(root, '[data-region="composer"]').requestSubmit();
+      if (chip.text.endsWith(': ')) input.focus(); // it needs words of the user's own
+      else $(root, '[data-region="composer"]').requestSubmit();
     });
   });
 
@@ -296,9 +305,7 @@ export async function init(root, params = []) {
     waiting.remove();
     send.disabled = false;
     const el = bubble('coach', reply.text);
-    attach(el, reply);
-    // Long answers: show where the answer starts, not its last line.
-    scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
+    showReply(el, reply);
     followPlan(reply.job);
   });
 
@@ -380,8 +387,7 @@ export async function init(root, params = []) {
       const reply = await api.proposeApproach();
       waiting.remove();
       const el = bubble('coach', reply.text);
-      attach(el, reply);
-      scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
+      showReply(el, reply);
     } catch (error) {
       waiting.remove();
       bubble('coach', error.message);
