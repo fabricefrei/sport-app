@@ -23,6 +23,8 @@ const ROUTES = {
   profile: { title: 'Me' },
   program: { title: 'Your program' },
   'program-edit': { title: 'Plan it yourself' },
+  'sample-plans': { title: 'Sample plans' },
+  'sample-plan': { title: 'Sample plan' },
   gyms: { title: 'Gyms' },
   settings: { title: 'Settings' },
   accounts: { title: 'Accounts' },

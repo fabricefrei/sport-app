@@ -1,0 +1,26 @@
+.splan { max-width: 760px; }
+.splan .hero__title { text-wrap: balance; }
+.splan__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); margin: 0; }
+.splan__facts > div { display: flex; flex-direction: column-reverse; }
+.splan__facts dt { color: var(--muted); font-size: var(--fs-sm); }
+.splan__facts dd { margin: 0; font-size: var(--fs-lg); font-weight: 700; }
+.splan__list { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
+.splan__list li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
+.splan__list a { color: var(--text); text-decoration: none; min-width: 0; }
+.splan__list .card__meta { flex: none; }
+
+/* More than three stages: chips that slide sideways, out to the edges of the page. */
+.splan__weeks { display: flex; gap: var(--s-2); overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--s-4)); padding-inline: var(--s-4); }
+.splan__weeks[hidden] { display: none; }
+.splan__weeks > .chip { flex: none; }
+
+/* Starting it: days as circles, weeks, and what happens to the program there is. */
+.splan__field { display: flex; flex-direction: column; gap: var(--s-2); }
+.splan__line { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 44px; }
+.splan__field[hidden] { display: none; }
+.splan__days { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-2); }
+.splan__day {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: 0; cursor: pointer; border: 0; border-radius: 50%;
+  background: var(--surface-2); color: var(--muted); font: inherit; font-weight: 700;
+}
+.splan__day[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }

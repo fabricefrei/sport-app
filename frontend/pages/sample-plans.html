@@ -1,0 +1,36 @@
+<!-- Sample plans: the one that suits the last weeks on top, then all of them as rows, strength or endurance. -->
+<section class="page splans">
+  <header class="page__header">
+    <div>
+      <a class="back-link back-link--phone" href="#/program" data-back>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span data-back-label>Your program</span>
+      </a>
+      <h1>Sample plans</h1>
+    </div>
+  </header>
+
+  <a class="hero splans__fit" data-region="fit" hidden>
+    <span class="hero__tag">Suits you now</span>
+    <span class="splans__fit-row">
+      <strong class="hero__title" data-field="fitName"></strong>
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+    </span>
+    <span data-field="fitWhy"></span>
+  </a>
+
+  <div class="segmented segmented--block" role="group" aria-label="Kind of plan">
+    <button type="button" data-kind="strength">Strength</button>
+    <button type="button" data-kind="endurance">Endurance</button>
+  </div>
+
+  <section class="card folds" data-region="plans"></section>
+</section>
+
+<template id="tpl-splan-row">
+  <a class="fold-link">
+    <span class="fold__title" data-field="name"></span>
+    <span class="fold__value" data-field="dose"></span>
+    <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+  </a>
+</template>

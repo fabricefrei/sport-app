@@ -95,6 +95,10 @@ export const api = {
   // The program as the editor needs it, and saving one written by hand (plans its weeks, no AI).
   getProgramDraft: () => get('/program/draft'),
   saveOwnProgram: (body) => put('/program', body),
+  // Ready-made plans to read and to start as the own program (no AI).
+  getSamplePlans: () => get('/sample-plans'),
+  getSamplePlan: (planId) => get(`/sample-plans/${id(planId)}`),
+  startSamplePlan: (planId, body) => post(`/sample-plans/${id(planId)}/start`, body),
   getAvailability: () => get('/profile/availability'),
   // The goal in the user's own words. Returns the profile.
   saveProfile: (statement) => put('/profile', { statement }),

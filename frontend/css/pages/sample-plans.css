@@ -1,0 +1,4 @@
+.splans { max-width: 760px; }
+.splans__fit { color: var(--text); text-decoration: none; }
+.splans__fit-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.splans__fit .hero__title { font-size: var(--fs-lg); }
