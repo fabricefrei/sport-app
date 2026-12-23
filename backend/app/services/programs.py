@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.planner import ToolRejected
 from app.models import CoachMessage, Exercise, PlannedSession, PlanWeek, Program, User
-from app.services import body_weight, clock, fmt
+from app.services import body_weight, clock, fmt, recommendation
 from app.services.library import swap_options
 from app.services import profile as profile_svc
 
@@ -67,6 +67,26 @@ def outdated(db: Session, user: User, p: Program) -> bool:
     return bool(agreed) and dt.datetime.fromisoformat(agreed) > p.created_at
 
 
+def week_workouts(data: dict[str, Any], n: int) -> list[dict[str, Any]]:
+    """The workouts of program week n: the normal week, with every stage reached so far taking the place of its kind.
+    Past the last week the last stage goes on."""
+    out = list(data.get("workouts", []))
+    for st in sorted(data.get("stages") or [], key=lambda st: st["from_week"]):
+        if st["from_week"] <= n:
+            out = [w for w in out if w["kind"] != st["kind"]] + st["workouts"]
+    return sorted(out, key=lambda w: DAYS.index(w["day"]))
+
+
+def all_workouts(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every workout the program has in any week."""
+    return [*data.get("workouts", []), *(w for st in data.get("stages") or [] for w in st["workouts"])]
+
+
+def change_weeks(data: dict[str, Any]) -> list[int]:
+    """The weeks in which the program changes, the first one included."""
+    return sorted({1, *(st["from_week"] for st in data.get("stages") or [])})
+
+
 def to_context(p: Program | None, today: dt.date) -> dict[str, Any]:
     """For every AI call: what the program is, which week it is and when it ends. Details via get_program."""
     if p is None:
@@ -75,7 +95,8 @@ def to_context(p: Program | None, today: dt.date) -> dict[str, Any]:
     return {"name": p.name, "started": p.starts_on.isoformat(), "ends": ends_on(p).isoformat(),
             "week": f"{week_number(p, today)} of {p.weeks}", "split": d.get("split", ""),
             "goals": [g["goal"] + (f" ({g['measure']})" if g.get("measure") else "") for g in d.get("goals", [])],
-            "workouts": [f"{w['day']}: {w['title']}" for w in d.get("workouts", [])]}
+            "workouts": [f"{w['day']}: {w['title']}" for w in week_workouts(d, week_number(p, today))],
+            **({"changes_in_weeks": ", ".join(str(n) for n in change_weeks(d)[1:])} if d.get("stages") else {})}
 
 
 def target_text(t: dict[str, Any] | None, slug: str) -> str:
@@ -101,13 +122,13 @@ def brief(db: Session, user: User, p: Program | None) -> dict[str, Any]:
 
 
 # ---- checking --------------------------------------------------------------------------------------
-def week_args(data: dict[str, Any], week_start: dt.date) -> Any:
-    """The program's normal week as a propose_week_plan for the week starting `week_start` (validated)."""
+def week_args(data: dict[str, Any], week_start: dt.date, n: int = 1) -> Any:
+    """The program's week n as a propose_week_plan for the week starting `week_start` (validated)."""
     from app.ai.tools import validate_args
 
-    days = []
+    days, workouts = [], week_workouts(data, n)
     for i, name in enumerate(DAYS):
-        sessions = [{k: v for k, v in w.items() if k != "day" and v is not None} for w in data["workouts"] if w["day"] == name]
+        sessions = [{k: v for k, v in w.items() if k != "day" and v is not None} for w in workouts if w["day"] == name]
         for w in sessions:  # a program's reps per set are a plan's sets without weights
             w["exercises"] = [{k: v for k, v in x.items() if k != "reps_per_set" and v is not None}
                               | ({"per_set": [{"reps": r} for r in x["reps_per_set"]]} if x.get("reps_per_set") else {})
@@ -126,19 +147,25 @@ def check(db: Session, user: User, args: Any, today: dt.date) -> None:
 
     problems: list[str] = []
     data = args.model_dump(mode="json", exclude={"confirm"})
-    for name in DAYS:
-        if (n := sum(1 for w in args.workouts if w.day == name)) > 3:
-            problems.append(f"{name}: {n} workouts; at most 3 on one day.")
-    if not problems:
-        far = start_monday(today) + dt.timedelta(weeks=CHECK_WEEKS_AHEAD)
+    far = start_monday(today) + dt.timedelta(weeks=CHECK_WEEKS_AHEAD)
+    for n in change_weeks(data):
+        where = f"from week {n}, " if n > 1 else ""
+        full = [f"{where}{name}: {count} workouts; at most 3 on one day." for name in DAYS
+                if (count := sum(1 for w in week_workouts(data, n) if w["day"] == name)) > 3]
+        if n > args.weeks:
+            full.append(f"A stage starts in week {n}, but the program has {args.weeks} weeks; leave it out.")
+        problems += full
+        if full:
+            continue
         try:
-            planning.check_plan(db, user, week_args(data, far), far, must_list=None)
+            planning.check_plan(db, user, week_args(data, far, n), far, must_list=None)
         except ToolRejected as e:
             text = str(e).replace("call propose_week_plan again", "call propose_program again")
             for i, name in enumerate(DAYS):  # the sample week's dates mean weekdays
                 d = (far + dt.timedelta(days=i)).isoformat()
                 text = text.replace(f"{d} ({fmt.wd(far + dt.timedelta(days=i))})", name).replace(d, name)
-            problems += [line[2:] for line in text.splitlines() if line.startswith("- ")]
+            found = [line[2:] for line in text.splitlines() if line.startswith("- ")]
+            problems += [where + x for x in found if x not in problems]  # the same one in every stage is said once
     start = start_monday(today)
     end = start + dt.timedelta(weeks=args.weeks)
     for rule in args.exceptions:
@@ -169,7 +196,7 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
 
     gym, missing = planning._missing_equipment(db, user)
     lifts = planning.last_lifts(db, user)
-    args = week_args(p.data, clock.monday(days[0]))
+    args = week_args(p.data, clock.monday(days[0]), week_number(p, days[0]))
     lib = {e.slug: e for e in db.scalars(select(Exercise))}
     first_week = week_number(p, days[0]) == 1 and p.data.get("ramp_up")
     rules = {dt.date.fromisoformat(r["date"]): r["allow"] for r in p.data.get("exceptions", [])}
@@ -376,9 +403,12 @@ def card(data: dict[str, Any]) -> dict[str, Any]:
     by_day = [{"day": fmt.WEEKDAYS[DAYS.index(name)],
                "workouts": [f"{w['title']} · {w['minutes']} min" for w in data.get("workouts", []) if w["day"] == name]}
               for name in DAYS]
+    later = [{"day": f"From week {st['from_week']}", "workouts": [
+        f"{w['title']} · {w['minutes']} min" for w in sorted(st["workouts"], key=lambda w: DAYS.index(w["day"]))]}
+        for st in sorted(data.get("stages") or [], key=lambda st: st["from_week"])]
     return {"name": data.get("name", ""), "weeks": data.get("weeks", 0), "summary": data.get("summary", ""),
             "goals": [g["goal"] + (f": {g['measure']}" if g.get("measure") else "") for g in data.get("goals", [])],
-            "split": data.get("split", ""), "days": [d for d in by_day if d["workouts"]]}
+            "split": data.get("split", ""), "days": [d for d in [*by_day, *later] if d["workouts"]]}
 
 
 def pending(db: Session, user: User) -> CoachMessage | None:
@@ -386,10 +416,32 @@ def pending(db: Session, user: User) -> CoachMessage | None:
     return _pending(db, user, KIND)
 
 
+def expand(db: Session, user: User, args: Any) -> Any:
+    """Fill in the workouts and stages of the sample plans the coach chose (`from_plans`), next to its own ones."""
+    from app.ai.tools import ToolArgumentError, validate_args
+    from app.services import planning, sample_plans
+
+    if not args.from_plans:
+        for plan in args.plans:
+            sample_plans.find(plan)
+        return args
+    data = args.model_dump(mode="json")
+    _, missing = planning._missing_equipment(db, user)
+    built = [sample_plans.workouts(db, sample_plans.find(f.plan), f.variant, list(f.days), f.sport, missing) for f in args.from_plans]
+    own = [(n, week_workouts(data, n)) for n in change_weeks(data)]
+    data["workouts"], data["stages"] = sample_plans.merge([*built, own], args.weeks)
+    data |= {"from_plans": None, "plans": [f.plan for f in args.from_plans]}
+    try:
+        return validate_args("propose_program", data)
+    except ToolArgumentError as e:
+        raise ToolRejected(str(e)) from e
+
+
 def show(db: Session, user: User, args: Any) -> dict[str, Any]:
     """Check a proposed program and store it as a pending card (an older one waiting is dropped)."""
     from app.services.coach_ai import _decline_pending
 
+    args = expand(db, user, args)
     check(db, user, args, clock.today())
     data = args.model_dump(mode="json", exclude={"confirm"})
     _decline_pending(db, user, KIND)
@@ -416,20 +468,32 @@ def accept(db: Session, user: User, msg: CoachMessage) -> Program:
 
 
 # ---- the AI calls -------------------------------------------------------------------------------------
+def _basis(db: Session, user: User, prof: Any) -> list[str]:
+    """The sample plans a program request carries in full: those of the agreed approach, else what the app suggests."""
+    from app.services import training_base
+
+    chosen = list(((prof.approach if prof else None) or {}).get("plans") or [])
+    if chosen:
+        return chosen
+    hint = training_base.suggestion(db, user)
+    return [hint["plan"]] if hint else []
+
+
 def build_request(db: Session, user: User, today: dt.date, note: str = "", previous: Program | None = None) -> str:
     """What the coach needs to write a program: the days, the gym, the logged weights and the library."""
-    from app.services import planning
+    from app.services import planning, sample_plans
 
     p = profile_svc.get_profile(db, user)
     avail = (p.availability if p else {}) or {}
     gym, missing = planning._missing_equipment(db, user)
+    lacking = frozenset(db.scalars(select(Exercise.slug).where(Exercise.equipment.in_(missing)))) if missing else frozenset()
     start = start_monday(today)
     weekly = [a for a in profile_svc.own_activities(db, user) if (a.schedule or {}).get("type") == "weekly"]
     once = [a for a in profile_svc.own_activities(db, user) if (a.schedule or {}).get("type") == "once"
             and (a.schedule or {}).get("date", "") >= today.isoformat()]
     body: dict[str, Any] = {
         "task": "Write the user's training program with one propose_program call (confirm true). It starts on "
-                f"{start.isoformat()} and every week of it repeats the workouts you list.",
+                f"{start.isoformat()} and every week of it repeats the workouts you list, until a stage changes them.",
         "starts_on": start.isoformat(),
         "days": [{"day": name, "available": bool(avail.get(fmt.WEEKDAYS[i], {}).get("on")),
                   **({"max_minutes": m} if (m := int(avail.get(fmt.WEEKDAYS[i], {}).get("minutes") or 0)) else {}),
@@ -442,6 +506,8 @@ def build_request(db: Session, user: User, today: dt.date, note: str = "", previ
                              for slug, v in planning.last_lifts(db, user).items()},
         "gym": {"name": gym.name if gym else "", "missing_equipment": sorted(missing)},
         "note_from_user": note,
+        "sample_plans": sample_plans.coach_index(),
+        "sample_plans_in_full": [sample_plans.coach_view(x, lacking) for x in _basis(db, user, p)],
         "exercise_library": planning.catalogue(db, missing, user.id),
     }
     if previous is not None:
@@ -487,6 +553,7 @@ def make(db: Session, user: User, note: str = "", step: Callable[[int], None] = 
     def propose_program(a: Any) -> dict[str, Any]:
         step(2)
         try:
+            a = expand(db, user, a)
             check(db, user, a, today)
         except ToolRejected:
             step(1)
@@ -539,6 +606,17 @@ def review(db: Session, user: User) -> bool:
     return True
 
 
+def _recommendation(db: Session, user: User, workouts: list[dict[str, Any]], lib: dict[str, Exercise]) -> dict[str, Any]:
+    """How far this week of the program, with the user's own weekly activities, goes toward the Swiss recommendation."""
+    counted = recommendation.minutes(workouts)
+    for a in profile_svc.own_activities(db, user):
+        if (a.schedule or {}).get("type") == "weekly":
+            counted += a.minutes * recommendation.PER_INTENSITY.get(a.intensity, 1) * len(a.schedule.get("days", []))
+    days = {w["day"] for w in workouts if w["kind"] == "strength" and len(recommendation.LARGE & {
+        m for x in w.get("exercises") or [] if (e := lib.get(x["exercise"])) for m in (e.primary_muscles or [])[:1]}) >= 2}
+    return recommendation.view(counted, len(days))
+
+
 # ---- the Program screen ------------------------------------------------------------------------------
 def view(db: Session, user: User) -> dict[str, Any]:
     """GET /api/program: the active program as the Program screen shows it, or {"program": None}."""
@@ -546,10 +624,11 @@ def view(db: Session, user: User) -> dict[str, Any]:
     if p is None:
         return {"program": None}
     today = clock.today()
-    d = p.data
-    slugs = {x["exercise"] for w in d.get("workouts", []) for x in w.get("exercises") or []}
+    d, n = p.data, week_number(p, today)
+    slugs = {x["exercise"] for w in all_workouts(d) for x in w.get("exercises") or []}
     lib = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))} if slugs else {}
     lifts = None
+    this_week = week_workouts(d, n)
 
     def exercise(x: dict[str, Any]) -> dict[str, Any]:
         nonlocal lifts
@@ -577,7 +656,6 @@ def view(db: Session, user: User) -> dict[str, Any]:
             out["notes"] = w.get("notes") or []
         return out
 
-    n = week_number(p, today)
     last_day = ends_on(p) - dt.timedelta(days=1)
     return {"program": {
         "name": p.name, "summary": d.get("summary", ""),
@@ -587,8 +665,14 @@ def view(db: Session, user: User) -> dict[str, Any]:
         "goals": [{"goal": g["goal"], "measure": g.get("measure", "")} for g in d.get("goals", [])],
         "split": d.get("split", ""), "splitReason": d.get("split_reason", ""), "progression": d.get("progression", ""),
         "restDays": d.get("rest_days_per_week"),
-        "days": [{"day": fmt.WEEKDAYS[i], "workouts": [workout(w) for w in d.get("workouts", []) if w["day"] == name]}
+        "days": [{"day": fmt.WEEKDAYS[i], "workouts": [workout(w) for w in this_week if w["day"] == name]}
                  for i, name in enumerate(DAYS)],
+        # what changes later (a stage): only the kinds that change, day by day
+        "later": [{"week": k, "workouts": [{"day": fmt.WEEKDAYS[DAYS.index(w["day"])], **workout(w)}
+                                           for st in d.get("stages") or [] if st["from_week"] == k
+                                           for w in sorted(st["workouts"], key=lambda w: DAYS.index(w["day"]))]}
+                  for k in change_weeks(d) if k > max(n, 1)],
+        "recommendation": _recommendation(db, user, this_week, lib),
         "exceptions": [{"date": f"{fmt.wd(dt.date.fromisoformat(r['date']))} {fmt.day_month(dt.date.fromisoformat(r['date']))}",
                         "allow": {"nothing": "No training", "stretch": "Only a short stretch",
                                   "easy": "Easy day"}[r["allow"]], "why": r["why"]}
@@ -620,10 +704,11 @@ def draft_view(db: Session, user: User) -> dict[str, Any]:
     if p is None:
         return {"program": None}
     d = p.data
-    slugs = {x["exercise"] for w in d.get("workouts", []) for x in w.get("exercises") or []}
+    this_week = week_workouts(d, week_number(p, clock.today()))
+    slugs = {x["exercise"] for w in this_week for x in w.get("exercises") or []}
     lib = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))} if slugs else {}
     workouts = []
-    for w in d.get("workouts", []):
+    for w in this_week:
         out = {"day": w["day"], "kind": w["kind"], "title": w["title"], "minutes": w["minutes"], "sport": w.get("sport") or "",
                "exercises": [], "steps": []}
         for x in w.get("exercises") or []:
@@ -690,6 +775,21 @@ def _own_goals(goals: list[str] | None, old: list[dict[str, Any]]) -> list[dict[
     return [known.get(t, {"goal": t}) for t in texts] or [{"goal": "Train the week you planned"}]
 
 
+def _later_stages(was: dict[str, Any], now: int, weeks: int, before: list[dict[str, Any]],
+                  workouts: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The editor shows the week the program is in, so that week becomes the normal one and the stages already reached
+    are in it. Later stages stay, on the days the user moved the workouts to; those of a kind that was removed go."""
+    out = []
+    for st in was.get("stages") or []:
+        old_days = sorted({w["day"] for w in before if w["kind"] == st["kind"]}, key=DAYS.index)
+        new_days = sorted({w["day"] for w in workouts if w["kind"] == st["kind"]}, key=DAYS.index)
+        if not now < st["from_week"] <= weeks or not new_days:
+            continue
+        moved = dict(zip(old_days, new_days, strict=True)) if len(old_days) == len(new_days) else {}
+        out.append({**st, "workouts": [{**w, "day": moved.get(w["day"], w["day"])} for w in st["workouts"]]})
+    return out
+
+
 def save_own(db: Session, user: User, body: Any, today: dt.date | None = None) -> Program:
     """Save the program the user wrote in the editor as the active one and plan its weeks (no AI). When it changes
     the active program, everything the editor does not show stays: the coach's reasons, how the goals are measured,
@@ -734,11 +834,13 @@ def save_own(db: Session, user: User, body: Any, today: dt.date | None = None) -
         raise ToolRejected("\n".join(problems[:10]))
     old = active(db, user)
     was = old.data if old is not None and body.keep_start else {}
-    _keep_texts(workouts, was.get("workouts", []))
+    now = week_number(old, today) if was else 1
+    before = week_workouts(was, now)
+    _keep_texts(workouts, before)
     kinds = sorted(w["kind"] for w in workouts)
     split = ", ".join(f"{kinds.count(k)} {KIND_WORDS[k]}" for k in ("strength", "endurance", "mobility") if k in kinds)
     reason = was.get("split_reason") or "Set up by you."
-    if was and kinds == sorted(w["kind"] for w in was.get("workouts", [])):
+    if was and kinds == sorted(w["kind"] for w in before):
         split = was.get("split") or split
     elif was and reason != "Set up by you.":
         reason = CHANGED_WEEK + reason.removeprefix(CHANGED_WEEK)
@@ -749,7 +851,8 @@ def save_own(db: Session, user: User, body: Any, today: dt.date | None = None) -
             "split": split[:60], "split_reason": reason[:400],
             "progression": was.get("progression") or "You decide the weights; the app shows last time.",
             "rest_days_per_week": was.get("rest_days_per_week"), "ramp_up": bool(was.get("ramp_up")),
-            "exceptions": was.get("exceptions") or [], "workouts": workouts, "confirm": True})
+            "exceptions": was.get("exceptions") or [], "workouts": workouts,
+            "stages": _later_stages(was, now, body.weeks, before, workouts), "plans": was.get("plans") or [], "confirm": True})
     except ToolArgumentError as err:
         raise ToolRejected(str(err).split("\n", 1)[-1]) from err
     for w in args.workouts:  # no reason known for an exercise: a blank one (stripped to "") shows none

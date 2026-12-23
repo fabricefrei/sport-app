@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.context import build_context
 from app.models import Activity, AiCall, Metric, PlannedSession, SessionResult, User
-from app.services import ai_usage, body_weight, clock, endurance, endurance_progress, fmt, garmin_sync
+from app.services import ai_usage, body_weight, clock, endurance, endurance_progress, fmt, garmin_sync, training_base
 from app.services.ai_settings import LABELS, effective_settings
 from app.services.approach import to_context as approach_context
 from app.services.programs import active as active_program
@@ -47,7 +47,7 @@ GROUPS = [  # group title, context keys in it
     ("Goal and week", ["today", "goal", "goal_written", "priorities", "constraints", "equipment_missing", "availability",
                        "own_activities", "approach", "program"]),
     ("Focus and check-ins", ["focus_notes"]),
-    ("Training summaries", ["weekly_sets", "weekly_set_targets", "recent_sessions", "recent_activities", "endurance_trends",
+    ("Training summaries", ["weekly_sets", "weekly_set_targets", "training_base", "recent_sessions", "recent_activities", "endurance_trends",
                             "power_summary", "hr_summary", "fitness", "body_weight", "progress"]),
 ]
 
@@ -128,6 +128,8 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
     hrs = [a.metrics["avg_hr"] for a in db.scalars(select(Activity).where(
         Activity.user_id == user.id, Activity.start >= clock.at(today - dt.timedelta(days=28), 0)))
         if a.metrics.get("avg_hr")]
+    base = training_base.summary(db, user)
+    hint = training_base.suggestion(db, user, base)
     return {
         "today": today.isoformat(),
         "goal": p.statement if p else "",
@@ -153,6 +155,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
         "weekly_set_targets": [{"group": t["label"], "done": t["sets"], "min": t["min"], "max": t["max"],
                                 **({"planned": t["planned"]} if "planned" in t else {}),
                                 **({"focus": True} if t.get("focus") else {})} for t in week_targets(db, user)],
+        "training_base": {**base, **({"app_suggests": hint} if hint else {})},
         "recent_sessions": recent_sessions(db, user, 14),
         "recent_activities": recent_activities(db, user, 14),
         "endurance_trends": endurance_progress.trends(db, user),

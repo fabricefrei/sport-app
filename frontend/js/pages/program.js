@@ -40,6 +40,15 @@ export async function init(root) {
   renderList($(root, '[data-region="days"]'), 'tpl-program-workout',
     program.days.flatMap((d) => d.workouts.map((w, i) => ({ ...w, day: i ? '' : d.day }))), renderWorkout);
 
+  // What changes later (longer runs, a lighter last week): only the workouts that change, from which week on.
+  $(root, '[data-region="later-box"]').hidden = !program.later.length;
+  fill(root, { laterFrom: program.later.length ? `from week ${program.later[0].week}` : '' });
+  renderList($(root, '[data-region="later"]'), 'tpl-program-stage',
+    program.later.map((stage) => ({ ...stage, from: `From week ${stage.week}` })), (el, stage) => {
+      renderList($(el, '[data-region="workouts"]'), 'tpl-program-later',
+        stage.workouts.map((w) => ({ title: w.title, meta: `${w.day} · ${formatDuration(w.minutes)}` })));
+    });
+
   $(root, '[data-region="exceptions-box"]').hidden = !program.exceptions.length;
   renderList($(root, '[data-region="exceptions"]'), 'tpl-program-exception', program.exceptions);
 }

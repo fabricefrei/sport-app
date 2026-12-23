@@ -4,7 +4,9 @@
 .program__goals, .program__exceptions { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
 .program__goals li, .program__exceptions li { display: flex; flex-direction: column; gap: 2px; }
 .program__exceptions li > strong { display: inline; }
-.program__list, .program__notes { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
+.program__list, .program__later { display: flex; flex-direction: column; gap: var(--s-4); }
+.program__later h3 { font-size: var(--fs-md); margin-bottom: var(--s-2); }
+.program__notes { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
 .program__list:empty, .program__notes:empty { display: none; }
 .program__notes { list-style: disc; padding-left: var(--s-4); gap: var(--s-1); font-size: var(--fs-sm); color: var(--muted); }
 .program__list li { display: flex; flex-direction: column; gap: 2px; }

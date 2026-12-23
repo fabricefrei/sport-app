@@ -144,7 +144,7 @@ def program_lifts(db: Session, user: User) -> tuple[Any, list[str]]:
     if p is None:
         return None, []
     slugs: list[str] = []
-    for w in p.data.get("workouts", []):
+    for w in programs.all_workouts(p.data):
         for x in w.get("exercises") or []:
             if x.get("exercise") and not x.get("hold_seconds") and x["exercise"] not in slugs:
                 slugs.append(x["exercise"])

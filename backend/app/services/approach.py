@@ -50,7 +50,8 @@ def to_context(data: dict[str, Any] | None) -> dict[str, Any]:
     agreed = clock.local(dt.datetime.fromisoformat(data["accepted_at"])).date().isoformat() if data.get("accepted_at") else ""
     return {"agreed": agreed,
             "week": [{k: w[k] for k in ("kind", "per_week", "minutes", "detail") if w.get(k) not in (None, "")}
-                     for w in data.get("week", [])]}
+                     for w in data.get("week", [])],
+            **({"plans": data["plans"]} if data.get("plans") else {})}
 
 
 def pending(db: Session, user: User) -> CoachMessage | None:
@@ -62,6 +63,10 @@ def show(db: Session, user: User, args: Any) -> dict[str, Any]:
     """Store a proposal as a pending card (an older one waiting is dropped). Returns the card."""
     from app.services.coach_ai import _decline_pending
 
+    from app.services import sample_plans
+
+    for plan in args.plans:
+        sample_plans.find(plan)
     data = args.model_dump(mode="json", exclude={"confirm"})
     _decline_pending(db, user, KIND)
     lines = "; ".join(f"{LABELS.get(w['kind'], w['kind'])} {_times(w['per_week'], w['kind'])}: {w['detail']}"
@@ -90,7 +95,7 @@ def propose(db: Session, user: User) -> dict[str, Any]:
     on the profile until the user accepts."""
     from app.ai.tools import tool_defs
     from app.config import get_settings
-    from app.services import coach_ai, planning
+    from app.services import coach_ai, planning, sample_plans
 
     if not coach_ai.ai_on(db, user):
         raise coach_ai.AiOff("The coach is switched off (manual mode).")
@@ -105,6 +110,7 @@ def propose(db: Session, user: User) -> dict[str, Any]:
 
     request = json.dumps({
         "task": "Read the user's goal and days (in the context) and answer with one propose_approach call, confirm false.",
+        "sample_plans": sample_plans.coach_index(),
         **({"approach_agreed_before": to_context(p.approach)} if p and p.approach else {}),
     }, ensure_ascii=False)
     coach_ai._run(db, user, "approach", request, {"propose_approach": propose_approach}, system=system_prompt("approach"),

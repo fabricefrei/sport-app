@@ -80,6 +80,8 @@
   "static-neck-side-flexion": "Static neck hold, sides"
  },
  "exercises": {
+  "one-leg-stand": {"category": "hold", "logging": "seconds", "sides": "each", "pattern": "core", "level": "beginner", "defaults": {"sets": 2, "seconds": 30, "rest": 15}, "alternatives": ["heel-to-toe-walk"]},
+  "heel-to-toe-walk": {"category": "hold", "logging": "seconds", "sides": "both", "pattern": "core", "level": "beginner", "defaults": {"sets": 2, "seconds": 30, "rest": 30}, "alternatives": ["one-leg-stand"]},
   "ankle-circles": {"kind": "mobility", "category": "mobility", "logging": "reps", "sides": "each"},
   "knee-circles": {"kind": "mobility", "category": "mobility", "logging": "reps", "sides": "both"},
   "farmer-s-walk": {"pattern": "carry", "equipment": "Dumbbells", "defaults": {"sets": 3, "reps": [20, 30], "rest": 90}},

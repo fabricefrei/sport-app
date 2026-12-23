@@ -28,6 +28,10 @@
     <section class="card folds" data-region="days"></section>
 
     <section class="card folds">
+      <details class="fold" data-region="later-box" hidden>
+        <summary><span class="fold__title">Later weeks</span><span class="fold__value" data-field="laterFrom"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="fold__body program__later" data-region="later"></div>
+      </details>
       <details class="fold">
         <summary><span class="fold__title">Goals</span><span class="fold__value" data-field="nGoals"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
         <div class="fold__body">
@@ -90,6 +94,19 @@
   <li>
     <span class="program__row"><span data-field="label"></span><span class="card__meta" data-field="meta"></span></span>
     <span class="card__meta program__why" data-field="target"></span>
+  </li>
+</template>
+
+<template id="tpl-program-stage">
+  <section>
+    <h3 data-field="from"></h3>
+    <ul class="program__list" data-region="workouts"></ul>
+  </section>
+</template>
+
+<template id="tpl-program-later">
+  <li>
+    <span class="program__row"><span data-field="title"></span><span class="card__meta" data-field="meta"></span></span>
   </li>
 </template>
 

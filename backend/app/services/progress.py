@@ -283,7 +283,7 @@ def program_goals(db: Session, user: User) -> list[dict[str, Any]]:
         return []
     today = clock.today()
     elapsed = (today - p.starts_on).days / (7 * p.weeks) if p.weeks else 0.0
-    slugs = {x["exercise"] for w in p.data.get("workouts", []) for x in w.get("exercises") or []}
+    slugs = {x["exercise"] for w in programs.all_workouts(p.data) for x in w.get("exercises") or []}
     names = {e.slug: e.name for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))} if slugs else {}
     lifts = None
     out = []

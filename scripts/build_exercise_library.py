@@ -9,7 +9,8 @@ Writes data/seed/exercises.json and copies the Everkinetic drawings to frontend/
 The muscle lists of common lifts are then corrected from data/seed/muscle-overrides.json (hand-checked:
 Everkinetic allows one main muscle, so a barbell squat came in without the glutes). Last, every entry gets its
 details (category, logging, sides, pattern, level, defaults, alternatives, hidden) from rules, corrected by hand
-in data/seed/exercise-details.json.
+in data/seed/exercise-details.json. Entries neither set has (balance exercises, a few machines) are written by hand
+in data/seed/extra-exercises.json.
 
 - Everkinetic (https://github.com/everkinetic/data, CC BY-SA 4.0): every exercise that has a start
   and an end drawing. The drawings are copied unchanged; the app shows the credit next to them.
@@ -26,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OVERRIDES = ROOT / "data" / "seed" / "muscle-overrides.json"
 DETAILS = ROOT / "data" / "seed" / "exercise-details.json"
+EXTRAS = ROOT / "data" / "seed" / "extra-exercises.json"
 MUSCLES = {"abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
            "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "shoulders", "traps", "triceps"}
 MUSCLE_FIX = {
@@ -174,6 +176,17 @@ def free_exercise_db(src: Path, taken: set[str]) -> list[dict]:
     if missing:
         print("not in free-exercise-db:", ", ".join(missing))
     return rows
+
+
+def with_extras(rows: list[dict]) -> list[dict]:
+    """The rows with the hand-written entries of extra-exercises.json (new or as the file has them now), by slug."""
+    extras = json.loads(EXTRAS.read_text(encoding="utf-8"))["exercises"]
+    slugs = {e["slug"] for e in extras}
+    assert not any(r["slug"] in slugs and r["source"] != "app" for r in rows), "an extra entry now has a source"
+    for e in extras:
+        assert all(m in MUSCLES for m in e["primary"] + e["secondary"]), e["slug"]
+        e |= {"gear": [e["equipment"]] if e["equipment"] else [], "everkinetic": None, "source": "app", "checked": "hand"}
+    return sorted([r for r in rows if r["slug"] not in slugs] + extras, key=lambda r: r["slug"])
 
 
 def apply_muscle_overrides(rows: list[dict]) -> int:
@@ -367,7 +380,7 @@ def main() -> None:
         target.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         return
     if sys.argv[1:] == ["--details-only"]:
-        rows = json.loads(target.read_text(encoding="utf-8"))
+        rows = with_extras(json.loads(target.read_text(encoding="utf-8")))
         print(f"details applied, {apply_details(rows)} entries hidden -> {target}")
         target.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         return
@@ -379,7 +392,7 @@ def main() -> None:
     slugs = [r["slug"] for r in rows]
     assert len(slugs) == len(set(slugs)), "duplicate Everkinetic slugs"
     rows += free_exercise_db(fe_src, set(slugs))
-    rows.sort(key=lambda r: r["slug"])
+    rows = with_extras(rows)
     apply_muscle_overrides(rows)
     apply_details(rows)
     target.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

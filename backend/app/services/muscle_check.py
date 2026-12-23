@@ -32,7 +32,7 @@ def program_slugs(db: Session, user: User) -> list[str]:
     if p is None:
         return []
     out: list[str] = []
-    for w in p.data.get("workouts", []):
+    for w in programs.all_workouts(p.data):
         for x in w.get("exercises") or []:
             if x["exercise"] not in out:
                 out.append(x["exercise"])

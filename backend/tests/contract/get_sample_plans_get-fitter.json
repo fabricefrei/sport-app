@@ -1,0 +1,290 @@
+{
+  "id": "get-fitter",
+  "kind": "endurance",
+  "name": "Get fitter",
+  "who": "You want to improve your endurance in earnest.",
+  "facts": [
+    {
+      "value": "3 ×",
+      "label": "a week"
+    },
+    {
+      "value": "175 min",
+      "label": "in week 1"
+    },
+    {
+      "value": "8",
+      "label": "weeks"
+    }
+  ],
+  "variants": [
+    {
+      "id": "only",
+      "name": "",
+      "stages": [
+        {
+          "name": "Weeks 1–4",
+          "days": [
+            {
+              "title": "4 × 4 min hard",
+              "value": "50 min",
+              "items": [
+                {
+                  "name": "Warm-up",
+                  "dose": "12 min · Z2"
+                },
+                {
+                  "name": "Hard 4 × 4 min",
+                  "dose": "Z5, 3 min easy between"
+                },
+                {
+                  "name": "Cool-down",
+                  "dose": "10 min · Z1"
+                }
+              ]
+            },
+            {
+              "title": "Easy",
+              "value": "45 min",
+              "items": [
+                {
+                  "name": "Warm-up",
+                  "dose": "5 min · Z1"
+                },
+                {
+                  "name": "Steady",
+                  "dose": "35 min · Z2"
+                },
+                {
+                  "name": "Cool-down",
+                  "dose": "5 min · Z1"
+                }
+              ]
+            },
+            {
+              "title": "Long and easy",
+              "value": "1 h 20 min",
+              "items": [
+                {
+                  "name": "Warm-up",
+                  "dose": "5 min · Z1"
+                },
+                {
+                  "name": "Steady",
+                  "dose": "70 min · Z2"
+                },
+                {
+                  "name": "Cool-down",
+                  "dose": "5 min · Z1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Weeks 5–8",
+          "days": [
+            {
+              "title": "4 × 8 min hard",
+              "value": "1 h",
+              "items": [
+                {
+                  "name": "Warm-up",
+                  "dose": "12 min · Z2"
+                },
+                {
+                  "name": "Hard 4 × 8 min",
+                  "dose": "Z4, 2 min easy between"
+                },
+                {
+                  "name": "Cool-down",
+                  "dose": "8 min · Z1"
+                }
+              ]
+            },
+            {
+              "title": "Easy",
+              "value": "45 min",
+              "items": [
+                {
+                  "name": "Warm-up",
+                  "dose": "5 min · Z1"
+                },
+                {
+                  "name": "Steady",
+                  "dose": "35 min · Z2"
+                },
+                {
+                  "name": "Cool-down",
+                  "dose": "5 min · Z1"
+                }
+              ]
+            },
+            {
+              "title": "Long and easy",
+              "value": "1 h 30 min",
+              "items": [
+                {
+                  "name": "Warm-up",
+                  "dose": "5 min · Z1"
+                },
+                {
+                  "name": "Steady",
+                  "dose": "80 min · Z2"
+                },
+                {
+                  "name": "Cool-down",
+                  "dose": "5 min · Z1"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "title": "Why this way",
+      "value": "",
+      "lines": [
+        {
+          "text": "Three workouts, three jobs: one hard, one easy, one long. So there is enough volume without wearing you out."
+        }
+      ]
+    },
+    {
+      "title": "What you get",
+      "value": "",
+      "lines": [
+        {
+          "text": "A higher VO2max, mostly measurable after 6 to 8 weeks."
+        }
+      ]
+    },
+    {
+      "title": "Not for you if",
+      "value": "",
+      "lines": [
+        {
+          "text": "You are a beginner. Then Health base or From walking to running comes first."
+        }
+      ]
+    },
+    {
+      "title": "Watch out for",
+      "value": "",
+      "lines": [
+        {
+          "text": "The long one must stay easy. If your pulse is higher at the same pace for days, take a lighter week."
+        }
+      ]
+    },
+    {
+      "title": "With less time",
+      "value": "",
+      "lines": [
+        {
+          "text": "Two days: 40 minutes with 4 × 4 minutes and 75 minutes easy. One day: 55 minutes with 4 × 4 minutes."
+        }
+      ]
+    },
+    {
+      "title": "What comes next",
+      "value": "",
+      "lines": [
+        {
+          "text": "Four or five days with more time, the VO2max block when nothing moves any more."
+        }
+      ]
+    },
+    {
+      "title": "How much is sensible",
+      "value": "",
+      "lines": [
+        {
+          "text": "3 × a week, 140–240 min a week, the longest 60–120 min."
+        },
+        {
+          "text": "Hard minutes a week: 15–32. At least 80 % easy."
+        }
+      ]
+    },
+    {
+      "title": "Swiss recommendation",
+      "value": "Endurance ✓",
+      "lines": [
+        {
+          "text": "This plan counts as 149 to 191 minutes a week. The recommendation is 150 to 300. Zone 2 and 3 count once, zone 4 and 5 twice, very easy minutes do not count."
+        },
+        {
+          "text": "Strength on two days a week comes on top."
+        }
+      ]
+    },
+    {
+      "title": "Sources",
+      "value": "4",
+      "lines": [
+        {
+          "text": "In cyclists 4 × 8 minutes twice a week brought more in 7 weeks than 4 × 4 or 4 × 16. Later studies did not always find that, so the plan changes between the two."
+        },
+        {
+          "text": "Seiler 2013: 4 × 4, 4 × 8 and 4 × 16 min (summary read)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/21812820/"
+        },
+        {
+          "text": "Bacon 2013: 37 studies of interval training",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3774727/"
+        },
+        {
+          "text": "Polarised training compared, 2024",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11329428/"
+        },
+        {
+          "text": "Swiss physical activity recommendations (BASPO, BAG, 2023)",
+          "url": "https://www.hepa.admin.ch/de/bewegungsempfehlungen"
+        }
+      ]
+    }
+  ],
+  "start": {
+    "days": {
+      "only": [
+        0,
+        3,
+        5
+      ]
+    },
+    "perWeek": {
+      "only": [
+        3,
+        3
+      ]
+    },
+    "weeks": {
+      "value": 8,
+      "min": 4,
+      "max": 12
+    },
+    "sports": [
+      {
+        "id": "run",
+        "name": "Run"
+      },
+      {
+        "id": "ride",
+        "name": "Ride"
+      },
+      {
+        "id": "swim",
+        "name": "Swim"
+      },
+      {
+        "id": "row",
+        "name": "Row"
+      }
+    ],
+    "keep": "Keep strength"
+  }
+}

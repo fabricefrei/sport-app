@@ -2,9 +2,9 @@
   "program": {
     "name": "Base and VO2max",
     "summary": "Health first: more VO2max, strength kept.",
-    "period": "30 Nov – 10 Jan",
-    "startsOn": "2026-11-30",
-    "endsOn": "2027-01-10",
+    "period": "7 Dec – 17 Jan",
+    "startsOn": "2026-12-07",
+    "endsOn": "2027-01-17",
     "week": 3,
     "weeks": 6,
     "ended": false,
@@ -346,9 +346,57 @@
         ]
       }
     ],
+    "later": [
+      {
+        "week": 5,
+        "workouts": [
+          {
+            "day": "Sat",
+            "kind": "endurance",
+            "title": "Long ride",
+            "minutes": 150,
+            "summary": "",
+            "sport": "ride",
+            "steps": [
+              {
+                "label": "Steady",
+                "minutes": 150,
+                "zone": 2,
+                "target": "easy, you can still talk"
+              }
+            ],
+            "notes": []
+          },
+          {
+            "day": "Mon",
+            "kind": "strength",
+            "title": "Full body A",
+            "minutes": 55,
+            "summary": "",
+            "exercises": [
+              {
+                "id": "squat",
+                "name": "Back squat",
+                "dose": "4 × 6",
+                "weight": "82.5 kg × 6",
+                "why": "Leg strength."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "recommendation": {
+      "value": "Reached",
+      "reached": true,
+      "lines": [
+        "Endurance: 370 of 150 minutes a week. Zone 2 and 3 count once, zone 4 and 5 twice, very easy minutes do not count.",
+        "Strength: 2 of 2 days a week."
+      ]
+    },
     "exceptions": [
       {
-        "date": "Wed 23 Dec",
+        "date": "Wed 30 Dec",
         "allow": "No training",
         "why": "trip"
       }
