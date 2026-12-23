@@ -1,5 +1,5 @@
 // One still picture of a movement, for the Android app's home screen widget: white figure, coloured circle, no ground.
-// The figure stands to the right; the widget cuts out what fits its size (android/.../WidgetArt.java knows the measures).
+// The figure stands to the right; the widget cuts out what fits its size (android/.../WidgetPainter.java knows the measures).
 import { painter } from './brush.js';
 import { MOVEMENTS } from './words.js';
 

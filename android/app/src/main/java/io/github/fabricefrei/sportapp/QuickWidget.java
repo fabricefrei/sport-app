@@ -14,7 +14,7 @@ public class QuickWidget extends SportWidget {
         JSONObject told = entry.optJSONObject("quick");
         JSONObject quick = told == null ? new JSONObject() : told;
         boolean coach = state.optBoolean("coach", true);
-        paint.into(views, (scale, night) -> new WidgetPainter(context, state, night, w, h, scale).quick(quick, coach));
+        paint.into(views, R.id.widget_picture, night -> new WidgetPainter(context, state, night, w, h, paint.scale()).quick(quick, coach));
         views.setContentDescription(R.id.widget_button, quick.optString("label") + ": " + quick.optString("sub"));
         views.setOnClickPendingIntent(R.id.widget_button, open(context, quick.optString("href", "#/today")));
         views.setContentDescription(R.id.widget_coach, coach ? "Coach" : "Progress");

@@ -12,7 +12,7 @@ const ALWAYS = ['done', 'rest', 'unknown']; // 'unknown' also stands in for a pi
 const RUNS_AT_MOST_MS = 12 * 3600 * 1000; // a session forgotten overnight is not "in progress" any more
 const COLOURS = {
   from: '--widget-from', to: '--widget-to', surface: '--surface', accent: '--accent', onAccent: '--on-accent',
-  accentWeak: '--accent-weak', accentStrong: '--accent-strong',
+  accentWeak: '--accent-weak', accentStrong: '--accent-strong', ring: '--widget-ring',
 };
 
 let plan = null; // the last answer of /api/widget
