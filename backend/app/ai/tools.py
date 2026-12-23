@@ -216,15 +216,30 @@ class DayRule(_Args):
     why: str = Field(min_length=1, max_length=80, description="The user's words this comes from, short")
 
 
+class WeekDayRule(_Args):
+    date: dt.date
+    allow: Literal["nothing", "stretch", "easy", "train"] = Field(
+        description="nothing: no session (trip, can't train); stretch: only a short stretch; easy: no zone 4-5 work and "
+        "no leg strength; train: the user has time that day, also if it is not one of their usual training days")
+    max_minutes: int | None = Field(default=None, ge=5, le=600, description="With train: the time they have that day, if "
+                                    "they said it")
+    why: str = Field(min_length=1, max_length=80, description="The user's words this comes from, short")
+
+
+class LeftOut(_Args):
+    workout: str = Field(min_length=1, max_length=80, description="Its title in the week as planned, exactly")
+    why: str = Field(min_length=1, max_length=160, description="For the user: why it can wait and what covers it")
+
+
 class PlanLimits(_Args):
     rest_days_per_week: int | None = Field(
         default=None, ge=0, le=7, description="Days a week without training (a short stretch is fine) the user asked for; "
         "null if they did not say")
     ramp_up: bool = Field(default=False, description="true if the user is returning or asked to start gently: "
                           "this week has at most one hard session and no session over 90 min")
-    day_rules: list[DayRule] = Field(default_factory=list, max_length=21,
-                                     description="Dated wishes from the goal, notes or note_from_user: trips, days off, "
-                                     "'only a stretch today'")
+    day_rules: list[WeekDayRule] = Field(default_factory=list, max_length=21,
+                                         description="Dated wishes from the user: trips, days off, 'only a stretch today', "
+                                         "'only 30 min on Thursday', 'I could go on Sunday instead'")
 
 
 class ProposeWeekPlanArgs(_Args):
@@ -240,6 +255,9 @@ class ProposeWeekPlanArgs(_Args):
     limits: PlanLimits | None = Field(
         default=None, description="What the user's words ask of this week: rest days, a gentle start, dated days off. "
         "The app checks the plan against it.")
+    left_out: list[LeftOut] = Field(
+        default_factory=list, max_length=10, description="Planned workouts whose work is in no session of this week any "
+        "more; the user sees them on the card. Empty if everything found a place.")
     confirm: bool = Field(
         default=False,
         description="false: check the plan and show it to the user, save nothing. true: save it "
@@ -519,7 +537,8 @@ _TOOLS = [
     Tool(
         "propose_week_plan",
         "Change single days of one week, for adjustments only (a trip, a short week, a moved session): the "
-        "program stays as it is and next week follows it again. Strength and mobility sessions list library exercises "
+        "program stays as it is and next week follows it again. With less time, put the work of the lost days into the "
+        "days that remain instead of deleting it, and name what is left out. Strength and mobility sessions list library exercises "
         "with sets, reps or hold, weight and a short why; endurance sessions list steps with zone and minutes. "
         "Own activities are fixed: plan around them, never move them. With confirm=false the app checks the change "
         "and shows it, saving nothing; confirm=true saves it.",

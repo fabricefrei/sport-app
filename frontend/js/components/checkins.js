@@ -1,6 +1,6 @@
 // Check-ins for today's open session, offered as chips in the coach's card on Training (redesign 2026-12-21: no
 // coach entries inside the pages). Strong and Weak adjust at once; Short on time and Sore ask in a small sheet
-// first. The sheets are in pages/partials/checkins.html.
+// first; No time today asks the coach to change the week. The sheets are in pages/partials/checkins.html.
 import { api } from '../api.js';
 import { openSheet } from './sheet.js';
 import { showToast } from './toast.js';
@@ -26,6 +26,8 @@ export function checkinChips() {
       askSoreness(({ groups, level, text }) => send(card, `I am sore: ${[groups.join(', '), level, text].filter(Boolean).join(' · ')}.`, 'sore',
         [groups.join(', '), level, text].filter(Boolean).join(' · ').slice(0, 200)));
     } },
+    // No time at all: that is a question for the whole week, so it goes to the coach as a message.
+    { label: 'No time today', text: 'I cannot train today. Please fit it into the rest of my week.' },
   ];
 }
 

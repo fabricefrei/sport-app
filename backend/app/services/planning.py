@@ -39,6 +39,7 @@ SHORT = {"strength": "gym", "mobility": "stretch", "endurance": "cardio"}
 LEGS = {"Quads", "Hamstrings", "Glutes"}  # "legs" means all three: a focus on one is a focus on the three
 STRETCH_ON_OFF_DAY_MINUTES = 20  # a short stretch is fine on a day marked "off"
 OVER_TIME_MINUTES = 15           # a day may run this much over the time the user gave
+OVER_DATED_TIME_MINUTES = 5      # and this much over what they said for one date ("only 30 min on Thursday")
 MAX_DAY_MINUTES = 240            # no day gets more than this, limit or not
 JOB_TIMEOUT_MINUTES = 12
 
@@ -159,10 +160,13 @@ def _session_brief(s: PlannedSession) -> dict[str, Any]:
     if s.sport:
         out["sport"] = s.sport
     if s.content.get("exercises"):
-        out["exercises"] = [{"exercise": x["id"], "sets": x.get("sets"), "reps": x.get("reps"),
-                             "weight_kg": x.get("weight"), **per_set_out(x)} for x in s.content["exercises"]]
+        out["exercises"] = [{"exercise": x["id"], "sets": x.get("sets"),
+                             **({"hold_seconds": x["seconds"]} if x.get("seconds") else {"reps": x.get("reps")}),
+                             **({} if "hold" in x else {"weight_kg": x.get("weight")}), **per_set_out(x)}
+                            for x in s.content["exercises"]]
     if s.content.get("steps"):
-        out["steps"] = [{"zone": x.get("zone"), "minutes": x.get("minutes")} for x in s.content["steps"]]
+        out["steps"] = [{"kind": x.get("kind") or "work", "label": x.get("label") or "", "zone": x.get("zone"),
+                         "minutes": x.get("minutes"), "target": x.get("target") or ""} for x in s.content["steps"]]
     return out
 
 
@@ -295,6 +299,9 @@ def check_plan(db: Session, user: User, args: Any, today: dt.date, must_list: li
     gym, missing = _missing_equipment(db, user)
     lifts = last_lifts(db, user)
     listed = {d.date for d in args.days}
+    # days the user offered for this week only, also where the profile says no, with the time they named
+    limits = getattr(args, "limits", None)
+    offered = {r.date: r.max_minutes for r in limits.day_rules if r.allow == "train"} if limits else {}
     if must_list and (gaps := [d for d in must_list if d not in listed]):
         problems.append("List every day you were asked to plan; missing: " + ", ".join(d.isoformat() for d in gaps)
                         + " (a rest day has an empty sessions list).")
@@ -309,12 +316,19 @@ def check_plan(db: Session, user: User, args: Any, today: dt.date, must_list: li
                 problems.append(f"{d.date} is in the past; plan from {today} on.")
             continue
         day = avail.get(fmt.wd(d.date), {})
-        if avail and d.sessions:
+        if d.date in offered:
+            total, most = sum(s.minutes for s in d.sessions), offered[d.date]
+            if most and total > most + OVER_DATED_TIME_MINUTES:
+                problems.append(f"{d.date}: {total} min planned but the user has only {most} min that day.")
+            elif total > MAX_DAY_MINUTES:
+                problems.append(f"{d.date}: {total} min is more than a day of training should be (at most {MAX_DAY_MINUTES}).")
+        elif avail and d.sessions:
             total = sum(s.minutes for s in d.sessions)
             if not day.get("on"):
                 if any(s.kind != "mobility" for s in d.sessions) or total > STRETCH_ON_OFF_DAY_MINUTES:
                     problems.append(f"{d.date} ({fmt.wd(d.date)}) is not a training day for this user: "
-                                    f"only a stretch of up to {STRETCH_ON_OFF_DAY_MINUTES} min fits there.")
+                                    f"only a stretch of up to {STRETCH_ON_OFF_DAY_MINUTES} min fits there. If they offered "
+                                    "it for this week, add a day_rule 'train' for it in limits.")
             elif day.get("minutes") and total > int(day["minutes"]) + OVER_TIME_MINUTES:
                 problems.append(f"{d.date}: {total} min planned but only {day['minutes']} min are available.")
             elif total > MAX_DAY_MINUTES:
@@ -345,7 +359,7 @@ def check_plan(db: Session, user: User, args: Any, today: dt.date, must_list: li
                     problems.append(str(err))
             row["content"] = {"exercises": entries}
             out.append(row)
-    problems += week_rules(db, user, args.week_start, out, listed, getattr(args, "limits", None), today)
+    problems += week_rules(db, user, args.week_start, out, listed, limits, today)
     if not problems and must_list and not out:
         problems.append("The plan has no session at all. Plan at least the days the user can train.")
     if problems:
@@ -451,12 +465,27 @@ def preview(db: Session, user: User, args: Any, rows: list[dict[str, Any]]) -> l
     out = []
     for d in sorted(args.days, key=lambda d: d.date):
         stays = [s for s in current if s.date == d.date and (s.status != "planned" or _started(db, s))]
-        old = [s.title for s in current if s.date == d.date and s.status == "planned" and not _started(db, s)]
-        new = [r["title"] for r in without_kept([r for r in rows if r["date"] == d.date], stays)]
-        if old != new:
-            out.append({"day": f"{fmt.wd(d.date)} {d.date.day}", "from": ", ".join(old) or "Rest",
-                        "to": ", ".join(new) or "Rest"})
+        old = [s for s in current if s.date == d.date and s.status == "planned" and not _started(db, s)]
+        new = without_kept([r for r in rows if r["date"] == d.date], stays)
+        before, after = [s.title for s in old], [r["title"] for r in new]
+        if before == after:  # the same workouts with other content: say how long they are now, or that they changed
+            for i, (s, r) in enumerate(zip(old, new)):
+                if _dose(s.content or {}) == _dose(r["content"]) and s.minutes == r["minutes"]:
+                    continue
+                if s.minutes != r["minutes"]:
+                    before[i], after[i] = f"{s.title}, {s.minutes} min", f"{r['title']}, {r['minutes']} min"
+                else:
+                    after[i] = f"{r['title']}, adjusted"
+        if before != after:
+            out.append({"day": f"{fmt.wd(d.date)} {d.date.day}", "from": ", ".join(before) or "Rest",
+                        "to": ", ".join(after) or "Rest"})
     return out
+
+
+def _dose(content: dict[str, Any]) -> list[Any]:
+    """What is actually trained in a session, to see whether a change keeps it as it is."""
+    return [(x["id"], x.get("seconds"), [(st["reps"], st["weight"]) for st in set_list(x)]) for x in content.get("exercises", [])
+            ] + [(st.get("zone"), st.get("minutes")) for st in content.get("steps", [])]
 
 
 # ---- saving ---------------------------------------------------------------------------------------

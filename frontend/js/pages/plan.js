@@ -17,8 +17,9 @@ const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
 export async function init(root, params = [], { first = false } = {}) {
   setCoachContext(root, { label: 'Plan', chips: [
+    { label: 'Less time this week', text: 'I have less time this week. Fit my training into: ' },
     { label: 'Next week lighter', text: 'Please make next week a bit lighter.' },
-    { label: 'I am away next week', text: 'I am away next week. Please adjust that week: ' },
+    { label: 'I am away next week', text: 'I am away next week. Fit my training into the days I have: ' },
     { label: 'What comes after this program?', text: 'What comes after my current program?' },
   ] });
   const wanted = Number.parseInt(params[0], 10) || 0;

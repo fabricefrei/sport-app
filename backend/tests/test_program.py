@@ -59,7 +59,8 @@ def test_the_chat_changes_the_program_only_after_apply(fresh, use, monday):
 
 def test_an_adjustment_changes_one_week_and_the_next_follows_the_program_again(fresh, use, monday):
     make(fresh, use, monday)
-    change = week(monday, tue=[]) | {"confirm": False}
+    change = week(monday, tue=[]) | {"confirm": False, "left_out": [
+        {"workout": "VO2max intervals", "why": "Saturday has the same intervals."}]}
     change["days"] = [d for d in change["days"] if d["date"] == (monday + dt.timedelta(days=1)).isoformat()]
     use([[call("propose_week_plan", change)], "Tuesday is free for your trip."])
     fresh.post("/api/coach/messages", json={"text": "I travel on Tuesday"})
