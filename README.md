@@ -201,7 +201,7 @@ sport-app/
 │   │   └── utils/                DOM helpers, formatting (dates, weights, durations), typed numbers (decimal comma, limits), coach text (light Markdown), icons (the sprite, put in the page once)
 │   └── assets/
 │       ├── fonts/            Inter, Outfit, Figtree, DM Sans, Bricolage Grotesque (SIL Open Font License)
-│       ├── icons/                App icon; tabler.svg, a sprite of Tabler icons (MIT, TABLER-LICENSE)
+│       ├── icons/                The app icon (app-icon*: rounded, maskable, as PNG for phones); tabler.svg, a sprite of Tabler icons (MIT, TABLER-LICENSE)
 │       ├── everkinetic/          Exercise drawings (CC BY-SA 4.0, see CREDITS.md)
 │       ├── videos/               Prerendered exercise videos (Blender, own work)
 │       └── svg/muscle-map.svg  Front and back body template, one region per muscle
