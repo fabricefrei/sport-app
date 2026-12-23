@@ -1,0 +1,131 @@
+{
+  "plans": [
+    {
+      "id": "one-day-strength",
+      "kind": "strength",
+      "name": "One day a week",
+      "dose": "1 × 50 min"
+    },
+    {
+      "id": "first-steps",
+      "kind": "strength",
+      "name": "First steps in the gym",
+      "dose": "2–3 × 30 min"
+    },
+    {
+      "id": "full-body-twice",
+      "kind": "strength",
+      "name": "Full body, twice a week",
+      "dose": "2 × 50 min"
+    },
+    {
+      "id": "short-and-hard",
+      "kind": "strength",
+      "name": "Short and hard",
+      "dose": "2 × 30 min"
+    },
+    {
+      "id": "full-body-three",
+      "kind": "strength",
+      "name": "Full body, three times",
+      "dose": "3 × 50 min"
+    },
+    {
+      "id": "strength-cyclists",
+      "kind": "strength",
+      "name": "For cyclists",
+      "dose": "2 × 40 min"
+    },
+    {
+      "id": "strength-runners",
+      "kind": "strength",
+      "name": "For runners",
+      "dose": "2 × 40 min"
+    },
+    {
+      "id": "upper-lower",
+      "kind": "strength",
+      "name": "Upper and lower body",
+      "dose": "4 × 55 min"
+    },
+    {
+      "id": "at-home",
+      "kind": "strength",
+      "name": "At home",
+      "dose": "2–3 × 35 min"
+    },
+    {
+      "id": "neck-back",
+      "kind": "strength",
+      "name": "Neck, upper back, core",
+      "dose": "2–3 × 25 min"
+    },
+    {
+      "id": "strength-balance",
+      "kind": "strength",
+      "name": "Strength and balance",
+      "dose": "2–3 × 45 min"
+    },
+    {
+      "id": "endurance-once",
+      "kind": "endurance",
+      "name": "Once a week",
+      "dose": "1 × 45 min"
+    },
+    {
+      "id": "health-base",
+      "kind": "endurance",
+      "name": "Health base",
+      "dose": "3–5 × 30 min"
+    },
+    {
+      "id": "walk-to-run",
+      "kind": "endurance",
+      "name": "From walking to running",
+      "dose": "3 × 30 min"
+    },
+    {
+      "id": "short-and-long",
+      "kind": "endurance",
+      "name": "One short, one long",
+      "dose": "2 × 60 min"
+    },
+    {
+      "id": "get-fitter",
+      "kind": "endurance",
+      "name": "Get fitter",
+      "dose": "3 × 60 min"
+    },
+    {
+      "id": "four-five-days",
+      "kind": "endurance",
+      "name": "Four or five days",
+      "dose": "4–5 × 65 min"
+    },
+    {
+      "id": "vo2max-block",
+      "kind": "endurance",
+      "name": "VO2max block",
+      "dose": "3 × 60 min"
+    },
+    {
+      "id": "cycling-power",
+      "kind": "endurance",
+      "name": "Cycling with a power meter",
+      "dose": "3 × 80 min"
+    },
+    {
+      "id": "race",
+      "kind": "endurance",
+      "name": "10 km or half marathon",
+      "dose": "3 × 50 min"
+    },
+    {
+      "id": "long-tour",
+      "kind": "endurance",
+      "name": "A long tour",
+      "dose": "3 × 90 min"
+    }
+  ],
+  "fit": null
+}

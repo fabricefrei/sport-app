@@ -1,0 +1,1671 @@
+{
+ "_about": "The sample plans: frames with an example week, agreed with the owner on 2026-12-23. Read by backend/app/services/sample_plans.py. Exercises: 'id SETSxREPS rest-seconds / alternatives', + instead of the rest = alternates with the next one. Steps: MINUTESzZONE, NxM(...) repeats; first is the warm-up, last the cool-down. 'slot' is the position among the chosen days. Texts and numbers change only with a new look at the evidence.",
+ "reviewed": "2026-12",
+ "sources": {
+  "swiss": {"text": "Swiss physical activity recommendations (BASPO, BAG, 2023)", "url": "https://www.hepa.admin.ch/de/bewegungsempfehlungen"},
+  "who": {"text": "WHO guidelines on physical activity, 2020", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/"},
+  "acsm": {"text": "ACSM 2026: resistance training, 137 reviews", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/"},
+  "iversen": {"text": "Iversen 2021: training with little time", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/"},
+  "nuzzo": {"text": "Nuzzo 2024: minimal doses of strength training", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11127831/"},
+  "ralston": {"text": "Ralston 2018: how often to train a muscle", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6081873/"},
+  "machines": {"text": "Machines or free weights, review 2023", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10426227/"},
+  "llanos": {"text": "Llanos-Lagos 2024: strength training for runners", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11052887/"},
+  "schumann": {"text": "Schumann 2022: strength and endurance together", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8891239/"},
+  "evangelista": {"text": "Evangelista 2021: split or full body", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8372753/"},
+  "kikuchi": {"text": "Kikuchi 2017: push-ups and bench press", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5812864/"},
+  "lopes": {"text": "Lopes 2019: bands, machines and dumbbells", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6383082/"},
+  "zebis": {"text": "Zebis 2011: strength training for neck pain at work", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3188479/"},
+  "steele": {
+   "text": "Steele 2022: once a week over years (summary read)",
+   "url": "https://pure.solent.ac.uk/en/publications/long-term-time-course-of-strength-adaptation-to-minimal-dose-resi/"
+  },
+  "spiering": {"text": "Spiering 2021: how little keeps fitness (summary read)", "url": "https://pubmed.ncbi.nlm.nih.gov/33629972/"},
+  "pelland": {"text": "Pelland 2024: more sets, more muscle (preprint, summary read)", "url": "https://sportrxiv.org/index.php/server/preprint/view/460"},
+  "ronnestad": {"text": "Rønnestad 2011: heavy strength training for cyclists (summary read)", "url": "https://nih.brage.unit.no/nih-xmlui/handle/11250/170817"},
+  "bacon": {"text": "Bacon 2013: 37 studies of interval training", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3774727/"},
+  "four": {"text": "4 × 4 min once, twice or three times a week, 2025", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12451023/"},
+  "polar": {"text": "Polarised training compared, 2024", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11329428/"},
+  "novice": {"text": "New runners, 8 or 13 weeks, 2007", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1821023/"},
+  "novice2": {"text": "New runners: injuries, 2008 (summary read)", "url": "https://bjsm.bmj.com/content/43/2/155"},
+  "longrun": {"text": "5205 runners and runs that were too long, 2025", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110/"},
+  "half": {"text": "Training for half marathon and marathon, 2020", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7496388/"},
+  "taper": {"text": "Less volume before a race, 2023", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10171681/"},
+  "seiler": {"text": "Seiler 2013: 4 × 4, 4 × 8 and 4 × 16 min (summary read)", "url": "https://pubmed.ncbi.nlm.nih.gov/21812820/"},
+  "montero": {"text": "Montero and Lundby 2017: one to five workouts a week (summary read)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5451738/"},
+  "downhill": {"text": "Practising downhill, 5 or 10 times, 2024 (summary read)", "url": "https://researchonline.ljmu.ac.uk/id/eprint/24976/"}
+ },
+ "plans": [
+  {
+   "id": "one-day-strength",
+   "code": "K1",
+   "kind": "strength",
+   "name": "One day a week",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {
+    "per_week": [1, 1],
+    "minutes": [45, 60],
+    "sets": {"quads": [4, 8], "hamstrings": [4, 8], "glutes": [4, 8], "chest": [4, 6], "back": [4, 6], "shoulders": [0, 3], "core": [2, 4], "calves": [0, 3]},
+    "reps": [6, 12]
+   },
+   "variants": [
+    {
+     "id": "free",
+     "name": "Free weights",
+     "per_week": [1, 1],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body",
+         "minutes": 50,
+         "exercises": [
+          "leg-press 4x8 120 / barbell-squat goblet-squat",
+          "romanian-dead-lift 3x8 120 / stiff-legged-dumbbell-deadlift seated-leg-curl",
+          "machine-bench-press 4x8 90 / bench-press push-ups",
+          "seated-cable-rows 4x10 90 / one-arm-dumbbell-row wide-grip-lat-pulldown",
+          "side-plank 2x30s 45 / dead-bug pallof-press"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "machines",
+     "name": "Machines",
+     "per_week": [1, 1],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body",
+         "minutes": 50,
+         "exercises": [
+          "leg-press 4x8 120 / barbell-squat goblet-squat",
+          "seated-leg-curl 3x8 120 / romanian-dead-lift",
+          "machine-bench-press 4x8 90 / bench-press push-ups",
+          "seated-cable-rows 4x10 90 / one-arm-dumbbell-row wide-grip-lat-pulldown",
+          "side-plank 2x30s 45 / dead-bug pallof-press"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "Get stronger with one workout a week",
+   "who": "You have one day a week for strength, or another sport comes first.",
+   "not_for": "Building muscle is your main goal. Then take Full body, twice or three times.",
+   "why": "With one day, every large muscle group has to get enough work. So there are only five exercises, but four sets for legs, chest and back. Four sets per muscle and week are a sensible minimum.",
+   "gives": "Beginners get clearly stronger in the first year, then it levels off. If you have trained before, you keep your strength for months.",
+   "watch": "A week is a long break: raise the reps first, then the weight. After a missed week the weight stays the same.",
+   "short": "40 minutes: one set less everywhere, all exercises stay. 30 minutes: leg press, bench press and rows, 3 sets each.",
+   "next": "As soon as a second day is possible, Full body, twice.",
+   "evidence": "Good evidence that once a week works. The choice of exercises is our suggestion.",
+   "sources": ["steele", "nuzzo", "iversen", "swiss"]
+  },
+  {
+   "id": "first-steps",
+   "code": "K2",
+   "kind": "strength",
+   "name": "First steps in the gym",
+   "weeks": {"value": 8, "min": 6, "max": 12},
+   "frame": {
+    "per_week": [2, 3],
+    "minutes": [25, 45],
+    "sets": {
+     "quads": [4, 11],
+     "hamstrings": [4, 11],
+     "glutes": [4, 11],
+     "chest": [2, 6],
+     "back": [4, 9],
+     "shoulders": [0, 3],
+     "core": [4, 9],
+     "calves": [0, 3]
+    },
+    "reps": [10, 15]
+   },
+   "ramp_up": true,
+   "variants": [
+    {
+     "id": "machines",
+     "name": "Machines",
+     "per_week": [2, 3],
+     "repeat": true,
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Machine circuit",
+         "minutes": 29,
+         "exercises": [
+          "leg-press 1x12 0 / hack-squat-machine",
+          "machine-bench-press 1x12 0 / decline-chest-press",
+          "leg-extensions 1x12 0",
+          "seated-cable-rows 1x12 0 / close-grip-front-lat-pulldown",
+          "seated-leg-curl 1x12 0 / lying-leg-curl-machine",
+          "wide-grip-lat-pulldown 1x12 0 / close-grip-front-lat-pulldown",
+          "thigh-abductor 1x12 0 / thigh-adductor",
+          "tricep-dips 1x12 0 / triceps-extensions-using-machine",
+          "standing-calf-raises 1x12 0 / seated-calf-raise-using-machine",
+          "biceps-curl-with-machine 1x12 0 / preacher-curl-with-machine",
+          "hyperextensions 1x12 0 / reverse-hyperextension",
+          "cable-crunch 1x12 0 / reverse-crunch"
+         ]
+        }
+       ]
+      },
+      {
+       "from_week": 5,
+       "sessions": [
+        {
+         "title": "Machine circuit",
+         "minutes": 41,
+         "exercises": [
+          "leg-press 2x12 60 / hack-squat-machine",
+          "machine-bench-press 2x12 60 / decline-chest-press",
+          "leg-extensions 1x12 0",
+          "seated-cable-rows 2x12 60 / close-grip-front-lat-pulldown",
+          "seated-leg-curl 2x12 60 / lying-leg-curl-machine",
+          "wide-grip-lat-pulldown 1x12 0 / close-grip-front-lat-pulldown",
+          "thigh-abductor 1x12 0 / thigh-adductor",
+          "tricep-dips 1x12 0 / triceps-extensions-using-machine",
+          "standing-calf-raises 1x12 0 / seated-calf-raise-using-machine",
+          "biceps-curl-with-machine 1x12 0 / preacher-curl-with-machine",
+          "hyperextensions 1x12 0 / reverse-hyperextension",
+          "cable-crunch 1x12 0 / reverse-crunch"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "free",
+     "name": "Free weights",
+     "per_week": [2, 2],
+     "repeat": true,
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body",
+         "minutes": 41,
+         "exercises": [
+          "goblet-squat 3x12 90 / leg-press",
+          "bench-press-dumbbell 2x12 90 / machine-bench-press",
+          "one-arm-dumbbell-row 2x12 60 / seated-cable-rows",
+          "stiff-legged-dumbbell-deadlift 2x12 90 / seated-leg-curl",
+          "wide-grip-lat-pulldown 2x12 90 / close-grip-front-lat-pulldown",
+          "dead-bug 2x10 60 / plank"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "Learn the exercises and get a base of strength",
+   "who": "You are new to the gym, or back after more than half a year.",
+   "not_for": "You already know the basic exercises well. Then start with Full body, twice.",
+   "why": "Twelve machines, one set each: the movement is guided, nobody has to control a barbell, and you get to know the whole gym. One serious set is enough at the start if you come two or three times a week. Legs and upper body take turns, so you hardly need breaks. With free weights there are only six exercises, so you practise each one often.",
+   "gives": "Studies with one set per exercise found about 20 % more strength in two to six months.",
+   "watch": "The first week is light on purpose. First do all reps cleanly, then take small steps up. From week 5 the four most important machines get a second set.",
+   "short": "Do the same workout once less.",
+   "next": "After about 8 weeks Full body, twice. If you like the circuit, stay with it.",
+   "evidence": "Good evidence for few sets and for machines as well as free weights. The order and the choice of machines are our suggestion.",
+   "sources": ["nuzzo", "iversen", "machines", "swiss"]
+  },
+  {
+   "id": "full-body-twice",
+   "code": "K3",
+   "kind": "strength",
+   "name": "Full body, twice a week",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {
+    "per_week": [2, 2],
+    "minutes": [40, 50],
+    "sets": {"quads": [5, 9], "hamstrings": [5, 9], "glutes": [5, 9], "chest": [5, 9], "back": [5, 9], "shoulders": [2, 5], "core": [4, 7], "calves": [0, 3]},
+    "reps": [6, 15]
+   },
+   "variants": [
+    {
+     "id": "free",
+     "name": "Free weights",
+     "per_week": [2, 2],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body A",
+         "minutes": 47,
+         "exercises": [
+          "barbell-squat 3x8 120 / leg-press goblet-squat",
+          "bench-press 3x8 120 / machine-bench-press bench-press-dumbbell",
+          "seated-cable-rows 3x10 90 / one-arm-dumbbell-row",
+          "dumbbell-shoulder-press 2x10 90 / side-lateral-raise",
+          "seated-leg-curl 2x12 75 / lying-leg-curl-machine",
+          "side-plank 2x30s 45 / pallof-press"
+         ]
+        },
+        {
+         "title": "Full body B",
+         "minutes": 49,
+         "exercises": [
+          "romanian-dead-lift 3x8 120 / stiff-legged-dumbbell-deadlift",
+          "leg-press 3x10 120 / split-squat-with-dumbbells",
+          "dumbbell-incline-bench-press 3x10 90 / machine-bench-press",
+          "wide-grip-lat-pulldown 3x10 90 / chin-up",
+          "face-pull 2x12 75 / reverse-flyes",
+          "cable-crunch 2x12 60 / reverse-crunch"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "machines",
+     "name": "Machines",
+     "per_week": [2, 2],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body A",
+         "minutes": 47,
+         "exercises": [
+          "leg-press 3x8 120 / barbell-squat",
+          "machine-bench-press 3x8 120 / bench-press",
+          "seated-cable-rows 3x10 90 / one-arm-dumbbell-row",
+          "machine-shoulder-press 2x10 90 / dumbbell-shoulder-press",
+          "seated-leg-curl 2x12 75 / lying-leg-curl-machine",
+          "side-plank 2x30s 45 / pallof-press"
+         ]
+        },
+        {
+         "title": "Full body B",
+         "minutes": 49,
+         "exercises": [
+          "seated-leg-curl 3x8 120 / romanian-dead-lift",
+          "leg-press 3x10 120 / split-squat-with-dumbbells",
+          "machine-bench-press 3x10 90 / dumbbell-incline-bench-press",
+          "wide-grip-lat-pulldown 3x10 90 / chin-up",
+          "face-pull 2x12 75 / reverse-flyes",
+          "machine-ab-crunch 2x12 60 / cable-crunch"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "Get stronger all over",
+   "who": "For almost everyone who wants to be healthy and strong.",
+   "not_for": "You are brand new to the gym (First steps comes first) or have only one day.",
+   "why": "Every large muscle group works twice a week, on two different days. Day A starts with the squat, day B with the deadlift, so each heavy exercise gets you fresh once. Pushing and pulling are in balance.",
+   "gives": "Steadily more strength and some muscle.",
+   "watch": "Squat, bench press, deadlift and pulldown show how it goes. If one stalls for three workouts, change its reps or sets. Keep at least one day between A and B.",
+   "short": "Under 45 minutes: leave out the last exercise of the day. Only one day: leg press 4, Romanian deadlift 3, bench press 4, rows 4 and side plank 2 sets.",
+   "next": "Full body, three times for more muscle, Short and hard with less time.",
+   "evidence": "Good evidence for training twice a week. How A and B are divided is our suggestion.",
+   "sources": ["acsm", "ralston", "machines", "swiss"]
+  },
+  {
+   "id": "short-and-hard",
+   "code": "K4",
+   "kind": "strength",
+   "name": "Short and hard",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {
+    "per_week": [2, 2],
+    "minutes": [25, 35],
+    "sets": {"quads": [5, 8], "hamstrings": [5, 8], "glutes": [5, 8], "chest": [5, 8], "back": [5, 8], "shoulders": [0, 4], "core": [2, 6], "calves": [0, 3]},
+    "reps": [8, 12]
+   },
+   "variants": [
+    {
+     "id": "free",
+     "name": "Free weights",
+     "per_week": [2, 2],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body A",
+         "minutes": 33,
+         "exercises": [
+          "bench-press-dumbbell 3x10 + / machine-bench-press",
+          "bent-over-two-dumbbell-row 3x10 75 / seated-cable-rows",
+          "leg-press 3x10 + / goblet-squat",
+          "side-plank 3x30s 60 / dead-bug",
+          "seated-leg-curl 2x12 60 / lying-leg-curl-machine"
+         ]
+        },
+        {
+         "title": "Full body B",
+         "minutes": 32,
+         "exercises": [
+          "dumbbell-incline-bench-press 3x10 + / dumbbell-shoulder-press",
+          "wide-grip-lat-pulldown 3x10 75 / chin-up",
+          "stiff-legged-dumbbell-deadlift 3x10 + / romanian-dead-lift",
+          "side-lateral-raise 3x12 75 / face-pull",
+          "leg-extensions 2x12 60 / split-squat-with-dumbbells"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "machines",
+     "name": "Machines",
+     "per_week": [2, 2],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body A",
+         "minutes": 33,
+         "exercises": [
+          "machine-bench-press 3x10 + / bench-press-dumbbell",
+          "seated-cable-rows 3x10 75 / bent-over-two-dumbbell-row",
+          "leg-press 3x10 + / goblet-squat",
+          "side-plank 3x30s 60 / dead-bug",
+          "seated-leg-curl 2x12 60 / lying-leg-curl-machine"
+         ]
+        },
+        {
+         "title": "Full body B",
+         "minutes": 32,
+         "exercises": [
+          "machine-bench-press 3x10 + / dumbbell-incline-bench-press",
+          "wide-grip-lat-pulldown 3x10 75 / chin-up",
+          "seated-leg-curl 3x10 + / stiff-legged-dumbbell-deadlift",
+          "side-lateral-raise 3x12 75 / face-pull",
+          "hack-squat-machine 2x12 60 / split-squat-with-dumbbells"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "Keep getting stronger in half an hour",
+   "who": "Your days are full, but you know the exercises well.",
+   "not_for": "You are new to the gym, or maximum strength is your goal.",
+   "why": "Two exercises that do not disturb each other take turns. While one muscle group works, the other rests, and the breaks shrink. So almost as many sets as in Full body, twice fit into half an hour.",
+   "gives": "About as much muscle as Full body, twice, and a little less maximum strength. It feels clearly harder.",
+   "watch": "If the reps drop a lot from set to set, the break is too short or the weight too high.",
+   "short": "Only one day: do day A.",
+   "next": "Full body, twice as soon as 50 minutes are possible.",
+   "evidence": "It is well shown that pairs save about half the time. There are hardly any long studies.",
+   "sources": ["iversen", "acsm", "swiss"]
+  },
+  {
+   "id": "full-body-three",
+   "code": "K5",
+   "kind": "strength",
+   "name": "Full body, three times",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {
+    "per_week": [3, 3],
+    "minutes": [45, 55],
+    "sets": {
+     "quads": [8, 14],
+     "hamstrings": [8, 14],
+     "glutes": [8, 14],
+     "chest": [8, 14],
+     "back": [8, 14],
+     "shoulders": [4, 9],
+     "core": [4, 8],
+     "calves": [0, 6]
+    },
+    "reps": [5, 15]
+   },
+   "variants": [
+    {
+     "id": "free",
+     "name": "Free weights",
+     "per_week": [3, 3],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body A",
+         "minutes": 51,
+         "exercises": [
+          "barbell-squat 4x6 150 / leg-press",
+          "bench-press 4x6 120 / machine-bench-press",
+          "seated-cable-rows 3x10 90 / one-arm-dumbbell-row",
+          "seated-leg-curl 3x12 75 / lying-leg-curl-machine",
+          "side-lateral-raise 3x12 60 / bent-over-lateral-cable-raises"
+         ]
+        },
+        {
+         "title": "Full body B",
+         "minutes": 53,
+         "exercises": [
+          "romanian-dead-lift 4x8 120 / stiff-legged-dumbbell-deadlift",
+          "wide-grip-lat-pulldown 4x8 90 / chin-up",
+          "dumbbell-shoulder-press 3x8 90 / seated-military-press",
+          "leg-extensions 3x12 75 / split-squat-with-dumbbells",
+          "standing-calf-raises 3x12 60 / seated-calf-raise-using-machine",
+          "cable-crunch 2x12 60 / reverse-crunch"
+         ]
+        },
+        {
+         "title": "Full body C",
+         "minutes": 52,
+         "exercises": [
+          "leg-press 4x10 120 / hack-squat-machine",
+          "dumbbell-incline-bench-press 4x10 90 / machine-bench-press",
+          "bent-over-barbell-row 4x10 90 / seated-cable-rows",
+          "face-pull 2x12 60 / reverse-flyes",
+          "biceps-curl-with-dumbbell 2x12 60 / biceps-curl-with-machine",
+          "low-triceps-extension-with-cable 2x12 60 / triceps-extensions-using-machine"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "machines",
+     "name": "Machines",
+     "per_week": [3, 3],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body A",
+         "minutes": 51,
+         "exercises": [
+          "leg-press 4x6 150 / barbell-squat",
+          "machine-bench-press 4x6 120 / bench-press",
+          "seated-cable-rows 3x10 90 / one-arm-dumbbell-row",
+          "seated-leg-curl 3x12 75 / lying-leg-curl-machine",
+          "side-lateral-raise 3x12 60 / bent-over-lateral-cable-raises"
+         ]
+        },
+        {
+         "title": "Full body B",
+         "minutes": 53,
+         "exercises": [
+          "seated-leg-curl 4x8 120 / romanian-dead-lift",
+          "wide-grip-lat-pulldown 4x8 90 / chin-up",
+          "machine-shoulder-press 3x8 90 / dumbbell-shoulder-press",
+          "leg-extensions 3x12 75 / split-squat-with-dumbbells",
+          "standing-calf-raises 3x12 60 / seated-calf-raise-using-machine",
+          "machine-ab-crunch 2x12 60 / cable-crunch"
+         ]
+        },
+        {
+         "title": "Full body C",
+         "minutes": 52,
+         "exercises": [
+          "leg-press 4x10 120 / hack-squat-machine",
+          "machine-bench-press 4x10 90 / dumbbell-incline-bench-press",
+          "seated-cable-rows 4x10 90 / bent-over-barbell-row",
+          "face-pull 2x12 60 / reverse-flyes",
+          "machine-ab-crunch 2x12 60 / cable-crunch",
+          "low-triceps-extension-with-cable 2x12 60 / triceps-extensions-using-machine"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "Build muscle and strength",
+   "who": "You have at least half a year of experience, and strength or muscle is your main goal.",
+   "not_for": "You do a lot of endurance training next to it, because recovery gets tight.",
+   "why": "More sets bring more muscle, but each extra set adds less. About ten sets per muscle and week are a good target, and spread over three days every set stays good. Day A is heavy, day C has more reps.",
+   "gives": "Visible muscle over months and faster strength gains than with two days. Both need enough sleep and protein.",
+   "watch": "If several exercises go down at the same time, take a lighter week. Keep one day between the workouts.",
+   "short": "45 minutes: leave out the last exercise and one set of the first. Only two days: A and B, with 3 sets of incline bench press instead of the calf raises.",
+   "next": "Full body, twice when life gets busier. Most of the strength stays.",
+   "evidence": "Good evidence for more sets. The mix of heavy and lighter days is experience.",
+   "sources": ["acsm", "iversen", "pelland", "swiss"]
+  },
+  {
+   "id": "strength-cyclists",
+   "code": "K6",
+   "kind": "strength",
+   "name": "For cyclists",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {
+    "per_week": [1, 2],
+    "minutes": [30, 45],
+    "sets": {
+     "quads": [6, 12],
+     "hamstrings": [6, 12],
+     "glutes": [6, 12],
+     "chest": [2, 4],
+     "back": [2, 4],
+     "shoulders": [0, 2],
+     "core": [4, 8],
+     "calves": [0, 3]
+    },
+    "reps": [4, 12]
+   },
+   "variants": [
+    {
+     "id": "free",
+     "name": "Free weights",
+     "per_week": [2, 2],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body A",
+         "minutes": 39,
+         "exercises": [
+          "barbell-squat 4x5 150 / leg-press",
+          "romanian-dead-lift 3x6 120 / seated-leg-curl",
+          "seated-cable-rows 3x8 90 / one-arm-dumbbell-row",
+          "side-plank 2x30s 45 / pallof-press"
+         ]
+        },
+        {
+         "title": "Full body B",
+         "minutes": 38,
+         "exercises": [
+          "leg-press 3x6 150 / split-squat-with-dumbbells",
+          "seated-leg-curl 3x8 90 / barbell-hip-thrust",
+          "machine-bench-press 3x8 90 / push-ups",
+          "hyperextensions 2x12 60 / back-extension-stability-ball",
+          "isometric-neck-exercise-front-and-back 2x20s 30 / static-neck-flexion-extension"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "machines",
+     "name": "Machines",
+     "per_week": [2, 2],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body A",
+         "minutes": 39,
+         "exercises": [
+          "leg-press 4x5 150 / barbell-squat",
+          "seated-leg-curl 3x6 120 / romanian-dead-lift",
+          "seated-cable-rows 3x8 90 / one-arm-dumbbell-row",
+          "side-plank 2x30s 45 / pallof-press"
+         ]
+        },
+        {
+         "title": "Full body B",
+         "minutes": 38,
+         "exercises": [
+          "leg-press 3x6 150 / split-squat-with-dumbbells",
+          "seated-leg-curl 3x8 90 / barbell-hip-thrust",
+          "machine-bench-press 3x8 90 / push-ups",
+          "hyperextensions 2x12 60 / back-extension-stability-ball",
+          "isometric-neck-exercise-front-and-back 2x20s 30 / static-neck-flexion-extension"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "fits_sport": ["ride"],
+   "goal": "Stronger legs for the bike",
+   "who": "You ride at least twice a week and have some gym experience.",
+   "not_for": "You are new to the gym. Do First steps for 6 to 8 weeks, then go heavy.",
+   "why": "Heavy leg exercises with few reps make you stronger without much mass. Neck and trunk get what riding leaves out. The upper body gets only what it needs, so time and recovery stay for endurance.",
+   "gives": "In a small study, well-trained cyclists raised their 5-minute power in 12 weeks from 371 to 400 watts.",
+   "watch": "Not on the day before intervals or the long session. If your legs are tired in the intervals, cut sets, not weight. In the season only day A, one set less, just as heavy.",
+   "short": "Only day A, one set less per exercise: about 30 minutes.",
+   "next": "Full body, twice when strength matters as much as endurance.",
+   "evidence": "Good evidence for heavy leg exercises. The extras for neck and trunk are experience.",
+   "sources": ["ronnestad", "schumann", "acsm", "swiss"]
+  },
+  {
+   "id": "strength-runners",
+   "code": "K6",
+   "kind": "strength",
+   "name": "For runners",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {
+    "per_week": [1, 2],
+    "minutes": [30, 45],
+    "sets": {
+     "quads": [6, 12],
+     "hamstrings": [6, 12],
+     "glutes": [6, 12],
+     "chest": [2, 4],
+     "back": [2, 4],
+     "shoulders": [0, 2],
+     "core": [4, 8],
+     "calves": [4, 8]
+    },
+    "reps": [4, 12]
+   },
+   "variants": [
+    {
+     "id": "free",
+     "name": "Free weights",
+     "per_week": [2, 2],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body A",
+         "minutes": 41,
+         "exercises": [
+          "barbell-squat 3x5 150 / leg-press",
+          "romanian-dead-lift 3x6 120 / seated-leg-curl",
+          "standing-calf-raises 3x8 90 / smith-machine-reverse-calf-raises",
+          "seated-cable-rows 2x8 90 / one-arm-dumbbell-row",
+          "side-plank 2x30s 45 / pallof-press"
+         ]
+        },
+        {
+         "title": "Full body B",
+         "minutes": 38,
+         "exercises": [
+          "split-squat-with-dumbbells 3x6 90 / dumbbell-step-ups",
+          "barbell-hip-thrust 3x6 120 / single-leg-glute-bridge",
+          "seated-calf-raise-using-machine 3x10 75 / donkey-calf-raises",
+          "machine-bench-press 2x8 90 / push-ups",
+          "dead-bug 2x10 45 / reverse-crunch"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "machines",
+     "name": "Machines",
+     "per_week": [2, 2],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body A",
+         "minutes": 41,
+         "exercises": [
+          "leg-press 3x5 150 / barbell-squat",
+          "seated-leg-curl 3x6 120 / romanian-dead-lift",
+          "standing-calf-raises 3x8 90 / smith-machine-reverse-calf-raises",
+          "seated-cable-rows 2x8 90 / one-arm-dumbbell-row",
+          "side-plank 2x30s 45 / pallof-press"
+         ]
+        },
+        {
+         "title": "Full body B",
+         "minutes": 37,
+         "exercises": [
+          "hack-squat-machine 3x6 90 / split-squat-with-dumbbells",
+          "thigh-abductor 3x6 120 / barbell-hip-thrust",
+          "seated-calf-raise-using-machine 3x10 75 / donkey-calf-raises",
+          "machine-bench-press 2x8 90 / push-ups",
+          "dead-bug 2x10 45 / reverse-crunch"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "fits_sport": ["run"],
+   "goal": "Stronger legs for running",
+   "who": "You run at least twice a week and have some gym experience.",
+   "not_for": "You are new to the gym. Do First steps for 6 to 8 weeks, then go heavy.",
+   "why": "Heavy leg exercises with few reps make you stronger without much mass. The calves get extra work, because running loads them most. The upper body gets only what it needs, so time and recovery stay for endurance.",
+   "gives": "Runners need a little less energy at the same pace. The effect is small.",
+   "watch": "Not on the day before intervals or the long session. If your legs are tired in the intervals, cut sets, not weight. In the season only day A, one set less, just as heavy.",
+   "short": "Only day A, one set less per exercise: about 30 minutes.",
+   "next": "Full body, twice when strength matters as much as endurance.",
+   "evidence": "Good evidence for heavy leg exercises. The extras for trunk and calves are experience.",
+   "sources": ["llanos", "schumann", "acsm", "swiss"]
+  },
+  {
+   "id": "upper-lower",
+   "code": "K7",
+   "kind": "strength",
+   "name": "Upper and lower body",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {
+    "per_week": [4, 4],
+    "minutes": [45, 60],
+    "sets": {
+     "quads": [10, 18],
+     "hamstrings": [10, 18],
+     "glutes": [10, 18],
+     "chest": [10, 16],
+     "back": [10, 18],
+     "shoulders": [6, 12],
+     "core": [4, 10],
+     "calves": [4, 8]
+    },
+    "reps": [5, 15]
+   },
+   "variants": [
+    {
+     "id": "free",
+     "name": "Free weights",
+     "per_week": [4, 4],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Upper body A",
+         "minutes": 60,
+         "exercises": [
+          "bench-press 4x6 120 / machine-bench-press",
+          "bent-over-barbell-row 4x8 120 / seated-cable-rows",
+          "dumbbell-shoulder-press 3x8 90 / seated-military-press",
+          "wide-grip-lat-pulldown 3x10 90 / chin-up",
+          "side-lateral-raise 3x12 60 / bent-over-lateral-cable-raises",
+          "low-triceps-extension-with-cable 2x12 60 / triceps-extensions-using-machine",
+          "biceps-curl-with-dumbbell 2x12 60 / biceps-curl-with-machine"
+         ]
+        },
+        {
+         "title": "Lower body A",
+         "minutes": 55,
+         "exercises": [
+          "barbell-squat 4x6 150 / leg-press",
+          "romanian-dead-lift 3x8 120 / stiff-legged-dumbbell-deadlift",
+          "leg-press 3x10 120 / hack-squat-machine",
+          "seated-leg-curl 3x12 75 / lying-leg-curl-machine",
+          "standing-calf-raises 3x12 60 / seated-calf-raise-using-machine",
+          "cable-crunch 2x12 60 / reverse-crunch"
+         ]
+        },
+        {
+         "title": "Upper body B",
+         "minutes": 59,
+         "exercises": [
+          "dumbbell-incline-bench-press 4x10 90 / machine-bench-press",
+          "seated-cable-rows 4x10 90 / one-arm-dumbbell-row",
+          "chin-up 3x8 120 / wide-grip-lat-pulldown",
+          "machine-bench-press 3x12 90 / bench-press-dumbbell",
+          "face-pull 3x12 60 / reverse-flyes",
+          "biceps-curl-with-dumbbell 2x12 60 / biceps-curl-with-machine",
+          "low-triceps-extension-with-cable 2x12 60 / triceps-extensions-using-machine"
+         ]
+        },
+        {
+         "title": "Lower body B",
+         "minutes": 53,
+         "exercises": [
+          "barbell-hip-thrust 4x8 120 / hyperextensions",
+          "split-squat-with-dumbbells 3x10 90 / hack-squat-machine",
+          "seated-leg-curl 3x10 75 / lying-leg-curl-machine",
+          "leg-extensions 3x12 75 / dumbbell-step-ups",
+          "seated-calf-raise-using-machine 3x15 60 / standing-calf-raises",
+          "side-plank 2x30s 45 / pallof-press"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "machines",
+     "name": "Machines",
+     "per_week": [4, 4],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Upper body A",
+         "minutes": 60,
+         "exercises": [
+          "machine-bench-press 4x6 120 / bench-press",
+          "seated-cable-rows 4x8 120 / bent-over-barbell-row",
+          "machine-shoulder-press 3x8 90 / dumbbell-shoulder-press",
+          "wide-grip-lat-pulldown 3x10 90 / chin-up",
+          "side-lateral-raise 3x12 60 / bent-over-lateral-cable-raises",
+          "low-triceps-extension-with-cable 2x12 60 / triceps-extensions-using-machine",
+          "biceps-curl-with-dumbbell 2x12 60 / biceps-curl-with-machine"
+         ]
+        },
+        {
+         "title": "Lower body A",
+         "minutes": 55,
+         "exercises": [
+          "hack-squat-machine 4x6 150 / barbell-squat",
+          "hyperextensions 3x8 120 / romanian-dead-lift",
+          "leg-press 3x10 120 / hack-squat-machine",
+          "seated-leg-curl 3x12 75 / lying-leg-curl-machine",
+          "standing-calf-raises 3x12 60 / seated-calf-raise-using-machine",
+          "machine-ab-crunch 2x12 60 / cable-crunch"
+         ]
+        },
+        {
+         "title": "Upper body B",
+         "minutes": 59,
+         "exercises": [
+          "machine-bench-press 4x10 90 / dumbbell-incline-bench-press",
+          "seated-cable-rows 4x10 90 / one-arm-dumbbell-row",
+          "wide-grip-lat-pulldown 3x8 120 / chin-up",
+          "machine-bench-press 3x12 90 / bench-press-dumbbell",
+          "face-pull 3x12 60 / reverse-flyes",
+          "biceps-curl-with-dumbbell 2x12 60 / biceps-curl-with-machine",
+          "low-triceps-extension-with-cable 2x12 60 / triceps-extensions-using-machine"
+         ]
+        },
+        {
+         "title": "Lower body B",
+         "minutes": 51,
+         "exercises": [
+          "thigh-abductor 4x8 120 / barbell-hip-thrust",
+          "hack-squat-machine 3x10 90 / split-squat-with-dumbbells",
+          "seated-leg-curl 3x10 75 / lying-leg-curl-machine",
+          "leg-extensions 3x12 75 / dumbbell-step-ups",
+          "seated-calf-raise-using-machine 3x15 60 / standing-calf-raises",
+          "side-plank 2x30s 45 / pallof-press"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "Build more muscle with four days",
+   "who": "You have trained for at least a year, have four fixed days, and three full-body days bring nothing new.",
+   "not_for": "You do more than two endurance workouts next to it, or a day often falls out.",
+   "why": "If you stall with three full-body days, you need more sets. Spread over four days, each workout stays under an hour.",
+   "gives": "More muscle through more sets, not through the split itself.",
+   "watch": "Keep at least two days between the two leg days, for example Monday, Tuesday, Thursday, Friday. Every five or six weeks do half the sets for one week.",
+   "short": "Three days: leave out Lower body B. Two days: both A days.",
+   "next": "Full body, three times as soon as a week with four days becomes rare.",
+   "evidence": "Split and full body work the same with the same number of sets. The lighter week is experience.",
+   "sources": ["evangelista", "pelland", "acsm", "swiss"]
+  },
+  {
+   "id": "at-home",
+   "code": "K8",
+   "kind": "strength",
+   "name": "At home",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {
+    "per_week": [2, 3],
+    "minutes": [25, 35],
+    "sets": {
+     "quads": [4, 15],
+     "hamstrings": [4, 15],
+     "glutes": [4, 15],
+     "chest": [3, 9],
+     "back": [5, 9],
+     "shoulders": [0, 5],
+     "core": [4, 20],
+     "calves": [0, 3]
+    },
+    "reps": [8, 25]
+   },
+   "variants": [
+    {
+     "id": "dumbbells",
+     "name": "Dumbbells",
+     "per_week": [2, 2],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body A",
+         "minutes": 31,
+         "exercises": [
+          "split-squat-with-dumbbells 3x10 60 / dumbbell-lunges",
+          "push-ups 3x12 60 / bench-press-dumbbell",
+          "one-arm-dumbbell-row 3x10 45 / bent-over-two-dumbbell-row",
+          "side-plank 2x30s 30 / dead-bug"
+         ]
+        },
+        {
+         "title": "Full body B",
+         "minutes": 35,
+         "exercises": [
+          "stiff-legged-dumbbell-deadlift 3x12 75 / single-leg-glute-bridge",
+          "goblet-squat 2x12 75 / squats-using-dumbbells",
+          "bent-over-two-dumbbell-row 3x12 60 / one-arm-dumbbell-row",
+          "dumbbell-shoulder-press 3x10 60 / push-ups",
+          "dead-bug 2x10 45 / plank"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bodyweight",
+     "name": "No equipment",
+     "per_week": [2, 3],
+     "repeat": true,
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Full body",
+         "minutes": 35,
+         "exercises": [
+          "bodyweight-squat 3x20 60 / squats-with-exercise-bands",
+          "push-ups 3x12 60 / close-triceps-pushup",
+          "inverted-row 3x10 60 / band-pull-apart",
+          "single-leg-glute-bridge 2x15 30 / hip-extension-with-bands",
+          "plank 2x30s 30 / side-plank"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "Get stronger at home",
+   "who": "No gym nearby, little time, or you are travelling.",
+   "not_for": "You already train heavy in a gym and want stronger legs.",
+   "why": "Without the way to the gym it is easier to keep going. With light weights, many reps close to your limit count.",
+   "gives": "For the upper body about as much as in the gym at first. For the legs your own weight soon gets too light.",
+   "watch": "When an exercise gets easy, take a harder version first: lower more slowly, use one leg, put your feet up. Only then do more reps. The inverted row needs a firm bar or a stable table; a band or dumbbells are better.",
+   "short": "Two days or one: do the same workouts less often, day A first.",
+   "next": "Full body, twice as soon as a gym is possible, or heavier dumbbells.",
+   "evidence": "Push-ups worked as well as bench press with a similar light weight in eight weeks (18 young men). Bands brought as much strength as machines and dumbbells in a review.",
+   "sources": ["kikuchi", "lopes", "swiss"]
+  },
+  {
+   "id": "neck-back",
+   "code": "K9",
+   "kind": "strength",
+   "name": "Neck, upper back, core",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {"per_week": [2, 3], "minutes": [15, 25], "sets": {"shoulders": [6, 15], "traps": [4, 9], "neck": [4, 9], "core": [4, 9]}, "reps": [8, 15]},
+   "addon": true,
+   "variants": [
+    {
+     "id": "only",
+     "name": "",
+     "per_week": [2, 3],
+     "repeat": true,
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Neck, upper back, core",
+         "minutes": 25,
+         "exercises": [
+          "shoulder-shrugs 3x12 + / upright-band-rows",
+          "reverse-flyes 3x12 45 / band-pull-apart",
+          "side-lateral-raise 2x12 + / front-dumbbell-raise",
+          "isometric-neck-exercise-front-and-back 2x20s 30 / static-neck-flexion-extension",
+          "dead-bug 2x10 30 / side-plank"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "A neck and upper back that bother you less",
+   "who": "Desk job, stiff neck or long rides. It fits next to every other plan.",
+   "not_for": "You have pain that spreads, numbness, dizziness, or had an accident. See a doctor first.",
+   "why": "Long sitting and long rides strain neck and shoulders. Short, targeted strength training helps there more than the advice to move more.",
+   "gives": "Often less neck pain after a few months.",
+   "watch": "Shrugs and reverse flyes get heavier over time, the neck holds only longer.",
+   "short": "Do it once less, or only shoulders and neck in 10 minutes.",
+   "next": "Once it is better, twice a week is enough. Alone it does not cover the strength recommendation: legs, chest and back are missing.",
+   "evidence": "537 employees did 20 minutes with dumbbells three times a week for 20 weeks: neck pain fell by 49 %, in the comparison group by 17 %. Neck holds and core exercises were not part of it; they are experience.",
+   "sources": ["zebis", "swiss"]
+  },
+  {
+   "id": "strength-balance",
+   "code": "K10",
+   "kind": "strength",
+   "name": "Strength and balance",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {
+    "per_week": [2, 3],
+    "minutes": [30, 45],
+    "sets": {
+     "quads": [4, 12],
+     "hamstrings": [4, 12],
+     "glutes": [4, 12],
+     "chest": [4, 6],
+     "back": [4, 6],
+     "shoulders": [0, 3],
+     "core": [2, 6],
+     "calves": [4, 6],
+     "balance": [6, 15]
+    },
+    "reps": [8, 15]
+   },
+   "ramp_up": true,
+   "balance": true,
+   "variants": [
+    {
+     "id": "only",
+     "name": "",
+     "per_week": [2, 3],
+     "repeat": true,
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {
+         "title": "Strength and balance",
+         "minutes": 44,
+         "exercises": [
+          "one-leg-stand 2x30s 15",
+          "heel-to-toe-walk 2x30s 30",
+          "leg-press 3x10 90 / squat-to-bench-with-dumbbells bodyweight-squat",
+          "seated-cable-rows 2x10 75 / one-arm-dumbbell-row",
+          "machine-bench-press 2x10 75 / bench-press-dumbbell",
+          "seated-leg-curl 2x10 75 / single-leg-glute-bridge bridging",
+          "standing-calf-raises 2x12 45 / seated-calf-raise-using-machine",
+          "dead-bug 2x10 45 / plank"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "Stand up and climb stairs more easily",
+   "who": "From about 65, or younger after a very long break.",
+   "not_for": "After a fall, an operation or if you stand unsafely and are alone. Then physiotherapy comes first.",
+   "why": "From about 65, legs, standing up and standing safely matter most. Machines give support. Balance comes first, while you are fresh.",
+   "gives": "Easier standing up and climbing stairs, and a smaller risk of falling.",
+   "watch": "Push up briskly, lower slowly. When 30 seconds of balance are calm, make it harder: without the hand, then turning your head.",
+   "short": "Not below two days. With 25 minutes: balance, leg press, rows and bench press, 2 sets each. Balance can be done every day at home.",
+   "next": "Full body, twice when everything feels safe. Keep the balance exercises.",
+   "evidence": "Switzerland recommends strength and balance on at least two days a week from 65, the WHO on three. The benefit against falls is well shown.",
+   "sources": ["who", "swiss", "acsm"]
+  },
+  {
+   "id": "endurance-once",
+   "code": "A1",
+   "kind": "endurance",
+   "name": "Once a week",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {"sessions": [1, 1], "week": [45, 60], "hard_sessions": [0, 1], "hard": [0, 20], "longest": [45, 60], "easy": 60},
+   "sports": ["run", "ride", "swim", "row", "walk"],
+   "variants": [
+    {
+     "id": "beginner",
+     "name": "New to it",
+     "per_week": [1, 1],
+     "stages": [{"from_week": 1, "sessions": [{"title": "Steady with faster parts", "slot": 0, "steps": "10z1 6x(2z3 3z2) 5z1"}]}]
+    },
+    {
+     "id": "trained",
+     "name": "Trained",
+     "per_week": [1, 1],
+     "stages": [{"from_week": 1, "sessions": [{"title": "4 × 4 min hard", "slot": 0, "steps": "12z2 4x(4z5 3z1) 15z1"}]}]
+    }
+   ],
+   "goal": "Fitter with one workout a week",
+   "who": "You have little time, or want some endurance next to strength training.",
+   "not_for": "A race or a long tour is your goal.",
+   "why": "One workout is clearly better than none. Because it comes only once, it has to challenge you a little.",
+   "gives": "Beginners usually get fitter. If you train already, it mostly slows the loss.",
+   "watch": "A second day would bring the most.",
+   "short": "30 minutes with 3 × 4 minutes in zone 5.",
+   "next": "One short, one long as soon as a second day is free.",
+   "evidence": "With one hour a week, 69 % of the people in one study had no measurable gain, with two hours 40 %, from four hours everyone improved.",
+   "sources": ["montero", "four", "swiss"]
+  },
+  {
+   "id": "health-base",
+   "code": "A2",
+   "kind": "endurance",
+   "name": "Health base",
+   "weeks": {"value": 8, "min": 6, "max": 12},
+   "frame": {"sessions": [3, 5], "week": [90, 300], "hard_sessions": [0, 0], "hard": [0, 0], "longest": [20, 90], "easy": 100},
+   "sports": ["walk", "ride", "swim", "row", "run"],
+   "variants": [
+    {
+     "id": "three",
+     "name": "3 × a week",
+     "per_week": [3, 3],
+     "repeat": true,
+     "stages": [
+      {"from_week": 1, "sessions": [{"title": "Easy", "slot": 0, "steps": "5z1 20z2 5z1"}]},
+      {"from_week": 3, "sessions": [{"title": "Easy", "slot": 0, "steps": "5z1 30z2 5z1"}]},
+      {"from_week": 5, "sessions": [{"title": "Easy", "slot": 0, "steps": "5z1 40z2 5z1"}]}
+     ]
+    },
+    {
+     "id": "five",
+     "name": "5 × a week",
+     "per_week": [5, 5],
+     "repeat": true,
+     "stages": [
+      {"from_week": 1, "sessions": [{"title": "Easy", "slot": 0, "steps": "5z1 10z2 5z1"}]},
+      {"from_week": 3, "sessions": [{"title": "Easy", "slot": 0, "steps": "5z1 15z2 5z1"}]},
+      {"from_week": 5, "sessions": [{"title": "Easy", "slot": 0, "steps": "5z1 20z2 5z1"}]}
+     ]
+    }
+   ],
+   "goal": "Reach 150 minutes a week",
+   "who": "You have moved little so far or had a long break. It fits every age.",
+   "not_for": "You already do sport regularly. Then it changes little.",
+   "why": "For your health the minutes count most. Brisk walking is enough, and starting small makes it easier to keep going.",
+   "gives": "After some weeks more breath in daily life, and from week 5 almost the whole recommendation for endurance.",
+   "watch": "Always so that you can still talk. The way to work and walks count too.",
+   "short": "Two days: 45 minutes each. One day: 50 minutes, and walk short ways.",
+   "next": "After 6 to 8 weeks From walking to running, One short, one long or Get fitter.",
+   "evidence": "Switzerland and the WHO both name 150 to 300 minutes of moderate activity a week, and both say that less already helps.",
+   "sources": ["swiss", "who"]
+  },
+  {
+   "id": "walk-to-run",
+   "code": "A3",
+   "kind": "endurance",
+   "name": "From walking to running",
+   "weeks": {"value": 9, "min": 9, "max": 13},
+   "frame": {"sessions": [3, 3], "week": [80, 125], "hard_sessions": [0, 0], "hard": [0, 0], "longest": [25, 45], "easy": 100},
+   "sports": ["run"],
+   "walk_run": true,
+   "variants": [
+    {
+     "id": "only",
+     "name": "",
+     "per_week": [3, 3],
+     "repeat": true,
+     "stages": [
+      {"from_week": 1, "sessions": [{"title": "Run and walk", "slot": 0, "steps": "5z1 10x(1z2 1z1) 5z1"}]},
+      {"from_week": 2, "sessions": [{"title": "Run and walk", "slot": 0, "steps": "5z1 6x(2z2 1z1) 5z1"}]},
+      {"from_week": 3, "sessions": [{"title": "Run and walk", "slot": 0, "steps": "5z1 5x(3z2 2z1) 5z1"}]},
+      {"from_week": 4, "sessions": [{"title": "Run and walk", "slot": 0, "steps": "5z1 4x(4z2 2z1) 5z1"}]},
+      {"from_week": 5, "sessions": [{"title": "Run and walk", "slot": 0, "steps": "5z1 3x(6z2 2z1) 5z1"}]},
+      {"from_week": 6, "sessions": [{"title": "Run and walk", "slot": 0, "steps": "5z1 2x(10z2 2z1) 5z1"}]},
+      {"from_week": 7, "sessions": [{"title": "Run and walk", "slot": 0, "steps": "5z1 2x(12z2 2z1) 5z1"}]},
+      {"from_week": 8, "sessions": [{"title": "Run and walk", "slot": 0, "steps": "5z1 20z2 3z1 8z2 5z1"}]},
+      {"from_week": 9, "sessions": [{"title": "Run 30 min", "slot": 0, "steps": "5z1 30z2 5z1"}]}
+     ]
+    }
+   ],
+   "goal": "Run 30 minutes without a break",
+   "who": "You can walk briskly for 30 minutes and want to run.",
+   "not_for": "Walking already hurts, or you are very overweight. Then Health base or the bike comes first.",
+   "why": "Heart and lungs adapt faster than tendons and bones. So the running parts grow slowly, and walking breaks belong to it.",
+   "gives": "Running 30 minutes in one go.",
+   "watch": "Run so that you can talk, never on two days in a row. If a week was hard or something hurts, repeat it. Never skip a step.",
+   "short": "Do this week's workout once or twice, and repeat the week.",
+   "next": "Get fitter, or 10 km or half marathon with a date.",
+   "evidence": "The start with 10 × 1 minute comes from a study with new runners. About a fifth got injured, just as many with 8 as with 13 weeks, so take complaints seriously.",
+   "sources": ["novice", "novice2", "swiss"]
+  },
+  {
+   "id": "short-and-long",
+   "code": "A4",
+   "kind": "endurance",
+   "name": "One short, one long",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {"sessions": [2, 2], "week": [90, 135], "hard_sessions": [1, 1], "hard": [12, 24], "longest": [60, 90], "easy": 75},
+   "sports": ["run", "ride", "swim", "row"],
+   "long_last": true,
+   "variants": [
+    {
+     "id": "only",
+     "name": "",
+     "per_week": [2, 2],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [{"title": "4 × 4 min hard", "slot": 0, "steps": "8z2 4x(4z5 3z1) 4z1"}, {"title": "Long and easy", "slot": 1, "steps": "5z1 65z2 5z1"}]
+      }
+     ]
+    }
+   ],
+   "goal": "Fitter with two workouts a week",
+   "who": "You have two free days and some endurance from the last two months.",
+   "not_for": "You start without a base. Then Health base or From walking to running comes first.",
+   "why": "The two workouts complete each other: the short hard one raises your maximum, the long easy one your endurance.",
+   "gives": "Clearly fitter in 6 to 10 weeks, more so if you are untrained.",
+   "watch": "Make the long one longer first, 5 to 10 minutes a week. In the first two weeks 3 intervals are enough. Keep a day between the two.",
+   "short": "Two short days: 35 minutes each. One day: 55 minutes with 4 × 4 minutes.",
+   "next": "Get fitter with a third day.",
+   "evidence": "37 studies of interval training raised the maximum oxygen uptake by about 0.5 litres a minute. They had at least three workouts a week, so expect less with two.",
+   "sources": ["bacon", "seiler", "swiss"]
+  },
+  {
+   "id": "get-fitter",
+   "code": "A5",
+   "kind": "endurance",
+   "name": "Get fitter",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {"sessions": [3, 3], "week": [140, 240], "hard_sessions": [1, 1], "hard": [15, 32], "longest": [60, 120], "easy": 80},
+   "sports": ["run", "ride", "swim", "row"],
+   "long_last": true,
+   "variants": [
+    {
+     "id": "only",
+     "name": "",
+     "per_week": [3, 3],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {"title": "4 × 4 min hard", "slot": 0, "steps": "12z2 4x(4z5 3z1) 10z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "Long and easy", "slot": 2, "steps": "5z1 70z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 5,
+       "sessions": [
+        {"title": "4 × 8 min hard", "slot": 0, "steps": "12z2 4x(8z4 2z1) 8z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "Long and easy", "slot": 2, "steps": "5z1 80z2 5z1"}
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "Raise your VO2max",
+   "who": "You want to improve your endurance in earnest.",
+   "not_for": "You are a beginner. Then Health base or From walking to running comes first.",
+   "why": "Three workouts, three jobs: one hard, one easy, one long. So there is enough volume without wearing you out.",
+   "gives": "A higher VO2max, mostly measurable after 6 to 8 weeks.",
+   "watch": "The long one must stay easy. If your pulse is higher at the same pace for days, take a lighter week.",
+   "short": "Two days: 40 minutes with 4 × 4 minutes and 75 minutes easy. One day: 55 minutes with 4 × 4 minutes.",
+   "next": "Four or five days with more time, the VO2max block when nothing moves any more.",
+   "evidence": "In cyclists 4 × 8 minutes twice a week brought more in 7 weeks than 4 × 4 or 4 × 16. Later studies did not always find that, so the plan changes between the two.",
+   "sources": ["seiler", "bacon", "polar", "swiss"]
+  },
+  {
+   "id": "four-five-days",
+   "code": "A6",
+   "kind": "endurance",
+   "name": "Four or five days",
+   "weeks": {"value": 8, "min": 4, "max": 12},
+   "frame": {"sessions": [4, 5], "week": [240, 420], "hard_sessions": [2, 2], "hard": [30, 65], "longest": [90, 180], "easy": 75},
+   "sports": ["run", "ride", "swim", "row"],
+   "long_last": true,
+   "variants": [
+    {
+     "id": "five",
+     "name": "5 days",
+     "per_week": [5, 5],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {"title": "4 × 8 min hard", "slot": 0, "steps": "12z2 4x(8z4 2z1) 8z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "5 × 4 min hard", "slot": 2, "steps": "12z2 5x(4z5 3z1) 8z1"},
+        {"title": "Easy", "slot": 3, "steps": "5z1 35z2 5z1"},
+        {"title": "Long and easy", "slot": 4, "steps": "5z1 110z2 5z1"}
+       ]
+      }
+     ]
+    },
+    {
+     "id": "four",
+     "name": "4 days",
+     "per_week": [4, 4],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {"title": "4 × 8 min hard", "slot": 0, "steps": "12z2 4x(8z4 2z1) 8z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "5 × 4 min hard", "slot": 2, "steps": "12z2 5x(4z5 3z1) 8z1"},
+        {"title": "Long and easy", "slot": 3, "steps": "5z1 110z2 5z1"}
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "Steady progress in endurance over months",
+   "who": "You have trained three times a week for at least three months.",
+   "not_for": "You have a lot of stress or sleep badly, or do strength more than twice a week next to it.",
+   "why": "More workouts help only if the easy ones stay really easy. Two hard days are enough.",
+   "gives": "Steady progress over months and a good base for a race.",
+   "watch": "Make every fourth week lighter, about a third fewer minutes. That is experience.",
+   "short": "Three days: one hard, 45 minutes easy, 90 minutes long. Two days: 60 minutes with 4 × 8 minutes and 75 minutes easy.",
+   "next": "10 km or half marathon, or A long tour with a date. Get fitter in busy times.",
+   "evidence": "About 80 % easy was slightly better for VO2max in studies, but not for time trials and not over a longer time.",
+   "sources": ["polar", "seiler", "swiss"]
+  },
+  {
+   "id": "vo2max-block",
+   "code": "A7",
+   "kind": "endurance",
+   "name": "VO2max block",
+   "weeks": {"value": 6, "min": 6, "max": 6},
+   "frame": {"sessions": [3, 4], "week": [150, 270], "hard_sessions": [2, 2], "hard": [30, 45], "longest": [60, 100], "easy": 75},
+   "sports": ["run", "ride", "swim", "row"],
+   "long_last": true,
+   "taper": true,
+   "variants": [
+    {
+     "id": "only",
+     "name": "",
+     "per_week": [3, 3],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {"title": "4 × 4 min hard", "slot": 0, "steps": "12z2 4x(4z5 3z1) 10z1"},
+        {"title": "4 × 4 min hard", "slot": 1, "steps": "12z2 4x(4z5 3z1) 10z1"},
+        {"title": "Easy", "slot": 2, "steps": "5z1 65z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 3,
+       "sessions": [
+        {"title": "5 × 4 min hard", "slot": 0, "steps": "12z2 5x(4z5 3z1) 8z1"},
+        {"title": "4 × 4 min hard", "slot": 1, "steps": "12z2 4x(4z5 3z1) 10z1"},
+        {"title": "Easy", "slot": 2, "steps": "5z1 65z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 6,
+       "sessions": [{"title": "4 × 4 min hard", "slot": 0, "steps": "12z2 4x(4z5 3z1) 10z1"}, {"title": "Easy", "slot": 2, "steps": "5z1 35z2 5z1"}]
+      }
+     ]
+    }
+   ],
+   "goal": "Raise a VO2max that has stopped moving",
+   "who": "You have trained regularly for months and your VO2max no longer moves.",
+   "not_for": "You are a beginner, were ill, or are in a phase with heavy leg training.",
+   "why": "If you train the same for long, you need a stronger push for a short time. The block takes six weeks, then you go back to normal.",
+   "gives": "A higher maximum oxygen uptake in a short time.",
+   "watch": "The last interval should be as fast as the first. If that fails twice, leave out one hard workout. Keep two nights between the hard days.",
+   "short": "Two days: both interval days. One day: 50 minutes with 4 × 4 minutes.",
+   "next": "Back to Get fitter or Four or five days. Repeat after three months at the earliest.",
+   "evidence": "4 × 4 minutes twice a week brought about as much in six weeks as three times. The study was small, with 26 people.",
+   "sources": ["four", "bacon", "swiss"]
+  },
+  {
+   "id": "cycling-power",
+   "code": "A8",
+   "kind": "endurance",
+   "name": "Cycling with a power meter",
+   "weeks": {"value": 8, "min": 8, "max": 8},
+   "frame": {"sessions": [3, 3], "week": [180, 360], "hard_sessions": [1, 2], "hard": [30, 75], "longest": [90, 180], "easy": 70},
+   "sports": ["ride"],
+   "long_last": true,
+   "taper": true,
+   "needs": "power",
+   "variants": [
+    {
+     "id": "only",
+     "name": "",
+     "per_week": [3, 3],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {"title": "4 × 8 min threshold", "slot": 0, "steps": "15z2 4x(8z4 3z1) 6z1", "target": "100 to 105 % of your FTP"},
+        {"title": "3 × 10 min threshold", "slot": 1, "steps": "15z2 3x(10z4 3z1) 6z1", "target": "92 to 98 % of your FTP"},
+        {"title": "Long and easy", "slot": 2, "steps": "5z1 110z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 4,
+       "sessions": [
+        {"title": "4 × 8 min threshold", "slot": 0, "steps": "15z2 4x(8z4 3z1) 6z1", "target": "100 to 105 % of your FTP"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "Long and easy", "slot": 2, "steps": "5z1 80z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 5,
+       "sessions": [
+        {"title": "5 × 8 min threshold", "slot": 0, "steps": "15z2 5x(8z4 3z1) 5z1", "target": "100 to 105 % of your FTP"},
+        {"title": "3 × 11 min threshold", "slot": 1, "steps": "15z2 3x(11z4 3z1) 8z1", "target": "92 to 98 % of your FTP"},
+        {"title": "Long and easy", "slot": 2, "steps": "5z1 140z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 8,
+       "sessions": [
+        {"title": "3 × 8 min threshold", "slot": 0, "steps": "15z2 3x(8z4 3z1) 7z1", "target": "100 to 105 % of your FTP"},
+        {"title": "Easy, FTP test after a rest day", "slot": 2, "steps": "5z1 65z2 5z1"}
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "Raise your FTP",
+   "who": "You have a power meter on the bike and a current FTP.",
+   "not_for": "You ride without a meter (then Get fitter), or less than two hours a week so far.",
+   "why": "With watts you can steer exactly. The plan works close to your FTP, the highest power you can hold for about an hour.",
+   "gives": "More watts at the threshold, so you are faster uphill and on long rides.",
+   "watch": "In traffic a road without stops matters more than the exact number. Week 4 is lighter, and the last one ends with an FTP test.",
+   "short": "Two days: 65 minutes with 4 × 8 minutes and 90 minutes easy. One day: 65 minutes with 4 × 8 minutes.",
+   "next": "A lighter month with Get fitter, then again with the new FTP.",
+   "evidence": "4 × 8 minutes twice a week for 7 weeks raised threshold power more than shorter or longer intervals (35 cyclists). The percentages are common coaching practice.",
+   "sources": ["seiler", "swiss"]
+  },
+  {
+   "id": "race",
+   "code": "A9",
+   "kind": "endurance",
+   "name": "10 km or half marathon",
+   "weeks": {"value": 11, "min": 11, "max": 11},
+   "frame": {"sessions": [3, 4], "week": [120, 300], "hard_sessions": [1, 1], "hard": [12, 35], "longest": [50, 130], "easy": 75},
+   "sports": ["run"],
+   "long_last": true,
+   "taper": true,
+   "variants": [
+    {
+     "id": "half",
+     "name": "Half marathon",
+     "per_week": [3, 3],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {"title": "5 × 3 min fast", "slot": 0, "steps": "12z2 5x(3z5 2z1) 8z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 30z2 5z1"},
+        {"title": "Long run", "slot": 2, "steps": "5z1 60z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 3,
+       "sessions": [
+        {"title": "5 × 3 min fast", "slot": 0, "steps": "12z2 5x(3z5 2z1) 8z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 30z2 5z1"},
+        {"title": "Long run", "slot": 2, "steps": "5z1 67z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 5,
+       "sessions": [
+        {"title": "3 × 10 min tempo", "slot": 0, "steps": "12z2 3x(10z4 2z1) 7z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "Long run", "slot": 2, "steps": "5z1 74z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 6,
+       "sessions": [
+        {"title": "3 × 10 min tempo", "slot": 0, "steps": "12z2 3x(10z4 2z1) 7z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "Long run", "slot": 2, "steps": "5z1 82z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 8,
+       "sessions": [
+        {"title": "3 × 10 min tempo", "slot": 0, "steps": "12z2 3x(10z4 2z1) 7z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "Long run", "slot": 2, "steps": "5z1 90z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 9,
+       "sessions": [
+        {"title": "3 × 10 min tempo", "slot": 0, "steps": "12z2 3x(10z4 2z1) 7z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "Long run", "slot": 2, "steps": "5z1 100z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 10,
+       "sessions": [
+        {"title": "2 × 8 min tempo", "slot": 0, "steps": "10z2 2x(8z4 2z1) 5z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 20z2 5z1"},
+        {"title": "Easy, or your race", "slot": 2, "steps": "5z1 35z2 5z1"}
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ten",
+     "name": "10 km",
+     "per_week": [3, 3],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [
+        {"title": "5 × 3 min fast", "slot": 0, "steps": "12z2 5x(3z5 2z1) 8z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 30z2 5z1"},
+        {"title": "Long run", "slot": 2, "steps": "5z1 50z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 4,
+       "sessions": [
+        {"title": "5 × 4 min fast", "slot": 0, "steps": "12z2 5x(4z5 3z1) 8z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 30z2 5z1"},
+        {"title": "Long run", "slot": 2, "steps": "5z1 56z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 7,
+       "sessions": [
+        {"title": "5 × 4 min fast", "slot": 0, "steps": "12z2 5x(4z5 3z1) 8z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 30z2 5z1"},
+        {"title": "Long run", "slot": 2, "steps": "5z1 62z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 10,
+       "sessions": [
+        {"title": "2 × 8 min tempo", "slot": 0, "steps": "10z2 2x(8z4 2z1) 5z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 20z2 5z1"},
+        {"title": "Easy, or your race", "slot": 2, "steps": "5z1 35z2 5z1"}
+       ]
+      }
+     ]
+    }
+   ],
+   "goal": "Finish the race well",
+   "who": "You can run 30 minutes in one go and have a date.",
+   "not_for": "For the half marathon: your longest run is under 60 minutes. Then take 10 km first. If running hurts, have it checked first.",
+   "why": "The long run prepares you for the distance, the hard one for the pace. In the last two weeks you do less on purpose.",
+   "gives": "You finish well. A fast time needs more kilometres.",
+   "watch": "Never run more than 10 % longer than your longest run of the last 30 days. Keep one leg workout a week until two weeks before the race.",
+   "short": "Two days: the long run and the tempo run. One day: 80 minutes easy.",
+   "next": "Two easy weeks after the race, then Get fitter.",
+   "evidence": "Of 5205 runners, those whose run was 10 to 30 % longer than their longest of the last 30 days had 64 % more injuries. Before a race, 41 to 60 % less volume at the same intensity helps most.",
+   "sources": ["longrun", "half", "taper", "swiss"]
+  },
+  {
+   "id": "long-tour",
+   "code": "A10",
+   "kind": "endurance",
+   "name": "A long tour",
+   "weeks": {"value": 10, "min": 10, "max": 10},
+   "frame": {"sessions": [2, 3], "week": [150, 420], "hard_sessions": [0, 1], "hard": [0, 32], "longest": [90, 300], "easy": 80},
+   "sports": ["hike", "ride"],
+   "long_last": true,
+   "taper": true,
+   "variants": [
+    {
+     "id": "only",
+     "name": "",
+     "per_week": [3, 3],
+     "stages": [
+      {
+       "from_week": 1,
+       "sessions": [{"title": "4 × 6 min uphill", "slot": 0, "steps": "12z2 4x(6z4 3z1) 7z1"}, {"title": "Long tour", "slot": 2, "steps": "5z1 110z2 5z1"}]
+      },
+      {
+       "from_week": 3,
+       "sessions": [{"title": "4 × 6 min uphill", "slot": 0, "steps": "12z2 4x(6z4 3z1) 7z1"}, {"title": "Long tour", "slot": 2, "steps": "5z1 130z2 5z1"}]
+      },
+      {
+       "from_week": 4,
+       "sessions": [
+        {"title": "4 × 6 min uphill", "slot": 0, "steps": "12z2 4x(6z4 3z1) 7z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "Long tour", "slot": 2, "steps": "5z1 150z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 5,
+       "sessions": [
+        {"title": "4 × 6 min uphill", "slot": 0, "steps": "12z2 4x(6z4 3z1) 7z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "Long tour", "slot": 2, "steps": "5z1 170z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 7,
+       "sessions": [
+        {"title": "4 × 6 min uphill", "slot": 0, "steps": "12z2 4x(6z4 3z1) 7z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "Long tour", "slot": 2, "steps": "5z1 190z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 8,
+       "sessions": [
+        {"title": "4 × 6 min uphill", "slot": 0, "steps": "12z2 4x(6z4 3z1) 7z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "Long tour", "slot": 2, "steps": "5z1 210z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 9,
+       "sessions": [
+        {"title": "4 × 6 min uphill", "slot": 0, "steps": "12z2 4x(6z4 3z1) 7z1"},
+        {"title": "Easy", "slot": 1, "steps": "5z1 35z2 5z1"},
+        {"title": "Long tour", "slot": 2, "steps": "5z1 230z2 5z1"}
+       ]
+      },
+      {
+       "from_week": 10,
+       "sessions": [{"title": "4 × 6 min uphill", "slot": 0, "steps": "12z2 4x(6z4 3z1) 7z1"}, {"title": "Easy", "slot": 2, "steps": "5z1 80z2 5z1"}]
+      }
+     ]
+    }
+   ],
+   "goal": "Finish the tour and walk well the next day",
+   "who": "You plan a mountain tour, several days of hiking or 100 km on the bike, with a date.",
+   "not_for": "High mountains above about 2500 m without getting used to the altitude. No training plan solves that.",
+   "why": "A long tour mostly asks for long hours, and in the mountains for walking downhill. Both have to be practised before.",
+   "gives": "You finish the tour and can still walk well the next day.",
+   "watch": "For the mountains: from week 4 a long descent at least every second week, with your backpack. For the bike: practise eating and drinking on the way.",
+   "short": "One day: the long one. No long day: 55 minutes uphill and 75 minutes easy.",
+   "next": "Get fitter or Four or five days. Strength for the legs fits well next to it.",
+   "evidence": "Descents hurt less once practised: in one study it helped after 10 times, not yet after 5. There are no good studies on how long to prepare; the steps are experience.",
+   "sources": ["downhill", "taper", "swiss"]
+  }
+ ]
+}

@@ -34,11 +34,12 @@ ITEMS: list[dict[str, Any]] = [
      "examples": ["cycling and some running", "football every Tuesday 19:00, 90 min, hard"],
      "save": "update_profile.about.sports; each fixed date as update_profile.own_activities (once or weekly)"},
     {"id": "place", "needed": False, "topic": "Where and with what",
-     "ask": "Where do you train: a gym, at home or outdoors? At home, what equipment do you have?",
-     "why": "Only exercises with equipment that is there are planned.",
-     "examples": ["City Gym, fully equipped", "at home: dumbbells, a bench and a pull-up bar", "outdoors and bodyweight only"],
+     "ask": "Where do you train: a gym, at home or outdoors? In a gym, do you prefer machines, free weights or both? "
+            "At home, what equipment do you have?",
+     "why": "Only exercises with equipment that is there are planned. Machines are easier to start with, and work as well.",
+     "examples": ["City Gym, machines are fine", "City Gym, I like free weights", "at home: dumbbells, a bench and a pull-up bar", "outdoors and bodyweight only"],
      "save": "update_profile.gym (name; only_equipment for a home setup, missing_equipment for a gym that lacks something) "
-             "and update_profile.about.place"},
+             "and update_profile.about.place (with machines, free weights or both; a beginner who does not know: machines)"},
     {"id": "preferences", "needed": False, "topic": "Preferences",
      "ask": "Anything you prefer or dislike: session length, indoor or outdoor, exercises or sports you do not want?",
      "why": "A plan you like is a plan you keep.",

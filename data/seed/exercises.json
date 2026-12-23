@@ -81,7 +81,7 @@
    "cable-crunch",
    "ab-rollout-on-knees-with-barbell",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -130,7 +130,7 @@
    "cable-crunch",
    "dead-bug",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -179,7 +179,7 @@
    "cable-crunch",
    "dead-bug",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -303,7 +303,7 @@
    "cable-crunch",
    "ab-rollout-on-knees-with-barbell",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -685,6 +685,7 @@
   "hidden": false,
   "alternatives": [
    "hyperextensions",
+   "machine-back-extension",
    "supermans"
   ]
  },
@@ -1570,7 +1571,7 @@
    "cable-crunch",
    "ab-rollout-on-knees-with-barbell",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -2811,7 +2812,7 @@
    "dead-bug",
    "ab-rollout-on-knees-with-barbell",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -3998,7 +3999,7 @@
    "cable-crunch",
    "ab-rollout-on-knees-with-barbell",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -4043,7 +4044,7 @@
    "cable-crunch",
    "dead-bug",
    "ab-rollout-on-knees-with-barbell",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -4130,7 +4131,7 @@
    "cable-crunch",
    "ab-rollout-on-knees-with-barbell",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -4319,7 +4320,7 @@
    "cable-crunch",
    "ab-rollout-on-knees-with-barbell",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -4948,10 +4949,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "machine-shoulder-press",
    "seated-military-press",
    "incline-shoulder-press-dumbbell",
-   "one-arm-dumbbell-shoulder-press",
-   "standing-military-press"
+   "one-arm-dumbbell-shoulder-press"
   ]
  },
  {
@@ -5256,7 +5257,7 @@
    "cable-crunch",
    "ab-rollout-on-knees-with-barbell",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -5532,7 +5533,7 @@
    "cable-crunch",
    "ab-rollout-on-knees-with-barbell",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -6474,6 +6475,46 @@
   ]
  },
  {
+  "slug": "heel-to-toe-walk",
+  "name": "Heel-to-toe walk",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "abductors"
+  ],
+  "secondary": [
+   "calves"
+  ],
+  "equipment": "",
+  "what": "Trains your balance while you move.",
+  "steps": [
+   "Stand next to a wall with your fingertips on it.",
+   "Put the heel of one foot right in front of the toes of the other, as if on a line.",
+   "Look ahead, not at your feet, and walk slowly for the whole time."
+  ],
+  "tips": [
+   "Steady? Walk without the wall, later backwards."
+  ],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "hold",
+  "logging": "seconds",
+  "sides": "both",
+  "pattern": "core",
+  "level": "beginner",
+  "defaults": {
+   "sets": 2,
+   "seconds": 30,
+   "rest": 30
+  },
+  "hidden": false,
+  "alternatives": [
+   "one-leg-stand"
+  ]
+ },
+ {
   "slug": "high-cable-curls",
   "name": "High cable curls",
   "kind": "strength",
@@ -6776,6 +6817,7 @@
   "hidden": false,
   "alternatives": [
    "back-extension-stability-ball",
+   "machine-back-extension",
    "supermans"
   ]
  },
@@ -7336,10 +7378,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "machine-shoulder-press",
    "seated-military-press",
    "dumbbell-shoulder-press",
-   "one-arm-dumbbell-shoulder-press",
-   "standing-military-press"
+   "one-arm-dumbbell-shoulder-press"
   ]
  },
  {
@@ -9728,6 +9770,100 @@
   ]
  },
  {
+  "slug": "machine-ab-crunch",
+  "name": "Machine ab crunch",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "equipment": "Ab crunch machine",
+  "what": "Strengthens the front of the trunk, with a weight that is easy to set.",
+  "steps": [
+   "Set the seat so that the pad or the handles are at chest height.",
+   "Breathe out and curl your upper body forward by rounding your back.",
+   "Hold for a moment, then go back slowly."
+  ],
+  "tips": [
+   "Pull with the abs, not with the arms."
+  ],
+  "gear": [
+   "Ab crunch machine"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "core",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 60
+  },
+  "hidden": false,
+  "alternatives": [
+   "cable-crunch",
+   "dead-bug",
+   "ab-rollout-on-knees-with-barbell",
+   "crunches-with-legs-on-stability-ball"
+  ]
+ },
+ {
+  "slug": "machine-back-extension",
+  "name": "Machine back extension",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "lower back"
+  ],
+  "secondary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "Back extension machine",
+  "what": "Strengthens the lower back on a guided path.",
+  "steps": [
+   "Sit with your hips right at the back of the seat and the pad behind your shoulder blades.",
+   "Lean back slowly until your body is in one line.",
+   "Come forward slowly, without letting the weight touch down."
+  ],
+  "tips": [
+   "Move from the hips and do not lean back beyond straight."
+  ],
+  "gear": [
+   "Back extension machine"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "hinge",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "alternatives": [
+   "hyperextensions",
+   "back-extension-stability-ball",
+   "supermans"
+  ]
+ },
+ {
   "slug": "machine-bench-press",
   "name": "Machine bench press",
   "kind": "strength",
@@ -9773,6 +9909,55 @@
    "bench-press-dumbbell",
    "bosu-ball-push-up",
    "incline-bench-press-with-bands"
+  ]
+ },
+ {
+  "slug": "machine-shoulder-press",
+  "name": "Machine shoulder press",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "equipment": "Shoulder press machine",
+  "what": "Strengthens the shoulders and the back of the upper arms on a guided path.",
+  "steps": [
+   "Set the seat so that the handles are at shoulder height.",
+   "Sit with your back against the pad and take the handles.",
+   "Press up until your arms are almost straight.",
+   "Lower slowly until the handles are back at shoulder height."
+  ],
+  "tips": [
+   "Keep your lower back on the pad. If it arches, take less weight."
+  ],
+  "gear": [
+   "Shoulder press machine"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "push_vertical",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "alternatives": [
+   "dumbbell-shoulder-press",
+   "seated-military-press",
+   "incline-shoulder-press-dumbbell",
+   "one-arm-dumbbell-shoulder-press"
   ]
  },
  {
@@ -10662,10 +10847,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "machine-shoulder-press",
    "seated-military-press",
    "dumbbell-shoulder-press",
-   "incline-shoulder-press-dumbbell",
-   "standing-military-press"
+   "incline-shoulder-press-dumbbell"
   ]
  },
  {
@@ -11264,6 +11449,48 @@
    "hack-squat-machine",
    "leg-press",
    "pile-squat-with-dumbbell"
+  ]
+ },
+ {
+  "slug": "one-leg-stand",
+  "name": "One-leg stand",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "abductors"
+  ],
+  "secondary": [
+   "calves",
+   "glutes"
+  ],
+  "equipment": "",
+  "what": "Trains your balance, so you stand and walk more safely.",
+  "steps": [
+   "Stand next to a wall or a chair with one hand on it.",
+   "Lift one foot off the floor and stand tall on the other leg.",
+   "Look straight ahead and hold. Put the foot down at once if you wobble.",
+   "Repeat on the other side."
+  ],
+  "tips": [
+   "Steady for the whole time? Let go with your hand, later turn your head slowly from side to side."
+  ],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "hold",
+  "logging": "seconds",
+  "sides": "each",
+  "pattern": "core",
+  "level": "beginner",
+  "defaults": {
+   "sets": 2,
+   "seconds": 30,
+   "rest": 15
+  },
+  "hidden": false,
+  "alternatives": [
+   "heel-to-toe-walk"
   ]
  },
  {
@@ -12817,7 +13044,7 @@
    "cable-crunch",
    "ab-rollout-on-knees-with-barbell",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -13491,7 +13718,7 @@
    "dead-bug",
    "ab-rollout-on-knees-with-barbell",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -14122,9 +14349,9 @@
   "hidden": false,
   "alternatives": [
    "dumbbell-shoulder-press",
+   "machine-shoulder-press",
    "incline-shoulder-press-dumbbell",
-   "one-arm-dumbbell-shoulder-press",
-   "standing-military-press"
+   "one-arm-dumbbell-shoulder-press"
   ]
  },
  {
@@ -16239,7 +16466,7 @@
    "cable-crunch",
    "ab-rollout-on-knees-with-barbell",
    "crunches-with-legs-on-stability-ball",
-   "hanging-leg-raise"
+   "machine-ab-crunch"
   ]
  },
  {
@@ -16875,9 +17102,9 @@
   "hidden": false,
   "alternatives": [
    "dumbbell-shoulder-press",
+   "machine-shoulder-press",
    "incline-shoulder-press-dumbbell",
-   "one-arm-dumbbell-shoulder-press",
-   "seated-military-press"
+   "one-arm-dumbbell-shoulder-press"
   ]
  },
  {
@@ -17851,7 +18078,8 @@
   "hidden": false,
   "alternatives": [
    "hyperextensions",
-   "back-extension-stability-ball"
+   "back-extension-stability-ball",
+   "machine-back-extension"
   ]
  },
  {

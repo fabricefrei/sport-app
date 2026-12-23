@@ -154,3 +154,12 @@ class OwnProgramIn(BaseModel):
     goals: list[Annotated[str, Field(max_length=120)]] | None = Field(default=None, max_length=4)
     workouts: list[OwnProgramWorkout] = Field(max_length=14)
     keep_start: bool = Field(default=True, description="Changing the active program keeps its start and week count")
+
+
+class SamplePlanStartIn(BaseModel):
+    """Starting a sample plan as the own program (POST /api/sample-plans/{id}/start)."""
+    variant: str = Field(default="", max_length=20)
+    days: list[Annotated[int, Field(ge=0, le=6)]] = Field(min_length=1, max_length=7, description="Weekdays, 0 = Monday")
+    weeks: int = Field(ge=3, le=16)
+    sport: Literal["run", "ride", "swim", "row", "walk", "hike", ""] = ""
+    keep: bool = Field(default=False, description="Workouts of another kind in the program there is stay")

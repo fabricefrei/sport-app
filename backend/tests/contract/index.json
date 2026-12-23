@@ -27,5 +27,7 @@
   "GET /api/program": "get_program.json",
   "GET /api/exercises/unlisted": "get_exercises_unlisted.json",
   "GET /api/program/draft": "get_program_draft.json",
-  "GET /api/activities/suggestions": "get_activities_suggestions.json"
+  "GET /api/activities/suggestions": "get_activities_suggestions.json",
+  "GET /api/sample-plans": "get_sample_plans.json",
+  "GET /api/sample-plans/get-fitter": "get_sample_plans_get-fitter.json"
 }

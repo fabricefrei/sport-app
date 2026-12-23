@@ -65,12 +65,19 @@ ALLOWED: dict[str, Any] = {
         "strength_index": {"obj": {"value": "num", "before": "num", "lifts": "int", "since": "str", "of": "str"}},
         "consistency": {"obj": {"streak_weeks": "int",
                                 "weeks": {"list": {"week": "str", "planned": "int", "done": "int"}}}}}},
+    # services/training_base.py: the last 8 weeks in numbers, and the sample plan the app would suggest from them
+    "training_base": {"obj": {"weeks": "int", "strength_days_a_week": "num", "muscle_groups_not_trained": "strs",
+                              "endurance_minutes_a_week": "int", "hard_sessions_a_week": "num",
+                              "sports": {"list": {"sport": "str", "times_a_week": "num", "minutes_each": "int",
+                                                  "longest_in_30_days": "int"}},
+                              "app_suggests": {"obj": {"plan": "str", "why": "str"}}}},
     # the weekly structure the user agreed with the coach (services/approach.py)
     "approach": {"obj": {"agreed": "str", "week": {"list": {"kind": "str", "per_week": "int", "minutes": "str",
-                                                           "detail": "str"}}}},
+                                                           "detail": "str"}},
+                         "plans": "strs"}},
     # the program the user follows for several weeks (services/programs.py); details via get_program
     "program": {"obj": {"name": "str", "started": "str", "ends": "str", "week": "str", "split": "str",
-                        "goals": "strs", "workouts": "strs"}},
+                        "goals": "strs", "workouts": "strs", "changes_in_weeks": "str"}},
 }
 
 LABELS = {
@@ -91,6 +98,8 @@ LABELS = {
     "power_summary": "Power summary (no second-by-second data)",
     "hr_summary": "Heart rate summary (no second-by-second data)", "fitness": "Fitness metrics (VO2max, strength score)",
     "body_weight": "Body weight (latest entry only, for pull-ups, dips and push-ups)",
+    "training_base": "Your last 8 weeks in numbers (strength days, muscle groups left out, counted endurance minutes, "
+                     "hard sessions, sports) and the sample plan that would complete them",
     "approach": "The weekly approach you agreed with the coach",
     "program": "Your program: name, period, week, split, goals and workouts",
     "progress": "Progress: the program's goals against their numbers (% of the way, on track or behind), each "

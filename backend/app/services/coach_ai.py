@@ -463,6 +463,12 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
         from app.services import programs
         return programs.brief(db, user, programs.active(db, user))
 
+    def get_sample_plans(a: Any) -> dict[str, Any]:
+        from app.services import sample_plans
+        if not a.ids:
+            return {"sample_plans": sample_plans.coach_index(), "next": "Call again with the ids that fit to read them in full."}
+        return {"sample_plans": [sample_plans.coach_view(x) for x in a.ids]}
+
     def propose_program(a: Any) -> dict[str, Any]:
         from app.services import programs
         if a.confirm:
@@ -515,7 +521,8 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
     return {"get_profile": get_profile, "get_intake": get_intake, "get_week_plan": get_week_plan, "get_recent_training": get_recent_training,
             "get_progress": get_progress, "search_exercises": search_exercises, "update_profile": update_profile,
             "add_own_activity": add_own_activity, "propose_week_plan": propose_week_plan,
-            "propose_approach": propose_approach, "get_program": get_program, "propose_program": propose_program}
+            "propose_approach": propose_approach, "get_program": get_program, "get_sample_plans": get_sample_plans,
+            "propose_program": propose_program}
 
 
 def send_message(db: Session, user: User, text: str) -> dict[str, Any]:

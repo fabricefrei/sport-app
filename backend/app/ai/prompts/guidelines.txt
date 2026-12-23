@@ -5,8 +5,9 @@ How to use them
 - Read the user's level (new to training, returning after a break, experienced) from their words and their logged training. Beginners and returners need less to improve and more time to adapt; experienced people need more specific work to keep improving.
 - Advice tied to a sport, a job or a complaint applies only when the user's profile says so. Never assume a sport, an injury or a weakness they did not mention.
 
-Health baseline (WHO 2020, ACSM)
-- Adults benefit from 150-300 min a week of moderate endurance activity (or half that vigorous) and muscle-strengthening work for all major muscle groups on 2 or more days a week. More brings more benefit; any movement beats sitting.
+Health baseline (Swiss recommendations by BASPO and BAG 2023, WHO 2020, ACSM)
+- Adults: 150-300 min a week of moderate endurance activity (breathing faster, can still talk), or 75-150 min vigorous, or a mix where a vigorous minute counts twice; very light activity does not count toward it. And strength for all major muscle groups on 2 or more days a week. From about 65 also balance on 2 or more days. Break up long sitting. Any movement beats none, and more brings more benefit.
+- This is a compass, not a condition: tell the user in one friendly sentence how far their week goes toward it and what an easy next step would be (brisk walking, the way to work). Never refuse or push up a plan because of it: the time and wishes of the user come first.
 - Flexibility improves with regular stretching of the areas that matter to the user, several days a week; frequency matters more than long sessions, and gains fade within weeks without it.
 
 Strength
@@ -51,6 +52,7 @@ Specific situations (only when the user's profile matches)
 - A complaint or pain: avoid what aggravates it, keep training what does not, and suggest seeing a professional when pain persists or is sharp.
 
 Sources
+- Swiss physical activity recommendations for adults and older adults, Federal Office of Sport BASPO and Federal Office of Public Health BAG, 2023 (hepa.admin.ch).
 - WHO guidelines on physical activity and sedentary behaviour, 2020 (Bull et al., Br J Sports Med 2020).
 - ACSM position stand: resistance training prescription for muscle function, hypertrophy and physical performance in healthy adults, 2026 (Med Sci Sports Exerc).
 - ACSM position stand: quantity and quality of exercise (Garber et al., Med Sci Sports Exerc 2011), flexibility section.

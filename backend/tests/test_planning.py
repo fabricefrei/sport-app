@@ -205,7 +205,7 @@ def test_generate_saves_a_checked_plan_the_screens_can_open(fresh, use, monday):
     (lambda m: week(m, mon=[gym(exercises=[ex("barbel-squat")])]), "did you mean barbell-squat"),
     (lambda m: week(m, wed=[gym()]), "not a training day"),
     (lambda m: week(m, mon=[gym(minutes=50), run(45)]), "only 60 min are available"),
-    (lambda m: week(m, mon=[]), "workouts: List should have at least 1 item"),
+    (lambda m: week(m, mon=[]), "give 'workouts' (every workout of a normal week)"),
 ])
 def test_a_plan_with_problems_goes_back_to_the_coach(fresh, use, monday, bad, words):
     setup(fresh)

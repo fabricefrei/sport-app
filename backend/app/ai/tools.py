@@ -47,16 +47,16 @@ Equipment = Literal[
     "Smith machine", "Leg press machine", "Hack squat machine", "Leg extension machine", "Leg curl machine",
     "Calf raise machine", "Chest press machine", "Biceps curl machine", "Preacher curl machine", "Triceps machine",
     "Dip machine", "Hyperextension bench", "Reverse hyperextension machine", "Hip abductor machine",
-    "Hip adductor machine"]
+    "Hip adductor machine", "Shoulder press machine", "Ab crunch machine", "Back extension machine"]
 EQUIPMENT: tuple[str, ...] = Equipment.__args__  # every item the library's exercises need
 
 
 class GymIn(_Args):
     name: str = Field(min_length=1, max_length=60, description="e.g. 'City Gym' or 'Home'")
     only_equipment: list[Equipment] | None = Field(
-        default=None, max_length=30, description="A home or small setup: the only items there (everything else is missing)")
+        default=None, max_length=40, description="A home or small setup: the only items there (everything else is missing)")
     missing_equipment: list[Equipment] | None = Field(
-        default=None, max_length=30, description="A gym that lacks a few items")
+        default=None, max_length=40, description="A gym that lacks a few items")
 
 
 AboutText = Field(default=None, max_length=300)
@@ -291,6 +291,8 @@ class ProposeApproachArgs(_Args):
     understood: list[str] = Field(min_length=1, max_length=6,
                                   description="What you understood from the user's words: goals, priorities, limits")
     week: list[ApproachLine] = Field(min_length=1, max_length=6, description="The weekly structure you suggest")
+    plans: list[str] = Field(default_factory=list, max_length=2, description="Ids of the sample plans this week builds on "
+                             "(one for strength, one for endurance); empty if none fits")
     questions: list[str] = Field(default_factory=list, max_length=2,
                                  description="Only what is open and changes the week; usually none")
     focus_groups: list[MuscleGroup] = Field(default_factory=list, max_length=9,
@@ -305,6 +307,10 @@ class ProposeApproachArgs(_Args):
 # ---- program (several weeks) -------------------------------------------------------------------
 class GetProgramArgs(_Args):
     pass
+
+
+class GetSamplePlansArgs(_Args):
+    ids: list[str] = Field(default_factory=list, max_length=3, description="Plans to read in full; empty lists all in short")
 
 
 class GetProgressArgs(_Args):
@@ -365,6 +371,28 @@ class ProgramGoal(_Args):
                                  "from the logged sets); the same as start to keep a value; null if no number fits")
 
 
+class ProgramStage(_Args):
+    """From this week on other workouts of one kind: longer runs, more intervals, a lighter last week."""
+    from_week: int = Field(ge=2, le=16, description="The first program week with these workouts, until the next stage of the kind")
+    kind: Literal["strength", "mobility", "endurance"]
+    workouts: list[ProgramWorkout] = Field(max_length=14, description="Every workout of this kind in such a week; the other "
+                                           "kinds stay as they are")
+
+    @model_validator(mode="after")
+    def _one_kind(self) -> "ProgramStage":
+        if any(w.kind != self.kind for w in self.workouts):
+            raise ValueError(f"a {self.kind} stage takes only {self.kind} workouts")
+        return self
+
+
+class FromPlan(_Args):
+    plan: str = Field(min_length=1, max_length=40, description="Sample plan id from get_sample_plans")
+    variant: str = Field(default="", max_length=20, description="One of the plan's variants; empty for its first")
+    days: list[Weekday] = Field(min_length=1, max_length=7, description="The weekdays for its workouts, as many as the variant "
+                                "has; hard ones first in the week, the long one last")
+    sport: Literal["run", "ride", "swim", "row", "walk", "hike", ""] = Field(default="", description="Endurance plans only")
+
+
 class ProposeProgramArgs(_Args):
     name: str = Field(min_length=1, max_length=60, description="Short name, e.g. 'Base and VO2max, block 1'")
     weeks: int = Field(ge=3, le=16, description="How long the program runs before it is reviewed, usually 4-8 weeks")
@@ -374,8 +402,16 @@ class ProposeProgramArgs(_Args):
     split_reason: str = Field(min_length=1, max_length=400, description="Why the week looks like this")
     progression: str = Field(min_length=1, max_length=400,
                              description="How the program progresses over the weeks (weights, reps, intervals), plain words")
-    workouts: list[ProgramWorkout] = Field(min_length=1, max_length=14,
-                                           description="Every workout of a normal week; the same week repeats for the whole program")
+    workouts: list[ProgramWorkout] = Field(default_factory=list, max_length=14,
+                                           description="Every workout of a normal week; the same week repeats for the whole "
+                                           "program. With from_plans only the workouts that come on top")
+    stages: list[ProgramStage] = Field(default_factory=list, max_length=24, description="Only when later weeks differ, e.g. "
+                                       "longer runs from week 3 or a lighter last week; empty: every week is the same")
+    from_plans: list[FromPlan] | None = Field(
+        default=None, max_length=2, description="Take the workouts (and stages) of one or two sample plans as they are; "
+        "the app fills them in and swaps what the gym lacks. Use it when a plan fits, write workouts yourself when not")
+    plans: list[str] = Field(default_factory=list, max_length=2, description="Sample plans whose frame your own workouts "
+                             "follow (ids); empty if none")
     rest_days_per_week: int | None = Field(default=None, ge=0, le=7,
                                            description="Rest days a week the user asked for; null if they did not say")
     ramp_up: bool = Field(default=False, description="true if the user is returning or asked to start gently: the first "
@@ -392,6 +428,15 @@ class ProposeProgramArgs(_Args):
         description="false: check the program and show it to the user as a card, save nothing. true: save the program "
         "the user has seen and agreed to (only after they agreed). Saving refills the rest of this week from it.",
     )
+
+    @model_validator(mode="after")
+    def _has_workouts(self) -> "ProposeProgramArgs":
+        if not self.workouts and not self.from_plans:
+            raise ValueError("give 'workouts' (every workout of a normal week) or 'from_plans'")
+        starts = [(st.kind, st.from_week) for st in self.stages]
+        if len(set(starts)) < len(starts):
+            raise ValueError("stages: each kind has one stage per from_week")
+        return self
 
 
 class SetNextWeightsArgs(_Args):
@@ -547,6 +592,10 @@ _TOOLS = [
     Tool("get_program", "Read the training program the user follows for several weeks: goals for the period, why, "
          "split, every workout with its exercises, the current target weights, which week it is and when it ends.",
          GetProgramArgs),
+    Tool("get_sample_plans", "Read the app's sample plans: well-founded plans for common situations (strength one to four "
+         "days, first steps, for runners and cyclists, at home; endurance once a week to a half marathon). Each is a frame "
+         "with sensible ranges, the reasons, the evidence and an example week. Without ids: a short list to choose from.",
+         GetSamplePlansArgs),
     Tool(
         "propose_program",
         "Write a new training program for several weeks (usually 4-8): goals for the period, why, the split and every "
