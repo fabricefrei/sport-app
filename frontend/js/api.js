@@ -36,6 +36,10 @@ async function readableDetail(res) {
   return text || res.statusText;
 }
 
+// `sport:changed` on window: something was saved, so tabs built before show old numbers (js/router.js).
+const CHANGES_NOTHING = new Set(['/coach/messages', '/ai/providers/test', '/integrations/health/wanted']);
+export const sayChanged = () => window.dispatchEvent(new Event('sport:changed'));
+
 async function request(method, path, body, signal) {
   const res = await reach(`/api${path}`, {
     signal,
@@ -46,6 +50,7 @@ async function request(method, path, body, signal) {
   });
   if (res.status === 401 && !location.hash.startsWith('#/login')) location.hash = '#/login';
   if (!res.ok) throw new ApiError(res.status, await readableDetail(res));
+  if (method !== 'GET' && !CHANGES_NOTHING.has(path)) sayChanged();
   return res.status === 204 ? null : res.json();
 }
 
@@ -64,6 +69,7 @@ async function upload(path, file) {
     method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream' }, body: file,
   });
   if (!res.ok) throw new ApiError(res.status, await readableDetail(res));
+  sayChanged();
   return res.json();
 }
 
@@ -139,7 +145,8 @@ export const api = {
   setSessionGym: (sessionId, gym) => put(`/sessions/${id(sessionId)}/gym`, { gym }),
   swapExercise: (sessionId, swap) => post(`/sessions/${id(sessionId)}/swap`, swap),
   // Returns the session result (the same shape as getSessionResult).
-  finishSession: (sessionId, { durationSeconds } = {}) => post(`/sessions/${id(sessionId)}/finish`, { durationSeconds }),
+  // endedSecondsAgo: Finish was tapped without a connection and gets through only now.
+  finishSession: (sessionId, { durationSeconds, endedSecondsAgo } = {}) => post(`/sessions/${id(sessionId)}/finish`, { durationSeconds, endedSecondsAgo }),
   // feel: 'easy' | 'just_right' | 'hard' | 'too_hard' | null
   setSessionFeel: (sessionId, feel) => put(`/sessions/${id(sessionId)}/feel`, { feel }),
   // Discards the running session: logged sets are deleted, nothing is recorded.

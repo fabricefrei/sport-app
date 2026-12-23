@@ -130,7 +130,7 @@ def remove(db: Session, user: User, activity_id: int) -> None:
     """Delete one thing that was done. Its planned session is open again, unless another recording or logged sets
     still say it was done. A gym session logged in the app goes with its sets. A Garmin recording is remembered as
     removed, so the next import does not bring it back."""
-    from app.services import garmin_sync  # late: it imports this module's neighbours
+    from app.services import garmin_sync, training  # late: they import this module's neighbours
 
     a = db.scalar(select(Activity).where(Activity.user_id == user.id, Activity.id == activity_id))
     if a is None:
@@ -151,7 +151,7 @@ def remove(db: Session, user: User, activity_id: int) -> None:
         still = db.scalar(select(Activity.id).where(Activity.user_id == user.id, Activity.matched_session_id == s.id).limit(1)) \
             or db.scalar(select(SetLog.id).where(SetLog.user_id == user.id, SetLog.session_id == s.id).limit(1))
         if not still:
-            s.status = "planned"
+            training.open_again(db, s)
     db.commit()
 
 

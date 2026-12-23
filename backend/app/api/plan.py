@@ -128,7 +128,7 @@ def set_session_gym(slug: str, body: SessionGymIn, db: DbDep, user: CurrentUser)
 
 @router.post("/sessions/{slug}/finish")
 def finish_session(slug: str, body: FinishIn, db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
-    training.finish(db, user, slug, body.durationSeconds, body.feel)
+    training.finish(db, user, slug, body.durationSeconds, body.feel, body.endedSecondsAgo)
     # After the response: the summary shows at once, the coach note appears once the AI is done.
     tasks.add_task(coach_ai.next_weights_in_background, user.id, slug)
     return svc.result_view(db, user, slug)

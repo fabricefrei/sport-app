@@ -17,5 +17,17 @@
     <h2 data-field="title"></h2>
     <p data-field="text"></p>
     <a class="btn btn--primary" href="#/today" hidden></a>
+    <button class="btn btn--primary" type="button" data-action="retry" hidden>Try again</button>
   </div>
+</template>
+
+<!-- A page that could not be shown: what it wanted is gone, or there is no connection. -->
+<template id="tpl-failed">
+  <section class="page">
+    <a class="back-link" href="#/today" data-back>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span data-back-label>Training</span>
+    </a>
+    <div data-region="failed" role="status"></div>
+  </section>
 </template>

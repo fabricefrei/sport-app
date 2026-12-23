@@ -1,5 +1,6 @@
 // What a screen shows when there is nothing yet, or while the coach works for minutes (owner's picks of 2026-12-22):
 // the theme's bird with one sentence and one way on, and the steps of a long job with the current one spinning.
+import { isOffline } from '../offline-sets.js';
 import { clone, fill, $ } from '../utils/dom.js';
 import { loadPartial } from '../utils/partials.js';
 
@@ -15,6 +16,22 @@ export async function showEmpty(box, { title, text, link }) {
   if (link) [go.textContent, go.href] = link;
   box.replaceChildren(el);
   box.hidden = false;
+}
+
+// A page that could not be built, instead of a blank one. `isTab`: a tab has no way back.
+export async function showFailed(view, error, { isTab = false } = {}) {
+  await loadPartial('states');
+  const el = clone('tpl-failed');
+  $(el, '[data-back]').hidden = isTab;
+  const gone = error?.status === 404;
+  await showEmpty($(el, '[data-region="failed"]'), gone
+    ? { title: 'Not here any more', text: 'It was deleted or replaced in the meantime.', link: ['Go to your plan', '#/plan'] }
+    : isOffline(error) ? { title: 'No connection', text: 'Your server does not answer. Try again once you are online.' }
+      : { title: 'This page did not load', text: error?.status ? error.message : 'Something went wrong.' });
+  const retry = $(el, '[data-action="retry"]');
+  retry.hidden = gone;
+  retry.addEventListener('click', () => window.dispatchEvent(new Event('sport:refresh')));
+  view.replaceChildren(el);
 }
 
 export async function birdInto(box) {

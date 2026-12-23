@@ -248,10 +248,6 @@ class ProposeWeekPlanArgs(_Args):
     split_reason: str = Field(min_length=1, max_length=400, description="Why the week looks like this, for the user")
     days: list[PlanDay] = Field(min_length=1, max_length=7,
                                 description="Every day you plan. Planned sessions on a listed day are replaced; other days stay.")
-    understood: list[str] | None = Field(default=None, max_length=6,
-                                         description="What you understood of the goal, short phrases shown to the user")
-    focus_groups: list[MuscleGroup] | None = Field(default=None, max_length=9,
-                                                   description="Muscle groups the user's goal and notes emphasise")
     limits: PlanLimits | None = Field(
         default=None, description="What the user's words ask of this week: rest days, a gentle start, dated days off. "
         "The app checks the plan against it.")

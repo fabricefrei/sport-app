@@ -31,20 +31,26 @@ function advance(clock, now) {
   const dt = Math.min(0.05, Math.max(0, (now - (clock.last ?? now)) / 1000)); clock.last = now;
   if (!clock.playing) return;
   const { seconds, speed = 0, rest } = MOVEMENTS[clock.name];
+  clock.run ??= plan(clock.phase, seconds, rest);
   clock.played += dt;
-  if (clock.played < PLAY_S) clock.phase = (clock.phase + dt / seconds) % 1;
-  else {
-    // Slows down to the moment of the movement that looks best standing still.
-    if (!clock.stop) { const left = (rest - clock.phase + 1) % 1; clock.stop = { from: clock.phase, turns: left < (seconds > 3 ? 0.15 : 0.55) ? left + 1 : left, at: clock.played }; }
-    const { from, turns, at } = clock.stop; const u = Math.min(1, (clock.played - at) / (turns * seconds * 2));
-    clock.phase = (from + turns * (2 * u - u * u)) % 1; clock.pace = 1 - u;
-    if (u >= 1) clock.playing = false;
-  }
+  const { from, at, soft } = clock.run; const u = Math.min(1, Math.max(0, (clock.played - at) / (2 * soft)));
+  clock.phase = (from + (Math.min(clock.played, at) + soft * (2 * u - u * u)) / seconds) % 1; clock.pace = 1 - u;
+  if (u >= 1) clock.playing = false;
   clock.time += dt * clock.pace; clock.way += speed * dt * clock.pace;
+}
+// Ends after about PLAY_S on the moment of the movement that looks best standing still, whatever the movement takes: as
+// many whole rounds as fit, at full pace until `at`, then slowing down over the last `soft` seconds' worth of movement.
+function plan(from, seconds, rest) {
+  const softOf = (way) => Math.min(3, way, Math.max(1, PLAY_S - way));
+  const off = (way) => Math.abs(way + softOf(way) - PLAY_S);
+  let way = ((rest - from + 1) % 1) * seconds;
+  if (way < 2) way += seconds;
+  while (off(way + seconds) < off(way)) way += seconds;
+  return { from, at: way - softOf(way), soft: softOf(way) };
 }
 function play(clock, again = false) {
   if (again) clock.time = 0;
-  if (again || !clock.playing) Object.assign(clock, { played: 0, pace: 1, stop: null, playing: true, last: undefined });
+  if (again || !clock.playing) Object.assign(clock, { played: 0, pace: 1, run: null, playing: true, last: undefined });
   frame ||= requestAnimationFrame(tick);
 }
 function tick(now) {
@@ -67,7 +73,7 @@ export function sportArt(root, name) {
   const c = canvas.getContext('2d'); const info = MOVEMENTS[name]; const paint = painter();
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (still) clocks.delete(name);
-  if (!clocks.has(name)) clocks.set(name, { name, time: 0, phase: info.rest, way: 0, pace: 1, played: 0, stop: null, playing: false });
+  if (!clocks.has(name)) clocks.set(name, { name, time: 0, phase: info.rest, way: 0, pace: 1, played: 0, run: null, playing: false });
   const clock = clocks.get(name);
   let colours = null; let scale = 0;
 

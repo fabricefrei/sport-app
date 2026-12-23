@@ -87,12 +87,22 @@ def change_weeks(data: dict[str, Any]) -> list[int]:
     return sorted({1, *(st["from_week"] for st in data.get("stages") or [])})
 
 
+def made_by(p: Program) -> str:
+    """Whose program it is, for the coach: one the user chose or wrote is theirs, also without an agreed approach."""
+    from app.services import sample_plans
+
+    if not p.data.get("by_you"):
+        return "the coach"
+    names = [f"{x['name']} ({x['id']})" for x in sample_plans.plans() if x["id"] in (p.data.get("plans") or [])]
+    return "the user, who started or changed it in the app" + (f"; it is the sample plan {', '.join(names)}" if names else "")
+
+
 def to_context(p: Program | None, today: dt.date) -> dict[str, Any]:
     """For every AI call: what the program is, which week it is and when it ends. Details via get_program."""
     if p is None:
         return {}
     d = p.data
-    return {"name": p.name, "started": p.starts_on.isoformat(), "ends": ends_on(p).isoformat(),
+    return {"name": p.name, "made_by": made_by(p), "started": p.starts_on.isoformat(), "ends": ends_on(p).isoformat(),
             "week": f"{week_number(p, today)} of {p.weeks}", "split": d.get("split", ""),
             "goals": [g["goal"] + (f" ({g['measure']})" if g.get("measure") else "") for g in d.get("goals", [])],
             "workouts": [f"{w['day']}: {w['title']}" for w in week_workouts(d, week_number(p, today))],
@@ -115,8 +125,8 @@ def brief(db: Session, user: User, p: Program | None) -> dict[str, Any]:
         return {"program": None, "note": "No program yet. Agree an approach with the user, then write one with "
                                          "propose_program."}
     today = clock.today()
-    data = {k: v for k, v in p.data.items() if k not in ("confirm", "understood", "focus_groups")}
-    return {"program": data, "starts_on": p.starts_on.isoformat(), "ends_on": ends_on(p).isoformat(),
+    data = {k: v for k, v in p.data.items() if k not in ("confirm", "understood", "focus_groups", "by_you")}
+    return {"program": data, "made_by": made_by(p), "starts_on": p.starts_on.isoformat(), "ends_on": ends_on(p).isoformat(),
             "week": week_number(p, today), "weeks": p.weeks, "ended": ended(p, today),
             "target_weights": {slug: target_text(t, slug) for slug, t in p.targets.items() if target_text(t, slug)}}
 
@@ -290,13 +300,29 @@ def fill_week(db: Session, user: User, p: Program, week_start: dt.date, today: d
     args = SimpleNamespace(week_start=week_start, days=[SimpleNamespace(date=d) for d in days],
                            split=p.data.get("split", "")[:64], split_reason=f"{p.name}, {label.lower()}. "
                            + p.data.get("split_reason", ""), understood=None, focus_groups=None)
-    return planning.save_plan(db, user, args, rows, today)
+    return planning.save_plan(db, user, args, rows, today, refill=True)
+
+
+# ---- weeks changed for once ------------------------------------------------------------------------------
+def _applied_changes(db: Session, user: User, today: dt.date) -> list[CoachMessage]:
+    """The changes of a single week (a short week, a moved ride) the user applied that still reach today or later."""
+    return [m for m in db.scalars(select(CoachMessage).where(CoachMessage.user_id == user.id,
+                                                             CoachMessage.payload["kind"].astext == "plan_proposal",
+                                                             CoachMessage.payload["status"].astext == "applied"))
+            if not m.payload.get("replaced") and any(d["date"] >= today.isoformat() for d in m.payload["args"]["days"])]
+
+
+def agreed_weeks(db: Session, user: User, today: dt.date | None = None) -> set[dt.date]:
+    """The Mondays of the weeks that were agreed with the coach for once and are not over: changing the program
+    leaves them as they are, or the workouts of a short week would be back."""
+    return {dt.date.fromisoformat(m.payload["args"]["week_start"])
+            for m in _applied_changes(db, user, today or clock.today())}
 
 
 # ---- saving a program ----------------------------------------------------------------------------------
-def save(db: Session, user: User, args: Any, today: dt.date | None = None) -> Program:
-    """Store the program as the active one (an older one is replaced) and refill this week from today, and next
-    week if it was already planned."""
+def save(db: Session, user: User, args: Any, today: dt.date | None = None, change: bool = False) -> Program:
+    """Store the program as the active one (an older one is replaced) and plan its weeks from today on. A `change`
+    of the program there is leaves the weeks agreed for once (`agreed_weeks`); a new program replaces them too."""
     from app.services.planning import muscle_targets
 
     today = today or clock.today()
@@ -313,6 +339,9 @@ def save(db: Session, user: User, args: Any, today: dt.date | None = None) -> Pr
             prof.items = [{"label": x.strip()} for x in args.understood if x.strip()]
         if args.focus_groups is not None or not prof.muscle_targets:
             prof.muscle_targets = muscle_targets(list(args.focus_groups or []))
+    if not change:
+        for m in _applied_changes(db, user, today):
+            m.payload = {k: v for k, v in m.payload.items() if k != "undo"} | {"replaced": True}
     db.commit()
     fill_block(db, user, p, today)
     return p
@@ -336,8 +365,10 @@ def fill_block(db: Session, user: User, p: Program, today: dt.date | None = None
     Weeks already planned after its end (from an older program) are refilled too: the program repeats there.
     Weights in later weeks follow the coach's targets and the logs as they come in (`refresh_weights`)."""
     today = today or clock.today()
-    out = []
+    out, agreed = [], agreed_weeks(db, user, today)
     for week_start in weeks_to_fill(db, user, p, today):
+        if week_start in agreed:
+            continue
         fill_week(db, user, p, week_start, today)
         out.append(week_start.isoformat())
     return out
@@ -461,7 +492,8 @@ def accept(db: Session, user: User, msg: CoachMessage) -> Program:
         check(db, user, args, clock.today())
     except (ToolArgumentError, ToolRejected) as e:
         raise ToolRejected(f"That program no longer fits ({clean(str(e), 200)}). Ask the coach for a new one.") from e
-    p = save(db, user, args)
+    old = active(db, user)
+    p = save(db, user, args, change=old is not None and not ended(old, clock.today()))
     msg.payload = {**msg.payload, "status": "applied"}
     db.commit()
     return p
@@ -659,6 +691,8 @@ def view(db: Session, user: User) -> dict[str, Any]:
     last_day = ends_on(p) - dt.timedelta(days=1)
     return {"program": {
         "name": p.name, "summary": d.get("summary", ""),
+        # this week was changed for once with the coach: a change of the program leaves it alone
+        "weekAgreed": clock.monday(today) in agreed_weeks(db, user, today),
         "period": f"{fmt.day_month(p.starts_on)} – {fmt.day_month(last_day)}",
         "startsOn": p.starts_on.isoformat(), "endsOn": last_day.isoformat(),
         "week": n, "weeks": p.weeks, "ended": ended(p, today), "reviewPending": pending(db, user) is not None,
@@ -859,7 +893,7 @@ def save_own(db: Session, user: User, body: Any, today: dt.date | None = None) -
         for x in w.exercises or []:
             if x.why == "-":
                 x.why = " "
-    p = save(db, user, args, today)
+    p = save(db, user, args, today, change=bool(was))
     p.data = {**p.data, "by_you": True, **{k: was[k] for k in ("understood", "focus_groups") if was.get(k)}}
     if old is not None and body.keep_start and ends_on(old) > today:
         p.starts_on = old.starts_on

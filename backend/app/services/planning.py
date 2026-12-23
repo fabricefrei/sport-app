@@ -10,7 +10,7 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.ai.planner import ToolRejected
@@ -157,6 +157,8 @@ def catalogue(db: Session, missing: set[str], user_id: int | None = None) -> str
 def _session_brief(s: PlannedSession) -> dict[str, Any]:
     out: dict[str, Any] = {"date": s.date.isoformat(), "kind": s.kind, "title": s.title, "minutes": s.minutes,
                            "status": s.status}
+    if s.moved_from:
+        out["planned_for"] = s.moved_from.isoformat()  # done earlier or later than planned
     if s.sport:
         out["sport"] = s.sport
     if s.content.get("exercises"):
@@ -489,36 +491,55 @@ def _dose(content: dict[str, Any]) -> list[Any]:
 
 
 # ---- saving ---------------------------------------------------------------------------------------
-def _same(s: PlannedSession, r: dict[str, Any]) -> bool:
-    return s.date == r["date"] and s.kind == r["kind"] and s.title.strip().lower() == str(r["title"]).strip().lower()
+def _named(s: PlannedSession, r: dict[str, Any]) -> bool:
+    return s.kind == r["kind"] and s.title.strip().lower() == str(r["title"]).strip().lower()
 
 
-def without_kept(rows: list[dict[str, Any]], kept: list[PlannedSession]) -> list[dict[str, Any]]:
+def without_kept(rows: list[dict[str, Any]], kept: list[PlannedSession], refill: bool = False) -> list[dict[str, Any]]:
     """The rows still to add: a session that stays (done, skipped, moved or started) already covers the same row
-    on its day, one for one. Without this a day refilled after its stretch was ticked off got that stretch again."""
-    left = list(kept)
-    out = []
-    for r in rows:
-        hit = next((s for s in left if _same(s, r)), None)
-        if hit is None:
-            out.append(r)
-        else:
-            left.remove(hit)
+    on its day, one for one. Without this a day refilled after its stretch was ticked off got that stretch again.
+
+    With `refill` the rows are a day's plan put there again (from the program, or by Undo), not a new wish: then a
+    session done on another day covers the day it was planned for, and one under another title (the plan was changed
+    since) covers a row of its kind."""
+    left, out = list(kept), list(rows)
+    fits = [lambda s, r: s.date == r["date"] and _named(s, r)]
+    if refill:
+        fits = [lambda s, r: (s.moved_from or s.date) == r["date"] and _named(s, r),
+                lambda s, r: (s.moved_from or s.date) == r["date"] and s.kind == r["kind"]]
+    for fit in fits:
+        rest = []
+        for r in out:
+            hit = next((s for s in left if fit(s, r)), None)
+            if hit is None:
+                rest.append(r)
+            else:
+                left.remove(hit)
+        out = rest
     return out
 
 
-def save_plan(db: Session, user: User, args: Any, rows: list[dict[str, Any]], today: dt.date) -> dict[str, Any]:
-    """Replace the not-yet-started sessions on the listed days with the checked ones."""
-    now = clock.now()
-    days = [d.date for d in args.days if d.date >= today]
+def _clear_days(db: Session, user: User, days: list[dt.date]) -> list[PlannedSession]:
+    """Take the sessions not yet started off these days. Returns the ones that stay, those planned for one of the
+    days and done on another included."""
     kept = []
-    for s in db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.date.in_(days))):
-        if s.status == "planned" and not _started(db, s):
-            db.delete(s)
-        else:
+    for s in db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id, or_(
+            PlannedSession.date.in_(days), PlannedSession.moved_from.in_(days)))):
+        if s.status != "planned" or _started(db, s):
             kept.append(s)
+        elif s.date in days:
+            db.delete(s)
     db.flush()
-    rows = without_kept(rows, kept)
+    return kept
+
+
+def save_plan(db: Session, user: User, args: Any, rows: list[dict[str, Any]], today: dt.date,
+              refill: bool = False) -> dict[str, Any]:
+    """Replace the not-yet-started sessions on the listed days with the checked ones. `refill`: the rows come from
+    the program (`without_kept`). A plan for one week says nothing about the goal, so the profile stays as it is."""
+    now = clock.now()
+    kept = _clear_days(db, user, [d.date for d in args.days if d.date >= today])
+    rows = without_kept(rows, kept, refill)
     week = db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == args.week_start))
     if week is None:
         week = PlanWeek(user_id=user.id, week_start=args.week_start)
@@ -536,11 +557,8 @@ def save_plan(db: Session, user: User, args: Any, rows: list[dict[str, Any]], to
     if p is None:
         p = Profile(user_id=user.id)
         db.add(p)
-    # With an agreed approach, what was understood and the focus groups come from it, not from each plan.
-    if args.understood and not p.approach:
-        p.items = [{"label": x.strip()} for x in args.understood if x.strip()]
-    if (args.focus_groups is not None and not p.approach) or not p.muscle_targets:
-        p.muscle_targets = muscle_targets(list(args.focus_groups or []))
+    if not p.muscle_targets:  # the ranges Progress falls back to; a focus comes with the approach or the program
+        p.muscle_targets = muscle_targets([])
     week.updated_at = now  # newer than the profile's last change: not out of date
     db.commit()
     return {"saved": True, "sessions": len(rows), "week_start": args.week_start.isoformat()}
@@ -565,13 +583,7 @@ def restore(db: Session, user: User, snap: dict[str, Any]) -> None:
     """Put a snapshot back. A session started or done since then stays and takes the place of its old row."""
     today = clock.today()
     days = [d for x in snap["days"] if (d := dt.date.fromisoformat(x)) >= today]
-    kept = []
-    for s in db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.date.in_(days))):
-        if s.status == "planned" and not _started(db, s):
-            db.delete(s)
-        else:
-            kept.append(s)
-    db.flush()
+    kept = _clear_days(db, user, days)
     week_start = dt.date.fromisoformat(snap["week_start"])
     week = db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == week_start))
     if week is not None and snap["week"] is None and not kept:
@@ -580,7 +592,7 @@ def restore(db: Session, user: User, snap: dict[str, Any]) -> None:
     elif week is not None and snap["week"]:
         week.split, week.split_reason = snap["week"]["split"], snap["week"]["split_reason"]
     rows = [{**r, "date": dt.date.fromisoformat(r["date"])} for r in snap["sessions"]]
-    rows = without_kept([r for r in rows if r["date"] in days], kept)
+    rows = without_kept([r for r in rows if r["date"] in days], kept, refill=True)
     taken = set(db.scalars(select(PlannedSession.slug).where(PlannedSession.user_id == user.id)))
     for r in rows:
         slug, n = r["slug"], 1

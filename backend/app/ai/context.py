@@ -76,7 +76,7 @@ ALLOWED: dict[str, Any] = {
                                                            "detail": "str"}},
                          "plans": "strs"}},
     # the program the user follows for several weeks (services/programs.py); details via get_program
-    "program": {"obj": {"name": "str", "started": "str", "ends": "str", "week": "str", "split": "str",
+    "program": {"obj": {"name": "str", "made_by": "str", "started": "str", "ends": "str", "week": "str", "split": "str",
                         "goals": "strs", "workouts": "strs", "changes_in_weeks": "str"}},
 }
 
@@ -101,7 +101,7 @@ LABELS = {
     "training_base": "Your last 8 weeks in numbers (strength days, muscle groups left out, counted endurance minutes, "
                      "hard sessions, sports) and the sample plan that would complete them",
     "approach": "The weekly approach you agreed with the coach",
-    "program": "Your program: name, period, week, split, goals and workouts",
+    "program": "Your program: name, who made it, period, week, split, goals and workouts",
     "progress": "Progress: the program's goals against their numbers (% of the way, on track or behind), each "
                 "lift's estimated max with trend, best and stall, the strength index, sessions planned and done "
                 "per week",
