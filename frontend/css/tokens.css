@@ -2,41 +2,45 @@
 :root {
   color-scheme: light;
   /* Colour */
-  --bg: #ECF0EC;
+  --bg: #EEF1E6;
   --surface: #FFFFFF;
-  --surface-2: #EEF1EF;
-  --text: #15201B;
-  --muted: #56625C;
-  --line: #DDE3DF;
-  /* Session intensity on the muscle map: four clearly different steps, light to very hard */
-  --heat-1: #FCE38A;
-  --heat-2: #F9A03F;
-  --heat-3: #E4502A;
-  --heat-4: #8E1B3A;
+  --surface-2: #EFF1E8;
+  --text: #1A1E0A;
+  --muted: #5C604C;
+  --line: #DEE1D4;
+  /* Session intensity on the muscle map: four steps of the bird's muscle colour, light to very hard */
+  --heat-1: #FCC4BF;
+  --heat-2: #F58B84;
+  --heat-3: #DE3B3D;
+  --heat-4: #90101A;
   /* Goal range status: below, in range, over */
-  --range-under: #D97706;
-  --range-good: #0E9F6E;
-  --range-good-weak: #E3F5EC;
-  --range-over: #7C3AED;
-  --accent: #0E7C66;
-  --accent-strong: #0A5E4D;
-  --accent-weak: #E1F2ED;
+  --range-under: #C67707;
+  --range-good: #038754;
+  --range-good-weak: #DCF6E6;
+  --range-over: #7F47C7;
+  --accent: #49780A;
+  --accent-strong: #355C00;
+  --accent-weak: #E3F0D9;
   --on-accent: #FFFFFF;
-  --warn: #A64B00;
-  --warn-weak: #FDEEDC;
-  --danger: #B42318;
+  /* A feather shimmers: --sheen is the neighbouring hue the main colour runs into (tab drop, coach's sparkle),
+     --partner the bird's second feather colour (hero card, the picture on Training) */
+  --sheen: #7D8904;
+  --partner: #EA3C3F;
+  --warn: #9B4805;
+  --warn-weak: #FEEDDB;
+  --danger: #C51E21;
 
   /* Discipline colours (also told apart by label and icon) */
-  --strength: #0E7C66;
-  --strength-weak: #E1F2ED;
-  --endurance: #1D4ED8;
-  --endurance-weak: #E3EAFC;
-  --mobility: #7E3AF2;
-  --mobility-weak: #EFE7FE;
-  --other: #B45309;
-  --other-weak: #FBEBD6;
-  --rest: #8A948F;
-  --rest-weak: #ECEFED;
+  --strength: #49780A;
+  --strength-weak: #E3F0D9;
+  --endurance: #025E96;
+  --endurance-weak: #DFEDFE;
+  --mobility: #A1004A;
+  --mobility-weak: #FEE4E3;
+  --other: #96861B;
+  --other-weak: #F5EAD6;
+  --rest: #919486;
+  --rest-weak: #EFF1E8;
 
   /* Type */
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -85,8 +89,8 @@
   --card-pad: var(--s-4);
   --gap-in: var(--s-2);
   --gap-section: 28px;
-  --hero-from: #D3EEE4;
-  --hero-to: #EAF3D8;
+  --hero-from: #D0E7BF;
+  --hero-to: #F3ECB5;
 
   /* Windows (components/sheet.js): in with a small overshoot, out quicker */
   --ease-in-window: cubic-bezier(0.3, 1.22, 0.45, 1);
@@ -96,13 +100,15 @@
   --sidebar-w: 232px;
 }
 
-/* Muscle highlighting (muscle map and drawn figure) */
+/* Muscle highlighting (muscle map and drawn figure): one colour of its own per bird, unlike the rest of the page, so the
+   trained muscles stand out (owner, 2026-12-22). --muscle-tint is what lighter shares mix with. */
 :root {
-  --muscle-base: #D9DFDB;
-  --muscle-primary: #C2410C;
-  --muscle-secondary: #F5B183;
+  --muscle-tint: var(--surface);
+  --muscle-base: #D9DDCF;
+  --muscle-primary: #D02B31;
+  --muscle-secondary: #F4A19A;
   /* Drawn exercise figure */
-  --figure-bg: #F3F5F4;
+  --figure-bg: #EFF1E8;
   --figure-body: #2B3A33;
   --figure-far: #EEF2EF;
   --figure-far-line: #B5C0BA;
@@ -113,23 +119,23 @@
   --figure-muscle: #3D4F46;
   --figure-equipment: #5D6964;
   --figure-equipment-weak: #DCE2DF;
-  --figure-floor: #D3DAD6;
+  --figure-floor: #DEE1D4;
   --figure-trail: #9AA7A0;
   /* Training zones (endurance charts) */
-  --zone-1: #B9C7D9;
-  --zone-2: #6E9BD1;
-  --zone-3: #2F6FCB;
-  --zone-4: #E08A2C;
-  --zone-5: #C2410C;
-  --hr-line: #15201B;
-  /* Fixed previews of each theme (Settings > Design options), the same in every theme */
-  --preview-calm-1: #ECF0EC; --preview-calm-2: #0E7C66; --preview-calm-3: #C8402E;
-  --preview-iris-1: #ECE9F6; --preview-iris-2: #5847C2; --preview-iris-3: #C04F8A;
+  --zone-1: #B6C6D7;
+  --zone-2: #679DD4;
+  --zone-3: #226BC0;
+  --zone-4: #E38928;
+  --zone-5: #C8331A;
+  --hr-line: #1A1E0A;
+  /* The bird of each theme (Settings › Look, empty pages), the same in every theme: body, wing, belly, head, beak, eye */
+  --preview-iris-1: #A85BB5; --preview-iris-2: #2D5BD0; --preview-iris-3: #5CC4BC; --preview-iris-4: #8CC79A; --preview-iris-5: #3B3340; --preview-iris-6: #FFFFFF;
   --preview-iris-font: "Outfit", system-ui, sans-serif;
-  --preview-tide-1: #E3EEF5; --preview-tide-2: #0062C4; --preview-tide-3: #00A6C0;
+  --preview-calm-1: #7C9A35; --preview-calm-2: #55751F; --preview-calm-3: #E6DC84; --preview-calm-4: #D93A2B; --preview-calm-5: #4A4A3C; --preview-calm-6: #FFFFFF;
+  --preview-tide-1: #F08A2C; --preview-tide-2: #1F7391; --preview-tide-3: #F8BE7E; --preview-tide-4: #1F7391; --preview-tide-5: #26323A; --preview-tide-6: #FFFFFF;
   --preview-tide-font: "Figtree", system-ui, sans-serif;
-  --preview-peony-1: #FBE5EE; --preview-peony-2: #D61F69; --preview-peony-3: #2563EB;
+  --preview-peony-1: #F58DB2; --preview-peony-2: #DB2B72; --preview-peony-3: #FDD9E6; --preview-peony-4: #F58DB2; --preview-peony-5: #2B2226; --preview-peony-6: #FFFFFF;
   --preview-peony-font: "Bricolage Grotesque", system-ui, sans-serif;
-  --preview-mono-1: #FFFFFF; --preview-mono-2: #111111; --preview-mono-3: #2F6FB5;
+  --preview-mono-1: #DAD6CF; --preview-mono-2: #8D8780; --preview-mono-3: #F6F4EF; --preview-mono-4: #DAD6CF; --preview-mono-5: #2B2724; --preview-mono-6: #F0AE2B;
   --preview-mono-font: "Inter", system-ui, sans-serif;
 }

@@ -17,7 +17,7 @@ export function draw(s, J) {
 
   around(s, () => gear(s, J, mix(p.accent, p.paper, p.dark ? 0.7 : 0.6), 1.5 / k));
   const colour = c.createLinearGradient(0, 0, W, 0);
-  colour.addColorStop(0.05, p.endurance); colour.addColorStop(0.55, p.accent); colour.addColorStop(0.98, p.mobility);
+  colour.addColorStop(0.05, p.endurance); colour.addColorStop(0.55, p.accent); colour.addColorStop(0.98, p.partner);
   c.strokeStyle = colour; c.lineCap = 'round'; c.lineJoin = 'round';
 
   for (let i = 0; i < LINES; i += 1) {

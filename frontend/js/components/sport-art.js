@@ -49,7 +49,7 @@ function readColours(el, c) {
   const css = getComputedStyle(el); const dark = document.documentElement.dataset.mode === 'dark';
   const token = (name) => { c.fillStyle = '#888888'; c.fillStyle = css.getPropertyValue(name).trim(); return c.fillStyle; };
   const paper = mix(token('--hero-from'), token('--hero-to'), dark ? 1 : 0.5);
-  return { dark, paper, accent: token('--accent'), endurance: token('--endurance'), mobility: token('--mobility') };
+  return { dark, paper, accent: token('--accent'), endurance: token('--endurance'), partner: token('--partner') };
 }
 
 // One clock per picture, shared by all copies of the page: Training is built again out of sight on every visit

@@ -261,7 +261,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .muscle-map__regions [data-muscle] { fill: var(--muscle-base); stroke: var(--surface); stroke-width: 1.5; }
 .muscle-map__regions .is-secondary { fill: var(--muscle-secondary); }
 .muscle-map__regions .is-primary { fill: var(--muscle-primary); }
-.muscle-map__regions .is-share { fill: color-mix(in srgb, var(--accent) var(--share, 0%), var(--muscle-base)); }
+.muscle-map__regions .is-share { fill: color-mix(in srgb, var(--muscle-primary) var(--share), var(--muscle-tint)); }
 .muscle-map__regions .is-level-1 { fill: var(--heat-1); }
 .muscle-map__regions .is-level-2 { fill: var(--heat-2); }
 .muscle-map__regions .is-level-3 { fill: var(--heat-3); }
@@ -637,22 +637,41 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .swipe.is-moving .swipe__row { transition: none; }
 .swipe.is-gone { height: 0 !important; opacity: 0; transition: height 0.3s, opacity 0.2s; }
 
-/* The theme's bird (Settings › Look, empty pages); the colours come from where it stands. */
+/* The theme's bird: every one in Settings › Look, the chosen one on empty pages. */
+:is([data-value="iris"], :root[data-theme="iris"] :is(.empty, .hero)) .theme-bird {
+  --bird-main: var(--preview-iris-1); --bird-second: var(--preview-iris-2); --bird-light: var(--preview-iris-3);
+  --bird-head: var(--preview-iris-4); --bird-beak: var(--preview-iris-5); --bird-eye: var(--preview-iris-6);
+}
+:is([data-value="calm-green"], :root[data-theme="calm-green"] :is(.empty, .hero)) .theme-bird {
+  --bird-main: var(--preview-calm-1); --bird-second: var(--preview-calm-2); --bird-light: var(--preview-calm-3);
+  --bird-head: var(--preview-calm-4); --bird-beak: var(--preview-calm-5); --bird-eye: var(--preview-calm-6);
+}
+:is([data-value="tide"], :root[data-theme="tide"] :is(.empty, .hero)) .theme-bird {
+  --bird-main: var(--preview-tide-1); --bird-second: var(--preview-tide-2); --bird-light: var(--preview-tide-3);
+  --bird-head: var(--preview-tide-4); --bird-beak: var(--preview-tide-5); --bird-eye: var(--preview-tide-6);
+}
+:is([data-value="peony"], :root[data-theme="peony"] :is(.empty, .hero)) .theme-bird {
+  --bird-main: var(--preview-peony-1); --bird-second: var(--preview-peony-2); --bird-light: var(--preview-peony-3);
+  --bird-head: var(--preview-peony-4); --bird-beak: var(--preview-peony-5); --bird-eye: var(--preview-peony-6);
+}
+:is([data-value="mono"], :root[data-theme="mono"] :is(.empty, .hero)) .theme-bird {
+  --bird-main: var(--preview-mono-1); --bird-second: var(--preview-mono-2); --bird-light: var(--preview-mono-3);
+  --bird-head: var(--preview-mono-4); --bird-beak: var(--preview-mono-5); --bird-eye: var(--preview-mono-6);
+}
 .theme-bird { stroke: var(--line-art); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 .theme-bird__body { fill: var(--bird-main); }
 .theme-bird__wing { fill: var(--bird-second); }
 .theme-bird__belly { fill: var(--bird-light); }
-.theme-bird__beak { fill: var(--bird-second); }
-.theme-bird__eye-white { fill: var(--surface); stroke: none; }
+.theme-bird__head { fill: var(--bird-head); }
+.theme-bird__beak { fill: var(--bird-beak); }
+.theme-bird__eye-white { fill: var(--bird-eye); stroke: none; }
 .theme-bird__eye { fill: var(--line-art); stroke: none; }
 .theme-bird__legs { fill: none; }
 
 /* An empty page: the bird in the colours of the current theme, one sentence, one way on (js/components/states.js). */
 .empty { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: var(--s-7) var(--s-4); text-align: center; }
-.empty .theme-bird, .hero .theme-bird { --bird-main: var(--accent); --bird-second: var(--accent-strong); --bird-light: var(--mobility); width: 150px; overflow: visible; stroke: none; }
-.empty .theme-bird__beak, .hero .theme-bird__beak { fill: var(--other); }
-.empty .theme-bird__eye-white, .hero .theme-bird__eye-white { fill: #fff; }
-.empty .theme-bird__legs, .hero .theme-bird__legs { stroke: var(--other); stroke-width: 2; }
+.empty .theme-bird, .hero .theme-bird { width: 150px; overflow: visible; stroke: none; }
+.empty .theme-bird__legs, .hero .theme-bird__legs { stroke: var(--muted); stroke-width: 2; }
 .hero .theme-bird { display: block; width: 120px; margin: 0 auto; }
 .empty h2 { font-size: var(--fs-lg); margin-top: var(--s-2); }
 .empty p { color: var(--muted); max-width: 30ch; }

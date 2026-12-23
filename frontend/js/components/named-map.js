@@ -73,8 +73,9 @@ export async function renderNamedWeek(container, groups) {
   await renderMuscleMap(container, {});
   groups.forEach(({ label, share }) => (GROUPS[label]?.[0] ?? []).forEach((muscle) => {
     container.querySelectorAll(`[data-muscle="${muscle}"]`).forEach((region) => {
+      if (!(share > 0)) return;
       region.classList.add('is-share');
-      region.style.setProperty('--share', `${Math.round(share > 0 ? 20 + 80 * share ** 2 : 0)}%`);
+      region.style.setProperty('--share', `${Math.round(20 + 80 * share ** 2)}%`);
     });
   }));
   draw(container, groups.filter((g) => g.planned && GROUPS[g.label])

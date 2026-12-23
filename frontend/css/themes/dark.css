@@ -1,74 +1,75 @@
 /* Night variant of every bird theme: <html data-mode="dark"> (Settings › Look › Light, Dark or Like the phone).
-   The generic block darkens the neutral colours; each theme then sets its own tinted ground and a lighter accent,
-   so the training-type colours stay told apart. Only overrides tokens. */
+   The generic block holds what is the same in every theme; each bird then has its own night colours: a ground tinted
+   with its hue, lighter and calmer feathers. The most trained muscle is the brightest here (by day the darkest).
+   Only overrides tokens. */
 :root[data-theme][data-mode="dark"] {
   color-scheme: dark;
-  --bg: #121417;
-  --surface: #1C1F24;
-  --surface-2: #272B31;
-  --text: #ECEEF2;
-  --muted: #A3A9B3;
-  --line: #31363E;
-  --on-accent: #111317;
-  --range-good-weak: #173A2D;
-  --warn: #F2A35E;
-  --warn-weak: #3A2A18;
-  --danger: #F07A6E;
-  --strength-weak: #23283A;
-  --endurance-weak: #18304A;
-  --mobility-weak: #3A1D2E;
-  --other-weak: #3A2A10;
-  --rest: #6F7680;
-  --rest-weak: #272B31;
-  --muscle-base: #3A3F48;
+  --muscle-tint: var(--muscle-base);
   --shadow: none;
   --card-shadow: none;
-  --hero-from: #262B3A;
-  --hero-to: #2E2433;
   /* Line drawings are black on paper: they keep a light ground of their own. */
   --figure-bg: #E8E9EE;
   --figure-far: #DDDFE6;
   --figure-floor: #C9CCD5;
-  --hr-line: #ECEEF2;
-  --zone-1: #5C6A80;
 }
 
 :root[data-theme="iris"][data-mode="dark"] {
-  --bg: #0C0A15; --surface: #1F1C30; --surface-2: #2A2640; --line: #2E2A44; --muted: #A9A5C4; --text: #EEEBFA;
-  --accent: #9E92F5; --accent-strong: #B9B0FF; --accent-weak: #2E2754;
-  --strength: #A99BFF; --strength-weak: #2E2754;
-  --endurance: #6CB2F0; --mobility: #EE8DC0; --other: #F2B04F;
-  --hero-from: #2B2550; --hero-to: #3A2140;
-  --muscle-base: #3A3554;
+  --bg: #13101E; --surface: #221E32; --surface-2: #312D44; --text: #F0EFF8; --muted: #AEABC0; --line: #3B374F;
+  --accent: #C391EE; --accent-strong: #E1C2FE; --accent-weak: #412955; --on-accent: #100D1B; --sheen: #E3A0F8; --partner: #50CEC7;
+  --hero-from: #482860; --hero-to: #262853;
+  --strength: #C391EE; --strength-weak: #412955; --endurance: #83E4E1; --endurance-weak: #0C3D3F;
+  --mobility: #DA697E; --mobility-weak: #53223A; --other: #DBB357; --other-weak: #4B2E09;
+  --rest: #747380; --rest-weak: #312D44; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
+  --range-under: #FEBB77; --range-good: #67C491; --range-good-weak: #153F29; --range-over: #B995F5;
+  --muscle-base: #44424F; --muscle-primary: #0ACFC4; --muscle-secondary: #09837C;
+  --heat-1: #236A65; --heat-2: #02948C; --heat-3: #02BDB3; --heat-4: #8EEBE2;
+  --zone-1: #576574; --zone-2: #5B92BF; --zone-3: #54BCE2; --zone-4: #F4A34B; --zone-5: #FA695C; --hr-line: #F0EFF8;
 }
 :root[data-theme="calm-green"][data-mode="dark"] {
-  --bg: #0A0F0D; --surface: #18201D; --surface-2: #222C28; --line: #2C3833; --muted: #9DAEA6; --text: #E8F0EC;
-  --accent: #4CC5A6; --accent-strong: #7ADBC2; --accent-weak: #173A31;
-  --strength: #4CC5A6; --strength-weak: #173A31;
-  --endurance: #7EA2F5; --mobility: #B48CF7; --other: #F0A853;
-  --hero-from: #173A31; --hero-to: #26341C;
+  --bg: #0C1609; --surface: #192615; --surface-2: #263621; --text: #ECF2EA; --muted: #A5B3A0; --line: #30402A;
+  --accent: #8DBB65; --accent-strong: #BEDCA8; --accent-weak: #273D13; --on-accent: #091206; --sheen: #B9C956; --partner: #F95B58;
+  --hero-from: #27420A; --hero-to: #0A371B;
+  --strength: #8DBB65; --strength-weak: #273D13; --endurance: #C2CFFF; --endurance-weak: #18365B;
+  --mobility: #FE96B4; --mobility-weak: #572124; --other: #F0CD79; --other-weak: #45320A;
+  --rest: #6F776C; --rest-weak: #263621; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
+  --range-under: #FEBB77; --range-good: #67C491; --range-good-weak: #153F29; --range-over: #B995F5;
+  --muscle-base: #3E473B; --muscle-primary: #FF9088; --muscle-secondary: #A45953;
+  --heat-1: #814E49; --heat-2: #BD615B; --heat-3: #FB756E; --heat-4: #FEC8C3;
+  --zone-1: #576574; --zone-2: #5B92BF; --zone-3: #54BCE2; --zone-4: #F4A34B; --zone-5: #FA695C; --hr-line: #ECF2EA;
 }
 :root[data-theme="tide"][data-mode="dark"] {
-  --bg: #080D12; --surface: #15202B; --surface-2: #1F2C39; --line: #2A3947; --muted: #9AB0C4; --text: #E6F0F8;
-  --accent: #5AA9F2; --accent-strong: #8CC4F7; --accent-weak: #173250;
-  --strength: #5AA9F2; --strength-weak: #173250;
-  --endurance: #3CCAD9; --mobility: #F27AA4; --other: #F2B04F;
-  --hero-from: #173250; --hero-to: #12363B;
+  --bg: #05151D; --surface: #0F2430; --surface-2: #1A3443; --text: #E9F2F7; --muted: #9CB1BF; --line: #243E4D;
+  --accent: #5FB4ED; --accent-strong: #A7D8FC; --accent-weak: #0E3953; --on-accent: #02111B; --sheen: #58D1E5; --partner: #FFA759;
+  --hero-from: #013D5E; --hero-to: #01353C;
+  --strength: #5FB4ED; --strength-weak: #0E3953; --endurance: #EE9942; --endurance-weak: #552707;
+  --mobility: #D06AA1; --mobility-weak: #4C2449; --other: #A1E5A6; --other-weak: #183E27;
+  --rest: #6A777F; --rest-weak: #1A3443; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
+  --range-under: #FEBB77; --range-good: #67C491; --range-good-weak: #153F29; --range-over: #B995F5;
+  --muscle-base: #39464E; --muscle-primary: #FF9556; --muscle-secondary: #A05F38;
+  --heat-1: #7E5239; --heat-2: #B86838; --heat-3: #F48135; --heat-4: #FECBAF;
+  --zone-1: #576574; --zone-2: #5B92BF; --zone-3: #54BCE2; --zone-4: #F4A34B; --zone-5: #FA695C; --hr-line: #E9F2F7;
 }
 :root[data-theme="peony"][data-mode="dark"] {
-  --bg: #120A0F; --surface: #26171F; --surface-2: #32202A; --line: #3F2A35; --muted: #C3A2B2; --text: #FBEAF1;
-  --accent: #F26A9E; --accent-strong: #F796BB; --accent-weak: #45192D;
-  --strength: #F26A9E; --strength-weak: #45192D;
-  --endurance: #7EA2F5; --mobility: #F59160; --other: #3CC4B8;
-  --hero-from: #45192D; --hero-to: #3D2618;
-  --muscle-base: #4A3340;
+  --bg: #1C0E13; --surface: #2F1B22; --surface-2: #412832; --text: #F7EDF0; --muted: #BEA7AF; --line: #4B323B;
+  --accent: #FF68A0; --accent-strong: #FFBBCD; --accent-weak: #552132; --on-accent: #1A0A10; --sheen: #FE99C7; --partner: #FFA0C0;
+  --hero-from: #601E37; --hero-to: #471D33;
+  --strength: #FF68A0; --strength-weak: #552132; --endurance: #78E4F3; --endurance-weak: #0D3B4B;
+  --mobility: #F2B64D; --mobility-weak: #4F2C00; --other: #8792F4; --other-weak: #392B5A;
+  --rest: #7E7075; --rest-weak: #412832; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
+  --range-under: #FEBB77; --range-good: #67C491; --range-good-weak: #153F29; --range-over: #B995F5;
+  --muscle-base: #4D3F44; --muscle-primary: #49C1FF; --muscle-secondary: #287AA3;
+  --heat-1: #32647F; --heat-2: #1B8ABD; --heat-3: #0CB2F5; --heat-4: #ACE0FE;
+  --zone-1: #576574; --zone-2: #5B92BF; --zone-3: #54BCE2; --zone-4: #F4A34B; --zone-5: #FA695C; --hr-line: #F7EDF0;
 }
 :root[data-theme="mono"][data-mode="dark"] {
-  --bg: #060606; --surface: #181818; --surface-2: #232323; --line: #2E2E2E; --muted: #A0A0A0; --text: #F2F2F2;
-  --accent: #F2F2F2; --accent-strong: #FFFFFF; --accent-weak: #2A2A2A;
-  --strength: #F2F2F2; --strength-weak: #2A2A2A;
-  --endurance: #6FA6E6; --mobility: #E583A3; --other: #E8A84C;
-  --range-good: #D0D0D0; --range-under: #777777; --range-over: #FFFFFF;
-  --hero-from: #232323; --hero-to: #232323;
-  --muscle-primary: #F2F2F2; --muscle-secondary: #8A8A8A; --muscle-base: #3A3A3A;
+  --bg: #141211; --surface: #23211F; --surface-2: #33302D; --text: #F1F0EF; --muted: #B0ADAB; --line: #3D3A37;
+  --accent: #F1EEE9; --accent-strong: #FFFFFF; --accent-weak: #363534; --on-accent: #170D02; --sheen: #AFAAA4; --partner: #C8C4BB;
+  --hero-from: #3B3936; --hero-to: #2F2E2A;
+  --strength: #F1EEE9; --strength-weak: #363534; --endurance: #7EA8C3; --endurance-weak: #253844;
+  --mobility: #B98180; --mobility-weak: #462D31; --other: #A8D2BB; --other-weak: #2A3A2D;
+  --rest: #757472; --rest-weak: #33302D; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
+  --range-under: #FEBB77; --range-good: #67C491; --range-good-weak: #153F29; --range-over: #B995F5;
+  --muscle-base: #454342; --muscle-primary: #DFA95F; --muscle-secondary: #8B6B40;
+  --heat-1: #6F5A3D; --heat-2: #9F7842; --heat-3: #D19947; --heat-4: #F2D2A9;
+  --zone-1: #5C646D; --zone-2: #7190AB; --zone-3: #80B7CE; --zone-4: #DDAD7E; --zone-5: #D98478; --hr-line: #F1F0EF;
 }

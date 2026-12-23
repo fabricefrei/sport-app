@@ -97,7 +97,7 @@
     display: block; position: absolute; z-index: 0; pointer-events: none; border-radius: 50%;
     top: calc(5px + var(--sp, 0) * 4.5px); height: calc(44px - var(--sp, 0) * 9px);
     left: calc(var(--cx, 0px) - 22px - var(--sp, 0) * 13px); width: calc(44px + var(--sp, 0) * 26px);
-    background: linear-gradient(140deg, var(--accent), var(--mobility));
+    background: linear-gradient(140deg, var(--accent), var(--sheen));
     box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent);
     opacity: 0; transition: opacity 0.2s;
   }
@@ -216,7 +216,7 @@ body:not(.is-manual) [data-manual] { display: none !important; }
   }
   .view .island-head .coach-icon {
     width: 44px; height: 44px; box-shadow: none; transform: translate(calc(var(--q, 0) * 5px), calc(var(--q, 0) * -5px)) scale(calc(1 - var(--q, 0) * 0.13));
-    background: linear-gradient(140deg, var(--accent), var(--mobility)); color: var(--on-accent);
+    background: linear-gradient(140deg, var(--accent), var(--sheen)); color: var(--on-accent);
   }
   :root[data-coach="button"] .view .island-head { padding-right: 22px; }
 
@@ -248,7 +248,7 @@ body:not(.is-manual) [data-manual] { display: none !important; }
   .pull.is-busy { opacity: 1; }
   .pull__drop {
     display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--on-accent);
-    background: linear-gradient(140deg, var(--accent), var(--mobility));
+    background: linear-gradient(140deg, var(--accent), var(--sheen));
     box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent);
     transform: translateY(calc((var(--pull) - 1) * 50px)) scale(calc(0.4 + var(--pull) * 0.6));
   }

@@ -31,7 +31,7 @@ export function draw(s, J) {
 
   groundLine(s, mix(p.accent, p.paper, p.dark ? 0.4 : 0.3));
   c.globalAlpha = ease(time - 1); // the bike or the bar appears once they are there
-  around(s, () => gear(s, J, mix(p.mobility, p.paper, p.dark ? 0.75 : 0.6), 1.5 / k));
+  around(s, () => gear(s, J, mix(p.partner, p.paper, p.dark ? 0.75 : 0.6), 1.5 / k));
 
   const line = (points, width, share) => [even(curve(points, 6), 16), width, share];
   const bodyParts = [
@@ -60,7 +60,7 @@ export function draw(s, J) {
       wing(wings[i % 7 === 0 ? 1 : i % 3 === 0 ? 2 : 0], bird, size, (noise(i * 4.3) - 0.5) * 1.5, Math.sin(time * (9 + 5 * place) + i * 2));
     }
   }
-  const inks = p.dark ? [mix(p.accent, '#ffffff', 0.86), p.mobility, '#ffffff'] : [mix(p.accent, '#120d22', 0.75), p.mobility, p.accent];
+  const inks = p.dark ? [mix(p.accent, '#ffffff', 0.86), p.partner, '#ffffff'] : [mix(p.accent, '#120d22', 0.75), p.partner, p.accent];
   c.globalAlpha = 1; c.lineWidth = 1.05; c.lineCap = 'round'; c.lineJoin = 'round';
   wings.forEach((path, n) => { c.strokeStyle = inks[n]; c.stroke(path); });
 }
