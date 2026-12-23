@@ -4,6 +4,9 @@
 }
 
 :8080 {
+	# Text travels packed: a page's data and code are a quarter of the size on a phone connection.
+	encode zstd gzip
+
 	# The app's API, and the MCP server for AI apps (same container).
 	@backend path /api/* /mcp
 	handle @backend {

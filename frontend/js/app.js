@@ -1,5 +1,5 @@
 // Entry point: boots the shell and the router.
-import { startRouter, goBack } from './router.js';
+import { startRouter, goBack, warmScreens } from './router.js';
 import { api } from './api.js';
 import { loadTheme, setAiMode } from './state.js';
 import { watchKeyboard } from './keyboard.js';
@@ -9,6 +9,7 @@ import { initPress } from './components/press.js';
 import { initScrollFeel } from './components/scroll-feel.js';
 import { initHealthSync } from './components/health-sync.js';
 import { initSegmented } from './components/segmented.js';
+import { askForStart, initAhead } from './ahead.js';
 import { initOfflineSets } from './offline-sets.js';
 import { initPageMotion } from './components/page-motion.js';
 import { loadIcons } from './utils/icons.js';
@@ -22,6 +23,7 @@ initPress();
 initScrollFeel();
 initSegmented();
 initPageMotion();
+initAhead();
 document.addEventListener('click', (event) => {
   const back = event.target.closest('[data-back]');
   if (back) goBack(event);
@@ -34,11 +36,12 @@ document.addEventListener('click', (event) => {
   }
 });
 // The planning mode is stored on the server, so a reload keeps manual mode. Not signed in yet: the router sends you to sign in.
+askForStart();
 try { setAiMode((await api.getAiSettings()).mode); } catch { /* shown on the next screen */ }
 await icons;
 startRouter();
 initHealthSync();
-setTimeout(warmCoach, 1500); // the coach's card then opens without waiting for its files
+setTimeout(() => { warmCoach(); warmScreens(); }, 1500); // the coach's card and other screens then open without waiting for their files
 
 // Offline cache for the shell (installable PWA). Needs HTTPS or localhost.
 if ('serviceWorker' in navigator) {

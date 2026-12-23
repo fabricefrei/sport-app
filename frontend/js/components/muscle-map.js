@@ -16,9 +16,11 @@ async function loadTemplate() {
     try { const me = (await api.getMe()).user; setBodyMap(me.bodyMap, me.coachDrawings); } catch { setBodyMap('male'); }
   }
   const kind = state.bodyMap;
-  if (!svgText[kind]) svgText[kind] = await (await fetch(FILES[kind])).text();
+  svgText[kind] ??= fetch(FILES[kind]).then((res) => res.text()).catch((error) => { svgText[kind] = undefined; throw error; });
   return svgText[kind];
 }
+// Loaded before the first screen that shows one, so that the picture is there with its page (js/router.js).
+export const warmMuscleMap = () => loadTemplate().catch(() => { /* tried again when one is shown */ });
 
 export const LEVEL_NAMES = ['', 'Light', 'Moderate', 'Hard', 'Very hard'];
 

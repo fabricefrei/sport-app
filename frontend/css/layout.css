@@ -95,8 +95,8 @@
   /* The drop: round at rest, a flatter, wider ellipse while it moves fast. */
   .nav__drop {
     display: block; position: absolute; z-index: 0; pointer-events: none; border-radius: 50%;
-    top: calc(5px + var(--sp, 0) * 4.5px); height: calc(44px - var(--sp, 0) * 9px);
-    left: calc(var(--cx, 0px) - 22px - var(--sp, 0) * 13px); width: calc(44px + var(--sp, 0) * 26px);
+    top: 5px; left: -22px; width: 44px; height: 44px; will-change: transform;
+    transform: translateX(var(--cx, 0px)) scale(calc(1 + var(--sp, 0) * 0.59), calc(1 - var(--sp, 0) * 0.2));
     background: linear-gradient(140deg, var(--accent), var(--sheen));
     box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent);
     opacity: 0; transition: opacity 0.2s;
@@ -204,8 +204,7 @@ body:not(.is-manual) [data-manual] { display: none !important; }
   }
   .view .island-head::before {
     content: ""; position: absolute; z-index: -1; inset: 0 0 calc(var(--q, 0) * 10px); border-radius: 999px;
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    background: color-mix(in srgb, var(--surface) 96%, transparent); /* no blur behind it: that is drawn anew for every scrolled frame */
     box-shadow: 0 6px 24px color-mix(in srgb, var(--text) 11%, transparent);
   }
   .view .island-head > div { display: flex; flex-direction: column-reverse; min-width: 0; transform: translateY(calc(var(--q, 0) * 3px)); }
@@ -230,8 +229,6 @@ body:not(.is-manual) [data-manual] { display: none !important; }
     content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 19; pointer-events: none;
     height: calc(120px + env(safe-area-inset-bottom));
     background: linear-gradient(color-mix(in srgb, var(--bg) 0%, transparent), color-mix(in srgb, var(--bg) 92%, transparent) 70%);
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-    -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%);
   }
   .keyboard-open .shell::after { display: none; }
 
@@ -263,19 +260,20 @@ body:not(.is-manual) [data-manual] { display: none !important; }
 @keyframes pull-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .pull.is-busy .pull__drop .icon { animation: none; } }
 
-/* Screens change (components/page-motion.js, 2026-12-22): the screen that is left stays as a still picture until the
-   next one is ready, then the tapped card grows into it. */
+/* Screens change (components/page-motion.js): the screen that is left stays as a still picture until the next one is
+   ready, then what was tapped grows into it. .view-surface is the empty page that grows, under the content. */
 .view-ghost { position: fixed; inset: 0; z-index: 18; overflow: hidden; background: var(--bg); pointer-events: none; }
-.view-ghost.is-under { z-index: 16; }
+.view-ghost.is-under { z-index: 14; }
+.view-ghost.is-leaving { background: none; }
+.view-surface { position: fixed; inset: 0; z-index: 16; background: var(--bg); border-radius: 24px; transform-origin: 0 0; pointer-events: none; will-change: transform, opacity; }
 .view-ghost.is-tab { background: none; }
 /* The tabs passing by while a finger slides along the tab bar (js/components/tab-scrub.js) */
 .tab-scrub { position: fixed; inset: 0; z-index: 13; pointer-events: none; transition: opacity 0.16s ease-out; }
 .tab-scrub.is-gone { opacity: 0; }
 .tab-scrub svg { position: absolute; left: calc(50% - 36px); top: calc(42% - 36px); width: 72px; height: 72px; color: var(--text); opacity: 0; }
 .view.is-behind { visibility: hidden; }
-.view.is-moving { position: relative; z-index: 15; } /* its header stays above the soft edge (.shell::before) */
+.view.is-moving { position: relative; z-index: 17; } /* over the surface; its header stays above the soft edge (.shell::before) */
 .view-ghost * { animation: none !important; transition: none !important; }
-.view.is-opening { position: relative; z-index: 17; background: var(--bg); min-height: 100dvh; }
 /* A thin line while a screen takes longer than a moment; nothing else changes meanwhile. */
 .load-line { position: fixed; inset: env(safe-area-inset-top) 0 auto 0; z-index: 60; height: 3px; overflow: hidden; }
 .load-line::before { content: ""; display: block; width: 40%; height: 100%; border-radius: 3px; background: var(--accent); animation: load-line 1.1s ease-in-out infinite; }

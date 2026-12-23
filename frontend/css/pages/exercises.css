@@ -21,3 +21,5 @@
 }
 .exercises__form { display: flex; flex-direction: column; gap: var(--s-3); }
 .exercises__form[hidden], .exercises [hidden] { display: none; }
+/* Some 450 rows: those out of sight are neither laid out nor drawn. */
+.exercises [data-region="list"] > li { content-visibility: auto; contain-intrinsic-size: auto 72px; }

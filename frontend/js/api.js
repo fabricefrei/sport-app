@@ -41,6 +41,15 @@ const CHANGES_NOTHING = new Set(['/coach/messages', '/ai/providers/test', '/inte
 export const sayChanged = () => window.dispatchEvent(new Event('sport:changed'));
 
 async function request(method, path, body, signal) {
+  try {
+    const text = await ask(method, path, body, signal);
+    return text ? JSON.parse(text) : null;
+  } finally {
+    forgetAnswers(path); // also what was asked for while this was on its way
+  }
+}
+
+async function ask(method, path, body, signal) {
   const res = await reach(`/api${path}`, {
     signal,
     method,
@@ -51,7 +60,71 @@ async function request(method, path, body, signal) {
   if (res.status === 401 && !location.hash.startsWith('#/login')) location.hash = '#/login';
   if (!res.ok) throw new ApiError(res.status, await readableDetail(res));
   if (method !== 'GET' && !CHANGES_NOTHING.has(path)) sayChanged();
-  return res.status === 204 ? null : res.json();
+  return res.status === 204 ? '' : res.text();
+}
+
+// Answers kept for a moment, so that a screen opens without waiting (js/ahead.js asks for them when a link comes into
+// view or a finger goes down on it). Every write empties this, and so does a refresh (router.js).
+const KEEP_MS = 60000;
+const kept = new Map(); // path -> { at, text (a promise; null when it failed) }
+const notes = new Set(); // for every screen being built: path -> the answer it was built from
+let ahead = false;
+
+async function get(path) {
+  const mine = [...notes];
+  // Only a screen being built takes a kept answer: whoever asks again later wants to know what is new.
+  const toKeep = path !== '/plan/job' && (ahead || mine.length > 0);
+  const before = toKeep ? kept.get(path) : null;
+  let text = before && Date.now() - before.at < KEEP_MS ? await before.text : null;
+  if (text === null) {
+    const answer = ask('GET', path);
+    if (toKeep) keep(path, answer);
+    text = await answer;
+  }
+  if (toKeep) mine.forEach((note) => note.set(path, text));
+  return text ? JSON.parse(text) : null;
+}
+function keep(path, answer) {
+  if (kept.size > 60) kept.clear();
+  const entry = { at: Date.now(), text: answer.catch(() => null) };
+  kept.set(path, entry);
+  return entry.text;
+}
+
+export function forgetAnswers(path = '') {
+  kept.clear();
+  if (!path.startsWith('/sessions')) mediaOf.clear();
+}
+// Runs calls whose answers are only kept for the screen that needs them next.
+export async function askAhead(calls) {
+  ahead = true;
+  let answers;
+  try { answers = calls(); } finally { ahead = false; }
+  return answers;
+}
+// Writes down every answer that `build` asks for: { result, answers: path -> text }.
+export async function noteAnswers(build) {
+  const answers = new Map();
+  notes.add(answers);
+  try { return { result: await build(), answers }; } finally { notes.delete(answers); }
+}
+// Asks the server again for the answers a screen was built from. True when all are there and nothing is different; what came is kept for
+// building the screen again.
+export async function sameAnswers(answers) {
+  const now = await Promise.all([...answers.keys()].map((path) => keep(path, ask('GET', path))));
+  return [...answers.values()].every((text, i) => now[i] === text);
+}
+
+// Pictures and muscles of exercises do not change while the app is open: each is asked for once.
+const mediaOf = new Map(); // exercise id -> its answer, null when the library has none
+async function mediaFor(ids) {
+  const missing = [...new Set(ids)].filter((x) => !mediaOf.has(x));
+  for (let i = 0; i < missing.length; i += 60) { // the server answers for 60 at a time
+    const some = missing.slice(i, i + 60);
+    const found = await get(`/exercises/media?ids=${some.map(id).join(',')}`);
+    some.forEach((x) => mediaOf.set(x, found[x] ?? null));
+  }
+  return Object.fromEntries(ids.filter((x) => mediaOf.get(x)).map((x) => [x, mediaOf.get(x)]));
 }
 
 // No answer at all (no reception, the server is off, or `signal` gave up) is status 0.
@@ -68,12 +141,12 @@ async function upload(path, file) {
   const res = await reach(`/api${path}`, {
     method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/octet-stream' }, body: file,
   });
+  forgetAnswers();
   if (!res.ok) throw new ApiError(res.status, await readableDetail(res));
   sayChanged();
   return res.json();
 }
 
-const get = (path) => request('GET', path);
 const post = (path, body = {}, signal = undefined) => request('POST', path, body, signal);
 const put = (path, body = {}) => request('PUT', path, body);
 const del = (path, signal = undefined) => request('DELETE', path, undefined, signal);
@@ -162,7 +235,7 @@ export const api = {
   getExercise: (exerciseId) => get(`/exercises/${id(exerciseId)}`),
   getExerciseMedia: (exerciseId) => get(`/exercises/${id(exerciseId)}/media`),
   // Muscles and drawing ids by exercise id, for the given exercises (a session's list).
-  getAllExerciseMedia: (ids = []) => get(`/exercises/media${ids.length ? `?ids=${ids.map(id).join(',')}` : ''}`),
+  getAllExerciseMedia: (ids) => mediaFor(ids),
   // Library search: { q, muscle, kind } → [{ id, name, kind, primary, equipment, drawing }]
   searchExercises: (query = {}) => get(`/exercises?${new URLSearchParams(query)}`),
   // What to do instead of an exercise of this session, the closest first, with equipment its gym has: rows as above

@@ -161,7 +161,7 @@ sport-app/
 ├── frontend/                     Static files, served as-is by Caddy (Dockerfile bakes them into the Caddy image)
 │   ├── index.html                App shell only: header, navigation, <main> outlet
 │   ├── manifest.webmanifest      PWA manifest
-│   ├── service-worker.js         Offline cache for the shell
+│   ├── service-worker.js         Keeps the app's files on the phone; a start only asks which ones changed (files.txt)
 │   ├── pages/                    One HTML fragment per screen, loaded into index.html
 │   │   ├── today.html
 │   │   ├── setup.html            Goal and training days: first use, and editing later
@@ -192,6 +192,7 @@ sport-app/
 │   │   ├── router.js             Hash router: loads pages/<name>.html + js/pages/<name>.js
 │   │   ├── back-stack.js         What the phone's back does: keeps the history as short as the way in
 │   │   ├── api.js                The only place that calls the backend (fetch wrapper)
+│   │   ├── ahead.js              Asks for a screen's data before it is opened
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
 │   │   ├── keyboard.js           Visible screen height and whether the phone keyboard is open
