@@ -64,6 +64,14 @@ export async function init(root, params = []) {
 
   // What the big card says when there is no session to show: { tag, title, summary, link: [label, href], plan: label }
   const manual = state.aiMode === 'manual';
+  // The picture on top of the card: a movement of components/sport-art.js, or none.
+  const showPicture = (name) => {
+    const slot = $(root, '[data-region="art"]');
+    card.classList.toggle('has-art', Boolean(name));
+    slot.hidden = !name;
+    if (name) sportArt(slot, name);
+    else slot.replaceChildren();
+  };
   const say = ({ tag, title, summary, link, plan, bird }) => {
     const tagEl = $(root, '[data-region="next-tag"]');
     tagEl.textContent = tag;
@@ -73,7 +81,7 @@ export async function init(root, params = []) {
     if (link) [start.textContent, start.href] = link;
     planButton.hidden = !plan;
     if (plan) planButton.textContent = plan;
-    $(root, '[data-region="rest"]').toggleAttribute('hidden', Boolean(bird)); // an SVG has no .hidden property
+    showPicture(bird ? null : 'rest');
     const perch = $(root, '[data-region="bird"]');
     perch.hidden = !bird;
     if (bird) birdInto(perch);
@@ -84,7 +92,7 @@ export async function init(root, params = []) {
       summary: 'This takes a minute or two. You can leave this page; the plan shows up here when it is ready.' });
     card.classList.toggle('is-busy', !now?.steps?.length);
     renderSteps(steps, now?.steps);
-    $(root, '[data-region="rest"]').setAttribute('hidden', '');
+    showPicture(null);
     waitForPlan(alive, (running) => renderSteps(steps, running.steps)).then((job) => { if (job) refresh(); });
   };
   planButton.addEventListener('click', async () => {
@@ -133,12 +141,7 @@ export async function init(root, params = []) {
       link: ['See next week', '#/plan/1'] });
   } else {
     const isDone = shown.status === 'done';
-    const picture = scene({ kind: shown.kind, sport: detail.sport, title: detail.title });
-    if (picture) {
-      card.classList.add('has-art');
-      $(root, '[data-region="art"]').hidden = false;
-      sportArt($(root, '[data-region="art"]'), picture);
-    }
+    showPicture(isDone ? 'done' : scene({ kind: shown.kind, sport: detail.sport, title: detail.title, exercises: detail.exercises }));
     const kind = KIND_LABEL[shown.kind] ?? 'Session';
     const tagEl = $(root, '[data-region="next-tag"]');
     tagEl.className = `tag tag--${shown.kind}`;

@@ -23,8 +23,8 @@
   <div class="focus__day" data-region="panel" hidden></div>
 
   <article class="focus__next hero">
-    <!-- The picture of the session's sport, edge to edge on top of the card. Its own place: another picture only needs
-         another module instead of components/sport-art.js. -->
+    <!-- The picture of the session's sport, edge to edge on top of the card (components/sport-art.js); someone in a
+         hammock when nothing is left to do. -->
     <div class="focus__art" data-region="art" hidden></div>
     <div class="row row--between">
       <span class="tag" data-region="next-tag"></span>
@@ -43,34 +43,6 @@
     <!-- While the coach writes a program: its steps. A new user: the theme's bird. -->
     <ol data-region="steps" hidden></ol>
     <div class="focus__bird" data-region="bird" hidden></div>
-
-    <!-- Nothing to show: a calm resting figure fills the free space instead of an empty card. -->
-    <svg class="focus__rest" data-region="rest" viewBox="0 0 240 150" role="img" aria-label="Someone resting in a hammock" hidden>
-      <g class="rest__ink">
-        <path d="M14 136 H226"/>
-        <path d="M62 136 q4 -6 8 0 M118 136 q3 -5 6 0 M172 136 q4 -6 8 0" stroke-width="1.6"/>
-        <path d="M40 136 C39 112 41 86 43 60"/>
-        <path d="M200 136 C201 112 199 86 197 60"/>
-        <path d="M43 68 L62 80 M197 68 L178 80" stroke-width="1.6"/>
-      </g>
-      <g class="rest__leaf">
-        <circle cx="43" cy="40" r="22"/>
-        <circle cx="197" cy="40" r="22"/>
-      </g>
-      <path class="rest__accent" d="M33 36 q6 -8 14 -6 M187 36 q6 -8 14 -6" stroke-width="1.6"/>
-      <path class="rest__leaf rest__back" d="M62 80 Q120 128 178 80 Q120 100 62 80 Z"/>
-      <defs>
-        <path id="rest-limbs" d="M128 94 L146 74 L162 84 M128 94 Q146 94 160 86 M97 88 L88 68 L78 73"/>
-        <path id="rest-torso" d="M96 89 Q112 97 128 94"/>
-      </defs>
-      <use class="rest__ink" href="#rest-limbs" stroke-width="11"/>
-      <use class="rest__body" href="#rest-limbs" stroke-width="6.6"/>
-      <use class="rest__ink" href="#rest-torso" stroke-width="17"/>
-      <use class="rest__body" href="#rest-torso" stroke-width="12.6"/>
-      <circle class="rest__ink rest__head" cx="85" cy="82" r="9"/>
-      <path class="rest__leaf" d="M62 80 Q120 128 178 80 Q120 112 62 80 Z"/>
-      <path class="rest__accent" d="M98 58 h7 l-7 8 h7 M110 44 h9 l-9 10 h9 M124 26 h11 l-11 12 h11" stroke-width="1.8"/>
-    </svg>
 
     <a class="btn btn--primary btn--block focus__start" data-region="start" href="#/plan">Start session</a>
     <button class="btn btn--primary btn--block focus__start" type="button" data-action="plan" hidden>Plan my week</button>

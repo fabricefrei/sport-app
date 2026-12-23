@@ -194,7 +194,7 @@ sport-app/
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
 │   │   ├── keyboard.js           Visible screen height and whether the phone keyboard is open
-│   │   ├── components/           Reusable UI: sheet, back, page-motion, segmented, coach-card, tab-bar, tab-scrub, week, checkins, toast, muscle-map, line-figure, exercise-visual, exercise-thumb, mini-session, gym-list, number-pad, rest-timer, swap-sheet, named-map, sport-art (the moving picture on Training), lines, swipe-row, add-activity, plan-job, stepper
+│   │   ├── components/           Reusable UI: sheet, back, page-motion, segmented, coach-card, tab-bar, tab-scrub, week, checkins, toast, muscle-map, line-figure, exercise-visual, exercise-thumb, mini-session, gym-list, number-pad, rest-timer, swap-sheet, named-map, sport-art (the moving picture on Training; its movements and three ways to draw them in sport-art/), lines, swipe-row, add-activity, plan-job, stepper
 │   │   ├── pages/                One module per page, same names as pages/; exports init()
 │   │   └── utils/                DOM helpers, formatting (dates, weights, durations), typed numbers (decimal comma, limits), coach text (light Markdown), icons (the sprite, put in the page once)
 │   └── assets/
