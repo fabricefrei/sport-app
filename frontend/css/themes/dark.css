@@ -5,6 +5,7 @@
 :root[data-theme][data-mode="dark"] {
   color-scheme: dark;
   --muscle-tint: var(--muscle-base);
+  --soft: color-mix(in srgb, var(--text) 7%, var(--surface));
   --shadow: none;
   --card-shadow: none;
   /* Line drawings are black on paper: they keep a light ground of their own. */

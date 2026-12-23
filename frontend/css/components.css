@@ -5,7 +5,7 @@
    hero card), and a risky one grey with red text. Pressed, a button sinks and springs back; the main ones also
    buzz briefly on Android (components/press.js). */
 .btn {
-  --btn-soft: color-mix(in srgb, var(--text) 7%, var(--surface));
+  --btn-soft: var(--soft);
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: var(--tap); padding: 0 18px;
@@ -16,7 +16,7 @@
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   transition: scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1), background-color 0.2s, color 0.2s;
 }
-.btn:hover { background: color-mix(in srgb, var(--text) 11%, var(--surface)); color: var(--text); }
+.btn:hover { background: color-mix(in srgb, var(--soft), var(--text) 5%); color: var(--text); }
 .btn:active:not(:disabled) { scale: 0.94; transition: scale 0.08s ease-out, background-color 0.2s, color 0.2s; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -70,7 +70,7 @@
 .chip {
   display: inline-flex; align-items: center; gap: var(--s-1);
   min-height: 28px; padding: 0 var(--s-3);
-  border-radius: 999px; border: 0; background: color-mix(in srgb, var(--text) 7%, var(--surface));
+  border-radius: 999px; border: 0; background: var(--soft);
   font-size: var(--fs-sm); font-weight: 600; transition: background-color 0.2s, color 0.2s, scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1);
 }
 button.chip { cursor: pointer; min-height: 40px; padding: 0 var(--s-4); }
@@ -233,7 +233,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .stat__label { font-size: var(--fs-sm); color: var(--muted); }
 
 /* Segmented control: a filled pill glides to the chosen part (components/segmented.js moves it). */
-.segmented { position: relative; display: inline-flex; padding: 4px; background: color-mix(in srgb, var(--text) 7%, var(--surface)); border-radius: 999px; }
+.segmented { position: relative; display: inline-flex; padding: 4px; background: var(--soft); border-radius: 999px; }
 .segmented button {
   position: relative; z-index: 1; min-height: 38px; padding: 0 var(--s-4); border: 0; border-radius: 999px;
   background: transparent; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); cursor: pointer; transition: color 0.2s;

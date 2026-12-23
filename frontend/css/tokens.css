@@ -22,6 +22,8 @@
   --accent-strong: #355C00;
   --accent-weak: #E3F0D9;
   --on-accent: #FFFFFF;
+  /* Quiet buttons and chips: see-through, so they show on a card and on the page's ground alike */
+  --soft: color-mix(in srgb, var(--text) 8%, transparent);
   /* A feather shimmers: --sheen is the neighbouring hue the main colour runs into (tab drop, coach's sparkle),
      --partner the bird's second feather colour (hero card, the picture on Training) */
   --sheen: #7D8904;
