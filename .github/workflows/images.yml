@@ -35,6 +35,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v7
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false # nobody reads the build records, each stayed for 90 days
         with:
           context: .
           file: ${{ matrix.dockerfile }}
