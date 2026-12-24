@@ -89,4 +89,4 @@ const POSES = {
   row: dressed(rowing, inFront(14)), curl: dressed(curling, dumbbells), core: dressed(core, () => ({ behind: mat })),
 };
 // The row with a barbell is `barbellRow`: `row` is the boat (sports.js).
-export const LIFTS = Object.fromEntries(Object.entries(POSES).map(([name, pose]) => [name === 'row' ? 'barbellRow' : name, { pose, seconds: 5, rest: 0.42, size: 0.895 }]));
+export const LIFTS = Object.fromEntries(Object.entries(POSES).map(([name, pose]) => [name === 'row' ? 'barbellRow' : name, { pose, seconds: 6, rest: 0.42, size: 0.895 }]));

@@ -206,15 +206,15 @@ const floorball = dressed(stickhandling, (J, t) => ({ before: (c, s) => {
 } }));
 
 export const BALL_SPORTS = {
-  football: { pose: football, seconds: 4, rest: 0.64 },
-  basketball: { pose: basketball, seconds: 4.4, rest: 0.5, size: 0.9 },
-  volleyball: { pose: volleyball, seconds: 4.6, rest: 0.5, size: 0.9 },
-  handball: { pose: handball, seconds: 4.2, rest: 0.5, size: 0.9 },
-  rugby: { pose: rugby, seconds: 1.5, rest: 0.2, trail: [0, 1] },
-  tennis: { pose: tennis, seconds: 4.2, rest: 0.6, size: 0.9 },
-  badminton: { pose: badminton, seconds: 4.2, rest: 0.58, size: 0.9 },
-  tableTennis: { pose: tableTennis, seconds: 4.2, rest: 0.5 },
-  golf: { pose: golf, seconds: 5.6, rest: 0.8, size: 0.9 },
-  baseball: { pose: baseball, seconds: 5.2, rest: 0.6 },
-  floorball: { pose: floorball, seconds: 3.8, rest: 0.52 },
+  football: { pose: football, seconds: 4.8, rest: 0.64 },
+  basketball: { pose: basketball, seconds: 5.3, rest: 0.5, size: 0.9 },
+  volleyball: { pose: volleyball, seconds: 5.5, rest: 0.5, size: 0.9 },
+  handball: { pose: handball, seconds: 5, rest: 0.5, size: 0.9 },
+  rugby: { pose: rugby, seconds: 1.8, rest: 0.2, trail: [0, 1] },
+  tennis: { pose: tennis, seconds: 5, rest: 0.6, size: 0.9 },
+  badminton: { pose: badminton, seconds: 5, rest: 0.58, size: 0.9 },
+  tableTennis: { pose: tableTennis, seconds: 5, rest: 0.5 },
+  golf: { pose: golf, seconds: 6.7, rest: 0.8, size: 0.9 },
+  baseball: { pose: baseball, seconds: 6.2, rest: 0.6 },
+  floorball: { pose: floorball, seconds: 4.6, rest: 0.52 },
 };

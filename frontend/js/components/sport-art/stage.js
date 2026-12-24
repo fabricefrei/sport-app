@@ -6,7 +6,7 @@ import { MOVEMENTS } from './words.js';
 
 export const W = 358; export const H = 176; // the card in its own units
 const GROUND = 156; const X = 236; // where the person is
-const FRAME_MS = 12; // at most about 60 pictures a second, also on a screen that shows 120
+const FRAME_MS = 30; // 30 pictures a second on every screen (60, 90 or 120): enough for slow strokes, half the work
 
 const pictures = new Map(); // id -> picture
 // One clock per movement, shared by all copies of the page: Training is built again out of sight when something changed
