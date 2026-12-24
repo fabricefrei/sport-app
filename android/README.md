@@ -53,8 +53,8 @@ started by hand: Actions › Android app › Run workflow.
 
 Android installs a newer build over the old app only when both are signed with the same key. The key lives in two
 repository secrets, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` (Settings › Secrets and variables ›
-Actions). Without them every build gets a new throwaway key, and an update needs an uninstall first (you then type the
-address and sign in again). The same goes, once, for the first build with a new key.
+Actions). Without them nothing is released from `main`; builds of pull requests and on your own computer get a throwaway
+key. Changing from one key to another needs an uninstall first, once (you then type the address and sign in again).
 
 On Windows, `scripts/make-android-key.ps1` makes the key (nothing to install) and copies each name and value for the
 secrets page. In PowerShell:
