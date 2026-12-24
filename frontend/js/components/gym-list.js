@@ -4,7 +4,7 @@
 // Ticking the last set of an exercise brings the next one. What stays on screen stays the same element, and what changes
 // its size or place moves there (settle), so nothing below jumps. Used by pages/session.js, also to correct a finished one.
 import { api } from '../api.js';
-import { saveSet, withWaiting } from '../offline-sets.js';
+import { saveSet, withWaiting } from '../outbox.js';
 import { perSet } from './exercise-picker.js';
 import { closePad, openPad } from './number-pad.js';
 import { startRest, stopRest } from './rest-timer.js';

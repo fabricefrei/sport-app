@@ -11,7 +11,7 @@ import { animates, changeTab, closeToCard, holdScreen, openedFrom, openFromCard,
 import { warmMuscleMap } from './components/muscle-map.js';
 import { snapIsland } from './components/scroll-feel.js';
 import { showToast } from './components/toast.js';
-import { isOffline } from './offline-sets.js';
+import { isOffline } from './outbox.js';
 import { showFailed } from './components/states.js';
 import { loadPartial } from './utils/partials.js';
 import { alreadyShown, here, noteAddress, replaceAddress } from './back-stack.js';
@@ -547,6 +547,10 @@ export function startRouter() {
   window.addEventListener('sport:refresh', () => { noteChange(); render(); });
   window.addEventListener('sport:changed', noteChange);
   window.addEventListener('sport:connection', connectionChanged);
+  window.addEventListener('sport:sent', ({ detail }) => {
+    if (detail.refused) touched = false; // the screen in view shows a change that was not taken over
+    connectionChanged();
+  });
   ['pointerdown', 'keydown'].forEach((what) => window.addEventListener(what, () => { touched = true; }, { capture: true, passive: true }));
   render();
 }

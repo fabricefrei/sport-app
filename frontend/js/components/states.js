@@ -1,6 +1,6 @@
 // What a screen shows when there is nothing yet, or while the coach works for minutes (owner's picks of 2026-12-22):
 // the theme's bird with one sentence and one way on, and the steps of a long job with the current one spinning.
-import { isOffline } from '../offline-sets.js';
+import { isOffline } from '../outbox.js';
 import { clone, fill, $ } from '../utils/dom.js';
 import { loadPartial } from '../utils/partials.js';
 

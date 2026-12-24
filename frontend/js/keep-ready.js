@@ -4,7 +4,7 @@
 import { loadForLater } from './api.js';
 import { getActive } from './active-session.js';
 import { isSlow } from './connection.js';
-import { recall, tidyCopies } from './phone-copy.js';
+import { copyLeads, recall, tidyCopies } from './phone-copy.js';
 
 const FIRST_MS = 8000;
 const AFTER_CHANGE_MS = 20000;
@@ -17,7 +17,7 @@ let running = false;
 let again = false;
 
 const idle = () => new Promise((resolve) => { (window.requestIdleCallback ?? setTimeout)(resolve, { timeout: 2000 }); });
-const stop = () => document.hidden || isSlow() || Boolean(getActive()) || location.hash.startsWith('#/login');
+const stop = () => document.hidden || isSlow() || copyLeads() || Boolean(getActive()) || location.hash.startsWith('#/login');
 
 // The answer to `path`, from the copy when that is recent enough. Null: skipped or refused.
 async function have(path, maxAge) {
@@ -31,6 +31,7 @@ async function have(path, maxAge) {
 async function fill() {
   const weeks = [await have('/plan/week', PLAN_MS), await have('/plan/week?offset=1', PLAN_MS)];
   const exercises = new Set();
+  const swaps = [];
   for (const item of weeks.flatMap((week) => week?.days.flatMap((day) => day.sessions) ?? [])) {
     if (item.detail === 'workout') await have(`/workouts/${seg(item.id)}`, PLAN_MS);
     if (item.detail !== 'session' && item.detail !== 'done') continue;
@@ -38,9 +39,11 @@ async function fill() {
     await have(`/sessions/${seg(item.id)}/log`, PLAN_MS);
     if (item.detail === 'done') await have(`/sessions/${seg(item.id)}/result`, PLAN_MS);
     session?.exercises.forEach((x) => exercises.add(x.id));
+    if (session?.kind === 'strength' && session.status === 'planned') swaps.push(...session.exercises.map((x) => `/sessions/${seg(item.id)}/swaps/${seg(x.id)}`));
   }
   for (const path of ['/gyms', '/body-weight', '/program', '/auth/me', '/integrations', '/ai/settings', '/ai/providers', '/profile/availability', '/sample-plans', '/progress', '/progress/goals', '/activities/weeks']) await have(path, PLAN_MS);
   await have('/exercises?limit=600', LIBRARY_MS);
+  for (const path of swaps) await have(path, LIBRARY_MS);
   for (const id of exercises) {
     await have(`/exercises/${seg(id)}`, LIBRARY_MS);
     const media = await have(`/exercises/${seg(id)}/media`, LIBRARY_MS);

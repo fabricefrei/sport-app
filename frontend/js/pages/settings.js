@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { sendAll } from '../outbox.js';
 import { forgetCopies } from '../phone-copy.js';
 import { busy } from '../components/busy.js';
 import { exportMessage, exportsHere, exportSupport, exportWorkouts, REFUSED, startExport, stopExport } from '../components/health-export.js';
@@ -178,6 +179,7 @@ export async function init(root, params = []) {
 
   $(root, '[data-action="sign-out"]').addEventListener('click', async (event) => {
     event.preventDefault();
+    if (!await sendAll()) { showToast('Some changes still wait on your phone. Sign out once you are online.'); return; }
     try { await api.logout(); } catch (error) { showToast(error.message); return; }
     await forgetCopies();
     location.hash = '#/login';

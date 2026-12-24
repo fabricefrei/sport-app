@@ -7,7 +7,7 @@ from typing import Any
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.models import Activity, Exercise, GymMissingEquipment, Metric, PlannedSession, PlanWeek, SessionResult, SetLog, User
+from app.models import Activity, Exercise, Gym, GymMissingEquipment, Metric, PlannedSession, PlanWeek, SessionResult, SetLog, User
 from app.ai.planner import ToolRejected
 from app.services import body_weight, clock, fmt, strength_progress
 from app.services.plan import NotFound, find_session, result_view
@@ -242,6 +242,12 @@ def open_again(db: Session, s: PlannedSession) -> None:
         s.moved_from = None
 
 
+def is_finished(db: Session, user: User, slug: str) -> bool:
+    s = find_session(db, user, slug)
+    return s.status == "done" and db.scalar(select(SessionResult.id).where(
+        SessionResult.user_id == user.id, SessionResult.session_id == s.id)) is not None
+
+
 def finish(db: Session, user: User, slug: str, duration_seconds: int | None, feel: str | None,
            ended_seconds_ago: int = 0) -> dict[str, Any]:
     """`ended_seconds_ago`: Finish was tapped without a connection and gets through only now."""
@@ -316,14 +322,18 @@ def _record_e1rm(db: Session, user: User, logs: list[SetLog], day: dt.date, body
 
 
 def workout_done(db: Session, user: User, slug: str, minutes: int | None, distance_km: float | None,
-                 avg_hr: int | None, feel: str | None) -> None:
+                 avg_hr: int | None, feel: str | None, done_seconds_ago: int = 0) -> None:
     """An endurance or stretching session done without a recording: marked done by hand, with what the user
-    knows about it."""
+    knows about it. `done_seconds_ago`: ticked off without a connection, and it gets through only now."""
     s = find_session(db, user, slug)
     if s.kind == "strength":
         raise Conflict("A gym session is finished from its own screen, with the sets you logged.")
+    if _recorded(db, user, s):
+        return  # the watch was faster than the phone: its recording says more
     seconds = (minutes or s.minutes) * 60
-    start = clock.now() - dt.timedelta(seconds=seconds) if s.date >= clock.today() else clock.at(s.date, 18)
+    now = clock.now() - dt.timedelta(seconds=done_seconds_ago)
+    today = clock.local(now).date()
+    start = now - dt.timedelta(seconds=seconds) if s.date >= today else clock.at(s.date, 18)
     metrics: dict[str, Any] = {"duration_s": seconds, "by_hand": True}
     if avg_hr:
         metrics["avg_hr"] = avg_hr
@@ -331,17 +341,20 @@ def workout_done(db: Session, user: User, slug: str, minutes: int | None, distan
         metrics["feel"] = feel
     _record_activity(db, user, s, start, seconds, metrics, distance_km)
     if s.status != "done":
-        done_on(db, s, min(s.date, clock.today()))  # ticked off later: it was done as planned; before its day: today
+        done_on(db, s, min(s.date, today))  # ticked off later: it was done as planned; before its day: today
     db.commit()
+
+
+def _recorded(db: Session, user: User, s: PlannedSession) -> bool:
+    return db.scalar(select(Activity.id).where(Activity.user_id == user.id, Activity.matched_session_id == s.id,
+                                               Activity.source != "manual").limit(1)) is not None
 
 
 def workout_undo(db: Session, user: User, slug: str) -> None:
     """Take back a by-hand "done". A session with a real recording stays done."""
     s = find_session(db, user, slug)
     act = _app_activity(db, user, s)
-    recorded = db.scalar(select(Activity).where(Activity.user_id == user.id, Activity.matched_session_id == s.id,
-                                                Activity.source != "manual"))
-    if act is None or recorded is not None:
+    if act is None or _recorded(db, user, s):
         raise Conflict("This session has a recording, so it stays done.")
     db.delete(act)
     open_again(db, s)
@@ -371,6 +384,36 @@ def stop(db: Session, user: User, slug: str) -> None:
     db.commit()
 
 
+# ---- trained without a connection while the plan changed here ------------------------------------------
+def keep(db: Session, user: User, slug: str, body: Any) -> None:
+    """The phone sends what was trained, but the session is gone or holds other exercises: a new plan took its place
+    before this was heard. What was trained counts, so the session is there again as the phone knows it, and the one
+    planned instead on that day gives way. A session of that name on the day takes the exercises that were done."""
+    s = db.scalar(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.slug == slug))
+    if s is not None and (s.date != body.date or s.kind != body.kind):  # the name went to another session meanwhile
+        raise Conflict("The plan changed, and this session is not in it any more.")
+    if s is None:
+        instead = [x for x in db.scalars(select(PlannedSession).where(
+            PlannedSession.user_id == user.id, PlannedSession.date == body.date, PlannedSession.kind == body.kind,
+            PlannedSession.status == "planned").order_by(PlannedSession.id)) if not _logs(db, user, x)]
+        gym = db.scalar(select(Gym).where(Gym.user_id == user.id, Gym.active)) if body.kind == "strength" else None
+        s = PlannedSession(user_id=user.id, slug=slug, date=body.date, kind=body.kind, title=body.title, minutes=body.minutes,
+                           sport=body.sport.lower(), gym_id=gym.id if gym else None, status="planned", content={
+                               "steps": [st.model_dump() for st in body.steps]} if body.steps else {"exercises": []})
+        _put_on(db, s, body.date)
+        db.add(s)
+        db.flush()
+        if instead:
+            other = next((x for x in instead if x.title == body.title), instead[0])
+            for act in db.scalars(select(Activity).where(Activity.user_id == user.id, Activity.matched_session_id == other.id)):
+                act.matched_session_id = s.id  # the watch's recording of this training
+            db.flush()
+            db.delete(other)
+        db.commit()
+    if body.exercises and s.status == "planned":
+        edit_session(db, user, slug, body.exercises, trained=True)
+
+
 # ---- changing a planned session before it starts ----------------------------------------------------
 def _not_started(db: Session, user: User, s: PlannedSession) -> None:
     if s.status != "planned":
@@ -393,17 +436,19 @@ def _exercise_name(db: Session, slug: str, names: dict[str, str | None]) -> str:
     return names.get(slug) or db.scalar(select(Exercise.name).where(Exercise.slug == slug)) or slug
 
 
-def edit_session(db: Session, user: User, slug: str, items: list[Any]) -> dict[str, Any]:
+def edit_session(db: Session, user: User, slug: str, items: list[Any], trained: bool = False) -> dict[str, Any]:
     """The user's own version of a planned gym or stretching session: exercises in order, with sets, reps or
     seconds and weight. Kept exercises keep the coach's notes; new ones come from the library. The user's
-    weights are taken as they are: the safety cap is for weights the AI sets."""
+    weights are taken as they are: the safety cap is for weights the AI sets. `trained`: it was done like this already
+    (`keep`), so a recording or missing equipment says nothing against it."""
     from app.services import planning  # late: it imports this module's neighbours
     from app.services.plan import session_view
 
     s = find_session(db, user, slug)
     if s.kind not in ("strength", "mobility"):
         raise NotFound(slug)
-    _still_open(db, user, s)
+    if not trained:
+        _still_open(db, user, s)
     # A running session can be changed too: what is already logged stays (its exercise, at least its sets).
     logged: dict[str, int] = {}
     for log in _logs(db, user, s):
@@ -425,7 +470,7 @@ def edit_session(db: Session, user: User, slug: str, items: list[Any]) -> dict[s
     library = {e.slug: e for e in db.scalars(select(Exercise).where(
         Exercise.slug.in_(new), (Exercise.owner_id.is_(None)) | (Exercise.owner_id == user.id)))} if new else {}
     missing: set[str] = set()
-    if s.gym_id is not None:
+    if s.gym_id is not None and not trained:
         missing = {m.item for m in db.scalars(select(GymMissingEquipment).where(
             GymMissingEquipment.user_id == user.id, GymMissingEquipment.gym_id == s.gym_id))}
     lifts = planning.last_lifts(db, user) if new else {}

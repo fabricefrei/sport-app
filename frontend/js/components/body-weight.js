@@ -1,6 +1,7 @@
 // Body weight card on Progress: the latest weight with its line, and a sheet to add, edit or
 // delete entries. Fully optional: without entries the card only explains what it is for.
 import { api } from '../api.js';
+import { change } from '../outbox.js';
 import { renderLines } from './lines.js';
 import { openSheet } from './sheet.js';
 import { askTwice } from './ask-twice.js';
@@ -53,6 +54,8 @@ function openEditor(card, state) {
     state.view = view;
     renderCard(card, view);
     renderList($(root, '[data-region="bw-list"]'), 'tpl-bw-entry', view.entries.map((e) => ({ ...e, kgText: kgText(e.kg) })), (row, entry) => {
+      // Not on the server yet: the same day entered again replaces it.
+      if (String(entry.id).startsWith('new-')) row.querySelectorAll('[data-action]').forEach((b) => { b.hidden = true; });
       $(row, '[data-action="edit"]').addEventListener('click', () => {
         editing = entry.id;
         kg.value = entry.kg;
@@ -69,7 +72,7 @@ function openEditor(card, state) {
           showToast(`Deleted ${kgText(entry.kg)}.`, {
             action: 'Undo',
             onAction: async () => {
-              try { update(await api.addBodyWeight({ kg: entry.kg, date: entry.date })); } catch { showToast('Could not put it back.'); }
+              try { update(await change('weight', { kg: entry.kg, date: entry.date })); } catch { showToast('Could not put it back.'); }
             },
           });
         } catch (err) {
@@ -92,7 +95,7 @@ function openEditor(card, state) {
     error.hidden = true;
     const entry = { kg: value, date: date.value || todayIso() };
     try {
-      update(await busy(submit, () => (editing ? api.updateBodyWeight(editing, entry) : api.addBodyWeight(entry)), { done: 'Saved' }));
+      update(await busy(submit, () => (editing ? api.updateBodyWeight(editing, entry) : change('weight', entry)), { done: 'Saved' }));
       reset();
     } catch (err) {
       error.textContent = err.detail ?? 'Could not save that. Try again.';

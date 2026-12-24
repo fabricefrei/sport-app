@@ -3,7 +3,7 @@
 //
 // Write calls return the updated resource where there is one.
 import { answered, isDown, isSlow, late, unanswered, watchConnection } from './connection.js';
-import { drop, noteSaved, recall, remember } from './phone-copy.js';
+import { copyLeads, drop, noteSaved, recall, remember } from './phone-copy.js';
 
 export class ApiError extends Error {
   constructor(status, detail) {
@@ -109,6 +109,13 @@ async function get(path) {
   // Only a screen being built takes a kept answer: whoever asks again later wants to know what is new.
   const toKeep = path !== '/plan/job' && (ahead || mine.length > 0);
   const before = toKeep ? kept.get(path) : null;
+  if (copyLeads()) { // changes made here wait for the server: only the copy has them
+    const copy = await recall(path);
+    if (copy && copy.complete !== false) {
+      if (toKeep) mine.forEach((note) => { note.answers.set(path, copy.text); note.copies.push({ path, at: copy.at, answer: null }); });
+      return JSON.parse(copy.text);
+    }
+  }
   const waiting = before && !before.failed && Date.now() - before.at < KEEP_MS;
   const answer = waiting ? before.answer : load(path);
   if (!waiting && toKeep) keep(path, answer);
@@ -177,26 +184,45 @@ export async function noteAnswers(build, { eager = false } = {}) {
 // Asks the server again for the answers a screen was built from. True when nothing is different; what came is kept for
 // building the screen again. Without a connection there is nothing new either.
 export async function sameAnswers(answers) {
-  if (isDown()) return true;
+  if (isDown() || copyLeads()) return true;
   const same = await Promise.all([...answers].map(([path, text]) => keep(path, load(path)).then((now) => now === text, noAnswer)));
   return same.every(Boolean);
 }
-// The same for the copies of a screen, whose answers are on their way: true, false, or null when none came.
+// The same for the copies of a screen, whose answers are on their way: true, false, or null when none came (or none was asked for).
 export async function sameAsCopies(copies, answers) {
-  const same = await Promise.all(copies.map(({ path, answer }) => answer.then((now) => now === answers.get(path), (error) => (noAnswer(error) ? null : false))));
+  const same = await Promise.all(copies.map(({ path, answer }) => answer && answer.then((now) => now === answers.get(path), (error) => (noAnswer(error) ? null : false))));
   return same.includes(false) ? false : same.includes(null) ? null : true;
 }
 
 // Pictures and muscles of exercises do not change while the app is open: each is asked for once.
+const LIBRARY = '/exercises?limit=600';
 const mediaOf = new Map(); // exercise id -> its answer, null when the library has none
 async function mediaFor(ids) {
   const missing = [...new Set(ids)].filter((x) => !mediaOf.has(x));
+  let unknown = [];
   for (let i = 0; i < missing.length; i += 60) { // the server answers for 60 at a time
     const some = missing.slice(i, i + 60);
-    const found = await get(`/exercises/media?ids=${some.map(id).join(',')}`);
-    some.forEach((x) => { if (found[x] || !isDown()) mediaOf.set(x, found[x] ?? null); });
+    const found = await get(`/exercises/media?ids=${some.map(id).join(',')}`).catch((error) => { if (error.status !== 0) throw error; return {}; });
+    some.forEach((x) => { if (found[x] || !(isDown() || copyLeads())) mediaOf.set(x, found[x] ?? null); else unknown.push(x); });
   }
-  return Object.fromEntries(ids.filter((x) => mediaOf.get(x)).map((x) => [x, mediaOf.get(x)]));
+  // Never opened on this phone and no connection: the main muscles from the library have to do.
+  if (unknown.length) unknown = (await lastKnown(LIBRARY) ?? []).filter((x) => unknown.includes(x.id));
+  return Object.fromEntries([...ids.filter((x) => mediaOf.get(x)).map((x) => [x, mediaOf.get(x)]),
+    ...unknown.map((x) => [x.id, { primary: x.primary, secondary: [] }])]);
+}
+
+// Without a connection the library kept on the phone is searched the way the server does: every word is in the name.
+async function searchExercises(query = {}) {
+  const path = `/exercises?${new URLSearchParams(query)}`;
+  const { q = '', kind = '', limit = 40, ...more } = query;
+  if (!(q || kind) || Object.keys(more).length) return get(path);
+  if (!isDown()) {
+    try { return await get(path); } catch (error) { if (error.status !== 0) throw error; }
+  }
+  const all = await lastKnown(LIBRARY);
+  if (!all) throw new ApiError(0, NO_CONNECTION);
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return all.filter((x) => (!kind || x.kind === kind) && words.every((w) => x.name.toLowerCase().includes(w))).slice(0, limit);
 }
 
 // No answer at all (no reception, the server is off, or `signal` gave up) is status 0.
@@ -226,7 +252,7 @@ async function upload(path, file) {
 }
 
 const post = (path, body = {}, signal = undefined) => request('POST', path, body, signal);
-const put = (path, body = {}) => request('PUT', path, body);
+const put = (path, body = {}, signal = undefined) => request('PUT', path, body, signal);
 const del = (path, signal = undefined) => request('DELETE', path, undefined, signal);
 const id = (value) => encodeURIComponent(value);
 
@@ -281,29 +307,32 @@ export const api = {
   getSessionResult: (sessionId) => get(`/sessions/${id(sessionId)}/result`),
   // Change a gym or stretching session before it starts. exercises: [{ id, sets, reps, seconds, weight }] in order;
   // a new id comes from the library. Returns the session as getSession does.
-  editSession: (sessionId, exercises) => put(`/sessions/${id(sessionId)}/plan`, { exercises }),
+  // Changes that may be made without a connection go through js/outbox.js: change('edit', …) and so on, which calls these.
+  editSession: (sessionId, exercises, signal) => put(`/sessions/${id(sessionId)}/plan`, { exercises }, signal),
   getWorkout: (workoutId) => get(`/workouts/${id(workoutId)}`),
   // Change an endurance workout before it is done. steps: [{ kind, label, minutes, zone, target }]. Returns the workout.
-  editWorkout: (workoutId, steps) => put(`/workouts/${id(workoutId)}/plan`, { steps }),
+  editWorkout: (workoutId, steps, signal) => put(`/workouts/${id(workoutId)}/plan`, { steps }, signal),
   // An endurance or stretching session done without a recording. done: { minutes, distanceKm, avgHr } (all optional).
-  markWorkoutDone: (sessionId, done = {}) => post(`/workouts/${id(sessionId)}/done`, done),
+  markWorkoutDone: (sessionId, done = {}, signal = undefined) => post(`/workouts/${id(sessionId)}/done`, done, signal),
   undoWorkoutDone: (sessionId) => del(`/workouts/${id(sessionId)}/done`),
 
   // Gym session logging. A set is { exercise: planned exercise id, set: number, weight, reps }.
   getSessionLog: (sessionId) => get(`/sessions/${id(sessionId)}/log`),
-  // Screens log sets through js/offline-sets.js, which keeps them while there is no connection.
+  // Screens log sets through js/outbox.js, which keeps them while there is no connection.
   logSet: (sessionId, set, signal) => post(`/sessions/${id(sessionId)}/sets`, set, signal),
   deleteSet: (sessionId, exerciseId, setNumber, signal) => del(`/sessions/${id(sessionId)}/sets/${id(exerciseId)}/${setNumber}`, signal),
   // swap: { exercise: planned exercise id, name: what was done instead, missing: gym lacks the equipment }
   setSessionGym: (sessionId, gym) => put(`/sessions/${id(sessionId)}/gym`, { gym }),
-  swapExercise: (sessionId, swap) => post(`/sessions/${id(sessionId)}/swap`, swap),
+  swapExercise: (sessionId, swap, signal) => post(`/sessions/${id(sessionId)}/swap`, swap, signal),
+  // Trained without a connection while the plan changed on the server: the session is there again as the phone has it.
+  keepSession: (sessionId, session, signal) => post(`/sessions/${id(sessionId)}/keep`, session, signal),
   // Returns the session result (the same shape as getSessionResult).
-  // endedSecondsAgo: Finish was tapped without a connection and gets through only now.
-  finishSession: (sessionId, { durationSeconds, endedSecondsAgo } = {}) => post(`/sessions/${id(sessionId)}/finish`, { durationSeconds, endedSecondsAgo }),
+  // endedSecondsAgo: Finish was tapped without a connection and gets through only now (doneSecondsAgo above is the same).
+  finishSession: (sessionId, { durationSeconds, endedSecondsAgo } = {}, signal = undefined) => post(`/sessions/${id(sessionId)}/finish`, { durationSeconds, endedSecondsAgo }, signal),
   // feel: 'easy' | 'just_right' | 'hard' | 'too_hard' | null
-  setSessionFeel: (sessionId, feel) => put(`/sessions/${id(sessionId)}/feel`, { feel }),
+  setSessionFeel: (sessionId, feel, signal) => put(`/sessions/${id(sessionId)}/feel`, { feel }, signal),
   // Discards the running session: logged sets are deleted, nothing is recorded.
-  stopSession: (sessionId) => post(`/sessions/${id(sessionId)}/stop`),
+  stopSession: (sessionId, signal) => post(`/sessions/${id(sessionId)}/stop`, {}, signal),
 
   // Same-day check-in: the coach rewrites today's session (AI mode only)
 // note: optional detail, e.g. '40 minutes' or 'left calf'. Returns { title, changes, why }.
@@ -317,7 +346,7 @@ export const api = {
   // Muscles and drawing ids by exercise id, for the given exercises (a session's list).
   getAllExerciseMedia: (ids) => mediaFor(ids),
   // Library search: { q, muscle, kind } → [{ id, name, kind, primary, equipment, drawing }]
-  searchExercises: (query = {}) => get(`/exercises?${new URLSearchParams(query)}`),
+  searchExercises,
   // What to do instead of an exercise of this session, the closest first, with equipment its gym has: rows as above
   getSwaps: (sessionId, exerciseId) => get(`/sessions/${id(sessionId)}/swaps/${id(exerciseId)}`),
   // Own exercises (only this account sees them): { name, category, logging, sides, pattern, equipment, primary,
@@ -341,7 +370,7 @@ export const api = {
   // Body weight, optional: { latest: { kg, date, label, change } | null, entries: [{ id, date, label, kg, source }] }
   // newest first, one entry per day. Every write returns that same shape.
   getBodyWeight: () => get('/body-weight'),
-  addBodyWeight: (entry) => post('/body-weight', entry), // { kg, date? } (today when no date)
+  addBodyWeight: (entry, signal) => post('/body-weight', entry, signal), // { kg, date? } (today when no date)
   updateBodyWeight: (entryId, entry) => put(`/body-weight/${id(entryId)}`, entry),
   deleteBodyWeight: (entryId) => del(`/body-weight/${id(entryId)}`),
   deleteActivity: (activityId) => del(`/activities/${id(activityId)}`),

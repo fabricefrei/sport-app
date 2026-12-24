@@ -227,6 +227,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .offline-note .icon { width: 16px; height: 16px; }
 .toast.is-visible ~ .offline-note, .keyboard-open .offline-note, .has-coach .offline-note { opacity: 0; }
 :root:is(.has-mini-session, :has(#view .focus__mini.is-shown)) .offline-note { bottom: calc(144px + env(safe-area-inset-bottom)); }
+:root:has(#view .preview__start) .offline-note { bottom: calc(152px + env(safe-area-inset-bottom)); } /* above Start session */
 @media (min-width: 821px) { .offline-note { bottom: 24px; } }
 
 /* The kind of training as a small tile: its icon in 15 % of its colour (utils/kind-icon.js). The only place where the

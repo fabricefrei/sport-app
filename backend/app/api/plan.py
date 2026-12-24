@@ -3,7 +3,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Response
 import datetime as dt
 
 from app.api.deps import CurrentUser, DbDep
-from app.schemas.training import OwnProgramIn, FeelIn, FinishIn, PlanIn, SessionEditIn, SessionGymIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
+from app.schemas.training import OwnProgramIn, FeelIn, FinishIn, KeptSessionIn, PlanIn, SessionEditIn, SessionGymIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
 from app.services import clock, coach_ai, exercises, planning, programs
 from app.services import plan as svc
 from app.services import training, widget
@@ -92,7 +92,7 @@ def edit_workout(slug: str, body: WorkoutEditIn, db: DbDep, user: CurrentUser):
 @router.post("/workouts/{slug}/done")
 def workout_done(slug: str, body: WorkoutDoneIn, db: DbDep, user: CurrentUser):
     """Mark an endurance or stretching session as done by hand (no watch recording)."""
-    training.workout_done(db, user, slug, body.minutes, body.distanceKm, body.avgHr, body.feel)
+    training.workout_done(db, user, slug, body.minutes, body.distanceKm, body.avgHr, body.feel, body.doneSecondsAgo)
     return {"ok": True, "status": "done"}
 
 
@@ -134,15 +134,25 @@ def set_session_gym(slug: str, body: SessionGymIn, db: DbDep, user: CurrentUser)
 
 @router.post("/sessions/{slug}/finish")
 def finish_session(slug: str, body: FinishIn, db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
+    # The phone sends a Finish again when it did not hear the answer: no second call to the coach for that.
+    again = training.is_finished(db, user, slug)
     training.finish(db, user, slug, body.durationSeconds, body.feel, body.endedSecondsAgo)
-    # After the response: the summary shows at once, the coach note appears once the AI is done.
-    tasks.add_task(coach_ai.next_weights_in_background, user.id, slug)
+    if not again:
+        # After the response: the summary shows at once, the coach note appears once the AI is done.
+        tasks.add_task(coach_ai.next_weights_in_background, user.id, slug)
     return svc.result_view(db, user, slug)
 
 
 @router.put("/sessions/{slug}/feel")
 def set_feel(slug: str, body: FeelIn, db: DbDep, user: CurrentUser):
     return training.set_feel(db, user, slug, body.feel)
+
+
+@router.post("/sessions/{slug}/keep", status_code=204)
+def keep_session(slug: str, body: KeptSessionIn, db: DbDep, user: CurrentUser):
+    """Trained without a connection, and the plan changed here meanwhile: the session is there again as it was done."""
+    training.keep(db, user, slug, body)
+    return Response(status_code=204)
 
 
 @router.post("/sessions/{slug}/stop", status_code=204)

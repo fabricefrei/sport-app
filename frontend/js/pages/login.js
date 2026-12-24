@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { copiesBelongTo } from '../phone-copy.js';
-import { setsBelongTo } from '../offline-sets.js';
+import { setsBelongTo } from '../outbox.js';
 import { navigate } from '../router.js';
 import { setAiMode, state } from '../state.js';
 import { $, $$ } from '../utils/dom.js';

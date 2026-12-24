@@ -25,12 +25,6 @@ export function saveTicked(id, ticked) {
   localStorage.setItem(KEY, JSON.stringify({ ...current, ticked }));
 }
 
-// Finish tapped without a connection: the clock's end is kept, so the later tap that gets through saves the right time.
-export function saveEnd(at) {
-  const current = getActive();
-  if (current) localStorage.setItem(KEY, JSON.stringify({ ...current, endedAt: at }));
-}
-
 // Undo after Stop: the same running session again, with its start time and ticked stretches.
 export function resumeActive(active) {
   localStorage.setItem(KEY, JSON.stringify(active));
