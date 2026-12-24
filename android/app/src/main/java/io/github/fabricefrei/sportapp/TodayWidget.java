@@ -31,8 +31,7 @@ public class TodayWidget extends SportWidget {
         for (int i = 0; i < 2; i++) {
             boolean night = i == 1;
             if (paint.needs(night)) {
-                made[i] = new WidgetPainter(context, state, night, w, h, paint.scale()).today(entry, art, figure != 0,
-                        context.getDrawable(R.drawable.art_circle));
+                made[i] = new WidgetPainter(context, state, night, w, h, paint.scale()).today(entry, art, figure != 0);
             }
         }
         paint.into(views, R.id.widget_picture, night -> made[night ? 1 : 0].picture);

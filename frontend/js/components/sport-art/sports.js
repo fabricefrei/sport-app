@@ -250,7 +250,7 @@ export const OTHER_SPORTS = {
   stretch: { pose: stretch, seconds: 12, rest: 0.5, trail: [1, 1] },
   skip: { pose: skip, seconds: 2.8, rest: 0.13, trail: [0, 0.8] },
   unknown: { pose: unknown, seconds: 7.8, rest: 0.6, size: 0.94 },
-  empty: { pose: inHammock, seconds: 3.6, rest: 0, circleOnly: true }, // only the place, nobody in it
+  empty: { pose: inHammock, seconds: 3.6, rest: 0, placeOnly: true }, // only the place, nobody in it
   done: { pose: cheering, seconds: 4.8, rest: 0.25, trail: [1, 1] },
   rest: { pose: inHammock, seconds: 4.8, rest: 0.25 },
 };

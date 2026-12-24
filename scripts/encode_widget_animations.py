@@ -32,8 +32,7 @@ def encode(folder: Path, res: Path) -> str:
 def main() -> None:
     frames, res = Path(sys.argv[1]), Path(sys.argv[2])
     if sys.argv[3:] != ["some"]:
-        for old in [*res.glob("drawable-nodpi/move_*"), *res.glob("drawable-nodpi/art_*"),
-                    *res.glob("drawable-v28/move_*"), *res.glob("drawable-v28/art_*")]:
+        for old in [*res.glob("drawable-nodpi/move_*"), *res.glob("drawable-v28/move_*")]:
             old.unlink()
     (res / "drawable-v28").mkdir(exist_ok=True)
     folders = sorted(path for path in frames.iterdir() if path.is_dir())

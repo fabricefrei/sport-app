@@ -21,7 +21,7 @@ export function rock(s, rounds, { pale, grey, deep }) {
   }
   const outline = []; for (let n = last; n >= first; n -= 1) outline.push(blocks.get(n).top, blocks.get(n).low);
   const shape = () => flat(c, [...outline, [330, outline.at(-1)[1]], [330, outline[0][1]]].map(at));
-  c.save(); c.globalCompositeOperation = 'destination-out'; shape(); c.fill(); c.restore(); // it hides circle and hills
+  c.save(); c.globalCompositeOperation = 'destination-out'; shape(); c.fill(); c.restore(); // it hides sun and hills
   c.save(); shape(); c.clip();
   const [x0] = at([ROCK, 0]); const wash = c.createLinearGradient(x0, 0, x0 + 135, 0); const strong = colours.dark ? 0.46 : 0.54;
   for (const [u, v] of [[0, 1], [0.12, 0.62], [0.5, 0.34], [1, 0.16]]) wash.addColorStop(u, colours.partner + Math.round(v * strong * 255).toString(16).padStart(2, '0'));
