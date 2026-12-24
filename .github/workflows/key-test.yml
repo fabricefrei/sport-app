@@ -1,0 +1,48 @@
+name: key test (temporary)
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  make:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: |
+          $global:clips = @()
+          function global:Read-Host { 'ok' }
+          function global:Start-Process { }
+          function global:Set-Clipboard($v) { $global:clips += $v }
+          Get-Content -Raw scripts/make-android-key.ps1 | iex
+          if ($global:clips.Count -ne 5) { throw "clips $($global:clips.Count)" }
+          Get-Content -Raw scripts/make-android-key.ps1 | iex   # second run must change nothing
+          if ($global:clips.Count -ne 5) { throw 'made a second key' }
+          if (Get-ChildItem Cert:\CurrentUser\My | ? Subject -eq 'CN=Sport App') { throw 'left in store' }
+          [IO.File]::WriteAllText("$pwd\b64.txt", $global:clips[1]); [IO.File]::WriteAllText("$pwd\pw.txt", $global:clips[3])
+      - uses: actions/upload-artifact@v4
+        with: { name: k, path: '*.txt' }
+  build:
+    needs: make
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: k, path: k }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: |
+          export KEYSTORE_BASE64=$(cat k/b64.txt) SPORTAPP_KEYSTORE_PASSWORD=$(cat k/pw.txt)
+          echo "SPORTAPP_KEYSTORE_PASSWORD=$SPORTAPP_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          python3 -c "
+          import yaml
+          for s in yaml.safe_load(open('.github/workflows/android.yml'))['jobs']['apk']['steps']:
+              if s.get('name','').startswith('Release key'): print(s['run'])" > step.sh
+          bash -e step.sh
+      - run: cd android && gradle assembleRelease -PversionCode=99 --no-daemon
+      - run: |
+          out=$($(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify --print-certs android/app/build/outputs/apk/release/app-release.apk)
+          echo "::notice::$(echo "$out" | head -2 | tr '\n' ' ') alias=${SPORTAPP_KEY_ALIAS}"
+          echo "$out" | grep -q 'CN=Sport App'

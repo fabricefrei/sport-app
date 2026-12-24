@@ -25,7 +25,7 @@ android {
             if (keystorePath) {
                 storeFile file(keystorePath)
                 storePassword keystorePassword
-                keyAlias 'sportapp'
+                keyAlias System.getenv('SPORTAPP_KEY_ALIAS') ?: 'sportapp'
                 keyPassword keystorePassword
             }
         }
