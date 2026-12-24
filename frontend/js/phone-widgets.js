@@ -20,6 +20,9 @@ const COLOURS = {
 let plan = null; // the last answer of /api/widget
 let worker = null;
 const asked = new Set(); // pictures the worker is painting
+const LONGEST_WAIT_MS = 5000; // for the picture of today
+let awaited = null; // the picture the widget needs before it hears of the change
+let waiting = 0;
 let timer = 0;
 
 export function initPhoneWidgets() {
@@ -27,7 +30,7 @@ export function initPhoneWidgets() {
   window.addEventListener('sport:changed', () => soon(2000));
   window.addEventListener('sport:active', () => { handOver(); if (!getActive()) soon(500); });
   window.addEventListener('hashchange', () => { if (signedOut()) soon(500); });
-  new MutationObserver(handOver).observe(document.documentElement, { attributeFilter: ['data-theme', 'data-mode', 'data-picture', 'data-body'] });
+  new MutationObserver(() => handOver()).observe(document.documentElement, { attributeFilter: ['data-theme', 'data-mode', 'data-picture', 'data-body'] });
   // The home screen comes into view when the app leaves it.
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') soon(1500); else handOver(); });
   soon(3000); // after the first screen
@@ -52,7 +55,7 @@ async function look() {
   handOver();
 }
 
-function handOver() {
+function handOver({ gaveUp = false } = {}) {
   if (!plan) return;
   // Each style has its own files, so the picture of the other one never shows while the new one is still being painted.
   const file = (name) => (MOVES.includes(state.picture) || name === 'unknown' ? name : `${name}Flat`);
@@ -61,6 +64,18 @@ function handOver() {
   const [light, dark] = [tokens(state.theme, false), tokens(state.theme, true)];
   const pick = (from) => Object.fromEntries(Object.entries(COLOURS).map(([name, token]) => [name, from[token]]));
   const family = (value) => value.split(',')[0].replaceAll('"', '').trim();
+  const today = new Date().toLocaleDateString('sv'); // 2026-12-24
+  const shown = live?.picture ?? movements[plan.days.find((day) => day.date === today)?.picture];
+  const names = [...new Set([...(shown ? [shown] : []), ...Object.values(movements), ...ALWAYS.map(file)])]; // what shows now goes first
+  if (plan.days.length) sendPictures(names, light);
+  // In another style the widget changes all at once: with the picture of today, never before it is on the phone.
+  const needed = shown && (MOVES.includes(state.picture) ? `${shown}Place` : shown);
+  if (needed && asked.size && !gaveUp && !JSON.parse(window.SportShell.widgetPictures())[needed]) {
+    awaited = needed;
+    waiting ||= setTimeout(() => { waiting = 0; handOver({ gaveUp: true }); }, LONGEST_WAIT_MS);
+    return;
+  }
+  awaited = null; clearTimeout(waiting); waiting = 0;
   window.SportShell.setWidgets(JSON.stringify({
     days: plan.days.map(({ look: _, ...day }) => day),
     coach: plan.coach,
@@ -74,7 +89,6 @@ function handOver() {
     displayFont: family(light['--font-display'].startsWith('var(') ? light['--font'] : light['--font-display']),
     displayWeight: Number(light['--display-weight']),
   }));
-  if (plan.days.length) sendPictures([...new Set([...(live ? [live.picture] : []), ...Object.values(movements), ...ALWAYS.map(file)])], light); // what shows now goes first
 }
 
 // The running session in the shape of a day.
@@ -126,6 +140,7 @@ function sendPictures(names, light) {
     worker.addEventListener('message', ({ data }) => {
       asked.delete(`${data.tag} ${data.file}`);
       if (data.data) window.SportShell.setWidgetPicture(data.file, data.tag, data.data.split(',')[1]);
+      if (data.file === awaited) handOver({ gaveUp: true }); // the phone takes both in this order
     });
   }
   missing.forEach((picture) => { asked.add(`${tag} ${picture.file}`); worker.postMessage({ ...picture, tag, style, woman, colours }); });
