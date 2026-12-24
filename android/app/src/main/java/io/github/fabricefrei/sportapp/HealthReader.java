@@ -38,8 +38,8 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Reads recorded workouts from Health Connect, the health store built into Android 14 and later (older
- * versions would need Google's library, so they are left out). Read only, and never the route: the
- * permission for it is not even asked for. All calls block: use a background thread.
+ * versions would need Google's library, so they are left out). Never the route: the permission for it is
+ * not even asked for. HealthWriter.java writes. All calls block: use a background thread.
  */
 @TargetApi(34)
 final class HealthReader {
@@ -88,6 +88,7 @@ final class HealthReader {
         listed.clear();
         JSONArray out = new JSONArray();
         for (ExerciseSessionRecord s : read(ExerciseSessionRecord.class, now.minus(Duration.ofDays(DAYS)), now, null)) {
+            if (context.getPackageName().equals(s.getMetadata().getDataOrigin().getPackageName())) continue; // HealthWriter
             listed.put(s.getMetadata().getId(), s);
             out.put(head(s));
         }
@@ -164,7 +165,7 @@ final class HealthReader {
         return out;
     }
 
-    private <R extends Record> List<R> read(Class<R> type, Instant from, Instant to, DataOrigin app) throws Exception {
+    <R extends Record> List<R> read(Class<R> type, Instant from, Instant to, DataOrigin app) throws Exception {
         List<R> all = new ArrayList<>();
         long page = -1;
         do {
@@ -190,7 +191,7 @@ final class HealthReader {
         return answer.get().get(what);
     }
 
-    private static final class Answer<T> implements OutcomeReceiver<T, HealthConnectException> {
+    static final class Answer<T> implements OutcomeReceiver<T, HealthConnectException> {
         private final CompletableFuture<T> future = new CompletableFuture<>();
 
         @Override

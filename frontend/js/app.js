@@ -7,6 +7,7 @@ import { openCoach, warmCoach } from './components/coach-card.js';
 import { initTabBar } from './components/tab-bar.js';
 import { initPress } from './components/press.js';
 import { initScrollFeel } from './components/scroll-feel.js';
+import { initHealthExport } from './components/health-export.js';
 import { initHealthSync } from './components/health-sync.js';
 import { initPhoneWidgets } from './phone-widgets.js';
 import { initSegmented } from './components/segmented.js';
@@ -42,6 +43,7 @@ try { setAiMode((await api.getAiSettings()).mode); } catch { /* shown on the nex
 await icons;
 startRouter();
 initHealthSync();
+initHealthExport();
 initPhoneWidgets();
 setTimeout(() => { warmCoach(); warmScreens(); }, 1500); // the coach's card and other screens then open without waiting for their files
 

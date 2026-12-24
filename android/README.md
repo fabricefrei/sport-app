@@ -10,8 +10,10 @@ What the shell adds over the browser:
 - Its own icon and full screen without browser bars; the phone's bars take the colour of the chosen theme
   (the web app calls `window.SportShell.setBarColour`, which only exists inside the app).
 - The FIT upload under Activities opens the phone's file picker.
-- Workouts from Health Connect (Android 14 or newer), read only and only after you allow it: Settings ›
-  Connections › Health Connect. The app reads them while it is open and sends new ones to your server.
+- Workouts from Health Connect (Android 14 or newer), only after you allow it: Settings › Connections ›
+  Health Connect. The app reads them while it is open and sends new ones to your server. With **Share my
+  workouts** on it also writes the workouts logged in the app there, with estimated active calories
+  (`HealthWriter.java`).
 - Two home screen widgets, **Today** (today's training with its picture; small, square and large, the large one
   with a start button) and **Quick start** (start today's session, open the coach). See below.
 - Links to other sites open in the browser; the back button goes back inside the app.

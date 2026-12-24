@@ -3,13 +3,17 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Health Connect (Android 14+), read only; the route of a workout is not asked for. HealthReader.java -->
+    <!-- Health Connect (Android 14+); the route of a workout is not asked for. HealthReader.java -->
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
     <uses-permission android:name="android.permission.health.READ_SPEED" />
     <uses-permission android:name="android.permission.health.READ_POWER" />
     <uses-permission android:name="android.permission.health.READ_ELEVATION_GAINED" />
+    <!-- Workouts logged in the app, for other apps on the phone. HealthWriter.java -->
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
 
     <!-- usesCleartextTraffic: a server address typed as http:// (a home network without TLS) must work too. -->
     <application

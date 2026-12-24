@@ -46,12 +46,14 @@ public class MainActivity extends Activity {
     private static final String SETUP_PAGE = "file:///android_asset/setup.html";
     private static final int PICK_FILE = 1;
     private static final int ASK_HEALTH = 2;
+    private static final int ASK_HEALTH_EXPORT = 3;
 
     private SharedPreferences prefs;
     private FrameLayout root;
     private WebView web;
     private ValueCallback<Uri[]> pendingFiles;
     private HealthReader health; // null before Android 14
+    private HealthWriter healthWriter; // null when health is
     private String pendingHealth; // the page's call that waits for the permission screen
     private boolean webAppShown; // a page of the server has loaded, not the setup page or an error
     private final ExecutorService background = Executors.newSingleThreadExecutor();
@@ -79,7 +81,10 @@ public class MainActivity extends Activity {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             HealthReader reader = new HealthReader(this);
-            if (reader.available()) health = reader;
+            if (reader.available()) {
+                health = reader;
+                healthWriter = new HealthWriter(this, reader);
+            }
         }
         web.addJavascriptInterface(new Bridge(), "SportShell");
         web.setWebViewClient(new ShellClient());
@@ -285,6 +290,26 @@ public class MainActivity extends Activity {
             forHealth(() -> answer(call, () -> health.details(id)));
         }
 
+        // The other way (js/components/health-export.js): workouts logged in the app, for other apps on the phone.
+
+        @JavascriptInterface
+        public void healthExportGranted(String call) {
+            forHealth(() -> answer(call, () -> healthWriter.granted()));
+        }
+
+        @JavascriptInterface
+        public void healthExportAsk(String call) {
+            forHealth(() -> {
+                pendingHealth = call;
+                requestPermissions(HealthWriter.PERMISSIONS, ASK_HEALTH_EXPORT);
+            });
+        }
+
+        @JavascriptInterface
+        public void healthExport(String call, String wanted) {
+            forHealth(() -> answer(call, () -> healthWriter.write(wanted)));
+        }
+
         /** This app's page in the phone's Health Connect settings. */
         @JavascriptInterface
         public void healthSettings() {
@@ -337,10 +362,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
-        if (requestCode != ASK_HEALTH || pendingHealth == null) return;
+        if ((requestCode != ASK_HEALTH && requestCode != ASK_HEALTH_EXPORT) || pendingHealth == null) return;
         String call = pendingHealth;
         pendingHealth = null;
-        answer(call, () -> health.granted());
+        answer(call, () -> requestCode == ASK_HEALTH ? health.granted() : healthWriter.granted());
     }
 
     private class ShellClient extends WebViewClient {

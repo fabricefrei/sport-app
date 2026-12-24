@@ -30,5 +30,6 @@
   "GET /api/activities/suggestions": "get_activities_suggestions.json",
   "GET /api/sample-plans": "get_sample_plans.json",
   "GET /api/sample-plans/get-fitter": "get_sample_plans_get-fitter.json",
-  "GET /api/widget": "get_widget.json"
+  "GET /api/widget": "get_widget.json",
+  "GET /api/integrations/health/export": "get_integrations_health_export.json"
 }

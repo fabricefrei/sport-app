@@ -287,7 +287,8 @@ def _record_activity(db: Session, user: User, s: PlannedSession, start: dt.datet
         act = Activity(user_id=user.id, source="manual", matched_session_id=s.id, kind=s.kind, title=s.title, start=start)
         db.add(act)
     act.kind, act.title, act.start, act.minutes = s.kind, s.title, start, max(1, round(seconds / 60))
-    act.distance_km, act.metrics = distance_km, metrics
+    share = {k: v for k, v in (act.metrics or {}).items() if k == "share"}  # the user's choice (health_export.py)
+    act.distance_km, act.metrics = distance_km, {**metrics, **share}
     return act
 
 

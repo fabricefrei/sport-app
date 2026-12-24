@@ -1,0 +1,10 @@
+{
+  "since": "2026-11-26T09:00:00+01:00",
+  "needsWeight": false,
+  "items": [
+    {"id": "sport-12", "type": 45, "title": "Full body", "start": "2026-12-22T18:00:00+01:00", "end": "2026-12-22T18:45:00+01:00", "kcal": 150, "byHand": false}
+  ],
+  "workouts": [
+    {"id": 12, "name": "sport-12", "title": "Full body", "kcal": 150, "state": "on", "note": "", "day": "22 Dec"}
+  ]
+}
