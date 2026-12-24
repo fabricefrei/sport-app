@@ -8,7 +8,7 @@ import { state } from './state.js';
 import { mix } from './components/sport-art/drawing.js';
 import { scene } from './components/sport-art/words.js';
 
-const ART_VERSION = 2; // one more when the pictures are drawn differently: the phone gets them anew
+const ART_VERSION = 3; // one more when the pictures are drawn differently: the phone gets them anew
 const MOVES = ['ink']; // styles whose person moves in the widget: the APK has the moving figures, the landscape comes from here
 const ALWAYS = ['done', 'rest', 'unknown']; // 'unknown' also stands in for a picture the phone does not have yet
 const RUNS_AT_MOST_MS = 12 * 3600 * 1000; // a session forgotten overnight is not "in progress" any more
@@ -54,8 +54,10 @@ async function look() {
 
 function handOver() {
   if (!plan) return;
-  const movements = Object.fromEntries(plan.days.map((day) => [day.picture, day.look ? scene(day.look) : day.picture]));
-  const live = running(movements);
+  // Each style has its own files, so the picture of the other one never shows while the new one is still being painted.
+  const file = (name) => (MOVES.includes(state.picture) || name === 'unknown' ? name : `${name}Flat`);
+  const movements = Object.fromEntries(plan.days.map((day) => [day.picture, file(day.look ? scene(day.look) : day.picture)]));
+  const live = running(movements, file);
   const [light, dark] = [tokens(state.theme, false), tokens(state.theme, true)];
   const pick = (from) => Object.fromEntries(Object.entries(COLOURS).map(([name, token]) => [name, from[token]]));
   const family = (value) => value.split(',')[0].replaceAll('"', '').trim();
@@ -72,11 +74,11 @@ function handOver() {
     displayFont: family(light['--font-display'].startsWith('var(') ? light['--font'] : light['--font-display']),
     displayWeight: Number(light['--display-weight']),
   }));
-  if (plan.days.length) sendPictures([...new Set([...ALWAYS, ...Object.values(movements), ...(live ? [live.picture] : [])])], light);
+  if (plan.days.length) sendPictures([...new Set([...(live ? [live.picture] : []), ...Object.values(movements), ...ALWAYS.map(file)])], light); // what shows now goes first
 }
 
 // The running session in the shape of a day.
-function running(movements) {
+function running(movements, file) {
   const active = getActive();
   if (!active || !plan.days.length) return null;
   const href = `#/session/${active.id}`;
@@ -86,7 +88,7 @@ function running(movements) {
     state: 'live', tag: 'In progress', title: active.title, meta: `Since ${since}`, short: `Since ${since}`, href,
     button: { label: 'Resume session', href },
     quick: { label: 'Resume', sub: active.title, href, starts: true },
-    picture: movements[day?.picture] ?? scene({ kind: 'strength', title: active.title }),
+    picture: movements[day?.picture] ?? file(scene({ kind: 'strength', title: active.title })),
     until: active.startedAt + RUNS_AT_MOST_MS,
   };
 }
@@ -116,7 +118,7 @@ function sendPictures(names, light) {
   const accent = moves ? '#ffffff' : mix('#ffffff', from, 0.68);
   const colours = { dark: true, from, to, paper: mix(from, to, 0.5), accent, partner: ring, land: mix('#ffffff', from, 0.65), soil };
   const has = JSON.parse(window.SportShell.widgetPictures());
-  const wanted = names.flatMap((name) => [{ file: name, name }, ...(moves ? [{ file: `${name}Place`, name, only: 'place' }] : [])]);
+  const wanted = names.flatMap((file) => { const name = file.replace(/Flat$/, ''); return [{ file, name }, ...(moves ? [{ file: `${file}Place`, name, only: 'place' }] : [])]; });
   const missing = wanted.filter(({ file }) => has[file] !== tag && !asked.has(`${tag} ${file}`));
   if (!missing.length) return;
   if (!worker) {

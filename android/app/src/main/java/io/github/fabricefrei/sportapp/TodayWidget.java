@@ -41,12 +41,14 @@ public class TodayWidget extends SportWidget {
         views.setOnClickPendingIntent(R.id.widget_picture, open(context, entry.optString("href")));
 
         RectF at = (made[0] != null ? made[0] : made[1]).figure;
+        // Said both ways: the home screen changes the widget it already shows, and what is not said stays as it was. A
+        // figure that is not hidden would go on moving over the picture of the other style.
+        views.setViewVisibility(R.id.widget_figure, at != null ? View.VISIBLE : View.GONE);
         if (at != null) {
             float dp = context.getResources().getDisplayMetrics().density;
             views.setImageViewResource(R.id.widget_figure, figure);
             views.setViewPadding(R.id.widget_figure, Math.round(at.left * dp), Math.round(at.top * dp),
                     Math.round((w - at.right) * dp), Math.round((h - at.bottom) * dp));
-            views.setViewVisibility(R.id.widget_figure, View.VISIBLE);
         }
 
         JSONObject button = entry.optJSONObject("button");
