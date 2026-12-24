@@ -199,6 +199,11 @@ def _easy(row: dict[str, Any]) -> dict[str, Any]:
     return {**row, "title": f"Easy {row['sport'] or 'endurance'}", "content": {**row["content"], "steps": steps}}
 
 
+def _made_on(p: Program) -> dt.date:
+    """The day the program was made; for a changed one the day of the first version (`save`)."""
+    return dt.date.fromisoformat(p.data["made_on"]) if p.data.get("made_on") else clock.local(p.created_at).date()
+
+
 def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict[str, Any]]:
     """The program's sessions on these days, with today's weights and the gym's equipment. In a week with dated
     exceptions the workouts of the lost days move to the days that remain (`short_week.place`)."""
@@ -214,7 +219,7 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
     # A week with exceptions is worked out whole, so filling it again on a later day finds the same places; the days
     # before the program was made take nothing.
     short = any(clock.monday(d) == week_start for d in rules)
-    since = min(days[0], max(week_start, clock.local(p.created_at).date())) if short else days[0]
+    since = min(days[0], max(week_start, _made_on(p))) if short else days[0]
     out: list[dict[str, Any]] = []
     lost: list[dict[str, Any]] = []
     hard_kept = False
@@ -322,12 +327,18 @@ def agreed_weeks(db: Session, user: User, today: dt.date | None = None) -> set[d
 # ---- saving a program ----------------------------------------------------------------------------------
 def save(db: Session, user: User, args: Any, today: dt.date | None = None, change: bool = False) -> Program:
     """Store the program as the active one (an older one is replaced) and plan its weeks from today on. A `change`
-    of the program there is leaves the weeks agreed for once (`agreed_weeks`); a new program replaces them too."""
+    of the program there is leaves the weeks agreed for once (`agreed_weeks`); a new program replaces them too. A
+    change also keeps this week's days off that are over, so a workout moved from one of them stays in the week."""
     from app.services.planning import muscle_targets
 
     today = today or clock.today()
     data = args.model_dump(mode="json", exclude={"confirm"})
     old = active(db, user)
+    if change and old is not None:
+        named = {r["date"] for r in data["exceptions"]}
+        over = [r for r in old.data.get("exceptions", []) if r["date"] not in named
+                and clock.monday(today).isoformat() <= r["date"] < today.isoformat()]
+        data |= {"made_on": _made_on(old).isoformat(), "exceptions": [*over, *data["exceptions"]]}
     p = Program(user_id=user.id, status="active", name=args.name.strip(), starts_on=start_monday(today),
                 weeks=args.weeks, data=data, targets=dict(old.targets) if old else {})
     if old is not None:
