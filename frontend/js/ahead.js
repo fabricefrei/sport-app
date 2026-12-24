@@ -3,6 +3,7 @@
 // stands still, then for the first links on it; a detail screen stands still, then for the screen behind it. The answers
 // wait in js/api.js for a minute, and every change empties them. The files of all screens are loaded once after the start.
 import { api, askAhead } from './api.js';
+import { exportSupport } from './components/health-export.js';
 
 const LINKS = 5; // of a tab, asked for one after the other
 
@@ -10,12 +11,14 @@ const media = async (session) => { if (session?.exercises?.length) await api.get
 const progress = () => Promise.all([api.getProgressGoals(), api.getProgress(), api.getActivityWeeks(), api.getBodyWeight()]);
 const session = ([id]) => Promise.all([api.getSession(id).then(media), api.getSessionLog(id)]);
 
+const share = () => (exportSupport() === 'ready' ? api.getHealthExport() : null); // components/share-workout.js
+
 // What each screen asks for first (the calls at the top of its init). A screen left out just asks when it opens.
 const NEEDS = {
   preview: session,
   session: ([id]) => Promise.all([session([id]), api.getGyms()]),
-  done: ([id]) => Promise.all([session([id]), api.getSessionResult(id), api.getMe()]),
-  workout: ([id]) => api.getWorkout(id),
+  done: ([id]) => Promise.all([session([id]), api.getSessionResult(id), api.getMe(), share()]),
+  workout: ([id]) => Promise.all([api.getWorkout(id), share()]),
   exercise: ([id]) => Promise.all([api.getExerciseMedia(id), api.getExercise(id)]),
   exercises: ([what]) => (what ? null : api.searchExercises({ limit: 600 })),
   program: () => api.getProgram(),

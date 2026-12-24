@@ -17,6 +17,9 @@ const APPS = {
 };
 let running = null;
 let lastRun = 0;
+let leftOut = {}; // what the phone left out the last time: { name: package of the app that has it }
+
+export const REFUSED = 'Sport may not write yet. Allow all it asks for: "Exercise" and "Active calories burned".';
 
 // As healthSupport, and 'old-app' for an APK that can read but not write yet.
 export function exportSupport() {
@@ -39,8 +42,13 @@ export async function startExport() {
 // What was written stays: the workouts did happen.
 export const stopExport = () => localStorage.removeItem(OWNER);
 
-// { needsWeight } or { shared, kcal, workouts: [{ id, title, day, kcal, state, note }] }; null when this phone does not
-// share. `state`: on, off, waiting (for the watch's recording) or recorded (a device or another app has it).
+// What the phone found in another app counts as recorded, too.
+export const asOnPhone = (workouts) => workouts.map((w) => (w.name in leftOut
+  ? { ...w, state: 'recorded', note: `Already in ${APPS[leftOut[w.name]] ?? 'another app'}` } : w));
+
+// { needsWeight, shared, kcal, workouts, rules } as GET /api/integrations/health/export has them; null when this phone
+// does not share. `state` of a workout: on, off, waiting (for the watch's recording) or recorded (a device or another
+// app has it).
 export async function exportWorkouts({ fresh = false } = {}) {
   if (fresh) await running?.catch(() => {}); // the one under way does not know the user's last tap
   running ??= run().finally(() => { running = null; });
@@ -52,11 +60,11 @@ async function run() {
   lastRun = Date.now();
   if (!await askPhone('healthExportGranted')) throw new Error('Sport may not write to Health Connect any more. Tap On again.');
   await syncHealth().catch(() => {}); // a recording that is new on the phone takes the place of what was ticked off
-  const { workouts, ...list } = await api.getHealthExport();
-  if (list.needsWeight) return { needsWeight: true };
-  const { shared, kcal, leftOut } = await askPhone('healthExport', JSON.stringify(list));
-  return { shared, kcal, workouts: workouts.map((w) => (w.name in leftOut
-    ? { ...w, state: 'recorded', note: `Already in ${APPS[leftOut[w.name]] ?? 'another app'}` } : w)) };
+  const { workouts, rules, needsWeight, ...list } = await api.getHealthExport();
+  if (needsWeight) return { needsWeight, workouts, rules };
+  const answer = await askPhone('healthExport', JSON.stringify(list));
+  leftOut = answer.leftOut;
+  return { needsWeight, shared: answer.shared, kcal: answer.kcal, workouts: asOnPhone(workouts), rules };
 }
 
 export function exportMessage({ shared, kcal }) {

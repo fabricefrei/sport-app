@@ -1,4 +1,6 @@
 """Gyms (read and equipment writes), integrations and AI provider cards."""
+from typing import Literal
+
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel, Field
 
@@ -88,13 +90,24 @@ def export_to_health(db: DbDep, user: CurrentUser):
     return health_export.view(db, user)
 
 
+class RuleIn(BaseModel):
+    kind: str = Field(max_length=16)
+    rule: Literal["always", "manual"]
+
+
+@router.put("/integrations/health/export/rules")
+def set_health_rule(body: RuleIn, db: DbDep, user: CurrentUser):
+    return health_export.set_rule(db, user, body.kind, body.rule)
+
+
 class ShareIn(BaseModel):
     share: bool
+    rule: Literal["always", "manual"] | None = None  # for this kind of training from now on
 
 
 @router.put("/integrations/health/export/{activity_id}")
 def choose_for_health(activity_id: int, body: ShareIn, db: DbDep, user: CurrentUser):
-    return health_export.choose(db, user, activity_id, body.share)
+    return health_export.choose(db, user, activity_id, body.share, body.rule)
 
 
 class McpKeyIn(BaseModel):

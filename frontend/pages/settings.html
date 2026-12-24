@@ -302,13 +302,18 @@
     </div>
     <div class="settings__share">
       <h3>Share my workouts</h3>
-      <p class="card__meta">For apps that count active calories, such as your health insurer’s. Workouts you log here go to Health Connect with an estimate from your body weight, the time and the sport. What a watch or another app recorded is left out, also when it comes in later.</p>
+      <p class="card__meta">For apps that count active calories, such as your health insurer’s. Workouts you log here go to Health Connect with an estimate from your body weight, the time and the sport. After the first workout of a kind you are asked whether that kind is always shared. What a watch or another app recorded is left out, also when it comes in later.</p>
       <div class="segmented segmented--block" role="radiogroup" aria-label="Share my workouts" data-region="share">
         <button type="button" role="radio" data-share="off">Off</button>
         <button type="button" role="radio" data-share="on">On</button>
       </div>
       <p class="card__meta" data-region="share-status" role="status" hidden></p>
       <a class="btn btn--block" href="#/progress/body" data-region="share-weight" data-close hidden>Add body weight</a>
+      <div data-region="share-rules" hidden>
+        <h4>Always share</h4>
+        <ul class="settings__workouts" data-region="share-rule-list"></ul>
+        <h4>Last 4 weeks</h4>
+      </div>
       <ul class="settings__workouts" data-region="share-list"></ul>
     </div>
   </div>
@@ -318,6 +323,15 @@
   <li>
     <span class="settings__workout"><strong class="one" data-field="title"></strong><span class="card__meta" data-field="meta"></span></span>
     <button class="chip" type="button" role="switch">Share</button>
+  </li>
+</template>
+
+<template id="tpl-share-rule">
+  <li>
+    <button class="switch-row" type="button" role="switch">
+      <span class="switch-row__text"><span data-field="label"></span><small data-field="note"></small></span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
   </li>
 </template>
 

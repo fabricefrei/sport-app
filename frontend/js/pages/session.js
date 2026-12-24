@@ -6,6 +6,7 @@ import { dropCopy, dropSets, isOffline, lastSetAt, sendSets, waiting, withCopy }
 import { pickExercise, entryFor, planBody } from '../components/exercise-picker.js';
 import { renderGymList } from '../components/gym-list.js';
 import { resumeRest, stopRest } from '../components/rest-timer.js';
+import { renderShare, shareInfo } from '../components/share-workout.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
 import { icon } from '../components/states.js';
@@ -100,7 +101,9 @@ export async function init(root, params) {
     updateProgress(root);
     $(root, '[data-action="stop"]').hidden = true;
     $(root, '[data-action="finish"]').hidden = true;
+    $(root, '[data-action="leave"]').hidden = false;
     $(root, '[data-region="timer"]').textContent = 'Done';
+    renderShare($(root, '[data-region="share"]'), await shareInfo(session.id));
     return;
   }
 
@@ -183,6 +186,7 @@ export async function init(root, params) {
     showToast(state.aiMode === 'manual' ? 'Session saved. Set next week’s weights in the plan when you like.' : 'Session saved. The coach sets next week’s weights from what you logged.');
     // The summary takes the place of the running session: back must not lead into a session that is over.
     if (isGym) replaceWith(`#/done/${session.id}`);
+    else if (await shareInfo(session.id)) window.dispatchEvent(new HashChangeEvent('hashchange')); // this page, finished: share it or not
     else location.hash = '#/today';
   }, { question: 'Finish early?', when: () => !finish.classList.contains('is-ready') });
 }
