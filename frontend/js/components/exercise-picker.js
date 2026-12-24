@@ -27,7 +27,7 @@ export function entryFor(row, current = null) {
   // a stretch or a hold (plank, wall sit) is planned in seconds, everything else in reps
   const hold = row.logging ? row.logging === 'seconds' : row.kind === 'mobility' || HOLD.test(row.name);
   const base = hold ? { sets: current?.sets ?? 2, seconds: current?.seconds ?? 30 } : { sets: current?.sets ?? 3, reps: current?.reps ?? 10 };
-  return { id: row.id, name: row.name, logging: row.logging, sides: row.sides, ...base, weight: null,
+  return { id: row.id, name: row.name, logging: row.logging, sides: row.sides, load: row.load, ...base, weight: null,
     ...(hold ? {} : { targets: Array.from({ length: base.sets }, () => ({ reps: base.reps, weight: null })) }) };
 }
 

@@ -1,9 +1,10 @@
 // Session preview: look at a gym or stretching session before it starts, and change it. Nothing runs until Start.
 // A session that has started (or is finished) opens the session screen instead.
 import { api } from '../api.js';
+import { change } from '../outbox.js';
 import { getActive } from '../active-session.js';
 import { replaceWith } from '../router.js';
-import { pickExercise, entryFor, perSet, planBody } from '../components/exercise-picker.js';
+import { pickExercise, entryFor, perSet } from '../components/exercise-picker.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
 import { renderMuscleMap } from '../components/muscle-map.js';
@@ -30,8 +31,8 @@ export async function init(root, params) {
   const save = () => {
     clearTimeout(timer);
     timer = null;
-    const sent = planBody(exercises);
-    writes = writes.then(() => api.editSession(session.id, sent)).then((fresh) => {
+    const sent = [...exercises];
+    writes = writes.then(() => change('edit', { session: session.id, exercises: sent })).then((fresh) => {
       // keep the server's view of every exercise (names, notes, weights it knows) without redrawing open cards
       const byId = Object.fromEntries(fresh.exercises.map((x) => [x.id, x]));
       exercises = exercises.map((x) => byId[x.id] ?? x);

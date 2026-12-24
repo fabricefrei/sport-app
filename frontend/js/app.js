@@ -14,14 +14,14 @@ import { initSegmented } from './components/segmented.js';
 import { askForStart, initAhead } from './ahead.js';
 import { initKeepReady } from './keep-ready.js';
 import { initOfflineNote } from './components/offline-note.js';
-import { initOfflineSets } from './offline-sets.js';
+import { initOutbox } from './outbox.js';
 import { initAppVersion } from './app-version.js';
 import { initPageMotion } from './components/page-motion.js';
 import { loadIcons } from './utils/icons.js';
 
 loadTheme();
 const icons = loadIcons();
-initOfflineSets();
+initOutbox();
 watchKeyboard();
 initTabBar();
 initPress();

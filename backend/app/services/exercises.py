@@ -79,11 +79,13 @@ def all_media_view(db: Session, slugs: list[str] | None = None, user: User | Non
 
 
 def row_of(e: Exercise) -> dict[str, Any]:
-    """One exercise in a list to pick from."""
+    """One exercise in a list to pick from. `load`: kg, added kg or none, as in a session."""
+    from app.services import planning  # late: it imports this module's neighbours
+
     return {"id": e.slug, "name": e.name, "kind": e.kind, "category": e.category, "logging": e.logging,
             "sides": e.sides, "pattern": e.pattern, "level": e.level, "primary": e.primary_muscles,
             "equipment": e.equipment, "drawing": bool(e.everkinetic_id or e.rig), "video": bool(e.video),
-            "own": e.owner_id is not None}
+            "own": e.owner_id is not None, "load": planning.load_kind(e, {"seconds": e.logging == "seconds"})}
 
 
 def swaps(db: Session, user: User, session_slug: str, slug: str) -> list[dict[str, Any]]:

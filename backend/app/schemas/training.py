@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 Feel = Literal["easy", "just_right", "hard", "too_hard"]
+LATEST_SECONDS = 60 * 86400  # what was done without a connection gets through within this time
 
 
 class SetIn(BaseModel):
@@ -27,7 +28,7 @@ class FinishIn(BaseModel):
     durationSeconds: int | None = Field(default=None, ge=0, le=86400)
     feel: Feel | None = None
     # Finish tapped without a connection: how long ago that was when it gets through
-    endedSecondsAgo: int = Field(default=0, ge=0, le=7 * 86400)
+    endedSecondsAgo: int = Field(default=0, ge=0, le=LATEST_SECONDS)
 
 
 class FeelIn(BaseModel):
@@ -69,6 +70,7 @@ class WorkoutDoneIn(BaseModel):
     distanceKm: float | None = Field(default=None, ge=0, le=1000)
     avgHr: int | None = Field(default=None, ge=30, le=250)
     feel: Feel | None = None
+    doneSecondsAgo: int = Field(default=0, ge=0, le=LATEST_SECONDS)  # ticked off without a connection, as on the finish
 
 
 class AvailabilityIn(BaseModel):
@@ -123,6 +125,17 @@ class WorkoutStepIn(BaseModel):
 
 class WorkoutEditIn(BaseModel):
     steps: list[WorkoutStepIn] = Field(min_length=1, max_length=60)
+
+
+class KeptSessionIn(BaseModel):
+    """A session as the phone knows it: it was trained without a connection while the plan changed here."""
+    date: dt.date
+    kind: Literal["strength", "mobility", "endurance", "other"]
+    title: str = Field(min_length=1, max_length=160)
+    minutes: int = Field(ge=0, le=1440)
+    sport: str = Field(default="", max_length=32)
+    exercises: list[PlannedExerciseIn] = Field(default_factory=list, max_length=20)
+    steps: list[WorkoutStepIn] = Field(default_factory=list, max_length=60)
 
 
 class OwnProgramExercise(BaseModel):

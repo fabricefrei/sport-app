@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { change, takeBackDone } from '../outbox.js';
 import { busy } from '../components/busy.js';
 import { renderShare, shareInfo } from '../components/share-workout.js';
 import { showToast } from '../components/toast.js';
@@ -64,7 +65,7 @@ export async function init(root, params) {
     $(root, '[data-action="undo-done"]').addEventListener('click', async (event) => {
       event.currentTarget.disabled = true;
       try {
-        await api.undoWorkoutDone(w.id);
+        if (!await takeBackDone(w.id)) await api.undoWorkoutDone(w.id);
         refresh();
       } catch (error) {
         event.currentTarget.disabled = false;
@@ -95,7 +96,7 @@ export async function init(root, params) {
           distanceKm: number('#done-km', 'Distance', 0, 1000, { unit: 'km' }),
           avgHr: number('#done-hr', 'Avg heart rate', 30, 250, { whole: true }),
         };
-        await busy(button, () => api.markWorkoutDone(w.id, known));
+        await busy(button, () => change('done', { session: w.id, known }));
         showToast('Marked as done.');
         refresh();
       } catch (error) {
@@ -198,7 +199,7 @@ function setupEdit(root, w, refresh) {
   $(root, '[data-action="edit-save"]').addEventListener('click', async (event) => {
     const button = event.currentTarget;
     try {
-      await busy(button, () => api.editWorkout(w.id, toSteps(blocks)), { done: 'Saved' });
+      await busy(button, () => change('steps', { session: w.id, steps: toSteps(blocks) }), { done: 'Saved' });
       showToast('Workout changed.');
       refresh();
     } catch (error) {

@@ -1,6 +1,7 @@
 // "Offline · as of 11:32": a quiet line above the tab bar while the server does not answer, saying from when the page in
-// view is. The session screen has its own line, about its sets.
+// view is and how many changes wait to be sent. The session screen has its own line, about its sets.
 import { isDown } from '../connection.js';
+import { changesWaiting } from '../outbox.js';
 
 const el = document.getElementById('offline-note');
 let asOf = null;
@@ -18,7 +19,9 @@ function when(at) {
 function draw() {
   const on = isDown() && asOf !== null && !hiddenHere;
   el.classList.toggle('is-visible', on);
-  if (on) el.querySelector('[data-region="text"]').textContent = `Offline · as of ${when(asOf)}`;
+  if (!on) return;
+  const n = changesWaiting();
+  el.querySelector('[data-region="text"]').textContent = `Offline · as of ${when(asOf)}${n ? ` · ${n} waiting` : ''}`;
 }
 
 // The router says it for every screen it shows; null: this screen has nothing from the server.
@@ -30,4 +33,5 @@ export function showAsOf(at, name = null) {
 
 export function initOfflineNote() {
   window.addEventListener('sport:connection', draw);
+  window.addEventListener('sport:sets', draw);
 }

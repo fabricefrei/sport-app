@@ -1,9 +1,9 @@
-import { api, ApiError } from '../api.js';
+import { api } from '../api.js';
 import { state } from '../state.js';
 import { replaceWith } from '../router.js';
-import { startActive, saveTicked, clearActive, elapsed, getActive, resumeActive, saveEnd } from '../active-session.js';
-import { dropSets, isOffline, lastSetAt, sendSets, waiting } from '../offline-sets.js';
-import { pickExercise, entryFor, planBody } from '../components/exercise-picker.js';
+import { startActive, saveTicked, clearActive, elapsed, getActive, resumeActive } from '../active-session.js';
+import { change, changesWaiting, dropSets, isOffline, waiting } from '../outbox.js';
+import { pickExercise, entryFor } from '../components/exercise-picker.js';
 import { renderGymList } from '../components/gym-list.js';
 import { resumeRest, stopRest } from '../components/rest-timer.js';
 import { renderShare, shareInfo } from '../components/share-workout.js';
@@ -42,7 +42,7 @@ export async function init(root, params) {
   const editable = session.status !== 'done';
   const savePlan = async () => {
     try {
-      const fresh = await enqueue(() => api.editSession(session.id, planBody(session.exercises)));
+      const fresh = await enqueue(() => change('edit', { session: session.id, exercises: session.exercises }));
       session.exercises = fresh.exercises;
       return true;
     } catch (error) {
@@ -123,7 +123,7 @@ export async function init(root, params) {
     const discard = setTimeout(() => {
       if (undone) return;
       dropSets(session.id);
-      enqueue(() => api.stopSession(session.id)).catch(() => { /* already finished or gone */ });
+      enqueue(() => change('stop', { session: session.id })).catch(() => { /* nothing to discard */ });
     }, 6500);
     showToast('Session stopped. Nothing was recorded.', {
       action: 'Undo',
@@ -158,20 +158,12 @@ export async function init(root, params) {
   // With sets still open Finish asks on itself first: one tap too early would end the session for good.
   const finish = $(root, '[data-action="finish"]');
   askTwice(finish, async () => {
-    // Finished without a connection: the time stops now, whenever the tap that gets through comes.
-    const endedAt = getActive()?.endedAt;
-    const end = endedAt > lastSetAt() ? endedAt : Date.now();
     try {
       // Mobility has no timer worth recording: the server then uses the planned minutes.
-      const durationSeconds = isGym ? Math.round((end - active.startedAt) / 1000) : undefined;
-      await busy(finish, () => enqueue(async () => {
-        if (isGym && !await sendSets()) throw new ApiError(0, '');
-        return api.finishSession(session.id, { durationSeconds, endedSecondsAgo: Math.max(0, Math.round((Date.now() - end) / 1000)) });
-      }), { done: 'Saved' });
-    } catch (error) {
-      if (isOffline(error)) saveEnd(end);
-      showToast(isOffline(error) ? 'No connection. Everything is kept on your phone; tap Finish again once you are online.'
-        : 'Could not save the session. Try again.');
+      const seconds = isGym ? Math.round((Date.now() - active.startedAt) / 1000) : undefined;
+      await busy(finish, () => enqueue(() => change('finish', { session: session.id, seconds })), { done: 'Saved' });
+    } catch {
+      showToast('Could not save the session. Try again.');
       return;
     }
     clearInterval(timerHandle);
@@ -179,7 +171,7 @@ export async function init(root, params) {
     clearActive();
     buzz(260);
     if (isGym) sessionStorage.setItem('sport-app-just-finished', session.id); // its summary plays once
-    showToast(state.aiMode === 'manual' ? 'Session saved. Set next week’s weights in the plan when you like.' : 'Session saved. The coach sets next week’s weights from what you logged.');
+    showToast(changesWaiting() ? 'Saved on your phone. Your server gets it once you are online.' : state.aiMode === 'manual' ? 'Session saved. Set next week’s weights in the plan when you like.' : 'Session saved. The coach sets next week’s weights from what you logged.');
     // The summary takes the place of the running session: back must not lead into a session that is over.
     if (isGym) replaceWith(`#/done/${session.id}`);
     else if (await shareInfo(session.id)) window.dispatchEvent(new HashChangeEvent('hashchange')); // this page, finished: share it or not

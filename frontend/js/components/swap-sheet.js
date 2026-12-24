@@ -2,6 +2,7 @@
 // next one, "Search" turns the same window into the library search. The log records what was actually done. Ticking
 // "not here" also marks the equipment as missing in this gym, so it is not planned there again.
 import { api } from '../api.js';
+import { change } from '../outbox.js';
 import { renderExerciseVisual } from './exercise-visual.js';
 import { renderMuscleMap } from './muscle-map.js';
 import { renderPickRows } from './exercise-picker.js';
@@ -22,10 +23,10 @@ export async function openSwap({ exercise, session, enqueue, onSwapped }) {
   missing.closest('label').hidden = !exercise.equipment || !gym;
   fill(sheet, { missingLabel: `${gym} has no ${(exercise.equipment ?? '').toLowerCase()}: don’t plan it here again` });
 
-  const apply = async (name, button) => {
+  const apply = async (name, button, row) => {
     const noKit = missing.checked;
     try {
-      await busy(button, () => enqueue(() => api.swapExercise(session.id, { exercise: exercise.id, name, missing: noKit })), { done: 'Swapped' });
+      await busy(button, () => enqueue(() => change('swap', { session: session.id, exercise: exercise.id, name, missing: noKit, row: row && { id: row.id, logging: row.logging, load: row.load } })), { done: 'Swapped' });
     } catch {
       showToast('Could not save the swap. Try again.');
       return;
@@ -63,7 +64,7 @@ export async function openSwap({ exercise, session, enqueue, onSwapped }) {
       const q = input.value.trim();
       const rows = q ? (await api.searchExercises({ q }).catch(() => [])).filter((r) => !taken.includes(r.id)).slice(0, 12) : options;
       if (q !== input.value.trim()) return;
-      renderPickRows(search, list, rows, (r, button) => apply(r.name, button));
+      renderPickRows(search, list, rows, (r, button) => apply(r.name, button, r));
       own.hidden = !q || rows.some((r) => r.name.toLowerCase() === q.toLowerCase());
       own.textContent = `Log “${q}”`;
     };
@@ -75,7 +76,7 @@ export async function openSwap({ exercise, session, enqueue, onSwapped }) {
   });
 
   $(sheet, '[data-action="search"]').addEventListener('click', openSearch);
-  use.addEventListener('click', () => apply(options[i].name, use));
+  use.addEventListener('click', () => apply(options[i].name, use, options[i]));
   another.addEventListener('click', () => step(async () => { i = (i + 1) % options.length; await show(); }));
 
   options = await api.getSwaps(session.id, exercise.id).catch(() => []); // the closest first

@@ -10,7 +10,7 @@ const OWNER = 'sport-app-copy-owner';
 const DAY_MS = 86400000;
 
 const two = (n) => String(n).padStart(2, '0');
-const isoDay = (date) => `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+export const isoDay = (date) => `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 const plusDays = (date, n) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
 const fromIso = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
 const monday = (date = new Date()) => plusDays(date, -((date.getDay() + 6) % 7));
@@ -49,7 +49,7 @@ const weekKey = (start) => `/plan/week@${start}`;
 let writes = 0; // counts up when everything is forgotten: an answer that was on its way then is not kept
 
 export async function remember(path, text, at = Date.now()) {
-  if (NOT_KEPT.test(path) || !text) return;
+  if (NOT_KEPT.test(path) || !text || leading) return;
   const entry = (key, value) => ({ key, text: value, at, day: isoDay(new Date(at)) });
   const mine = writes;
   let entries;
@@ -79,6 +79,11 @@ export async function recall(path) {
   return found && say(found, found.day === today ? found.text : JSON.stringify(asOfToday(JSON.parse(found.text), offset)));
 }
 
+const countOf = (days) => {
+  const counted = days.flatMap((d) => d.sessions).filter((s) => s.status !== 'skipped');
+  return { done: counted.filter((s) => s.status === 'done').length, total: counted.length };
+};
+
 // A week as the server would tell it today, from an answer of another day: which day is today, what lies behind it.
 export function asOfToday(week, offset, now = new Date()) {
   const today = isoDay(now);
@@ -95,15 +100,45 @@ export function asOfToday(week, offset, now = new Date()) {
       }),
     };
   });
-  const counted = days.flatMap((d) => d.sessions).filter((s) => s.status !== 'skipped');
   return {
-    ...week, days, offset, count: { done: counted.filter((s) => s.status === 'done').length, total: counted.length },
+    ...week, days, offset, count: countOf(days),
     ahead: Math.max(0, (week.ahead ?? 0) - (offset - week.offset < 0 ? week.offset - offset : 0)),
     job: week.job?.status === 'running' ? null : week.job, // it has ended long ago
   };
 }
 
-export const drop = (path) => use('readwrite', (store) => store.delete(path));
+export const drop = (path) => (leading ? null : use('readwrite', (store) => store.delete(path)));
+
+// ---- changes made here (js/outbox.js) -----------------------------------------------------------------
+// While some wait for the server, the copy holds more than the server knows: screens read only it, and no answer of the
+// server takes its place.
+let leading = false;
+export const copyLeads = () => leading;
+export function lead(on) {
+  if (on && !leading) writes += 1;
+  leading = on;
+}
+export async function readCopy(path) {
+  const found = await getOne(path);
+  return found && JSON.parse(found.text);
+}
+export const putCopy = (path, data) => putAll([{ key: path, text: JSON.stringify(data), at: Date.now(), day: isoDay(new Date()) }]);
+// fn(what the copy says) returns what it says from now on; its age stays. Null when there is no copy and no `empty` one.
+export async function changeCopy(path, fn, empty = null) {
+  const found = await getOne(path);
+  if (!found && !empty) return null;
+  const data = fn(found ? JSON.parse(found.text) : empty);
+  if (found) await putAll([{ ...found, text: JSON.stringify(data) }]);
+  else await putCopy(path, data);
+  return data;
+}
+// fn(days: date -> { sessions }) changes the days of all weeks kept here in place.
+export async function changeWeeks(fn) {
+  const found = await use('readonly', (store) => store.getAll(IDBKeyRange.bound(weekKey(''), weekKey('~')))) ?? [];
+  const weeks = found.map((entry) => ({ entry, week: JSON.parse(entry.text) }));
+  fn(new Map(weeks.flatMap(({ week }) => week.days.map((day, i) => [isoDay(plusDays(fromIso(week.weekStart), i)), day]))));
+  await putAll(weeks.map(({ entry, week }) => ({ ...entry, text: JSON.stringify({ ...week, count: countOf(week.days) }) })));
+}
 
 // ---- when things changed, and whose copy it is --------------------------------------------------------
 let changed = Number(localStorage.getItem(CHANGED)) || 0;

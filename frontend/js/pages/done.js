@@ -2,6 +2,7 @@
 // set and the coach's note (only when it is switched on) fold open. Right after the finish it plays once, in under a
 // second: the tick draws itself, the numbers count up.
 import { api } from '../api.js';
+import { change, withWaiting } from '../outbox.js';
 import { renderMuscleMap, setsPerMuscle, sessionLevels } from '../components/muscle-map.js';
 import { renderShare, shareInfo } from '../components/share-workout.js';
 import { showToast } from '../components/toast.js';
@@ -42,8 +43,9 @@ function celebrate(root) {
 
 export async function init(root, params = []) {
   const id = params[0];
-  const [session, result, log, me, share] = await Promise.all([api.getSession(id), api.getSessionResult(id), api.getSessionLog(id),
+  const [session, result, saved, me, share] = await Promise.all([api.getSession(id), api.getSessionResult(id), api.getSessionLog(id),
     api.getMe().catch(() => null), shareInfo(id)]);
+  const log = withWaiting(id, saved);
   // What was really done, set by set: after a swap the muscles of the other exercise (one typed by name has no entry of
   // its own: the planned one stands in).
   const done = log.sets.map((s) => ({ id: s.done ?? s.exercise, sets: 1 }));
@@ -81,7 +83,7 @@ export async function init(root, params = []) {
     chips.forEach((c) => c.classList.remove('is-selected'));
     chip.classList.toggle('is-selected', on);
     try {
-      await api.setSessionFeel(id, on ? chip.dataset.value : null);
+      await change('feel', { session: id, feel: on ? chip.dataset.value : null });
     } catch {
       chip.classList.remove('is-selected');
       before?.classList.add('is-selected');
