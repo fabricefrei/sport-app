@@ -1,7 +1,7 @@
 // Entry point: boots the shell and the router.
 import { startRouter, goBack, warmScreens } from './router.js';
-import { api } from './api.js';
-import { loadTheme, setAiMode } from './state.js';
+import { api, lastKnown } from './api.js';
+import { loadTheme, setAiMode, state } from './state.js';
 import { watchKeyboard } from './keyboard.js';
 import { openCoach, warmCoach } from './components/coach-card.js';
 import { initTabBar } from './components/tab-bar.js';
@@ -12,6 +12,8 @@ import { initHealthSync } from './components/health-sync.js';
 import { initPhoneWidgets } from './phone-widgets.js';
 import { initSegmented } from './components/segmented.js';
 import { askForStart, initAhead } from './ahead.js';
+import { initKeepReady } from './keep-ready.js';
+import { initOfflineNote } from './components/offline-note.js';
 import { initOfflineSets } from './offline-sets.js';
 import { initAppVersion } from './app-version.js';
 import { initPageMotion } from './components/page-motion.js';
@@ -38,11 +40,21 @@ document.addEventListener('click', (event) => {
     openCoach(what ? [what, rest.join(':')] : []);
   }
 });
-// The planning mode is stored on the server, so a reload keeps manual mode. Not signed in yet: the router sends you to sign in.
+// The planning mode is stored on the server, so a reload keeps manual mode. The phone knows the last one, so the start does not
+// wait for the answer. Not signed in yet: the router sends you to sign in.
 askForStart();
-try { setAiMode((await api.getAiSettings()).mode); } catch { /* shown on the next screen */ }
+const known = await lastKnown('/ai/settings');
+const asked = api.getAiSettings().then(({ mode }) => mode, () => null); // no answer: shown on the next screen
+setAiMode(known?.mode ?? await asked ?? state.aiMode);
 await icons;
+initOfflineNote();
 startRouter();
+asked.then((mode) => {
+  if (!mode || mode === state.aiMode) return;
+  setAiMode(mode);
+  window.dispatchEvent(new Event('sport:refresh'));
+});
+initKeepReady();
 initHealthSync();
 initHealthExport();
 initPhoneWidgets();

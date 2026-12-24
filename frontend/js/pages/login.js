@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { copiesBelongTo } from '../phone-copy.js';
 import { setsBelongTo } from '../offline-sets.js';
 import { navigate } from '../router.js';
 import { setAiMode, state } from '../state.js';
@@ -45,6 +46,7 @@ export async function init(root) {
       const name = $(root, '#login-user').value.trim();
       await api.login(name, $(root, '#login-pass').value);
       setsBelongTo(name.toLowerCase());
+      await copiesBelongTo(name.toLowerCase());
       await enter();
     } catch (error) {
       fail('login-error', error.status === 401
@@ -69,6 +71,7 @@ export async function init(root) {
     try {
       await api.signUp($(root, '#signup-user').value.trim(), password, $(root, '#signup-name').value.trim());
       setsBelongTo($(root, '#signup-user').value.trim().toLowerCase());
+      await copiesBelongTo($(root, '#signup-user').value.trim().toLowerCase());
       await enter();
     } catch (error) {
       if (error.status === 403) {

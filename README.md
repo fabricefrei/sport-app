@@ -23,6 +23,7 @@ It runs on a home NAS with Docker Compose and is reached privately over Tailscal
 | Exercise explanations | Every exercise links to a library entry: what it trains, how to do it, common mistakes, easier and harder variants. The AI writes missing explanations once and they are stored; in manual mode you can write your own. |
 | Exercise pictures | A prerendered video per exercise (one repetition looped, worked muscles in red and orange, male or female), where one exists; otherwise a start and an end line drawing that crossfade, from the open Everkinetic library or a hand-posed figure in the same style; plus a muscle map. See [Exercise visuals](#exercise-visuals). |
 | Gym logging | Weight and reps per set, logged on the phone in the gym. Effort (reps in reserve) is not tracked: training hard is a given. Each exercise is a collapsed card with a small muscle map; open it to log its sets. |
+| Without a connection | The app opens with what it last showed, also when the NAS or Tailscale is off: a line says from when it is. The sessions of this week and next week are ready to train from. The coach, planning and other changes need the connection. The copy lies on the phone in the app's own storage and is deleted on signing out. |
 | Running session | Sets are kept on the phone when there is no reception and sent once it is back. A started session keeps running when you leave the screen: a Resume strip sits above the tab bar (on the Coach screen, a Resume pill in the header). Stop discards the session without recording anything. Finish asks once more while sets are open. Finishing a gym session opens a summary: time, sets and volume, "How hard did it feel?", a body map coloured by how hard each muscle really worked, highlights and the coach's note. |
 | Adaptive progression | No fixed rule. The AI sets next-session weights from logged sets, recent trends and active focus notes ("focus on legs", "neck hurts on the bike"), and says why in one line. The app only caps extreme jumps. In manual mode you set them, with last time and the trend shown. |
 | Focus notes and complaints | Each becomes an active note on the profile that shapes volume, exercise choice and progression until it is dropped. |
@@ -192,6 +193,9 @@ sport-app/
 │   │   ├── router.js             Hash router: loads pages/<name>.html + js/pages/<name>.js
 │   │   ├── back-stack.js         What the phone's back does: keeps the history as short as the way in
 │   │   ├── api.js                The only place that calls the backend (fetch wrapper)
+│   │   ├── connection.js         Whether the server answers
+│   │   ├── phone-copy.js         The last answers, kept on the phone for a quick start and for being offline
+│   │   ├── keep-ready.js         Fetches in the background what a day without a connection needs
 │   │   ├── ahead.js              Asks for a screen's data before it is opened
 │   │   ├── app-version.js        Loads the page again when the server has a newer version; the name shown in Settings
 │   │   ├── state.js              Current user, active gym, AI mode, theme

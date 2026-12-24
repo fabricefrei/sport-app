@@ -4,7 +4,7 @@
 // Ticking the last set of an exercise brings the next one. What stays on screen stays the same element, and what changes
 // its size or place moves there (settle), so nothing below jumps. Used by pages/session.js, also to correct a finished one.
 import { api } from '../api.js';
-import { saveSet, withCopy, withWaiting } from '../offline-sets.js';
+import { saveSet, withWaiting } from '../offline-sets.js';
 import { perSet } from './exercise-picker.js';
 import { closePad, openPad } from './number-pad.js';
 import { startRest, stopRest } from './rest-timer.js';
@@ -97,12 +97,12 @@ export async function renderGymList(view) {
   };
 
   const load = async () => {
-    const saved = await withCopy(session.id, 'log', () => api.getSessionLog(session.id));
+    const saved = await api.getSessionLog(session.id);
     const log = withWaiting(session.id, saved);
     swaps = log.swapped ?? Object.fromEntries(Object.entries(log.swaps ?? {}).map(([id, name]) => [id, { id: null, name, load: 'free' }]));
     const wanted = [...session.exercises.map((ex) => ex.id), ...Object.values(swaps).map((x) => x.id)].filter((x) => x && !media[x]);
     // Without a connection the copy on the phone answers; sets that still wait here count as logged.
-    if (wanted.length) media = { ...media, ...await withCopy(session.id, 'media', async () => ({ ...media, ...await api.getAllExerciseMedia(wanted) })) };
+    if (wanted.length) media = { ...media, ...await api.getAllExerciseMedia(wanted) };
     sync(log);
   };
 

@@ -2,6 +2,8 @@
 // (Caddy proxies it). Pages call these functions and never fetch() themselves.
 //
 // Write calls return the updated resource where there is one.
+import { answered, isDown, isSlow, late, unanswered, watchConnection } from './connection.js';
+import { drop, noteSaved, recall, remember } from './phone-copy.js';
 
 export class ApiError extends Error {
   constructor(status, detail) {
@@ -43,11 +45,20 @@ export const sayChanged = () => window.dispatchEvent(new Event('sport:changed'))
 async function request(method, path, body, signal) {
   try {
     const text = await ask(method, path, body, signal);
+    if (!CHANGES_NOTHING.has(path)) noteSaved();
+    const same = SAME_AS.map(([write, read]) => (write.test(`${method} ${path}`) ? path.replace(...read) : null)).find(Boolean);
+    if (same) remember(same, text);
     return text ? JSON.parse(text) : null;
   } finally {
     forgetAnswers(path); // also what was asked for while this was on its way
   }
 }
+// Writes that answer with what a GET would say now: the copy on the phone takes it from there.
+const SAME_AS = [
+  [/^PUT \/(sessions|workouts)\/[^/]+\/(plan|gym)$/, [/\/[^/]+$/, '']],
+  [/^(POST|DELETE) \/sessions\/[^/]+\/(sets|swap)(\/|$)/, [/\/(sets|swap)(\/.*)?$/, '/log']],
+  [/^\w+ \/body-weight/, [/\/\d+$/, '']],
+];
 
 async function ask(method, path, body, signal) {
   const res = await reach(`/api${path}`, {
@@ -63,11 +74,34 @@ async function ask(method, path, body, signal) {
   return res.status === 204 ? '' : res.text();
 }
 
+// A GET whose answer is also kept on the phone (js/phone-copy.js).
+const GIVE_UP_MS = 20000;
+async function load(path) {
+  const at = Date.now();
+  try {
+    const text = await ask('GET', path, undefined, AbortSignal.timeout(GIVE_UP_MS)).catch((error) => {
+      throw error instanceof ApiError ? error : new ApiError(0, NO_CONNECTION); // it stopped in the middle
+    });
+    remember(path, text, at);
+    return text;
+  } catch (error) {
+    if (error.status === 404) drop(path);
+    throw error;
+  }
+}
+// For js/keep-ready.js: brings the copy up to date without showing anything.
+export const loadForLater = load;
+// The answer from the phone alone, or null.
+export async function lastKnown(path) {
+  const copy = await recall(path);
+  return copy && JSON.parse(copy.text);
+}
+
 // Answers kept for a moment, so that a screen opens without waiting (js/ahead.js asks for them when a link comes into
 // view or a finger goes down on it). Every write empties this, and so does a refresh (router.js).
 const KEEP_MS = 60000;
-const kept = new Map(); // path -> { at, text (a promise; null when it failed) }
-const notes = new Set(); // for every screen being built: path -> the answer it was built from
+const kept = new Map(); // path -> { at, answer (a promise), failed }
+const notes = new Set(); // for every screen being built: { answers: path -> the answer it was built from, copies, eager }
 let ahead = false;
 
 async function get(path) {
@@ -75,20 +109,51 @@ async function get(path) {
   // Only a screen being built takes a kept answer: whoever asks again later wants to know what is new.
   const toKeep = path !== '/plan/job' && (ahead || mine.length > 0);
   const before = toKeep ? kept.get(path) : null;
-  let text = before && Date.now() - before.at < KEEP_MS ? await before.text : null;
-  if (text === null) {
-    const answer = ask('GET', path);
-    if (toKeep) keep(path, answer);
-    text = await answer;
+  const waiting = before && !before.failed && Date.now() - before.at < KEEP_MS;
+  const answer = waiting ? before.answer : load(path);
+  if (!waiting && toKeep) keep(path, answer);
+  const { text, copy } = await orCopy(path, answer, { forScreen: toKeep, eager: mine.some((note) => note.eager) });
+  if (toKeep) {
+    mine.forEach((note) => {
+      note.answers.set(path, text);
+      if (copy) note.copies.push({ path, at: copy.at, answer });
+    });
   }
-  if (toKeep) mine.forEach((note) => note.set(path, text));
   return text ? JSON.parse(text) : null;
 }
 function keep(path, answer) {
   if (kept.size > 60) kept.clear();
-  const entry = { at: Date.now(), text: answer.catch(() => null) };
+  const entry = { at: Date.now(), answer, failed: false };
+  answer.catch(() => { entry.failed = true; });
   kept.set(path, entry);
-  return entry.text;
+  return answer;
+}
+
+// The server's answer, or the copy on the phone: at once for a tab opened after a start (`eager`) or without a
+// connection, after a moment for any other screen, and only without a connection for whoever asks outside a screen. The
+// router looks at the server's answer when it comes and puts the screen right (`copies`).
+const PATIENCE_MS = 1200;
+const noAnswer = (error) => [0, 502, 503, 504].includes(error?.status);
+async function orCopy(path, answer, { forScreen, eager }) {
+  const settled = answer.then((text) => ({ text }), (error) => ({ error }));
+  const asked = recall(path);
+  let over = false;
+  const early = async () => {
+    const copy = await asked;
+    // A copy from before the last change is only for when there is nothing better.
+    const good = copy && !copy.behind && copy.complete !== false;
+    if (!copy || !(isDown() || (forScreen && good))) return settled;
+    const now = isDown() || isSlow() || (eager && copy.today);
+    await new Promise((resolve) => { setTimeout(resolve, now ? 0 : PATIENCE_MS); });
+    if (!over && !now) late();
+    return { text: copy.text, copy };
+  };
+  const first = await Promise.race([settled, early()]);
+  over = true;
+  if (!first.error) return first;
+  const copy = noAnswer(first.error) ? await asked : null;
+  if (copy) return { text: copy.text, copy };
+  throw first.error;
 }
 
 export function forgetAnswers(path = '') {
@@ -102,17 +167,24 @@ export async function askAhead(calls) {
   try { answers = calls(); } finally { ahead = false; }
   return answers;
 }
-// Writes down every answer that `build` asks for: { result, answers: path -> text }.
-export async function noteAnswers(build) {
-  const answers = new Map();
-  notes.add(answers);
-  try { return { result: await build(), answers }; } finally { notes.delete(answers); }
+// Writes down every answer that `build` asks for: { result, answers: path -> text, copies: [{ path, at, answer }] }, the
+// copies being what came from the phone, each with the server's answer still to come. eager: see orCopy.
+export async function noteAnswers(build, { eager = false } = {}) {
+  const note = { answers: new Map(), copies: [], eager };
+  notes.add(note);
+  try { return { result: await build(), ...note }; } finally { notes.delete(note); }
 }
-// Asks the server again for the answers a screen was built from. True when all are there and nothing is different; what came is kept for
-// building the screen again.
+// Asks the server again for the answers a screen was built from. True when nothing is different; what came is kept for
+// building the screen again. Without a connection there is nothing new either.
 export async function sameAnswers(answers) {
-  const now = await Promise.all([...answers.keys()].map((path) => keep(path, ask('GET', path))));
-  return [...answers.values()].every((text, i) => now[i] === text);
+  if (isDown()) return true;
+  const same = await Promise.all([...answers].map(([path, text]) => keep(path, load(path)).then((now) => now === text, noAnswer)));
+  return same.every(Boolean);
+}
+// The same for the copies of a screen, whose answers are on their way: true, false, or null when none came.
+export async function sameAsCopies(copies, answers) {
+  const same = await Promise.all(copies.map(({ path, answer }) => answer.then((now) => now === answers.get(path), (error) => (noAnswer(error) ? null : false))));
+  return same.includes(false) ? false : same.includes(null) ? null : true;
 }
 
 // Pictures and muscles of exercises do not change while the app is open: each is asked for once.
@@ -122,19 +194,25 @@ async function mediaFor(ids) {
   for (let i = 0; i < missing.length; i += 60) { // the server answers for 60 at a time
     const some = missing.slice(i, i + 60);
     const found = await get(`/exercises/media?ids=${some.map(id).join(',')}`);
-    some.forEach((x) => mediaOf.set(x, found[x] ?? null));
+    some.forEach((x) => { if (found[x] || !isDown()) mediaOf.set(x, found[x] ?? null); });
   }
   return Object.fromEntries(ids.filter((x) => mediaOf.get(x)).map((x) => [x, mediaOf.get(x)]));
 }
 
 // No answer at all (no reception, the server is off, or `signal` gave up) is status 0.
+const NO_CONNECTION = 'No connection. Try again when you are back online.';
 async function reach(url, options) {
+  let res;
   try {
-    return await fetch(url, options);
+    res = await fetch(url, options);
   } catch {
-    throw new ApiError(0, 'No connection. Try again when you are back online.');
+    unanswered();
+    throw new ApiError(0, NO_CONNECTION);
   }
+  if (noAnswer(res)) unanswered(); else answered(); // 502 to 504: the proxy answers, the app behind it does not
+  return res;
 }
+watchConnection(() => fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(6000) }).then((res) => res.ok, () => false));
 
 // A file as the raw request body (the backend reads the bytes; no form encoding).
 async function upload(path, file) {
