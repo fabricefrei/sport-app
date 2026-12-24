@@ -4,9 +4,11 @@
 //   Only the header carries it and only drawing follows from it (layout.css): on <html> every scrolled frame styled
 //   and laid out the whole page again.
 // - Each tab remembers where it was scrolled to (router.js); tapping the tab you are on goes back to the top.
-// - Pulling the top of a tab page down refreshes it and asks Garmin for new recordings, if Garmin is connected.
+// - Pulling the top of a tab page down refreshes it and asks Garmin for new recordings, if Garmin is connected. When the
+//   server has a newer version of the app, the page loads again with it.
 // Sticky day labels, soft edges and cards gliding in are CSS only (layout.css, components.css).
 import { api } from '../api.js';
+import { loadNewVersion } from '../app-version.js';
 import { syncHealthQuietly } from './health-sync.js';
 import { showToast } from './toast.js';
 
@@ -138,6 +140,7 @@ function pullToRefresh() {
     text.textContent = 'Refreshing …';
     const wait = new Promise((resolve) => setTimeout(resolve, 900));
     syncHealthQuietly(); // in the Android app; refreshes the page itself when something came in
+    const newVersion = loadNewVersion();
     let garmin = 'off';
     try {
       await api.syncGarmin();
@@ -146,6 +149,7 @@ function pullToRefresh() {
       garmin = error?.status === 409 ? 'off' : 'failed';
     }
     await wait;
+    if (await newVersion) return;
     window.dispatchEvent(new Event('sport:refresh'));
     settle(view, 0);
     ind.classList.remove('is-busy', 'is-on', 'is-ready');

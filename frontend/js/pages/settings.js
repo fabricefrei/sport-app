@@ -2,6 +2,7 @@ import { api } from '../api.js';
 import { busy } from '../components/busy.js';
 import { exportMessage, exportsHere, exportSupport, exportWorkouts, REFUSED, startExport, stopExport } from '../components/health-export.js';
 import { connectHealth, disconnectHealth, healthConnectedHere, healthMessage, healthSupport, openHealthSettings, syncHealth } from '../components/health-sync.js';
+import { versionName } from '../app-version.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
@@ -21,6 +22,7 @@ export async function init(root, params = []) {
   $(root, '[data-region="menu"]').hidden = Boolean(group);
   $$(root, '[data-group]').forEach((el) => { el.hidden = el.dataset.group !== group; });
   fill(root, { title: GROUPS[group] ?? 'Settings', backLabel: group ? 'Settings' : 'Me' });
+  if (!group) versionName().then((name) => { if (name) fill(root, { version: `Version ${name}` }); });
   $(root, '[data-region="back"]').href = group ? '#/settings' : '#/profile';
 
   const [integrations, providers, saved, availability] = await Promise.all([

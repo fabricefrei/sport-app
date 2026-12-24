@@ -2,7 +2,8 @@
 // screen opened for the first time waited for three or four round trips to the NAS). The web image carries files.txt, one
 // line "<sha256>  ./<path>" per file (frontend/Dockerfile). A start asks for that list once: when it changed, the changed
 // files are fetched first and the app starts with them, so an update shows on the next start. If the list does not come
-// in time, or there is no connection, the app starts with what is here and the update is used one start later.
+// in time, or there is no connection, the app starts with what is here; js/app-version.js then loads the page again once the
+// update is here, and also looks when the app comes back to the front.
 // All files of a start belong to one list, so old and new files never mix. /api is never kept.
 // Without files.txt (development) every file comes from the network and the copy here is only for being offline.
 const KEEP = 'sport-app-files'; // address?<sha256> -> file, and the two lists below
@@ -12,7 +13,7 @@ const OFFLINE = 'sport-app-files-dev'; // without files.txt
 const LIST_WAIT_MS = 1000;
 const UPDATE_WAIT_MS = 3000;
 // Kept from the start. Drawings of exercises come when they are first shown, videos never (they are read in pieces).
-const CODE = /^\/(index\.html$|js\/|css\/|pages\/|assets\/(fonts|icons|svg)\/)/;
+const CODE = /^\/((index\.html|version\.txt)$|js\/|css\/|pages\/|assets\/(fonts|icons|svg)\/)/;
 
 const line = /^([0-9a-f]{64}) [ *]\.(\/.+)$/;
 function readList(text) {
@@ -86,6 +87,22 @@ async function takeNext(cache) {
     if (!wanted.has(url.pathname + url.search)) await cache.delete(request);
   }
 }
+
+// A page asks which version is ready here (js/app-version.js): gets what changed first, then answers with the version.txt of
+// the newest complete list; the page loads itself again to use it. null: not known, or no connection.
+async function newestVersion() {
+  await update();
+  const cache = await caches.open(KEEP);
+  const list = await cache.match(NEXT) ?? await cache.match(NOW);
+  const hash = list && readList(await list.text())?.get('/version.txt');
+  if (!hash) return null;
+  return (await (await cache.match(keyOf('/version.txt', hash)) ?? await fetchFile(cache, '/version.txt', hash)).text()).trim();
+}
+
+self.addEventListener('message', (event) => {
+  if (!event.data?.newest) return;
+  event.waitUntil(newestVersion().catch(() => null).then((version) => event.ports[0].postMessage(version)));
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(update().catch(() => { /* tried again at the next start */ }).then(() => self.skipWaiting()));

@@ -193,6 +193,7 @@ sport-app/
 │   │   ├── back-stack.js         What the phone's back does: keeps the history as short as the way in
 │   │   ├── api.js                The only place that calls the backend (fetch wrapper)
 │   │   ├── ahead.js              Asks for a screen's data before it is opened
+│   │   ├── app-version.js        Loads the page again when the server has a newer version; the name shown in Settings
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
 │   │   ├── phone-widgets.js      What the Android app's home screen widgets show (days, colours, pictures)
@@ -361,7 +362,7 @@ On every change to `main`, a GitHub Action (`.github/workflows/images.yml`) buil
     pull_policy: always
 ```
 
-An update is then `docker compose up -d` (or Up in a compose GUI).
+An update is then `docker compose up -d` (or Up in a compose GUI). The app on the phone and in the browser takes it over by itself the next time it comes to the front or is pulled down, never during a session; Settings shows the version it runs (date and commit).
 
 ### Android app
 

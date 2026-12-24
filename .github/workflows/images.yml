@@ -26,6 +26,8 @@ jobs:
             dockerfile: frontend/Dockerfile
     steps:
       - uses: actions/checkout@v7
+      - id: version # shown in the app under Settings
+        run: echo "name=$(git show -s --format=%cs) ${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
@@ -41,6 +43,7 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository_owner }}/sport-app-${{ matrix.name }}:latest
             ghcr.io/${{ github.repository_owner }}/sport-app-${{ matrix.name }}:${{ github.sha }}
+          build-args: ${{ matrix.name == 'web' && format('VERSION={0}', steps.version.outputs.name) || '' }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
