@@ -108,6 +108,20 @@ def test_the_coach_reads_what_was_missed_and_every_step(fresh, use, monday, monk
 
 
 # ---- a program week with days off, without an AI call -------------------------------------------------------
+def made_on(date):
+    """The program counts as made on this day. The database stamps it with the real day, while the tests pretend that
+    today is Monday; days before a program was made take nothing, so from Thursday on a lost Wednesday was ignored."""
+    from sqlalchemy import update
+
+    from app.db import SessionLocal
+    from app.models import Program
+    from app.services import clock
+
+    with SessionLocal() as db:
+        db.execute(update(Program).values(created_at=clock.at(date, 12)))
+        db.commit()
+
+
 def off(monday, *days, allow="nothing"):
     return {"day_rules": [{"date": day(monday, i), "allow": allow, "why": "trip"} for i in days]}
 
@@ -117,6 +131,7 @@ def test_a_lost_workout_moves_to_a_free_day_and_stays_there_when_refilled(fresh,
     every_day(fresh)
     wanted = week(monday, mon=[gym("Upper body", UPPER)], tue=[ride(60)], wed=[gym("Legs", LEGS)], thu=[ride(60)], sat=[STRETCH])
     plan(fresh, use, with_limits(wanted, **off(monday, 2)))
+    made_on(monday)
     got = plan_of(fresh)
     assert got["wed"] == [] and got["fri"] == [("strength", "Legs")]
     legs = next(s for s in sessions(fresh) if s["title"] == "Legs")
