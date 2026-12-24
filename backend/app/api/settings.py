@@ -6,7 +6,7 @@ from app.api.deps import CurrentUser, DbDep
 from app.schemas.ai import AiSettingsIn
 from app.schemas.health import HealthListIn, HealthSessionIn
 from app.schemas.training import GymIn, MissingIn
-from app.services import ai_settings, coach_ai, gyms, health_connect, integrations, mcp_tokens
+from app.services import ai_settings, coach_ai, gyms, health_connect, health_export, integrations, mcp_tokens
 
 router = APIRouter(tags=["settings"])
 
@@ -80,6 +80,12 @@ def wanted_from_health(body: HealthListIn, db: DbDep, user: CurrentUser):
 @router.post("/integrations/health/sessions")
 def import_from_health(body: HealthSessionIn, db: DbDep, user: CurrentUser):
     return health_connect.import_session(db, user, body)
+
+
+@router.get("/integrations/health/export")
+def export_to_health(db: DbDep, user: CurrentUser):
+    """What the Android app writes into Health Connect (js/components/health-export.js)."""
+    return health_export.view(db, user)
 
 
 class McpKeyIn(BaseModel):

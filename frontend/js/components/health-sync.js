@@ -23,7 +23,7 @@ window.sportHealthReply = (id, reply) => {
   else call.resolve(reply.value);
 };
 
-function ask(method, ...args) {
+export function askPhone(method, ...args) {
   return new Promise((resolve, reject) => {
     calls += 1;
     const id = String(calls);
@@ -40,7 +40,7 @@ export function healthSupport() {
   return window.SportShell.healthAvailable() ? 'ready' : 'old-android';
 }
 
-const myId = async () => String((await api.getMe()).user.id);
+export const myId = async () => String((await api.getMe()).user.id);
 
 // Whether this phone sends its workouts to the account that is signed in.
 export async function healthConnectedHere() {
@@ -50,7 +50,7 @@ export async function healthConnectedHere() {
 
 // Asks for the permission, then connects. Returns the integrations, or null when the permission was refused.
 export async function connectHealth() {
-  if (!await ask('healthAsk')) return null;
+  if (!await askPhone('healthAsk')) return null;
   const items = await api.connectHealth();
   localStorage.setItem(OWNER, await myId());
   return items;
@@ -73,8 +73,8 @@ export function syncHealth() {
 async function run() {
   if (!await healthConnectedHere()) return null;
   lastRun = Date.now();
-  if (!await ask('healthGranted')) throw new Error('Sport may not read your workouts any more. Connect Health Connect again in Settings.');
-  const sessions = await ask('healthList');
+  if (!await askPhone('healthGranted')) throw new Error('Sport may not read your workouts any more. Connect Health Connect again in Settings.');
+  const sessions = await askPhone('healthList');
   let ids;
   try {
     ({ ids } = await api.getWantedFromHealth(sessions));
@@ -87,7 +87,7 @@ async function run() {
   let failed = 0;
   for (const id of ids) {
     try {
-      const result = await api.importFromHealth(await ask('healthDetails', id));
+      const result = await api.importFromHealth(await askPhone('healthDetails', id));
       if (result.imported) imported.push(result);
     } catch {
       failed += 1; // the next sync tries it again; the others still go through

@@ -291,7 +291,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <p class="card__meta">Read only. Workouts that another app on this phone shares with Health Connect (Withings, Samsung Health, Google Fit, …) come in here: time, distance, climbing, heart rate, speed and power, never where you were. The app looks when you open it.</p>
+    <p class="card__meta">Workouts that another app on this phone shares with Health Connect (Withings, Samsung Health, Google Fit, …) come in here: time, distance, climbing, heart rate, speed and power, never where you were. The app looks when you open it.</p>
     <p class="card__meta">Switch on sharing with Health Connect in that app too. The last 30 days are read. A workout that Garmin already brought is not added twice; walks under 15 minutes are left out.</p>
     <p data-region="health-missing" hidden></p>
     <button class="btn btn--primary btn--block" type="button" data-action="health-connect">Connect this phone</button>
@@ -299,6 +299,16 @@
       <button class="btn btn--block" type="button" data-action="health-sync">Sync now</button>
       <button class="btn btn--block" type="button" data-action="health-settings">What Sport may read</button>
       <button class="btn btn--ghost btn--block" type="button" data-action="health-disconnect">Disconnect (keeps imported data)</button>
+    </div>
+    <div class="settings__share">
+      <h3>Share my workouts</h3>
+      <p class="card__meta">For apps that count active calories, such as your health insurer’s. Workouts you log here go to Health Connect with an estimate from your body weight, the time and the sport. What Garmin or another app recorded is left out.</p>
+      <div class="segmented segmented--block" role="radiogroup" aria-label="Share my workouts" data-region="share">
+        <button type="button" role="radio" data-share="off">Off</button>
+        <button type="button" role="radio" data-share="on">On</button>
+      </div>
+      <p class="card__meta" data-region="share-status" role="status" hidden></p>
+      <a class="btn btn--block" href="#/progress/body" data-region="share-weight" data-close hidden>Add body weight</a>
     </div>
   </div>
 </template>
