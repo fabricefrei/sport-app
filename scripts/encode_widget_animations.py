@@ -1,5 +1,6 @@
 """The second half of build_widget_animations.mjs: folders of PNG pictures become animated WebP files and the drawables
-that play them. Usage: encode_widget_animations.py <folder with frames> <android res folder>."""
+that play them. Usage: encode_widget_animations.py <folder with frames> <android res folder> [all | some].
+With "some", what is not among the frames stays as it is."""
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -30,9 +31,10 @@ def encode(folder: Path, res: Path) -> str:
 
 def main() -> None:
     frames, res = Path(sys.argv[1]), Path(sys.argv[2])
-    for old in [*res.glob("drawable-nodpi/move_*"), *res.glob("drawable-nodpi/art_*"),
-                *res.glob("drawable-v28/move_*"), *res.glob("drawable-v28/art_*")]:
-        old.unlink()
+    if sys.argv[3:] != ["some"]:
+        for old in [*res.glob("drawable-nodpi/move_*"), *res.glob("drawable-nodpi/art_*"),
+                    *res.glob("drawable-v28/move_*"), *res.glob("drawable-v28/art_*")]:
+            old.unlink()
     (res / "drawable-v28").mkdir(exist_ok=True)
     folders = sorted(path for path in frames.iterdir() if path.is_dir())
     with ProcessPoolExecutor() as pool:

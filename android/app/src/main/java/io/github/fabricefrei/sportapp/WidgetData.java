@@ -26,12 +26,13 @@ import java.util.Locale;
 
 /**
  * What the home screen widgets show, kept on the phone: the next two weeks day by day, the running session, the
- * theme's colours and a still picture of each movement. The web app hands all of it over while it is open
+ * theme's colours and the pictures of each movement. The web app hands all of it over while it is open
  * (frontend/js/phone-widgets.js); in between only the days are asked for again, with the sign-in of the web app.
  */
 final class WidgetData {
 
     private static final String PICTURES = "widgetPictures"; // preferences: picture -> which version and colour it has
+    private static final String PLACE = "Place"; // after the name of a movement: its picture without the person
     private static final String TRIED = "lastTry";
     private static final long PAUSE_MS = 5 * 60 * 1000; // both widgets are woken at the same time: one asks
     // Asked for in a broadcast, which has ten seconds.
@@ -147,16 +148,17 @@ final class WidgetData {
     /** From the page. True when the widget shows this picture now. */
     static boolean savePicture(Context context, String name, String tag, String base64) {
         if (!name.matches("[A-Za-z]{1,32}")) return false;
-        byte[] png;
+        byte[] picture;
         try {
-            png = Base64.decode(base64, Base64.DEFAULT);
+            picture = Base64.decode(base64, Base64.DEFAULT);
         } catch (IllegalArgumentException e) {
             return false;
         }
-        if (!put(file(context, name), png)) return false;
+        if (!put(file(context, name), picture)) return false;
         tags(context).edit().putString(name, tag).apply();
         JSONObject state = read(context);
-        return name.equals("unknown") || name.equals(movement(state, entry(state, System.currentTimeMillis())));
+        String movement = movement(state, entry(state, System.currentTimeMillis()));
+        return name.equals("unknown") || name.equals(movement) || name.equals(movement + PLACE);
     }
 
     static String movement(JSONObject state, JSONObject entry) {
@@ -165,11 +167,17 @@ final class WidgetData {
         return movements == null ? key : movements.optString(key, key);
     }
 
-    /** The picture of an entry; one the phone does not have yet is the person who lets a bird go, or none (null). */
+    /** The picture of an entry; one the phone does not have yet is that of a sport nobody has drawn, or none (null). */
     static Bitmap picture(Context context, JSONObject state, JSONObject entry) {
         String name = movement(state, entry);
         Bitmap found = name.matches("[A-Za-z]{1,32}") ? BitmapFactory.decodeFile(file(context, name).getPath()) : null;
         return found != null ? found : BitmapFactory.decodeFile(file(context, "unknown").getPath());
+    }
+
+    /** The landscape of an entry without the person, who moves over it; null when the phone does not have it yet. */
+    static Bitmap place(Context context, JSONObject state, JSONObject entry) {
+        String name = movement(state, entry);
+        return name.matches("[A-Za-z]{1,32}") ? BitmapFactory.decodeFile(file(context, name + PLACE).getPath()) : null;
     }
 
     // ---- asking the server

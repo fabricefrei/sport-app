@@ -1,13 +1,15 @@
 // The home screen widgets of the Android app (android/.../TodayWidget.java, QuickWidget.java). While the app is open it
 // hands them what they show: the next two weeks day by day (GET /api/widget), the session that runs, the theme's colours
-// and a still picture of each movement. The phone keeps all of it, so the widgets are right without a connection too.
+// and the pictures of the movements in the style chosen for Training. The phone keeps all of it, so the widgets are right without a connection too.
 // In a browser, or in an APK from before the widgets, nothing here runs.
 import { api } from './api.js';
 import { getActive } from './active-session.js';
 import { state } from './state.js';
+import { mix } from './components/sport-art/drawing.js';
 import { scene } from './components/sport-art/words.js';
 
-const ART_VERSION = 1; // one more when the pictures are drawn differently: the phone gets them anew
+const ART_VERSION = 2; // one more when the pictures are drawn differently: the phone gets them anew
+const MOVES = ['ink']; // styles whose person moves in the widget: the APK has the moving figures, the landscape comes from here
 const ALWAYS = ['done', 'rest', 'unknown']; // 'unknown' also stands in for a picture the phone does not have yet
 const RUNS_AT_MOST_MS = 12 * 3600 * 1000; // a session forgotten overnight is not "in progress" any more
 const COLOURS = {
@@ -17,7 +19,7 @@ const COLOURS = {
 
 let plan = null; // the last answer of /api/widget
 let worker = null;
-const asked = new Set(); // pictures the worker has been given
+const asked = new Set(); // pictures the worker is painting
 let timer = 0;
 
 export function initPhoneWidgets() {
@@ -25,7 +27,7 @@ export function initPhoneWidgets() {
   window.addEventListener('sport:changed', () => soon(2000));
   window.addEventListener('sport:active', () => { handOver(); if (!getActive()) soon(500); });
   window.addEventListener('hashchange', () => { if (signedOut()) soon(500); });
-  new MutationObserver(handOver).observe(document.documentElement, { attributeFilter: ['data-theme', 'data-mode'] });
+  new MutationObserver(handOver).observe(document.documentElement, { attributeFilter: ['data-theme', 'data-mode', 'data-picture', 'data-body'] });
   // The home screen comes into view when the app leaves it.
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') soon(1500); else handOver(); });
   soon(3000); // after the first screen
@@ -62,6 +64,7 @@ function handOver() {
     coach: plan.coach,
     live,
     movements,
+    moves: MOVES.includes(state.picture),
     mode: state.mode,
     light: pick(light),
     dark: pick(dark),
@@ -69,7 +72,7 @@ function handOver() {
     displayFont: family(light['--font-display'].startsWith('var(') ? light['--font'] : light['--font-display']),
     displayWeight: Number(light['--display-weight']),
   }));
-  if (plan.days.length) sendPictures([...new Set([...ALWAYS, ...Object.values(movements), ...(live ? [live.picture] : [])])], light['--widget-ring']);
+  if (plan.days.length) sendPictures([...new Set([...ALWAYS, ...Object.values(movements), ...(live ? [live.picture] : [])])], light);
 }
 
 // The running session in the shape of a day.
@@ -102,17 +105,26 @@ function tokens(theme, dark) {
   return Object.assign({}, ...found);
 }
 
-// Only pictures the phone does not have in this colour are painted, in a worker.
-function sendPictures(names, ring) {
-  const tag = `${ART_VERSION} ${ring}`;
+// Only pictures the phone does not have in this style and these colours are painted, in a worker. An APK from before the
+// landscapes (it still asks for birds) keeps the pictures it has.
+function sendPictures(names, light) {
+  if (!window.SportShell.widgetScenes?.()) return;
+  const [from, to, ring, soil] = ['--widget-from', '--widget-to', '--widget-ring', '--art-land'].map((token) => light[token]);
+  const style = state.picture; const moves = MOVES.includes(style); const woman = !moves && state.bodyMap === 'female';
+  const tag = [ART_VERSION, style, ...(woman ? ['woman'] : []), from, to, ring].join(' ');
+  // The person stands out in white: painted with the brush, or as skin beside a shirt with a little colour.
+  const accent = moves ? '#ffffff' : mix('#ffffff', from, 0.68);
+  const colours = { dark: true, from, to, paper: mix(from, to, 0.5), accent, partner: ring, land: mix('#ffffff', from, 0.65), soil };
   const has = JSON.parse(window.SportShell.widgetPictures());
-  const missing = names.filter((name) => has[name] !== tag && !asked.has(`${tag} ${name}`));
+  const wanted = names.flatMap((name) => [{ file: name, name }, ...(moves ? [{ file: `${name}Place`, name, only: 'place' }] : [])]);
+  const missing = wanted.filter(({ file }) => has[file] !== tag && !asked.has(`${tag} ${file}`));
   if (!missing.length) return;
   if (!worker) {
     worker = new Worker(new URL('./components/sport-art/still-worker.js', import.meta.url), { type: 'module' });
     worker.addEventListener('message', ({ data }) => {
-      if (data.data) window.SportShell.setWidgetPicture(data.name, `${ART_VERSION} ${data.ring}`, data.data.split(',')[1]);
+      asked.delete(`${data.tag} ${data.file}`);
+      if (data.data) window.SportShell.setWidgetPicture(data.file, data.tag, data.data.split(',')[1]);
     });
   }
-  missing.forEach((name) => { asked.add(`${tag} ${name}`); worker.postMessage({ name, ring }); });
+  missing.forEach((picture) => { asked.add(`${tag} ${picture.file}`); worker.postMessage({ ...picture, tag, style, woman, colours }); });
 }

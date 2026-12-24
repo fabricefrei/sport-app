@@ -1,7 +1,7 @@
 // What people hold, hit and stand on in the picture on Training. The hand closes on it, it touches the ground where it
 // should, and a ball is met by what hits it and always comes from and goes to the outside. The canvas arrives with the
 // gear's colour, line width and round ends set (brush.js); `s` is the scene with the theme's colours.
-import { TAU, beyond, clamp, disk, faint, frac, mid, noise, rad, rounded, straight, thick } from './drawing.js';
+import { TAU, beyond, clamp, disk, faint, frac, mid, rad, rounded, straight, thick } from './drawing.js';
 import { G, eased } from './score.js';
 
 export const OUT = 140; // beyond the right edge of the picture
@@ -21,6 +21,10 @@ export function trip(points) {
     return [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - arc * 4 * u * (1 - u)];
   };
 }
+// Balls that fly as balls do: the same pull downwards everywhere (a little slower than in life, so that the eye can follow),
+// so a way bends as much as its time asks for. `seconds` a round lasts; a fourth number in a point says otherwise (0: it rolls).
+export const flown = (seconds, points) => trip(points.map(([k, x, y, arc], i) => (
+  i ? [k, x, y, arc ?? (300 * (((k - points[i - 1][0]) / 100) * seconds) ** 2) / 8] : [k, x, y])));
 // Worked out from the pose that meets the ball, when it is first needed.
 export const lazily = (make) => { let value; return (t) => (value ??= make())(t); };
 // The moment (in percent) between a and b at which `test` first holds.
@@ -61,27 +65,10 @@ export const pole = (c, { w, tip }) => straight(c, beyond(tip, w, 3), tip);
 
 // ---- under the feet and around the person
 
-export function ski(c, { a }) {
-  const x = a[0] + 6; const up = Math.max(0, Math.min(7, (G - a[1]) * 0.55));
-  thick(c, 1.5, () => { c.beginPath(); c.moveTo(x - 33, 0.8 - up); c.lineTo(x + 30, 0.8); c.quadraticCurveTo(x + 37, 0.8, x + 40, -4); c.stroke(); });
-}
 export function blade(c, { k, a }) {
   const lifted = clamp((G - 1 - a[1]) / 8); const r = lifted * (Math.PI / 2 - Math.atan2(a[1] - k[1], a[0] - k[0])) * -0.55;
   const [x, y] = [a[0] + 2, a[1] + 4.6];
   thick(c, 1.5, () => straight(c, [x - 9 * Math.cos(r), y - 9 * Math.sin(r)], [x + 11 * Math.cos(r), y + 11 * Math.sin(r)]));
-}
-export function snowboard(c, s, J, t) {
-  const [a, b] = [J.F.a, J.N.a]; const m = mid(a, b, 0.5);
-  c.save(); c.translate(m[0], m[1] + 4.4); c.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]));
-  thick(c, 1.9, () => {
-    c.beginPath(); c.moveTo(-36, -4.4); c.quadraticCurveTo(-30, 0, -21, 0); c.lineTo(21, 0); c.quadraticCurveTo(30, 0, 36, -4.4); c.stroke();
-  });
-  c.restore();
-  c.fillStyle = s.colours.partner; // snow
-  for (let i = 0; i < 9; i += 1) {
-    const u = frac(t * 3 + i / 9);
-    faint(c, 0.8 * (1 - u) * Math.min(1, u * 6), () => disk(c, [m[0] - 28 - u * 38, m[1] + 3 - Math.sin(u * 2.6) * (7 + 9 * noise(i * 3.3))], 0.7 + 1.3 * noise(i * 1.7)));
-  }
 }
 export function waterLines(c, t, y) {
   for (const [down, share, half] of [[0, 0.9, 84], [5.4, 0.45, 62]]) {
@@ -101,9 +88,9 @@ export function backpack(c, J) {
   c.beginPath(); rounded(c, outline.map(([x, y]) => [m[0] + x * co - y * si, m[1] + x * si + y * co])); c.stroke();
 }
 
-export const CRANK = [-4, -20]; const WHEEL = 21;
+export const CRANK = [-4, -20];
 export function bike(c, s, J) {
-  const spin = (s.way / WHEEL) * 0.9; c.lineWidth = 2.3;
+  const spin = s.rounds * TAU; c.lineWidth = 2.3; // the wheels turn with the pedals
   for (const x of [-33, 34]) {
     c.beginPath(); c.arc(x, -21, 19.6, 0, TAU); c.moveTo(x, -21); c.lineTo(x + Math.cos(spin) * 19, -21 + Math.sin(spin) * 19); c.stroke();
   }

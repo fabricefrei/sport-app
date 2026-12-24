@@ -244,6 +244,12 @@ public class MainActivity extends Activity {
             }));
         }
 
+        /** This APK lays the figure over a picture of its landscape. Older ones do not have this method. */
+        @JavascriptInterface
+        public boolean widgetScenes() {
+            return true;
+        }
+
         /** Which pictures the phone has: { name: tag }. */
         @JavascriptInterface
         public String widgetPictures() {

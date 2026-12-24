@@ -3,4 +3,4 @@
 <animated-image xmlns:android="http://schemas.android.com/apk/res/android"
     android:autoStart="true"
     android:repeatCount="infinite"
-    android:src="@drawable/art_circle_birds_loop" />
+    android:src="@drawable/move_snowboard_loop" />

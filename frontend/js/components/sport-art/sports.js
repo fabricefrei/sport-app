@@ -1,14 +1,15 @@
 // The movements of the picture on Training that need no ball: endurance, classes, stretching, the finished session and the
 // rest day. The way poses are written is explained in score.js.
-import { TAU, bird, clamp, ease, faint, frac, from, mid, rad, straight, wingbeat } from './drawing.js';
+import { TAU, clamp, ease, faint, frac, from, mid, rad, straight } from './drawing.js';
 import { FORE, G, SHIN, THIGH, TORSO, UPPER, bend, chainOf, dressed, eased, flowing, headOn, loop, moved } from './score.js';
-import { CRANK, backpack, bike, blade, hammock, hull, palm, pole, ski, snowboard, waterLines, withPoles } from './gear.js';
+import { CRANK, backpack, bike, blade, hammock, hull, pole, waterLines, withPoles } from './gear.js';
 import { facing } from './lifts.js';
+import { MOUNTAIN_SPORTS } from './mountain.js';
 
 // ---- on foot
 
 // Thigh from the vertical, bend of the knee, lift of the heel over one stride (shape of the usual gait curves).
-const RUN = {
+export const RUN = {
   hip: loop([[0, 34], [10, 29], [20, 14], [30, -2], [38, -14], [45, -12], [55, 6], [65, 27], [75, 44], [85, 48], [93, 41]]),
   knee: loop([[0, 15], [8, 32], [15, 40], [25, 32], [37, 15], [45, 34], [55, 72], [65, 101], [72, 107], [80, 88], [90, 36], [96, 15]]),
   foot: loop([[0, -8], [6, 0], [22, 4], [30, 20], [38, 46], [48, 64], [60, 72], [72, 50], [85, 8], [94, -12]]),
@@ -43,69 +44,47 @@ function heightOf(gait) {
 RUN.height = heightOf(RUN); WALK.height = heightOf(WALK);
 
 // arm and elbow: [middle, swing] in degrees; nod: how much the back moves with every step.
-function stepping(t, gait, { lean: tilt, nod = 0, arm, elbow }) {
+export function stepping(t, gait, { lean: tilt, nod = 0, arm, elbow }) {
   const hip = [0, -gait.height(t)]; const lean = tilt + nod * Math.cos(TAU * 2 * t); const neck = from(hip, 180 - lean, TORSO);
   const limb = (u) => {
     const s = -Math.cos(TAU * (u - 0.02)); const up = arm[0] + arm[1] * s;
-    const e = from([neck[0] + Math.cos(rad(lean)) * 2.6 * s, neck[1] + Math.sin(rad(lean)) * 2.6 * s], up, UPPER); // the shoulders turn with the arms
-    return { ...legAt(gait, u, hip), e, w: from(e, up + elbow[0] + elbow[1] * s, FORE) };
+    const s2 = [neck[0] + Math.cos(rad(lean)) * 2.6 * s, neck[1] + Math.sin(rad(lean)) * 2.6 * s]; const e = from(s2, up, UPPER); // the shoulders turn with the arms
+    return { ...legAt(gait, u, hip), p: gait.foot(u), s2, e, w: from(e, up + elbow[0] + elbow[1] * s, FORE) };
   };
   return { hip, neck, head: headOn(neck, lean * 0.7), N: limb(t), F: limb(t + 0.5), lean };
 }
 const run = eased((t) => stepping(t, RUN, { lean: 9, nod: 1.2, arm: [2, 38], elbow: [92, 14] }), 0.045);
 export const runningWith = eased((t) => stepping(t, RUN, { lean: 15, nod: 1, arm: [2, 34], elbow: [88, 12] }), 0.045);
-const walk = eased((t) => stepping(t, WALK, { lean: 4, arm: [4, 24], elbow: [22, 12] }), 0.045);
-const hiking = eased((t) => stepping(t, WALK, { lean: 12, arm: [14, 20], elbow: [58, 12] }), 0.045);
+export const walk = eased((t) => stepping(t, WALK, { lean: 4, arm: [4, 24], elbow: [22, 12] }), 0.045);
+export const hiking = eased((t) => stepping(t, WALK, { lean: 12, arm: [14, 20], elbow: [58, 12] }), 0.045);
 const hike = dressed(withPoles(hiking, 66, 9), (J) => ({
   grip: [0.5, 0.5], behind: (c) => { faint(c, 0.5, () => pole(c, J.F)); backpack(c, J); }, before: (c) => pole(c, J.N),
 }));
 
 // ---- on wheels, skis and boards
 
-function riding(t) {
+function pedalling(t) {
   const hip = [-16, -66 - 0.5 * Math.cos(TAU * 2 * t)]; const neck = [11.5, -87.5]; const w = [30, -61.5]; const e = bend(neck, w, UPPER, FORE, 1);
   const limb = (u) => {
     const a = u * TAU; const pedal = [CRANK[0] + Math.cos(a) * 9.5, CRANK[1] + Math.sin(a) * 9.5];
-    const p = rad(14 + 12 * Math.sin(a - 2.4)); // the foot on the pedal, heel up and down
+    const tilt = 14 + 12 * Math.sin(a - 2.4); const p = rad(tilt); // the foot on the pedal, heel up and down
     const ankle = [pedal[0] - 5 * Math.cos(p) + 5.4 * Math.sin(p), pedal[1] - 5 * Math.sin(p) - 5.4 * Math.cos(p)];
-    return { k: bend(hip, ankle, THIGH, SHIN, -1), a: ankle, pedal, e, w };
+    return { k: bend(hip, ankle, THIGH, SHIN, -1), a: ankle, p: tilt, pedal, e, w };
   };
   return { hip, neck, head: [23, -99], N: limb(t), F: limb(t + 0.5), lean: 48, bow: 3.6 };
 }
-const ride = dressed(eased(riding, 0.02), (J) => ({ grip: [2, 2], reach: [14, 12], knees: 0.92, behind: (c, s) => bike(c, s, J) }));
-
-function skiing(t) {
-  const legOf = (u) => { const s = Math.cos(TAU * u); return { thigh: 8 + 27 * s, knee: 27 + 11 * s - 10 * Math.sin(TAU * u) }; };
-  const [near, far] = [legOf(t), legOf(t + 0.5)];
-  const low = (l) => THIGH * Math.cos(rad(l.thigh)) + SHIN * Math.cos(rad(l.thigh - l.knee)) + 4.6;
-  const hip = [-4, -Math.max(low(near), low(far)) - 1.6]; const lean = 27; const neck = from(hip, 180 - lean, TORSO);
-  const limb = (l, u) => {
-    const k = from(hip, l.thigh, THIGH); const s = -Math.cos(TAU * u); const e = from(neck, 16 + 48 * s, UPPER);
-    return { k, a: from(k, l.thigh - l.knee, SHIN), e, w: from(e, 48 + 74 * s, FORE) };
-  };
-  return { hip, neck, head: headOn(neck, 14), N: limb(near, t), F: limb(far, t + 0.5), lean };
-}
-const crossCountry = dressed(withPoles(eased(skiing, 0.045), 72, 7), (J) => ({
-  grip: [0.5, 0.5], behind: (c) => { faint(c, 0.5, () => { ski(c, J.F); pole(c, J.F); }); ski(c, J.N); }, before: (c) => pole(c, J.N),
-}));
-
-// Down the slope on a board: the whole body leans from one curve into the next.
-const downhill = dressed(moved([
-  [0, [-3, -47], 13, [15, -10], [-14, -5], [76, 66], [-84, -98]],
-  [25, [-2, -40], 24, [15, -8], [-14, -7], [88, 82], [-62, -80]],
-  [50, [-5, -48], 6, [15, -5], [-14, -10], [104, 98], [-72, -64]],
-  [75, [-2, -41], 22, [15, -7], [-14, -8], [82, 74], [-86, -96]],
-], { sides: [-1, 1], reach: [20, 18], knees: 0.92 }), (J, t) => ({ behind: (c, s) => snowboard(c, s, J, t) }));
+export const riding = eased(pedalling, 0.02);
+const ride = dressed(riding, (J) => ({ grip: [2, 2], reach: [14, 12], knees: 0.92, behind: (c, s) => bike(c, s, J) }));
 
 // Long gliding steps, low over the ice.
-const skate = dressed(moved([
+export const skate = dressed(moved([
   [0, [-6, -44], 47, [2, G], [-12, G], [-64, -78], [62, 96]],
   [22, [-4, -43], 49, [4, G], [-45, -8], [-58, -72], [70, 104]],
   [36, [-5, -44], 48, [3, G], [-36, -17], [-20, -10], [26, 50]],
   [50, [-6, -44], 47, [-12, G], [2, G], [62, 96], [-64, -78]],
   [72, [-4, -43], 49, [-45, -8], [4, G], [70, 104], [-58, -72]],
   [86, [-5, -44], 48, [-36, -17], [3, G], [26, 50], [-20, -10]],
-], { reach: [19, 17], knees: 0.92, look: 0.72 }), (J) => ({ behind: (c) => { faint(c, 0.5, () => blade(c, J.F)); blade(c, J.N); } }));
+], { reach: [14, 13], knees: 0.95, look: 0.72 }), (J) => ({ behind: (c) => { faint(c, 0.5, () => blade(c, J.F)); blade(c, J.N); } }));
 
 // ---- on the water
 
@@ -122,7 +101,7 @@ function swimming(t) {
 }
 const swim = dressed(eased(swimming, 0.03), (J, t) => ({ knees: 0.7, behind: (c) => waterLines(c, t * 0.5, -8) }));
 
-function rowing(t) {
+function strokes(t) {
   const drive = 0.42; const go = t < drive ? t / drive : 1 - (t - drive) / (1 - drive);
   const legs = ease(go / 0.7); const back = ease((go - 0.3) / 0.55); const arms = ease((go - 0.55) / 0.45);
   const foot = [31, -9]; const hip = [foot[0] - 27 - 27 * legs, -9.5]; const lean = 24 - 44 * back; const neck = from(hip, 180 - lean, TORSO);
@@ -130,8 +109,9 @@ function rowing(t) {
   const limb = () => ({ k: bend(hip, foot, THIGH, SHIN, -1), a: [...foot], e: bend(neck, w, UPPER, FORE, 1), w: [...w] });
   return { hip, neck, head: headOn(neck, lean * 0.6), N: limb(), F: limb(), lean, bow: 2.4 + lean * 0.05 };
 }
+export const rowing = eased(strokes, 0.03);
 const LOCK = [14, -14]; // where the oar lies on the boat: one straight line from the hand through it to the blade
-const boat = dressed(eased(rowing, 0.03), (J, t) => ({
+const boat = dressed(rowing, (J, t) => ({
   grip: [0.5, 0.5], reach: [9, 7], knees: 0.7, boat: true,
   behind: (c) => { hull(c, [[-84, -5], [98, -5], [50, 4, 6, 4], [-50, 4, -84, -5]]); waterLines(c, t, 7); },
   before: (c) => {
@@ -168,7 +148,7 @@ function paddle(t) {
 // ---- classes, climbing, stretching
 
 // Boxing: a quick straight left, a long right, a small bounce in between.
-const box = moved([
+export const box = moved([
   [0, [-3, -53], 7, [15, G], [-15, G], [28, 152], [36, 148]],
   [14, [2, -52.5], 11, [17, G], [-14, G], [84, 91], [24, 150]],
   [28, [-3, -54], 6, [15, G], [-15, G], [26, 152], [32, 150]],
@@ -176,31 +156,6 @@ const box = moved([
   [58, [6, -51.5], 16, [16, G], [-12, -6], [18, 152], [86, 90]],
   [76, [-2, -54], 7, [15, G], [-15, G], [26, 152], [34, 150]],
 ], { reach: [19, 16], knees: 0.86 });
-
-// Climbing, seen from behind: the wall glides down, hands and feet hold on, then reach for the next hold.
-const STEP = 46;
-function climb(t) {
-  const hold = (u, top, grip = 0.68) => { // [height, how far the hand is off the wall]
-    const v = frac(u); if (v < grip) return [top + STEP * (v - grip / 2), 0];
-    const w = (v - grip) / (1 - grip); return [top + STEP * (grip / 2 + (1 - grip) * w - ease(w)), Math.sin(w * Math.PI)];
-  };
-  const hip = [2.6 * Math.sin(TAU * (t - 0.09)), -57]; const lean = 4 * Math.sin(TAU * (t + 0.05)); const neck = from(hip, 180 + lean, TORSO);
-  const limb = (s, u) => {
-    const [hand, off] = hold(u, -116); const [foot, away] = hold(u + 0.5, -22); const w = [s * (19 - 3 * off), hand]; const a = [s * (13 + 5 * away), foot];
-    return { k: bend(hip, a, THIGH, SHIN, -s), a, e: bend(neck, w, UPPER, FORE + 3, s), w };
-  };
-  const [N, F] = [limb(1, t), limb(-1, t + 0.5)]; const head = from(neck, 180 + lean * 1.5, 14);
-  const holds = (c, x, top, u, size, turn) => {
-    for (let i = -3; i <= 3; i += 1) {
-      const y = top + STEP * (frac(u) - 0.34 + i); if (y < -146 || y > 4) continue;
-      faint(c, Math.max(0, Math.min(1, (y + 146) / 14, (4 - y) / 10)), () => { c.beginPath(); c.ellipse(x, y, size, 3, turn, 0, TAU); c.fill(); });
-    }
-  };
-  return {
-    hip, neck, head, N, F, lean: 0, reach: [12, 10], knees: 0.95, grip: [2, 2], chain: chainOf(hip, neck, head, N, F, [mid(hip, neck, 0.35), mid(hip, neck, 0.7)]),
-    behind: (c) => { holds(c, 19, -114, t, 6.1, 0.1); holds(c, -19, -114, t + 0.5, 5.6, -0.1); holds(c, 13, -17, t + 0.5, 6.4, 0); holds(c, -13, -17, t, 5.8, 0.12); },
-  };
-}
 
 // Tree pose: the arms rise, meet over the head and open again.
 const mat = (from, to) => (c) => straight(c, [from, 1.4], [to, 1.4]);
@@ -211,7 +166,7 @@ const yoga = dressed(moved([
   [75, [0, -59.5], 0, [1, G], [3, -33], [106, 104], [-106, -104]],
 ], { sides: [-1, 1], reach: [19, 6], knees: 0.95, round: 0 }), () => ({ behind: mat(-34, 36) }));
 
-function stretching(t) {
+export function stretching(t) {
   const b = 0.5 - 0.5 * Math.cos(TAU * t); const hip = [-2 + 7 * b, -33 + 3.5 * b]; const a = [25, G]; const lean = 6 - 15 * b; const neck = from(hip, 180 - lean, TORSO);
   const arm = (up) => { const e = from(neck, up, UPPER); return { e, w: from(e, up + 6 - 4 * b, FORE) }; }; const up = 158 + 24 * b;
   const N = { k: [-24, G], a: [-51, -4.8], ...arm(up) }; const F = { k: bend(hip, a, THIGH, SHIN, -1), a, ...arm(up - 5) };
@@ -254,8 +209,8 @@ function dance(t) {
   return { ...J, hip, neck, head, N, F, chain: chainOf(hip, neck, head, N, F, J.chain.spine.slice(1, 3).map((q) => go(q))) };
 }
 
-// A sport nobody has drawn yet: a person who gathers, opens the arms and lets a bird go.
-const opening = moved([
+// A sport nobody has drawn yet: a person who gathers and opens the arms.
+export const opening = moved([
   [0, [0, -56], 2, [9, G], [-9, G], [16, 30], [-10, 6]],
   [20, [-3, -51], 13, [9, G], [-10, G], [22, 104], [14, 98]],
   [34, [-3, -50.5], 13, [9, G], [-10, G], [26, 112], [16, 104]],
@@ -263,14 +218,7 @@ const opening = moved([
   [66, [3, -60], -8, [9, -7], [-8, -9], [138, 160], [-108, -134]],
   [84, [1, -57], -1, [9, G], [-9, G], [84, 92], [-60, -62]],
 ], { reach: [19, 16], curve: 1.2, soft: 0.045 });
-const LEAVES = 0.53; // the moment the bird leaves the hand
-const unknown = dressed(opening, (J, t) => ({ grip: [6, 6], before: (c, s) => {
-  const there = clamp((t - 0.22) / 0.76); const off = clamp((t - LEAVES) / 0.45); if (!there) return;
-  const size = 8.4 * ease(there * 7) * (1 - ease((off - 0.72) / 0.28)); if (size < 0.4) return;
-  const home = palm((off ? opening(LEAVES) : J).N, 9); const turn = ease(off * 4); const d = [0.75 - 1.7 * turn, -0.6 + 0.5 * turn]; const n = Math.hypot(...d);
-  const x = home[0] - 150 * off ** 1.35 + 14 * Math.sin(Math.min(1, off * 3) * Math.PI); const y = home[1] - 25 * Math.sin(off ** 0.7 * Math.PI * 0.9) + 8 * off;
-  c.fillStyle = s.colours.accent; c.beginPath(); bird(c, x, y, size, d[0] / n, d[1] / n, off ? wingbeat(t * 40) : 0.75 + 0.2 * Math.sin(t * 40), 0.3); c.fill();
-} }));
+const unknown = dressed(opening, () => ({ grip: [6, 6] }));
 
 // ---- when the training is done, and when there is none
 
@@ -289,21 +237,20 @@ export const OTHER_SPORTS = {
   run: { pose: run, seconds: 1.8, rest: 0.2, trail: [1, 1] },
   walk: { pose: walk, seconds: 2.4, rest: 0, trail: [1, 1] },
   hike: { pose: hike, seconds: 2.6, rest: 0, trail: [0, 0.7] },
-  ride: { pose: ride, seconds: 2.2, rest: 0.12, speed: 52 },
+  ride: { pose: ride, seconds: 2.2, rest: 0.12 },
   swim: { pose: swim, seconds: 4.6, rest: 0.8, size: 1.22, trail: [1, 1] },
   row: { pose: boat, seconds: 4.8, rest: 0.16, size: 1.12 },
   paddle: { pose: paddle, seconds: 5, rest: 0.2 },
-  ski: { pose: crossCountry, seconds: 2.9, rest: 0 },
-  downhill: { pose: downhill, seconds: 6.5, rest: 0.25, trail: [0.6, 0] },
   skate: { pose: skate, seconds: 5.3, rest: 0.22, trail: [0.6, 0.3] },
-  climb: { pose: climb, seconds: 7.7, rest: 0.1 },
+  inline: { pose: skate, seconds: 5.3, rest: 0.22, trail: [0.6, 0.3] },
+  ...MOUNTAIN_SPORTS,
   box: { pose: box, seconds: 4.8, rest: 0.58 },
   dance: { pose: dance, seconds: 9.4, rest: 0.79, size: 0.92, trail: [0.6, 0.4] },
   yoga: { pose: yoga, seconds: 14.4, rest: 0.1, trail: [0.5, 0] },
   stretch: { pose: stretch, seconds: 12, rest: 0.5, trail: [1, 1] },
   skip: { pose: skip, seconds: 2.8, rest: 0.13, trail: [0, 0.8] },
   unknown: { pose: unknown, seconds: 7.8, rest: 0.6, size: 0.94 },
-  empty: { pose: inHammock, seconds: 3.6, rest: 0, circleOnly: true }, // only the circle and its birds
+  empty: { pose: inHammock, seconds: 3.6, rest: 0, circleOnly: true }, // only the place, nobody in it
   done: { pose: cheering, seconds: 4.8, rest: 0.25, trail: [1, 1] },
   rest: { pose: inHammock, seconds: 4.8, rest: 0.25 },
 };

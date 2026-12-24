@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The widget is a picture (WidgetPainter.today); the button of the large size is drawn there and tapped here. When the
-     figure moves, its layers lie over the picture: birds, figure, and the words on top. -->
+<!-- The widget is a picture (WidgetPainter.today); the button of the large size is drawn there and tapped here. A
+     person who moves lies over the picture. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
@@ -14,31 +14,7 @@
         android:scaleType="fitXY" />
 
     <ImageView
-        android:id="@+id/widget_circle_birds"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="fitXY"
-        android:visibility="gone" />
-
-    <ImageView
-        android:id="@+id/widget_loose_birds"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="fitXY"
-        android:visibility="gone" />
-
-    <ImageView
         android:id="@+id/widget_figure"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="fitXY"
-        android:visibility="gone" />
-
-    <ImageView
-        android:id="@+id/widget_words"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"

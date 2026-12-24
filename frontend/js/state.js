@@ -20,6 +20,9 @@ export const state = {
   // Where the coach waits (Settings › Coach, per device): 'top' = a sparkle at the top right of every tab (default),
   // 'button' = a round button at the end of the tab bar. Neither adds coach links inside the pages.
   coachEntry: 'top',
+  // How the moving picture on Training looks (Settings › Look, per device): 'ink' = a landscape of ink (default), 'flat' = a
+  // flat landscape in colour. The names are those of components/sport-art/styles.js.
+  picture: 'ink',
 };
 
 export const THEMES = ['iris', 'calm-green', 'tide', 'peony', 'mono'];
@@ -48,6 +51,8 @@ export function setUser(user) {
 
 export function setBodyMap(kind, drawings) {
   state.bodyMap = kind === 'female' ? 'female' : 'male';
+  document.documentElement.dataset.body = state.bodyMap; // the picture on Training goes by it
+  try { localStorage.setItem(BODY_KEY, state.bodyMap); } catch { /* storage blocked */ }
   if (drawings !== undefined) setCoachDrawings(drawings);
 }
 
@@ -73,6 +78,9 @@ export function setAiProvider(provider) {
 const THEME_KEY = 'sport-app-theme';
 const COACH_ENTRY_KEY = 'sport-app-coach-entry';
 export const COACH_ENTRIES = ['top', 'button'];
+const PICTURE_KEY = 'sport-app-picture';
+export const PICTURES = ['ink', 'flat'];
+const BODY_KEY = 'sport-app-body'; // as last read, so the first picture after a start has the right body
 const MODE_KEY = 'sport-app-mode';
 const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
 
@@ -84,7 +92,11 @@ export function loadTheme() {
     if (MODES.includes(mode)) state.mode = mode;
     const entry = localStorage.getItem(COACH_ENTRY_KEY);
     if (COACH_ENTRIES.includes(entry)) state.coachEntry = entry;
+    const picture = localStorage.getItem(PICTURE_KEY);
+    if (PICTURES.includes(picture)) state.picture = picture;
+    document.documentElement.dataset.body = localStorage.getItem(BODY_KEY) ?? 'male';
   } catch { /* storage blocked */ }
+  document.documentElement.dataset.picture = state.picture;
   document.documentElement.dataset.coach = state.coachEntry;
   applyTheme();
   darkQuery?.addEventListener?.('change', () => { if (state.mode === 'auto') applyTheme(); });
@@ -102,6 +114,13 @@ export function setCoachEntry(entry) {
   state.coachEntry = entry;
   try { localStorage.setItem(COACH_ENTRY_KEY, entry); } catch { /* storage blocked */ }
   document.documentElement.dataset.coach = entry;
+}
+
+export function setPicture(picture) {
+  if (!PICTURES.includes(picture)) return;
+  state.picture = picture;
+  try { localStorage.setItem(PICTURE_KEY, picture); } catch { /* storage blocked */ }
+  document.documentElement.dataset.picture = picture;
 }
 
 // What a page offers the coach's card: { label, chips: [{ label, text } | { label, run(card) }] }. Kept per screen

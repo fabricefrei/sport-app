@@ -28,6 +28,8 @@
      --partner the bird's second feather colour (hero card, the picture on Training) */
   --sheen: #7D8904;
   --partner: #EA3C3F;
+  /* The land in the picture on Training in colour: the main colour as it is by day, by night too */
+  --art-land: #49780A;
   --warn: #9B4805;
   --warn-weak: #FEEDDB;
   --danger: #C51E21;

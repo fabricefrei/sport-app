@@ -99,12 +99,13 @@ export function chains(J) {
   return chain;
 }
 
-// A pose with every corner taken out: all its points averaged over a short part of the round.
-export function eased(pose, soft) {
+// A pose with every corner taken out: all its points averaged over a short part of the round; `which` leaves some of them as
+// they are (by name, like 'L.w' for the hand that holds something).
+export function eased(pose, soft, which = /./) {
   const N = 180; let table = null; const isPoint = (v) => Array.isArray(v) && v.length === 2 && typeof v[0] === 'number';
   const eachPoint = (at, visit, path = '') => {
     for (const [key, v] of Object.entries(at)) {
-      if (isPoint(v)) visit(path + key, v, at, key);
+      if (isPoint(v)) { if (which.test(path + key)) visit(path + key, v, at, key); }
       else if (v && typeof v === 'object' && !Array.isArray(v)) eachPoint(v, visit, `${path}${key}.`);
     }
   };
