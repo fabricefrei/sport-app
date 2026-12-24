@@ -304,7 +304,8 @@ export const api = {
   // sessions: [{ id, type, start, end }] on the phone → { ids } the app does not have yet; 409 when not connected.
   getWantedFromHealth: (sessions) => post('/integrations/health/wanted', { sessions }),
   getHealthExport: () => get('/integrations/health/export'),
-  shareWorkout: (id, share) => put(`/integrations/health/export/${id}`, { share }),
+  shareWorkout: (id, share, rule = null) => put(`/integrations/health/export/${id}`, { share, rule }),
+  setShareRule: (kind, rule) => put('/integrations/health/export/rules', { kind, rule }),
   importFromHealth: (session) => post('/integrations/health/sessions', session),
   // Access keys for the MCP server (an AI app the user runs). [{ id, name, created, lastUsed }]; a key itself is
   // returned once, by addMcpKey: { key, keys }.

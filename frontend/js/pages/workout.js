@@ -1,5 +1,6 @@
 import { api } from '../api.js';
 import { busy } from '../components/busy.js';
+import { renderShare, shareInfo } from '../components/share-workout.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
 import { $, fill, renderList } from '../utils/dom.js';
@@ -10,7 +11,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const ZONE_NAME = { 1: 'Recovery', 2: 'Endurance', 3: 'Tempo', 4: 'Threshold', 5: 'VO2max' };
 
 export async function init(root, params) {
-  const w = await api.getWorkout(params[0]);
+  const [w, share] = await Promise.all([api.getWorkout(params[0]), shareInfo(params[0])]);
   const done = w.status === 'done';
   const total = w.steps.reduce((sum, s) => sum + s.minutes, 0);
 
@@ -59,6 +60,7 @@ export async function init(root, params) {
     fill(root, { coach: actual.coach, intervalNote: actual.intervalNote ?? '' });
     $(root, '.workout__interval-note').hidden = !actual.intervalNote;
     $(root, '[data-region="by-hand"]').hidden = !w.byHand;
+    renderShare($(root, '[data-region="share"]'), share);
     $(root, '[data-action="undo-done"]').addEventListener('click', async (event) => {
       event.currentTarget.disabled = true;
       try {

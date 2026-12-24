@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { busy } from '../components/busy.js';
-import { exportMessage, exportsHere, exportSupport, exportWorkouts, startExport, stopExport } from '../components/health-export.js';
+import { exportMessage, exportsHere, exportSupport, exportWorkouts, REFUSED, startExport, stopExport } from '../components/health-export.js';
 import { connectHealth, disconnectHealth, healthConnectedHere, healthMessage, healthSupport, openHealthSettings, syncHealth } from '../components/health-sync.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
@@ -360,7 +360,7 @@ async function shareSwitch(sheet) {
   }
   const list = $(sheet, '[data-region="share-list"]');
   const showList = (workouts) => renderList(list, 'tpl-share-workout', workouts, (el, w) => {
-    fill(el, { meta: [w.day, `${w.kcal} kcal`, w.note].filter(Boolean).join(' · ') });
+    fill(el, { meta: [w.day, w.kcal ? `${w.kcal} kcal` : '', w.note].filter(Boolean).join(' · ') });
     const chip = $(el, '.chip');
     const chosen = w.state === 'on' || w.state === 'waiting';
     chip.hidden = w.state === 'recorded'; // counted there already: nothing to choose
@@ -373,11 +373,26 @@ async function shareSwitch(sheet) {
       await share();
     });
   });
+  const showRules = (rules) => {
+    $(sheet, '[data-region="share-rules"]').hidden = !rules.length;
+    renderList($(sheet, '[data-region="share-rule-list"]'), 'tpl-share-rule', rules, (el, r) => {
+      const always = r.rule === 'always';
+      fill(el, { note: r.rule ? '' : 'Asked after the next one' });
+      const button = $(el, '[role="switch"]');
+      button.setAttribute('aria-checked', String(always));
+      button.addEventListener('click', async () => {
+        button.setAttribute('aria-checked', String(!always));
+        try { await api.setShareRule(r.kind, always ? 'manual' : 'always'); } catch (error) { say(error.message); }
+        await share();
+      });
+    });
+  };
   const share = async () => {
     if (!list.childElementCount) say('Sharing …');
     try {
       const result = await exportWorkouts({ fresh: true });
       weight.hidden = !result?.needsWeight;
+      showRules(result?.rules ?? []);
       showList(result?.workouts ?? []);
       if (!result) say('');
       else say(result.needsWeight ? 'Your body weight is missing: without it there is no estimate.' : exportMessage(result));
@@ -390,12 +405,13 @@ async function shareSwitch(sheet) {
       stopExport();
       show(false);
       weight.hidden = true;
+      showRules([]);
       showList([]);
       say('');
       return;
     }
     try {
-      if (!await startExport()) { say('Sport may not write yet. Allow all it asks for: "Exercise" and "Active calories burned".'); return; }
+      if (!await startExport()) { say(REFUSED); return; }
     } catch (error) { say(error.message); return; }
     show(true);
     await share();

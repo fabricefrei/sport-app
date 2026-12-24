@@ -3,6 +3,7 @@
 // second: the tick draws itself, the numbers count up.
 import { api } from '../api.js';
 import { renderMuscleMap, setsPerMuscle, sessionLevels } from '../components/muscle-map.js';
+import { renderShare, shareInfo } from '../components/share-workout.js';
 import { showToast } from '../components/toast.js';
 import { state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
@@ -41,8 +42,8 @@ function celebrate(root) {
 
 export async function init(root, params = []) {
   const id = params[0];
-  const [session, result, log, me] = await Promise.all([api.getSession(id), api.getSessionResult(id), api.getSessionLog(id),
-    api.getMe().catch(() => null)]);
+  const [session, result, log, me, share] = await Promise.all([api.getSession(id), api.getSessionResult(id), api.getSessionLog(id),
+    api.getMe().catch(() => null), shareInfo(id)]);
   // What was really done, set by set: after a swap the muscles of the other exercise (one typed by name has no entry of
   // its own: the planned one stands in).
   const done = log.sets.map((s) => ({ id: s.done ?? s.exercise, sets: 1 }));
@@ -67,6 +68,7 @@ export async function init(root, params = []) {
   renderList($(root, '[data-region="ups"]'), 'tpl-done-up', ups);
 
   drawWorkout(root, session, log);
+  renderShare($(root, '[data-region="share"]'), share);
   if (justFinished(id)) celebrate(root);
 
   const chips = $$(root, '[data-region="feel"] .chip');

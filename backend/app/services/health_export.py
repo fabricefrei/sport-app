@@ -3,9 +3,13 @@ estimate of the active calories (js/components/health-export.js, HealthWriter.ja
 app that counts active calories.
 
 The same workout must not count twice (the owner, 2026-12-24), and a recording from a watch reaches other apps by its own
-way. So: what a device recorded is never given out, also when the recording comes in after the workout was ticked off.
-A session logged live waits until the import had its chance. One only ticked off by hand is often one the watch
-recorded, and its time is a guess: it goes out only when the user says so. The user can switch every workout on or off.
+way. So: what a device recorded is never given out, also when the recording comes in after the workout was ticked off,
+whatever the user chose. Every workout therefore waits until the import had its chance, one only ticked off by hand
+longer: the watch often recorded that one, and its time is a guess.
+
+The user decides once per kind of training (gym, stretching, each sport), asked after the first workout of that kind:
+always, or by hand. Until then nothing of the kind goes out. "Always" starts with that workout; every single workout
+can be switched on or off.
 
 Active calories are what the workout burned on top of resting, so one MET is taken off. Without a body weight there is
 no estimate, and nothing is given out.
@@ -23,6 +27,8 @@ from app.services.plan import NotFound
 DAYS = 28  # Health Connect shows the phone 30 days of other apps' numbers, which are compared before writing
 MIN_KCAL = 10
 WAIT = dt.timedelta(hours=3)  # a watch hands its recording on within this time, normally in minutes
+WAIT_BY_HAND = dt.timedelta(hours=24)  # counted from the tick; the time of the workout itself is made up
+RULES = "health_export"  # the Integration row with {"rules": {kind: {"rule": "always" | "manual", "since": time}}}
 AFTER_LAST_SET = dt.timedelta(minutes=10)  # a clock that was forgotten does not burn anything
 
 # METs of the Compendium of Physical Activities. Gym: "multiple exercises, 8-15 reps", and "squats, deadlift, slow or
@@ -37,6 +43,9 @@ MAX_MET = 15.0  # a mistyped distance is no world record
 # android.health.connect.datatypes.ExerciseSessionType, the numbers of services/health_connect.py
 TYPES = {"run": 33, "ride": 4, "swim": 49, "row": 31, "walk": 53, "hike": 21, "ski": 38}
 STRENGTH, STRETCH, OTHER_TYPE = 45, 46, 58
+# The kinds the user decides on, as the app names them
+KINDS = {"strength": "Gym sessions", "mobility": "Stretching", "run": "Runs", "ride": "Rides", "swim": "Swims",
+         "row": "Rowing", "walk": "Walks", "hike": "Hikes", "ski": "Skiing", "other": "Other workouts"}
 
 
 def active_kcal(kind: str, sport: str, hours: float, kg: float, distance_km: float | None = None,
@@ -55,6 +64,42 @@ def active_kcal(kind: str, sport: str, hours: float, kg: float, distance_km: flo
 
 def _type(kind: str, sport: str) -> int:
     return {"strength": STRENGTH, "mobility": STRETCH}.get(kind) or TYPES.get(sport, OTHER_TYPE)
+
+
+def _kind(kind: str, sport: str | None) -> str:
+    return kind if kind in ("strength", "mobility") else sport if sport in KINDS else "other"
+
+
+def _rules_row(db: Session, user: User) -> Integration | None:
+    return db.scalar(select(Integration).where(Integration.user_id == user.id, Integration.kind == RULES))
+
+
+def _by_rule(a: Activity, rule: dict[str, str] | None) -> bool:
+    return bool(rule) and rule["rule"] == "always" and a.created_at >= dt.datetime.fromisoformat(rule["since"])
+
+
+def _set_rule(db: Session, user: User, kind: str, rule: str) -> None:
+    row = _rules_row(db, user)
+    if row is None:
+        row = Integration(user_id=user.id, kind=RULES, status="ok", detail="", data={})
+        db.add(row)
+    rules = dict((row.data or {}).get("rules") or {})
+    old = rules.get(kind)
+    if old and old["rule"] == rule:
+        return
+    # What the old rule gave out stays given out: it did happen.
+    for a, sport in db.execute(_logged(user).add_columns(PlannedSession.sport)).all():
+        if _kind(a.kind, sport) == kind and _by_rule(a, old) and "share" not in a.metrics:
+            a.metrics = {**a.metrics, "share": True}
+    rules[kind] = {"rule": rule, "since": clock.now().isoformat()}
+    row.data = {**(row.data or {}), "rules": rules}
+
+
+def _logged(user: User):
+    """The workouts of the last weeks that no device recorded, with the session they belong to."""
+    return (select(Activity).outerjoin(PlannedSession, PlannedSession.id == Activity.matched_session_id)
+            .where(Activity.user_id == user.id, Activity.source == "manual",
+                   Activity.start >= clock.now() - dt.timedelta(days=DAYS)))
 
 
 def _recording(a: Activity, sport: str, end: dt.datetime, recordings: list[Activity]) -> Activity | None:
@@ -91,41 +136,56 @@ def _import_seen(db: Session, user: User) -> dt.datetime | None:
     return dt.datetime.fromisoformat(last) if last else None
 
 
-def choose(db: Session, user: User, activity_id: int, share: bool) -> dict[str, Any]:
+def choose(db: Session, user: User, activity_id: int, share: bool, rule: str | None = None) -> dict[str, Any]:
+    """Switch one workout on or off; with `rule` also say what holds for this kind of training from now on."""
     a = db.get(Activity, activity_id)
     if a is None or a.user_id != user.id or a.source != "manual":
         raise NotFound(str(activity_id))
+    if rule:
+        planned = db.get(PlannedSession, a.matched_session_id) if a.matched_session_id else None
+        _set_rule(db, user, _kind(a.kind, planned.sport if planned else ""), rule)
     a.metrics = {**a.metrics, "share": share}
+    db.commit()
+    return view(db, user)
+
+
+def set_rule(db: Session, user: User, kind: str, rule: str) -> dict[str, Any]:
+    if kind not in KINDS:
+        raise NotFound(kind)
+    _set_rule(db, user, kind, rule)
     db.commit()
     return view(db, user)
 
 
 def view(db: Session, user: User) -> dict[str, Any]:
     """`items` is everything Health Connect should hold from this app since `since`: what is missing there is written,
-    what is not in the list any more is taken out. `workouts` is the list the user chooses from, newest first."""
+    what is not in the list any more is taken out. `workouts` is the list the user chooses from, newest first; without
+    a body weight they carry no kcal and nothing is given out. `rules` are the kinds of training decided on or done
+    lately, `rule` null until the user was asked."""
     now = clock.now()
     since = now - dt.timedelta(days=DAYS)
-    out: dict[str, Any] = {"since": since.isoformat(), "needsWeight": body_weight.latest(db, user) is None,
-                           "items": [], "workouts": []}
-    if out["needsWeight"]:
-        return out
+    weighed = body_weight.latest(db, user) is not None
+    out: dict[str, Any] = {"since": since.isoformat(), "needsWeight": not weighed, "items": [], "workouts": []}
+    row = _rules_row(db, user)
+    rules = (row.data or {}).get("rules") or {} if row else {}
     rows = db.execute(
-        select(Activity, PlannedSession.sport, SessionResult.feel)
-        .outerjoin(PlannedSession, PlannedSession.id == Activity.matched_session_id)
+        _logged(user).add_columns(PlannedSession.sport, PlannedSession.slug, SessionResult.feel)
         .outerjoin(SessionResult, SessionResult.session_id == PlannedSession.id)
-        .where(Activity.user_id == user.id, Activity.source == "manual", Activity.start >= since)
         .order_by(Activity.start, Activity.id)).all()
     recordings = list(db.scalars(select(Activity).where(
         Activity.user_id == user.id, Activity.source.in_(garmin_sync.RECORDED),
         Activity.start >= since - dt.timedelta(days=8)).order_by(Activity.start)))
     last_sets = dict(db.execute(
         select(SetLog.session_id, func.max(SetLog.done_at)).where(
-            SetLog.user_id == user.id, SetLog.session_id.in_([a.matched_session_id for a, _, _ in rows]))
+            SetLog.user_id == user.id, SetLog.session_id.in_([a.matched_session_id for a, *_ in rows]))
         .group_by(SetLog.session_id)).all())
     seen = _import_seen(db, user)
     before = since
-    for a, sport, feel in rows:
+    kinds = set(rules)
+    for a, sport, session, feel in rows:
         sport = sport or ""
+        kind = _kind(a.kind, sport)
+        rule = rules.get(kind)
         by_hand = bool(a.metrics.get("by_hand"))
         length = dt.timedelta(seconds=a.metrics.get("duration_s") or a.minutes * 60)
         start, end = a.start, a.start + length
@@ -136,31 +196,36 @@ def view(db: Session, user: User) -> dict[str, Any]:
         last = last_sets.get(a.matched_session_id)
         if a.kind == "strength" and last is not None and last > start:
             end = min(end, last + AFTER_LAST_SET)
-        kg = body_weight.on(db, user, clock.local(start).date())
-        kcal = active_kcal(a.kind, sport, (end - start).total_seconds() / 3600, kg, a.distance_km,
-                           feel or a.metrics.get("feel"))
-        if kcal < MIN_KCAL:
+        kcal = active_kcal(a.kind, sport, (end - start).total_seconds() / 3600,
+                           body_weight.on(db, user, clock.local(start).date()), a.distance_km,
+                           feel or a.metrics.get("feel")) if weighed else None
+        if kcal is not None and kcal < MIN_KCAL:
             continue
-        chosen = a.metrics.get("share")
+        kinds.add(kind)
+        ready = a.created_at + WAIT_BY_HAND if by_hand else end + WAIT
         note = ""
         if recording is not None or deleted:
             state = "recorded"
             note = f"Recorded by {activities.source_text(recording)}" if recording else "Recorded by a device"
-        elif not (chosen if chosen is not None else not by_hand):
+        elif not a.metrics.get("share", _by_rule(a, rule)):
             state = "off"
-            note = "Ticked off by hand" if by_hand and chosen is None else ""
-        elif chosen is None and (now < end + WAIT or seen is None or seen < end + WAIT):
+        elif now < ready:
             state, note = "waiting", "Waits for a recording from your watch first"
+        elif seen is None or seen < ready:
+            state, note = "waiting", "Waits for the next Garmin import"
         else:
             state = "on"
         name = f"sport-{a.id}"
         out["workouts"].insert(0, {"id": a.id, "name": name, "title": a.title, "kcal": kcal, "state": state, "note": note,
-                                   "day": fmt.day_month(clock.local(a.start).date())})
-        if state != "on":
+                                   "day": fmt.day_month(clock.local(a.start).date()), "session": session,
+                                   "kind": KINDS[kind], "rule": rule["rule"] if rule else None})
+        if state != "on" or kcal is None:
             continue
         if by_hand and start < before and before + length <= now:  # ticked off later, all of them stand at 18:00
             start, end = before, before + length
         before = max(before, end)
         out["items"].append({"id": name, "type": _type(a.kind, sport), "title": a.title, "start": start.isoformat(),
                              "end": end.isoformat(), "kcal": kcal, "byHand": by_hand})
+    out["rules"] = [{"kind": k, "label": label, "rule": rules[k]["rule"] if k in rules else None}
+                    for k, label in KINDS.items() if k in kinds]
     return out

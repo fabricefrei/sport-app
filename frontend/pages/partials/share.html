@@ -1,0 +1,22 @@
+<!-- Sharing a finished workout with Health Connect (components/share-workout.js): the question after the first workout
+     of a kind, afterwards one row with a switch. -->
+<template id="tpl-share-ask">
+  <div class="card share">
+    <p class="share__question" data-field="question"></p>
+    <div class="row share__answers">
+      <button class="btn btn--small" type="button" data-answer="always">Always</button>
+      <button class="btn btn--small" type="button" data-answer="once">Only this one</button>
+      <button class="btn btn--small" type="button" data-answer="no">No</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-share-row">
+  <div class="card share">
+    <button class="switch-row" type="button" role="switch">
+      <span class="switch-row__text"><span>Share with Health Connect</span><small data-field="note"></small></span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+    <a class="btn btn--small" href="#/progress/body" data-region="weight" hidden>Add body weight</a>
+  </div>
+</template>
