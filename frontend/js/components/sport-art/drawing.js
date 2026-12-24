@@ -65,6 +65,24 @@ export function even(line, n) {
   return out;
 }
 
+// The same line with every turn rounded: each point is the soft average of its neighbours within about `by`, the ends stay.
+// The points of the line have to be equally far from each other.
+export function rounder(line, by) {
+  const last = line.length - 1; const step = Math.hypot(line[1][0] - line[0][0], line[1][1] - line[0][1]) || 1;
+  const reach = Math.min(last, Math.ceil((by * 2.6) / step)); if (!reach) return line;
+  const weights = Array.from({ length: reach + 1 }, (_, j) => Math.exp(-0.5 * ((j * step) / by) ** 2));
+  // Beyond an end the line goes on as its own mirror image, turned around the end.
+  const at = (i) => (i < 0 ? mid(line[-i], line[0], 2) : i > last ? mid(line[2 * last - i], line[last], 2) : line[i]);
+  return line.map((q, i) => {
+    let [x, y, sum] = [q[0], q[1], 1];
+    for (let j = 1; j <= reach; j += 1) {
+      const [a, b] = [at(i - j), at(i + j)]; const v = weights[j];
+      x += v * (a[0] + b[0]); y += v * (a[1] + b[1]); sum += 2 * v;
+    }
+    return [x / sum, y / sum];
+  });
+}
+
 // The line beside a line: `width(u)` away from it, u from 0 at its start to 1 at its end.
 export function beside(line, width) {
   const last = line.length - 1;
@@ -89,6 +107,16 @@ export function rounded(c, points) {
   c.moveTo(...points[0]);
   for (let i = 1; i < points.length - 1; i += 1) c.quadraticCurveTo(...points[i], ...mid(points[i], points[i + 1], 0.5));
   c.lineTo(...points[points.length - 1]);
+}
+// Everything a round brush covers on its way along a line, `width(i)` = its radius at point i: round on the outside of every
+// turn, however sharp, and without a notch on the inside. Added to the path, all parts the same way round.
+export function covered(c, line, width) {
+  for (let i = 0; i < line.length - 1; i += 1) {
+    const [[x0, y0], [x1, y1]] = [line[i], line[i + 1]]; const [r0, r1] = [width(i), width(i + 1)];
+    const d = Math.hypot(x1 - x0, y1 - y0) || 1; const [nx, ny] = [(y0 - y1) / d, (x1 - x0) / d];
+    c.moveTo(x0 + r0, y0); c.arc(x0, y0, r0, 0, TAU);
+    c.moveTo(x0 - nx * r0, y0 - ny * r0); c.lineTo(x1 - nx * r1, y1 - ny * r1); c.lineTo(x1 + nx * r1, y1 + ny * r1); c.lineTo(x0 + nx * r0, y0 + ny * r0); c.closePath();
+  }
 }
 // A closed shape with every corner rounded, always the same way round, so that two of them never cut a hole.
 export function blob(c, shape) {
