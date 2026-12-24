@@ -49,11 +49,21 @@ Open that link on the phone, install it (Android asks once to allow installs fro
 **Sport** and type the server address. Tailscale must be on, as for the web app. The build can also be
 started by hand: Actions › Android app › Run workflow.
 
-## Signing key (optional)
+## Signing key
 
-Without a key, every build is signed with a new throwaway key, and Android only installs a newer build
-after the old app was uninstalled (you then type the address and sign in again). The shell rarely changes,
-so this is usually fine. For updates in place, make one key and store it as two repository secrets:
+Android installs a newer build over the old app only when both are signed with the same key. The key lives in two
+repository secrets, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` (Settings › Secrets and variables ›
+Actions). Without them nothing is released from `main`; builds of pull requests and on your own computer get a throwaway
+key. Changing from one key to another needs an uninstall first, once (you then type the address and sign in again).
+
+On Windows, `scripts/make-android-key.ps1` makes the key (nothing to install) and copies each name and value for the
+secrets page. In PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/fabricefrei/sport-app/main/scripts/make-android-key.ps1 | iex
+```
+
+Elsewhere, with a JDK:
 
 ```sh
 keytool -genkeypair -keystore sportapp.jks -alias sportapp -keyalg RSA -keysize 4096 -validity 10000 \
@@ -61,9 +71,8 @@ keytool -genkeypair -keystore sportapp.jks -alias sportapp -keyalg RSA -keysize 
 base64 -w0 sportapp.jks   # the value of ANDROID_KEYSTORE_BASE64
 ```
 
-Settings › Secrets and variables › Actions: `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`.
-Keep `sportapp.jks` safe and out of the repo (`*.jks` is git-ignored); a build with another key cannot
-update the installed app.
+Keep the key file and its password safe and out of the repo (`*.jks`, `*.keystore` and `*.p12` are git-ignored):
+GitHub never shows a secret again, and a build with another key cannot update the installed app.
 
 ## Building locally
 

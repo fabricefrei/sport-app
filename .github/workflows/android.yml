@@ -32,11 +32,29 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
-      - name: Release key (optional, see android/README.md)
+      # An APK with a throwaway key could not be installed over the one on the phone
+      - name: No release without the key
+        if: env.KEYSTORE_BASE64 == '' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          echo "::error::The secret ANDROID_KEYSTORE_BASE64 is missing, see android/README.md"
+          exit 1
+
+      - name: Release key (see android/README.md)
         if: env.KEYSTORE_BASE64 != ''
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/sportapp.jks"
-          echo "SPORTAPP_KEYSTORE=$RUNNER_TEMP/sportapp.jks" >> "$GITHUB_ENV"
+          key="$RUNNER_TEMP/sportapp.jks"
+          fail() { echo "::error::$1"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -di > "$key" || true
+          # A key file is some thousand bytes; a name or the password pasted here is far shorter
+          [ "$(stat -c %s "$key")" -gt 1000 ] || fail "The value of ANDROID_KEYSTORE_BASE64 is not a key file"
+          [ -n "$SPORTAPP_KEYSTORE_PASSWORD" ] || fail "The secret ANDROID_KEYSTORE_PASSWORD is missing"
+          keytool -list -v -keystore "$key" -storepass:env SPORTAPP_KEYSTORE_PASSWORD > "$RUNNER_TEMP/key.txt" \
+            || fail "The value of ANDROID_KEYSTORE_PASSWORD does not open the key file"
+          # A key made on Windows has a generated name, so ask the file for it
+          alias=$(sed -n 's/^Alias name: //p' "$RUNNER_TEMP/key.txt" | head -n 1)
+          echo "::notice::Signing key found, certificate SHA256 $(sed -n 's/.*SHA256: //p' "$RUNNER_TEMP/key.txt" | head -n 1)"
+          echo "SPORTAPP_KEYSTORE=$key" >> "$GITHUB_ENV"
+          echo "SPORTAPP_KEY_ALIAS=$alias" >> "$GITHUB_ENV"
 
       - name: Build
         working-directory: android
