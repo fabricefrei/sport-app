@@ -3,6 +3,8 @@ is named (services/short_week.py; fake provider, no network)."""
 import datetime as dt
 import json
 
+import pytest
+
 from tests.ai.conftest import call
 from tests.test_planning import STRETCH, ex, fresh, good, gym, monday, prog, run, sessions, setup, use, week  # noqa: F401
 from tests.test_training_rules import ride
@@ -139,6 +141,29 @@ def test_a_lost_workout_moves_to_a_free_day_and_stays_there_when_refilled(fresh,
     monkeypatch.setattr(clock, "today", lambda: monday + dt.timedelta(days=3))
     fresh.post("/api/plan/generate", json={})  # filled again after the day off
     assert plan_of(fresh) == got
+    assert plan_of(fresh, 1)["wed"] == [("strength", "Legs")] and plan_of(fresh, 1)["fri"] == []
+
+
+@pytest.mark.parametrize("by", ["editor", "coach"])
+def test_changing_the_program_after_the_day_off_keeps_the_moved_workout(fresh, use, monday, monkeypatch, by):
+    from app.services import clock
+    every_day(fresh)
+    wanted = week(monday, mon=[gym("Upper body", UPPER)], tue=[ride(60)], wed=[gym("Legs", LEGS)], thu=[ride(60)], sat=[STRETCH])
+    plan(fresh, use, with_limits(wanted, **off(monday, 2)))
+    made_on(monday)
+    before = plan_of(fresh)
+    assert before["fri"] == [("strength", "Legs")]
+    monkeypatch.setattr(clock, "today", lambda: monday + dt.timedelta(days=3))
+    for _ in range(2):  # a change of the changed program too
+        if by == "editor":
+            draft = fresh.get("/api/program/draft").json()["program"]
+            r = fresh.put("/api/program", json={k: draft[k] for k in ("name", "weeks", "goals", "workouts")})
+            assert r.status_code == 200, r.text
+        else:  # the coach only hears of days off still to come, so its program does not name Wednesday
+            use([[call("propose_program", prog(wanted, confirm=False))], "Here."])
+            fresh.post("/api/coach/messages", json={"text": "Write it again"})
+            assert fresh.post("/api/coach/proposal/confirm", json={"apply": True}).json()["ok"]
+        assert plan_of(fresh) == before
     assert plan_of(fresh, 1)["wed"] == [("strength", "Legs")] and plan_of(fresh, 1)["fri"] == []
 
 
