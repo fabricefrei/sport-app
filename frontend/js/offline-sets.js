@@ -1,12 +1,11 @@
 // Sets are kept on the phone until the server has them, so a gym without reception loses nothing (owner's pick of
 // 2026-12-22). A tick is written down here first and then sent; without a connection it waits and is sent again on its
-// own. The running session is also kept as a copy, so it can be opened again without a connection. Logging a set twice
+// own. The session itself opens from the copy on the phone (js/phone-copy.js). Logging a set twice
 // is harmless on the server: the last value counts.
 import { api } from './api.js';
 import { showToast } from './components/toast.js';
 
 const QUEUE = 'sport-app-set-queue';
-const COPIES = 'sport-app-session-copy';
 const RETRY_MS = 8000;
 const LEFT_FOR = 12000; // a request that hangs this long counts as no connection
 
@@ -67,10 +66,8 @@ async function send() {
     if (!key) break;
     try {
       const signal = AbortSignal.timeout(LEFT_FOR);
-      const log = item.value
-        ? await api.logSet(item.session, { exercise: item.exercise, set: item.set, ...item.value }, signal)
-        : await api.deleteSet(item.session, item.exercise, item.set, signal);
-      if (log?.sets) putCopy(item.session, 'log', log);
+      if (item.value) await api.logSet(item.session, { exercise: item.exercise, set: item.set, ...item.value }, signal);
+      else await api.deleteSet(item.session, item.exercise, item.set, signal);
     } catch (error) {
       if (isOffline(error) || error?.status === 401) {
         trouble = true;
@@ -101,34 +98,15 @@ export function withWaiting(session, log) {
   return { ...log, sets: [...rest, ...mine.filter((x) => x.value).map((x) => ({ exercise: x.exercise, set: x.set, ...x.value }))] };
 }
 
-// Loads something of the running session and keeps a copy; without a connection the copy answers.
-export async function withCopy(session, name, load) {
-  try {
-    const fresh = await load();
-    putCopy(session, name, fresh);
-    return fresh;
-  } catch (error) {
-    const copy = read(COPIES);
-    if (isOffline(error) && copy.of === session && copy[name]) return copy[name];
-    throw error;
-  }
-}
-
-function putCopy(session, name, value) {
-  const copy = read(COPIES);
-  try { write(COPIES, { ...(copy.of === session ? copy : { of: session }), [name]: value }); } catch { /* storage is full */ }
-}
-
-export function dropCopy() { localStorage.removeItem(COPIES); }
-
 // Someone else signs in on this phone: nothing of the person before may reach their account.
 export function setsBelongTo(username) {
   const owner = localStorage.getItem(`${QUEUE}-owner`);
-  if (owner !== null && owner !== username) { write(QUEUE, {}); dropCopy(); }
+  if (owner !== null && owner !== username) write(QUEUE, {});
   localStorage.setItem(`${QUEUE}-owner`, username);
 }
 
 export function initOfflineSets() {
+  localStorage.removeItem('sport-app-session-copy'); // before 2026-12-24
   window.addEventListener('online', sendSets);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Object.keys(read(QUEUE)).length) sendSets(); });
   if (Object.keys(read(QUEUE)).length) sendSets();

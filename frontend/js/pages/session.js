@@ -2,7 +2,7 @@ import { api, ApiError } from '../api.js';
 import { state } from '../state.js';
 import { replaceWith } from '../router.js';
 import { startActive, saveTicked, clearActive, elapsed, getActive, resumeActive, saveEnd } from '../active-session.js';
-import { dropCopy, dropSets, isOffline, lastSetAt, sendSets, waiting, withCopy } from '../offline-sets.js';
+import { dropSets, isOffline, lastSetAt, sendSets, waiting } from '../offline-sets.js';
 import { pickExercise, entryFor, planBody } from '../components/exercise-picker.js';
 import { renderGymList } from '../components/gym-list.js';
 import { resumeRest, stopRest } from '../components/rest-timer.js';
@@ -21,9 +21,9 @@ let writes = Promise.resolve();
 const enqueue = (task) => { writes = writes.then(task, task); return writes; };
 
 export async function init(root, params) {
-  const session = await withCopy(params[0], 'session', () => api.getSession(params[0])).catch((error) => {
+  const session = await api.getSession(params[0]).catch((error) => {
     // A new plan took its place: nothing to resume any more.
-    if (error.status === 404 && getActive()?.id === params[0]) { clearActive(); dropCopy(); dropSets(params[0]); }
+    if (error.status === 404 && getActive()?.id === params[0]) { clearActive(); dropSets(params[0]); }
     throw error;
   });
   // `#/session/<id>/fix`: a finished gym session opened from its summary to correct the logged sets
@@ -44,11 +44,10 @@ export async function init(root, params) {
     try {
       const fresh = await enqueue(() => api.editSession(session.id, planBody(session.exercises)));
       session.exercises = fresh.exercises;
-      await withCopy(session.id, 'session', () => ({ ...session, exercises: fresh.exercises }));
       return true;
     } catch (error) {
       showToast(error.message || 'Could not save the change.');
-      session.exercises = (await withCopy(session.id, 'session', () => api.getSession(session.id))).exercises; // show what is saved
+      session.exercises = (await api.getSession(session.id)).exercises; // show what is saved
       return false;
     }
   };
@@ -124,7 +123,6 @@ export async function init(root, params) {
     const discard = setTimeout(() => {
       if (undone) return;
       dropSets(session.id);
-      dropCopy();
       enqueue(() => api.stopSession(session.id)).catch(() => { /* already finished or gone */ });
     }, 6500);
     showToast('Session stopped. Nothing was recorded.', {
@@ -153,7 +151,6 @@ export async function init(root, params) {
     session.gym = fresh.gym;
     // what to do instead depends on the gym; the sets and weights in view stay as they are
     session.exercises.forEach((x) => { x.swaps = fresh.exercises.find((f) => f.id === x.id)?.swaps ?? x.swaps; });
-    withCopy(session.id, 'session', async () => session);
     const lacks = session.exercises.filter((x) => gym.missing.includes(x.equipment)).map((x) => x.name);
     showToast(lacks.length ? `Not possible at ${gym.name}: ${lacks.join(', ')}. Swap ${lacks.length > 1 ? 'them' : 'it'}.` : `Training at ${gym.name} today.`);
   });
@@ -180,7 +177,6 @@ export async function init(root, params) {
     clearInterval(timerHandle);
     stopRest();
     clearActive();
-    dropCopy();
     buzz(260);
     if (isGym) sessionStorage.setItem('sport-app-just-finished', session.id); // its summary plays once
     showToast(state.aiMode === 'manual' ? 'Session saved. Set next week’s weights in the plan when you like.' : 'Session saved. The coach sets next week’s weights from what you logged.');
@@ -212,7 +208,7 @@ function watchConnection(root) {
 
 // Gym picker: the user's gyms, the session's own gym preselected. Missing equipment feeds the swap sheet.
 async function setupGymSelect(root, session) {
-  const gyms = await withCopy(session.id, 'gyms', api.getGyms);
+  const gyms = await api.getGyms();
   const select = $(root, '#gym-select');
   select.replaceChildren(...gyms.map((g) => new Option(g.name, g.id)));
   select.value = (gyms.find((g) => g.name === session.gym) ?? gyms.find((g) => g.active) ?? gyms[0])?.id ?? '';

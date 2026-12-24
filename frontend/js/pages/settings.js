@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { forgetCopies } from '../phone-copy.js';
 import { busy } from '../components/busy.js';
 import { exportMessage, exportsHere, exportSupport, exportWorkouts, REFUSED, startExport, stopExport } from '../components/health-export.js';
 import { connectHealth, disconnectHealth, healthConnectedHere, healthMessage, healthSupport, openHealthSettings, syncHealth } from '../components/health-sync.js';
@@ -163,6 +164,7 @@ export async function init(root, params = []) {
     button.disabled = true;
     try {
       await api.clearMyData(password);
+      await forgetCopies();
     } catch (error) {
       button.disabled = false;
       showToast(error.status === 403 ? 'That password is not right. Nothing was deleted.' : (error.message || 'Could not delete. Try again.'));
@@ -176,7 +178,8 @@ export async function init(root, params = []) {
 
   $(root, '[data-action="sign-out"]').addEventListener('click', async (event) => {
     event.preventDefault();
-    await api.logout();
+    try { await api.logout(); } catch (error) { showToast(error.message); return; }
+    await forgetCopies();
     location.hash = '#/login';
   });
 }

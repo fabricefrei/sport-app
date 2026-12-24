@@ -1,7 +1,9 @@
 import { state } from './state.js';
-import { ApiError, forgetAnswers, noteAnswers, sameAnswers } from './api.js';
+import { ApiError, forgetAnswers, noteAnswers, sameAnswers, sameAsCopies } from './api.js';
 import { askForBehind, askForLinks } from './ahead.js';
 import { getActive } from './active-session.js';
+import { isDown } from './connection.js';
+import { showAsOf } from './components/offline-note.js';
 import { updateMiniSession } from './components/mini-session.js';
 import { openCoach } from './components/coach-card.js';
 import { selectTab } from './components/tab-bar.js';
@@ -215,14 +217,20 @@ const busyTyping = (view) => view.contains(document.activeElement) && document.a
 // What a screen shows besides the server's answers.
 const circumstances = () => [new Date().toDateString(), getActive()?.id, state.aiMode, state.bodyMap, state.coachDrawings].join();
 // A screen that comes back is only built again when the server says something else than when it was built.
-const unchanged = async (view) => Boolean(view.answers) && view.madeIn === circumstances() && await sameAnswers(view.answers).catch(() => false);
+async function unchanged(view) {
+  if (!view.answers || view.madeIn !== circumstances() || !await sameAnswers(view.answers).catch(() => false)) return false;
+  if (!isDown()) Object.assign(view, { copies: [], asOf: Date.now() });
+  return true;
+}
 
-// `first`: nothing of this screen is in view yet, so it may show what it has and fill in the rest.
+// `first`: nothing of this screen is in view yet, so it may show what it has and fill in the rest. A tab then starts with
+// the copy on the phone; `copies` are the answers that came from there and `asOf` is when the oldest of them was given.
 async function buildInto(view, name, params, { first = false } = {}) {
   const module = await import(`./pages/${name}.js`);
   try {
     view.madeIn = circumstances();
-    view.answers = (await noteAnswers(() => module.init(view, params, { first }))).answers;
+    const { answers, copies } = await noteAnswers(() => module.init(view, params, { first }), { eager: first && isTabPage(name, params) });
+    Object.assign(view, { answers, copies, asOf: Math.min(Date.now(), ...copies.map((x) => x.at)) });
   } catch (error) {
     if (error?.status === 401) return false; // api.js already sent the user to the sign-in screen
     throw error;
@@ -232,7 +240,35 @@ async function buildInto(view, name, params, { first = false } = {}) {
 
 let shownKey = ''; // the screen in view, once it is built
 
+// A screen built from the copy on the phone is built again once the server says something else, and so is the one in view
+// when the connection is back. Never one with something unsaved or open, and where things are changed only untouched.
+const HOLDS_WORK = new Set(['session', 'program-edit', 'setup', 'login']);
+const IS_CHANGED = new Set(['preview', 'workout', 'gyms', 'settings', 'accounts', 'sample-plan', 'exercises']);
+let touched = false;
+function mayBeReplaced() {
+  const name = shownKey.split('/')[0];
+  const view = document.getElementById('view');
+  return Boolean(shownKey) && !HOLDS_WORK.has(name) && !(IS_CHANGED.has(name) && touched) && !busyTyping(view)
+    && !document.documentElement.classList.contains('has-coach') && !document.querySelector('.sheet-backdrop');
+}
+async function putRight(view) {
+  if (!view.copies?.length) return;
+  const { copies } = view;
+  const same = await sameAsCopies(copies, view.answers);
+  if (view.id !== 'view' || view.copies !== copies || same === null) return;
+  if (same) { Object.assign(view, { copies: [], asOf: Date.now() }); showAsOf(view.asOf); } else if (mayBeReplaced()) render(AGAIN);
+}
+async function connectionChanged() {
+  if (isDown()) return;
+  forgetAnswers();
+  const view = document.getElementById('view');
+  if (mayBeReplaced() && !await unchanged(view) && view.id === 'view' && mayBeReplaced()) render(AGAIN);
+}
+
+const AGAIN = { again: true };
+
 async function render(event) {
+  const again = event === AGAIN; // the screen in view, from the answers that just came
   let { name, params } = parseHash();
   // The coach is a card, not a screen: #/coach/... (links from other screens) opens it over the page you were on.
   let coachParams = null;
@@ -251,9 +287,10 @@ async function render(event) {
     if (coachParams) openCoach(coachParams, { behind });
     return;
   }
-  if (!event?.isTrusted) forgetAnswers(); // asked for a fresh screen, not for another one
+  if (!event?.isTrusted && !again) forgetAnswers(); // asked for a fresh screen, not for another one
   const id = (renderId += 1);
   shownKey = '';
+  if (!again) touched = false;
   const shell = document.getElementById('shell');
   document.querySelectorAll('.view-ghost').forEach((el) => el.remove());
   document.querySelectorAll('.view--pending').forEach((el) => el.remove()); // an older build or a background one
@@ -317,6 +354,9 @@ async function render(event) {
   // The screen is there and nothing moves: ask for what comes next.
   const standsStill = () => {
     shownKey = key;
+    const inView = document.getElementById('view');
+    showAsOf(route.bare ? null : inView.asOf, name);
+    putRight(inView);
     if (KEPT.has(name)) tended = true;
     const still = () => id === renderId;
     settled().then(() => {
@@ -327,11 +367,12 @@ async function render(event) {
     });
   };
 
-  if (KEPT.has(name) || (kept.has(key) && way === 'back')) {
+  if (KEPT.has(name) || (kept.has(key) && way === 'back') || again) {
     const waiting = kept.get(key);
     const old = waiting && isCurrent(waiting) ? waiting : null;
     const outdated = old ? null : waiting; // its place on the page and what was open go to the fresh copy
     const onScreen = document.getElementById('view').dataset.key === key; // a refresh of the screen in view
+    const asked = onScreen && !event?.isTrusted && !again; // someone wants to know what is new
     kept.delete(key);
     if (old) {
       const left = showView(old);
@@ -367,9 +408,9 @@ async function render(event) {
       report(error);
       // This tab is in view as it was before: better than a page that says it did not load.
       const inView = document.getElementById('view');
-      if (inView !== next && inView.dataset.key === key) {
+      if (inView !== next && inView.dataset.key === key && error?.status !== 404) {
         next.remove();
-        if (isOffline(error)) showToast(inView.changes === FAILED ? 'Still no connection.' : 'No connection. You see what was loaded before.');
+        if (isOffline(error) && !again) showToast(inView.changes === FAILED ? 'Still no connection.' : 'No connection. You see what was loaded before.');
         shownKey = key;
         return;
       }
@@ -383,6 +424,7 @@ async function render(event) {
     if (id !== renderId || !ok) return;
     if (shown) await settled(); // not in the middle of the way in
     if (id !== renderId) { next.remove(); return; }
+    if (asked && isDown()) showToast('No connection. You see what was loaded before.');
     const inView = document.getElementById('view');
     if (inView !== next && inView.dataset.key === key) {
       if (!busyTyping(inView)) carryOver(inView, next);
@@ -390,7 +432,7 @@ async function render(event) {
       // Nothing new: the screen stays as it is.
       if (busyTyping(inView) || sameContent(next, inView)) {
         next.remove();
-        if (!busyTyping(inView)) Object.assign(inView, { changes: next.changes, answers: next.answers, madeIn: next.madeIn });
+        if (!busyTyping(inView)) Object.assign(inView, { changes: next.changes, answers: next.answers, madeIn: next.madeIn, copies: next.copies, asOf: next.asOf });
         standsStill();
         return;
       }
@@ -504,6 +546,8 @@ export function startRouter() {
   // on screen is swapped in place without scrolling.
   window.addEventListener('sport:refresh', () => { noteChange(); render(); });
   window.addEventListener('sport:changed', noteChange);
+  window.addEventListener('sport:connection', connectionChanged);
+  ['pointerdown', 'keydown'].forEach((what) => window.addEventListener(what, () => { touched = true; }, { capture: true, passive: true }));
   render();
 }
 
