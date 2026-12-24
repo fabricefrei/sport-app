@@ -102,11 +102,10 @@ abstract class SportWidget extends AppWidgetProvider {
                 : "dark".equals(mode);
         float area = 0;
         for (SizeF size : sizes) area += size.getWidth() * size.getHeight();
-        // Android refuses a widget whose pictures take more than one and a half screens of memory. These stay below one: the
-        // picture itself, and a third more for the words on top of it (TodayWidget).
+        // Android refuses a widget whose pictures take more than one and a half screens of memory. These stay below one.
         DisplayMetrics screen = context.getResources().getDisplayMetrics();
         float scale = Math.min(screen.density, (float) Math.sqrt(
-                (float) screen.widthPixels * screen.heightPixels / (area * 1.33f * (both ? 2 : 1))));
+                (float) screen.widthPixels * screen.heightPixels / (area * (both ? 2 : 1))));
         Paint paint = new Paint() {
             @Override
             public float scale() {

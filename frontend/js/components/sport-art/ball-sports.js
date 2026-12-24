@@ -1,7 +1,7 @@
 // The ball sports of the picture on Training: each a movement (score.js) with its ball and what hits it (gear.js).
 import { TAU, clamp, ease, faint, flat, frac, from, mid, rad, straight, thick } from './drawing.js';
 import { FORE, G, UPPER, armTo, dressed, flowing, moved } from './score.js';
-import { OUT, ball, inHand, lazily, momentOf, palm, racket, trip } from './gear.js';
+import { OUT, ball, flown, inHand, lazily, momentOf, palm, racket, trip } from './gear.js';
 import { runningWith } from './sports.js';
 
 // ---- kicked and thrown
@@ -20,7 +20,7 @@ const kicked = lazily(() => { // the ball rolls in, waits, and leaves the foot
 const football = dressed(kicking, (J, t) => ({ before: (c, s) => ball(c, s, kicked(t), 5.2) }));
 
 // A jump shot: the ball goes up with both hands, leaves at the highest point and flies in a high arc.
-const shooting = moved([
+export const shooting = moved([
   [0, [-2, -55], 8, [8, G], [-8, G], [38, 96], [34, 92]],
   [20, [-4, -46], 16, [8, G], [-8, G], [34, 108], [30, 104]],
   [42, [0, -66], 0, [5, -13], [-6, -14], [128, 196], [122, 186]],
@@ -28,7 +28,7 @@ const shooting = moved([
   [72, [1, -58], 3, [7, G], [-7, -6], [150, 132], [118, 112]],
   [86, [-1, -54], 7, [8, G], [-8, G], [70, 90], [60, 84]],
 ], { reach: [18, 15] });
-const inBothHands = (J) => mid(palm(J.N, 5.5), palm(J.F, 5.5), 0.35);
+export const inBothHands = (J) => mid(palm(J.N, 5.5), palm(J.F, 5.5), 0.35);
 const shot = lazily(() => trip([[53, ...inBothHands(shooting(0.53))], [75, OUT, -104, 24], [82, OUT, -70], [104, ...inBothHands(shooting(0.04)), 8]]));
 const basketball = dressed(shooting, (J, t) => ({
   grip: [1, 1], before: (c, s) => ball(c, s, t > 0.04 && t < 0.53 ? inBothHands(J) : shot(t), 6.2),
@@ -42,11 +42,11 @@ const smashing = moved([
   [74, [3, -60], 14, [10, -7], [-6, -9], [82, 66], [22, 18]],
   [84, [1, -51], 12, [10, G], [-8, G], [32, 58], [16, 46]],
 ], { reach: [17, 15] });
-const smashed = lazily(() => { const [x, y] = palm(smashing(0.56).N, 8); return trip([[18, OUT, -62], [56, x + 1, y, 30], [71, OUT, -26]]); });
+const smashed = lazily(() => { const [x, y] = palm(smashing(0.56).N, 8); return flown(4.6, [[36, OUT, -92], [56, x + 1, y], [65, OUT, -84]]); });
 const volleyball = dressed(smashing, (J, t) => ({ grip: [3, 5], before: (c, s) => ball(c, s, smashed(t), 5.2) }));
 
 // Handball: a long step, a jump, the ball far behind the head and over the shoulder.
-const throwing = moved([
+export const throwing = moved([
   [0, [-9, -56], 8, [16, -6], [-22, -7], [20, 60], [40, 70]],
   [22, [-3, -54], 5, [12, G], [-22, -13], [104, 188], [82, 96]],
   [42, [1, -70], -9, [-14, -28], [8, -32], [196, 262], [98, 104]],
@@ -76,7 +76,7 @@ const forehand = moved([
   [74, [6, -56], 9, [20, G], [-13, -8], [140, 196], [-20, -44]],
   [90, [1, -56], 6, [15, G], [-15, G], [58, 96], [22, 38]],
 ], { reach: [19, 16] });
-const returned = lazily(() => { const [x, y] = inHand(forehand(0.58), 21).tip; return trip([[26, OUT, y - 22], [58, x + 2, y, 14], [72, OUT, y - 30, 5]]); });
+const returned = lazily(() => { const [x, y] = inHand(forehand(0.58), 21).tip; return flown(4.2, [[43, OUT, y - 4], [58, x + 2, y], [70, OUT, y - 10]]); });
 const tennis = dressed(forehand, (J, t) => ({ grip: [0.5, 6], before: (c, s) => { racket(c, J, 21, 9.4, 6.8); ball(c, s, returned(t), 2.8); } }));
 
 // Badminton: the shuttle is met high above the head and turns round.
@@ -107,9 +107,9 @@ const topspin = moved([
   [62, [-17, -53], 21, [-7, G], [-36, -6], [84, 142], [10, 52]],
   [74, [-18, -52.5], 20, [-7, G], [-37, G], [82, 146], [16, 60]],
 ], { reach: [18, 15], late: 0.6 });
-const rally = lazily(() => {
-  const [x, y] = inHand(topspin(0.5), 11).tip; const hit = [x + 6, y];
-  return trip([[50, ...hit], [64, 104, -47, 13], [72, OUT, -66, 3], [96, OUT, -70], [103, 112, -62, 1], [122, 54, -47, 12], [150, ...hit, 13]]);
+const rally = lazily(() => { // over the net, once on the far half, away; back over the net, once on this half, up to the bat
+  const [x, y] = inHand(topspin(0.5), 11).tip; const hit = [x + 5, y]; const top = -47.4; const after = (seconds) => (seconds / 3) * 100;
+  return flown(3, [[50, ...hit], [50 + after(0.52), 117, top], [50 + after(0.66), OUT + 6, -55], [150 - after(0.76), OUT + 6, -60], [150 - after(0.3), 57, top], [150, ...hit]]);
 });
 function table(c) {
   const [front, right, back, left] = [[27, -41], [150, -41], [150, -47], [38, -47]];

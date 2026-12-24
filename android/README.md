@@ -24,7 +24,7 @@ What the shell adds over the browser:
 
 Hold a finger on the empty home screen › Widgets › Sport, after the app was opened once. The web app hands the
 widgets everything they show while it is open (`frontend/js/phone-widgets.js`): the next 14 days, the theme's
-colours, the running session and a still picture of each movement. So they turn to the next day by themselves and
+colours, the running session and the pictures of each movement in the style chosen in Settings › Look. So they turn to the next day by themselves and
 work without a connection. About every half hour, the shortest time Android allows, they also ask the server for
 the days (`GET /api/widget`, with the web app's sign-in). Signing out empties them.
 
@@ -32,9 +32,9 @@ Both are drawn as pictures (`WidgetPainter.java`), because Android widgets canno
 over them (`res/layout/widget_*.xml`). The fonts in `assets/fonts/` are the web app's (`frontend/assets/fonts`, SIL Open
 Font License) saved as TrueType: a theme with a new font needs its file there too, else the phone's font is used.
 
-On Android 9 or newer the figure on **Today** moves without end, birds and all: three animated WebP files from the APK
-(`res/drawable-v28`, `res/drawable-nodpi`) lie over the picture, and Android plays them only while the home screen is in
-view. They stand still when the phone saves battery or its animations are switched off (the widget notices within half
+On Android 9 or newer the figure on **Today** moves without end when the training picture is Ink: an animated WebP file
+from the APK (`res/drawable-v28`, `res/drawable-nodpi`) lies over the picture of the landscape, and Android plays it only
+while the home screen is in view. The Colour style and climbing are still pictures. The figure stands still when the phone saves battery or its animations are switched off (the widget notices within half
 an hour). `scripts/build_widget_animations.mjs` builds them from the web app's own drawing code; run it after a movement
 in `frontend/js/components/sport-art/` changed or was added. A movement this APK does not know shows its still picture.
 

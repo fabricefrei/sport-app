@@ -25,6 +25,11 @@
 .settings__choice:hover { border-color: var(--accent); }
 .settings__choice.is-selected { border-color: var(--accent); background: var(--accent-weak); }
 .settings__choice-title { font-weight: 700; }
+/* The two ways the picture on Training can look, on the ground it has there. */
+.settings__choices:has(.settings__picture) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.settings__picture { width: 100%; aspect-ratio: 358 / 176; overflow: hidden; border-radius: var(--radius-inner); background: linear-gradient(160deg, var(--hero-from), var(--hero-to)); }
+.settings__choice:has(.settings__picture) { padding: var(--s-2) var(--s-2) var(--s-3); }
+.settings__choice:has(.settings__picture) .settings__choice-title { padding-inline: var(--s-2); }
 /* Previews show each theme's own font and colours, whatever theme is active: a small bird drawn in the palette */
 .settings__choice:has(.theme-bird) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); align-items: center; }
 .settings__choice .theme-bird { grid-row: span 2; width: 56px; height: 42px; }

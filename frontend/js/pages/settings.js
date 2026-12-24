@@ -3,10 +3,11 @@ import { busy } from '../components/busy.js';
 import { exportMessage, exportsHere, exportSupport, exportWorkouts, REFUSED, startExport, stopExport } from '../components/health-export.js';
 import { connectHealth, disconnectHealth, healthConnectedHere, healthMessage, healthSupport, openHealthSettings, syncHealth } from '../components/health-sync.js';
 import { versionName } from '../app-version.js';
+import { sportArt } from '../components/sport-art.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
-import { setAiMode, setAiProvider, setBodyMap, setCoachDrawings, setCoachEntry, setMode, setTheme, state } from '../state.js';
+import { setAiMode, setAiProvider, setBodyMap, setCoachDrawings, setCoachEntry, setMode, setPicture, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
 const DEFAULT_MODEL = { anthropic: 'claude-sonnet-5-5', 'self-hosted': 'qwen3:14b' };
@@ -88,6 +89,19 @@ export async function init(root, params = []) {
   });
   lookButtons.forEach((b) => b.addEventListener('click', () => { setMode(b.dataset.modeChoice); showModeChoice(); }));
   showModeChoice();
+
+  // How the moving picture on Training looks (per device); each button shows its own.
+  const pictureButtons = $$(root, '[data-picture-choice]');
+  const showPicture = () => pictureButtons.forEach((b) => {
+    const on = state.picture === b.dataset.value;
+    b.classList.toggle('is-selected', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+  pictureButtons.forEach((b) => {
+    sportArt($(b, '.settings__picture'), 'run', b.dataset.value);
+    b.addEventListener('click', () => { setPicture(b.dataset.value); showPicture(); });
+  });
+  showPicture();
 
   // Where the coach waits: the sparkle at the top of every page, or a round button next to the tab bar (per device).
   const entryButtons = $$(root, '[data-coach-entry]');

@@ -1,4 +1,4 @@
-// What everything in the picture on Training is drawn with: points, lines and birds. No sport is known here.
+// What everything in the picture on Training is drawn with: points and lines. No sport is known here.
 export const TAU = Math.PI * 2;
 export const rad = (d) => (d * Math.PI) / 180;
 export const frac = (v) => v - Math.floor(v);
@@ -99,18 +99,3 @@ export function blob(c, shape) {
   points.forEach((p, i) => c.quadraticCurveTo(...p, ...mid(p, points[(i + 1) % points.length], 0.5)));
   c.closePath();
 }
-
-// A bird from above: `flap` from 0 (wings down) to 1 (spread), `lean` how far it lies in the curve; dx, dy its direction.
-export function bird(c, x, y, r, dx, dy, flap, lean = 0) {
-  const at = (a, b) => [x + dx * a * r - dy * b * r, y + dy * a * r + dx * b * r];
-  const n = 0.5 + 0.55 * flap; const m = n * (1 - lean * 0.75); const tip = -0.2 - 0.5 * (1 - flap);
-  c.moveTo(...at(0.62, 0));
-  c.quadraticCurveTo(...at(0.42, 0.1), ...at(0.26, 0.13));
-  c.quadraticCurveTo(...at(0.42, 0.55 * n), ...at(tip, 1.12 * n));
-  c.quadraticCurveTo(...at(0.02, 0.5 * n), ...at(-0.1, 0.12));
-  c.lineTo(...at(-0.78, 0.17)); c.lineTo(...at(-0.6, 0)); c.lineTo(...at(-0.78, -0.17)); c.lineTo(...at(-0.1, -0.12));
-  c.quadraticCurveTo(...at(0.02, -0.5 * m), ...at(tip, -1.12 * m));
-  c.quadraticCurveTo(...at(0.42, -0.55 * m), ...at(0.26, -0.13));
-  c.quadraticCurveTo(...at(0.42, -0.1), ...at(0.62, 0));
-}
-export const wingbeat = (w) => 0.5 + 0.5 * Math.sin(w + 0.55 * Math.sin(w));
