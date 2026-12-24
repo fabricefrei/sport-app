@@ -11,7 +11,10 @@
 
     if (Test-Path $file) {
         Write-Host "There is already a key: $file" -ForegroundColor Yellow
-        Write-Host 'Nothing was changed. A new key could not update an app signed with the old one.'
+        Write-Host 'It stays as it is: a new key could not update an app signed with the old one.'
+        Set-Clipboard ([Convert]::ToBase64String([IO.File]::ReadAllBytes($file)))
+        Write-Host 'The value for the secret ANDROID_KEYSTORE_BASE64 is copied, in case you need it again:'
+        Write-Host $page
         return
     }
 
@@ -48,20 +51,19 @@
 
     Write-Host ''
     Write-Host '2. Store it on GitHub' -ForegroundColor Green
-    Write-Host '   The page with the secrets opens. For each of the two: "New repository secret",'
-    Write-Host '   paste the name, paste the value, "Add secret".'
+    Write-Host '   The page with the secrets opens. Do this twice: "New repository secret", type the name shown'
+    Write-Host '   here into the small field "Name", paste the copied value into the large field "Secret", "Add secret".'
     Start-Process $page
     $secrets = @(
-        @('ANDROID_KEYSTORE_BASE64', [Convert]::ToBase64String([IO.File]::ReadAllBytes($file))),
-        @('ANDROID_KEYSTORE_PASSWORD', $password)
+        @('ANDROID_KEYSTORE_BASE64', [Convert]::ToBase64String([IO.File]::ReadAllBytes($file)), 'the key file as text, very long'),
+        @('ANDROID_KEYSTORE_PASSWORD', $password, 'the password from above')
     )
     foreach ($secret in $secrets) {
-        Write-Host ''
-        Set-Clipboard $secret[0]
-        Write-Host "   $($secret[0])" -ForegroundColor Cyan
-        Read-Host '   The name is copied. Paste it into "Name", then press Enter here' | Out-Null
         Set-Clipboard $secret[1]
-        Read-Host '   The value is copied. Paste it into "Secret", click "Add secret", then press Enter here' | Out-Null
+        Write-Host ''
+        Write-Host "   Name:   $($secret[0])" -ForegroundColor Cyan
+        Write-Host "   Secret: copied, paste it with Ctrl+V ($($secret[2]))"
+        Read-Host '   Press Enter after "Add secret"' | Out-Null
     }
     Set-Clipboard ' '
 
