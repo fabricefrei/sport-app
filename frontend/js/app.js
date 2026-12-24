@@ -13,6 +13,7 @@ import { initPhoneWidgets } from './phone-widgets.js';
 import { initSegmented } from './components/segmented.js';
 import { askForStart, initAhead } from './ahead.js';
 import { initOfflineSets } from './offline-sets.js';
+import { initAppVersion } from './app-version.js';
 import { initPageMotion } from './components/page-motion.js';
 import { loadIcons } from './utils/icons.js';
 
@@ -50,4 +51,5 @@ setTimeout(() => { warmCoach(); warmScreens(); }, 1500); // the coach's card and
 // Offline cache for the shell (installable PWA). Needs HTTPS or localhost.
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('service-worker.js').catch(() => { /* app works without it */ });
+  initAppVersion();
 }

@@ -10,6 +10,8 @@
   .integration__status { order: 3; padding-left: 22px; }
 }
 
+.settings__version { text-align: center; }
+.settings__version:empty { display: none; }
 .settings__line { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3) var(--card-pad); }
 
 .settings__design { display: flex; flex-direction: column; gap: var(--s-4); }
