@@ -358,11 +358,27 @@ async function shareSwitch(sheet) {
     if (healthSupport() === 'ready') say(HEALTH_MISSING['old-app']); // else the sheet says it above
     return;
   }
+  const list = $(sheet, '[data-region="share-list"]');
+  const showList = (workouts) => renderList(list, 'tpl-share-workout', workouts, (el, w) => {
+    fill(el, { meta: [w.day, `${w.kcal} kcal`, w.note].filter(Boolean).join(' · ') });
+    const chip = $(el, '.chip');
+    const chosen = w.state === 'on' || w.state === 'waiting';
+    chip.hidden = w.state === 'recorded'; // counted there already: nothing to choose
+    chip.textContent = w.state === 'on' ? 'Shared' : 'Share';
+    chip.classList.toggle('is-selected', chosen);
+    chip.setAttribute('aria-checked', String(chosen));
+    chip.setAttribute('aria-label', `Share ${w.title}, ${w.day}`);
+    chip.addEventListener('click', async () => {
+      try { await api.shareWorkout(w.id, !chosen); } catch (error) { say(error.message); return; }
+      await share();
+    });
+  });
   const share = async () => {
-    say('Sharing …');
+    if (!list.childElementCount) say('Sharing …');
     try {
-      const result = await exportWorkouts();
+      const result = await exportWorkouts({ fresh: true });
       weight.hidden = !result?.needsWeight;
+      showList(result?.workouts ?? []);
       if (!result) say('');
       else say(result.needsWeight ? 'Your body weight is missing: without it there is no estimate.' : exportMessage(result));
     } catch (error) {
@@ -374,11 +390,12 @@ async function shareSwitch(sheet) {
       stopExport();
       show(false);
       weight.hidden = true;
+      showList([]);
       say('');
       return;
     }
     try {
-      if (!await startExport()) { say('Sport may not write yet. Allow "Exercise" and "Active calories burned".'); return; }
+      if (!await startExport()) { say('Sport may not write yet. Allow all it asks for: "Exercise" and "Active calories burned".'); return; }
     } catch (error) { say(error.message); return; }
     show(true);
     await share();

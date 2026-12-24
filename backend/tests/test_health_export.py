@@ -3,9 +3,9 @@ import datetime as dt
 
 import pytest
 
-from app.models import Activity, Metric, PlannedSession, SessionResult, SetLog
-from app.services import clock, health_export
-from tests.test_garmin import START, user  # noqa: F401
+from app.models import Activity, Integration, Metric, PlannedSession, SessionResult, SetLog, User
+from app.services import clock, garmin_sync, health_export
+from tests.test_garmin import START, FakeGarmin, garmin, item, user  # noqa: F401
 
 URL = "/api/integrations/health/export"
 T0 = START.replace(microsecond=0)
@@ -40,6 +40,16 @@ def items(client):
     r = client.get(URL)
     assert r.status_code == 200, r.text
     return r.json()["items"]
+
+
+def workouts(client):
+    return client.get(URL).json()["workouts"]
+
+
+def choose(client, activity_id, share):
+    r = client.put(f"{URL}/{activity_id}", json={"share": share})
+    assert r.status_code == 200, r.text
+    return r.json()
 
 
 def at(text):
@@ -94,6 +104,9 @@ def test_entries_by_hand_do_not_lie_on_each_other(client, user):  # noqa: F811
     weigh(user)
     done(user, "endurance", "run", minutes=40, by_hand=True, title="Run")
     done(user, "mobility", minutes=20, by_hand=True, title="Stretch")
+    assert items(client) == []
+    for w in workouts(client):
+        choose(client, w["id"], True)
     run, stretch = items(client)
     assert (run["type"], stretch["type"]) == (33, 46) and run["byHand"] and stretch["byHand"]
     assert at(stretch["start"]) == at(run["end"])
@@ -107,3 +120,87 @@ def test_only_the_last_four_weeks_and_the_own_workouts(client, user, make_user):
     make_user("sam", "secret-pw", "Sam")
     client.post("/api/auth/login", json={"username": "sam", "password": "secret-pw"})
     assert client.get(URL).json()["items"] == []
+
+
+def import_run(user_id):
+    """The watch's recording comes in: a run of 40 minutes at START."""
+    from app.db import SessionLocal
+    with SessionLocal() as db:
+        garmin_sync.import_activity(db, db.get(User, user_id), FakeGarmin(), item(), hr_zones=None, ftp=None)
+        db.commit()
+
+
+def test_ticked_off_first_and_imported_later_is_never_given_out(client, user, garmin):  # noqa: F811
+    """The owner's case: intervals recorded by the watch, ticked off in the app before the import."""
+    weigh(user)
+    aid, _ = done(user, "endurance", "run", start=T0 + dt.timedelta(hours=3), minutes=40, by_hand=True, title="Intervals")
+    assert items(client) == []
+    [w] = workouts(client)
+    assert (w["state"], w["note"]) == ("off", "Ticked off by hand")
+    choose(client, aid, True)  # even switched on by mistake: the recording takes its place
+    assert len(items(client)) == 1
+    import_run(user)
+    assert items(client) == [] and workouts(client) == []
+
+
+def test_ticked_off_after_the_import_on_another_session(client, user, garmin):  # noqa: F811
+    """The recording matched nothing, the session is ticked off later with a made-up time on the same day."""
+    weigh(user)
+    import_run(user)
+    aid, _ = done(user, "endurance", "", start=T0 + dt.timedelta(hours=3), minutes=30, by_hand=True)
+    choose(client, aid, True)
+    assert items(client) == [] and workouts(client)[0]["state"] == "recorded"
+
+
+def test_a_fresh_session_waits_for_the_watch(client, user):  # noqa: F811
+    weigh(user)
+    aid, _ = done(user, start=clock.now() - dt.timedelta(minutes=70))
+    assert items(client) == [] and workouts(client)[0]["state"] == "waiting"
+    choose(client, aid, True)
+    assert len(items(client)) == 1
+    choose(client, aid, False)
+    assert items(client) == [] and workouts(client)[0]["state"] == "off"
+
+
+def test_with_garmin_it_waits_for_an_import_after_the_workout(client, user, monkeypatch):  # noqa: F811
+    from app.db import SessionLocal
+    from app.services import integrations
+    monkeypatch.setattr(integrations, "garmin_connected", lambda u: True)
+    weigh(user)
+    done(user)
+    assert workouts(client)[0]["state"] == "waiting"
+    add(Integration(user_id=user, kind="garmin", status="error", detail="", data={"last_sync": T0.isoformat()}))
+    assert workouts(client)[0]["state"] == "waiting"
+    with SessionLocal() as db:
+        db.query(Integration).filter_by(user_id=user).one().data = {"last_sync": clock.now().isoformat()}
+        db.commit()
+    assert len(items(client)) == 1
+
+
+def test_a_recording_deleted_here_still_counts_as_recorded(client, user, garmin):  # noqa: F811
+    weigh(user)
+    import_run(user)
+    from app.db import SessionLocal
+    with SessionLocal() as db:
+        rec = db.query(Activity).filter_by(user_id=user).one().id
+    assert client.delete(f"/api/activities/{rec}").status_code == 204
+    done(user, minutes=40)
+    assert items(client) == [] and workouts(client)[0]["state"] == "recorded"
+
+
+def test_the_choice_survives_and_is_the_owners_only(client, user, make_user):  # noqa: F811
+    weigh(user)
+    aid, _ = done(user)
+    choose(client, aid, False)
+    assert items(client) == []
+    make_user("sam", "secret-pw", "Sam")
+    client.post("/api/auth/login", json={"username": "sam", "password": "secret-pw"})
+    assert client.put(f"{URL}/{aid}", json={"share": True}).status_code == 404
+
+
+def test_a_made_up_time_on_another_sports_recording_is_no_double(client, user):  # noqa: F811
+    weigh(user)
+    aid, _ = done(user, "mobility", minutes=30, by_hand=True, title="Stretch")
+    done(user, "endurance", "ride", source="garmin", sport_recorded="cycling")
+    choose(client, aid, True)
+    assert [x["title"] for x in items(client)] == ["Stretch"]

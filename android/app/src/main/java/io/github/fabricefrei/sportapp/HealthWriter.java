@@ -11,6 +11,7 @@ import android.health.connect.RecordIdFilter;
 import android.health.connect.TimeInstantRangeFilter;
 import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
 import android.health.connect.datatypes.ExerciseSessionRecord;
+import android.health.connect.datatypes.ExerciseSessionType;
 import android.health.connect.datatypes.Metadata;
 import android.health.connect.datatypes.Record;
 import android.health.connect.datatypes.units.Energy;
@@ -22,27 +23,27 @@ import org.json.JSONObject;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Writes the workouts logged in the app into Health Connect: the session and an estimate of its active calories, so that
  * other apps can count them. The server says what should stand there (services/health_export.py); this class adds what
- * is missing, corrects what changed and takes out what was deleted. A workout whose calories another app counts already
- * is left out. All calls block: use a background thread.
+ * is missing, corrects what changed and takes out what was deleted. A workout that another app recorded, or whose
+ * calories it counts already, is left out. All calls block: use a background thread.
  */
 @TargetApi(34)
 final class HealthWriter {
 
-    /** Reading the active calories is needed to see what other apps count already. */
+    /** Reading is needed to see what other apps recorded and count already. */
     static final String[] PERMISSIONS = {
             HealthPermissions.WRITE_EXERCISE,
             HealthPermissions.WRITE_ACTIVE_CALORIES_BURNED,
             HealthPermissions.READ_ACTIVE_CALORIES_BURNED,
+            HealthPermissions.READ_EXERCISE,
     };
 
     private static final String WRITTEN = "health-written"; // id -> what was written, to see what changed
@@ -69,7 +70,7 @@ final class HealthWriter {
     }
 
     /** `wanted` is the server's answer: { since, items: [{ id, type, title, start, end, kcal, byHand }] }.
-     * Returns { shared, kcal, leftOut, apps: the packages that count the left out ones }. */
+     * Returns { shared, kcal, leftOut: { id: the package that has it already } }. */
     JSONObject write(String wanted) throws Exception {
         JSONObject list = new JSONObject(wanted);
         JSONArray items = list.getJSONArray("items");
@@ -78,31 +79,39 @@ final class HealthWriter {
         SharedPreferences written = context.getSharedPreferences(WRITTEN, Context.MODE_PRIVATE);
         if (written.getAll().isEmpty()) clear(since, now); // a new install does not know what the last one wrote
 
-        List<ActiveCaloriesBurnedRecord> counted = othersCalories(since, now);
+        List<ActiveCaloriesBurnedRecord> counted = ofOthers(ActiveCaloriesBurnedRecord.class, since, now);
+        List<ExerciseSessionRecord> recorded = ofOthers(ExerciseSessionRecord.class, since, now);
         Map<String, JSONObject> keep = new HashMap<>();
         List<Record> records = new ArrayList<>();
-        Set<String> apps = new HashSet<>();
         int kcal = 0;
-        int leftOut = 0;
+        JSONObject leftOut = new JSONObject();
         for (int i = 0; i < items.length(); i++) {
             JSONObject item = items.getJSONObject(i);
             Instant start = time(item.getString("start"));
             Instant end = time(item.getString("end"));
             if (end.isAfter(now)) continue; // the phone's clock is behind the server's: next time
+            String id = item.getString("id");
+            ExerciseSessionRecord same = sameWorkout(recorded, start, end, item.getInt("type"),
+                    item.getBoolean("byHand"));
+            if (same != null) {
+                leftOut.put(id, app(same));
+                continue;
+            }
             Map<String, Double> others = countedBetween(counted, start, end);
             double most = 0;
-            for (double value : others.values()) most = Math.max(most, value);
+            String by = "";
+            for (Map.Entry<String, Double> other : others.entrySet()) {
+                if (other.getValue() <= most) continue;
+                most = other.getValue();
+                by = other.getKey();
+            }
             long rest = Math.round(item.getInt("kcal") - most);
             if (rest < MIN_KCAL) {
-                leftOut++;
-                for (Map.Entry<String, Double> other : others.entrySet()) {
-                    if (other.getValue() == most) apps.add(other.getKey());
-                }
+                leftOut.put(id, by);
                 continue;
             }
             item.put("kcal", rest);
             kcal += (int) rest;
-            String id = item.getString("id");
             keep.put(id, item);
             if (item.toString().equals(written.getString(id, null))) continue;
             records.add(new ExerciseSessionRecord.Builder(about(item, now), start, end, item.getInt("type"))
@@ -120,7 +129,7 @@ final class HealthWriter {
         SharedPreferences.Editor edit = written.edit().clear();
         for (Map.Entry<String, JSONObject> item : keep.entrySet()) edit.putString(item.getKey(), item.getValue().toString());
         edit.apply();
-        return new JSONObject().put("shared", keep.size()).put("kcal", kcal).put("leftOut", leftOut).put("apps", new JSONArray(apps));
+        return new JSONObject().put("shared", keep.size()).put("kcal", kcal).put("leftOut", leftOut);
     }
 
     private static Metadata about(JSONObject item, Instant now) throws JSONException {
@@ -137,13 +146,54 @@ final class HealthWriter {
         return OffsetDateTime.parse(text).toInstant();
     }
 
-    private List<ActiveCaloriesBurnedRecord> othersCalories(Instant since, Instant now) throws Exception {
-        List<ActiveCaloriesBurnedRecord> out = new ArrayList<>();
+    private static String app(Record record) {
+        String name = record.getMetadata().getDataOrigin().getPackageName();
+        return name == null ? "" : name;
+    }
+
+    private <R extends Record> List<R> ofOthers(Class<R> type, Instant since, Instant now) throws Exception {
+        List<R> out = new ArrayList<>();
         // A day's sum begins before the workout does.
-        for (ActiveCaloriesBurnedRecord r : reader.read(ActiveCaloriesBurnedRecord.class, since.minus(Duration.ofDays(1)), now, null)) {
-            if (!context.getPackageName().equals(r.getMetadata().getDataOrigin().getPackageName())) out.add(r);
+        for (R r : reader.read(type, since.minus(Duration.ofDays(1)), now, null)) {
+            if (!context.getPackageName().equals(app(r))) out.add(r);
         }
         return out;
+    }
+
+    /** Another app's recording of this workout: the same sport on the same day, or at the same time for half of it
+     * (not asked of one ticked off by hand: its time is made up). */
+    private static ExerciseSessionRecord sameWorkout(List<ExerciseSessionRecord> recorded, Instant start, Instant end, int type,
+                                                     boolean byHand) {
+        ZoneId zone = ZoneId.systemDefault();
+        for (ExerciseSessionRecord r : recorded) {
+            Instant from = r.getStartTime().isAfter(start) ? r.getStartTime() : start;
+            Instant to = r.getEndTime().isBefore(end) ? r.getEndTime() : end;
+            if (!byHand && Duration.between(from, to).multipliedBy(2).compareTo(Duration.between(start, end)) >= 0) return r;
+            if (sport(r.getExerciseType()) == sport(type)
+                    && r.getStartTime().atZone(zone).toLocalDate().equals(start.atZone(zone).toLocalDate())) return r;
+        }
+        return null;
+    }
+
+    /** One number for the types that apps use for the same sport. */
+    private static int sport(int type) {
+        switch (type) {
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_RUNNING_TREADMILL:
+                return ExerciseSessionType.EXERCISE_SESSION_TYPE_RUNNING;
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_BIKING_STATIONARY:
+                return ExerciseSessionType.EXERCISE_SESSION_TYPE_BIKING;
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_SWIMMING_OPEN_WATER:
+                return ExerciseSessionType.EXERCISE_SESSION_TYPE_SWIMMING_POOL;
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_ROWING_MACHINE:
+                return ExerciseSessionType.EXERCISE_SESSION_TYPE_ROWING;
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_WEIGHTLIFTING:
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_CALISTHENICS:
+                return ExerciseSessionType.EXERCISE_SESSION_TYPE_STRENGTH_TRAINING;
+            case ExerciseSessionType.EXERCISE_SESSION_TYPE_YOGA:
+                return ExerciseSessionType.EXERCISE_SESSION_TYPE_STRETCHING;
+            default:
+                return type;
+        }
     }
 
     /** Active kcal per app within the workout; a record that reaches beyond it counts by its share of time. */
@@ -157,8 +207,7 @@ final class HealthWriter {
             double kcal = r.getEnergy().getInCalories() / 1000;
             if (shared <= 0 || length.isZero() || kcal <= 0) continue;
             boolean daySum = length.compareTo(DAY_SUM) > 0 && from.equals(start) && to.equals(end);
-            String app = r.getMetadata().getDataOrigin().getPackageName();
-            out.merge(app == null ? "" : app, daySum ? Double.MAX_VALUE : kcal * shared / length.toMillis(), Double::sum);
+            out.merge(app(r), daySum ? Double.MAX_VALUE : kcal * shared / length.toMillis(), Double::sum);
         }
         return out;
     }

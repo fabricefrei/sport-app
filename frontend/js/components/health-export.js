@@ -1,11 +1,12 @@
 // Health Connect, the other way (health-sync.js reads): workouts logged in the app are written into the phone's health
 // store with an estimate of the active calories, for apps that count them (a health insurer's bonus app). Only the
 // Android app can (HealthWriter.java) and only while it is open: when it comes to the front, at most every ten
-// minutes, and a moment after something was saved. The server says what should stand there, the phone leaves out what
-// another app counts already. It is its own switch, apart from reading, and belongs to one account per phone.
+// minutes, and a moment after something was saved. Nothing may count twice: new recordings are read first, the server
+// says what no device recorded and the user wants shared, and the phone leaves out what another app has already.
+// It is its own switch, apart from reading, and belongs to one account per phone.
 import { getActive } from '../active-session.js';
 import { api } from '../api.js';
-import { askPhone, healthSupport, myId } from './health-sync.js';
+import { askPhone, healthSupport, myId, syncHealth } from './health-sync.js';
 
 const OWNER = 'healthExportUser';
 const EVERY_MS = 10 * 60 * 1000;
@@ -38,8 +39,10 @@ export async function startExport() {
 // What was written stays: the workouts did happen.
 export const stopExport = () => localStorage.removeItem(OWNER);
 
-// { needsWeight } or { shared, kcal, leftOut, apps }; null when this phone does not share.
-export function exportWorkouts() {
+// { needsWeight } or { shared, kcal, workouts: [{ id, title, day, kcal, state, note }] }; null when this phone does not
+// share. `state`: on, off, waiting (for the watch's recording) or recorded (a device or another app has it).
+export async function exportWorkouts({ fresh = false } = {}) {
+  if (fresh) await running?.catch(() => {}); // the one under way does not know the user's last tap
   running ??= run().finally(() => { running = null; });
   return running;
 }
@@ -48,16 +51,16 @@ async function run() {
   if (!await exportsHere()) return null;
   lastRun = Date.now();
   if (!await askPhone('healthExportGranted')) throw new Error('Sport may not write to Health Connect any more. Tap On again.');
-  const list = await api.getHealthExport();
+  await syncHealth().catch(() => {}); // a recording that is new on the phone takes the place of what was ticked off
+  const { workouts, ...list } = await api.getHealthExport();
   if (list.needsWeight) return { needsWeight: true };
-  return askPhone('healthExport', JSON.stringify(list));
+  const { shared, kcal, leftOut } = await askPhone('healthExport', JSON.stringify(list));
+  return { shared, kcal, workouts: workouts.map((w) => (w.name in leftOut
+    ? { ...w, state: 'recorded', note: `Already in ${APPS[leftOut[w.name]] ?? 'another app'}` } : w)) };
 }
 
-export function exportMessage({ shared, kcal, leftOut, apps }) {
-  const workouts = (n) => `${n} ${n === 1 ? 'workout' : 'workouts'}`;
-  const names = [...new Set(apps.map((app) => APPS[app] ?? 'another app'))].join(' and ');
-  const left = leftOut ? ` ${workouts(leftOut)} left out, already counted by ${names}.` : '';
-  return shared ? `Last 4 weeks: ${workouts(shared)}, about ${kcal} active kcal.${left}` : left.trim() || 'No workouts to share yet.';
+export function exportMessage({ shared, kcal }) {
+  return shared ? `Last 4 weeks: ${shared} ${shared === 1 ? 'workout' : 'workouts'}, about ${kcal} active kcal.` : 'Nothing shared yet.';
 }
 
 export function initHealthExport() {

@@ -88,6 +88,15 @@ def export_to_health(db: DbDep, user: CurrentUser):
     return health_export.view(db, user)
 
 
+class ShareIn(BaseModel):
+    share: bool
+
+
+@router.put("/integrations/health/export/{activity_id}")
+def choose_for_health(activity_id: int, body: ShareIn, db: DbDep, user: CurrentUser):
+    return health_export.choose(db, user, activity_id, body.share)
+
+
 class McpKeyIn(BaseModel):
     name: str = Field(default="", max_length=64)
 

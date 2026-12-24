@@ -302,15 +302,23 @@
     </div>
     <div class="settings__share">
       <h3>Share my workouts</h3>
-      <p class="card__meta">For apps that count active calories, such as your health insurer’s. Workouts you log here go to Health Connect with an estimate from your body weight, the time and the sport. What Garmin or another app recorded is left out.</p>
+      <p class="card__meta">For apps that count active calories, such as your health insurer’s. Workouts you log here go to Health Connect with an estimate from your body weight, the time and the sport. What a watch or another app recorded is left out, also when it comes in later.</p>
       <div class="segmented segmented--block" role="radiogroup" aria-label="Share my workouts" data-region="share">
         <button type="button" role="radio" data-share="off">Off</button>
         <button type="button" role="radio" data-share="on">On</button>
       </div>
       <p class="card__meta" data-region="share-status" role="status" hidden></p>
       <a class="btn btn--block" href="#/progress/body" data-region="share-weight" data-close hidden>Add body weight</a>
+      <ul class="settings__workouts" data-region="share-list"></ul>
     </div>
   </div>
+</template>
+
+<template id="tpl-share-workout">
+  <li>
+    <span class="settings__workout"><strong class="one" data-field="title"></strong><span class="card__meta" data-field="meta"></span></span>
+    <button class="chip" type="button" role="switch">Share</button>
+  </li>
 </template>
 
 <template id="tpl-mcp-sheet">

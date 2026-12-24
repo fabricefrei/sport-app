@@ -69,7 +69,7 @@ def removed_spans(user: User) -> list[tuple[dt.datetime, dt.datetime]]:
         return []
 
 
-def _end(act: Activity) -> dt.datetime:
+def end_of(act: Activity) -> dt.datetime:
     seconds = (act.metrics or {}).get("duration_s") or 0
     return act.start + dt.timedelta(seconds=max(seconds, act.minutes * 60))
 
@@ -84,7 +84,7 @@ def overlapping(db: Session, user: User, start: dt.datetime, end: dt.datetime, s
     near = db.scalars(select(Activity).where(
         Activity.user_id == user.id, Activity.source.in_(sources), Activity.start < end,
         Activity.start > start - dt.timedelta(days=1)))
-    return [a for a in near if same_time(start, end, a.start, _end(a))]
+    return [a for a in near if same_time(start, end, a.start, end_of(a))]
 
 
 def replace_health_copy(db: Session, user: User, start: dt.datetime, seconds: float) -> dict[str, Any]:
@@ -103,7 +103,7 @@ def forget_recording(user: User, act: Activity) -> None:
     if act.source not in RECORDED or not act.external_id:
         return
     folder = user_dir(user.id)
-    spans = [*removed_spans(user), (act.start, _end(act))]
+    spans = [*removed_spans(user), (act.start, end_of(act))]
     _save(folder / "removed-times.json", json.dumps([[lo.isoformat(), hi.isoformat()] for lo, hi in spans]).encode())
     if act.source == HEALTH:
         return
