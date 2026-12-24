@@ -10,7 +10,6 @@ import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.RectF;
 import android.graphics.Shader;
@@ -38,11 +37,9 @@ import java.util.Map;
 final class WidgetPainter {
 
     // The pictures of a movement (frontend/js/components/sport-art/still.js) are 176 high and may differ in width: they are
-    // laid at the right edge, and all measures count from there. The circle is 116 away and reaches 80 to each side.
-    private static final float ART_H = 176f, RING_X = 116f, RING_R = 80f;
-    private static final float CIRCLE_W = 384f; // drawable art_circle
+    // laid at the right edge, and all measures count from there. The person is about 116 away and reaches 80 to each side.
+    private static final float ART_H = 176f, PERSON_X = 116f, PERSON_R = 80f;
     private static final float FIGURE_W = 224f; // the moving figures (scripts/build_widget_animations.mjs)
-    private static final int RING = 0xFF3DC5BF;
     static final int LARGE_W = 260, LARGE_H = 200;
 
     private static final Map<String, Typeface> FONTS = new HashMap<>();
@@ -67,15 +64,6 @@ final class WidgetPainter {
         canvas.scale(scale, scale);
     }
 
-    static int ring(JSONObject state) {
-        JSONObject colours = state.optJSONObject("light"); // the same by day and by night
-        try {
-            return Color.parseColor(colours == null ? "" : colours.optString("ring"));
-        } catch (IllegalArgumentException | StringIndexOutOfBoundsException e) {
-            return RING;
-        }
-    }
-
     static boolean isLarge(float w, float h) {
         return w >= LARGE_W && h >= LARGE_H;
     }
@@ -91,8 +79,8 @@ final class WidgetPainter {
         RectF figure;
     }
 
-    /** `art` = the movement's picture, or null; `moves` = a figure comes over it, for which `circle` stands in without a picture. */
-    Today today(JSONObject entry, Bitmap art, boolean moves, Drawable circle) {
+    /** `art` = the movement's picture, or null; `moves` = a figure comes over it, with a pale sun behind it until there is a picture. */
+    Today today(JSONObject entry, Bitmap art, boolean moves) {
         Paint ground = new Paint(Paint.ANTI_ALIAS_FLAG);
         ground.setShader(new LinearGradient(w * 0.15f, 0, w * 0.85f, h, colour("from", 0xFFA347C9), colour("to", 0xFF5B1391), Shader.TileMode.CLAMP));
         float corner = corner();
@@ -118,7 +106,7 @@ final class WidgetPainter {
                 bottom -= 62;
             }
             Words meta = new Words(entry.optString("meta"), w - 40, font(false, 400), 14, quiet, 1);
-            Words head = title(title, Math.max(150, w - (RING_X + RING_R) * artH / ART_H - 28), 28, 2);
+            Words head = title(title, Math.max(150, w - (PERSON_X + PERSON_R) * artH / ART_H - 28), 28, 2);
             words.add(meta.at(20, bottom - meta.high));
             words.add(head.at(20, bottom - meta.high - 3 - head.high));
         } else {
@@ -128,7 +116,7 @@ final class WidgetPainter {
             float wide = w - 28;
             if (!narrow) {
                 artH = h;
-                wide = Math.max(120, Math.min(w - (RING_X + RING_R) * h / ART_H - 30, 215));
+                wide = Math.max(120, Math.min(w - (PERSON_X + PERSON_R) * h / ART_H - 30, 215));
             }
             Words small = new Words(tag, wide, font(false, 600), 13, quiet, 1);
             Words meta = new Words(entry.optString(narrow ? "short" : "meta"), wide + (narrow ? 0 : 12), font(false, 400), 14, quiet, 1);
@@ -142,7 +130,7 @@ final class WidgetPainter {
             if (tall) {
                 artTop = 4;
                 artH = Math.min(w * 0.92f, top - 2);
-                artRight = w / 2 + RING_X * artH / ART_H + 2;
+                artRight = w / 2 + PERSON_X * artH / ART_H + 2;
             }
         }
 
@@ -152,13 +140,7 @@ final class WidgetPainter {
         if (artH > 0 && art != null) {
             art(art, new RectF(artRight - artH * art.getWidth() / art.getHeight(), artTop, artRight, artTop + artH), corner);
         } else if (artH > 0 && moves) {
-            canvas.save();
-            canvas.translate(artRight - CIRCLE_W * unit, artTop);
-            canvas.scale(unit, unit);
-            circle.mutate().setColorFilter(new PorterDuffColorFilter(ring(state), PorterDuff.Mode.SRC_IN));
-            circle.setBounds(0, 0, (int) CIRCLE_W, (int) ART_H);
-            circle.draw(canvas);
-            canvas.restore();
+            canvas.drawCircle(artRight - 152 * unit, artTop + 57 * unit, 42 * unit, fill(0x40FFFFFF)); // as in ink/sun.js
         }
         if (artH > 0 && moves) made.figure = new RectF(artRight - FIGURE_W * unit, artTop, artRight, artTop + artH);
         for (Words one : words) one.draw(canvas);

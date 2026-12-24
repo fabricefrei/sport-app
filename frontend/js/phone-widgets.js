@@ -8,13 +8,13 @@ import { state } from './state.js';
 import { mix } from './components/sport-art/drawing.js';
 import { scene } from './components/sport-art/words.js';
 
-const ART_VERSION = 3; // one more when the pictures are drawn differently: the phone gets them anew
+const ART_VERSION = 4; // one more when the pictures are drawn differently: the phone gets them anew
 const MOVES = ['ink']; // styles whose person moves in the widget: the APK has the moving figures, the landscape comes from here
 const ALWAYS = ['done', 'rest', 'unknown']; // 'unknown' also stands in for a picture the phone does not have yet
 const RUNS_AT_MOST_MS = 12 * 3600 * 1000; // a session forgotten overnight is not "in progress" any more
 const COLOURS = {
   from: '--widget-from', to: '--widget-to', surface: '--surface', accent: '--accent', onAccent: '--on-accent',
-  accentWeak: '--accent-weak', accentStrong: '--accent-strong', ring: '--widget-ring',
+  accentWeak: '--accent-weak', accentStrong: '--accent-strong', ring: '--widget-ring', // ring: for an APK from before the sun
 };
 
 let plan = null; // the last answer of /api/widget

@@ -1,7 +1,6 @@
 // Builds the moving figures of the "Today" home screen widget (android/, TodayWidget.java) from the web app's own drawing
 // code: every movement of sport-art/ as an animated WebP, the person of the ink landscape without the landscape, which the
-// web app paints for the phone in the theme's colours (sport-art/still.js). The figures are white with transparency. Plus
-// the circle as a single picture, for a phone that does not have a landscape yet.
+// web app paints for the phone in the theme's colours (sport-art/still.js). The figures are white with transparency.
 //
 //   NODE_PATH=$(npm root -g) PYTHON=backend/.venv/bin/python node scripts/build_widget_animations.mjs
 //
@@ -36,24 +35,23 @@ await page.goto(`http://127.0.0.1:${server.address().port}/`);
 async function render(name, { scale, fps, wide }) {
   const pictures = await page.evaluate(async ({ name, scale, fps, wide }) => {
     const { ink } = await import('/js/components/sport-art/ink/painter.js');
-    const { circle } = await import('/js/components/sport-art/ink/circle.js');
     const { MOVEMENTS } = await import('/js/components/sport-art/words.js');
-    const H = 176; const info = MOVEMENTS[name]; const count = info ? Math.round(info.seconds * fps) : 1; const white = '#ffffff';
+    const H = 176; const info = MOVEMENTS[name]; const count = Math.round(info.seconds * fps); const white = '#ffffff';
     const canvas = document.createElement('canvas'); canvas.width = wide * scale; canvas.height = H * scale;
     const c = canvas.getContext('2d'); const out = [];
     const s = {
-      c, W: wide, H, x: wide - 108, ground: 156, k: (info?.size ?? 1) * 1.06, scale, info, name, time: 30,
+      c, W: wide, H, x: wide - 108, ground: 156, k: (info.size ?? 1) * 1.06, scale, info, name, time: 30,
       colours: { dark: true, from: '#dddddd', to: white, paper: white, accent: white, partner: white },
     };
     for (let i = 0; i < count; i += 1) {
       c.setTransform(scale, 0, 0, scale, 0, 0); c.clearRect(0, 0, wide, H);
-      const rounds = (info?.rest ?? 0) + i / count;
-      if (info) ink({ ...s, rounds, phase: rounds % 1 }, 'person'); else circle(s);
+      const rounds = info.rest + i / count;
+      ink({ ...s, rounds, phase: rounds % 1 }, 'person');
       out.push(canvas.toDataURL('image/png').split(',')[1]);
     }
     return out;
   }, { name, scale, fps, wide });
-  const folder = path.join(frames, `${name === 'art_circle' ? name : `move_${name.toLowerCase()}`}-${fps}`); fs.mkdirSync(folder);
+  const folder = path.join(frames, `move_${name.toLowerCase()}-${fps}`); fs.mkdirSync(folder);
   pictures.forEach((data, i) => fs.writeFileSync(path.join(folder, `${String(i).padStart(4, '0')}.png`), Buffer.from(data, 'base64')));
 }
 
@@ -61,7 +59,6 @@ async function render(name, { scale, fps, wide }) {
 const STILL = ['empty', 'climb', 'surf', 'skateboard', 'inline'];
 const movements = await page.evaluate(async () => Object.keys((await import('/js/components/sport-art/words.js')).MOVEMENTS));
 const chosen = process.argv.slice(2);
-if (!chosen.length) await render('art_circle', { scale: 3, fps: 1, wide: 384 });
 // No figure reaches further left than this (WidgetPainter.FIGURE_W).
 for (const name of movements) if (!STILL.includes(name) && (!chosen.length || chosen.includes(name))) await render(name, { scale: 2.5, fps: 20, wide: 224 });
 await browser.close(); server.close();

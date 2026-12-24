@@ -1,8 +1,8 @@
 // The ink landscape (the owner's pick of 2026-12-24): the person as one stroke of the brush in a landscape of ink, with a
-// circle whose brush wanders on slowly. The place goes with the sport, everything else stays the same.
+// pale sun behind the hills. The place goes with the sport, everything else stays the same.
 import { coarse, paintPerson } from '../brush.js';
 import { ease, mix } from '../drawing.js';
-import { circle } from './circle.js';
+import { sun } from './sun.js';
 import { hills, ridge, slide } from './hills.js';
 import { GRASS, MEADOW, REEDS, bamboo, farAway, pines, plants, water } from './plants.js';
 import { overhanging, rock } from './rock.js';
@@ -78,11 +78,11 @@ export function ink(s, only) {
   const v = {
     pale: tone(second, 0.62, 0.72), grey: tone(land, 0.62, 0.5), deep: tone(land, 0.82, 0.72), wash: tone(land, 0.6, 0.4),
     way: s.time * (PACE[s.name] ?? 0), drift: s.time * 1.2,
-    person: () => { reveal(s); if (only !== 'place' && !s.info.circleOnly) paintPerson(s); },
+    person: () => { reveal(s); if (only !== 'place' && !s.info.placeOnly) paintPerson(s); },
     mirrored: () => { if (only !== 'place' && s.time > COMES) paintPerson(s, { bare: true }); },
   };
   const place = placeOf(s.name);
   if (only === 'person') { if (place === 'slope') onSlope(s, () => paintPerson(s)); else paintPerson(s); return; }
-  circle(s);
+  sun(s, place === 'rock' ? -78 : -44); // beside the person, never behind the head like a halo; the rock is on the right
   PAINT[place](s, v);
 }
