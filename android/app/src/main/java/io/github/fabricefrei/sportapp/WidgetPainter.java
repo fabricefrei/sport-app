@@ -47,6 +47,7 @@ final class WidgetPainter {
     private final Context context;
     private final JSONObject state;
     private final JSONObject colours;
+    private JSONObject ofKind; // the entry's own ground in a theme with colours per kind of training, else null
     private final Bitmap bitmap;
     private final Canvas canvas;
     private final float w, h, scale;
@@ -81,6 +82,8 @@ final class WidgetPainter {
 
     /** `art` = the movement's picture, or null; `moves` = a figure comes over it, with a pale sun behind it until there is a picture. */
     Today today(JSONObject entry, Bitmap art, boolean moves) {
+        JSONObject kinds = state.optJSONObject("kinds");
+        ofKind = kinds == null ? null : kinds.optJSONObject(entry.optString("kind", "rest"));
         Paint ground = new Paint(Paint.ANTI_ALIAS_FLAG);
         ground.setShader(new LinearGradient(w * 0.15f, 0, w * 0.85f, h, colour("from", 0xFFA347C9), colour("to", 0xFF5B1391), Shader.TileMode.CLAMP));
         float corner = corner();
@@ -213,7 +216,7 @@ final class WidgetPainter {
 
     private int colour(String name, int otherwise) {
         try {
-            return Color.parseColor(colours.optString(name));
+            return Color.parseColor(ofKind != null && ofKind.has(name) ? ofKind.optString(name) : colours.optString(name));
         } catch (IllegalArgumentException | StringIndexOutOfBoundsException e) {
             return otherwise;
         }

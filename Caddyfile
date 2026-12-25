@@ -19,7 +19,7 @@
 		# The installed app's colours follow the chosen theme: js/state.js keeps a `theme` cookie.
 		@themedManifest {
 			path /manifest.webmanifest
-			header_regexp theme Cookie (?:^|;\s*)theme=(calm-green|iris|tide|peony|mono)(?:;|$)
+			header_regexp theme Cookie (?:^|;\s*)theme=(calm-green|iris|tide|peony|mono|flock)(?:;|$)
 		}
 		rewrite @themedManifest /manifests/{re.theme.1}.webmanifest
 		try_files {path} /index.html

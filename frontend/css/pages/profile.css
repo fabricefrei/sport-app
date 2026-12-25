@@ -6,10 +6,10 @@
 .me__days { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-2); }
 .me__day {
   display: grid; place-items: center; width: 100%; max-width: 52px; aspect-ratio: 1; margin: 0 auto; padding: 0; cursor: pointer;
-  border: 0; border-radius: 50%; background: var(--surface-2); color: var(--muted); font: inherit; font-weight: 700;
+  border: 0; border-radius: 50%; background: none; color: var(--muted); font: inherit; font-weight: 700;
 }
-.me__day.is-on { background: var(--accent-weak); color: var(--accent-strong); box-shadow: inset 0 0 0 2px var(--accent); }
-.me__notes { gap: var(--s-1); }
+.me__day.is-on { background: var(--accent-weak); color: var(--accent-strong); }
+.me__notes { display: flex; flex-direction: column; gap: var(--s-1); margin-top: var(--s-1); padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .me__notes-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .me__notes-head h2 { font-size: var(--fs-md); }
 .me__notes .fold__list { gap: 0; }

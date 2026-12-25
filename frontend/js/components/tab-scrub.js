@@ -67,7 +67,7 @@ export function scrub(position, x, name) {
   icons.forEach((animation, i) => animation && place(animation, position - i));
   if (!label) return;
   labelX = labelX ? labelX + (x - labelX) * 0.35 : x;
-  label.style.left = `${labelX}px`;
+  label.style.translate = `${labelX}px`;
   if (label.textContent !== name) label.textContent = name;
 }
 

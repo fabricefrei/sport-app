@@ -3,6 +3,7 @@
     {
       "date": "2026-12-26",
       "state": "open",
+      "kind": "strength",
       "tag": "Today",
       "title": "Full body B (from Fri)",
       "meta": "55 min · 6 exercises",
@@ -54,6 +55,7 @@
     {
       "date": "2026-12-27",
       "state": "open",
+      "kind": "endurance",
       "tag": "Today",
       "title": "Long ride · Zone 2",
       "meta": "1 h 45 min · Ride",
@@ -80,6 +82,7 @@
     {
       "date": "2026-12-28",
       "state": "own",
+      "kind": "other",
       "tag": "Today",
       "title": "Dance class",
       "meta": "18:00 · 1 h 0 min",
@@ -103,6 +106,7 @@
     {
       "date": "2026-12-30",
       "state": "empty",
+      "kind": "rest",
       "tag": "Sport",
       "title": "Nothing planned",
       "meta": "Open the app to plan",

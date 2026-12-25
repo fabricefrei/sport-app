@@ -15,6 +15,7 @@ def test_every_day_from_today_on(planned, monday):  # noqa: F811
     mon, tue, wed, thu, *_ = got = days(planned)
     assert [d["date"] for d in got] == [(monday + dt.timedelta(days=i)).isoformat() for i in range(14)]
     assert (mon["state"], mon["title"], mon["meta"]) == ("rest", "Rest day", "Next: tomorrow, Legs")
+    assert [d["kind"] for d in (mon, tue, wed, thu)] == ["rest", "strength", "rest", "endurance"]
     legs, easy = find(planned, "Legs")["id"], find(planned, "Easy run")["id"]
     assert mon["button"]["href"] == f"#/preview/{legs}"
     assert mon["quick"] == {"label": "Training", "sub": "See your week", "href": "#/today", "starts": False}
@@ -37,7 +38,7 @@ def test_done_then_the_next_one(planned, monday, monkeypatch):  # noqa: F811
     s = finish(planned, "Legs")
     today = days(planned)[0]
     assert (today["state"], today["tag"], today["meta"]) == ("done", "Done today", "Next: Thu, Easy run")
-    assert today["button"]["href"] == f"#/done/{s['id']}" and today["picture"] == "done"
+    assert today["button"]["href"] == f"#/done/{s['id']}" and today["picture"] == "done" and today["kind"] == "strength"
 
 
 def test_own_activity_on_a_day_without_training(planned, monday):  # noqa: F811
@@ -46,7 +47,7 @@ def test_own_activity_on_a_day_without_training(planned, monday):  # noqa: F811
     assert r.status_code in (200, 201), r.text
     wed = days(planned)[2]
     assert (wed["state"], wed["title"], wed["meta"], wed["button"]) == ("own", "Football", "18:30 · 1 h 30 min", None)
-    assert wed["look"]["title"] == "Football" and wed["quick"]["starts"] is False
+    assert wed["look"]["title"] == "Football" and wed["kind"] == "other" and wed["quick"]["starts"] is False
 
 
 def test_nothing_planned(fresh):  # noqa: F811

@@ -167,6 +167,11 @@ final class WidgetData {
         return movements == null ? key : movements.optString(key, key);
     }
 
+    /** The movement alone: a picture painted for a second kind of training says so in its name ("yogaForOther"). */
+    static String figure(JSONObject state, JSONObject entry) {
+        return movement(state, entry).replaceFirst("For[A-Z][a-z]+$", "");
+    }
+
     /** The picture of an entry; one the phone does not have yet is that of a sport nobody has drawn, or none (null). */
     static Bitmap picture(Context context, JSONObject state, JSONObject entry) {
         String name = movement(state, entry);

@@ -1,7 +1,10 @@
 .focus { max-width: 600px; margin: 0 auto; }
 
 .focus__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
-.focus__week { padding: var(--s-3) var(--s-3) var(--s-2); gap: 0; }
+/* The week lies open on the page: the one card here is the next training. */
+.focus__week { padding: var(--s-2) 0 var(--s-1); gap: 0; background: none; border: 0; box-shadow: none; }
+/* The day that is open below */
+.focus__week .timeline__circle-btn[aria-pressed="true"] { background: var(--surface); }
 .focus__week-head { display: flex; justify-content: space-between; gap: var(--s-3); padding: 0 var(--s-1); font-size: var(--fs-sm); }
 .focus__week-head span { color: var(--muted); }
 .focus__week .timeline__circles { margin-top: var(--s-1); }
@@ -9,8 +12,8 @@
 .focus__day:empty { display: none; }
 
 .focus__next { box-shadow: var(--card-shadow); gap: var(--s-2); }
-.focus__next .tag { background: var(--surface); color: var(--text); }
-.focus__title { font-size: var(--fs-2xl); line-height: 1.1; }
+.focus__next .tag { background: var(--hero-tag, var(--surface)); color: var(--hero-tag-text, var(--text)); }
+.focus__title { font-size: var(--fs-2xl); line-height: 1.08; text-wrap: balance; }
 .focus__why { color: var(--muted); }
 .focus__list { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; }
 .focus__line { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-md); }

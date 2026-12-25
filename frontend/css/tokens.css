@@ -59,14 +59,15 @@
   --section-tracking: 0;
   --section-size: var(--fs-md);
   --section-color: var(--muted);
-  /* Four sizes (owner's pick 2026-12-22): 30 a page's title or number, 20 cards, 16 text, 13 side notes. The other
-     two names stay for older rules and point at the nearest of the four. */
+  /* Four sizes (owner's pick 2026-12-22): 30 a page's title or number, 20 cards, 16 text, 13 side notes. --fs-xs
+     is an older name for the smallest. */
   --fs-sm: 0.8125rem;
   --fs-md: 1rem;
   --fs-lg: 1.25rem;
   --fs-xl: 1.875rem;
   --fs-xs: var(--fs-sm);
-  --fs-2xl: var(--fs-xl);
+  /* A tab's title and the name of today's training, the one thing to read first */
+  --fs-2xl: 2.25rem;
 
   /* Space */
   --s-1: 4px;
@@ -97,6 +98,9 @@
   --gap-section: 28px;
   --hero-from: #D0E7BF;
   --hero-to: #F3ECB5;
+  /* Quiet buttons on the hero card, and the empty part of a bar on any card */
+  --hero-btn: var(--surface);
+  --track: color-mix(in srgb, var(--text) 13%, transparent);
   /* The Android app's home screen widget (js/phone-widgets.js): its ground and the brush's circle, like the app icon */
   --widget-from: #6E8A12; --widget-to: #2B4D00; --widget-ring: #ED575A;
 
@@ -150,4 +154,6 @@
   --preview-peony-font: "Bricolage Grotesque", system-ui, sans-serif;
   --preview-mono-1: #DAD6CF; --preview-mono-2: #8D8780; --preview-mono-3: #F6F4EF; --preview-mono-4: #DAD6CF; --preview-mono-5: #2B2724; --preview-mono-6: #F0AE2B;
   --preview-mono-font: "Inter", system-ui, sans-serif;
+  --preview-flock-1: #F4768F; --preview-flock-2: #0A7FAE; --preview-flock-3: #F3B63A; --preview-flock-4: #8A45B8; --preview-flock-5: #26282B; --preview-flock-6: #FFFFFF;
+  --preview-flock-font: "Figtree", system-ui, sans-serif;
 }

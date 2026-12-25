@@ -10,12 +10,17 @@ import { scene } from './components/sport-art/words.js';
 
 const ART_VERSION = 4; // one more when the pictures are drawn differently: the phone gets them anew
 const MOVES = ['ink']; // styles whose person moves in the widget: the APK has the moving figures, the landscape comes from here
-const ALWAYS = ['done', 'rest', 'unknown']; // 'unknown' also stands in for a picture the phone does not have yet
+// Pictures the phone always has, each with the kind whose colours it takes when no day shows it; 'unknown' also stands in
+// for a picture the phone does not have yet.
+const ALWAYS = { done: 'rest', rest: 'rest', unknown: 'rest' };
 const RUNS_AT_MOST_MS = 12 * 3600 * 1000; // a session forgotten overnight is not "in progress" any more
 const COLOURS = {
   from: '--widget-from', to: '--widget-to', surface: '--surface', accent: '--accent', onAccent: '--on-accent',
   accentWeak: '--accent-weak', accentStrong: '--accent-strong', ring: '--widget-ring', // ring: for an APK from before the sun
 };
+
+// A theme can give each kind of training its own colours (css/themes/flock.css): from, to, the hills behind, the land.
+const KINDS = ['strength', 'endurance', 'mobility', 'other', 'rest'];
 
 let plan = null; // the last answer of /api/widget
 let worker = null;
@@ -59,15 +64,29 @@ function handOver({ gaveUp = false } = {}) {
   if (!plan) return;
   // Each style has its own files, so the picture of the other one never shows while the new one is still being painted.
   const file = (name) => (MOVES.includes(state.picture) || name === 'unknown' ? name : `${name}Flat`);
-  const movements = Object.fromEntries(plan.days.map((day) => [day.picture, file(day.look ? scene(day.look) : day.picture)]));
-  const live = running(movements, file);
   const [light, dark] = [tokens(state.theme, false), tokens(state.theme, true)];
+  const kinds = kindColours(light);
+  // Which picture each day has, and which of them are to be painted: file -> { name: the movement, kind }. With colours per
+  // kind a movement of a second kind (yoga as a stretching session and as a class of one's own) is a file of its own; the
+  // APK leaves "For…" out when it looks for the moving figure.
+  const files = {};
+  const movements = Object.fromEntries(plan.days.map((day) => {
+    const name = day.look ? scene(day.look) : day.picture; const kind = day.kind ?? 'rest';
+    const taken = kinds && (files[file(name)]?.kind ?? kind) !== kind;
+    const own = taken ? `${file(name)}For${kind[0].toUpperCase()}${kind.slice(1)}` : file(name);
+    files[own] ??= { name, kind };
+    return [day.picture, own];
+  }));
+  const live = running(movements, file);
+  if (live) files[live.picture] ??= { name: live.picture.replace(/Flat$/, ''), kind: live.kind };
+  for (const [name, kind] of Object.entries(ALWAYS)) files[file(name)] ??= { name, kind };
   const pick = (from) => Object.fromEntries(Object.entries(COLOURS).map(([name, token]) => [name, from[token]]));
   const family = (value) => value.split(',')[0].replaceAll('"', '').trim();
   const today = new Date().toLocaleDateString('sv'); // 2026-12-24
-  const shown = live?.picture ?? movements[plan.days.find((day) => day.date === today)?.picture];
-  const names = [...new Set([...(shown ? [shown] : []), ...Object.values(movements), ...ALWAYS.map(file)])]; // what shows now goes first
-  if (plan.days.length) sendPictures(names, light);
+  const now = plan.days.find((day) => day.date === today);
+  const shown = live?.picture ?? movements[now?.picture];
+  const order = Object.keys(files).sort((a, b) => (b === shown) - (a === shown)); // what shows now goes first
+  if (plan.days.length) sendPictures(order.map((own) => ({ file: own, ...files[own] })), light, kinds);
   // In another style the widget changes all at once: with the picture of today, never before it is on the phone.
   const needed = shown && (MOVES.includes(state.picture) ? `${shown}Place` : shown);
   if (needed && asked.size && !gaveUp && !JSON.parse(window.SportShell.widgetPictures())[needed]) {
@@ -83,8 +102,10 @@ function handOver({ gaveUp = false } = {}) {
     movements,
     moves: MOVES.includes(state.picture),
     mode: state.mode,
-    light: pick(light),
-    dark: pick(dark),
+    // An APK from before the colours per kind takes those of today for every day.
+    light: { ...pick(light), ...kinds?.[(live ?? now)?.kind ?? 'rest'] },
+    dark: { ...pick(dark), ...kinds?.[(live ?? now)?.kind ?? 'rest'] },
+    kinds,
     font: family(light['--font']),
     displayFont: family(light['--font-display'].startsWith('var(') ? light['--font'] : light['--font-display']),
     displayWeight: Number(light['--display-weight']),
@@ -99,7 +120,7 @@ function running(movements, file) {
   const day = plan.days.find((d) => d.quick.href === href);
   const since = new Date(active.startedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   return {
-    state: 'live', tag: 'In progress', title: active.title, meta: `Since ${since}`, short: `Since ${since}`, href,
+    state: 'live', kind: day?.kind ?? 'strength', tag: 'In progress', title: active.title, meta: `Since ${since}`, short: `Since ${since}`, href,
     button: { label: 'Resume session', href },
     quick: { label: 'Resume', sub: active.title, href, starts: true },
     picture: movements[day?.picture] ?? file(scene({ kind: 'strength', title: active.title })),
@@ -121,19 +142,32 @@ function tokens(theme, dark) {
   return Object.assign({}, ...found);
 }
 
+// The colours per kind of training, or null in a theme that has one colour for all.
+function kindColours(light) {
+  if (!light['--widget-strength']) return null;
+  return Object.fromEntries(KINDS.map((kind) => {
+    const [from, to, behind, land] = light[`--widget-${kind}`].split(/\s+/);
+    return [kind, { from, to, behind, land }];
+  }));
+}
+
 // Only pictures the phone does not have in this style and these colours are painted, in a worker. An APK from before the
 // landscapes (it still asks for birds) keeps the pictures it has.
-function sendPictures(names, light) {
+function sendPictures(pictures, light, kinds) {
   if (!window.SportShell.widgetScenes?.()) return;
-  const [from, to, ring, soil] = ['--widget-from', '--widget-to', '--widget-ring', '--art-land'].map((token) => light[token]);
   const style = state.picture; const moves = MOVES.includes(style); const woman = !moves && state.bodyMap === 'female';
-  const tag = [ART_VERSION, style, ...(woman ? ['woman'] : []), from, to, ring].join(' ');
-  // The person stands out in white: painted with the brush, or as skin beside a shirt with a little colour.
-  const accent = moves ? '#ffffff' : mix('#ffffff', from, 0.68);
-  const colours = { dark: true, from, to, paper: mix(from, to, 0.5), accent, partner: ring, land: mix('#ffffff', from, 0.65), soil };
+  const look = (kind) => {
+    const own = kinds?.[kind];
+    const [from, to, ring, soil] = own ? [own.from, own.to, own.behind, own.land]
+      : ['--widget-from', '--widget-to', '--widget-ring', '--art-land'].map((token) => light[token]);
+    const tag = [ART_VERSION, style, ...(woman ? ['woman'] : []), from, to, ring].join(' ');
+    // The person stands out in white: painted with the brush, or as skin beside a shirt with a little colour.
+    const accent = moves ? '#ffffff' : mix('#ffffff', from, 0.68);
+    return { tag, colours: { dark: true, from, to, paper: mix(from, to, 0.5), accent, partner: ring, land: own?.land ?? mix('#ffffff', from, 0.65), soil } };
+  };
   const has = JSON.parse(window.SportShell.widgetPictures());
-  const wanted = names.flatMap((file) => { const name = file.replace(/Flat$/, ''); return [{ file, name }, ...(moves ? [{ file: `${file}Place`, name, only: 'place' }] : [])]; });
-  const missing = wanted.filter(({ file }) => has[file] !== tag && !asked.has(`${tag} ${file}`));
+  const wanted = pictures.flatMap(({ file, name, kind }) => [{ file, name, ...look(kind) }, ...(moves ? [{ file: `${file}Place`, name, only: 'place', ...look(kind) }] : [])]);
+  const missing = wanted.filter(({ file, tag }) => has[file] !== tag && !asked.has(`${tag} ${file}`));
   if (!missing.length) return;
   if (!worker) {
     worker = new Worker(new URL('./components/sport-art/still-worker.js', import.meta.url), { type: 'module' });
@@ -143,5 +177,5 @@ function sendPictures(names, light) {
       if (data.file === awaited) handOver({ gaveUp: true }); // the phone takes both in this order
     });
   }
-  missing.forEach((picture) => { asked.add(`${tag} ${picture.file}`); worker.postMessage({ ...picture, tag, style, woman, colours }); });
+  missing.forEach((picture) => { asked.add(`${picture.tag} ${picture.file}`); worker.postMessage({ ...picture, style, woman }); });
 }

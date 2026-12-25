@@ -4,20 +4,18 @@
 .plan__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
 
 .plan__program { gap: var(--s-2); }
-.plan__program .hero__title { font-size: var(--fs-2xl); }
 .plan__summary { color: var(--muted); }
 .plan__program .btn--primary { margin-top: var(--s-2); }
 /* The block: one bar per week; done ones filled, this week filled as far as its sessions are done. */
 .plan__blocks { display: flex; gap: 5px; margin-top: var(--s-2); }
-.plan__blocks i { flex: 1; height: 7px; border-radius: 4px; background: var(--surface); }
+.plan__blocks i { flex: 1; height: 7px; border-radius: 4px; background: var(--track); }
 .plan__blocks i.is-done { background: var(--accent); }
-.plan__blocks i.is-now { background: linear-gradient(90deg, var(--accent) var(--part, 0%), var(--surface) var(--part, 0%)); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.plan__blocks i.is-now { background: linear-gradient(90deg, var(--accent) var(--part, 0%), var(--track) var(--part, 0%)); }
 .plan__all { padding: var(--s-1) 0; gap: 0; overflow: hidden; }
 /* This week: the page's gradient card, its title and circles larger than those of the weeks to come. */
 .plan__now { padding: var(--s-1); gap: 0; }
 .plan__now .plan__week-text strong { font-family: var(--font-display); font-size: var(--fs-lg); }
-.plan__now .plan__week .timeline__circle { width: 34px; height: 34px; }
-.hero.plan__now .timeline__circle:is(.is-planned, .is-rest) { background: color-mix(in srgb, var(--surface) 75%, transparent); }
+.plan__now .plan__week .timeline__circle { width: 34px; height: 34px; border-radius: 12px; }
 .plan__week { padding: var(--s-2) var(--s-3) var(--s-3); gap: 0; background: none; border: 0; border-radius: 0; animation: none; }
 .plan__week { scroll-margin-top: calc(82px + env(safe-area-inset-top)); } /* below the header island */
 .plan__all :is(.plan__week + .plan__week), .plan__all > .fold { border-top: 1px solid var(--line); }
@@ -32,7 +30,7 @@
 .plan__week.is-open .plan__week-chev { rotate: 180deg; }
 .plan__week .timeline__circles { margin-top: 0; }
 .plan__week .timeline__circle-btn { min-height: 0; }
-.plan__week .timeline__circle { width: 28px; height: 28px; }
+.plan__week .timeline__circle { width: 28px; height: 28px; border-radius: 10px; }
 .plan__all :is([data-region="weeks"], [data-region="earlier"]) .timeline__circle-day { display: none; } /* the letters stand once, on this week */
 .plan__week-body { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .plan__week-body[hidden] { display: none; }
@@ -58,9 +56,6 @@
 .plan__slim strong { flex: 1; font-weight: 600; }
 .plan__slim .icon { width: 18px; height: 18px; color: var(--muted); }
 .plan__slim .plan__blocks { margin: var(--s-1) 0 0; }
-.plan__slim .plan__blocks i { background: var(--surface-2); }
-.plan__slim .plan__blocks i.is-done { background: var(--accent); }
-.plan__slim .plan__blocks i.is-now { background: linear-gradient(90deg, var(--accent) var(--part, 0%), var(--surface-2) var(--part, 0%)); box-shadow: none; }
 
 .timeline__planbox { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
 .timeline__planbox.is-busy { animation: plan-busy 1.6s ease-in-out infinite; }

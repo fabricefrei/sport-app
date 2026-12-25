@@ -36,8 +36,9 @@ function readColours(el) {
   reader ??= document.createElement('canvas').getContext('2d');
   const css = getComputedStyle(el);
   const token = (name) => { reader.fillStyle = '#888888'; reader.fillStyle = css.getPropertyValue(name).trim(); return reader.fillStyle; };
-  const [from, to] = [token('--hero-from'), token('--hero-to')];
-  return { dark: document.documentElement.dataset.mode === 'dark', from, to, paper: mix(from, to, 0.5), accent: token('--accent'), partner: token('--partner'), soil: token('--art-land') };
+  const own = (name) => (css.getPropertyValue(name) ? token(name) : null); // only a theme whose person and land differ has them
+  const [from, to] = [token('--hero-from'), token('--hero-to')]; const land = own('--art-near');
+  return { dark: document.documentElement.dataset.mode === 'dark', from, to, paper: mix(from, to, 0.5), accent: own('--art-person') ?? token('--accent'), partner: token('--partner'), soil: token('--art-land'), ...(land && { land }) };
 }
 
 const pictures = new Map(); // id -> { canvas (weak), tell, seen }, until the page a picture is on is gone for good

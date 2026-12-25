@@ -12,6 +12,7 @@ import { birdInto, renderSteps } from '../components/states.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { dayPanel, isOpen, loadWeekTemplates } from '../components/week.js';
 import { formatDuration, formatDay, KIND_LABEL, setupHint, startLink, targetText } from '../utils/format.js';
+import { setIcon } from '../utils/kind-icon.js';
 
 const KIND_ORDER = { strength: 0, endurance: 1, mobility: 2 };
 // Today's gym or stretching session starts right from the card (the owner, 2026-12-22); a look at it, and changing it,
@@ -65,6 +66,8 @@ export async function init(root, params = []) {
 
   // What the big card says when there is no session to show: { tag, title, summary, link: [label, href], plan: label }
   const manual = state.aiMode === 'manual';
+  // What kind of training the card is about: the theme Flock gives each its bird (css/themes/flock.css).
+  card.dataset.kind = 'rest';
   // The picture on top of the card: a movement of components/sport-art.js, or none.
   const showPicture = (name) => {
     const slot = $(root, '[data-region="art"]');
@@ -141,6 +144,7 @@ export async function init(root, params = []) {
       summary: 'No more sessions are planned for this week. Next week is planned on Sunday evening, or earlier if you ask for it.',
       link: ['See next week', '#/plan/1'] });
   } else if (own) {
+    card.dataset.kind = 'other';
     showPicture(scene(own));
     const tagEl = $(root, '[data-region="next-tag"]');
     tagEl.className = 'tag tag--other';
@@ -150,6 +154,7 @@ export async function init(root, params = []) {
     planButton.hidden = true;
   } else {
     const isDone = shown.status === 'done';
+    card.dataset.kind = shown.kind;
     showPicture(isDone ? 'done' : scene({ kind: shown.kind, sport: detail.sport, title: detail.title, exercises: detail.exercises }));
     const kind = KIND_LABEL[shown.kind] ?? 'Session';
     const tagEl = $(root, '[data-region="next-tag"]');
@@ -228,6 +233,8 @@ function showUpNext(root, week, nextWeek, shown) {
   let rows = of(week.days.slice(todayAt));
   if (!rows.length && nextWeek?.planned) rows = of(nextWeek.days).slice(0, 1).map((s) => ({ ...s, time: 'Next week' }));
   const draw = (box, list) => renderList(box, 'tpl-next-row', list, (el, s) => {
+    $(el, '.kind').classList.add(`kind--${s.kind}`);
+    setIcon($(el, '.kind'), s);
     el.href = s.detail ? `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}` : '#/plan';
   });
   draw($(root, '[data-region="upnext-list"]'), rows.slice(0, 2));
