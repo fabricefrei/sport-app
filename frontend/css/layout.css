@@ -69,8 +69,9 @@
 @media (max-width: 820px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
 
-  /* The tab bar (redesign 2026-12-21, "C1"): a floating glass island, icons only, a gradient drop behind the
-     current tab (js/components/tab-bar.js moves it on a spring: --cx its centre, --sp its speed 0..1). */
+  /* The tab bar (redesign 2026-12-21, "C1"; names under the icons since 2026-12-25): a floating glass island, a
+     quiet drop in the light main colour behind the current tab's icon and name (js/components/tab-bar.js moves it on
+     a spring: --cx its centre, --sp its speed 0..1). */
   .sidebar {
     position: fixed; top: auto; left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); height: 64px; z-index: 20;
     flex-direction: row; gap: 0; padding: 4px 6px; border: 1px solid color-mix(in srgb, var(--surface) 60%, transparent);
@@ -82,23 +83,21 @@
   .brand, .nav--secondary { display: none; }
   .nav { position: relative; flex-direction: row; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .nav__link {
-    position: relative; z-index: 1; flex: 1; flex-direction: column; justify-content: center; gap: 0;
+    position: relative; z-index: 1; flex: 1; flex-direction: column; justify-content: center; gap: 3px;
     min-height: 54px; padding: 0; border-radius: 999px; color: var(--muted);
     -webkit-tap-highlight-color: transparent; transition: color 0.2s;
   }
-  .nav__link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .nav__link svg { width: 24px; height: 24px; transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .nav__link span { font-size: 11px; line-height: 1.1; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+  .nav__link svg { width: 23px; height: 23px; }
   .nav__link.is-active, .nav__link.is-active:hover { background: transparent; color: var(--muted); }
-  .nav__link.is-near { color: var(--on-accent) !important; }
-  .nav__link.is-near svg { transform: scale(1.06); }
+  .nav__link.is-near { color: var(--accent-strong) !important; }
   @media (hover: hover) { .nav__link:hover { background: transparent; color: var(--text); } }
-  /* The drop: round at rest, a flatter, wider ellipse while it moves fast. */
+  /* The drop: as wide as a tab at rest, flatter and wider while it moves fast. */
   .nav__drop {
-    display: block; position: absolute; z-index: 0; pointer-events: none; border-radius: 50%;
-    top: 5px; left: -22px; width: 44px; height: 44px; will-change: transform;
-    transform: translateX(var(--cx, 0px)) scale(calc(1 + var(--sp, 0) * 0.59), calc(1 - var(--sp, 0) * 0.2));
-    background: linear-gradient(140deg, var(--accent), var(--sheen));
-    box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent);
+    display: block; position: absolute; z-index: 0; pointer-events: none; border-radius: 999px;
+    top: 0; bottom: 0; left: -12.5%; width: 25%; will-change: transform;
+    transform: translateX(var(--cx, 0px)) scale(calc(1 + var(--sp, 0) * 0.2), calc(1 - var(--sp, 0) * 0.16));
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
     opacity: 0; transition: opacity 0.2s;
   }
   .nav.has-drop .nav__drop { opacity: 1; }

@@ -56,8 +56,8 @@ export async function init(root, params = []) {
   if (section === 'body') await renderBodyWeight($(root, '[data-region="body-weight"]'));
 }
 
-// The program's goals: where you stand and the target, on a way with a knob for you and a mark for the time passed. A
-// goal that is behind has the way in another colour. A goal the app can't place on such a way shows its last value.
+// The program's goals: where you stand and the target, on a bar filled to you with a mark for the time passed. A
+// goal that is behind has the bar in the warning colour and says so. A goal the app can't place on such a way shows its last value.
 function showGoals(root, goals) {
   $(root, '[data-region="pgoals-card"]').hidden = !goals.length;
   renderList($(root, '[data-region="pgoals"]'), 'tpl-pgoal', goals.map((pg) => {
@@ -69,6 +69,7 @@ function showGoals(root, goals) {
     const pg = goals[i];
     const way = pg.pct !== null && pg.pct !== undefined;
     $(el, '[data-region="way"]').hidden = !way;
+    $(el, '[data-region="behind"]').hidden = pg.status !== 'behind';
     if (!way) return;
     el.classList.add(`pgoal--${pg.status}`);
     el.style.setProperty('--fill', clamp(pg.pct));

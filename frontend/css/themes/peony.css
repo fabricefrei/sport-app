@@ -3,14 +3,14 @@
 :root[data-theme="peony"] {
   --bg: #F8EBEE; --surface: #FFFFFF; --surface-2: #F8EDEF; --text: #29151A; --muted: #6E565C; --line: #EBDBDF;
   --accent: #D10069; --accent-strong: #B5005A; --accent-weak: #FEE3E9; --on-accent: #FFFFFF; --sheen: #EB4B9F; --partner: #F486AD;
-  --hero-from: #FFCFDB; --hero-to: #FEE0E9;
+  --hero-from: #FDD7E0; --hero-to: #FDE8EE;
   --widget-from: #E93A92; --widget-to: #A30052; --widget-ring: #F697B8; --art-land: #D10069;
-  --strength: #D10069; --strength-weak: #FEE3E9; --endurance: #117CA8; --endurance-weak: #D9EFF9;
-  --mobility: #BB7501; --mobility-weak: #FDE7D3; --other: #682BA1; --other-weak: #ECE8FE;
+  --strength: #037EAF; --strength-weak: #DEEEF5; --endurance: #5F2A9C; --endurance-weak: #EAE3F2;
+  --mobility: #9E6B03; --mobility-weak: #F2ECDE; --other: #948085; --other-weak: #F8EDEF;
   --rest: #9D8D91; --rest-weak: #F8EDEF; --warn: #9B4805; --warn-weak: #FEEDDB; --danger: #C51E21;
   --range-under: #C47502; --range-good: #038754; --range-good-weak: #DCF6E6; --range-over: #7F47C7;
-  --muscle-base: #E6D6DA; --muscle-primary: #037EAF; --muscle-secondary: #77C5F2;
-  --heat-1: #ABDCF9; --heat-2: #4ABAF4; --heat-3: #068BC0; --heat-4: #035476;
+  --muscle-base: #EDE3E6; --muscle-primary: #037EAF; --muscle-secondary: #77C5F2;
+  --heat-1: #77C5F2; --heat-2: #22A4DF; --heat-3: #007BAC; --heat-4: #004B6C;
   --zone-1: #B6C6D7; --zone-2: #679DD4; --zone-3: #226BC0; --zone-4: #E38928; --zone-5: #C8331A; --hr-line: #29151A;
   --figure-bg: #F8EDEF; --figure-far: #F8EDEF; --figure-floor: #EBDBDF;
 

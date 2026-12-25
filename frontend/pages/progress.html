@@ -146,8 +146,8 @@
 
 <template id="tpl-pgoal">
   <li class="pgoal">
-    <div class="pgoal__head"><strong data-field="goal"></strong><span class="visually-hidden" data-field="statusText"></span><span class="pgoal__num"><b data-field="nowText"></b> <span data-field="targetText"></span></span></div>
-    <div class="pgoal__way" data-region="way" aria-hidden="true"><span class="pgoal__fill"></span><span class="pgoal__mark"></span><span class="pgoal__knob"></span></div>
+    <div class="pgoal__head"><strong data-field="goal"></strong><span class="visually-hidden" data-field="statusText"></span><span class="pgoal__num"><span class="pgoal__status" data-region="behind" hidden>Behind · </span><b data-field="nowText"></b> <span data-field="targetText"></span></span></div>
+    <div class="pgoal__way" data-region="way" aria-hidden="true"><span class="pgoal__fill"></span><span class="pgoal__mark"></span></div>
   </li>
 </template>
 
