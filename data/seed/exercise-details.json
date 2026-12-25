@@ -157,6 +157,20 @@
   "scapular-pull-up": {"equipment": "Pull-up bar"},
   "bench-dips": {"equipment": "Bench"},
   "straight-arm-pulldown": {"pattern": "isolation"},
-  "straight-arm-push-down": {"pattern": "isolation"}
+  "straight-arm-push-down": {"pattern": "isolation"},
+  "banded-lateral-walk": {"category": "strength", "logging": "reps", "sides": "each", "pattern": "isolation", "level": "beginner", "defaults": {"sets": 3, "reps": [10, 15], "rest": 60}, "alternatives": ["monster-walk", "thigh-abductor", "banded-squat-side-tap"]},
+  "banded-squat-side-tap": {"category": "strength", "logging": "reps", "sides": "each", "pattern": "isolation", "level": "beginner", "defaults": {"sets": 3, "reps": [10, 15], "rest": 60}, "alternatives": ["banded-lateral-walk", "monster-walk", "thigh-abductor"]},
+  "single-leg-squat": {"category": "strength", "logging": "reps", "sides": "each", "pattern": "squat", "level": "intermediate", "defaults": {"sets": 3, "reps": [6, 10], "rest": 90}, "alternatives": ["split-squat-with-dumbbells", "dumbbell-step-ups", "bodyweight-squat"]},
+  "hamstring-walkout": {"category": "strength", "logging": "reps", "sides": "each", "pattern": "hinge", "level": "intermediate", "defaults": {"sets": 2, "reps": [2, 4], "rest": 90}, "alternatives": ["single-leg-glute-bridge", "natural-glute-ham-raise", "seated-leg-curl"]},
+  "spanish-squat-hold": {"category": "hold", "logging": "seconds", "sides": "both", "pattern": "squat", "level": "intermediate", "defaults": {"sets": 3, "seconds": 30, "rest": 60}, "alternatives": ["bodyweight-squat", "squats-with-exercise-bands"]},
+  "side-plank-with-banded-hip-abduction": {"category": "hold", "logging": "seconds", "sides": "each", "pattern": "core", "level": "intermediate", "defaults": {"sets": 3, "seconds": 20, "rest": 45}, "alternatives": ["side-plank", "copenhagen-plank"]},
+  "single-leg-romanian-deadlift-to-overhead-press": {"category": "strength", "logging": "weight_reps", "sides": "each", "pattern": "hinge", "level": "intermediate", "defaults": {"sets": 3, "reps": [8, 12], "rest": 90}, "alternatives": ["kettlebell-one-legged-deadlift", "stiff-legged-dumbbell-deadlift"]},
+  "copenhagen-plank": {"category": "hold", "logging": "seconds", "sides": "each", "pattern": "core", "level": "intermediate", "defaults": {"sets": 3, "seconds": 20, "rest": 60}, "alternatives": ["side-plank"]},
+  "banded-serratus-punch": {"category": "strength", "logging": "reps", "sides": "both", "pattern": "push_horizontal", "level": "beginner", "defaults": {"sets": 3, "reps": [10, 15], "rest": 60}, "alternatives": ["serratus-wall-walk"]},
+  "serratus-wall-walk": {"category": "strength", "logging": "reps", "sides": "alternating", "pattern": "push_horizontal", "level": "beginner", "defaults": {"sets": 3, "reps": [8, 12], "rest": 60}, "alternatives": ["banded-serratus-punch"]},
+  "banded-triceps-pushdown": {"category": "strength", "logging": "reps", "sides": "both", "pattern": "isolation", "level": "beginner", "defaults": {"sets": 3, "reps": [10, 15], "rest": 75}, "alternatives": ["triceps-pushdown-with-rope-and-cable", "triceps-pushdown-with-cable"]},
+  "prone-t-raise": {"category": "strength", "logging": "reps", "sides": "both", "pattern": "isolation", "level": "beginner", "defaults": {"sets": 3, "reps": [10, 15], "rest": 60}, "alternatives": ["band-pull-apart", "lying-rear-lateral-raise"]},
+  "cable-external-rotation": {"category": "strength", "logging": "weight_reps", "sides": "each", "pattern": "isolation", "level": "beginner", "defaults": {"sets": 3, "reps": [10, 15], "rest": 60}, "alternatives": ["external-rotation-with-band"]},
+  "high-row": {"category": "strength", "logging": "weight_reps", "sides": "both", "pattern": "pull_horizontal", "level": "beginner", "defaults": {"sets": 3, "reps": [8, 12], "rest": 90}, "alternatives": ["seated-cable-rows", "face-pull", "one-arm-dumbbell-row"]}
  }
 }

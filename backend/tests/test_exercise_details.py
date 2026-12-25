@@ -86,3 +86,30 @@ def test_an_exercise_logged_in_seconds_is_planned_as_a_hold(client, tmp_path):
         x = SimpleNamespace(sets=3, reps=1, hold_seconds=None, weight_kg=None, why="Core.", per_set=None)
         entry = planning.exercise_entry(db, db.get(Exercise, "plank"), x, {}, set())
         assert entry["seconds"] == 40  # the entry's default: one "rep" of a plank says nothing about seconds
+
+
+def test_the_exercises_the_owner_missed_are_in_with_his_settings():
+    """Named by the owner on 2026-12-25: category, logging, sides, main muscle, helpers, equipment."""
+    band = "Resistance band"
+    wanted = {
+        "Banded lateral walk": ("strength", "reps", "each", ["abductors"], ["glutes"], band),
+        "Banded squat side tap": ("strength", "reps", "each", ["abductors"], ["glutes"], band),
+        "Single-leg squat": ("strength", "reps", "each", ["quadriceps"], ["glutes"], ""),
+        "Hamstring walkout": ("strength", "reps", "each", ["hamstrings"], ["glutes"], ""),
+        "Spanish squat hold": ("hold", "seconds", "both", ["quadriceps"], ["glutes"], band),
+        "Side plank with banded hip abduction": ("hold", "seconds", "each", ["abductors"], ["obliques"], band),
+        "Single-leg Romanian deadlift to overhead press":
+            ("strength", "weight_reps", "each", ["hamstrings"], ["shoulders"], "Weight plate"),
+        "Copenhagen plank": ("hold", "seconds", "each", ["adductors"], ["obliques"], "Bench"),
+        "Banded serratus punch": ("strength", "reps", "both", ["shoulders"], ["chest"], band),
+        "Serratus wall walk": ("strength", "reps", "alternating", ["shoulders"], [], ""),
+        "Banded triceps pushdown": ("strength", "reps", "both", ["triceps"], [], band),
+        "Prone T raise": ("strength", "reps", "both", ["traps"], ["shoulders"], ""),
+        "Cable external rotation": ("strength", "weight_reps", "each", ["shoulders"], [], "Cable machine"),
+        "High row": ("strength", "weight_reps", "both", ["middle back"], ["shoulders"], "Cable machine"),
+    }
+    rows = {r["name"]: r for r in json.loads(LIBRARY_FILE.read_text(encoding="utf-8"))}
+    for name, settings in wanted.items():
+        r = rows[name]
+        assert (r["category"], r["logging"], r["sides"], r["primary"], r["secondary"], r["equipment"]) == settings, name
+        assert r["what"] and r["steps"] and r["alternatives"] and not r["hidden"], name
