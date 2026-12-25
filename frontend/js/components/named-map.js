@@ -10,7 +10,7 @@ const PLACES = {
   neck: ['Neck', 104, 62], traps: ['Traps', 278, 84], shoulders: ['Shoulders', 132, 87], chest: ['Chest', 118, 90],
   lats: ['Lats', 282, 127], 'middle back': ['Upper back', 293, 101], 'lower back': ['Lower back', 297, 149],
   biceps: ['Biceps', 141, 122], triceps: ['Triceps', 260, 122], forearms: ['Forearms', 151, 171],
-  abdominals: ['Abs', 110, 150], obliques: ['Side abs', 121, 152], serratus: ['Serratus', 124, 121], glutes: ['Glutes', 284, 193],
+  abdominals: ['Abs', 110, 150], obliques: ['Side abs', 121, 152], serratus: ['Serratus', 124, 120], glutes: ['Glutes', 284, 193],
   abductors: ['Outer hips', 277, 178], adductors: ['Inner thighs', 105, 224], quadriceps: ['Quads', 118, 232],
   hamstrings: ['Hamstrings', 283, 241], calves: ['Calves', 280, 298],
 };
