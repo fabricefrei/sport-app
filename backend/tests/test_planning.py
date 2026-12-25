@@ -226,7 +226,7 @@ def test_a_plan_that_stays_wrong_saves_nothing_and_says_so(fresh, use, monday):
     assert fresh.get("/api/plan/week").json()["planned"] is False
 
 
-def test_weights_follow_the_log_and_missing_equipment_is_refused(fresh, use, monday):
+def test_weights_follow_the_log_and_missing_equipment_is_refused(fresh, use, monday, monkeypatch):
     setup(fresh)
     gym_id = fresh.post("/api/gyms", json={"name": "Home gym"}).json()[0]["id"]
     fresh.post(f"/api/gyms/{gym_id}/missing", json={"item": "Leg press machine"})
@@ -244,6 +244,8 @@ def test_weights_follow_the_log_and_missing_equipment_is_refused(fresh, use, mon
         assert fresh.post(f"/api/sessions/{first}/sets", json={"exercise": "barbell-squat", "set": n, "weight": 80, "reps": 6}).status_code == 200
     use([[call("set_next_weights", {"exercise": "barbell-squat", "weight_kg": 82.5, "reps": 6, "why": "All reps done."})],
          "Strong session."])
+    # finished on Monday: a session moves to the day the clock says, from Friday on that is behind Thursday's session
+    monkeypatch.setattr(clock, "now", lambda: clock.at(monday, 18))
     assert fresh.post(f"/api/sessions/{first}/finish", json={"durationSeconds": 3000}).status_code == 200
     got = sessions(fresh)
     assert got[0]["status"] == "done" and got[0]["id"] == first  # a finished session is never replanned
