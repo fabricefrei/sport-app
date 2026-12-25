@@ -1,5 +1,5 @@
 {
- "_about": "Entries written by hand, because neither Everkinetic nor free-exercise-db has them: balance exercises and machines a normal gym has. Merged by scripts/build_exercise_library.py (re-apply with --details-only), which also gives them their details.",
+ "_about": "Entries written by hand, because neither Everkinetic nor free-exercise-db has them: balance exercises, machines a normal gym has and exercises the owner found missing. Merged by scripts/build_exercise_library.py (re-apply with --details-only), which also gives them their details.",
  "exercises": [
   {
    "slug": "one-leg-stand", "name": "One-leg stand", "kind": "strength", "type": "isolation",
@@ -35,6 +35,104 @@
    "what": "Strengthens the lower back on a guided path.",
    "steps": ["Sit with your hips right at the back of the seat and the pad behind your shoulder blades.", "Lean back slowly until your body is in one line.", "Come forward slowly, without letting the weight touch down."],
    "tips": ["Move from the hips and do not lean back beyond straight."]
+  },
+  {
+   "slug": "banded-lateral-walk", "name": "Banded lateral walk", "kind": "strength", "type": "isolation",
+   "primary": ["abductors"], "secondary": ["glutes"], "equipment": "Resistance band",
+   "what": "Strengthens the side of the hips, which keeps the knees and the pelvis steady.",
+   "steps": ["Put one band around your thighs and one around your lower legs.", "Step sideways for about 10 m, then back the other way.", "Count the steps as reps."],
+   "tips": []
+  },
+  {
+   "slug": "banded-squat-side-tap", "name": "Banded squat side tap", "kind": "strength", "type": "compound",
+   "primary": ["abductors"], "secondary": ["glutes"], "equipment": "Resistance band",
+   "what": "Strengthens the side of the hips while the legs hold a squat.",
+   "steps": ["Put a thick band around your thighs.", "Stand in a plié: feet wide, toes turned out, knees bent.", "Extend one leg to the side, then bring it back."],
+   "tips": []
+  },
+  {
+   "slug": "single-leg-squat", "name": "Single-leg squat", "kind": "strength", "type": "compound",
+   "primary": ["quadriceps"], "secondary": ["glutes"], "equipment": "",
+   "what": "Strengthens one leg at a time and trains a steady knee.",
+   "steps": ["Stand on one leg.", "Lower yourself for 3 seconds. Keep your knee in line with your second toe and keep it stable.", "Come up for 3 seconds."],
+   "tips": []
+  },
+  {
+   "slug": "hamstring-walkout", "name": "Hamstring walkout", "kind": "strength", "type": "compound",
+   "primary": ["hamstrings"], "secondary": ["glutes"], "equipment": "",
+   "what": "Strengthens the back of the thighs at different knee angles.",
+   "steps": ["Lie on your back with your knees bent and lift your hips into a bridge.", "Walk your feet forward in small steps.", "Extend one leg and hold for 10 seconds.", "Walk forward 4 times in total and vary the knee angle."],
+   "tips": []
+  },
+  {
+   "slug": "spanish-squat-hold", "name": "Spanish squat hold", "kind": "strength", "type": "compound",
+   "primary": ["quadriceps"], "secondary": ["glutes"], "equipment": "Resistance band",
+   "what": "Loads the front of the thighs without moving the knees.",
+   "steps": ["Strap your legs fully into the band.", "Sit back as far as possible with your knees bent and your back straight.", "Keep your weight on your toes and hold."],
+   "tips": []
+  },
+  {
+   "slug": "side-plank-with-banded-hip-abduction", "name": "Side plank with banded hip abduction", "kind": "strength", "type": "compound",
+   "primary": ["abductors"], "secondary": ["obliques"], "equipment": "Resistance band",
+   "what": "Strengthens the side of the hips and the side of the trunk together.",
+   "steps": ["Lie on your side with a band around both thighs.", "Lift your hip off the floor.", "Push your upper leg up as far as possible and hold. Tense your abs and your pelvic floor."],
+   "tips": []
+  },
+  {
+   "slug": "single-leg-romanian-deadlift-to-overhead-press", "name": "Single-leg Romanian deadlift to overhead press", "kind": "strength", "type": "compound",
+   "primary": ["hamstrings"], "secondary": ["shoulders"], "equipment": "Weight plate",
+   "what": "Trains the back of the thighs, the shoulders and your balance in one movement.",
+   "steps": ["Stand on one leg and hold the plate.", "Lean forward with a straight back and extend the other leg behind you.", "Come up, bring that leg forward and bend it. At the same time, push the plate overhead."],
+   "tips": []
+  },
+  {
+   "slug": "copenhagen-plank", "name": "Copenhagen plank", "kind": "strength", "type": "compound",
+   "primary": ["adductors"], "secondary": ["obliques"], "equipment": "Bench",
+   "what": "Strengthens the inner thighs together with the side of the trunk.",
+   "steps": ["Lie on your side next to the bench and put one leg on it.", "Push up with the other leg.", "Hold the side plank."],
+   "tips": []
+  },
+  {
+   "slug": "banded-serratus-punch", "name": "Banded serratus punch", "kind": "strength", "type": "isolation",
+   "primary": ["shoulders"], "secondary": ["chest"], "equipment": "Resistance band",
+   "what": "Trains the muscle that holds the shoulder blades against the ribs (serratus).",
+   "steps": ["Put the band over your shoulder.", "Slowly stretch your arms forward.", "At the end, reach a little further, so that your shoulder blades slide forward around the ribs.", "Come back slowly. Do not go too far: it should not hurt."],
+   "tips": []
+  },
+  {
+   "slug": "serratus-wall-walk", "name": "Serratus wall walk", "kind": "strength", "type": "isolation",
+   "primary": ["shoulders"], "secondary": [], "equipment": "",
+   "what": "Trains the muscle that holds the shoulder blades against the ribs (serratus).",
+   "steps": ["Put your hands on the wall at chest height with your arms bent, your shoulders down and your neck long.", "Walk your hands outward and up the wall, one at a time, then back down.", "To make it harder, stand with your feet further from the wall. Keep your glutes tight and do not hollow your back."],
+   "tips": []
+  },
+  {
+   "slug": "banded-triceps-pushdown", "name": "Banded triceps pushdown", "kind": "strength", "type": "isolation",
+   "primary": ["triceps"], "secondary": [], "equipment": "Resistance band",
+   "what": "Strengthens the back of the upper arms, also at home.",
+   "steps": ["Fix the band at the top of a closed door with a door anchor.", "Stand with your elbows at your sides and push your forearms down.", "Return slowly."],
+   "tips": []
+  },
+  {
+   "slug": "prone-t-raise", "name": "Prone T raise", "kind": "strength", "type": "isolation",
+   "primary": ["traps"], "secondary": ["shoulders"], "equipment": "",
+   "what": "Strengthens the upper back between and behind the shoulders.",
+   "steps": ["Lie face down on the floor with your arms out to the sides.", "Raise your arms sideways with your thumbs up.", "Lower them slowly."],
+   "tips": []
+  },
+  {
+   "slug": "cable-external-rotation", "name": "Cable external rotation", "kind": "strength", "type": "isolation",
+   "primary": ["shoulders"], "secondary": [], "equipment": "Cable machine",
+   "what": "Strengthens the small muscles that keep the shoulder joint steady.",
+   "steps": ["Stand side-on to the cable with your elbow at your side, bent to 90 degrees.", "Rotate your forearm outward.", "Return slowly."],
+   "tips": []
+  },
+  {
+   "slug": "high-row", "name": "High row", "kind": "strength", "type": "compound",
+   "primary": ["middle back"], "secondary": ["shoulders"], "equipment": "Cable machine",
+   "what": "Strengthens the upper back and the back of the shoulders.",
+   "steps": ["Sit or stand at the row machine or the cable and take the handles.", "Pull to chest height.", "Return slowly until your arms are straight."],
+   "tips": []
   }
  ]
 }

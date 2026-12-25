@@ -839,6 +839,182 @@
   ]
  },
  {
+  "slug": "banded-lateral-walk",
+  "name": "Banded lateral walk",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "abductors"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "Resistance band",
+  "what": "Strengthens the side of the hips, which keeps the knees and the pelvis steady.",
+  "steps": [
+   "Put one band around your thighs and one around your lower legs.",
+   "Step sideways for about 10 m, then back the other way.",
+   "Count the steps as reps."
+  ],
+  "tips": [],
+  "gear": [
+   "Resistance band"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "each",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 60
+  },
+  "hidden": false,
+  "alternatives": [
+   "monster-walk",
+   "thigh-abductor",
+   "banded-squat-side-tap"
+  ]
+ },
+ {
+  "slug": "banded-serratus-punch",
+  "name": "Banded serratus punch",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "chest"
+  ],
+  "equipment": "Resistance band",
+  "what": "Trains the muscle that holds the shoulder blades against the ribs (serratus).",
+  "steps": [
+   "Put the band over your shoulder.",
+   "Slowly stretch your arms forward.",
+   "At the end, reach a little further, so that your shoulder blades slide forward around the ribs.",
+   "Come back slowly. Do not go too far: it should not hurt."
+  ],
+  "tips": [],
+  "gear": [
+   "Resistance band"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "push_horizontal",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 60
+  },
+  "hidden": false,
+  "alternatives": [
+   "serratus-wall-walk"
+  ]
+ },
+ {
+  "slug": "banded-squat-side-tap",
+  "name": "Banded squat side tap",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "abductors"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "Resistance band",
+  "what": "Strengthens the side of the hips while the legs hold a squat.",
+  "steps": [
+   "Put a thick band around your thighs.",
+   "Stand in a plié: feet wide, toes turned out, knees bent.",
+   "Extend one leg to the side, then bring it back."
+  ],
+  "tips": [],
+  "gear": [
+   "Resistance band"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "each",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 60
+  },
+  "hidden": false,
+  "alternatives": [
+   "banded-lateral-walk",
+   "monster-walk",
+   "thigh-abductor"
+  ]
+ },
+ {
+  "slug": "banded-triceps-pushdown",
+  "name": "Banded triceps pushdown",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "triceps"
+  ],
+  "secondary": [],
+  "equipment": "Resistance band",
+  "what": "Strengthens the back of the upper arms, also at home.",
+  "steps": [
+   "Fix the band at the top of a closed door with a door anchor.",
+   "Stand with your elbows at your sides and push your forearms down.",
+   "Return slowly."
+  ],
+  "tips": [],
+  "gear": [
+   "Resistance band"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 75
+  },
+  "hidden": false,
+  "alternatives": [
+   "triceps-pushdown-with-rope-and-cable",
+   "triceps-pushdown-with-cable"
+  ]
+ },
+ {
   "slug": "barbell-dead-lifts",
   "name": "Barbell dead lifts",
   "kind": "strength",
@@ -1035,7 +1211,7 @@
    "reverse-hyperextension",
    "smith-machine-good-mornings",
    "stiff-legged-dumbbell-deadlift",
-   "kettlebell-one-legged-deadlift"
+   "hamstring-walkout"
   ]
  },
  {
@@ -1237,6 +1413,7 @@
   "hidden": false,
   "alternatives": [
    "cable-shoulder-shrugs",
+   "prone-t-raise",
    "shoulder-shrugs",
    "smith-machine-shoulder-shrugs"
   ]
@@ -1715,10 +1892,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -1806,10 +1983,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -2816,6 +2993,47 @@
   ]
  },
  {
+  "slug": "cable-external-rotation",
+  "name": "Cable external rotation",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [],
+  "equipment": "Cable machine",
+  "what": "Strengthens the small muscles that keep the shoulder joint steady.",
+  "steps": [
+   "Stand side-on to the cable with your elbow at your side, bent to 90 degrees.",
+   "Rotate your forearm outward.",
+   "Return slowly."
+  ],
+  "tips": [],
+  "gear": [
+   "Cable machine"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "each",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 60
+  },
+  "hidden": false,
+  "alternatives": [
+   "external-rotation-with-band"
+  ]
+ },
+ {
   "slug": "cable-shoulder-shrugs",
   "name": "Cable shoulder shrugs",
   "kind": "strength",
@@ -2859,6 +3077,7 @@
   "hidden": false,
   "alternatives": [
    "barbell-shrugs",
+   "prone-t-raise",
    "shoulder-shrugs",
    "smith-machine-shoulder-shrugs"
   ]
@@ -3717,10 +3936,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -3769,6 +3988,46 @@
    "biceps-curls-with-barbell",
    "hammer-curls-with-rope-and-cable",
    "preacher-curl-with-machine"
+  ]
+ },
+ {
+  "slug": "copenhagen-plank",
+  "name": "Copenhagen plank",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "adductors"
+  ],
+  "secondary": [
+   "obliques"
+  ],
+  "equipment": "Bench",
+  "what": "Strengthens the inner thighs together with the side of the trunk.",
+  "steps": [
+   "Lie on your side next to the bench and put one leg on it.",
+   "Push up with the other leg.",
+   "Hold the side plank."
+  ],
+  "tips": [],
+  "gear": [
+   "Bench"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "hold",
+  "logging": "seconds",
+  "sides": "each",
+  "pattern": "core",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "seconds": 20,
+   "rest": 60
+  },
+  "hidden": false,
+  "alternatives": [
+   "side-plank"
   ]
  },
  {
@@ -4273,10 +4532,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -4457,10 +4716,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -4547,10 +4806,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -6431,6 +6690,50 @@
   ]
  },
  {
+  "slug": "hamstring-walkout",
+  "name": "Hamstring walkout",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "",
+  "what": "Strengthens the back of the thighs at different knee angles.",
+  "steps": [
+   "Lie on your back with your knees bent and lift your hips into a bridge.",
+   "Walk your feet forward in small steps.",
+   "Extend one leg and hold for 10 seconds.",
+   "Walk forward 4 times in total and vary the knee angle."
+  ],
+  "tips": [],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "each",
+  "pattern": "hinge",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 2,
+   "reps": [
+    2,
+    4
+   ],
+   "rest": 90
+  },
+  "hidden": false,
+  "alternatives": [
+   "single-leg-glute-bridge",
+   "natural-glute-ham-raise",
+   "seated-leg-curl"
+  ]
+ },
+ {
   "slug": "hanging-leg-raise",
   "name": "Hanging leg raise",
   "kind": "strength",
@@ -6560,6 +6863,51 @@
    "biceps-curl-with-machine",
    "biceps-curls-with-barbell",
    "preacher-curl-with-machine"
+  ]
+ },
+ {
+  "slug": "high-row",
+  "name": "High row",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "middle back"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "Cable machine",
+  "what": "Strengthens the upper back and the back of the shoulders.",
+  "steps": [
+   "Sit or stand at the row machine or the cable and take the handles.",
+   "Pull to chest height.",
+   "Return slowly until your arms are straight."
+  ],
+  "tips": [],
+  "gear": [
+   "Cable machine"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "pull_horizontal",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    8,
+    12
+   ],
+   "rest": 90
+  },
+  "hidden": false,
+  "alternatives": [
+   "seated-cable-rows",
+   "face-pull",
+   "one-arm-dumbbell-row"
   ]
  },
  {
@@ -7334,10 +7682,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher",
-   "triceps-extensions-using-machine"
+   "decline-close-grip-bench-to-skull-crusher"
   ]
  },
  {
@@ -7422,10 +7770,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -7468,10 +7816,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher",
-   "triceps-extensions-using-machine"
+   "decline-close-grip-bench-to-skull-crusher"
   ]
  },
  {
@@ -7514,10 +7862,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -8263,10 +8611,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher",
-   "triceps-extensions-using-machine"
+   "decline-close-grip-bench-to-skull-crusher"
   ]
  },
  {
@@ -8650,10 +8998,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher",
-   "triceps-extensions-using-machine"
+   "decline-close-grip-bench-to-skull-crusher"
   ]
  },
  {
@@ -8897,10 +9245,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -8942,10 +9290,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -9579,10 +9927,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -9626,10 +9974,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher",
-   "triceps-extensions-using-machine"
+   "decline-close-grip-bench-to-skull-crusher"
   ]
  },
  {
@@ -9671,10 +10019,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -9719,10 +10067,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -9763,10 +10111,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -10079,7 +10427,9 @@
   },
   "hidden": false,
   "alternatives": [
-   "thigh-abductor"
+   "thigh-abductor",
+   "banded-lateral-walk",
+   "banded-squat-side-tap"
   ]
  },
  {
@@ -10443,10 +10793,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -10938,10 +11288,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher",
-   "triceps-extensions-using-machine"
+   "decline-close-grip-bench-to-skull-crusher"
   ]
  },
  {
@@ -11131,10 +11481,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher",
-   "triceps-extensions-using-machine"
+   "decline-close-grip-bench-to-skull-crusher"
   ]
  },
  {
@@ -11175,10 +11525,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -12361,6 +12711,48 @@
   ]
  },
  {
+  "slug": "prone-t-raise",
+  "name": "Prone T raise",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "traps"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "",
+  "what": "Strengthens the upper back between and behind the shoulders.",
+  "steps": [
+   "Lie face down on the floor with your arms out to the sides.",
+   "Raise your arms sideways with your thumbs up.",
+   "Lower them slowly."
+  ],
+  "tips": [],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 60
+  },
+  "hidden": false,
+  "alternatives": [
+   "band-pull-apart",
+   "lying-rear-lateral-raise"
+  ]
+ },
+ {
   "slug": "pull-through",
   "name": "Pull through",
   "kind": "strength",
@@ -13132,10 +13524,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher",
-   "triceps-extensions-using-machine"
+   "decline-close-grip-bench-to-skull-crusher"
   ]
  },
  {
@@ -13237,7 +13629,7 @@
    "romanian-dead-lift",
    "smith-machine-good-mornings",
    "stiff-legged-dumbbell-deadlift",
-   "kettlebell-one-legged-deadlift"
+   "hamstring-walkout"
   ]
  },
  {
@@ -13326,10 +13718,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -13462,7 +13854,7 @@
    "reverse-hyperextension",
    "smith-machine-good-mornings",
    "stiff-legged-dumbbell-deadlift",
-   "kettlebell-one-legged-deadlift"
+   "hamstring-walkout"
   ]
  },
  {
@@ -14393,10 +14785,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -14521,10 +14913,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -14611,10 +15003,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -14656,10 +15048,49 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
+  ]
+ },
+ {
+  "slug": "serratus-wall-walk",
+  "name": "Serratus wall walk",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [],
+  "equipment": "",
+  "what": "Trains the muscle that holds the shoulder blades against the ribs (serratus).",
+  "steps": [
+   "Put your hands on the wall at chest height with your arms bent, your shoulders down and your neck long.",
+   "Walk your hands outward and up the wall, one at a time, then back down.",
+   "To make it harder, stand with your feet further from the wall. Keep your glutes tight and do not hollow your back."
+  ],
+  "tips": [],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "alternating",
+  "pattern": "push_horizontal",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    8,
+    12
+   ],
+   "rest": 60
+  },
+  "hidden": false,
+  "alternatives": [
+   "banded-serratus-punch"
   ]
  },
  {
@@ -14789,6 +15220,7 @@
   "alternatives": [
    "barbell-shrugs",
    "cable-shoulder-shrugs",
+   "prone-t-raise",
    "smith-machine-shoulder-shrugs"
   ]
  },
@@ -15104,6 +15536,47 @@
   "alternatives": []
  },
  {
+  "slug": "side-plank-with-banded-hip-abduction",
+  "name": "Side plank with banded hip abduction",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "abductors"
+  ],
+  "secondary": [
+   "obliques"
+  ],
+  "equipment": "Resistance band",
+  "what": "Strengthens the side of the hips and the side of the trunk together.",
+  "steps": [
+   "Lie on your side with a band around both thighs.",
+   "Lift your hip off the floor.",
+   "Push your upper leg up as far as possible and hold. Tense your abs and your pelvic floor."
+  ],
+  "tips": [],
+  "gear": [
+   "Resistance band"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "hold",
+  "logging": "seconds",
+  "sides": "each",
+  "pattern": "core",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "seconds": 20,
+   "rest": 45
+  },
+  "hidden": false,
+  "alternatives": [
+   "side-plank",
+   "copenhagen-plank"
+  ]
+ },
+ {
   "slug": "side-squats-with-barbell",
   "name": "Side squats with barbell",
   "kind": "strength",
@@ -15232,10 +15705,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -15279,10 +15752,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -15328,6 +15801,93 @@
    "pull-through",
    "smith-machine-dead-lifts",
    "barbell-dead-lifts"
+  ]
+ },
+ {
+  "slug": "single-leg-romanian-deadlift-to-overhead-press",
+  "name": "Single-leg Romanian deadlift to overhead press",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "Weight plate",
+  "what": "Trains the back of the thighs, the shoulders and your balance in one movement.",
+  "steps": [
+   "Stand on one leg and hold the plate.",
+   "Lean forward with a straight back and extend the other leg behind you.",
+   "Come up, bring that leg forward and bend it. At the same time, push the plate overhead."
+  ],
+  "tips": [],
+  "gear": [
+   "Weight plate"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "each",
+  "pattern": "hinge",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    8,
+    12
+   ],
+   "rest": 90
+  },
+  "hidden": false,
+  "alternatives": [
+   "kettlebell-one-legged-deadlift",
+   "stiff-legged-dumbbell-deadlift"
+  ]
+ },
+ {
+  "slug": "single-leg-squat",
+  "name": "Single-leg squat",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "",
+  "what": "Strengthens one leg at a time and trains a steady knee.",
+  "steps": [
+   "Stand on one leg.",
+   "Lower yourself for 3 seconds. Keep your knee in line with your second toe and keep it stable.",
+   "Come up for 3 seconds."
+  ],
+  "tips": [],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "each",
+  "pattern": "squat",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 90
+  },
+  "hidden": false,
+  "alternatives": [
+   "split-squat-with-dumbbells",
+   "dumbbell-step-ups",
+   "bodyweight-squat"
   ]
  },
  {
@@ -15626,7 +16186,7 @@
    "romanian-dead-lift",
    "reverse-hyperextension",
    "stiff-legged-dumbbell-deadlift",
-   "kettlebell-one-legged-deadlift"
+   "hamstring-walkout"
   ]
  },
  {
@@ -15876,6 +16436,7 @@
   "alternatives": [
    "barbell-shrugs",
    "cable-shoulder-shrugs",
+   "prone-t-raise",
    "shoulder-shrugs"
   ]
  },
@@ -15981,6 +16542,47 @@
    "back-flys-exercise-band",
    "ball-wall-circles",
    "bent-over-lateral-cable-raises"
+  ]
+ },
+ {
+  "slug": "spanish-squat-hold",
+  "name": "Spanish squat hold",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "equipment": "Resistance band",
+  "what": "Loads the front of the thighs without moving the knees.",
+  "steps": [
+   "Strap your legs fully into the band.",
+   "Sit back as far as possible with your knees bent and your back straight.",
+   "Keep your weight on your toes and hold."
+  ],
+  "tips": [],
+  "gear": [
+   "Resistance band"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "hold",
+  "logging": "seconds",
+  "sides": "both",
+  "pattern": "squat",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "seconds": 30,
+   "rest": 60
+  },
+  "hidden": false,
+  "alternatives": [
+   "bodyweight-squat",
+   "squats-with-exercise-bands"
   ]
  },
  {
@@ -17245,10 +17847,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -17411,10 +18013,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -17454,10 +18056,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -17781,7 +18383,7 @@
    "romanian-dead-lift",
    "reverse-hyperextension",
    "smith-machine-good-mornings",
-   "kettlebell-one-legged-deadlift"
+   "hamstring-walkout"
   ]
  },
  {
@@ -18175,10 +18777,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -18300,6 +18902,8 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-lateral-walk",
+   "banded-squat-side-tap",
    "monster-walk"
   ]
  },
@@ -18638,10 +19242,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable"
+   "decline-close-grip-bench-to-skull-crusher"
   ]
  },
  {
@@ -18684,10 +19288,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "close-triceps-pushup",
    "decline-close-grip-bench-to-skull-crusher",
-   "incline-pushdown-with-cable",
-   "triceps-extensions-using-machine"
+   "incline-pushdown-with-cable"
   ]
  },
  {
@@ -18730,10 +19334,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher",
-   "triceps-extensions-using-machine"
+   "decline-close-grip-bench-to-skull-crusher"
   ]
  },
  {
@@ -18776,10 +19380,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher",
-   "triceps-extensions-using-machine"
+   "decline-close-grip-bench-to-skull-crusher"
   ]
  },
  {
@@ -18824,10 +19428,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "banded-triceps-pushdown",
    "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher",
-   "triceps-extensions-using-machine"
+   "decline-close-grip-bench-to-skull-crusher"
   ]
  },
  {
