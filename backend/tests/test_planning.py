@@ -330,6 +330,16 @@ def test_chat_plan_change_is_shown_first_and_saved_on_apply(fresh, use, monday):
     assert fresh.post("/api/coach/proposal/confirm").status_code == 404
 
 
+def test_a_long_message_reaches_the_coach_whole(fresh, use):
+    setup(fresh)
+    text = "a" * 7999 + "z"  # MAX_MESSAGE in frontend/js/pages/coach.js
+    fake = use(["Got it."])
+    assert fresh.post("/api/coach/messages", json={"text": text}).status_code == 200
+    assert text in fake.calls[0]["messages"][-1].text
+    assert fresh.get("/api/coach/messages").json()[0]["text"] == text
+    assert fresh.post("/api/coach/messages", json={"text": text + "z"}).status_code == 422
+
+
 # ---- done by hand, check-ins on any session ----------------------------------------------------------
 def test_endurance_and_stretching_can_be_marked_done_and_undone(fresh, use, monday):
     setup(fresh)

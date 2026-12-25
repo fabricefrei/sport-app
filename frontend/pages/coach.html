@@ -22,11 +22,13 @@
   <div class="coachx__chips" data-region="chips"></div>
   <form class="coachx__composer" data-region="composer">
     <label class="visually-hidden" for="coachx-input">Message the coach</label>
-    <textarea class="coachx__input" id="coachx-input" rows="1" maxlength="2000" placeholder="Ask your coach…" autocomplete="off"></textarea>
+    <textarea class="coachx__input" id="coachx-input" rows="1" placeholder="Ask your coach…" autocomplete="off" aria-describedby="coachx-limit"></textarea>
     <button class="coachx__send" type="submit" aria-label="Send">
       <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>
     </button>
   </form>
+  <!-- Only near the end of what one message may hold: nothing typed or pasted is ever cut off. -->
+  <p class="coachx__limit" id="coachx-limit" data-field="limit" role="status" hidden></p>
   <p class="coachx__disclaimer">Training suggestions, not medical advice. Nothing changes before you tap Apply.</p>
 </section>
 

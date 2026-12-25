@@ -20,6 +20,8 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 const READING = ['Reading your week', 'Reading your last sessions', 'Writing the answer'];
 const READING_GOAL = ['Reading your goal', 'Reading your days', 'Writing the suggestion'];
 const READING_TODAY = ['Reading today’s session', 'Reading your last sessions', 'Adjusting today'];
+const MAX_MESSAGE = 8000; // characters in one message, the same as CoachMessageIn in backend/app/schemas/ai.py
+const LIMIT_NOTICE = 500; // from this many characters left on, a line under the box counts them
 
 export async function init(root, params = []) {
   showResume(root);
@@ -267,8 +269,22 @@ export async function init(root, params = []) {
     input.style.height = 'auto';
     input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
   }
-  function setInput(text) { input.value = text; grow(); }
-  input.addEventListener('input', grow);
+  // Near the limit a line says how much still fits; past it the text stays whole and Send waits until it is shorter.
+  const send = $(root, '[data-region="composer"] [type="submit"]');
+  const limit = $(root, '[data-field="limit"]');
+  let answering = false;
+  const isTooLong = () => input.value.trim().length > MAX_MESSAGE;
+  function checkLength() {
+    const left = MAX_MESSAGE - input.value.trim().length;
+    limit.hidden = left > LIMIT_NOTICE;
+    limit.classList.toggle('is-over', left < 0);
+    limit.textContent = left < 0 ? `Too long by ${-left} character${left === -1 ? '' : 's'}. Shorten it or send it in two messages.`
+      : `${left} character${left === 1 ? '' : 's'} left`;
+    send.disabled = answering || left < 0;
+  }
+  function setAnswering(on) { answering = on; checkLength(); }
+  function setInput(text) { input.value = text; grow(); checkLength(); }
+  input.addEventListener('input', () => { grow(); checkLength(); });
   grow();
   // With a real keyboard Enter sends and Shift+Enter starts a new line; on a phone Enter is a new line and Send sends.
   input.addEventListener('keydown', (event) => {
@@ -280,30 +296,29 @@ export async function init(root, params = []) {
   $(root, '[data-region="composer"]').addEventListener('submit', async (event) => {
     event.preventDefault();
     const text = input.value.trim();
-    if (!text) return;
+    if (!text || isTooLong()) return;
     setInput('');
     await loaded; // earlier messages come first
     if (startEl) { startEl.remove(); startEl = null; } // the conversation has started: the way-in card is done
     input.placeholder = 'Ask your coach…';
     bubble('user', text);
-    const send = $(root, '[data-region="composer"] [type="submit"]');
     const waiting = thinking();
     toEnd(true);
-    send.disabled = true;
+    setAnswering(true);
     let reply;
     try {
       reply = await api.sendCoachMessage(text);
     } catch (error) {
       // No key, no connection or manual mode: show why, and give the text back to edit.
       waiting.remove();
-      send.disabled = false;
+      setAnswering(false);
       bubble('coach', error.message);
       setInput(text);
       toEnd(true);
       return;
     }
     waiting.remove();
-    send.disabled = false;
+    setAnswering(false);
     const el = bubble('coach', reply.text);
     showReply(el, reply);
     followPlan(reply.job);

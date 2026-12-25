@@ -136,6 +136,9 @@ textarea.coachx__input {
   background: var(--accent); color: var(--on-accent); cursor: pointer;
 }
 .coachx__send:disabled { opacity: 0.5; }
+.coachx__limit { font-size: var(--fs-sm); color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.coachx__limit[hidden] { display: none; }
+.coachx__limit.is-over { color: var(--danger); }
 .coachx__disclaimer { font-size: var(--fs-xs); color: var(--muted); text-align: center; }
 
 .resume-pill {
