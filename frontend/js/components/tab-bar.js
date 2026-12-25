@@ -20,7 +20,17 @@ let drag = null;
 let current = -1;
 let scrubbing = false; // the page follows the drop: while the finger is down, and until the drop is home again
 
-const centre = (i) => links[i].offsetLeft + links[i].offsetWidth / 2;
+// The middle of every tab, measured once per width of the bar: asking for it in every frame of the spring made the
+// browser style and lay out the page each time (measured 2026-12-25: the largest cost of changing tabs).
+let middles = null;
+function centre(i) {
+  if (!middles) {
+    const measured = links.map((link) => link.offsetLeft + link.offsetWidth / 2);
+    if (!nav.offsetWidth) return measured[i]; // the bar is hidden, nothing to keep
+    middles = measured;
+  }
+  return middles[i];
+}
 const position = () => (spring.x - centre(0)) / (centre(1) - centre(0)); // in tabs, they are equally wide
 
 function paint() {
@@ -80,7 +90,7 @@ export function initTabBar() {
   drop.className = 'nav__drop';
   drop.setAttribute('aria-hidden', 'true');
   nav.prepend(drop);
-  new ResizeObserver(() => { if (current >= 0 && !drag) { spring.x = spring.t = centre(current); spring.v = 0; paint(); } }).observe(nav);
+  new ResizeObserver(() => { middles = null; if (current >= 0 && !drag) { spring.x = spring.t = centre(current); spring.v = 0; paint(); } }).observe(nav);
 
   // Sliding a finger along the bar.
   let suppress = false;
@@ -94,12 +104,12 @@ export function initTabBar() {
     if (!drag.on) {
       if (Math.abs(dx) < 6) return;
       drag.on = true;
+      drag.box = nav.getBoundingClientRect();
       try { nav.setPointerCapture(drag.id); } catch { /* finger already up */ }
       nav.classList.add('is-dragging', 'has-drop');
       if (!reduce.matches && current >= 0) { scrubbing = true; startScrub(nav, links, current); }
     }
-    const box = nav.getBoundingClientRect();
-    const x = Math.max(16, Math.min(box.width - 16, event.clientX - box.left));
+    const x = Math.max(16, Math.min(drag.box.width - 16, event.clientX - drag.box.left));
     drag.hist.push([performance.now(), x]);
     if (drag.hist.length > 6) drag.hist.shift();
     spring.t = x;

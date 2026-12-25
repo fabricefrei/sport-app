@@ -271,7 +271,7 @@ function markDone(button, item, done) {
 
 function showProgress(root, done, total, unit) {
   $(root, '[data-region="progress-text"]').textContent = `${done} of ${total} ${unit}`;
-  $(root, '[data-region="progress-bar"]').style.width = `${total ? (done / total) * 100 : 0}%`;
+  $(root, '[data-region="progress-bar"]').style.translate = `${total ? (done / total) * 100 - 100 : -100}% 0`;
   // Quiet while there is something left to do: the next set is the main thing then (Save, when correcting, stays strong).
   const finish = $(root, '[data-action="finish"]');
   const ready = total > 0 && done === total;

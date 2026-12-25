@@ -10,7 +10,9 @@ import { scene } from './components/sport-art/words.js';
 
 const ART_VERSION = 4; // one more when the pictures are drawn differently: the phone gets them anew
 const MOVES = ['ink']; // styles whose person moves in the widget: the APK has the moving figures, the landscape comes from here
-const ALWAYS = { done: 'rest', rest: 'rest', unknown: 'rest' }; // with the kind whose colours they have when no day shows them; 'unknown' also stands in for a picture the phone does not have yet
+// Pictures the phone always has, each with the kind whose colours it takes when no day shows it; 'unknown' also stands in
+// for a picture the phone does not have yet.
+const ALWAYS = { done: 'rest', rest: 'rest', unknown: 'rest' };
 const RUNS_AT_MOST_MS = 12 * 3600 * 1000; // a session forgotten overnight is not "in progress" any more
 const COLOURS = {
   from: '--widget-from', to: '--widget-to', surface: '--surface', accent: '--accent', onAccent: '--on-accent',
