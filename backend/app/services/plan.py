@@ -211,6 +211,9 @@ def result_view(db: Session, user: User, slug: str) -> dict[str, Any]:
         "duration": f"{round((r.duration_seconds or 0) / 60)} min",
         "volume": fmt.tonnes(r.volume or 0),
         "highlights": r.highlights, "coachNote": r.coach_note,
+        # What Delete on the page takes away: the entry that goes with the sets, never a watch's recording of it.
+        "activityId": db.scalar(select(Activity.id).where(
+            Activity.matched_session_id == s.id, Activity.user_id == user.id, Activity.source == "manual").limit(1)),
     }
 
 
@@ -320,4 +323,6 @@ def workout_view(db: Session, user: User, slug: str) -> dict[str, Any]:
             out["sport"] = out["actual"]["sport"]
         if act.source == "manual":
             out["byHand"] = True  # marked done in the app, no recording: can be taken back
+        else:
+            out["activityId"] = act.id  # a recording: its page offers Delete
     return out

@@ -1,18 +1,16 @@
 // A list row that slides left under the finger and shows Delete (3H1, 2026-12-22). A tap on Delete takes the row
-// away at once and a toast offers Undo; only then is anything deleted on the server. A long swipe deletes directly.
+// away at once; `remove` deletes it with Undo (delete-activity.js). A long swipe deletes directly.
 // With a keyboard the Delete button is reached after the row.
-import { showToast } from './toast.js';
 import { buzz } from './press.js';
 import { $ } from '../utils/dom.js';
 
 const OPEN = 96;
-const UNDO_MS = 6500;
 let openRow = null;
 
 const close = (li) => { li?.classList.remove('is-open'); li?.style.setProperty('--x', '0px'); if (openRow === li) openRow = null; };
 
-// li: `.swipe` with a `.swipe__delete` button and a `.swipe__row`; remove() deletes on the server; onUndo runs after Undo and when that failed.
-export function swipeToDelete(li, { name, remove, onStart, onUndo }) {
+// li: `.swipe` with a `.swipe__delete` button and a `.swipe__row`; remove(bringBack) runs once the row is gone.
+export function swipeToDelete(li, remove) {
   const row = $(li, '.swipe__row');
   const button = $(li, '.swipe__delete');
   let start = null;
@@ -24,19 +22,7 @@ export function swipeToDelete(li, { name, remove, onStart, onUndo }) {
     li.style.height = `${li.offsetHeight}px`;
     li.getBoundingClientRect(); // the height must stand before it shrinks
     li.classList.add('is-gone');
-    let undone = false;
-    onStart?.();
-    const timer = setTimeout(async () => {
-      if (undone) return;
-      try { await remove(); } catch (error) { showToast(error.message || 'Could not delete it.'); onUndo?.(); }
-    }, UNDO_MS);
-    showToast(`${name} deleted.`, { action: 'Undo', onAction: () => {
-      undone = true;
-      clearTimeout(timer);
-      li.classList.remove('is-gone');
-      li.style.height = '';
-      onUndo?.();
-    } });
+    remove(() => { li.classList.remove('is-gone'); li.style.height = ''; });
   };
 
   row.addEventListener('pointerdown', (event) => {

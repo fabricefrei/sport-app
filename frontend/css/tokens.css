@@ -9,10 +9,10 @@
   --muted: #5C604C;
   --line: #DEE1D4;
   /* Session intensity on the muscle map: four steps of the bird's muscle colour, light to very hard */
-  --heat-1: #FCC4BF;
-  --heat-2: #F58B84;
-  --heat-3: #DE3B3D;
-  --heat-4: #90101A;
+  --heat-1: #FE9C94;
+  --heat-2: #FE5553;
+  --heat-3: #D40924;
+  --heat-4: #870010;
   /* Goal range status: below, in range, over */
   --range-under: #C67707;
   --range-good: #038754;
@@ -34,15 +34,17 @@
   --warn-weak: #FEEDDB;
   --danger: #C51E21;
 
-  /* Discipline colours (also told apart by label and icon) */
-  --strength: #49780A;
-  --strength-weak: #E3F0D9;
-  --endurance: #025E96;
-  --endurance-weak: #DFEDFE;
-  --mobility: #A1004A;
-  --mobility-weak: #FEE4E3;
-  --other: #96861B;
-  --other-weak: #F5EAD6;
+  /* Kinds of training (also told apart by label and icon). Few colours with one meaning each (owner, 2026-12-25): the
+     main colour is only for what can be tapped, strength has the family of the muscle colour, endurance and stretching
+     one of their own, the user's own activities are grey. All apart from each other also for colour-blind eyes. */
+  --strength: #961E2B;
+  --strength-weak: #F1E2E3;
+  --endurance: #2F6FCB;
+  --endurance-weak: #E4ECF8;
+  --mobility: #6A2A9A;
+  --mobility-weak: #ECE3F2;
+  --other: #858878;
+  --other-weak: #EFF1E8;
   --rest: #919486;
   --rest-weak: #EFF1E8;
 
@@ -107,12 +109,16 @@
 }
 
 /* Muscle highlighting (muscle map and drawn figure): one colour of its own per bird, unlike the rest of the page, so the
-   trained muscles stand out (owner, 2026-12-22). --muscle-tint is what lighter shares mix with. */
+   trained muscles stand out (owner, 2026-12-22). --muscle-tint is what lighter shares mix with: a
+   muscle with only a few sets is clearly told from one with none. */
 :root {
-  --muscle-tint: var(--surface);
-  --muscle-base: #D9DDCF;
+  --muscle-tint: var(--heat-1);
+  --muscle-base: #E5E7DF;
   --muscle-primary: #D02B31;
   --muscle-secondary: #F4A19A;
+  /* The exercise page: as the prerendered videos colour the muscles, in every theme, so picture and map say the same */
+  --video-primary: #E0482F;
+  --video-secondary: #EFA14E;
   /* Drawn exercise figure */
   --figure-bg: #EFF1E8;
   --figure-body: #2B3A33;

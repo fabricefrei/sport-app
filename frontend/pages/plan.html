@@ -1,12 +1,12 @@
-<!-- Plan (lean since 2026-12-22): one card with the weeks as rows that open day by day, then the program in one line.
+<!-- Plan (lean since 2026-12-22): this week, one card with the other weeks as rows that open day by day, then the program in one line.
      Its normal week, goals and reasons are on Your program; today and the next sessions are on Training. -->
 <section class="page plan">
   <header class="plan__head island-head">
     <div>
       <h1>Plan</h1>
     </div>
-    <button class="coach-icon" type="button" data-open-coach data-ai aria-label="Coach">
-      <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
+    <button class="coach-icon" type="button" data-open-coach data-ai>
+      <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Coach</span>
     </button>
   </header>
 
@@ -26,8 +26,9 @@
     <a class="btn btn--primary" href="#/coach/start" data-region="planbox-link" hidden>Start with the coach</a>
   </section>
 
+  <!-- This week is what the page is for: the one gradient card (without a program that is "No program yet" above). -->
+  <section class="card plan__now" data-region="this-week"></section>
   <section class="card plan__all">
-    <div data-region="this-week"></div>
     <div data-region="weeks"></div>
     <details class="fold" data-region="earlier-box">
       <summary><span class="fold__title fold__value">Earlier weeks</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
@@ -35,7 +36,7 @@
     </details>
   </section>
 
-  <a class="hero plan__slim" data-region="program" href="#/program" hidden>
+  <a class="card plan__slim starts-section" data-region="program" href="#/program" hidden>
     <span>
       <strong class="one" data-field="programName"></strong>
       <span class="fold__value" data-field="programTag"></span>

@@ -21,7 +21,17 @@
   min-height: var(--tap); padding: var(--s-3) var(--s-4); text-align: left; cursor: pointer;
   background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius);
 }
-.settings__choices--stack { grid-template-columns: minmax(0, 1fr); }
+/* A choice in words is a row with a tick; only pictures to choose from stand in boxes. */
+.settings__choices:not(:has(.settings__picture)) { grid-template-columns: minmax(0, 1fr); gap: 0; margin-inline: calc(-1 * var(--card-pad)); }
+.settings__choices:not(:has(.settings__picture)) > .settings__choice {
+  position: relative; justify-content: center; min-height: 56px; padding: var(--s-2) calc(var(--card-pad) + 32px) var(--s-2) var(--card-pad);
+  border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none;
+}
+.settings__choices:not(:has(.settings__picture)) > .settings__choice:first-child { border-top: 0; }
+.settings__choices:not(:has(.settings__picture)) > .settings__choice.is-selected::after {
+  content: ""; position: absolute; right: calc(var(--card-pad) + 6px); top: 50%; width: 8px; height: 15px; translate: 0 -62%; rotate: 45deg;
+  border: solid var(--accent-strong); border-width: 0 2.5px 2.5px 0;
+}
 .settings__choice:hover { border-color: var(--accent); }
 .settings__choice.is-selected { border-color: var(--accent); background: var(--accent-weak); }
 .settings__choice-title { font-weight: 700; }
@@ -32,11 +42,7 @@
 .settings__choice:has(.settings__picture) .settings__choice-title { padding-inline: var(--s-2); }
 /* Previews show each theme's own font and colours, whatever theme is active: a small bird drawn in the palette */
 .settings__choice:has(.theme-bird) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-3); align-items: center; }
-.settings__choice .theme-bird { grid-row: span 2; width: 56px; height: 42px; }
-
-@media (max-width: 600px) {
-  .settings__choices { grid-template-columns: minmax(0, 1fr); }
-}
+.settings__choice .theme-bird { width: 56px; height: 42px; }
 
 .settings__garmin-more { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-3); }
 .settings__garmin-more[hidden] { display: none; }

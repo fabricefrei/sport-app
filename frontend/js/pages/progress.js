@@ -4,7 +4,7 @@
 import { api } from '../api.js';
 import { setCoachContext } from '../state.js';
 import { renderBodyWeight } from '../components/body-weight.js';
-import { renderLines, spark } from '../components/lines.js';
+import { bars, renderLines, spark } from '../components/lines.js';
 import { showEmpty } from '../components/states.js';
 import { renderNamedWeek } from '../components/named-map.js';
 import { replaceWith } from '../router.js';
@@ -56,8 +56,8 @@ export async function init(root, params = []) {
   if (section === 'body') await renderBodyWeight($(root, '[data-region="body-weight"]'));
 }
 
-// The program's goals: where you stand and the target, on a way with a knob for you and a mark for the time passed. A
-// goal that is behind has the way in another colour. A goal the app can't place on such a way shows its last value.
+// The program's goals: where you stand and the target, on a bar filled to you with a mark for the time passed. A
+// goal that is behind has the bar in the warning colour and says so. A goal the app can't place on such a way shows its last value.
 function showGoals(root, goals) {
   $(root, '[data-region="pgoals-card"]').hidden = !goals.length;
   renderList($(root, '[data-region="pgoals"]'), 'tpl-pgoal', goals.map((pg) => {
@@ -69,6 +69,7 @@ function showGoals(root, goals) {
     const pg = goals[i];
     const way = pg.pct !== null && pg.pct !== undefined;
     $(el, '[data-region="way"]').hidden = !way;
+    $(el, '[data-region="behind"]').hidden = pg.status !== 'behind';
     if (!way) return;
     el.classList.add(`pgoal--${pg.status}`);
     el.style.setProperty('--fill', clamp(pg.pct));
@@ -101,7 +102,8 @@ function showTiles(root, g, p, bw) {
   line('strength', (strength?.points ?? []).map((x) => x.value));
   if (endurance) line('endurance', endurance.points.map((x) => x.value));
   else if (trend) line('endurance', trend.points, { lowerBetter: trend.lowerBetter });
-  line('consistency', g.weeks.slice(0, -1).filter((w) => w.planned).map((w) => w.done / w.planned));
+  const weeksDone = g.weeks.slice(0, -1).filter((w) => w.planned).map((w) => w.done / w.planned);
+  if (weeksDone.length > 1) $(root, '[data-region="consistency-spark"]').append(bars(weeksDone));
   line('body', [...bw.entries].reverse().map((e) => e.kg));
 
   const points = p.review.points.length ? p.review.points : ['The coach writes one on Sunday evening for the week that ends.'];

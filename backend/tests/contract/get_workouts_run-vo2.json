@@ -4,6 +4,7 @@
   "title": "VO2max intervals 5 × 4 min",
   "day": "Tuesday 8 Dec",
   "status": "done",
+  "activityId": 4,
   "minutes": 45,
   "device": "Epix Gen 2",
   "deviceStatus": "Synced from Garmin",

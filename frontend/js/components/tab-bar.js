@@ -1,5 +1,5 @@
-// The tab bar on phones (redesign 2026-12-21, "C1"): a floating glass island with a gradient drop behind the
-// current tab. The drop glides on a small spring and stretches into a flat ellipse while it moves fast. A finger
+// The tab bar on phones (redesign 2026-12-21, "C1"): a floating glass island with icons and names and a quiet
+// drop in the light main colour behind the current tab. The drop glides on a small spring and gets flatter while it moves fast. A finger
 // can slide along the bar: the drop and the page follow (tab-scrub.js), letting go opens the tab under it, a flick goes
 // on with its speed. The pages themselves are not swiped sideways (the owner, 2026-12-22: it felt broken). On wide
 // screens the same links are the sidebar and nothing of this runs.
@@ -27,7 +27,7 @@ function paint() {
   sp += (Math.min(1, Math.abs(spring.v) / SPEED) - sp) * 0.35;
   drop.style.setProperty('--cx', `${spring.x}px`);
   drop.style.setProperty('--sp', sp.toFixed(3));
-  // The icon nearest to the drop turns white, so it reads well on the gradient while the drop moves.
+  // The tab nearest to the drop takes the main colour while the drop moves.
   let near = 0;
   let best = Infinity;
   links.forEach((link, i) => {

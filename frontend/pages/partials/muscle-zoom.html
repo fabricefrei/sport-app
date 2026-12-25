@@ -1,0 +1,15 @@
+<!-- The small muscle picture of an exercise, large for a moment (components/muscle-zoom.js) -->
+<template id="tpl-muscle-zoom">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="muscle-zoom-name">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="muscle-zoom-name" data-field="name"></h2>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="muscle-zoom" data-region="map"></div>
+    <p class="muscle-zoom__line" data-field="main"></p>
+    <p class="muscle-zoom__line card__meta" data-field="helpers"></p>
+  </div>
+</template>

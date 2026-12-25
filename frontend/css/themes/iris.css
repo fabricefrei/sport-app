@@ -5,12 +5,12 @@
   --accent: #8138B4; --accent-strong: #671797; --accent-weak: #F2E5FF; --on-accent: #FFFFFF; --sheen: #AD52C8; --partner: #1DBCB5;
   --hero-from: #E9D4FE; --hero-to: #C4F5F1;
   --widget-from: #A347C9; --widget-to: #5B1391; --widget-ring: #3DC5BF; --art-land: #8138B4;
-  --strength: #8138B4; --strength-weak: #F2E5FF; --endurance: #058294; --endurance-weak: #DAF0F1;
-  --mobility: #AC0043; --mobility-weak: #FFE2ED; --other: #C26F2E; --other-weak: #FAE8D6;
+  --strength: #077A74; --strength-weak: #DAF1EF; --endurance: #2D5BD0; --endurance-weak: #E1E9FC;
+  --mobility: #770255; --mobility-weak: #F8E1EE; --other: #8B8292; --other-weak: #F3EEF7;
   --rest: #968F9C; --rest-weak: #F3EEF7; --warn: #9B4805; --warn-weak: #FEEDDB; --danger: #C51E21;
   --range-under: #C67707; --range-good: #038754; --range-good-weak: #DCF6E6; --range-over: #7F47C7;
-  --muscle-base: #DED8E4; --muscle-primary: #08867F; --muscle-secondary: #64CFC6;
-  --heat-1: #A3E3DC; --heat-2: #04C8BD; --heat-3: #02948C; --heat-4: #035954;
+  --muscle-base: #E8E4EC; --muscle-primary: #08867F; --muscle-secondary: #64CFC6;
+  --heat-1: #7ACCC4; --heat-2: #27AEA5; --heat-3: #00837C; --heat-4: #00514C;
   --zone-1: #B6C6D7; --zone-2: #679DD4; --zone-3: #226BC0; --zone-4: #E38928; --zone-5: #C8331A; --hr-line: #211728;
   --figure-bg: #F3EEF7; --figure-far: #F3EEF7; --figure-floor: #E3DDE9;
 

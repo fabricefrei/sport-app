@@ -1,6 +1,7 @@
 import { api } from '../api.js';
 import { change, takeBackDone } from '../outbox.js';
 import { busy } from '../components/busy.js';
+import { offerDelete } from '../components/delete-activity.js';
 import { renderShare, shareInfo } from '../components/share-workout.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
@@ -61,6 +62,7 @@ export async function init(root, params) {
     fill(root, { coach: actual.coach, intervalNote: actual.intervalNote ?? '' });
     $(root, '.workout__interval-note').hidden = !actual.intervalNote;
     $(root, '[data-region="by-hand"]').hidden = !w.byHand;
+    offerDelete($(root, '[data-action="delete"]'), { id: w.activityId, title: w.title });
     renderShare($(root, '[data-region="share"]'), share);
     $(root, '[data-action="undo-done"]').addEventListener('click', async (event) => {
       event.currentTarget.disabled = true;

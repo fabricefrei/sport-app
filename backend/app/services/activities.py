@@ -93,6 +93,8 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
                                                       Activity.start < hi).order_by(Activity.start.desc())))
         sessions = {s.id: s for s in db.scalars(select(PlannedSession).where(
             PlannedSession.id.in_([a.matched_session_id for a in acts if a.matched_session_id])))}
+        logged = set(db.scalars(select(SessionResult.session_id).where(
+            SessionResult.user_id == user.id, SessionResult.session_id.in_(list(sessions)))))
         rows: list[tuple[dt.date, dict[str, Any]]] = []
         for a in acts:
             day = clock.local(a.start).date()
@@ -103,6 +105,8 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
             s = sessions.get(a.matched_session_id) if a.matched_session_id else None
             if s is not None and "steps" in s.content:
                 item["href"] = f"#/workout/{s.slug}"
+            elif s is not None and s.kind == "strength" and s.id in logged:
+                item["href"] = f"#/done/{s.slug}"
             rows.append((day, item))
         # The user's own classes and sports (fixed points) on the days already past count as done, as on the Plan,
         # unless a recording of the same name is there already.

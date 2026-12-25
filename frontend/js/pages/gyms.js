@@ -8,9 +8,16 @@ export async function init(root) {
   let gyms = await api.getGyms();
   const container = $(root, '[data-region="gyms"]');
 
-  const render = () => renderList(container, 'tpl-gym', gyms, (el, gym) => {
-    $(root, '[data-region="gyms-empty"]').hidden = true;
+  const opened = new Set(); // stays open when the list is drawn anew
+  const lacks = (gym) => (gym.missing.length ? `${gym.missing.length} missing` : '');
+  const render = () => renderList(container, 'tpl-gym', gyms.map((gym) => ({
+    ...gym, state: [gym.active ? 'You train here' : '', lacks(gym)].filter(Boolean).join(' · '),
+  })), (el, gym) => {
     const active = gym.active;
+    el.open = gyms.length === 1 || opened.has(gym.id);
+    el.addEventListener('toggle', () => { if (el.open) opened.add(gym.id); else opened.delete(gym.id); });
+    $(el, '[data-field="note"]').hidden = !gym.note;
+    $(el, '[data-region="lacks"]').hidden = !gym.missing.length;
     $(el, '.gym__full').hidden = gym.missing.length > 0;
     const remove = $(el, '[data-action="remove"]');
     // Removing asks on the same button (X5), so a slip of the thumb does nothing.
@@ -24,7 +31,6 @@ export async function init(root) {
       show();
       showToast(`Removed ${gym.name}.`);
     });
-    $(el, '.gym__active').hidden = !active;
     $(el, '[data-action="activate"]').hidden = active;
     $(el, '[data-action="activate"]').addEventListener('click', async () => {
       gyms = await api.setActiveGym(gym.id);
@@ -45,6 +51,7 @@ export async function init(root) {
   const show = () => {
     render();
     $(root, '[data-region="gyms-empty"]').hidden = gyms.length > 0;
+    container.hidden = !gyms.length;
     const active = gyms.find((g) => g.active);
     if (active) setActiveGym(active.id);
   };

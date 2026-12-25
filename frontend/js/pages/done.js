@@ -3,6 +3,7 @@
 // second: the tick draws itself, the numbers count up.
 import { api } from '../api.js';
 import { change, withWaiting } from '../outbox.js';
+import { offerDelete } from '../components/delete-activity.js';
 import { renderMuscleMap, setsPerMuscle, sessionLevels } from '../components/muscle-map.js';
 import { renderShare, shareInfo } from '../components/share-workout.js';
 import { showToast } from '../components/toast.js';
@@ -71,6 +72,7 @@ export async function init(root, params = []) {
 
   drawWorkout(root, session, log);
   renderShare($(root, '[data-region="share"]'), share);
+  offerDelete($(root, '[data-action="delete"]'), { id: result.activityId, title: session.title });
   if (justFinished(id)) celebrate(root);
 
   const chips = $$(root, '[data-region="feel"] .chip');

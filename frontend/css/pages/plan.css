@@ -1,4 +1,4 @@
-/* Plan (lean since 2026-12-22): every week a row of one card that opens day by day, then the program in one line.
+/* Plan (lean since 2026-12-22): this week, the other weeks as rows of one card that open day by day, then the program in one line.
    Circles and session rows are shared with Training (components.css, "A week"). */
 .plan { max-width: 760px; }
 .plan__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
@@ -13,9 +13,14 @@
 .plan__blocks i.is-done { background: var(--accent); }
 .plan__blocks i.is-now { background: linear-gradient(90deg, var(--accent) var(--part, 0%), var(--surface) var(--part, 0%)); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .plan__all { padding: var(--s-1) 0; gap: 0; overflow: hidden; }
+/* This week: the page's gradient card, its title and circles larger than those of the weeks to come. */
+.plan__now { padding: var(--s-1); gap: 0; }
+.plan__now .plan__week-text strong { font-family: var(--font-display); font-size: var(--fs-lg); }
+.plan__now .plan__week .timeline__circle { width: 34px; height: 34px; }
+.hero.plan__now .timeline__circle:is(.is-planned, .is-rest) { background: color-mix(in srgb, var(--surface) 75%, transparent); }
 .plan__week { padding: var(--s-2) var(--s-3) var(--s-3); gap: 0; background: none; border: 0; border-radius: 0; animation: none; }
 .plan__week { scroll-margin-top: calc(82px + env(safe-area-inset-top)); } /* below the header island */
-.plan__all :is([data-region="weeks"] > .plan__week, .plan__week + .plan__week), .plan__all > .fold { border-top: 1px solid var(--line); }
+.plan__all :is(.plan__week + .plan__week), .plan__all > .fold { border-top: 1px solid var(--line); }
 .plan__week--wait { min-height: 94px; }
 .plan__week-head {
   display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: 40px; padding: 0 var(--s-1);
@@ -31,9 +36,16 @@
 .plan__all :is([data-region="weeks"], [data-region="earlier"]) .timeline__circle-day { display: none; } /* the letters stand once, on this week */
 .plan__week-body { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .plan__week-body[hidden] { display: none; }
-.plan__week-body .timeline__day { display: grid; grid-template-columns: 44px 1fr; align-items: start; }
-.plan__week-body .timeline__date { padding-top: 13px; }
-.plan__week-body .timeline__session { min-height: 44px; padding: var(--s-2) var(--s-3); box-shadow: none; background: var(--surface-2); }
+/* An opened week is a plain list with a line between the days: no boxes inside the card. */
+.plan__week-body .timeline__days { gap: 0; }
+.plan__week-body .timeline__day { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: start; padding: 0 var(--s-1); }
+.plan__week-body .timeline__day + .timeline__day { border-top: 1px solid var(--line); }
+.plan__week-body .timeline__date { padding-top: 15px; }
+.plan__week-body .timeline__sessions { background: none; border-radius: 0; }
+.plan__week-body .timeline__sessions > li + li { border-top: 0; }
+.plan__week-body .timeline__session { min-height: 48px; padding: var(--s-2) 0; }
+.plan__week-body .status::before { display: none; }
+.plan__week-body .timeline__moved { padding: 15px 0; }
 .plan__week-body .card__meta { display: none; }
 .plan__week-body .kind { width: 28px; height: 28px; border-radius: 9px; }
 .plan__week-body .kind .icon { width: 16px; height: 16px; }
@@ -43,9 +55,12 @@
 .plan__slim { display: flex; flex-direction: column; gap: var(--s-2); color: var(--text); text-decoration: none; }
 .plan__slim:hover { color: var(--text); }
 .plan__slim > span { display: flex; align-items: center; gap: var(--s-2); }
-.plan__slim strong { flex: 1; font-size: var(--fs-lg); font-family: var(--font-display); }
+.plan__slim strong { flex: 1; font-weight: 600; }
 .plan__slim .icon { width: 18px; height: 18px; color: var(--muted); }
 .plan__slim .plan__blocks { margin: var(--s-1) 0 0; }
+.plan__slim .plan__blocks i { background: var(--surface-2); }
+.plan__slim .plan__blocks i.is-done { background: var(--accent); }
+.plan__slim .plan__blocks i.is-now { background: linear-gradient(90deg, var(--accent) var(--part, 0%), var(--surface-2) var(--part, 0%)); box-shadow: none; }
 
 .timeline__planbox { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
 .timeline__planbox.is-busy { animation: plan-busy 1.6s ease-in-out infinite; }

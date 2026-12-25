@@ -30,7 +30,7 @@
 /* The open exercise */
 .exercise-card { position: relative; z-index: 1; gap: var(--s-3); }
 .exercise-card__head { display: flex; align-items: center; gap: var(--s-3); min-height: var(--tap); }
-.exercise-card__map { flex: none; width: 66px; }
+.exercise-card__map { width: 96px; }
 .exercise-card__title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .exercise-card__name { font-size: var(--fs-lg); font-weight: 650; }
 .exercise-card__swapped { align-self: flex-start; }
@@ -78,11 +78,12 @@
 .session__others ul { list-style: none; }
 .session__others li + li { border-top: 1px solid var(--line); }
 .session__row {
-  display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 68px; padding: var(--s-2) var(--s-4);
+  display: flex; align-items: center; gap: var(--s-3); flex: 1; min-width: 0; min-height: 80px; padding: var(--s-2) var(--s-4) var(--s-2) var(--s-3);
   border: 0; background: none; text-align: left; cursor: pointer;
 }
 .session__row:active { background: color-mix(in srgb, var(--accent) 9%, transparent); }
-.session__row-map { width: 52px; flex: none; }
+.session__other { display: flex; align-items: center; padding-left: var(--s-3); }
+.session__row-map { width: 72px; }
 .session__row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .session__row-text strong { font-weight: 600; }
 .session__dots { display: flex; gap: 5px; flex: none; }
@@ -90,7 +91,7 @@
 .session__dots i.is-on { background: var(--accent); }
 .session__row-tick { display: none; color: var(--accent); }
 .is-done > .session__row .session__row-tick { display: block; }
-.is-done > .session__row :is(.session__row-map, .session__row-text) { opacity: 0.55; }
+.is-done > .session__row .session__row-text, .is-done > .session__row-map { opacity: 0.55; }
 
 /* The end of the list */
 .session__end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-3); }

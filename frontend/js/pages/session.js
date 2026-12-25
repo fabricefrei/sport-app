@@ -82,6 +82,8 @@ export async function init(root, params) {
     $(root, '[data-region="fix-hint"]').hidden = false;
     const save = $(root, '[data-action="finish"]');
     save.textContent = 'Save';
+    save.dataset.save = 'true';
+    save.classList.add('btn--primary');
     save.addEventListener('click', async () => {
       save.disabled = true;
       await writes.catch(() => {});
@@ -270,7 +272,11 @@ function markDone(button, item, done) {
 function showProgress(root, done, total, unit) {
   $(root, '[data-region="progress-text"]').textContent = `${done} of ${total} ${unit}`;
   $(root, '[data-region="progress-bar"]').style.width = `${total ? (done / total) * 100 : 0}%`;
-  $(root, '[data-action="finish"]').classList.toggle('is-ready', total > 0 && done === total);
+  // Quiet while there is something left to do: the next set is the main thing then (Save, when correcting, stays strong).
+  const finish = $(root, '[data-action="finish"]');
+  const ready = total > 0 && done === total;
+  finish.classList.toggle('is-ready', ready);
+  if (!finish.dataset.save) finish.classList.toggle('btn--primary', ready);
 }
 
 function updateProgress(root) {

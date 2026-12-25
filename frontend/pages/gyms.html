@@ -5,15 +5,12 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         <span>Me</span>
       </a>
-      <p class="page__eyebrow">Where you train</p>
       <h1>Gyms</h1>
     </div>
     <div class="page__actions">
       <button class="btn btn--primary" type="button" data-action="add-gym">Add gym</button>
     </div>
   </header>
-
-  <p class="card__meta">A new gym starts with full equipment. When you tap “We don’t have this” during a session, the item is removed here for that gym.</p>
 
   <form class="card gyms__form" data-region="gym-form" hidden>
     <div class="field">
@@ -31,26 +28,26 @@
   </form>
 
   <p class="card__meta" data-region="gyms-empty" hidden>No gym yet. Add the place where you train, so the app can remember what it does not have.</p>
-  <div class="grid-2" data-region="gyms"></div>
+  <section class="card folds" data-region="gyms"></section>
 </section>
 
+<!-- One gym: closed it says whether you train there or what is missing -->
 <template id="tpl-gym">
-  <article class="card gym">
-    <div class="row row--between">
-      <h2 class="gym__name" data-field="name"></h2>
-      <span class="tag tag--strength gym__active" hidden>Active</span>
+  <details class="fold gym">
+    <summary><span class="fold__title" data-field="name"></span><span class="fold__value" data-field="state"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+    <div class="fold__body">
+      <p class="card__meta" data-field="note"></p>
+      <div class="stack" data-region="lacks">
+        <span class="field__label">Missing equipment</span>
+        <div class="row" data-region="missing"></div>
+      </div>
+      <p class="card__meta gym__full">Full equipment. Tap “We don’t have this” in a session and the item is listed here.</p>
+      <div class="row">
+        <button class="btn btn--small" type="button" data-action="activate">Train here</button>
+        <button class="btn btn--small btn--danger" type="button" data-action="remove">Remove</button>
+      </div>
     </div>
-    <p class="card__meta" data-field="note"></p>
-    <div class="stack">
-      <span class="field__label">Missing equipment</span>
-      <div class="row" data-region="missing"></div>
-      <span class="card__meta gym__full" hidden>Nothing marked as missing.</span>
-    </div>
-    <div class="row">
-      <button class="btn btn--small" type="button" data-action="activate">Train here</button>
-      <button class="btn btn--small btn--danger" type="button" data-action="remove">Remove</button>
-    </div>
-  </article>
+  </details>
 </template>
 
 <template id="tpl-missing">

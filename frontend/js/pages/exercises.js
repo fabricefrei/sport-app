@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { renderThumb } from '../components/exercise-thumb.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { CATEGORY, LEVEL, PATTERN, capital } from '../utils/exercise-info.js';
@@ -19,6 +20,15 @@ export async function init(root, params) {
   browse(root, rows);
   showUnlisted(root);
 }
+
+// The small pictures come only for the rows about to be seen: there are about 450 of them.
+const pictures = new IntersectionObserver(async (entries) => {
+  const rows = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+  if (!rows.length) return;
+  rows.forEach((row) => pictures.unobserve(row));
+  const media = await api.getAllExerciseMedia(rows.map((row) => row.dataset.id)).catch(() => ({})); // the names are enough without
+  rows.forEach((row) => { if (row.isConnected && media[row.dataset.id]) renderThumb($(row, '[data-region="thumb"]'), media[row.dataset.id]); });
+}, { rootMargin: '300px' });
 
 const NO_FILTER = { muscle: '', pattern: '', equipment: '', video: false, own: false };
 
@@ -66,6 +76,7 @@ function browse(root, rows) {
 
   // Lists what fits and says how many.
   function render() {
+    pictures.disconnect();
     const words = filter.q.split(/\s+/).filter(Boolean);
     const shown = rows.filter((r) => (!filter.category || r.category === filter.category)
       && (!filter.muscle || r.primary[0] === filter.muscle)
@@ -81,7 +92,8 @@ function browse(root, rows) {
         r.level !== 'beginner' ? LEVEL[r.level] : ''].filter(Boolean).join(' · '),
     })), (el, r) => {
       $(el, 'a').href = `#/exercise/${encodeURIComponent(r.id)}`;
-      $(el, '[data-region="video"]').hidden = !r.video;
+      el.dataset.id = r.id;
+      pictures.observe(el);
       $(el, '[data-region="own"]').hidden = !r.own;
     });
     fill(root, { count: `${shown.length} of ${rows.length} exercises` });

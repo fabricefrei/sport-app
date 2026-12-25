@@ -4,7 +4,6 @@
    Only overrides tokens. */
 :root[data-theme][data-mode="dark"] {
   color-scheme: dark;
-  --muscle-tint: var(--muscle-base);
   --soft: color-mix(in srgb, var(--text) 7%, var(--surface));
   --shadow: none;
   --card-shadow: none;
@@ -19,12 +18,12 @@
   --accent: #C391EE; --accent-strong: #E1C2FE; --accent-weak: #412955; --on-accent: #100D1B; --sheen: #E3A0F8; --partner: #50CEC7;
   --hero-from: #482860; --hero-to: #262853;
   --widget-from: #7F379D; --widget-to: #470F71;
-  --strength: #C391EE; --strength-weak: #412955; --endurance: #83E4E1; --endurance-weak: #0C3D3F;
-  --mobility: #DA697E; --mobility-weak: #53223A; --other: #DBB357; --other-weak: #4B2E09;
+  --strength: #0ACFC4; --strength-weak: #0C3F3C; --endurance: #6C9CFF; --endurance-weak: #1D2F5C;
+  --mobility: #E849B0; --mobility-weak: #53223F; --other: #7A7888; --other-weak: #312D44;
   --rest: #747380; --rest-weak: #312D44; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
   --range-under: #FEBB77; --range-good: #67C491; --range-good-weak: #153F29; --range-over: #B995F5;
-  --muscle-base: #44424F; --muscle-primary: #0ACFC4; --muscle-secondary: #09837C;
-  --heat-1: #236A65; --heat-2: #02948C; --heat-3: #02BDB3; --heat-4: #8EEBE2;
+  --muscle-base: #3B3945; --muscle-primary: #0ACFC4; --muscle-secondary: #09837C;
+  --heat-1: #077C75; --heat-2: #0CA59C; --heat-3: #13D2C7; --heat-4: #A8F2EA;
   --zone-1: #576574; --zone-2: #5B92BF; --zone-3: #54BCE2; --zone-4: #F4A34B; --zone-5: #FA695C; --hr-line: #F0EFF8;
 }
 :root[data-theme="calm-green"][data-mode="dark"] {
@@ -32,25 +31,25 @@
   --accent: #8DBB65; --accent-strong: #BEDCA8; --accent-weak: #273D13; --on-accent: #091206; --sheen: #B9C956; --partner: #F95B58;
   --hero-from: #27420A; --hero-to: #0A371B;
   --widget-from: #566C0E; --widget-to: #223C00;
-  --strength: #8DBB65; --strength-weak: #273D13; --endurance: #C2CFFF; --endurance-weak: #18365B;
-  --mobility: #FE96B4; --mobility-weak: #572124; --other: #F0CD79; --other-weak: #45320A;
+  --strength: #DB6170; --strength-weak: #48342B; --endurance: #6D9FE6; --endurance-weak: #2D4347;
+  --mobility: #E4BAFD; --mobility-weak: #4A4A4D; --other: #A5B3A0; --other-weak: #263621;
   --rest: #6F776C; --rest-weak: #263621; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
   --range-under: #FEBB77; --range-good: #67C491; --range-good-weak: #153F29; --range-over: #B995F5;
-  --muscle-base: #3E473B; --muscle-primary: #FF9088; --muscle-secondary: #A45953;
-  --heat-1: #814E49; --heat-2: #BD615B; --heat-3: #FB756E; --heat-4: #FEC8C3;
+  --muscle-base: #353E32; --muscle-primary: #FF9088; --muscle-secondary: #A45953;
+  --heat-1: #9E524D; --heat-2: #D26D66; --heat-3: #FE968E; --heat-4: #FED7D3;
   --zone-1: #576574; --zone-2: #5B92BF; --zone-3: #54BCE2; --zone-4: #F4A34B; --zone-5: #FA695C; --hr-line: #ECF2EA;
 }
 :root[data-theme="tide"][data-mode="dark"] {
   --bg: #05151D; --surface: #0F2430; --surface-2: #1A3443; --text: #E9F2F7; --muted: #9CB1BF; --line: #243E4D;
   --accent: #5FB4ED; --accent-strong: #A7D8FC; --accent-weak: #0E3953; --on-accent: #02111B; --sheen: #58D1E5; --partner: #FFA759;
-  --hero-from: #013D5E; --hero-to: #01353C;
+  --hero-from: #173A50; --hero-to: #14343A;
   --widget-from: #026981; --widget-to: #003653;
-  --strength: #5FB4ED; --strength-weak: #0E3953; --endurance: #EE9942; --endurance-weak: #552707;
-  --mobility: #D06AA1; --mobility-weak: #4C2449; --other: #A1E5A6; --other-weak: #183E27;
+  --strength: #F0883F; --strength-weak: #453C34; --endurance: #7FE3C0; --endurance-weak: #2A5253;
+  --mobility: #E582B0; --mobility-weak: #423B4F; --other: #6D7D88; --other-weak: #1A3443;
   --rest: #6A777F; --rest-weak: #1A3443; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
   --range-under: #FEBB77; --range-good: #67C491; --range-good-weak: #153F29; --range-over: #B995F5;
-  --muscle-base: #39464E; --muscle-primary: #FF9556; --muscle-secondary: #A05F38;
-  --heat-1: #7E5239; --heat-2: #B86838; --heat-3: #F48135; --heat-4: #FECBAF;
+  --muscle-base: #303D44; --muscle-primary: #FF9556; --muscle-secondary: #A05F38;
+  --heat-1: #9E5629; --heat-2: #D27135; --heat-3: #FF9A5F; --heat-4: #FFD8C3;
   --zone-1: #576574; --zone-2: #5B92BF; --zone-3: #54BCE2; --zone-4: #F4A34B; --zone-5: #FA695C; --hr-line: #E9F2F7;
 }
 :root[data-theme="peony"][data-mode="dark"] {
@@ -58,12 +57,12 @@
   --accent: #FF68A0; --accent-strong: #FFBBCD; --accent-weak: #552132; --on-accent: #1A0A10; --sheen: #FE99C7; --partner: #FFA0C0;
   --hero-from: #601E37; --hero-to: #471D33;
   --widget-from: #B62D72; --widget-to: #7F0040;
-  --strength: #FF68A0; --strength-weak: #552132; --endurance: #78E4F3; --endurance-weak: #0D3B4B;
-  --mobility: #F2B64D; --mobility-weak: #4F2C00; --other: #8792F4; --other-weak: #392B5A;
+  --strength: #49C1FF; --strength-weak: #354357; --endurance: #9C88E6; --endurance-weak: #493551;
+  --mobility: #D7A445; --mobility-weak: #573C2A; --other: #87747B; --other-weak: #412832;
   --rest: #7E7075; --rest-weak: #412832; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
   --range-under: #FEBB77; --range-good: #67C491; --range-good-weak: #153F29; --range-over: #B995F5;
-  --muscle-base: #4D3F44; --muscle-primary: #49C1FF; --muscle-secondary: #287AA3;
-  --heat-1: #32647F; --heat-2: #1B8ABD; --heat-3: #0CB2F5; --heat-4: #ACE0FE;
+  --muscle-base: #44363B; --muscle-primary: #49C1FF; --muscle-secondary: #287AA3;
+  --heat-1: #1C749F; --heat-2: #1F9AD3; --heat-3: #57C4FE; --heat-4: #C3E7FE;
   --zone-1: #576574; --zone-2: #5B92BF; --zone-3: #54BCE2; --zone-4: #F4A34B; --zone-5: #FA695C; --hr-line: #F7EDF0;
 }
 :root[data-theme="mono"][data-mode="dark"] {
@@ -71,11 +70,11 @@
   --accent: #F1EEE9; --accent-strong: #FFFFFF; --accent-weak: #363534; --on-accent: #170D02; --sheen: #AFAAA4; --partner: #C8C4BB;
   --hero-from: #3B3936; --hero-to: #2F2E2A;
   --widget-from: #3A3733; --widget-to: #100D0C; --art-land: #6D7078;
-  --strength: #F1EEE9; --strength-weak: #363534; --endurance: #7EA8C3; --endurance-weak: #253844;
-  --mobility: #B98180; --mobility-weak: #462D31; --other: #A8D2BB; --other-weak: #2A3A2D;
+  --strength: #C9933F; --strength-weak: #4B3C27; --endurance: #7099C3; --endurance-weak: #353E46;
+  --mobility: #F3B3B5; --mobility-weak: #554443; --other: #7C7A78; --other-weak: #33302D;
   --rest: #757472; --rest-weak: #33302D; --warn: #F3AD66; --warn-weak: #442D15; --danger: #F6867A;
   --range-under: #FEBB77; --range-good: #67C491; --range-good-weak: #153F29; --range-over: #B995F5;
-  --muscle-base: #454342; --muscle-primary: #DFA95F; --muscle-secondary: #8B6B40;
-  --heat-1: #6F5A3D; --heat-2: #9F7842; --heat-3: #D19947; --heat-4: #F2D2A9;
+  --muscle-base: #3C3A39; --muscle-primary: #DFA95F; --muscle-secondary: #8B6B40;
+  --heat-1: #896430; --heat-2: #B6853E; --heat-3: #E4AB5D; --heat-4: #FBDCB5;
   --zone-1: #5C646D; --zone-2: #7190AB; --zone-3: #80B7CE; --zone-4: #DDAD7E; --zone-5: #D98478; --hr-line: #F1F0EF;
 }

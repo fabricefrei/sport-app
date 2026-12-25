@@ -129,8 +129,11 @@ def view(db: Session, user: User) -> dict[str, Any]:
         last = t["points"][-1]
         since = dt.date.fromisoformat(t["points"][0]["date"])
         change = t["change_pct"]
-        word = "better" if t["better"] else "the same" if change == 0 else "worse"
-        note = f"{fmt.signed(change) if change else '±0'} % since {fmt.day_month(since)}, {word}"
+        if t["kind"] == "intervals_pace" and change:  # a pace falls when it gets better: say it in words, not as a minus
+            note = f"{fmt.number(abs(change))} % {'faster' if t['better'] else 'slower'} since {fmt.day_month(since)}"
+        else:
+            word = "better" if t["better"] else "the same" if change == 0 else "worse"
+            note = f"{fmt.signed(change) if change else '±0'} % since {fmt.day_month(since)}, {word}"
         if t["kind"].startswith("intervals") and last.get("hr"):
             note += f" · last at {last['hr']} bpm"
         elif last.get("drift_pct") is not None:

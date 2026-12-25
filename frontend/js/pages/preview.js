@@ -7,7 +7,7 @@ import { replaceWith } from '../router.js';
 import { pickExercise, entryFor, perSet } from '../components/exercise-picker.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
-import { renderMuscleMap } from '../components/muscle-map.js';
+import { muscleThumb } from '../components/muscle-zoom.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 import { targetText } from '../utils/format.js';
 import { numberBetween } from '../utils/number.js';
@@ -60,8 +60,7 @@ export async function init(root, params) {
       $(card, '[data-region="how"]').href = `#/exercise/${x.id}`;
       $(card, '[data-region="last-line"]').hidden = !x.last;
       $(card, '[data-region="why"]').hidden = !x.why;
-      const m = media[x.id] ?? {};
-      renderMuscleMap($(card, '[data-region="map"]'), { primary: m.primary ?? [], secondary: m.secondary ?? [] });
+      muscleThumb($(card, '[data-region="map"]'), x.name, media[x.id]);
 
       const change = (patch) => {
         exercises[index] = { ...item(), ...patch };

@@ -1,13 +1,16 @@
 // Activities (opened from Progress): week totals, and each activity marked as matched to the plan or extra.
 // Your own fixed classes and sports count on the days already past, as on the Plan.
 import { api } from '../api.js';
+import { askTwice } from '../components/ask-twice.js';
 import { busy } from '../components/busy.js';
+import { deleteActivity, leaving } from '../components/delete-activity.js';
 import { healthConnectedHere, healthMessage, syncHealth } from '../components/health-sync.js';
+import { openSheet } from '../components/sheet.js';
 import { swipeToDelete } from '../components/swipe-row.js';
 import { showEmpty } from '../components/states.js';
 import { showToast } from '../components/toast.js';
 import { setIcon } from '../utils/kind-icon.js';
-import { $, $$, renderList } from '../utils/dom.js';
+import { $, $$, fill, renderList } from '../utils/dom.js';
 
 export async function init(root) {
   let [weeks, integrations] = await Promise.all([api.getActivityWeeks(), api.getIntegrations()]);
@@ -18,7 +21,6 @@ export async function init(root) {
   const container = $(root, '[data-region="weeks"]');
 
   let shown = 'all';
-  const leaving = new Set(); // deleted here, still within Undo: not shown again when the list is drawn anew
   const render = (filter) => {
     shown = filter;
     const empty = $(root, '[data-region="feed-empty"]');
@@ -43,18 +45,26 @@ export async function init(root) {
         setIcon($(el, '.kind'), a);
         const link = $(el, '.feed__item');
         if (a.href) link.href = a.href;
-        else link.addEventListener('click', () => showToast('There are no details to show for this activity.'));
+        else link.addEventListener('click', () => openActivity(a));
         // Your own fixed classes have no id: they belong to your week (Me › Sports and classes), not to this list.
         if (!a.id) { $(el, '.swipe__delete').remove(); return; }
-        swipeToDelete(el, {
-          name: a.title,
-          onStart: () => leaving.add(a.id),
-          onUndo: () => { leaving.delete(a.id); render(shown); },
-          remove: async () => { await api.deleteActivity(a.id); if (root.isConnected) await reload(); },
-        });
+        swipeToDelete(el, (bringBack) => remove(a, bringBack));
       });
   });
   const reload = async () => { weeks = await api.getActivityWeeks(); render(shown); };
+  const remove = (a, bringBack) => deleteActivity(a, {
+    onUndo: () => { bringBack?.(); if (root.isConnected) render(shown); },
+    onGone: () => { if (root.isConnected) reload().catch(() => { /* the row is gone already; the total follows */ }); },
+  });
+  // One without a page of its own (outside the plan, or your own fixed class): what is known, and Delete.
+  const openActivity = (a) => {
+    const { root: sheet, close } = openSheet('tpl-activity-sheet');
+    fill(sheet, { name: a.title, day: [a.when, a.matched ? '' : 'not in the plan', a.source].filter(Boolean).join(' · ') });
+    renderList($(sheet, '[data-region="facts"]'), 'tpl-activity-fact', a.detail.split(' · ').map((text) => ({ text })));
+    const button = $(sheet, '[data-action="delete"]');
+    button.hidden = !a.id;
+    askTwice(button, () => { close(); remove(a); render(shown); }, { question: 'Tap again to delete' });
+  };
   render('all');
 
   $$(root, '[data-filter]').forEach((chip) => chip.addEventListener('click', () => {

@@ -10,7 +10,7 @@
       <span class="session__timer" aria-label="Session time" data-region="timer">00:00</span>
       <span class="session__count" data-region="progress-text"></span>
     </div>
-    <button class="btn btn--primary session__finish" type="button" data-action="finish">Finish</button>
+    <button class="btn session__finish" type="button" data-action="finish">Finish</button>
     <span class="session__bar" aria-hidden="true"><span class="session__bar-fill" data-region="progress-bar"></span></span>
   </header>
   <p class="session__offline" data-region="offline" role="status" hidden>
@@ -47,7 +47,7 @@
 <template id="tpl-gym-open">
   <li class="card exercise-card">
     <div class="exercise-card__head">
-      <span class="exercise-card__map" data-region="map" aria-hidden="true"></span>
+      <button class="muscle-thumb exercise-card__map" type="button" data-region="map"></button>
       <span class="exercise-card__title">
         <h2 class="exercise-card__name" data-field="name"></h2>
         <span class="tag tag--warn exercise-card__swapped" data-field="swappedLabel" hidden></span>
@@ -92,8 +92,9 @@
 </template>
 
 <template id="tpl-gym-row">
-  <li><button class="session__row" type="button">
-    <span class="session__row-map" data-region="map" aria-hidden="true"></span>
+  <li class="session__other">
+  <button class="muscle-thumb session__row-map" type="button" data-region="map"></button>
+  <button class="session__row" type="button">
     <span class="session__row-text"><strong data-field="name"></strong><span class="card__meta" data-field="target"></span></span>
     <span class="session__dots" data-region="dots" aria-hidden="true"></span>
     <svg class="icon session__row-tick" aria-hidden="true"><use href="#i-check"/></svg>

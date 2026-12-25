@@ -46,3 +46,19 @@ def test_another_user_cannot_delete(demo):  # noqa: F811
     demo.post("/api/auth/logout")
     demo.post("/api/auth/login", json={"username": "other", "password": "other-pw"})
     assert demo.delete(f"/api/activities/{item['id']}").status_code == 404
+
+
+def test_the_pages_know_what_their_delete_button_takes_away(demo):  # noqa: F811
+    assert demo.post("/api/sessions/gym-full/sets", json={"exercise": "squat", "set": 1, "weight": 80, "reps": 6}).status_code < 300
+    assert demo.post("/api/sessions/gym-full/finish", json={"seconds": 3000}).status_code < 300
+    items = _items(demo)
+    gym = next(i for i in items if i.get("href") == "#/done/gym-full")
+    assert demo.get("/api/sessions/gym-full/result").json()["activityId"] == gym["id"]
+    run = next(i for i in items if i.get("href") == "#/workout/run-vo2")
+    assert demo.get("/api/workouts/run-vo2").json()["activityId"] == run["id"]
+    # Ticked off by hand: that page takes the tick back instead.
+    planned = next(s["id"] for d in demo.get("/api/plan/week").json()["days"] for s in d["sessions"]
+                   if s.get("detail") == "workout" and s["status"] == "planned")
+    demo.post(f"/api/workouts/{planned}/done", json={})
+    ticked = demo.get(f"/api/workouts/{planned}").json()
+    assert ticked["byHand"] is True and "activityId" not in ticked

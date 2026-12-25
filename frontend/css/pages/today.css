@@ -1,4 +1,4 @@
-.focus { max-width: 600px; margin: 0 auto; gap: var(--s-5); }
+.focus { max-width: 600px; margin: 0 auto; }
 
 .focus__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
 .focus__week { padding: var(--s-3) var(--s-3) var(--s-2); gap: 0; }
@@ -9,7 +9,7 @@
 .focus__day:empty { display: none; }
 
 .focus__next { box-shadow: var(--card-shadow); gap: var(--s-2); }
-.focus__next .tag { background: var(--surface); }
+.focus__next .tag { background: var(--surface); color: var(--text); }
 .focus__title { font-size: var(--fs-2xl); line-height: 1.1; }
 .focus__why { color: var(--muted); }
 .focus__list { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; }
@@ -23,7 +23,6 @@
 .focus__time-window { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
 
 @media (max-width: 820px) {
-  .focus { gap: var(--s-4); }
   .focus__next { padding: var(--s-4); }
 }
 

@@ -48,6 +48,32 @@ export function spark(values, { w = 112, h = 38, area = true, lowerBetter = fals
   return svg;
 }
 
+// Counted week by week, not measured along the way: one bar a week, `shares` 0 to 1 of a full one.
+export function bars(shares) {
+  const box = document.createElement('span');
+  box.className = 'bars';
+  box.append(...shares.map((share) => {
+    const [week, fill] = [document.createElement('span'), document.createElement('i')];
+    fill.style.setProperty('--share', `${Math.round(Math.min(1, share) * 100)}%`);
+    week.append(fill);
+    return week;
+  }));
+  return box;
+}
+
+// The best and the lowest value as quiet lines with their number: a steep line can be a small change.
+function scale(svg, points, pts, w) {
+  const ys = pts.map((p) => p[1]);
+  const [top, low] = [ys.indexOf(Math.min(...ys)), ys.indexOf(Math.max(...ys))];
+  if (ys[top] === ys[low]) return;
+  const g = node('g', { class: 'lines__scale' });
+  [[top, -4], [low, 13]].forEach(([i, dy]) => {
+    node('line', { x1: 0, x2: w, y1: ys[i], y2: ys[i] }, g);
+    node('text', { x: 0, y: ys[i] + dy }, g).textContent = points[i].text;
+  });
+  svg.prepend(g);
+}
+
 // items: { title, value (text now), note, points: [{ label, value, text }], lowerBetter }
 export async function renderLines(container, items) {
   await loadPartial('lines');
@@ -55,7 +81,7 @@ export async function renderLines(container, items) {
   const svg = $(card, '[data-region="chart"]');
   // Only the big number's own fields: the rows below carry the same names.
   const fillTop = (data) => ['.lines__head', '.lines__ends'].forEach((part) => fill($(card, part), data));
-  const [W, H] = [320, 150];
+  const [W, H] = [320, 156];
   let shown = 0;
 
   const show = () => {
@@ -65,7 +91,8 @@ export async function renderLines(container, items) {
     fillTop( { title: item.title, from: item.points[0].label, to: last ? item.points[last].label : '' });
     rest();
     svg.setAttribute('aria-label', `${item.title}: ${item.value}. ${item.note}`);
-    const pts = draw(svg, item.points.map((p) => p.value), W, H, 12, { dot: 5, lowerBetter: item.lowerBetter });
+    const pts = draw(svg, item.points.map((p) => p.value), W, H, 16, { dot: 5, lowerBetter: item.lowerBetter });
+    scale(svg, item.points, pts, W);
     const cursor = node('g', { class: 'line__cursor' }, svg);
     const stem = node('path', {}, cursor);
     const mark = node('circle', { r: 6.5 }, cursor);

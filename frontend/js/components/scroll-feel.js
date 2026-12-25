@@ -1,5 +1,5 @@
 // How the tab pages feel while they scroll (scrolling round, picked by the owner on 2026-12-21: T12 R1 B1 A1 E1 Z2 W0).
-// - The page header is an island at the top (css: .island-head). It gets flatter as the page scrolls, never narrower:
+// - The page header (css: .island-head) lies large on the ground and becomes a flat island as the page scrolls:
 //   --q on the header goes from 0 to 1 over the first 90 px, eased so it follows the finger softly, never in steps.
 //   Only the header carries it and only drawing follows from it (layout.css): on <html> every scrolled frame styled
 //   and laid out the whole page again.
