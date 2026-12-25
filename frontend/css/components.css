@@ -459,10 +459,11 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .icon--sm { width: 16px; height: 16px; }
 .icon--lg { width: 26px; height: 26px; }
 
-/* The coach's sparkle at the top right of Training, Progress, Plan and Me: opens the coach. */
+/* The coach at the top right of Training, Progress, Plan and Me: sparkle and word (nobody knows what a sparkle alone
+   does), quiet, because the filled colour belongs to the page's one main button. */
 .coach-icon {
-  display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%;
-  border: 0; background: var(--surface); color: var(--accent-strong); box-shadow: var(--card-shadow); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; flex: none; height: 44px; padding: 0 var(--s-4) 0 var(--s-3); border-radius: 999px;
+  border: 0; background: var(--surface); color: var(--accent-strong); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
 }
 .coach-icon:hover { background: var(--accent-weak); }
 
@@ -526,7 +527,8 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 /* More than one session that day: a small count. */
 .timeline__circle[data-more]::after {
   content: attr(data-more); position: absolute; right: -6px; top: -6px; min-width: 16px; height: 16px; padding: 0 3px;
-  border-radius: 8px; background: var(--text); color: var(--bg); font-size: 10px; line-height: 16px; text-align: center;
+  border-radius: 8px; background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 700; line-height: 16px; text-align: center;
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .timeline__days { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); }
@@ -554,7 +556,6 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .timeline__when { display: block; font-size: var(--fs-xs); font-weight: 700; color: var(--muted); line-height: 1.3; }
 .timeline__when:empty { display: none; }
 .timeline__session.is-today .timeline__when { color: var(--accent-strong); }
-.timeline__session.is-done .kind { opacity: 0.75; }
 .timeline__session.is-skipped { opacity: 0.55; }
 .timeline__session.is-skipped strong { text-decoration: line-through; }
 .timeline__main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -587,8 +588,11 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 }
 @keyframes glide-in { from { opacity: 0.15; transform: translateY(18px) scale(0.975); } }
 
-/* L3 (2026-12-21): on the tab pages cards that belong together sit close, a new section starts after a big gap. */
-:is(.focus, .plan, .goals, .me).page { gap: var(--s-3); }
+/* L3 (2026-12-21): on the tab pages cards that belong together sit close, a new section starts after a big gap: the
+   distance says what belongs together, no box or title has to. */
+:is(.focus, .plan, .goals, .me).page { gap: var(--gap-in); }
+:is(.focus, .plan, .goals, .me).page > .starts-section { margin-top: calc(var(--gap-section) - var(--gap-in)); }
+:is(.focus, .plan, .goals, .me).page > .island-head + * { margin-top: var(--s-1); }
 .focus__week { padding: var(--s-3) var(--card-pad) var(--card-pad); }
 
 /* D1: a card or row gives way under the finger and springs back (components/press.js sets .is-pressed). A card on

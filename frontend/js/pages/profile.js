@@ -1,5 +1,6 @@
-// Me (lean since 2026-12-22): the goal in one line and the training days as circles, both changed right here; the rest
-// folds open in place: your words with what the coach understood, sports and classes, focus and complaints. Gyms, the
+// Me (lean since 2026-12-22): the goal in one line and the training days as circles, both changed right here,
+// focus and complaints open below them, the rest folds open in place: your words with what the coach understood, sports
+// and classes. Gyms, the
 // exercise library and Settings open their own screens, the program is on Plan. "What the coach sees" also lives here
 // (#/profile/coach) but is opened from Settings › Coach.
 import { api } from '../api.js';
@@ -81,7 +82,6 @@ async function showHome(root) {
   });
 
   const renderNotes = (notes) => {
-    fill(root, { nFocus: notes.length ? String(notes.length) : '' });
     $(root, '[data-region="notes-empty"]').hidden = notes.length > 0;
     renderList($(root, '[data-region="notes"]'), 'tpl-me-line', notes.map((n) => ({ title: n.text, when: '' })), (el, _, i) => {
       const n = notes[i];

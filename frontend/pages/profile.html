@@ -4,8 +4,8 @@
     <div>
       <h1>Me</h1>
     </div>
-    <button class="coach-icon" type="button" data-open-coach data-ai aria-label="Coach">
-      <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
+    <button class="coach-icon" type="button" data-open-coach data-ai>
+      <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Coach</span>
     </button>
   </header>
   <section class="card me__plan" data-home>
@@ -13,7 +13,27 @@
     <ul class="me__days" data-region="days" aria-label="Your training days"></ul>
   </section>
 
-  <section class="card folds" data-home>
+  <!-- Open, never folded: what hurts must be seen without looking for it. -->
+  <section class="card me__notes" data-home>
+    <div class="me__notes-head"><h2>Focus and complaints</h2><button class="btn btn--small" type="button" data-action="add-note">Add</button></div>
+    <ul class="fold__list" data-region="notes"></ul>
+    <p class="card__meta" data-region="notes-empty" hidden>Like “more legs” or “neck hurts on the bike”.</p>
+    <p class="card__meta" data-field="constraints"></p>
+    <form class="me__note-form" data-region="note-form" hidden>
+      <div class="row" role="group" aria-label="Kind of note">
+        <button class="chip is-selected" type="button" data-kind="focus" aria-pressed="true">Focus</button>
+        <button class="chip" type="button" data-kind="complaint" aria-pressed="false">Complaint</button>
+      </div>
+      <label class="visually-hidden" for="me-note-text">Your note</label>
+      <input class="input" id="me-note-text" maxlength="200" autocomplete="off" placeholder="e.g. More work for legs">
+      <div class="row">
+        <button class="btn btn--primary btn--small" type="submit">Save</button>
+        <button class="btn btn--small" type="button" data-action="cancel-note">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card folds starts-section" data-home>
     <details class="fold">
       <summary><span class="fold__title">In your words</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
       <div class="fold__body">
@@ -37,31 +57,10 @@
         <button class="btn btn--small" type="button" data-action="add-activity">Add</button>
       </div>
     </details>
-    <details class="fold">
-      <summary><span class="fold__title">Focus and complaints</span><span class="fold__value" data-field="nFocus"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body">
-        <ul class="fold__list" data-region="notes"></ul>
-        <p class="card__meta" data-region="notes-empty" hidden>Like “more legs” or “neck hurts on the bike”.</p>
-        <p class="card__meta" data-field="constraints"></p>
-        <form class="me__note-form" data-region="note-form" hidden>
-          <div class="row" role="group" aria-label="Kind of note">
-            <button class="chip is-selected" type="button" data-kind="focus" aria-pressed="true">Focus</button>
-            <button class="chip" type="button" data-kind="complaint" aria-pressed="false">Complaint</button>
-          </div>
-          <label class="visually-hidden" for="me-note-text">Your note</label>
-          <input class="input" id="me-note-text" maxlength="200" autocomplete="off" placeholder="e.g. More work for legs">
-          <div class="row">
-            <button class="btn btn--primary btn--small" type="submit">Save</button>
-            <button class="btn btn--small" type="button" data-action="cancel-note">Cancel</button>
-          </div>
-        </form>
-        <button class="btn btn--small" type="button" data-action="add-note">Add</button>
-      </div>
-    </details>
     <a class="fold-link" href="#/gyms"><span class="fold__title">Gyms</span><span class="fold__value" data-field="gymName"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
   </section>
 
-  <section class="card folds" data-home>
+  <section class="card folds starts-section" data-home>
     <a class="fold-link" href="#/exercises"><span class="fold__title">Exercise library</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
     <a class="fold-link" href="#/settings"><span class="fold__title">Settings</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
   </section>

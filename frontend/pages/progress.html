@@ -5,8 +5,8 @@
     <div>
       <h1>Progress</h1>
     </div>
-    <button class="coach-icon" type="button" data-open-coach data-ai aria-label="Coach">
-      <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
+    <button class="coach-icon" type="button" data-open-coach data-ai>
+      <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Coach</span>
     </button>
   </header>
   <header class="page__header" data-detail hidden>
@@ -26,8 +26,8 @@
 
   <div data-region="empty" data-home hidden></div>
 
-  <!-- Each area has its own colour, only in its icon and its curve. -->
-  <nav class="goals__tiles" data-home aria-label="Your progress">
+  <!-- Strength and endurance in the colour they have everywhere, only in icon and curve; the other two are grey. -->
+  <nav class="goals__tiles starts-section" data-home aria-label="Your progress">
     <a class="goals__tile" href="#/progress/strength" data-tile="strength">
       <span class="goals__tile-label"><svg class="icon" aria-hidden="true"><use href="#i-barbell"/></svg>Strength</span>
       <strong class="goals__tile-value" data-field="strengthValue"></strong>
@@ -52,7 +52,7 @@
       <span class="goals__tile-note" data-field="bodyNote"></span>
     </a>
   </nav>
-  <section class="card folds" data-home>
+  <section class="card folds starts-section" data-home>
     <details class="fold" data-ai>
       <summary><span class="fold__title">Weekly check</span><span class="fold__value" data-field="reviewNote"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
       <div class="fold__body"><ul class="goals__review" data-region="review"></ul></div>

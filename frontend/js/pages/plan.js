@@ -1,5 +1,5 @@
-// Plan (lean since 2026-12-22): one card with every week as a row of seven circles that opens day by day, earlier weeks
-// folded at its end, and the program as one line with its bars (opens Your program). #/plan/<offset> opens that week's row. The coach plans a week that has none, or plans again
+// Plan (lean since 2026-12-22): this week as the main card, then one card with every other week as a row of seven circles
+// that opens day by day, earlier weeks folded at its end, and the program as one line with its bars (opens Your program). #/plan/<offset> opens that week's row. The coach plans a week that has none, or plans again
 // after the goal or days changed; with a program every week comes from it.
 import { api } from '../api.js';
 import { setCoachContext, state } from '../state.js';
@@ -72,6 +72,9 @@ function showProgram(root, program, week, manual) {
   const none = $(root, '[data-region="no-program"]');
   box.hidden = !program;
   none.hidden = Boolean(program);
+  const now = $(root, '[data-region="this-week"]');
+  now.classList.toggle('hero', Boolean(program));
+  now.classList.toggle('card', !program);
   if (!program) {
     fill(none, { noProgramText: manual
       ? 'Write a normal week that repeats for a few weeks, and every week is planned from it.'
