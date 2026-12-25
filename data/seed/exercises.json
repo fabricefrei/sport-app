@@ -889,13 +889,14 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "shoulders"
+   "serratus"
   ],
   "secondary": [
+   "shoulders",
    "chest"
   ],
   "equipment": "Resistance band",
-  "what": "Trains the muscle that holds the shoulder blades against the ribs (serratus).",
+  "what": "Trains the serratus, the muscle that holds the shoulder blades against the ribs.",
   "steps": [
    "Put the band over your shoulder.",
    "Slowly stretch your arms forward.",
@@ -12911,6 +12912,7 @@
   "secondary": [
    "triceps",
    "shoulders",
+   "serratus",
    "abdominals"
   ],
   "equipment": "",
@@ -12961,6 +12963,7 @@
   "secondary": [
    "triceps",
    "shoulders",
+   "serratus",
    "abdominals"
   ],
   "equipment": "Exercise ball",
@@ -15060,11 +15063,13 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "serratus"
+  ],
+  "secondary": [
    "shoulders"
   ],
-  "secondary": [],
   "equipment": "",
-  "what": "Trains the muscle that holds the shoulder blades against the ribs (serratus).",
+  "what": "Trains the serratus, the muscle that holds the shoulder blades against the ribs.",
   "steps": [
    "Put your hands on the wall at chest height with your arms bent, your shoulders down and your neck long.",
    "Walk your hands outward and up the wall, one at a time, then back down.",

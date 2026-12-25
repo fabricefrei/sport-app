@@ -22,7 +22,8 @@ RIGS_FILE = LIBRARY_FILE.with_name("exercise_rigs.json")
 VIDEOS_FILE = LIBRARY_FILE.with_name("exercise_videos.json")
 # The muscle names of the library and the body map (frontend/assets/svg/muscle-map.svg).
 MUSCLES = ("abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
-           "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "shoulders", "traps", "triceps")
+           "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "serratus", "shoulders", "traps",
+           "triceps")
 LEVELS = {"beginner": 0, "intermediate": 1, "advanced": 2}
 
 

@@ -6,7 +6,7 @@ import { CATEGORY, LEVEL, PATTERN, capital } from '../utils/exercise-info.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
 const MUSCLES = ['abdominals', 'abductors', 'adductors', 'biceps', 'calves', 'chest', 'forearms', 'glutes', 'hamstrings',
-  'lats', 'lower back', 'middle back', 'neck', 'obliques', 'quadriceps', 'shoulders', 'traps', 'triceps'];
+  'lats', 'lower back', 'middle back', 'neck', 'obliques', 'quadriceps', 'serratus', 'shoulders', 'traps', 'triceps'];
 
 // #/exercises lists the library; #/exercises/new and #/exercises/edit/<id> show the form for an own exercise.
 // The whole library is small (about 400 rows): load it once and filter on the phone.

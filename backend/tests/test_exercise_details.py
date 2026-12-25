@@ -89,7 +89,8 @@ def test_an_exercise_logged_in_seconds_is_planned_as_a_hold(client, tmp_path):
 
 
 def test_the_exercises_the_owner_missed_are_in_with_his_settings():
-    """Named by the owner on 2026-12-25: category, logging, sides, main muscle, helpers, equipment."""
+    """Named by the owner on 2026-12-25: category, logging, sides, main muscle, helpers, equipment (the serratus is
+    its own muscle since then)."""
     band = "Resistance band"
     wanted = {
         "Banded lateral walk": ("strength", "reps", "each", ["abductors"], ["glutes"], band),
@@ -101,8 +102,8 @@ def test_the_exercises_the_owner_missed_are_in_with_his_settings():
         "Single-leg Romanian deadlift to overhead press":
             ("strength", "weight_reps", "each", ["hamstrings"], ["shoulders"], "Weight plate"),
         "Copenhagen plank": ("hold", "seconds", "each", ["adductors"], ["obliques"], "Bench"),
-        "Banded serratus punch": ("strength", "reps", "both", ["shoulders"], ["chest"], band),
-        "Serratus wall walk": ("strength", "reps", "alternating", ["shoulders"], [], ""),
+        "Banded serratus punch": ("strength", "reps", "both", ["serratus"], ["shoulders", "chest"], band),
+        "Serratus wall walk": ("strength", "reps", "alternating", ["serratus"], ["shoulders"], ""),
         "Banded triceps pushdown": ("strength", "reps", "both", ["triceps"], [], band),
         "Prone T raise": ("strength", "reps", "both", ["traps"], ["shoulders"], ""),
         "Cable external rotation": ("strength", "weight_reps", "each", ["shoulders"], [], "Cable machine"),

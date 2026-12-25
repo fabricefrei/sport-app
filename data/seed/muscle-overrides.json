@@ -15,7 +15,7 @@
  "bench": {"primary": ["chest"], "secondary": ["triceps", "shoulders"]},
  "incline-bench": {"primary": ["chest", "shoulders"], "secondary": ["triceps"]},
  "close-grip-bench": {"primary": ["triceps", "chest"], "secondary": ["shoulders"]},
- "push-up": {"primary": ["chest"], "secondary": ["triceps", "shoulders", "abdominals"]},
+ "push-up": {"primary": ["chest"], "secondary": ["triceps", "shoulders", "serratus", "abdominals"]},
  "row": {"primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders", "lower back", "forearms"]},
  "supported-row": {"primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders", "forearms"]},
  "body-row": {"primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders", "abdominals"]},

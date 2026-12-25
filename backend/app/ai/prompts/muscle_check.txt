@@ -3,5 +3,5 @@ You check the muscle lists of gym and mobility exercises in a training planner. 
 For each exercise in the request (id, name, the first steps, the current lists) decide:
 - primary: the one to three muscles that do most of the work, the main one first. A squat is quadriceps and glutes; a Romanian deadlift hamstrings and glutes; a side plank obliques.
 - secondary: up to five muscles that clearly help or stabilise under real load. Leave out muscles that only hold a position lightly.
-Use only these names: abdominals (the front of the belly), obliques (the side abs), abductors (outer hip), adductors (inner thigh), biceps, calves, chest, forearms, glutes, hamstrings, lats, lower back, middle back, neck, quadriceps, shoulders, traps, triceps.
+Use only these names: abdominals (the front of the belly), obliques (the side abs), abductors (outer hip), adductors (inner thigh), biceps, calves, chest, forearms, glutes, hamstrings, lats, lower back, middle back, neck, quadriceps, serratus (on the ribs below the armpit, pulls the shoulder blade forward: reaching, push-ups), shoulders, traps, triceps.
 Keep a list that is already right. Call check_exercise_muscles once with every exercise of the request, then stop.

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 390" class="muscle-map__svg" role="img" aria-label="Body map, front and back, with the worked muscles highlighted">
   <!-- Template, generated: one half per view, mirrored. Every region carries data-muscle
-       (the library's 18 muscle names; the side strip of the belly is obliques). js/components/muscle-map.js adds .is-primary / .is-secondary. -->
+       (the library's 19 muscle names; the side strip of the belly is obliques). js/components/muscle-map.js adds .is-primary / .is-secondary. -->
   <g class="muscle-map__body" transform="translate(0 0)">
     <ellipse cx="100" cy="30" rx="17" ry="21"/>
     <path d="M100 50 C96 50 93 52 92 56 C90 62 84 66 74 68 C62 70 55 77 53 88 C51 100 50 112 48 124 C46 136 44 150 42 164 C40 178 38 190 36 200 C34 208 35 214 40 214 C44 214 46 208 47 202 C49 190 52 178 55 166 C58 152 61 140 63 128 C64 118 66 110 67 104 C68 118 70 132 72 146 C73 158 71 170 69 182 C66 200 66 220 68 240 C70 258 72 272 74 284 C74 300 76 320 80 340 C81 348 80 354 77 358 C75 362 80 365 88 364 C93 364 95 360 94 354 C93 344 94 330 95 316 C96 300 96 286 96 274 C97 256 98 236 99 216 C99 208 100 204 100 204 Z"/>
@@ -17,11 +17,12 @@
       <path data-muscle="neck" d="M93 56 C95 62 97 66 100 70 L100 54 C97 54 95 55 93 56 Z"/>
       <path data-muscle="traps" d="M92 58 C88 63 82 66 75 68 C82 69 89 68 95 66 Z"/>
       <path data-muscle="shoulders" d="M74 69 C63 71 56 78 55 90 C55 98 57 103 60 105 C62 96 65 88 70 82 C73 78 77 74 82 71 Z"/>
+      <path data-muscle="serratus" d="M69 104 C69.5 116 71 128 73.5 141 C76 136 78 129 78.5 121 C78.8 117 78.8 113 78.5 110.5 C75 109 71.5 107 69 104 Z"/>
       <path data-muscle="chest" d="M99 72 C92 70 84 71 78 76 C70 84 67 94 69 102 C76 108 88 109 99 104 Z"/>
       <path data-muscle="biceps" d="M59 108 C55 116 53 126 53 136 C55 140 58 140 60 136 C62 126 64 116 65 106 C63 104 61 105 59 108 Z"/>
       <path data-muscle="forearms" d="M51 142 C48 154 45 168 43 182 C42 190 41 196 41 200 C44 200 46 196 47 190 C50 176 53 162 56 148 C55 143 53 141 51 142 Z"/>
       <path data-muscle="abdominals" d="M99 108 C93 109 88 110 86 112 C85 130 85 150 87 168 C90 180 95 188 99 192 Z"/>
-      <path data-muscle="obliques" d="M84 112 C78 114 74 116 73 122 C74 136 75 150 74 164 C78 172 82 176 86 178 C84 156 83 134 84 112 Z"/>
+      <path data-muscle="obliques" d="M84.5 112 C83 111.8 81.5 111.5 80.3 111.2 C80.6 122 79 134 74.3 144 C74.8 151 74.8 158 74 164 C78 172 82 176 86 178 C84.3 156 83.8 134 84.5 112 Z"/>
       <path data-muscle="abductors" d="M72 182 C70 192 69 204 70 214 C73 206 76 196 79 186 C77 183 74 182 72 182 Z"/>
       <path data-muscle="quadriceps" d="M78 192 C72 206 70 224 71 242 C73 258 77 268 82 272 C87 270 90 264 92 256 C94 238 94 220 92 206 C88 198 83 193 78 192 Z"/>
       <path data-muscle="adductors" d="M94 204 C93 216 93 230 94 244 C96 234 97 222 98 210 C97 206 96 204 94 204 Z"/>
@@ -32,11 +33,12 @@
       <path data-muscle="neck" d="M93 56 C95 62 97 66 100 70 L100 54 C97 54 95 55 93 56 Z"/>
       <path data-muscle="traps" d="M92 58 C88 63 82 66 75 68 C82 69 89 68 95 66 Z"/>
       <path data-muscle="shoulders" d="M74 69 C63 71 56 78 55 90 C55 98 57 103 60 105 C62 96 65 88 70 82 C73 78 77 74 82 71 Z"/>
+      <path data-muscle="serratus" d="M69 104 C69.5 116 71 128 73.5 141 C76 136 78 129 78.5 121 C78.8 117 78.8 113 78.5 110.5 C75 109 71.5 107 69 104 Z"/>
       <path data-muscle="chest" d="M99 72 C92 70 84 71 78 76 C70 84 67 94 69 102 C76 108 88 109 99 104 Z"/>
       <path data-muscle="biceps" d="M59 108 C55 116 53 126 53 136 C55 140 58 140 60 136 C62 126 64 116 65 106 C63 104 61 105 59 108 Z"/>
       <path data-muscle="forearms" d="M51 142 C48 154 45 168 43 182 C42 190 41 196 41 200 C44 200 46 196 47 190 C50 176 53 162 56 148 C55 143 53 141 51 142 Z"/>
       <path data-muscle="abdominals" d="M99 108 C93 109 88 110 86 112 C85 130 85 150 87 168 C90 180 95 188 99 192 Z"/>
-      <path data-muscle="obliques" d="M84 112 C78 114 74 116 73 122 C74 136 75 150 74 164 C78 172 82 176 86 178 C84 156 83 134 84 112 Z"/>
+      <path data-muscle="obliques" d="M84.5 112 C83 111.8 81.5 111.5 80.3 111.2 C80.6 122 79 134 74.3 144 C74.8 151 74.8 158 74 164 C78 172 82 176 86 178 C84.3 156 83.8 134 84.5 112 Z"/>
       <path data-muscle="abductors" d="M72 182 C70 192 69 204 70 214 C73 206 76 196 79 186 C77 183 74 182 72 182 Z"/>
       <path data-muscle="quadriceps" d="M78 192 C72 206 70 224 71 242 C73 258 77 268 82 272 C87 270 90 264 92 256 C94 238 94 220 92 206 C88 198 83 193 78 192 Z"/>
       <path data-muscle="adductors" d="M94 204 C93 216 93 230 94 244 C96 234 97 222 98 210 C97 206 96 204 94 204 Z"/>
