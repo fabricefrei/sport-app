@@ -1,5 +1,5 @@
-// The icon and colour of a kind of training (owner's pick of 2026-12-22, "colour in measure"): a small tile in 15 %
-// of the kind's colour with the icon in it. Everything around it stays neutral. Icons come from the Tabler sprite.
+// The icon and colour of a kind of training (owner's pick of 2026-12-22, "colour in measure"): a small tile in the pale
+// tone of the kind's colour with the icon in it. Everything around it stays neutral. Icons come from the Tabler sprite.
 const SPORTS = [
   [/volley|ball|soccer|tennis|basket|handball|squash|badminton/i, 'ball-volleyball'],
   [/yoga|pilates|danc|tanz/i, 'yoga'],

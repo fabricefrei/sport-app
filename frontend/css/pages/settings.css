@@ -69,4 +69,5 @@
 .settings__choice-title--iris { font-family: var(--preview-iris-font); font-weight: 600; }
 .settings__choice-title--tide { font-family: var(--preview-tide-font); font-weight: 800; }
 .settings__choice-title--peony { font-family: var(--preview-peony-font); font-weight: 750; }
+.settings__choice-title--flock { font-family: var(--preview-flock-font); font-weight: 800; }
 .settings__choice-title--mono { font-family: var(--preview-mono-font); font-weight: 600; }

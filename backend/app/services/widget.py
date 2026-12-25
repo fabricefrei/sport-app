@@ -55,12 +55,13 @@ def view(db: Session, user: User) -> dict[str, Any]:
     return {"days": days, "coach": coach_ai.ai_on(db, user)}
 
 
-def _entry(state: str, tag: str, title: str, *, meta: str = "", short: str = "", href: str = TRAINING,
+def _entry(state: str, tag: str, title: str, *, kind: str = "rest", meta: str = "", short: str = "", href: str = TRAINING,
            button: dict[str, str] | None = None, quick: dict[str, Any] | None = None, picture: str,
            look: dict[str, Any] | None = None) -> dict[str, Any]:
     """`button` = the big button of the large widget, `quick` = the start button of the other widget. `picture` names
-    the picture: a movement of the web app, or a key for `look`, from which the web app picks the movement."""
-    return {"state": state, "tag": tag, "title": title, "meta": meta, "short": short or meta, "href": href,
+    the picture: a movement of the web app, or a key for `look`, from which the web app picks the movement. `kind`
+    = the kind of training, for a theme that gives each its own colours."""
+    return {"state": state, "kind": kind, "tag": tag, "title": title, "meta": meta, "short": short or meta, "href": href,
             "button": button, "quick": quick or WEEK, "picture": picture, "look": look}
 
 
@@ -80,7 +81,7 @@ def _open(s: PlannedSession, library: dict[str, Exercise]) -> dict[str, Any]:
         what = f"{n} {'stretch' if stretch else 'exercise'}{'' if n == 1 else 'es' if stretch else 's'}"
         button, quick = "Start stretching" if stretch else "Start session", "Start"
         href, start = f"#/preview/{s.slug}", f"#/session/{s.slug}"
-    return _entry("open", "Today", s.title, meta=" · ".join(x for x in (time, what) if x), short=time, href=href,
+    return _entry("open", "Today", s.title, kind=s.kind, meta=" · ".join(x for x in (time, what) if x), short=time, href=href,
                   button={"label": button, "href": start},
                   quick={"label": quick, "sub": s.title, "href": start, "starts": True},
                   picture="|".join([s.kind, look["sport"], s.title, *(x["pattern"] or x["name"] for x in exercises[:1])]),
@@ -89,13 +90,13 @@ def _open(s: PlannedSession, library: dict[str, Exercise]) -> dict[str, Any]:
 
 def _own(a: dict[str, Any]) -> dict[str, Any]:
     time = _time(a["minutes"])
-    return _entry("own", "Today", a["title"], meta=" · ".join(x for x in (a["time"], time) if x),
+    return _entry("own", "Today", a["title"], kind="other", meta=" · ".join(x for x in (a["time"], time) if x),
                   picture=f"other||{a['title']}", look={"kind": "other", "sport": "", "title": a["title"], "exercises": []})
 
 
 def _done(s: PlannedSession, after: PlannedSession | None, day: dt.date, has_result: bool) -> dict[str, Any]:
     screen = plan_svc._detail(s, has_result)
-    return _entry("done", "Done today", s.title, meta=_next(after, day), short=_next(after, day, title=False),
+    return _entry("done", "Done today", s.title, kind=s.kind, meta=_next(after, day), short=_next(after, day, title=False),
                   button={"label": "See summary" if screen == "done" else "Look at it again", "href": f"#/{screen}/{s.slug}"},
                   picture="done")
 

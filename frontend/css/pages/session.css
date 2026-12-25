@@ -57,13 +57,13 @@
 .set.is-done .set__check, .exercise-card--mobility.is-done .set__check { background: none; color: var(--accent); }
 .set__check.is-popped .icon { animation: tick-pop 0.45s cubic-bezier(0.34, 1.6, 0.5, 1); }
 @keyframes tick-pop { from { scale: 0.2; } 60% { scale: 1.35; } }
-.set.is-current { gap: var(--s-2); min-height: 76px; margin: var(--s-1) calc(-1 * var(--s-2)); padding: var(--s-2); border-radius: 20px; background: var(--surface-2); }
+.set.is-current { gap: var(--s-2); min-height: 76px; margin: var(--s-1) 0; }
 .set.is-current :is(.set__fields, .set__check) { animation: set-comes 0.28s ease-out; }
 @keyframes set-comes { from { opacity: 0.3; } }
 .set__fields { flex: 1; display: flex; gap: var(--s-2); min-width: 0; }
 .set__field {
   flex: 1; min-width: 0; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15;
-  border: 0; border-radius: 16px; background: var(--surface); cursor: pointer; transition: scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1), box-shadow 0.2s;
+  border: 0; border-radius: 16px; background: var(--surface-2); cursor: pointer; transition: scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1), box-shadow 0.2s;
 }
 .set__field:active { scale: 0.95; transition-duration: 0.08s; }
 .set__field.is-editing { box-shadow: inset 0 0 0 2px var(--accent); }
@@ -87,8 +87,8 @@
 .session__row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .session__row-text strong { font-weight: 600; }
 .session__dots { display: flex; gap: 5px; flex: none; }
-.session__dots i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--text) 14%, var(--surface)); }
-.session__dots i.is-on { background: var(--accent); }
+.session__dots i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 55%, transparent); }
+.session__dots i.is-on { background: var(--accent); box-shadow: none; }
 .session__row-tick { display: none; color: var(--accent); }
 .is-done > .session__row .session__row-tick { display: block; }
 .is-done > .session__row .session__row-text, .is-done > .session__row-map { opacity: 0.55; }

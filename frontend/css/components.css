@@ -32,7 +32,7 @@
 .btn--icon { width: var(--tap); padding: 0; }
 .btn--small.btn--icon { width: 36px; }
 /* On the gradient hero card a quiet button is white, so it still reads as a button. */
-.hero .btn:not(.btn--primary):not(.btn--ghost) { background: var(--surface); }
+.hero .btn:not(.btn--primary):not(.btn--ghost) { background: var(--hero-btn); }
 @media (prefers-reduced-motion: reduce) { .btn:active:not(:disabled) { scale: 1; } }
 
 /* Z1: while a button's job runs it shows a small spinner, then a tick for a moment (components/busy.js). */
@@ -231,17 +231,17 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 :root:has(#view .preview__start) .offline-note { bottom: calc(152px + env(safe-area-inset-bottom)); } /* above Start session */
 @media (min-width: 821px) { .offline-note { bottom: 24px; } }
 
-/* The kind of training as a small tile: its icon in 15 % of its colour (utils/kind-icon.js). The only place where the
+/* The kind of training as a small tile: its icon on the pale tone of its colour, as in the week (utils/kind-icon.js). The only place where the
    kinds bring colour into a list, next to the week's circles. */
 .kind {
-  --type: var(--muted);
+  --type: var(--muted); --type-weak: var(--surface-2);
   display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: var(--radius-inner);
-  background: color-mix(in srgb, var(--type) 15%, var(--surface)); color: var(--type);
+  background: var(--type-weak); color: var(--type);
 }
-.kind--strength { --type: var(--strength); }
-.kind--endurance { --type: var(--endurance); }
-.kind--mobility { --type: var(--mobility); }
-.kind--other { --type: var(--other); }
+.kind--strength { --type: var(--strength); --type-weak: var(--strength-weak); }
+.kind--endurance { --type: var(--endurance); --type-weak: var(--endurance-weak); }
+.kind--mobility { --type: var(--mobility); --type-weak: var(--mobility-weak); }
+.kind--other { --type: var(--other); --type-weak: var(--other-weak); }
 
 /* Simple stat */
 .stat { display: flex; flex-direction: column; gap: 2px; }
@@ -459,7 +459,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 }
 .hero__tag {
   align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s-1);
-  padding: 4px var(--s-3); border-radius: 999px; background: var(--surface); color: var(--muted);
+  padding: 4px var(--s-3); border-radius: 999px; background: var(--hero-btn); color: var(--muted);
   font-size: var(--fs-xs); font-weight: 650; letter-spacing: 0.02em;
 }
 .hero__title { font-family: var(--font-display, var(--font)); font-size: var(--fs-xl); font-weight: 750; line-height: 1.15; }
@@ -503,13 +503,13 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Progress bar used by the program hero and goals. */
-.pbar { display: block; position: relative; height: 8px; border-radius: 999px; background: var(--surface); overflow: visible; }
+.pbar { display: block; position: relative; height: 8px; border-radius: 999px; background: var(--track); overflow: visible; }
 .pbar__fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 .pbar__mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); border-radius: 1px; }
 
 /* A week (components/week.js, used by Training and Plan): seven circles, sessions as rows, days, done folded. */
-/* Seven circles with the icon of the day's main session: filled in its colour = done, only the icon coloured = planned,
-   faded = missed, empty = rest. */
+/* Seven days with the icon of the day's main session: filled in its colour = done, pale = planned, faded = missed, only a
+   dot = rest (2026-12-25: what is planned and done stands out, a day off takes no box). */
 .timeline__circles { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: var(--s-2); }
 .timeline__circle-btn {
   display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-height: var(--tap);
@@ -520,7 +520,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .is-today .timeline__circle-day { color: var(--accent-strong); }
 .timeline__circle {
   --type: var(--muted); --type-weak: var(--surface-2);
-  position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px;
 }
 .timeline__circle .icon { width: 18px; height: 18px; }
 .timeline__circle--strength { --type: var(--strength); --type-weak: var(--strength-weak); }
@@ -528,9 +528,9 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .timeline__circle--mobility { --type: var(--mobility); --type-weak: var(--mobility-weak); }
 .timeline__circle--other { --type: var(--other); --type-weak: var(--other-weak); }
 .timeline__circle.is-done { background: var(--type); color: var(--on-accent); }
-.timeline__circle.is-planned { background: var(--surface-2); color: var(--type); }
-.timeline__circle.is-missed { background: var(--surface-2); color: var(--muted); opacity: 0.45; }
-.timeline__circle.is-rest { background: var(--surface-2); opacity: 0.6; }
+.timeline__circle.is-planned { background: var(--type-weak); color: var(--type); }
+.timeline__circle.is-missed { background: var(--track); color: var(--muted); opacity: 0.6; }
+.timeline__circle.is-rest { background: radial-gradient(circle, color-mix(in srgb, var(--text) 38%, transparent) 0 3px, transparent 3.5px); }
 .timeline__circle.is-rest .icon { display: none; }
 .is-today .timeline__circle { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* More than one session that day: a small count. */
@@ -714,6 +714,10 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 :is([data-value="mono"], :root[data-theme="mono"] :is(.empty, .hero)) .theme-bird {
   --bird-main: var(--preview-mono-1); --bird-second: var(--preview-mono-2); --bird-light: var(--preview-mono-3);
   --bird-head: var(--preview-mono-4); --bird-beak: var(--preview-mono-5); --bird-eye: var(--preview-mono-6);
+}
+:is([data-value="flock"], :root[data-theme="flock"] :is(.empty, .hero)) .theme-bird {
+  --bird-main: var(--preview-flock-1); --bird-second: var(--preview-flock-2); --bird-light: var(--preview-flock-3);
+  --bird-head: var(--preview-flock-4); --bird-beak: var(--preview-flock-5); --bird-eye: var(--preview-flock-6);
 }
 .theme-bird { stroke: var(--line-art); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 .theme-bird__body { fill: var(--bird-main); }

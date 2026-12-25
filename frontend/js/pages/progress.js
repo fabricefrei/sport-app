@@ -71,6 +71,8 @@ function showGoals(root, goals) {
     $(el, '[data-region="way"]').hidden = !way;
     $(el, '[data-region="behind"]').hidden = pg.status !== 'behind';
     if (!way) return;
+    const kind = { exercise: 'strength', vo2max: 'endurance', ftp: 'endurance' }[pg.track];
+    if (kind) el.classList.add(`pgoal--${kind}`);
     el.classList.add(`pgoal--${pg.status}`);
     el.style.setProperty('--fill', clamp(pg.pct));
     el.style.setProperty('--expected', clamp(pg.expected));

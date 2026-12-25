@@ -25,7 +25,7 @@ export const state = {
   picture: 'ink',
 };
 
-export const THEMES = ['iris', 'calm-green', 'tide', 'peony', 'mono'];
+export const THEMES = ['iris', 'calm-green', 'tide', 'peony', 'mono', 'flock'];
 // Phone bars (status bar on top, Android navigation bar at the bottom) take the page background,
 // so they blend in. Keep in step with --bg in each theme and with manifests/<theme>.webmanifest.
 const THEME_COLOUR = {
@@ -34,6 +34,7 @@ const THEME_COLOUR = {
   tide: '#E7F1F7',
   peony: '#F8EBEE',
   mono: '#F1EFEB',
+  flock: '#E9E9E6',
 };
 // The night variant's ground, the same way (keep in step with css/themes/dark.css).
 const DARK_COLOUR = {
@@ -42,6 +43,7 @@ const DARK_COLOUR = {
   tide: '#05151D',
   peony: '#1C0E13',
   mono: '#141211',
+  flock: '#0B0B0D',
 };
 export const MODES = ['light', 'dark', 'auto'];
 

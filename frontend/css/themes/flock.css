@@ -1,0 +1,72 @@
+/* Theme "Flock": a quiet app, neutral ground, white groups and black buttons, and a bird for every kind of training in the
+   picture on Training and in the phone's Today widget: flamingo for the gym, kingfisher for endurance, roller for
+   stretching, woodpecker for the user's own activities, snowy owl for a rest day (owner, 2026-12-25). Figtree throughout.
+   Active when <html data-theme="flock">. Only overrides tokens; the night version of the page is in dark.css, the
+   pictures' colours for day and night are below. */
+:root[data-theme="flock"] {
+  --bg: #E9E9E6; --surface: #FFFFFF; --surface-2: #ECECE8; --text: #17171A; --muted: #55555A; --line: #D8D8D2;
+  --accent: #17171A; --accent-strong: #17171A; --accent-weak: #DEDED9; --on-accent: #FFFFFF; --sheen: #55555A; --partner: #F39A45;
+  --hero-from: #FFFFFF; --hero-to: #FFFFFF; --hero-btn: #ECECE8;
+  --widget-from: #55524F; --widget-to: #1E1C1C; --widget-ring: #E5B35A; --art-land: #0A6C9E;
+  /* The Today widget per kind of training: its ground from and to, the hills behind, the land in front (js/phone-widgets.js) */
+  --widget-strength: #D43F55 #8C1149 #FFC28F #FFC2CF; --widget-endurance: #04789E #00405F #F7A04B #8FDCF7;
+  --widget-mobility: #9440BC #561290 #45CFC7 #E2C2F7; --widget-other: #57770C #2B4700 #F2C641 #D0E88C;
+  --widget-rest: #55524F #1E1C1C #E5B35A #DAD9D6;
+  --strength: #CF3F0E; --strength-weak: #FFD3BF; --endurance: #1557D6; --endurance-weak: #CADBFF;
+  --mobility: #7A2A8C; --mobility-weak: #EBCFF1; --other: #6F6F75; --other-weak: #E2E2DD;
+  --rest: #8E8E92; --rest-weak: #ECECE8; --warn: #9B4805; --warn-weak: #FEEDDB; --danger: #C51E21;
+  --range-under: #C67707; --range-good: #038754; --range-good-weak: #DCF6E6; --range-over: #7F47C7;
+  --muscle-base: #D9D9D3; --muscle-primary: #CF3F0E; --muscle-secondary: #F5A98A;
+  --heat-1: #F9BDA5; --heat-2: #EE7748; --heat-3: #CF3F0E; --heat-4: #852404;
+  --zone-1: #B6C6D7; --zone-2: #679DD4; --zone-3: #226BC0; --zone-4: #E38928; --zone-5: #C8331A; --hr-line: #17171A;
+  --figure-bg: #F1F1EE; --figure-far: #F1F1EE; --figure-floor: #D8D8D2;
+
+  --font: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display-weight: 800;
+  --display-tracking: -0.02em;
+  --radius-card: 26px;
+  --radius-inner: 14px;
+}
+
+/* Training's card, and the pictures in Settings: sky (hero), hills behind (partner), land in front, person, words. */
+:root[data-theme="flock"] :is(.focus__next, .settings__picture) {
+  --hero-from: #FAF9F6; --hero-to: #DDDCD8; --partner: #E3B65B; --art-land: #74767F; --art-near: #74767F; --art-person: #1D1C1B;
+  --text: #1D1C1B; --muted: #55534F; --line: color-mix(in srgb, var(--text) 16%, transparent);
+  --hero-tag: #FFFFFF; --hero-tag-text: #17171A; --hero-btn: color-mix(in srgb, #FFFFFF 70%, transparent);
+}
+:root[data-theme="flock"] .focus__next[data-kind="strength"] {
+  --hero-from: #FFE6D9; --hero-to: #FFC3B8; --partner: #FF8E79; --art-land: #D93A78; --art-near: #D93A78; --art-person: #3B0A1E;
+  --text: #33071A; --muted: #74283F;
+}
+:root[data-theme="flock"] :is(.focus__next[data-kind="endurance"], .settings__picture) {
+  --hero-from: #DDF1FA; --hero-to: #A9D9EE; --partner: #F39A45; --art-land: #0A6C9E; --art-near: #0A6C9E; --art-person: #06263B;
+  --text: #04233A; --muted: #21506B;
+}
+:root[data-theme="flock"] .focus__next[data-kind="mobility"] {
+  --hero-from: #F3E6FB; --hero-to: #DCC3F3; --partner: #35BDB6; --art-land: #7E35B2; --art-near: #7E35B2; --art-person: #270A3E;
+  --text: #260A3C; --muted: #573575;
+}
+:root[data-theme="flock"] .focus__next[data-kind="other"] {
+  --hero-from: #F0F5D8; --hero-to: #D0E09B; --partner: #F0B92E; --art-land: #4F7D16; --art-near: #4F7D16; --art-person: #8E1B20;
+  --text: #1B2B04; --muted: #44581D;
+}
+:root[data-theme="flock"][data-mode="dark"] :is(.focus__next, .settings__picture) {
+  --hero-from: #35343A; --hero-to: #232227; --partner: #B88A35; --art-land: #9C9EA8; --art-near: #9C9EA8; --art-person: #FFFFFF;
+  --text: #F7F6F3; --muted: #C3C1BC; --hero-btn: color-mix(in srgb, #FFFFFF 16%, transparent);
+}
+:root[data-theme="flock"][data-mode="dark"] .focus__next[data-kind="strength"] {
+  --hero-from: #5E1C33; --hero-to: #43101F; --partner: #E0654F; --art-land: #E8508C; --art-near: #E8508C; --art-person: #FFF1EC;
+  --text: #FFF1EC; --muted: #F3BFC0;
+}
+:root[data-theme="flock"][data-mode="dark"] :is(.focus__next[data-kind="endurance"], .settings__picture) {
+  --hero-from: #0B4562; --hero-to: #062F47; --partner: #D97C2C; --art-land: #3FB0DC; --art-near: #3FB0DC; --art-person: #F0FAFF;
+  --text: #F0FAFF; --muted: #A9D3E6;
+}
+:root[data-theme="flock"][data-mode="dark"] .focus__next[data-kind="mobility"] {
+  --hero-from: #42205F; --hero-to: #2D1246; --partner: #1FA79F; --art-land: #B57BE3; --art-near: #B57BE3; --art-person: #FBF4FF;
+  --text: #FBF4FF; --muted: #D8BDED;
+}
+:root[data-theme="flock"][data-mode="dark"] .focus__next[data-kind="other"] {
+  --hero-from: #34470F; --hero-to: #233206; --partner: #C99A1E; --art-land: #93BC45; --art-near: #93BC45; --art-person: #FFFFFF;
+  --text: #F8FBEA; --muted: #CADAA0;
+}

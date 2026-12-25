@@ -25,7 +25,7 @@ public class TodayWidget extends SportWidget {
     @Override
     RemoteViews views(Context context, JSONObject state, JSONObject entry, float w, float h, Paint paint) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_today);
-        int figure = state.optBoolean("moves", true) && moves(context) ? drawable(context, "move_" + WidgetData.movement(state, entry)) : 0;
+        int figure = state.optBoolean("moves", true) && moves(context) ? drawable(context, "move_" + WidgetData.figure(state, entry)) : 0;
         Bitmap art = figure == 0 ? WidgetData.picture(context, state, entry) : WidgetData.place(context, state, entry);
         WidgetPainter.Today[] made = new WidgetPainter.Today[2]; // by day, by night
         for (int i = 0; i < 2; i++) {
