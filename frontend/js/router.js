@@ -52,6 +52,7 @@ const AI_ONLY = new Set(['coach']);
 // that shows a back button to wherever you came from and keeps that tab highlighted.
 const WORKOUT_SCREENS = new Set(['session', 'workout', 'done']);
 const TABS = new Set(['today', 'plan', 'progress', 'profile', 'activities', 'gyms', 'settings']);
+const UNDER_ME = new Set(['exercises', 'accounts', 'setup']);
 const trail = [];
 // The four tabs in the order of the tab bar. A section of Me or Progress is a page of its own, one step further in.
 const TAB_ORDER = ['today', 'progress', 'plan', 'profile'];
@@ -106,14 +107,12 @@ export function goBack(event) {
 }
 
 function markActiveNav(name) {
-  let navName = TABS.has(name) ? name : (TABS.has(trail[0]?.name) ? trail[0].name : 'plan');
+  let navName = TABS.has(name) ? name : (TABS.has(trail[0]?.name) ? trail[0].name : (UNDER_ME.has(name) ? 'profile' : 'plan'));
   // A workout is its own place, not part of any tab: nothing in the tab bar lights up.
   if (WORKOUT_SCREENS.has(name)) navName = null;
   if (name === 'activities') navName = 'progress'; // the full history belongs to Progress
-  // On phones Gyms and Settings live under Me, so that tab stays highlighted there.
-  const underMe = ['gyms', 'settings'].includes(navName);
-  document.querySelectorAll('[data-route="profile"]').forEach((link) => link.classList.toggle('is-parent', underMe));
-  selectTab(navName);
+  // The tab bar on phones has no Gyms and Settings: they live under Me, so its spot stays there.
+  selectTab(['gyms', 'settings'].includes(navName) ? 'profile' : navName);
   document.querySelectorAll('[data-route]').forEach((link) => {
     link.classList.toggle('is-active', link.dataset.route === navName);
     if (link.dataset.route === navName) link.setAttribute('aria-current', 'page');

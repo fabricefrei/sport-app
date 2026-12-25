@@ -658,8 +658,8 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .line__dot { fill: var(--line-colour, var(--accent)); stroke: var(--surface); stroke-width: 2; }
 .spark { display: block; width: 100%; height: auto; overflow: visible; }
 .bars { display: flex; align-items: flex-end; gap: 5px; height: 38px; }
-.bars span { position: relative; flex: 1; height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--line-colour) 22%, transparent); overflow: hidden; }
-.bars i { position: absolute; inset: auto 0 0; height: var(--share); background: var(--line-colour); }
+.bars span { position: relative; flex: 1; max-width: 18px; height: 100%; border-radius: 6px; background: color-mix(in srgb, var(--line-colour) 22%, transparent); overflow: hidden; }
+.bars i { position: absolute; inset: auto 0 0; height: var(--share); background: color-mix(in srgb, var(--line-colour) 75%, var(--surface)); }
 .lines__scale line { stroke: var(--line); stroke-width: 1; }
 .lines__scale text { font: 400 12px var(--font); fill: var(--muted); font-variant-numeric: tabular-nums; }
 .lines { display: flex; flex-direction: column; gap: var(--s-2); }
