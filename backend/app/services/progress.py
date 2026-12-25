@@ -16,7 +16,7 @@ MUSCLE_GROUPS = {
     "quadriceps": "Quads", "quads": "Quads", "hamstrings": "Hamstrings", "glutes": "Glutes",
     "abdominals": "Core", "core": "Core", "obliques": "Core", "lower back": "Core", "neck": "Neck",
     "middle back": "Upper back", "upper back": "Upper back", "lats": "Upper back", "traps": "Upper back",
-    "chest": "Chest", "shoulders": "Shoulders", "biceps": "Arms", "triceps": "Arms", "forearms": "Arms",
+    "chest": "Chest", "shoulders": "Shoulders", "serratus": "Shoulders", "biceps": "Arms", "triceps": "Arms", "forearms": "Arms",
 }
 SERIES_WEEKS = 26  # how far back the lines on Progress reach
 GOAL_SPECS = [  # metric, id, label, unit, suffix of the change

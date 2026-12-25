@@ -94,15 +94,15 @@
   },
   {
    "slug": "banded-serratus-punch", "name": "Banded serratus punch", "kind": "strength", "type": "isolation",
-   "primary": ["shoulders"], "secondary": ["chest"], "equipment": "Resistance band",
-   "what": "Trains the muscle that holds the shoulder blades against the ribs (serratus).",
+   "primary": ["serratus"], "secondary": ["shoulders", "chest"], "equipment": "Resistance band",
+   "what": "Trains the serratus, the muscle that holds the shoulder blades against the ribs.",
    "steps": ["Put the band over your shoulder.", "Slowly stretch your arms forward.", "At the end, reach a little further, so that your shoulder blades slide forward around the ribs.", "Come back slowly. Do not go too far: it should not hurt."],
    "tips": []
   },
   {
    "slug": "serratus-wall-walk", "name": "Serratus wall walk", "kind": "strength", "type": "isolation",
-   "primary": ["shoulders"], "secondary": [], "equipment": "",
-   "what": "Trains the muscle that holds the shoulder blades against the ribs (serratus).",
+   "primary": ["serratus"], "secondary": ["shoulders"], "equipment": "",
+   "what": "Trains the serratus, the muscle that holds the shoulder blades against the ribs.",
    "steps": ["Put your hands on the wall at chest height with your arms bent, your shoulders down and your neck long.", "Walk your hands outward and up the wall, one at a time, then back down.", "To make it harder, stand with your feet further from the wall. Keep your glutes tight and do not hollow your back."],
    "tips": []
   },

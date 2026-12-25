@@ -501,7 +501,8 @@ class AddOwnActivityArgs(OwnActivityIn):
 
 
 Muscle = Literal["abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
-                 "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "shoulders", "traps", "triceps"]
+                 "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "serratus", "shoulders", "traps",
+                 "triceps"]
 
 
 class ExerciseMuscles(_Args):
