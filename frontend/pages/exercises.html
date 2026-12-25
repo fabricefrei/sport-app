@@ -5,7 +5,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         <span>Me</span>
       </a>
-      <p class="page__eyebrow">What you can plan with</p>
       <h1>Exercise library</h1>
     </div>
     <div class="page__actions">
@@ -100,6 +99,7 @@
     <p class="card__meta" data-field="count"></p>
     <ul class="list" data-region="list"></ul>
     <p class="card__meta" data-region="empty" hidden>Nothing fits. Try fewer filters.</p>
+    <p class="card__meta">Drawings: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic, CC BY-SA 4.0</a></p>
   </section>
 
   <!-- First account only: what people use that the shared library lacks, to add it to data/seed later. -->
@@ -113,12 +113,12 @@
 <template id="tpl-exercise-row">
   <li>
     <a class="list__item exercises__row">
+      <span class="thumb exercises__thumb" data-region="thumb" aria-hidden="true"></span>
       <span class="list__main">
-        <span data-field="name"></span>
+        <strong class="exercises__name" data-field="name"></strong>
         <span class="list__sub" data-field="sub"></span>
       </span>
       <span class="tag tag--strength" data-region="own">Yours</span>
-      <span class="tag tag--neutral" data-region="video">Video</span>
       <svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
     </a>
   </li>

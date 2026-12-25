@@ -11,7 +11,10 @@
 .exercises__off .icon { width: 16px; height: 16px; }
 .exercises__done { display: grid; grid-template-columns: auto 1fr; gap: var(--s-2); }
 .exercises__selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
-.exercises__video { align-self: flex-start; }
+.exercises__name { font-weight: 600; }
+.exercises__thumb { width: 56px; height: 56px; }
+.exercises [data-region="list"] > li + li { border-top: 1px solid var(--line); }
+.exercises [data-region="list"] .list__item { gap: var(--s-3); border-bottom: 0; }
 .exercises__row { color: inherit; text-decoration: none; min-height: var(--tap); }
 .exercises__row .menu-card__chev { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; }
 .exercises .list > li:last-child .list__item { border-bottom: 0; }

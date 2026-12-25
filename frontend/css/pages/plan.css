@@ -38,7 +38,7 @@
 .plan__week-body[hidden] { display: none; }
 /* An opened week is a plain list with a line between the days: no boxes inside the card. */
 .plan__week-body .timeline__days { gap: 0; }
-.plan__week-body .timeline__day { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; padding: 0 var(--s-1); }
+.plan__week-body .timeline__day { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: start; padding: 0 var(--s-1); }
 .plan__week-body .timeline__day + .timeline__day { border-top: 1px solid var(--line); }
 .plan__week-body .timeline__date { padding-top: 15px; }
 .plan__week-body .timeline__sessions { background: none; border-radius: 0; }

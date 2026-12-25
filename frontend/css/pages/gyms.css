@@ -1,4 +1,4 @@
-.gym__name { min-width: 0; font-size: var(--fs-lg); overflow-wrap: anywhere; }
+.gym .fold__title { min-width: 0; overflow-wrap: anywhere; }
 .gym .card__meta { overflow-wrap: anywhere; }
 .gym__missing svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
 .gyms__form { gap: var(--s-3); }

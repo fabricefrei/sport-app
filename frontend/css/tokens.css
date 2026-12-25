@@ -116,6 +116,9 @@
   --muscle-base: #E5E7DF;
   --muscle-primary: #D02B31;
   --muscle-secondary: #F4A19A;
+  /* The exercise page: as the prerendered videos colour the muscles, in every theme, so picture and map say the same */
+  --video-primary: #E0482F;
+  --video-secondary: #EFA14E;
   /* Drawn exercise figure */
   --figure-bg: #EFF1E8;
   --figure-body: #2B3A33;

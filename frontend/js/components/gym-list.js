@@ -9,7 +9,7 @@ import { perSet } from './exercise-picker.js';
 import { closePad, openPad } from './number-pad.js';
 import { startRest, stopRest } from './rest-timer.js';
 import { openSwap } from './swap-sheet.js';
-import { renderMuscleMap } from './muscle-map.js';
+import { muscleThumb } from './muscle-zoom.js';
 import { showToast } from './toast.js';
 import { $, $$, clone, fill, renderList } from '../utils/dom.js';
 import { formatWeight, setsText } from '../utils/format.js';
@@ -111,7 +111,7 @@ export async function renderGymList(view) {
     onProgress(all.filter((s) => s.done).length, all.length);
   };
 
-  const mapFor = (el, ex) => renderMuscleMap(el, { primary: muscles(ex).primary ?? [], secondary: muscles(ex).secondary ?? [] });
+  const mapFor = (el, ex) => muscleThumb(el, ex.name, muscles(ex));
 
   const save = (ex, i) => {
     const s = rowsOf(ex.id)[i];
@@ -381,7 +381,7 @@ export async function renderGymList(view) {
         dot.classList.toggle('is-on', s.done);
         return dot;
       })));
-      const button = $(row, 'button');
+      const button = $(row, '.session__row');
       button.setAttribute('aria-label', `${item.name}, ${done} of ${rowsOf(ex.id).length} sets done`);
       button.addEventListener('click', () => open(ex.id, { move: true }));
     });

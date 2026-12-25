@@ -4,7 +4,7 @@
 import { api } from '../api.js';
 import { setCoachContext } from '../state.js';
 import { renderBodyWeight } from '../components/body-weight.js';
-import { renderLines, spark } from '../components/lines.js';
+import { bars, renderLines, spark } from '../components/lines.js';
 import { showEmpty } from '../components/states.js';
 import { renderNamedWeek } from '../components/named-map.js';
 import { replaceWith } from '../router.js';
@@ -102,7 +102,8 @@ function showTiles(root, g, p, bw) {
   line('strength', (strength?.points ?? []).map((x) => x.value));
   if (endurance) line('endurance', endurance.points.map((x) => x.value));
   else if (trend) line('endurance', trend.points, { lowerBetter: trend.lowerBetter });
-  line('consistency', g.weeks.slice(0, -1).filter((w) => w.planned).map((w) => w.done / w.planned));
+  const weeksDone = g.weeks.slice(0, -1).filter((w) => w.planned).map((w) => w.done / w.planned);
+  if (weeksDone.length > 1) $(root, '[data-region="consistency-spark"]').append(bars(weeksDone));
   line('body', [...bw.entries].reverse().map((e) => e.kg));
 
   const points = p.review.points.length ? p.review.points : ['The coach writes one on Sunday evening for the week that ends.'];

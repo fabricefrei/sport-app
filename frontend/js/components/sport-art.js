@@ -1,9 +1,9 @@
 // The picture on Training's hero card: today's sport as a small moving work of art in the theme's colours. Two styles to
 // choose from (Settings › Look, state.picture; the owner's picks of 2026-12-24): a landscape of ink with a person painted
 // with one stroke of the brush, or a flat landscape in colour. What moves is in sport-art/: words.js finds the movement that
-// fits, styles.js names the styles and stage.js lets it run. It moves for as long as it is on the screen (the owner,
-// 2026-12-23) and waits while it is out of sight or the app is in the background; a tap paints it anew. With reduced motion
-// it stands still. The drawing happens in a worker (2026-12-23: on the page it took most of every frame, so opening a screen
+// fits, styles.js names the styles and stage.js lets it run. It moves for about five seconds
+// and comes to rest (2026-12-25), waits while it is out of sight or the app is in the background, plays once more when it is
+// seen again after a while, and a tap paints it anew. With reduced motion it stands still. The drawing happens in a worker (2026-12-23: on the page it took most of every frame, so opening a screen
 // from Training stuttered); a browser without OffscreenCanvas draws on the page.
 import { mix } from './sport-art/drawing.js';
 import { W, order } from './sport-art/stage.js';
