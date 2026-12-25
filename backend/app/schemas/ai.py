@@ -9,7 +9,7 @@ class CheckinIn(BaseModel):
 
 
 class CoachMessageIn(BaseModel):
-    text: str = Field(min_length=1, max_length=2000)
+    text: str = Field(min_length=1, max_length=8000)  # MAX_MESSAGE in frontend/js/pages/coach.js says the same
 
 
 class AiSettingsIn(BaseModel):
