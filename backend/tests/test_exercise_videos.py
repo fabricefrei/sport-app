@@ -21,6 +21,8 @@ def test_every_video_belongs_to_library_exercises_and_its_files_ship():
         assert files, vid
         for f in files:
             assert (ROOT / "frontend" / "assets" / "videos" / f).is_file(), f
+            still = ROOT / "frontend" / "assets" / "video-stills" / f.replace(".mp4", ".jpg")
+            assert still.is_file(), still.name  # shown in lists and until the video plays
         assert row["sides"] in (None, "each", "alternating"), vid
         assert isinstance(row["hold"], bool), vid
         shown += row["slugs"]

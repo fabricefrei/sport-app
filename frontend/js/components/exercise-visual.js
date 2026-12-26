@@ -77,11 +77,19 @@ export function renderExerciseVisual(container, media) {
   };
 }
 
+// The first frame of a video as a picture (written by scripts/import_exercise_videos.py). Android shows a grey play
+// sign for every video that has not started, so the picture stands in for it.
+export function stillOf(video, body) {
+  const file = video[body] || video.male || video.female;
+  return file?.replace('/videos/', '/video-stills/').replace(/\.mp4$/, '.jpg');
+}
+
 function renderVideo(container, media, body) {
   const other = body === 'female' ? 'male' : 'female';
   const video = document.createElement('video');
   video.className = 'ex-video';
   video.src = media.video[body] || media.video[other];
+  video.poster = stillOf(media.video, body);
   video.muted = true;
   video.loop = true;
   video.playsInline = true;

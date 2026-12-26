@@ -9,6 +9,8 @@ rest), rendered once and never changed by the app.
 What it does:
 - copies every listed video to frontend/assets/videos/<id>-male.mp4 / <id>-female.mp4, with the index moved
   to the front of the file (ffmpeg -movflags +faststart, no re-encoding) so a phone starts playing at once;
+- writes the first frame of each as frontend/assets/video-stills/<id>-<body>.jpg, shown in lists and until the
+  video plays;
 - writes data/seed/exercise_videos.json: per video entry the library exercises (`slugs`) it shows, the files,
   the loop length, whether it is done per side and
   whether it is a hold.
@@ -27,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SEED = ROOT / "data" / "seed" / "exercise_videos.json"
 LIBRARY = ROOT / "data" / "seed" / "exercises.json"
 OUT = ROOT / "frontend" / "assets" / "videos"
+STILLS = ROOT / "frontend" / "assets" / "video-stills"
 BODY = {"mann": "male", "frau": "female"}
 SIDES = {"je_seite": "each", "abwechselnd": "alternating"}
 ABOUT = ("Prerendered exercise videos (Blender, one repetition looped; red main muscles, orange helpers, grey "
@@ -42,11 +45,19 @@ def copy_video(src: Path, dest: Path) -> None:
         shutil.copyfile(src, dest)
 
 
+def write_still(video: Path) -> None:
+    if not shutil.which("ffmpeg"):
+        sys.exit("ffmpeg is needed for the still pictures of the videos")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-frames:v", "1", "-vf", "scale=480:-2",
+                    "-q:v", "5", str(STILLS / f"{video.stem}.jpg")], check=True)
+
+
 def main(folder: Path) -> int:
     source = json.loads((folder / "uebungen.json").read_text(encoding="utf-8"))
     old = json.loads(SEED.read_text(encoding="utf-8"))["videos"] if SEED.exists() else {}
     by_name = {r["name"].lower(): r["slug"] for r in json.loads(LIBRARY.read_text(encoding="utf-8"))}
     OUT.mkdir(parents=True, exist_ok=True)
+    STILLS.mkdir(parents=True, exist_ok=True)
     videos, unmatched = {}, []
     for entry in source["uebungen"]:
         vid = entry["id"]
@@ -62,6 +73,7 @@ def main(folder: Path) -> int:
                 continue
             file = f"{vid}-{body}.mp4"
             copy_video(folder / "renders" / v["datei"], OUT / file)
+            write_still(OUT / file)
             row[body] = file
             row["seconds"] = v["sekunden"]
         row["sides"] = SIDES.get(entry.get("seiten") or "", None)

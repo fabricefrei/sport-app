@@ -214,6 +214,7 @@ sport-app/
 │       ├── icons/                The app icon (app-icon*: rounded, maskable, as PNG for phones); tabler.svg, a sprite of Tabler icons (MIT, TABLER-LICENSE)
 │       ├── everkinetic/          Exercise drawings (CC BY-SA 4.0, see CREDITS.md)
 │       ├── videos/               Prerendered exercise videos (Blender, own work)
+│       ├── video-stills/         The first frame of each video as a picture (lists, and until the video plays)
 │       └── svg/muscle-map.svg  Front and back body template, one region per muscle
 │
 ├── backend/

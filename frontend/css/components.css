@@ -465,9 +465,9 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .pick-list__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pick-list__text strong { font-weight: 600; }
 .thumb { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius-inner); overflow: hidden; background: var(--figure-bg); }
-.thumb > :is(img, video, svg) { width: 100%; height: 100%; object-fit: contain; display: block; }
-.thumb > video { object-fit: cover; }
-.thumb > img { mix-blend-mode: multiply; } /* some drawings come on white */
+.thumb > :is(img, svg) { width: 100%; height: 100%; object-fit: contain; display: block; }
+.thumb > .thumb__still { object-fit: cover; }
+.thumb > img:not(.thumb__still) { mix-blend-mode: multiply; } /* some drawings come on white */
 .thumb--muscles { background: none; }
 
 /* Redesign 2026-12-20: soft cards, a gradient hero card for the one thing that matters on a screen, Tabler icons. */

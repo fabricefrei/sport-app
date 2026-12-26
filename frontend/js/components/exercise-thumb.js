@@ -1,6 +1,6 @@
 // A small still picture of an exercise for a list to pick from: its drawing in the end position, else the first frame of
 // its video, else the muscle map. Returns what it shows; an Everkinetic drawing needs the credit near it.
-import { drawingOf } from './exercise-visual.js';
+import { drawingOf, stillOf } from './exercise-visual.js';
 import { renderLineFigure } from './line-figure.js';
 import { renderMuscleMap } from './muscle-map.js';
 import { state } from '../state.js';
@@ -19,14 +19,13 @@ export async function renderThumb(el, media) {
     el.replaceChildren(img);
     return drawing;
   }
-  const src = media.video && (media.video[body] || media.video.male || media.video.female);
-  if (src) {
-    const video = document.createElement('video');
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = 'auto';
-    video.src = src;
-    el.replaceChildren(video);
+  const still = media.video && stillOf(media.video, body);
+  if (still) {
+    const img = new Image();
+    img.className = 'thumb__still';
+    img.src = still;
+    img.alt = '';
+    el.replaceChildren(img);
     return 'video';
   }
   el.classList.add('thumb--muscles');
