@@ -171,6 +171,11 @@ function pendingView(key) {
   return el;
 }
 
+// A page with something of its own to keep across copies and visits hangs a `keeper` on its view (Training: the week in
+// view, components/week-strip.js): attached() after the view was put into the page, which loses sideways scroll positions;
+// takeOver(keeper) in a fresh copy, from the one it replaces; atRest() resolves when no finger moves it; still() when the
+// screen stands still, to load more; home() when its tab is tapped again.
+
 // Puts `next` where the current screen is and returns the one that was there; a tab that is left waits in `kept`.
 function showView(next) {
   const current = document.getElementById('view');
@@ -181,6 +186,7 @@ function showView(next) {
   current.removeAttribute('id');
   next.id = 'view';
   current.replaceWith(next);
+  next.keeper?.attached();
   if (waits(current.dataset.key) && (current.answers || KEPT.has(current.dataset.key.split('/')[0]))) kept.set(current.dataset.key, current);
   return current;
 }
@@ -205,6 +211,7 @@ function carryOver(from, to) {
   });
   flip(false);
   flip(true);
+  if (from.keeper) to.keeper?.takeOver(from.keeper);
 }
 
 const content = (view) => view.innerHTML.replace(/ press-(card|row)/g, '');
@@ -261,6 +268,7 @@ async function connectionChanged() {
   if (isDown()) return;
   forgetAnswers();
   const view = document.getElementById('view');
+  view.keeper?.still(); // what it could not load
   if (mayBeReplaced() && !await unchanged(view) && view.id === 'view' && mayBeReplaced()) render(AGAIN);
 }
 
@@ -358,6 +366,7 @@ async function render(event) {
     const still = () => id === renderId;
     settled().then(() => {
       if (!still()) return;
+      inView.keeper?.still();
       if (tended && name !== 'session') tendTabs();
       if (KEPT.has(name)) askForLinks(document.getElementById('view'), still);
       else if (trail.length > 1) askForBehind(trail.at(-2).hash, still);
@@ -420,6 +429,7 @@ async function render(event) {
     }
     if (id !== renderId || !ok) return;
     if (shown) await settled(); // not in the middle of the way in
+    if (shown) await document.getElementById('view').keeper?.atRest();
     if (id !== renderId) { next.remove(); return; }
     if (asked && isDown()) showToast('No connection. You see what was loaded before.');
     const inView = document.getElementById('view');

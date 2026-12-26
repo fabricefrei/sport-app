@@ -23,6 +23,7 @@ function topOnSecondTap() {
     if (!link || !link.classList.contains('is-active')) return;
     if (document.getElementById('shell').classList.contains('is-detail')) return; // the tab then opens its first screen
     if (link.getAttribute('href') !== location.hash && location.hash !== '') return;
+    document.getElementById('view').keeper?.home(); // Training: back to this week
     window.scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
   });
 }
