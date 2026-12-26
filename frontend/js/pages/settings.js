@@ -5,7 +5,7 @@ import { busy } from '../components/busy.js';
 import { exportMessage, exportsHere, exportSupport, exportWorkouts, REFUSED, startExport, stopExport } from '../components/health-export.js';
 import { connectHealth, disconnectHealth, healthConnectedHere, healthMessage, healthSupport, openHealthSettings, syncHealth } from '../components/health-sync.js';
 import { versionName } from '../app-version.js';
-import { showUpdate, waitingUpdate } from '../components/app-update.js';
+import { androidVersion, searchUpdate, showUpdate, waitingUpdate } from '../components/app-update.js';
 import { sportArt } from '../components/sport-art.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
@@ -26,11 +26,7 @@ export async function init(root, params = []) {
   $(root, '[data-region="menu"]').hidden = Boolean(group);
   $$(root, '[data-group]').forEach((el) => { el.hidden = el.dataset.group !== group; });
   fill(root, { title: GROUPS[group] ?? 'Settings', backLabel: group ? 'Settings' : 'Me' });
-  if (!group) versionName().then((name) => { if (name) fill(root, { version: `Version ${name}` }); });
-  const update = group ? null : waitingUpdate();
-  const updateButton = $(root, '[data-action="app-update"]');
-  updateButton.hidden = !update;
-  updateButton.addEventListener('click', () => showUpdate(update));
+  if (!group) showVersions(root);
   $(root, '[data-region="back"]').href = group ? '#/settings' : '#/profile';
 
   const [integrations, providers, saved, availability] = await Promise.all([
@@ -188,6 +184,33 @@ export async function init(root, params = []) {
     try { await api.logout(); } catch (error) { showToast(error.message); return; }
     await forgetCopies();
     location.hash = '#/login';
+  });
+}
+
+// At the end of the menu: which version runs here. In the Android app both, its own and the one of the web app in it,
+// with a button that searches for a newer APK or, when one waits already, offers it.
+function showVersions(root) {
+  const android = androidVersion();
+  const show = (name) => fill(root, { version: android
+    ? [`Android app ${android}`, name && `Web app ${name}`].filter(Boolean).join(' · ') : name && `Version ${name}` });
+  show('');
+  versionName().then(show);
+  let update = waitingUpdate();
+  const button = $(root, '[data-action="app-update"]');
+  const label = () => { button.textContent = update ? 'Update the Android app' : 'Search for an update'; };
+  label();
+  button.hidden = !update && !android;
+  button.addEventListener('click', async () => {
+    if (!update) {
+      try {
+        update = await busy(button, searchUpdate, { done: (found) => (found ? `Version ${found.version} found` : 'Up to date') });
+      } catch (error) {
+        showToast(error.message);
+        return;
+      }
+      label();
+    }
+    if (update && button.isConnected) showUpdate(update);
   });
 }
 

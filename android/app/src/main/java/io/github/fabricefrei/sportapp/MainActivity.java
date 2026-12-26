@@ -276,6 +276,19 @@ public class MainActivity extends Activity {
             return ready == null ? "" : ready;
         }
 
+        /** The version of this APK, such as "1.0.40". */
+        @JavascriptInterface
+        public String version() {
+            return Updater.own(getApplicationContext()).versionName;
+        }
+
+        /** Looks for a newer APK now; answered through window.sportUpdateSearched(worked), update() then has it. */
+        @JavascriptInterface
+        public void searchUpdate() {
+            forServerPage(() -> Updater.search(MainActivity.this, worked -> forServerPage(() ->
+                    web.evaluateJavascript("window.sportUpdateSearched && window.sportUpdateSearched(" + worked + ")", null))));
+        }
+
         @JavascriptInterface
         public void installUpdate() {
             forServerPage(MainActivity.this::installUpdate);

@@ -9,6 +9,7 @@ import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.os.Build;
+import android.text.format.DateUtils;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -32,22 +33,23 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Keeps this APK up to date without a store. When the app opens, at most every three hours, it asks GitHub for the
- * latest release (tag "v1.0.<versionCode>", one APK each, .github/workflows/android.yml), loads a newer APK into the
- * cache and checks it. The web app then offers it (js/components/app-update.js); Android asks once more and installs.
- * Without a connection nothing is said. An app installed by Obtainium or a store is updated by that one.
+ * Keeps this APK up to date without a store. When the app opens, at most once a day, it asks GitHub for the latest
+ * release (tag "v1.0.<versionCode>", one APK each, .github/workflows/android.yml), loads a newer APK into the cache and
+ * checks it. The web app then offers it (js/components/app-update.js); Android asks once more and installs.
+ * Without a connection nothing is said. An app installed by Obtainium or a store is updated by that one. Settings can
+ * search at any time, whoever installed the app.
  */
 final class Updater {
 
     private static final String LATEST = "https://api.github.com/repos/fabricefrei/sport-app/releases/latest";
     private static final Pattern TAG = Pattern.compile("v(?:\\d+\\.)*(\\d+)");
-    private static final long EVERY_MS = 3 * 60 * 60 * 1000L;
     private static final String KEY_ASKED = "updateAsked";
     private static final String KEY_REFUSED = "updateRefused"; // a release whose APK did not pass: not loaded again
     private static final String NEWS = "assets/whats-new.txt";
@@ -75,13 +77,28 @@ final class Updater {
             ready = offer(app);
             if (ready != null) found.run();
             try {
-                if (load(app)) {
+                if (load(app, false)) {
                     ready = offer(app);
                     if (ready != null) found.run();
                 }
             } catch (IOException | JSONException noAnswer) {
                 // No connection, or not GitHub that answered: the next opening asks again.
             }
+        });
+    }
+
+    /** The user asked for it. Answers (on another thread) whether that worked; ready() then says if there is an update. */
+    static void search(Context context, Consumer<Boolean> answer) {
+        Context app = context.getApplicationContext();
+        ONE.execute(() -> {
+            boolean worked = true;
+            try {
+                load(app, true);
+            } catch (IOException | JSONException noAnswer) {
+                worked = false;
+            }
+            ready = offer(app);
+            answer.accept(worked);
         });
     }
 
@@ -120,18 +137,17 @@ final class Updater {
 
     // --- Asking and loading
 
-    /** True when a newer release was loaded and passed. */
-    private static boolean load(Context app) throws IOException, JSONException {
+    /** True when a newer release was loaded and passed. By itself (not `asked`) once a day, a refused APK never again. */
+    private static boolean load(Context app, boolean asked) throws IOException, JSONException {
         SharedPreferences prefs = prefs(app);
-        long since = System.currentTimeMillis() - prefs.getLong(KEY_ASKED, 0);
-        if (since >= 0 && since < EVERY_MS) return false; // below 0: the phone's clock was put back
+        if (!asked && DateUtils.isToday(prefs.getLong(KEY_ASKED, 0))) return false;
 
         HttpURLConnection answer = open(LATEST);
         JSONObject release;
         try {
             int status = answer.getResponseCode();
             prefs.edit().putLong(KEY_ASKED, System.currentTimeMillis()).apply();
-            if (status != 200) return false;
+            if (status != 200) throw new IOException("status " + status);
             release = new JSONObject(text(answer.getInputStream()));
         } finally {
             answer.disconnect();
@@ -139,7 +155,7 @@ final class Updater {
 
         String tag = release.getString("tag_name");
         Matcher number = TAG.matcher(tag);
-        if (!number.matches() || tag.equals(prefs.getString(KEY_REFUSED, null))) return false;
+        if (!number.matches() || (!asked && tag.equals(prefs.getString(KEY_REFUSED, null)))) return false;
         long offered = Long.parseLong(number.group(1));
         PackageInfo waiting = info(app, apk(app));
         if (offered <= own(app).versionCode || (waiting != null && offered <= waiting.versionCode)) return false;
@@ -150,13 +166,15 @@ final class Updater {
             if (!file.getString("name").endsWith(".apk")) continue;
             File part = new File(app.getCacheDir(), "update.part");
             try {
-                download(file.getString("browser_download_url"), part, file.getLong("size"));
+                try {
+                    download(file.getString("browser_download_url"), part, file.getLong("size"));
+                } catch (IOException e) {
+                    prefs.edit().remove(KEY_ASKED).apply(); // cut off: tried again at the next opening
+                    throw e;
+                }
                 if (isUpdate(app, part)) return part.renameTo(apk(app));
                 prefs.edit().putString(KEY_REFUSED, tag).apply();
-                return false;
-            } catch (IOException e) {
-                prefs.edit().remove(KEY_ASKED).apply(); // cut off: tried again at the next opening
-                throw e;
+                throw new IOException("not this app's");
             } finally {
                 part.delete();
             }
@@ -224,7 +242,7 @@ final class Updater {
     }
 
     @SuppressWarnings("deprecation")
-    private static PackageInfo own(Context app) {
+    static PackageInfo own(Context app) {
         try {
             return app.getPackageManager().getPackageInfo(app.getPackageName(), PackageManager.GET_SIGNATURES);
         } catch (PackageManager.NameNotFoundException impossible) {

@@ -1,7 +1,7 @@
 // A newer version of the Android app (android/.../Updater.java): the shell looks for it when the app opens, loads and
 // checks it, then it is offered here with what is new. Only on a tab with nothing running, open or typed. "Later"
-// or closing the window keeps quiet for a day; Settings has the button meanwhile. In a browser, or in an APK from before
-// this, nothing here runs.
+// or closing the window keeps quiet for a day; Settings has the button meanwhile, which also searches at any time. In a
+// browser, or in an APK from before this, nothing here runs.
 import { nothingToLose } from '../app-version.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { loadPartial } from '../utils/partials.js';
@@ -12,6 +12,18 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 // { version, news } of the version that waits on the phone, or null.
 export const waitingUpdate = () => JSON.parse(window.SportShell?.update?.() || 'null');
+
+// "1.0.40", or '' in a browser and in an APK from before it could say so (and could not search either).
+export const androidVersion = () => window.SportShell?.version?.() ?? '';
+
+// Asks GitHub now, whenever it was asked last. A newer version is loaded too, so this can take a moment.
+export const searchUpdate = () => new Promise((resolve, reject) => {
+  window.sportUpdateSearched = (worked) => {
+    if (worked) resolve(waitingUpdate());
+    else reject(new Error('Could not search for an update. Check the connection and try again.'));
+  };
+  window.SportShell.searchUpdate();
+});
 
 function quiet({ version }) {
   const later = JSON.parse(localStorage.getItem(LATER) || 'null');
