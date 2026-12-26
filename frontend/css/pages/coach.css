@@ -1,35 +1,40 @@
-/* The coach's card (components/coach-card.js, redesign 2026-12-21): it grows out of the sparkle at the top right
-   (data-from="top") or out of the round button next to the tab bar (data-from="button"); the page stays visible.
-   Opening, closing and every change of its size are moved by coach-card.js, one movement each. */
-.coach-layer { position: fixed; inset: 0; z-index: 45; }
-.coach-card {
-  position: absolute; left: var(--s-3); right: var(--s-3); overflow: hidden;
-  display: flex; flex-direction: column; max-height: calc(var(--app-h, 100dvh) - 190px - env(safe-area-inset-top));
-  padding: var(--s-3) var(--s-4) var(--s-3); border-radius: 28px;
-  background: var(--surface); color: var(--text); border: var(--card-border);
-  box-shadow: 0 18px 50px color-mix(in srgb, var(--text) 22%, transparent), 0 2px 8px color-mix(in srgb, var(--text) 8%, transparent);
-  transform: translateY(var(--drag, 0)); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+/* The coach's card (components/coach-card.js; since 2026-12-26 clearly in front, the owner's wish): the page behind is
+   dimmed, the card takes most of the screen and stands at its lower edge, so the message box lies right above the
+   keyboard. Both ways in, the sparkle at the top right (data-from="top") and the round button (data-from="button"), open
+   the same card. Opening, closing and every change of its size are moved by coach-card.js, one movement each. */
+.coach-layer {
+  position: fixed; inset: 0; z-index: 45;
+  --kb: 0px; /* the keyboard that is about to come: the card opens above its place at once */
+  --edge: calc(8px + env(safe-area-inset-bottom));
 }
-.coach-card[data-from="top"] { top: calc(env(safe-area-inset-top) + 76px); }
-.coach-card[data-from="button"] { bottom: calc(100px + env(safe-area-inset-bottom)); }
-.coach-card[data-from="button"] .coachx { justify-content: flex-end; } /* it grows upwards: the message box stays put */
-.coach-card.is-dragging { transition: none; }
-.coach-card[data-from="button"] { touch-action: none; } /* pulled down by its head, the browser must not take the finger over */
+.keyboard-open .coach-layer, .coach-layer.is-expecting { --edge: 8px; }
+.coach-layer::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--scrim); animation: coach-dim 0.3s ease-out; }
 .coach-layer.is-closing { pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .coach-card { transition: none; } }
-.coach-card__grip { display: none; align-self: center; width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: -4px 0 var(--s-2); }
-.coach-card[data-from="button"] .coach-card__grip { display: block; }
-/* While typing the card from the sparkle stays where it is and only gets shorter when it would reach the keyboard;
-   the one from the round button goes up with the keyboard. */
-.keyboard-open .coach-card[data-from="top"] { max-height: calc(var(--app-h, 100dvh) - 88px - env(safe-area-inset-top)); }
-.keyboard-open .coach-card[data-from="button"] { bottom: 12px; max-height: calc(var(--app-h, 100dvh) - 24px); }
-@media (max-height: 380px) { /* a phone on its side: every line counts */
-  .keyboard-open .coach-card[data-from="top"] { top: 12px; max-height: calc(var(--app-h, 100dvh) - 24px); }
+.coach-layer.is-closing::before { opacity: 0; transition: opacity 0.22s; }
+@keyframes coach-dim { from { opacity: 0; } }
+.coach-card {
+  --room: calc(var(--app-h, 100dvh) - var(--kb) - 28px - env(safe-area-inset-top));
+  position: absolute; left: 8px; right: 8px; bottom: calc(var(--edge) + var(--kb)); overflow: hidden;
+  display: flex; flex-direction: column; min-height: min(var(--room), 500px); max-height: var(--room);
+  padding: var(--s-3) var(--s-4) var(--s-3); border-radius: 28px;
+  background: var(--surface); color: var(--text); border: var(--card-border); box-shadow: var(--shadow-window);
+  transform: translateY(var(--drag, 0)); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  touch-action: none; /* pulled down by its head, the browser must not take the finger over */
+}
+.coach-card.is-dragging { transition: none; }
+.coach-card__grip { align-self: center; flex: none; width: 40px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text) 22%, var(--surface)); margin: -4px 0 var(--s-2); }
+@media (max-height: 380px) and (min-width: 480px) { /* a phone on its side: every line counts */
+  .coach-card { --room: calc(var(--app-h, 100dvh) - var(--kb) - 16px); }
 }
 @media (min-width: 821px) {
   .coach-card { left: auto; right: var(--s-5); width: 460px; max-height: min(80vh, 760px); }
-  .coach-card[data-from="top"] { top: 88px; }
+  .coach-card[data-from="top"] { top: 88px; bottom: auto; }
   .coach-card[data-from="button"] { bottom: 96px; }
+  .coach-card__grip { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coach-card { transition: none; }
+  .coach-layer::before { animation: none; }
 }
 
 .coachx { display: flex; flex-direction: column; gap: var(--s-2); flex: 1; min-height: 0; }
@@ -46,11 +51,14 @@
   background: var(--surface-2); color: var(--muted); cursor: pointer;
 }
 .coachx__scroll {
-  position: relative; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column;
 }
-.coachx__thread { list-style: none; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-1) 0; }
+.coachx__thread { list-style: none; margin-top: auto; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-1) 0; }
 .coachx__thread:not(:has(> :not(.is-earlier))) { padding: 0; }
+/* Nothing said yet: one question in the middle of the card. */
+.coachx__hello { margin: auto; padding: var(--s-2); text-align: center; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: var(--display-weight); line-height: 1.15; }
+.coach-card.show-earlier .coachx__hello, .coachx__hello:has(+ .coachx__thread > :not(.is-earlier)) { display: none; }
 .coach-card:not(.show-earlier) .is-earlier { display: none; }
 .bubble { max-width: 85%; padding: var(--s-2) var(--s-3); border-radius: 20px; font-size: var(--fs-sm); line-height: 1.45; }
 .bubble--user { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 6px; }
@@ -59,6 +67,11 @@
 
 .coachx__chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .coachx__chips:empty { display: none; }
+/* While typing in a running conversation the answer needs the room: the chips become one line to slide along. */
+.keyboard-open .coachx:has(.coachx__thread > :not(.is-earlier)) .coachx__chips {
+  flex: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s-4)); padding: 0 var(--s-4);
+}
+.keyboard-open .coachx:has(.coachx__thread > :not(.is-earlier)) .coachx__chip { flex: none; }
 .coachx__chip {
   min-height: 38px; padding: 0 var(--s-3); border: 0; border-radius: 999px;
   background: var(--accent-weak); color: var(--accent-strong); font: inherit; font-size: var(--fs-sm); font-weight: 650; cursor: pointer;

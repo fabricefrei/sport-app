@@ -107,6 +107,7 @@
   /* Windows (components/sheet.js): in with a small overshoot, out quicker */
   --ease-in-window: cubic-bezier(0.3, 1.22, 0.45, 1);
   --ease-out-window: cubic-bezier(0.4, 0, 0.8, 0.4);
+  --scrim: rgba(20, 16, 40, 0.42); /* over the page behind a window */
   --shadow-window: 0 18px 50px color-mix(in srgb, #000 24%, transparent);
 
   --sidebar-w: 232px;
