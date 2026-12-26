@@ -37,7 +37,7 @@ jobs:
         id: build
         continue-on-error: true
         run: |
-          cp -r tmp-probe /tmp/probe
+          set +e; cp -r tmp-probe /tmp/probe
           docker run -d -p 5544:5432 -e POSTGRES_USER=sport -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16-alpine > /dev/null &
           (cd backend && pip install -q -e ".[dev]") &
           cd android; J=app/src/main/java/io/github/fabricefrei/sportapp
