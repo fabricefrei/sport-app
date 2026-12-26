@@ -8,18 +8,15 @@
 // from the tapped button, grows and shrinks with its content, makes room for the keyboard, and closes from where it is.
 import { state, dimBars } from '../state.js';
 import { lastKnown } from '../api.js';
-import { keyboardHeight, forgetKeyboard } from '../keyboard.js';
 import { replaceAddress } from '../back-stack.js';
+import { GLIDE, glideBox, makeRoom } from './above-keyboard.js';
 import { closesOnBack } from './back.js';
 import { showToast } from './toast.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const GLIDE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const OPEN_MS = 340;
-const FIT_MS = 280;
 const CLOSE_MS = 220;
 const CLOSES_AT = 130; // pulled down this far (px) it closes, a short way for a thumb on a card this tall
-const KEYBOARD_MS = 2500; // a keyboard that is not there by then does not come; the first one after a start takes its time
 
 let current = null;
 let files = null;
@@ -145,7 +142,7 @@ export async function openCoach(params = [], { behind } = {}) {
   // else the keyboard cuts off the message box first.
   const input = card.querySelector('#coachx-input');
   input.addEventListener('focus', () => {
-    if (closed || !expectKeyboard(layer, () => motion?.fit())) return;
+    if (closed || !makeRoom(layer, () => motion?.fit())) return;
     card.style.removeProperty('--held-top');
     motion?.fit();
   });
@@ -177,100 +174,26 @@ function fadeBars(to, ms) {
   step();
 }
 
-// The card stands where it will be above the keyboard, at the height the keyboard had the last time: so the keyboard
-// comes up below it and does not push it. Says whether a keyboard is on its way.
-function expectKeyboard(layer, settle) {
-  const height = matchMedia('(pointer: coarse)').matches && navigator.userActivation?.hasBeenActive !== false ? keyboardHeight() : 0;
-  if (!height || layer.classList.contains('is-expecting')) return false;
-  layer.classList.add('is-expecting');
-  layer.style.setProperty('--kb', `${height}px`);
-  const end = () => {
-    clearTimeout(timer);
-    window.removeEventListener('sport:viewport', check);
-    layer.removeEventListener('focusout', left);
-    layer.classList.remove('is-expecting');
-    layer.style.removeProperty('--kb');
-  };
-  const check = () => { if (document.documentElement.classList.contains('keyboard-open')) end(); }; // before the card's own listener
-  const timer = setTimeout(() => {
-    end();
-    if (!layer.isConnected || layer.classList.contains('is-closing')) return;
-    if (document.activeElement?.id === 'coachx-input') forgetKeyboard();
-    settle();
-  }, KEYBOARD_MS);
-  const left = () => { end(); settle(); }; // something to tap came first: no keyboard after all
-  window.addEventListener('sport:viewport', check);
-  layer.addEventListener('focusout', left);
-  return true;
-}
-
-// All movements of the card. Its place and size always come from the styles; when they change (content, keyboard) the
-// card glides there from where it is drawn at that moment, also in the middle of another movement.
+// All movements of the card: it comes out of its button and goes back into it, and glides in between (above-keyboard.js).
 function moveCard(card, button) {
-  const scroller = card.querySelector('[data-region="scroll"]');
   const hangs = card.dataset.from === 'top' && matchMedia('(min-width: 821px)').matches; // held at its top edge, else it stands on its lower one
-  const box = () => ({ top: card.offsetTop, height: card.offsetHeight });
-  let from = box();
-  let to = from;
-  let move = null;
-  let gone = false;
-  let atEnd = false; // kept from the last scroll: once the card is shorter it can no longer be told
-  scroller.addEventListener('scroll', () => {
-    atEnd = scroller.scrollTop > 0 && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 8;
-  }, { passive: true });
-
-  // It comes out of its button and goes back into it.
+  const glide = glideBox(card, { anchor: hangs ? 0 : 1, scroller: card.querySelector('[data-region="scroll"]') });
   const x = button ? button.left + button.width / 2 - card.offsetLeft : card.offsetWidth - 30;
-  const y = button ? button.top + button.height / 2 : to.top + (hangs ? -40 : to.height + 50);
+  const y = button ? button.top + button.height / 2 : glide.top() + (hangs ? -40 : card.offsetHeight + 50);
   const setOrigin = (top) => { card.style.transformOrigin = `${x}px ${y - top}px`; };
-  setOrigin(to.top);
+  setOrigin(glide.top());
   const appear = still.matches ? null : card.animate(
     [{ scale: 0.3, opacity: 0 }, { opacity: 1, offset: 0.35 }, { scale: 1, opacity: 1 }], { duration: OPEN_MS, easing: GLIDE });
-
-  const drawn = () => {
-    const p = move?.playState === 'running' ? move.effect.getComputedTiming().progress ?? 1 : 1;
-    return { top: from.top + (to.top - from.top) * p, height: from.height + (to.height - from.height) * p };
-  };
-
-  function fit() {
-    if (gone || !card.isConnected) return;
-    const now = drawn();
-    move?.cancel();
-    from = now;
-    to = box();
-    if (still.matches || (Math.abs(from.top - to.top) < 1 && Math.abs(from.height - to.height) < 1)) { from = to; move = null; return; }
-    const shift = hangs ? from.top - to.top : from.top + from.height - to.top - to.height;
-    move = card.animate(
-      [{ height: `${from.height}px`, minHeight: 0, maxHeight: 'none', translate: `0 ${shift}px` }, // its limit has already changed
-        { height: `${to.height}px`, minHeight: 0, maxHeight: 'none', translate: '0 0' }],
-      { duration: FIT_MS, easing: GLIDE });
-    // Shorter while the conversation was scrolled to its end: the latest message stays in view.
-    if (atEnd && to.height < from.height) {
-      const mine = move;
-      const hold = () => {
-        scroller.scrollTop = scroller.scrollHeight;
-        if (mine.playState === 'running') requestAnimationFrame(hold);
-      };
-      hold();
-    }
-  }
-
-  const content = new ResizeObserver(fit);
-  card.querySelectorAll('[data-region="thread"], [data-region="composer"]').forEach((el) => content.observe(el));
-  window.addEventListener('sport:viewport', fit);
+  card.querySelectorAll('[data-region="thread"], [data-region="composer"]').forEach(glide.watch);
 
   return {
-    fit,
-    top: () => to.top, // where it stands, or is on its way to
+    fit: () => glide.fit(),
+    top: glide.top,
     // Closing keeps the place and size it is drawn at: the keyboard leaves at the same time and must not move it.
     leave(done, pull = null) {
-      const now = drawn();
       const { scale, opacity } = getComputedStyle(card);
-      gone = true;
-      content.disconnect();
-      window.removeEventListener('sport:viewport', fit);
+      const now = glide.stop();
       Object.assign(card.style, { top: `${now.top}px`, bottom: 'auto', height: `${now.height}px`, minHeight: 0, maxHeight: 'none' });
-      move?.cancel();
       appear?.cancel();
       setOrigin(now.top);
       if (still.matches) { done(); return; }

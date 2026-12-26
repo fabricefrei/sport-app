@@ -72,12 +72,12 @@ const swipe = (x1, y1, x2, y2, ms) => sh(`input swipe ${px(x1, y1)} ${px(x2, y2)
 const back = () => sh('input swipe 2 1300 420 1300 120'); // the gesture from the left edge
 
 const ime = () => /mInputShown=true/.test(sh('dumpsys input_method'));
-const state = async () => js(`const c=document.querySelector('.coach-card'); const b=document.querySelector('.coachx__composer')?.getBoundingClientRect(); const s=document.querySelector('.coachx__scroll');
-  return {card:c?[Math.round(c.getBoundingClientRect().top),Math.round(c.getBoundingClientRect().bottom)]:null,box:b?Math.round(b.bottom):null,vh:innerHeight,scroll:s?Math.round(s.scrollTop):null,focus:document.activeElement?.id,typed:document.querySelector('#coachx-input')?.value}`);
+const state = async () => js(`const c=[...document.querySelectorAll('.coach-card,.sheet')].at(-1); const b=c?.querySelector('.coachx__composer,[data-input=text]')?.getBoundingClientRect(); const s=document.querySelector('.coachx__scroll');
+  return {card:c?[Math.round(c.getBoundingClientRect().top),Math.round(c.getBoundingClientRect().bottom)]:null,box:b?Math.round(b.bottom):null,vh:innerHeight,scroll:s?Math.round(s.scrollTop):null,focus:document.activeElement?.id,typed:c?.querySelector('#coachx-input,[data-input=text]')?.value}`);
 
 async function scene(name, act, after = 1500) {
   await js(`window.rec=[]; const t0=performance.now(); let last=''; window.recOn=true;
-    const f=(t)=>{ if(!window.recOn) return; const c=document.querySelector('.coach-card'); const r=c?.getBoundingClientRect(); const b=document.querySelector('.coachx__composer')?.getBoundingClientRect();
+    const f=(t)=>{ if(!window.recOn) return; const c=[...document.querySelectorAll('.coach-card,.sheet')].at(-1); const r=c?.getBoundingClientRect(); const b=c?.querySelector('.coachx__composer,[data-input=text]')?.getBoundingClientRect();
       const s=[innerHeight,r?Math.round(r.top):'-',r?Math.round(r.bottom):'-',b?Math.round(b.bottom):'-',document.documentElement.classList.contains('keyboard-open')?'K':'k',document.querySelector('.coachx__scroll')?.scrollTop|0].join('/');
       if(s!==last){window.rec.push(Math.round(t-t0)+':'+s);last=s} requestAnimationFrame(f)}; requestAnimationFrame(f)`);
   sh('rm -f /sdcard/s.mp4'); execSync('rm -f /tmp/s.mp4');
@@ -122,6 +122,16 @@ add('drag-hello', async () => { await ensureClosed(); await openIt(false); }, ()
 add('drag-typing', async () => { await ensureClosed(); await openIt(true); }, async () => { const p = await at('.coach-card__grip'); swipe(p[0], p[1] + 8, p[0], p[1] + 300, 500); }, 1500);
 add('drag-typing-half', async () => { await ensureClosed(); await openIt(true); }, async () => { const p = await at('.coach-card__grip'); swipe(p[0], p[1] + 8, p[0], p[1] + 70, 800); }, 1500);
 
+const row = (text) => js(`[...document.querySelectorAll('.sheet .hand-row')].find(x=>x.textContent.includes(${JSON.stringify(text)})).setAttribute('data-test-row','')`).then(() => tap('[data-test-row]'));
+const logOpen = async () => { if (!(await state()).card) { await tap('#view .head-add'); await wait(1500); await row('Already done'); await wait(1500); } };
+add('window-open', async () => {}, () => tap('#view .head-add'), 1500);
+add('window-already-done', async () => { if (!(await state()).card) { await tap('#view .head-add'); await wait(1500); } }, () => row('Already done'), 1500);
+add('window-tap-field', logOpen, () => tap('.sheet [data-input=text]'), 2200);
+add('window-type', async () => { await logOpen(); if (!ime()) { await tap('.sheet [data-input=text]'); await wait(2000); } }, async () => { sh('input text yog'); await wait(700); sh('input text a%s60%smin'); }, 1200);
+add('window-sport-chip', logOpen, () => tap('.sheet [data-region=sports] .chip'), 1500);
+add('window-field-again', logOpen, () => tap('.sheet [data-input=text]'), 2200);
+add('window-back', logOpen, back, 1800);
+
 const alive = () => /device/.test(adb('get-state')) && !/error/.test(adb('get-state'));
 async function revive() {
   log('EMULATOR GONE, starting it again');
@@ -131,12 +141,13 @@ async function revive() {
   await wait(8000);
   await prepareAll();
 }
-let revived = 0;
+let revived = 0; const startedAt = Date.now();
 const again = async () => { while (!alive() && revived < 4) { revived += 1; try { await revive(); } catch (e) { log('revive failed', String(e).slice(0, 200)); } } };
 try { await prepareAll(); } catch (e) { log('start failed', String(e).slice(0, 200)); await again(); }
 const group = process.argv[2];
 for (const s of list) {
-  if ((group === 'drag') !== s.name.startsWith('drag')) continue;
+  if ((s.name.match(/^(drag|window)/)?.[0] ?? 'keyboard') !== group) continue;
+  if (Date.now() - startedAt > 11 * 60000) { log('OUT OF TIME'); break; }
   for (let turn = 0; turn < 2; turn += 1) {
     await again();
     try {

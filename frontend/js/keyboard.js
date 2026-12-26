@@ -6,7 +6,8 @@
 // round, a box that loses the focus still has the keyboard below it for a moment: everything waits until the screen
 // has its height back, so nothing shows above the leaving keyboard and then jumps down.
 // How tall the keyboard was the last time is kept (keyboardHeight): the coach's card opens above it before it is there.
-// `sport:viewport` on window says that the height or the keyboard changed (the coach's card moves along).
+// `sport:viewport` on window says that the height or the keyboard changed (windows move along, components/above-keyboard.js);
+// `sport:keyboard` right before it that the keyboard has come.
 
 const root = document.documentElement;
 const tallest = new Map(); // tallest height seen per orientation = no keyboard
@@ -52,6 +53,7 @@ function update() {
   if (open && !leaving) noteHeight(orientation, Math.round(max - height));
   // Some browsers scroll the page up to show the box; the Coach fits the visible area, so undo that.
   if (open && document.querySelector('.coachx') && window.scrollY) window.scrollTo(0, 0);
+  if (open && !was) window.dispatchEvent(new Event('sport:keyboard'));
   if (changed) window.dispatchEvent(new Event('sport:viewport'));
 }
 

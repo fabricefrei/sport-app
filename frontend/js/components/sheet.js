@@ -2,8 +2,10 @@
 // around it that glides in from below. X, a tap beside it, a swipe down, Escape and the phone's back close it.
 // A long list (`tall`) opens at half height; pulling it up, or typing, makes it full. On wide screens it sits in the
 // middle. Returns { root, close, step }: bind events inside root; `step(change)` changes its content in place while
-// the card grows or shrinks to fit, instead of opening a second window on top. `onClose` runs once it is closed;
+// the card grows or shrinks to fit, instead of opening a second window on top. Whatever changes its size (a step, an answer,
+// the keyboard) is one movement (above-keyboard.js). `onClose` runs once it is closed;
 // a later step may set another one on what is returned.
+import { glideBox, isTyped, makeRoom } from './above-keyboard.js';
 import { closesOnBack } from './back.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,6 +26,11 @@ export function openSheet(templateId, { tall = false, onClose = null } = {}) {
   sheet.classList.toggle('sheet--tall', tall);
   sheet.tabIndex = -1;
   document.body.appendChild(backdrop);
+  const glide = glideBox(sheet, { anchor: matchMedia('(min-width: 821px)').matches ? 0.5 : 1, fills: 150 });
+  const watch = () => [...body.children].forEach(glide.watch);
+  const added = new MutationObserver(watch);
+  watch();
+  added.observe(body, { childList: true });
   const previousFocus = document.activeElement;
 
   const handle = { root: sheet, onClose };
@@ -32,6 +39,7 @@ export function openSheet(templateId, { tall = false, onClose = null } = {}) {
     if (closed) return;
     closed = true;
     release();
+    added.disconnect();
     window.removeEventListener('hashchange', close);
     backdrop.classList.add('is-closing');
     setTimeout(() => backdrop.remove(), still.matches ? 0 : LEAVE_MS);
@@ -43,18 +51,21 @@ export function openSheet(templateId, { tall = false, onClose = null } = {}) {
   backdrop.addEventListener('click', (event) => { if (event.target === backdrop) close(); });
   sheet.addEventListener('click', (event) => { if (event.target.closest('[data-close]')) close(); });
   window.addEventListener('hashchange', close); // a sheet belongs to its screen
-  if (tall) sheet.addEventListener('focusin', (event) => { if (event.target.matches('input, textarea')) sheet.classList.add('is-full'); });
-  dragToClose(sheet, body, backdrop, close, tall);
+  sheet.addEventListener('focusin', (event) => {
+    if (!event.target.matches('input, textarea')) return;
+    if (isTyped(event.target)) makeRoom(backdrop, () => glide.fit());
+    if (tall) sheet.classList.add('is-full');
+    glide.fit();
+  });
+  dragToClose(sheet, body, backdrop, close, tall, glide);
   sheet.focus({ preventScroll: true });
 
   // Second step: the card keeps its place and grows or shrinks to its new content.
   const step = async (change) => {
-    const from = sheet.offsetHeight;
     await change(body);
     body.scrollTop = 0;
+    glide.fit();
     if (still.matches || !sheet.isConnected) return;
-    const to = sheet.offsetHeight;
-    sheet.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 380, easing: 'cubic-bezier(0.3, 1.12, 0.45, 1)' });
     body.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   };
 
@@ -63,7 +74,7 @@ export function openSheet(templateId, { tall = false, onClose = null } = {}) {
 
 // The finger moves the card: down closes it (far enough, or fast), up opens a tall one fully. Inside the list a
 // pull down only takes the card along when the list is at its top.
-function dragToClose(sheet, body, backdrop, close, tall) {
+function dragToClose(sheet, body, backdrop, close, tall, glide) {
   let s = null;
   sheet.addEventListener('touchstart', (event) => {
     if (event.touches.length !== 1 || event.target.closest('input, textarea, select, [data-no-drag]')) { s = null; return; }
@@ -106,8 +117,11 @@ function dragToClose(sheet, body, backdrop, close, tall) {
     if (g.dy > g.height * 0.3 || (g.v > 0.5 && g.dy > 10)) { close(); return; }
     sheet.style.removeProperty('--drag');
     backdrop.style.removeProperty('--dim');
-    if (tall && !g.full && (g.dy < -60 || g.v < -0.3)) sheet.classList.add('is-full');
+    if (!tall || g.full) return;
+    const pulled = { top: sheet.offsetTop, height: sheet.offsetHeight };
+    if (g.dy < -60 || g.v < -0.3) sheet.classList.add('is-full');
     sheet.style.height = '';
+    glide.fit(pulled);
   };
   sheet.addEventListener('touchend', end);
   sheet.addEventListener('touchcancel', end);

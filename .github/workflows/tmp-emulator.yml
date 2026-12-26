@@ -10,7 +10,7 @@ jobs:
   coach:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { group: [keyboard, drag] } }
+    strategy: { fail-fast: false, matrix: { group: [keyboard, drag, window] } }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

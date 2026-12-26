@@ -150,18 +150,19 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
    glides in with a small overshoot). Grip and title stay, `.sheet__body` scrolls. */
 .sheet-backdrop {
   position: fixed; inset: 0; z-index: 47; /* above the coach's card (45) */
-  display: flex; align-items: flex-end; justify-content: center; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  display: flex; align-items: flex-end; justify-content: center; padding: 8px 8px calc(8px + env(safe-area-inset-bottom) + var(--kb));
+  --kb: 0px; /* the keyboard that is about to come (js/components/above-keyboard.js) */
 }
 .sheet-backdrop::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: var(--scrim); opacity: var(--dim, 1); animation: sheet-dim 0.3s ease-out;
 }
 .sheet {
-  position: relative; width: 100%; max-width: 560px; max-height: calc(var(--app-h, 100dvh) - 56px - env(safe-area-inset-top));
+  position: relative; width: 100%; max-width: 560px; max-height: calc(var(--app-h, 100dvh) - var(--kb) - 56px - env(safe-area-inset-top));
   background: var(--surface); border-radius: 28px; box-shadow: var(--shadow-window);
   padding: var(--s-3) var(--s-4) var(--s-4); outline: none; overflow: hidden;
   display: flex; flex-direction: column; gap: var(--s-3);
-  transform: translateY(var(--drag, 0px)); transition: transform 0.35s var(--ease-in-window), height 0.4s var(--ease-in-window);
+  transform: translateY(var(--drag, 0px)); transition: transform 0.35s var(--ease-in-window);
   animation: sheet-in 0.5s var(--ease-in-window);
 }
 .sheet.is-dragging { transition: none; }
@@ -175,7 +176,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .sheet__grip { width: 40px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text) 22%, var(--surface)); align-self: center; flex: none; margin-bottom: -4px; }
 /* A long list opens at half height; pulled up, or with the keyboard open, it takes the whole screen. */
 .sheet--tall { height: calc(var(--app-h, 100dvh) * 0.56); }
-.sheet--tall.is-full, .keyboard-open .sheet--tall { height: calc(var(--app-h, 100dvh) - 56px - env(safe-area-inset-top)); }
+.sheet--tall.is-full, .keyboard-open .sheet--tall { height: calc(var(--app-h, 100dvh) - var(--kb) - 56px - env(safe-area-inset-top)); }
 .sheet--tall .sheet__body { flex: 1; }
 .sheet-backdrop.is-closing { pointer-events: none; }
 .sheet-backdrop.is-closing::before { opacity: 0; transition: opacity 0.24s; }
