@@ -52,16 +52,17 @@ started by hand: Actions › Android app › Run workflow.
 ## Updates
 
 The app updates itself (`Updater.java`; the first version that can do it is installed by hand).
-When it opens, at most every three hours, it asks GitHub for the latest release. A newer APK is loaded into the cache
+When it opens, at most once a day, it asks GitHub for the latest release. A newer APK is loaded into the cache
 (about 13 MB) and checked: whole file, this app, the same signing key, a higher version code. Then the web app shows
 what is new with **Update now** and **Later** (`frontend/js/components/app-update.js`; Later is quiet for a day, Settings
 has a button meanwhile), Android asks once more and installs. The first time Android also wants you to allow installs
-from Sport. Data and sign-in stay. Without a connection nothing is said.
+from Sport. Data and sign-in stay. Without a connection nothing is said. Settings shows the installed version, and
+**Search for an update** there asks GitHub at once.
 
 - What is new comes from `app/src/main/assets/whats-new.txt` in the new APK: the lines the installed app does not have.
   Add a line with every change under `android/`.
 - It needs a web app from 2026-12-26 or later on your server, which shows the window.
-- An app installed by Obtainium, F-Droid or another store is left to that one.
+- An app installed by Obtainium, F-Droid or another store is left to that one; only the button in Settings searches there too.
 - GitHub sees the phone's internet address when it is asked, nothing else about you or your server.
 
 ## Signing key
