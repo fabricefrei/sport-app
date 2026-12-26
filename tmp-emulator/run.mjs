@@ -39,7 +39,7 @@ await send('Runtime.evaluate', { expression: "SportShell.saveServer('http://loca
 await wait(6000);
 await connect();
 log('at', await js('return location.href'));
-log('login', await js("const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'username=alex&password=testtest1'}); return r.status"));
+log('login', await js("const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'alex',password:'testtest1'})}); return r.status"));
 await js("location.hash='#/plan'; setTimeout(()=>location.reload(),50)");
 await wait(9000);
 await connect();
@@ -112,7 +112,8 @@ add('drag-typing-half', async () => { await ensureClosed(); await openIt(true); 
 
 for (const s of list) {
   if (only.length && !only.includes(s.name)) continue;
-  try { await s.prepare(); await scene(s.name, s.act, s.after); } catch (e) { log('FAILED', s.name, e); }
+  try { if (!(await state())) { sh(`am start -W -n ${PKG}/.MainActivity`); await wait(2500); await connect(); }
+    await s.prepare(); await scene(s.name, s.act, s.after); } catch (e) { log('FAILED', s.name, e); }
 }
 log('\nALL DONE');
 process.exit(0);
