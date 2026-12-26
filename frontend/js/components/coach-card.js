@@ -128,7 +128,11 @@ export async function openCoach(params = [], { behind } = {}) {
   x.innerHTML = '<svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg>';
   x.addEventListener('click', shut);
   card.querySelector('[data-region="tools"]')?.append(x);
-  layer.addEventListener('click', (event) => { if (event.target === layer) close(); });
+  // The second half of a double tap on the button that opened it is no tap beside the card (as in sheet.js).
+  const since = performance.now();
+  const late = () => performance.now() - since > 350;
+  layer.addEventListener('mousedown', (event) => { if (event.target === layer && !late()) event.preventDefault(); }); // the keyboard stays
+  layer.addEventListener('click', (event) => { if (event.target === layer && late()) close(); });
   dragToClose(card, layer, close);
   const button = [...document.querySelectorAll(state.coachEntry === 'button' ? '.coach-fab' : '#view .coach-icon')].find((el) => el.offsetWidth);
   const from = button?.getBoundingClientRect();
