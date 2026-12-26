@@ -1,5 +1,5 @@
 <!-- Changing the plan by hand (2026-12-26): one window whose content changes with each step (js/components/hand-sheet.js).
-     Used by workout-menu.js, move-workout.js, less-time.js, training-day.js, days-off.js, log-activity.js,
+     Used by workout-menu.js, move-workout.js, less-time.js, training-day.js, days-off.js, log-activity.js, edit-done.js,
      train-now.js and add-to-week.js in js/components/. -->
 <template id="tpl-hand">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hand-name">
@@ -146,7 +146,45 @@
 <!-- Something logged by hand, opened from its row in a week (js/components/logged-workout.js) -->
 <template id="tpl-hand-logged">
   <div data-region="share"></div>
+  <button class="btn btn--block" type="button" data-action="edit" hidden>Edit</button>
   <button class="btn btn--danger btn--block" type="button" data-action="delete">Delete</button>
+</template>
+<!-- Correcting something that was done (js/components/edit-done.js): only the parts that can change are shown -->
+<template id="tpl-hand-edit">
+  <label class="hand-ask" data-part="title" hidden>
+    <span>Name</span>
+    <input class="input" type="text" maxlength="128" autocomplete="off" enterkeyhint="done" data-input="title">
+  </label>
+  <div class="hand-ask" data-part="sport" hidden>
+    <span>Sport</span>
+    <input class="input" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" aria-label="Which sport?" placeholder="Which sport?" data-input="sport" hidden>
+    <div class="own-add__chips" role="group" aria-label="Sport" data-region="sports"></div>
+  </div>
+  <div class="hand-ask" data-part="date" hidden>
+    <span>Day</span>
+    <div class="own-add__chips" role="radiogroup" aria-label="Day" data-region="days"></div>
+    <input class="input" type="date" aria-label="Another day" data-input="date" hidden>
+  </div>
+  <div class="hand-ask" data-part="minutes" hidden>
+    <span>How long?</span>
+    <div data-region="length"></div>
+    <p class="card__meta" data-field="cuts" aria-live="polite" hidden></p>
+  </div>
+  <div class="hand-numbers" data-region="numbers">
+    <label class="hand-ask" data-part="distanceKm" hidden>
+      <span>Distance (km)</span>
+      <input class="input" type="text" inputmode="decimal" maxlength="6" autocomplete="off" data-input="km">
+    </label>
+    <label class="hand-ask" data-part="avgHr" hidden>
+      <span>Avg heart rate</span>
+      <input class="input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" data-input="hr">
+    </label>
+  </div>
+  <div class="hand-ask" data-part="intensity" hidden>
+    <span>How hard?</span>
+    <div class="own-add__chips" role="radiogroup" aria-label="How hard" data-region="hard"></div>
+  </div>
+  <button class="btn btn--primary btn--block" type="button" data-action="save">Save</button>
 </template>
 <template id="tpl-hand-share"><div data-region="share"></div></template>
 

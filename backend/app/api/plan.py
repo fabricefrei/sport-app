@@ -208,6 +208,13 @@ def finish_session(slug: str, body: FinishIn, db: DbDep, user: CurrentUser, task
     return svc.result_view(db, user, slug)
 
 
+@router.post("/sessions/{slug}/corrected", status_code=204)
+def session_corrected(slug: str, db: DbDep, user: CurrentUser, tasks: BackgroundTasks):
+    """The user corrected sets or exercises of a finished gym session and is through with it: later weights follow."""
+    if training.corrected(db, user, slug):
+        tasks.add_task(coach_ai.next_weights_in_background, user.id, slug)
+
+
 @router.put("/sessions/{slug}/feel")
 def set_feel(slug: str, body: FeelIn, db: DbDep, user: CurrentUser):
     return training.set_feel(db, user, slug, body.feel)

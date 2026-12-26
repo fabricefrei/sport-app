@@ -1,17 +1,20 @@
-from fastapi import APIRouter, Request
+from typing import Annotated
+
+from fastapi import APIRouter, Query, Request
 
 from app.api.deps import CurrentUser, DbDep
-from app.schemas.training import LogActivityIn, OwnActivityIn
+from app.schemas.training import DoneEditIn, LogActivityIn, OwnActivityIn
 from app.services import activities as svc
-from app.services import fit_upload
+from app.services import edit_done, fit_upload
 from app.services.profile import activity_fields
 
 router = APIRouter(prefix="/activities", tags=["activities"])
 
 
 @router.get("/weeks")
-def get_weeks(db: DbDep, user: CurrentUser):
-    return svc.weeks_view(db, user)
+def get_weeks(db: DbDep, user: CurrentUser, back: Annotated[int, Query(ge=0, le=520)] = 0):
+    """This week and the last one, or two weeks that lie further back."""
+    return svc.weeks_view(db, user, back)
 
 
 @router.get("/suggestions")
@@ -57,3 +60,15 @@ def confirm_proposal(db: DbDep, user: CurrentUser):
 @router.post("/proposal/decline")
 def decline_proposal(db: DbDep, user: CurrentUser):
     return svc.decline_proposal(db, user)
+
+
+@router.get("/{activity_id}")
+def get_activity(activity_id: int, db: DbDep, user: CurrentUser):
+    """One thing that was done, with `can`: what of it can be corrected."""
+    return edit_done.view(db, user, activity_id)
+
+
+@router.put("/{activity_id}")
+def edit_activity(activity_id: int, body: DoneEditIn, db: DbDep, user: CurrentUser):
+    """Correct it. Only the fields sent change; answers like the GET."""
+    return edit_done.save(db, user, activity_id, body.model_dump(exclude_unset=True))

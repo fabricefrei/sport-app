@@ -395,16 +395,19 @@ def fill_block(db: Session, user: User, p: Program, today: dt.date | None = None
     return out
 
 
-def refresh_weights(db: Session, user: User, today: dt.date | None = None) -> int:
+def refresh_weights(db: Session, user: User, today: dt.date | None = None, corrected: str | None = None) -> int:
     """Bring the weights of the planned gym sessions after today up to date: the coach's latest target for an
     exercise, else (for one still marked 'find your weight') the last logged weight. Sessions the user changed
-    themselves keep their numbers. Returns how many sessions changed."""
+    themselves keep their numbers. A weight taken from a log remembers the session it was found in (`found_in`): when
+    that one is `corrected` afterwards, it is read again. Returns how many sessions changed."""
     from app.services import planning
 
     today = today or clock.today()
     p = active(db, user)
     targets = p.targets if p else {}
     lifts = planning.last_lifts(db, user)
+    slug_of = {i: slug for i, slug in db.execute(select(PlannedSession.id, PlannedSession.slug).where(
+        PlannedSession.id.in_({x["session"] for x in lifts.values()})))}
     changed = 0
     for s in db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.date > today,
                                                      PlannedSession.status == "planned", PlannedSession.kind == "strength")):
@@ -419,8 +422,8 @@ def refresh_weights(db: Session, user: User, today: dt.date | None = None) -> in
             new = dict(x)
             if t.get("weight") is not None:
                 new = planning.apply_target(x, t)
-            elif x.get("first") and known and known["top"] > 0:
-                new = planning.with_sets({k: v for k, v in x.items() if k != "first"},
+            elif (x.get("first") or corrected and x.get("found_in") == corrected) and known and known["top"] > 0:
+                new = planning.with_sets({k: v for k, v in x.items() if k != "first"} | {"found_in": slug_of[known["session"]]},
                                          [{**st, "weight": known["top"]} for st in planning.set_list(x)])
             touched = touched or new != x
             entries.append(new)
