@@ -10,6 +10,8 @@ import { closesOnBack } from './back.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const LEAVE_MS = 240;
+const LEAVE = { duration: LEAVE_MS, easing: 'cubic-bezier(0.4, 0, 0.8, 0.4)', fill: 'forwards' };
+const SETTLE_MS = 350; // the second half of a double tap: it was meant for what stood there before
 
 export function openSheet(templateId, { tall = false, onClose = null } = {}) {
   const template = document.getElementById(templateId);
@@ -41,6 +43,11 @@ export function openSheet(templateId, { tall = false, onClose = null } = {}) {
     release();
     added.disconnect();
     window.removeEventListener('hashchange', close);
+    // From where it is drawn, also when it is still on its way in.
+    if (!still.matches) {
+      sheet.animate([{ transform: getComputedStyle(sheet).transform }, { transform: 'translateY(calc(100% + 40px))' }], LEAVE);
+      backdrop.animate([{ opacity: getComputedStyle(backdrop, '::before').opacity }, { opacity: 0 }], { ...LEAVE, pseudoElement: '::before' });
+    }
     backdrop.classList.add('is-closing');
     setTimeout(() => backdrop.remove(), still.matches ? 0 : LEAVE_MS);
     if (previousFocus?.isConnected) previousFocus.focus?.({ preventScroll: true });
@@ -48,6 +55,10 @@ export function openSheet(templateId, { tall = false, onClose = null } = {}) {
   };
   const release = closesOnBack(close);
 
+  let since = performance.now(); // when the window, or its content, came
+  backdrop.addEventListener('click', (event) => {
+    if (event.isTrusted && performance.now() - since < SETTLE_MS) { event.stopPropagation(); event.preventDefault(); }
+  }, true);
   backdrop.addEventListener('click', (event) => { if (event.target === backdrop) close(); });
   sheet.addEventListener('click', (event) => { if (event.target.closest('[data-close]')) close(); });
   window.addEventListener('hashchange', close); // a sheet belongs to its screen
@@ -63,6 +74,7 @@ export function openSheet(templateId, { tall = false, onClose = null } = {}) {
   // Second step: the card keeps its place and grows or shrinks to its new content.
   const step = async (change) => {
     await change(body);
+    since = performance.now();
     body.scrollTop = 0;
     glide.fit();
     if (still.matches || !sheet.isConnected) return;

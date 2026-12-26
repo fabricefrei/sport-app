@@ -179,8 +179,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .sheet--tall.is-full, .keyboard-open .sheet--tall { height: calc(var(--app-h, 100dvh) - var(--kb) - 56px - env(safe-area-inset-top)); }
 .sheet--tall .sheet__body { flex: 1; }
 .sheet-backdrop.is-closing { pointer-events: none; }
-.sheet-backdrop.is-closing::before { opacity: 0; transition: opacity 0.24s; }
-.sheet-backdrop.is-closing .sheet { animation: none; transform: translateY(calc(100% + 40px)); transition: transform 0.24s var(--ease-out-window); }
+/* closing moves in components/sheet.js, from where the window is drawn at that moment */
 .app-update__news { display: grid; gap: var(--s-2); padding-left: 1.2em; }
 @keyframes sheet-in { from { transform: translateY(calc(100% + 40px)); } }
 @keyframes sheet-dim { from { opacity: 0; } }
@@ -190,7 +189,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet, .sheet-backdrop::before { animation: none; }
-  .sheet, .sheet-backdrop.is-closing .sheet { transition: none; }
+  .sheet { transition: none; }
 }
 
 /* Two or three ways to go on, as rows of one inset area (a question in a window). */
