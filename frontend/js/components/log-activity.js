@@ -128,12 +128,16 @@ export async function openLogActivity(on = null) {
 // The first one of its kind in the Android app: whether such workouts go to Health Connect, asked in the same window.
 async function saved(sheet, answer, title, date) {
   const share = await shareInfo(answer.session);
-  if (share && !share.workout.rule && share.workout.state !== 'recorded') {
-    await handSheet({ name: title, when: `Saved, ${formatDay(date)}`, template: 'share', on: sheet },
-      (root) => renderShare($(root, '[data-region="share"]'), share));
-  } else sheet.close();
-  showToast(answer.message, { action: 'Undo', onAction: async () => {
+  const said = () => showToast(answer.message, { action: 'Undo', onAction: async () => {
     try { await api.deleteActivity(answer.id); } catch (error) { showToast(error.message || 'Could not take it back.'); }
     refresh();
   } });
+  if (share && !share.workout.rule && share.workout.state !== 'recorded') {
+    sheet.onClose = said; // over the question it would hide the answers
+    await handSheet({ name: title, when: `Saved, ${formatDay(date)}`, template: 'share', on: sheet },
+      (root) => renderShare($(root, '[data-region="share"]'), share));
+    return;
+  }
+  sheet.close();
+  said();
 }
