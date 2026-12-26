@@ -399,17 +399,24 @@ public class MainActivity extends Activity {
             forHealth(() -> answer(call, () -> healthWriter.write(wanted)));
         }
 
-        /** This app's page in the phone's Health Connect settings. */
+        /** This app's page in the phone's Health Connect settings, or their first page where Android keeps it to itself. */
         @JavascriptInterface
         public void healthSettings() {
             forHealth(() -> {
-                try {
-                    startActivity(healthIsPartOfAndroid()
-                            ? new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
-                                    .putExtra(Intent.EXTRA_PACKAGE_NAME, getPackageName())
-                            : new Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS").setPackage(HEALTH_APP));
-                } catch (ActivityNotFoundException | SecurityException ignored) {
-                    // The phone has no such page.
+                Intent[] pages = healthIsPartOfAndroid()
+                        ? new Intent[] {
+                                new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
+                                        .putExtra(Intent.EXTRA_PACKAGE_NAME, getPackageName()),
+                                new Intent(HealthConnectManager.ACTION_HEALTH_HOME_SETTINGS),
+                        }
+                        : new Intent[] { new Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS").setPackage(HEALTH_APP) };
+                for (Intent page : pages) {
+                    try {
+                        startActivity(page);
+                        return;
+                    } catch (ActivityNotFoundException | SecurityException ignored) {
+                        // The phone has no such page, or only its own apps may open it.
+                    }
                 }
             });
         }

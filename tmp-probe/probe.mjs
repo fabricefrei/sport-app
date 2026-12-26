@@ -48,8 +48,7 @@ if (await connect()) {
   }
   if (status === 'ready') {
     log('seed', adb('install', '-r', '/tmp/seed.apk').trim());
-    for (const p of ['WRITE_EXERCISE', 'WRITE_HEART_RATE', 'WRITE_DISTANCE', 'WRITE_SPEED', 'WRITE_POWER', 'WRITE_ELEVATION_GAINED', 'WRITE_ACTIVE_CALORIES_BURNED']) { const r = sh(`pm grant ${SEED} android.permission.health.${p}`).trim(); if (r) log(p, r.slice(0, 120)); }
-    sh(`am start -n ${SEED}/io.github.fabricefrei.sportapp.SeedActivity`); await wait(6000);
+    sh(`am start -n ${SEED}/io.github.fabricefrei.sportapp.SeedActivity`); await wait(5000); await tapText(/^Get started$/i); await tapText(/^Allow all/i); await tapText(/^Allow$/i); await wait(4000);
     log('seeded', sh('logcat -d -s SEED').slice(-900)); sh(`am start -n ${PKG}/.MainActivity`); await wait(2000);
     log('granted before', await ask('healthGranted'), await ask('healthExportGranted'));
     // The button of the sheet: permission screen, then the first sync
@@ -84,7 +83,7 @@ if (await connect()) {
     for (const p of ['READ_EXERCISE', 'READ_ACTIVE_CALORIES_BURNED']) sh(`pm grant ${SEED} android.permission.health.${p}`);
     sh('logcat -c'); sh(`am start -S -n ${SEED}/io.github.fabricefrei.sportapp.LookActivity`); await wait(6000); log('seen by another app', sh('logcat -d -s SEED').slice(-2500));
     sh(`am start -n ${PKG}/.MainActivity`); await wait(1500);
-    await js('SportShell.healthSettings()'); await wait(4000); log('settings page', top(), JSON.stringify(texts()).slice(0, 300)); shot(`settings-${api}`);
+    sh('logcat -c'); await js('SportShell.healthSettings()'); await wait(4000); log('settings page', sh('logcat -d | grep -E "Permission Denial|SecurityException|START u0" | tail -5'), top(), JSON.stringify(texts()).slice(0, 300)); shot(`settings-${api}`);
   }
   log('privacy page', sh('cmd package query-activities --brief -a androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE').trim());
 }

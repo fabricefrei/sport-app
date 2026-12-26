@@ -7,7 +7,8 @@ import androidx.health.connect.client.units.*;
 import java.time.*; import java.util.*;
 /** Test only: another app that recorded a run with all its numbers, a gym session and a walk. */
 public class SeedActivity extends Activity {
-    @Override protected void onCreate(Bundle b) { super.onCreate(b); new Thread(this::seed).start(); }
+    @Override protected void onCreate(Bundle b) { super.onCreate(b); requestPermissions(new String[] { "android.permission.health.WRITE_EXERCISE", "android.permission.health.WRITE_HEART_RATE", "android.permission.health.WRITE_DISTANCE", "android.permission.health.WRITE_SPEED", "android.permission.health.WRITE_POWER", "android.permission.health.WRITE_ELEVATION_GAINED", "android.permission.health.WRITE_ACTIVE_CALORIES_BURNED" }, 1); }
+    @Override public void onRequestPermissionsResult(int r, String[] p, int[] g) { new Thread(this::seed).start(); }
     Metadata m() { return Metadata.activelyRecorded(new Device(Device.TYPE_WATCH, null, null)); }
     void seed() {
         try {
