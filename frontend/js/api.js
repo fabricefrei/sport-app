@@ -417,6 +417,8 @@ export const api = {
   getGyms: () => get('/gyms'),
   // All gym calls return the updated gym list.
   addGym: (name, note = '') => post('/gyms', { name, note }),
+  // change: { name, note, missing: everything it does not have }; what is left out stays
+  changeGym: (gymId, change) => put(`/gyms/${id(gymId)}`, change),
   removeGym: (gymId) => del(`/gyms/${id(gymId)}`),
   setActiveGym: (gymId) => put(`/gyms/${id(gymId)}/active`),
   markEquipmentMissing: (gymId, item) => post(`/gyms/${id(gymId)}/missing`, { item }),

@@ -14,14 +14,27 @@ def get_profile(db: Session, user: User) -> Profile | None:
     return db.scalar(select(Profile).where(Profile.user_id == user.id))
 
 
-def touch(db: Session, user: User) -> Profile:
-    """Mark the profile as changed now (a plan made before that is shown as out of date). Creates it if needed."""
+def own_profile(db: Session, user: User) -> Profile:
+    """The profile, made if there is none yet."""
     p = get_profile(db, user)
     if p is None:
         p = Profile(user_id=user.id, statement="", items=[], constraints=[], availability={}, muscle_targets=[], about={})
         db.add(p)
+    return p
+
+
+def touch(db: Session, user: User) -> Profile:
+    """Mark the profile as changed now: a plan made before that is shown as out of date. Only for what a plan is made
+    from and only when it really changed; gyms have their own rule (`gyms.lacking`)."""
+    p = own_profile(db, user)
     p.changed_at = clock.now()
     return p
+
+
+def _planned_from(p: Profile) -> tuple[Any, ...]:
+    """What a plan is made from, to see whether saving a form changed any of it."""
+    days = {d: int(v.get("minutes") or 0) for d, v in (p.availability or {}).items() if v.get("on")}
+    return (p.statement or "").strip(), p.items, p.constraints, days, p.about
 
 
 def active_focus_notes(db: Session, user: User) -> list[FocusNote]:
@@ -105,7 +118,8 @@ def availability_view(db: Session, user: User) -> dict[str, Any]:
 def set_availability(db: Session, user: User, days: list[tuple[str, bool, int | None]]) -> dict[str, Any]:
     """Switch days on or off and, if the user wants one, set an upper limit for each. 0 minutes = no limit:
     the coach picks the length from training logic. Omitted minutes keep the day's limit."""
-    p = touch(db, user)
+    p = own_profile(db, user)
+    was = _planned_from(p)
     avail = {k: dict(v) for k, v in (p.availability or {}).items()}
     for day, on, minutes in days:
         old = avail.get(day, {"slot": "", "minutes": 0})
@@ -117,6 +131,8 @@ def set_availability(db: Session, user: User, days: list[tuple[str, bool, int | 
             slot = f"{minutes} min" if minutes else ""
         avail[day] = {**old, "on": on, "minutes": minutes, "slot": slot}
     p.availability = avail
+    if _planned_from(p) != was:
+        touch(db, user)
     db.commit()
     return availability_view(db, user)
 
@@ -124,8 +140,9 @@ def set_availability(db: Session, user: User, days: list[tuple[str, bool, int | 
 def set_statement(db: Session, user: User, statement: str) -> dict[str, Any]:
     """The goal in the user's own words, typed into the form. What the coach understood of an older text, and the
     approach agreed for it, are dropped: the coach suggests them again for the new text."""
-    p = touch(db, user)
+    p = own_profile(db, user)
     if statement.strip() != (p.statement or "").strip():
+        touch(db, user)
         p.items = []
         p.approach = None  # agreed for the old text: the coach suggests a new one for this one
         p.statement_at = clock.now()
@@ -242,15 +259,15 @@ def tool_activity_fields(a: dict[str, Any]) -> dict[str, Any]:
 def _apply_gym(db: Session, user: User, gym: dict[str, Any]) -> None:
     """Add the gym if no gym has this name (it becomes the active one) and set what is missing there."""
     from app.ai.tools import EQUIPMENT
+    from app.services import gyms  # late: it reads profiles through this module
 
     name = gym["name"].strip()
-    found = db.scalar(select(Gym).where(Gym.user_id == user.id, Gym.name.ilike(name)))
+    found, new = db.scalar(select(Gym).where(Gym.user_id == user.id, Gym.name.ilike(name))), False
     if found is None:
-        found = Gym(user_id=user.id, name=name, note="", active=True)
-        for g in db.scalars(select(Gym).where(Gym.user_id == user.id)):
-            g.active = False
+        found = Gym(user_id=user.id, name=name, note="", active=False)
         db.add(found)
         db.flush()
+        new = True
     if gym.get("only_equipment") is not None:
         missing = [e for e in EQUIPMENT if e not in gym["only_equipment"]]
     else:
@@ -259,11 +276,14 @@ def _apply_gym(db: Session, user: User, gym: dict[str, Any]) -> None:
     for item in missing:
         if item not in have:
             db.add(GymMissingEquipment(user_id=user.id, gym_id=found.id, item=item))
+    if new:
+        gyms.make_active(db, user, found)
 
 
 def apply_profile_fields(db: Session, user: User, fields: dict[str, Any]) -> None:
     """Save a confirmed profile proposal (the update_profile tool's fields). Focus notes are added, never replaced."""
-    p = touch(db, user)
+    p = own_profile(db, user)
+    was = _planned_from(p)
     if fields.get("goal"):
         if fields["goal"].strip() != (p.statement or "").strip():
             p.statement_at = clock.now()
@@ -285,6 +305,8 @@ def apply_profile_fields(db: Session, user: User, fields: dict[str, Any]) -> Non
         db.add(FocusNote(user_id=user.id, kind=n["kind"], text=n["text"], since=clock.today(), effect=""))
     if about := {k: v.strip() for k, v in (fields.get("about") or {}).items() if v and v.strip()}:
         p.about = {**(p.about or {}), **about}
+    if _planned_from(p) != was or fields.get("focus_notes") or fields.get("own_activities"):
+        touch(db, user)
     if fields.get("gym"):
         _apply_gym(db, user, fields["gym"])
     for a in fields.get("own_activities") or []:

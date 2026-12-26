@@ -124,6 +124,7 @@
   ],
   "planned": true,
   "stale": false,
+  "lacks": [],
   "canPlan": true,
   "setupDone": true,
   "setupMissing": [],
