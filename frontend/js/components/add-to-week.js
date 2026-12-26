@@ -1,4 +1,4 @@
-// "+ Add" on Plan: what a week can take besides its plan, all by hand.
+// "+ Add" at the top of Training and Plan: what a week can take besides its plan, all by hand.
 import { openAddActivity } from './add-activity.js';
 import { openDaysOff } from './days-off.js';
 import { handSheet, rows } from './hand-sheet.js';
