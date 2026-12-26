@@ -26,6 +26,8 @@ a { color: var(--accent-strong); }
 @media (hover: hover) { a:hover { color: var(--accent); } }
 
 button, input, select, textarea { font: inherit; color: inherit; }
+/* A finger that rests a little too long on something to tap must not mark its words (Android then offers Copy). */
+:is(a, button, summary, [role="button"]) { user-select: none; -webkit-user-select: none; }
 
 svg { flex-shrink: 0; }
 
