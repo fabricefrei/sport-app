@@ -180,6 +180,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .sheet-backdrop.is-closing { pointer-events: none; }
 .sheet-backdrop.is-closing::before { opacity: 0; transition: opacity 0.24s; }
 .sheet-backdrop.is-closing .sheet { animation: none; transform: translateY(calc(100% + 40px)); transition: transform 0.24s var(--ease-out-window); }
+.app-update__news { display: grid; gap: var(--s-2); padding-left: 1.2em; }
 @keyframes sheet-in { from { transform: translateY(calc(100% + 40px)); } }
 @keyframes sheet-dim { from { opacity: 0; } }
 @media (min-width: 821px) {

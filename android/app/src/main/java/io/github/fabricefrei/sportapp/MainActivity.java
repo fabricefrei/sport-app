@@ -11,6 +11,7 @@ import android.health.connect.HealthConnectManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -25,6 +26,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import org.json.JSONObject;
 
@@ -33,8 +35,8 @@ import java.util.concurrent.Executors;
 
 /**
  * The Android app is a shell around the web app on the user's own server: it opens the address saved
- * on first start in a full-screen WebView. Screens, data and updates all come from the server, so the
- * APK only changes when the shell itself does. Nothing about the server is built in.
+ * on first start in a full-screen WebView. Screens and data all come from the server, so the APK only
+ * changes when the shell itself does (Updater.java). Nothing about the server is built in.
  */
 public class MainActivity extends Activity {
 
@@ -47,6 +49,7 @@ public class MainActivity extends Activity {
     private static final int PICK_FILE = 1;
     private static final int ASK_HEALTH = 2;
     private static final int ASK_HEALTH_EXPORT = 3;
+    private static final int ASK_INSTALL = 4;
 
     private SharedPreferences prefs;
     private FrameLayout root;
@@ -264,6 +267,20 @@ public class MainActivity extends Activity {
             }));
         }
 
+        // A newer APK (js/components/app-update.js). The page is told through window.sportUpdateReady().
+
+        /** The update that waits, {"version", "news"}, or "". */
+        @JavascriptInterface
+        public String update() {
+            String ready = Updater.ready();
+            return ready == null ? "" : ready;
+        }
+
+        @JavascriptInterface
+        public void installUpdate() {
+            forServerPage(MainActivity.this::installUpdate);
+        }
+
         // Health Connect (js/components/health-sync.js). Each call is answered later through
         // window.sportHealthReply(call, { value } or { error }).
 
@@ -338,6 +355,24 @@ public class MainActivity extends Activity {
             if (url == null || url.startsWith("file:") || !belongsToApp(Uri.parse(url))) return;
             call.run();
         });
+    }
+
+    /** The first time, Android wants the user to allow this app to install; onActivityResult then goes on. */
+    private void installUpdate() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+            try {
+                startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())), ASK_INSTALL);
+            } catch (ActivityNotFoundException e) {
+                sayUpdateFailed();
+            }
+            return;
+        }
+        Updater.install(this, () -> runOnUiThread(this::sayUpdateFailed));
+    }
+
+    private void sayUpdateFailed() {
+        Toast.makeText(getApplicationContext(), R.string.update_failed, Toast.LENGTH_LONG).show();
     }
 
     private void forHealth(Runnable call) {
@@ -429,6 +464,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == ASK_INSTALL) { // the result code says nothing on some phones
+            if (getPackageManager().canRequestPackageInstalls()) installUpdate();
+            return;
+        }
         if (requestCode != PICK_FILE || pendingFiles == null) {
             super.onActivityResult(requestCode, resultCode, data);
             return;
@@ -461,6 +500,13 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         web.saveState(outState);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Updater.look(this, () -> forServerPage(() ->
+                web.evaluateJavascript("window.sportUpdateReady && window.sportUpdateReady()", null)));
     }
 
     @Override

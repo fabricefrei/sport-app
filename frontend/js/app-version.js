@@ -46,7 +46,7 @@ function ask() {
   return asking;
 }
 
-const nothingToLose = () => ON_TAB.test(location.hash) && !typed && !getActive()
+export const nothingToLose = () => ON_TAB.test(location.hash) && !typed && !getActive()
   && !document.documentElement.classList.contains('has-coach')
   && !document.querySelector('.sheet-backdrop, [aria-busy="true"], .toast.is-visible.has-action');
 

@@ -2,7 +2,7 @@
 
 A small native shell (Java, no libraries) that opens the web app from your own server in a full-screen
 WebView. Screens, data and updates come from the server, exactly as in the browser, so a new version of
-the web app reaches the Android app without a new APK. Nothing about your server is built in: on first
+the web app reaches the Android app without a new APK; a new APK it fetches itself (see Updates). Nothing about your server is built in: on first
 start the app asks for the address you use in the browser (for example `https://your-server.ts.net:8449`).
 
 What the shell adds over the browser:
@@ -40,14 +40,29 @@ in `frontend/js/components/sport-art/` changed or was added. A movement this APK
 
 ## Getting the APK
 
-GitHub builds it (`.github/workflows/android.yml`) whenever `android/` changes on `main`, and puts it on the
-release named `android`:
+GitHub builds it (`.github/workflows/android.yml`) whenever `android/` changes on `main`, and makes a release of it
+(tag `v1.0.<build number>`, one APK each). The newest one:
 
-https://github.com/fabricefrei/sport-app/releases/download/android/sport-app.apk
+https://github.com/fabricefrei/sport-app/releases/latest/download/sport-app.apk
 
 Open that link on the phone, install it (Android asks once to allow installs from the browser), open
 **Sport** and type the server address. Tailscale must be on, as for the web app. The build can also be
 started by hand: Actions › Android app › Run workflow.
+
+## Updates
+
+The app updates itself (`Updater.java`; the first version that can do it is installed by hand).
+When it opens, at most every three hours, it asks GitHub for the latest release. A newer APK is loaded into the cache
+(about 13 MB) and checked: whole file, this app, the same signing key, a higher version code. Then the web app shows
+what is new with **Update now** and **Later** (`frontend/js/components/app-update.js`; Later is quiet for a day, Settings
+has a button meanwhile), Android asks once more and installs. The first time Android also wants you to allow installs
+from Sport. Data and sign-in stay. Without a connection nothing is said.
+
+- What is new comes from `app/src/main/assets/whats-new.txt` in the new APK: the lines the installed app does not have.
+  Add a line with every change under `android/`.
+- It needs a web app from 2026-12-26 or later on your server, which shows the window.
+- An app installed by Obtainium, F-Droid or another store is left to that one.
+- GitHub sees the phone's internet address when it is asked, nothing else about you or your server.
 
 ## Signing key
 
