@@ -22,7 +22,7 @@ from app.integrations import fit as fitlib
 from app.integrations import garmin_api
 from app.integrations.workout_metrics import summarize
 from app.models import Activity, Integration, Metric, PlannedSession, User
-from app.services import clock
+from app.services import clock, sports
 
 log = logging.getLogger(__name__)
 
@@ -257,24 +257,35 @@ def _save(path: Path, content: bytes) -> None:
     tmp.replace(path)
 
 
-def _match_session(db: Session, user: User, kind: str, start: dt.datetime, sport: str = "") -> PlannedSession | None:
+def _match_session(db: Session, user: User, kind: str, start: dt.datetime, sport: str = "", said: str = "") -> PlannedSession | None:
     """The planned session of that day and kind this recording belongs to. A session that so far only has an
     entry made in the app (logged sets, or "done" by hand) still takes the recording. A session of the same
-    sport comes first; a run on a day with only a ride planned still takes the ride (done as another sport)."""
+    sport comes first; a run on a day with only a ride planned still takes the ride (done as another sport). What the
+    user logged on top of the plan takes only a recording of its own sport (`said`: the sport as the device names it)."""
     day = clock.local(start).date()
     free = []
     for s in db.scalars(select(PlannedSession).where(
-            PlannedSession.user_id == user.id, PlannedSession.date == day, PlannedSession.kind == kind)
-            .order_by(PlannedSession.id)):
+            PlannedSession.user_id == user.id, PlannedSession.date == day).order_by(PlannedSession.id)):
+        fits = _same_sport(s, kind, said or sport) if s.content.get("logged") else s.kind == kind
+        if not fits:
+            continue
         sources = list(db.scalars(select(Activity.source).where(Activity.user_id == user.id,
                                                                 Activity.matched_session_id == s.id)))
         if all(src == "manual" for src in sources):
             free.append(s)
-    same = [s for s in free if sport and s.sport == sport]
+    same = [s for s in free if s.content.get("logged") or sport and s.sport == sport]
     return (same or free or [None])[0]
 
 
-def claim_session(db: Session, user: User, kind: str, start: dt.datetime, sport: str = "") -> PlannedSession | None:
+def _same_sport(s: PlannedSession, kind: str, said: str) -> bool:
+    if s.kind in ("strength", "mobility"):
+        return s.kind == kind
+    if s.sport.startswith(sports.OWN):  # no watch knows it by name: a recording that names no other sport is it
+        return kind == s.kind and sports.find(said) is None
+    return sports.alike(sports.known(s.sport, s.title), sports.find(said))
+
+
+def claim_session(db: Session, user: User, kind: str, start: dt.datetime, sport: str = "", said: str = "") -> PlannedSession | None:
     """Match a recording to its planned session. The recording is the proof: the session is done, and a
     "done by hand" entry for it is replaced, and so is the same sport typed in for that day (activities.log)."""
     day = clock.local(start).date()
@@ -283,7 +294,7 @@ def claim_session(db: Session, user: User, kind: str, start: dt.datetime, sport:
             Activity.start >= clock.at(day, 0), Activity.start < clock.at(day + dt.timedelta(days=1), 0))):
         if typed.metrics.get("by_hand") and typed.metrics.get("sport", "") == sport:
             db.delete(typed)
-    session = _match_session(db, user, kind, start, sport)
+    session = _match_session(db, user, kind, start, sport, said)
     if session is not None:
         for old in db.scalars(select(Activity).where(Activity.user_id == user.id, Activity.source == "manual",
                                                      Activity.matched_session_id == session.id)):
@@ -329,7 +340,7 @@ def import_activity(db: Session, user: User, client: garmin_api.GarminClient, it
     dist = _num(item.get("distance"))
     secs = metrics.get("duration_s") or _num(item.get("duration")) or 0
     metrics.update(replace_health_copy(db, user, start, secs))
-    session = claim_session(db, user, kind, start, sport_for(type_key))
+    session = claim_session(db, user, kind, start, sport_for(type_key), type_key)
     act = Activity(user_id=user.id, kind=kind, title=(item.get("activityName") or type_key.replace("_", " ").title()
                                                      or "Activity")[:160],
                    start=start, minutes=round(secs / 60), distance_km=round(dist / 1000, 2) if dist else None,

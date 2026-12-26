@@ -9,11 +9,12 @@ import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { renderSteps } from '../components/states.js';
 import { loadWeekTemplates, renderCircles, weekDays } from '../components/week.js';
 import { $, clone, fill } from '../utils/dom.js';
-import { lacksText } from '../utils/equipment.js';
+import { gymHint } from '../utils/equipment.js';
 import { formatDay, setupHint, startLink, weeksAfter } from '../utils/format.js';
 
 const FURTHEST = 26; // a program block is planned up front; the list reaches as far as weeks are planned
-const EARLIER = 4;
+const EARLIER = 4; // weeks back, and further ones (as far as something can be logged) when they hold something
+const EARLIEST = 9;
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
 export async function init(root, params = [], { first = false } = {}) {
@@ -50,7 +51,8 @@ export async function init(root, params = [], { first = false } = {}) {
   const loadEarlier = async () => {
     if (loaded) return;
     loaded = true;
-    const past = (await Promise.all(Array.from({ length: EARLIER }, (_, i) => api.getWeek(-(i + 1)).catch(() => null)))).filter(Boolean);
+    const past = (await Promise.all(Array.from({ length: EARLIEST }, (_, i) => api.getWeek(-(i + 1)).catch(() => null))))
+      .filter((w, i) => w && (i < EARLIER || hasLogged(w)));
     $(root, '[data-region="earlier"]').replaceChildren(...past.map((w) => weekRow(w).el));
   };
   earlier.addEventListener('toggle', () => { if (earlier.open) loadEarlier(); });
@@ -117,12 +119,14 @@ async function planWeek(button) {
   }
 }
 
+const hasLogged = (w) => w.days.some((d) => d.sessions.some((s) => s.logged));
+
 // One week as a row: title, count, seven circles; tapping it shows the week day by day.
 function weekRow(w) {
   const el = clone('tpl-week-row');
   const o = w.offset;
   const programWeek = programWeekOf(w);
-  const count = !w.planned ? (o === 1 ? 'Planned on Sunday evening' : 'Nothing planned')
+  const count = !w.planned && !hasLogged(w) ? (o === 1 ? 'Planned on Sunday evening' : 'Nothing planned')
     : o > 0 ? '' : `${w.count.done} of ${w.count.total}`;
   const last = programWeek && programWeek === w.block.weeks && o >= 0 ? 'last of the program' : o === 1 && w.count.total ? w.label : '';
   fill(el, { title: weekTitle(w), meta: [count, last].filter(Boolean).join(' · ') });
@@ -210,10 +214,21 @@ function planBox(root, week, newest, manual) {
     const failed = forThisScreen && week.job.status === 'error';
     showBox(failed ? `Planning did not work: ${week.job.message}` : 'There is no plan for this week yet.',
       week.canPlan ? (failed ? 'Try again' : 'Plan this week') : null);
+  } else if (week.stale && week.askCoach && week.canPlan) {
+    // Planning again would only repeat the program: the coach can change it, or the user says it still fits.
+    showBox('Your goal, days, notes or activities changed since your program was made. Does it still fit?');
+    $(root, '[data-region="planbox-ask"]').hidden = false;
+    const fits = $(root, '[data-action="still-fits"]');
+    fits.addEventListener('click', async () => {
+      fits.disabled = true;
+      try { await api.planStillFits(); } catch (error) { fits.disabled = false; showToast(error.message); return; }
+      refresh();
+    });
   } else if (week.stale) {
-    showBox(week.lacks?.length ? `${lacksText(week.lacks)} Planning again picks other exercises.` : week.block
-      ? 'Your goal, your days, your notes or your gym changed after this week was planned. Planning again fills this week and the rest of your program from it.'
-      : 'Your goal, your days, your notes or your gym changed after this week was planned.', week.canPlan ? 'Plan again' : null);
+    const gym = gymHint(week);
+    showBox(gym ? `${gym} Planning again picks the exercises to match.` : week.block
+      ? 'Your goal, your days or your notes changed after this week was planned. Planning again fills this week and the rest of your program from it.'
+      : 'Your goal, your days or your notes changed after this week was planned.', week.canPlan ? 'Plan again' : null);
     replan.hidden = true;
   }
 }

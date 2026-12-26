@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.context import build_context
 from app.models import Activity, AiCall, Metric, PlannedSession, SessionResult, User
-from app.services import ai_usage, body_weight, clock, endurance, endurance_progress, fmt, garmin_sync, training_base
+from app.services import ai_usage, body_weight, clock, endurance, endurance_progress, fmt, garmin_sync, sports, training_base
 from app.services.ai_settings import LABELS, effective_settings
 from app.services.approach import to_context as approach_context
 from app.services.programs import active as active_program
@@ -66,6 +66,7 @@ def recent_sessions(db: Session, user: User, days: int) -> list[dict[str, Any]]:
         .where(PlannedSession.user_id == user.id, PlannedSession.status == "done",
                PlannedSession.date > clock.today() - dt.timedelta(days=days)).order_by(PlannedSession.date.desc())).all()
     return [{"date": s.date.isoformat(), "kind": s.kind, "title": s.title, "minutes": s.minutes,
+             **({k: v for k, v in (("sport", sports.label(s.sport)), ("intensity", s.content.get("intensity"))) if v} if s.content.get("logged") else {}),
              "feel": (r.feel if r else "") or "", "volume_kg": (r.volume if r else 0) or 0} for s, r in rows]
 
 

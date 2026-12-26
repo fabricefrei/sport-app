@@ -2,7 +2,8 @@
 // around it that glides in from below. X, a tap beside it, a swipe down, Escape and the phone's back close it.
 // A long list (`tall`) opens at half height; pulling it up, or typing, makes it full. On wide screens it sits in the
 // middle. Returns { root, close, step }: bind events inside root; `step(change)` changes its content in place while
-// the card grows or shrinks to fit, instead of opening a second window on top. `onClose` runs once it is closed.
+// the card grows or shrinks to fit, instead of opening a second window on top. `onClose` runs once it is closed;
+// a later step may set another one on what is returned.
 import { closesOnBack } from './back.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -25,6 +26,7 @@ export function openSheet(templateId, { tall = false, onClose = null } = {}) {
   document.body.appendChild(backdrop);
   const previousFocus = document.activeElement;
 
+  const handle = { root: sheet, onClose };
   let closed = false;
   const close = () => {
     if (closed) return;
@@ -34,7 +36,7 @@ export function openSheet(templateId, { tall = false, onClose = null } = {}) {
     backdrop.classList.add('is-closing');
     setTimeout(() => backdrop.remove(), still.matches ? 0 : LEAVE_MS);
     if (previousFocus?.isConnected) previousFocus.focus?.({ preventScroll: true });
-    onClose?.();
+    handle.onClose?.();
   };
   const release = closesOnBack(close);
 
@@ -56,7 +58,7 @@ export function openSheet(templateId, { tall = false, onClose = null } = {}) {
     body.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   };
 
-  return { root: sheet, close, step };
+  return Object.assign(handle, { close, step });
 }
 
 // The finger moves the card: down closes it (far enough, or fast), up opens a tall one fully. Inside the list a

@@ -165,6 +165,8 @@
   "planned": true,
   "stale": false,
   "lacks": [],
+  "back": [],
+  "askCoach": false,
   "canPlan": true,
   "setupDone": true,
   "setupMissing": [],

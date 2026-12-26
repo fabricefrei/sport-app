@@ -1,6 +1,8 @@
 // The icon and colour of a kind of training (owner's pick of 2026-12-22, "colour in measure"): a small tile in the pale
 // tone of the kind's colour with the icon in it. Everything around it stays neutral. Icons come from the Tabler sprite.
-// Which sport a name means is decided in one place, for the icons and for the picture on Training: `sport-art/words.js`.
+// Which sport a name means is in the sports list (utils/sports.js); for a name it does not know, the words of the picture on
+// Training decide (`sport-art/words.js`).
+import { sportByKey, findSport } from './sports.js';
 import { sportOf } from '../components/sport-art/words.js';
 
 const ICONS = {
@@ -15,9 +17,11 @@ const ICONS = {
 const OWN = [[/frisbee|(?<!uni|land|feld)hockey/i, 'user'], [/walk|stair|treppe/i, 'walk']];
 const KINDS = { strength: 'barbell', endurance: 'heart-rate-monitor', mobility: 'stretching', other: 'user' };
 
-const iconOf = (text) => OWN.find(([words]) => words.test(text))?.[1] ?? ICONS[sportOf(text)];
+const iconOf = (text) => (sportByKey(text) ?? findSport(text))?.icon ?? OWN.find(([words]) => words.test(text))?.[1] ?? ICONS[sportOf(text)];
 
 export function iconName({ kind, sport = '', title = '' } = {}) {
+  const known = sportByKey(sport);
+  if (known?.group === 'Yours') return known.icon; // picked by the user
   if (kind === 'strength' || kind === 'mobility') return KINDS[kind];
   return iconOf(sport) ?? iconOf(title) ?? KINDS[kind] ?? 'dots';
 }

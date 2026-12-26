@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Activity, Exercise, Gym, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User
-from app.services import clock, fmt
+from app.services import clock, fmt, sports
 
 
 class NotFound(Exception):
@@ -45,6 +45,7 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
     with_result = set(db.scalars(select(SessionResult.session_id).where(
         SessionResult.user_id == user.id, SessionResult.session_id.in_([s.id for s in sessions]))))
     fits = _fits(db, user, sessions)
+    logged = _logged(db, user, sessions)
     off = days_off(db, user)
     days = []
     for i in range(7):
@@ -55,12 +56,13 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
             entry["today"] = True
         if day in off:
             entry["off"] = off[day]  # marked as a day off: "nothing" or "stretch"
-        entry["sessions"] = [_session_item(s, today, s.id in with_result) | ({"fit": fits[s.id]} if s.id in fits else {})
+        entry["sessions"] = [_session_item(s, today, s.id in with_result) | ({"fit": fits[s.id]} if s.id in fits else {}) | logged.get(s.id, {})
                              | ({"movedTo": fmt.wd(m.date)} if (m := _moved_to(s, sessions)) else {})
                              for s in sessions if s.date == day]
-        stored = [s.title for s in sessions if s.date == day]
+        stored = [s.title.lower() for s in sessions if s.date == day]
+        done = [sports.known(s.sport, s.title) for s in sessions if s.date == day and s.id in logged]
         for a in planning.own_on(db, user, day):  # fixed points: shown in every week, never stored or moved
-            if any(t.startswith(a["title"]) for t in stored):
+            if any(t.startswith(a["title"].lower()) for t in stored) or any(sports.alike(sports.find(a["title"]), d) for d in done):
                 continue
             entry["sessions"].append({
                 "id": f"own-{a['id']}", "kind": "other", "title": a["title"], "minutes": a["minutes"], "fixed": True,
@@ -68,7 +70,9 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
                 **({"note": a["time"]} if a["time"] else {})})
         days.append(entry)
     profile = db.scalar(select(Profile).where(Profile.user_id == user.id))
-    lacks = gyms.lacking(db, user, sessions, today) if plan else []
+    fit = gyms.fit(db, user, sessions, today) if plan else {"lacks": [], "back": []}
+    changed = bool(plan and profile and profile.changed_at and profile.changed_at > plan.updated_at)
+    program = programs.active(db, user) if changed else None
     ends = start + dt.timedelta(days=6)
     # One count for every screen (Today's ring, Plan's week): everything planned, stretching and own activities
     # included; a moved session counts once, on the day it moved to.
@@ -77,12 +81,14 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
         "count": {"done": sum(s["status"] == "done" for s in counted), "total": len(counted)},
         "label": fmt.week_range(start), "offset": offset, "weekStart": start.isoformat(), "split": plan.split if plan else "",
         "splitWhy": plan.split_reason if plan else "", "days": days,
-        "planned": plan is not None or bool(sessions),
+        "planned": plan is not None or len(sessions) > len(logged),
         # the profile changed after this plan was made (only worth saying for a week that is not over), or the gym lacks
-        # what an open session of it uses (`lacks`)
-        "stale": bool(plan and profile and profile.changed_at and ends >= today and plan.updated_at < profile.changed_at)
-                 or bool(lacks),
-        "lacks": lacks,
+        # what an open session of it uses (`lacks`) or has again what the program wanted (`back`)
+        "stale": ends >= today and (changed or bool(fit["lacks"] or fit["back"])),
+        **fit,
+        # planning again only fills the week from the program there is: for a new goal, note or activity that changes
+        # nothing, so the screen leads to the coach, who can change the program
+        "askCoach": ends >= today and program is not None and not programs.outdated(db, user, program),
         "canPlan": ends >= today and coach_ai.ai_on(db, user) and planning.ready(db, user),
         "setupDone": planning.ready(db, user),
         "setupMissing": planning.missing(db, user),
@@ -96,6 +102,13 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
     }
 
 
+def still_fits(db: Session, user: User) -> None:
+    profile = db.scalar(select(Profile).where(Profile.user_id == user.id))
+    if profile is not None:
+        profile.changed_at = None
+        db.commit()
+
+
 def _moved_to(s: PlannedSession, sessions: list[PlannedSession]) -> PlannedSession | None:
     """The session a moved one became (same week, moved from its day, same title at the start)."""
     if s.status != "skipped":
@@ -107,7 +120,7 @@ def _fits(db: Session, user: User, sessions: list[PlannedSession]) -> dict[int, 
     """How a finished session compares with its plan, for a small mark on the week: "as planned", "shorter" or
     "longer". Endurance: the recorded minutes against the planned ones (within 20 % is as planned, the band
     training calendars use); gym: the logged sets against the planned ones. Nothing without data to compare."""
-    done = {s.id: s for s in sessions if s.status == "done"}
+    done = {s.id: s for s in sessions if s.status == "done" and not s.content.get("logged")}
     if not done:
         return {}
     out: dict[int, str] = {}
@@ -126,6 +139,16 @@ def _fits(db: Session, user: User, sessions: list[PlannedSession]) -> dict[int, 
         if s.kind == "strength" and planned:
             out[sid] = "as planned" if n >= 0.8 * planned else "shorter"
     return out
+
+
+def _logged(db: Session, user: User, sessions: list[PlannedSession]) -> dict[int, dict[str, Any]]:
+    """What the user logged by hand on top of the plan (activities.log), with what the window behind its row shows."""
+    ids = {s.id: s for s in sessions if s.content.get("logged")}
+    acts = db.scalars(select(Activity).where(Activity.user_id == user.id, Activity.matched_session_id.in_(list(ids)))) if ids else []
+    of = {a.matched_session_id: a for a in acts}
+    return {i: {"logged": True, "intensity": s.content.get("intensity", "")}
+            | ({"activityId": a.id, "minutes": a.minutes, "distanceKm": a.distance_km, "recorded": a.source != "manual"} if (a := of.get(i)) else {})
+            for i, s in ids.items()}
 
 
 def _plan_starts(db: Session, user: User, start: dt.date) -> str:

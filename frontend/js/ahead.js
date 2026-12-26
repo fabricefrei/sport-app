@@ -21,6 +21,7 @@ const NEEDS = {
   workout: ([id]) => Promise.all([api.getWorkout(id), share()]),
   exercise: ([id]) => Promise.all([api.getExerciseMedia(id), api.getExercise(id)]),
   exercises: ([what]) => (what ? null : api.searchExercises({ limit: 600 })),
+  sports: () => api.getSports(),
   program: () => api.getProgram(),
   'program-edit': () => Promise.all([api.getProgramDraft(), api.searchExercises({ limit: 600 })]),
   'sample-plans': () => api.getSamplePlans(),

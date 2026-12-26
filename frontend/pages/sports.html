@@ -1,0 +1,105 @@
+<section class="page sports">
+  <header class="page__header">
+    <div>
+      <a class="back-link back-link--phone" href="#/profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Me</span>
+      </a>
+      <h1>Sports library</h1>
+    </div>
+    <div class="page__actions">
+      <button class="btn btn--primary" type="button" data-action="add">Add your own</button>
+    </div>
+  </header>
+
+  <label class="visually-hidden" for="sports-q">Search sports</label>
+  <input class="input" id="sports-q" type="search" autocomplete="off" placeholder="Search, English or German" data-region="q">
+
+  <!-- What the search finds, or your own sports -->
+  <section class="card sports__card" data-region="found" hidden>
+    <h2 class="sports__title" data-field="foundTitle"></h2>
+    <ul class="list" data-region="found-list"></ul>
+    <p class="card__meta sports__none" data-region="none" hidden>Not in the library. Add it as your own.</p>
+  </section>
+
+  <section class="card folds" data-region="groups"></section>
+  <p class="card__meta" data-field="weight"></p>
+</section>
+
+<template id="tpl-sports-group">
+  <details class="fold">
+    <summary><span class="fold__title" data-field="group"></span><span class="fold__value" data-field="count"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+    <ul class="list" data-region="list"></ul>
+  </details>
+</template>
+
+<template id="tpl-sports-row">
+  <li>
+    <button class="sports__row" type="button">
+      <span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
+      <span class="list__main">
+        <strong data-field="name"></strong>
+        <span class="list__sub" data-field="de"></span>
+      </span>
+      <span class="sports__kcal" data-field="kcal"></span>
+    </button>
+  </li>
+</template>
+
+<!-- One sport: what the app knows of it, and logging it -->
+<template id="tpl-sport">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sport-name">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <div>
+        <h2 id="sport-name" data-field="name"></h2>
+        <p class="card__meta" data-field="meta"></p>
+      </div>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <p data-field="energy"></p>
+    <p class="card__meta" data-field="note"></p>
+    <button class="btn btn--primary btn--block" type="button" data-action="log">I did this</button>
+    <div class="sports__own" data-region="own">
+      <button class="btn" type="button" data-action="change">Change</button>
+      <button class="btn btn--danger" type="button" data-action="delete">Delete</button>
+    </div>
+  </div>
+</template>
+
+<!-- A sport the library lacks -->
+<template id="tpl-sport-form">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sport-form-name">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="sport-form-name" data-field="formTitle"></h2>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <label class="field">
+      <span class="field__label">Name</span>
+      <input class="input" type="text" minlength="2" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="e.g. Lasertag" data-input="name">
+    </label>
+    <div class="field">
+      <span class="field__label">Counts as</span>
+      <div class="row" role="radiogroup" aria-label="Counts as" data-region="kind"></div>
+    </div>
+    <div class="field" data-region="effort-field">
+      <span class="field__label">How demanding</span>
+      <div class="row" role="radiogroup" aria-label="How demanding" data-region="effort"></div>
+      <span class="card__meta" data-field="like"></span>
+    </div>
+    <div class="field">
+      <span class="field__label">Icon</span>
+      <div class="sports__icons" role="radiogroup" aria-label="Icon" data-region="icons"></div>
+    </div>
+    <button class="btn btn--primary btn--block" type="button" data-action="save">Save</button>
+  </div>
+</template>
+
+<template id="tpl-sport-icon">
+  <button class="sports__icon" type="button" role="radio"><svg class="icon" aria-hidden="true"><use href=""/></svg></button>
+</template>

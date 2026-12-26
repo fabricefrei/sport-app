@@ -393,6 +393,11 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .own-add__start { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-sm); font-weight: 650; }
 .own-add__start .input { width: auto; }
 .own-add__chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.own-add__chips[hidden], .own-add__card[hidden] { display: none; }
+.length { display: grid; gap: var(--s-2); }
+.length__own { display: flex; align-items: center; gap: var(--s-2); font-weight: 400; }
+.length__own[hidden] { display: none; }
+.length__own .input { width: 72px; min-height: var(--tap); height: var(--tap); text-align: center; }
 
 /* Everkinetic start/end drawings, crossfading (js/components/exercise-visual.js) */
 .ek { position: relative; width: 100%; height: 100%; background: var(--figure-bg); }

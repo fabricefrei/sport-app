@@ -243,8 +243,9 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
                 entries = []
                 for x in s.exercises:
                     e = lib.get(x.exercise)
+                    replaces = None
                     if e is not None and e.equipment and e.equipment in missing:
-                        e = _replacement(db, e, missing)
+                        replaces, e = e.slug, _replacement(db, e, missing)
                     if e is None:
                         continue
                     t = p.targets.get(e.slug) or {}
@@ -266,6 +267,8 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
                         if item.per_set:
                             item.per_set = [SimpleNamespace(reps=st.reps, weight_kg=None) for st in item.per_set]
                         entries.append(planning.exercise_entry(db, e, item, lifts, missing))
+                    if replaces:  # the program's own exercise comes back with the equipment (`gyms.fit`)
+                        entries[-1]["replaces"] = replaces
                 row["content"] = {"exercises": entries}
                 if not entries:
                     continue

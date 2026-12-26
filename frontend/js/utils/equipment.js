@@ -15,4 +15,10 @@ export const EQUIPMENT = EQUIPMENT_GROUPS.flatMap(([, items]) => items);
 export const shortName = (item, group) => (group.startsWith('Machines') ? item.replace(/ machine$/, '') : item);
 
 // "Your gym has no barbell or leg press machine, which this week uses."
-export const lacksText = (items) => `Your gym has no ${items.map((x) => x.toLowerCase()).join(' or ')}, which this week uses.`;
+const lacksText = (items) => `Your gym has no ${items.map((x) => x.toLowerCase()).join(' or ')}, which this week uses.`;
+
+// Why this week should be planned again because of the gym, or '' when it need not be.
+export function gymHint({ lacks = [], back = [] }) {
+  if (lacks.length) return lacksText(lacks);
+  return back.length ? `Your gym has ${back.map((x) => x.toLowerCase()).join(' and ')} again, which your program uses.` : '';
+}

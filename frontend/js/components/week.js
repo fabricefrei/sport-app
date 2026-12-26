@@ -1,6 +1,8 @@
 // A week as Training and Plan show it (redesign 2026-12-21): seven circles, sessions as rows, a day as a list.
 // The templates are in pages/partials/week.html; call loadWeekTemplates() before rendering.
+import { leaving } from './delete-activity.js';
 import { showOwnDay } from './delete-planned.js';
+import { openLogged } from './logged-workout.js';
 import { showToast } from './toast.js';
 import { holdForMenu } from './workout-menu.js';
 import { $, clone, fill, renderList } from '../utils/dom.js';
@@ -24,7 +26,7 @@ export function renderSessions(list, sessions, { withDay = false, quietToday = f
     title: withDay && s.dayName ? `${s.dayName} · ${s.title}` : s.title,
     dayLabel: s.dayLabel ?? '',
     // fit: how a finished session compares with its plan (as planned, shorter, longer)
-    meta: [KIND_LABEL[s.kind], s.minutes ? formatDuration(s.minutes) : '', s.fit ?? '', s.fixed ? 'Yours, fixed' : '',
+    meta: [s.logged ? '' : KIND_LABEL[s.kind], s.minutes ? formatDuration(s.minutes) : '', s.fit ?? '', s.intensity ?? '', s.fixed ? 'Yours, fixed' : '',
       s.garmin === 'synced' ? 'Garmin: synced' : '', s.note ?? ''].filter(Boolean).join(' · '),
     statusLabel: quietToday && s.status === 'today' ? '' : STATUS[s.status]?.[0] ?? '',
   })), (el, s) => {
@@ -37,6 +39,7 @@ export function renderSessions(list, sessions, { withDay = false, quietToday = f
     if (s.dayToday) link.classList.add('is-today');
     if (STATUS[s.status]?.[1] && !(quietToday && s.status === 'today')) $(el, '.status').classList.add(STATUS[s.status][1]);
     if (s.detail) link.href = `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}`;
+    else if (s.logged) link.addEventListener('click', () => openLogged(s, iso));
     else if (s.fixed) link.addEventListener('click', () => showOwnDay(s, iso));
     else link.addEventListener('click', () => showToast('There are no details to show for this session.'));
     holdForMenu(link, s, iso);
@@ -62,10 +65,13 @@ export function dayBlock(day, sessions, { notes = [], quietToday = false, label 
 
 const notesOf = (d) => [...(d.off ? ['Day off'] : []), ...d.sessions.filter((s) => s.movedTo).map((s) => `${s.title} moved to ${s.movedTo}`)];
 
+// What stands on a day: without a session moved away, and without something logged that is being deleted.
+const onDay = (d) => d.sessions.filter((s) => !s.movedTo && !leaving.has(s.activityId));
+
 // The week's days that hold something, moved sessions and days off as a note. Rest days are the empty circles above.
 export function weekDays(container, week) {
-  container.replaceChildren(...week.days.filter((d) => d.sessions.length || d.off).map((d) => {
-    const real = d.sessions.filter((s) => !s.movedTo);
+  container.replaceChildren(...week.days.filter((d) => onDay(d).length || notesOf(d).length).map((d) => {
+    const real = onDay(d);
     const notes = notesOf(d);
     return dayBlock(d, real, { notes });
   }));
@@ -73,12 +79,12 @@ export function weekDays(container, week) {
 }
 
 // Seven circles: each with the icon of the day's main session. Filled in its colour when done, only the icon
-// coloured while planned, faded when the day passed without it, empty for a rest day. onDay(i) runs when a day is tapped.
-export function renderCircles(list, week, onDay) {
+// coloured while planned, faded when the day passed without it, empty for a rest day. onTap(i) runs when a day is tapped.
+export function renderCircles(list, week, onTap) {
   const todayAt = week.days.findIndex((d) => d.today);
   const pastWeek = todayAt < 0 && week.offset < 0;
   renderList(list, 'tpl-wk-circle', week.days.map((d) => ({ ...d, letter: d.day.charAt(0) })), (el, d, i) => {
-    const real = d.sessions.filter((s) => !s.movedTo && s.status !== 'skipped');
+    const real = onDay(d).filter((s) => s.status !== 'skipped');
     const over = pastWeek || (todayAt >= 0 && i < todayAt);
     // The day's main session gives the colour: the first one still to do, else the first one done.
     const main = real.find((s) => s.status !== 'done' && s.kind !== 'mobility') ?? real.find((s) => s.status !== 'done')
@@ -100,7 +106,7 @@ export function renderCircles(list, week, onDay) {
     button.setAttribute('aria-label', real.length
       ? `${d.day} ${d.date}: ${doneCount} of ${real.length} done` : `${d.day} ${d.date}: ${d.off ? 'day off' : 'rest day'}`);
     button.setAttribute('aria-pressed', 'false');
-    if (onDay) button.addEventListener('click', () => onDay(i));
+    if (onTap) button.addEventListener('click', () => onTap(i));
     else button.tabIndex = -1;
   });
 }
@@ -114,9 +120,9 @@ export function dayPanel(list, panel, week, openDay) {
     panel.hidden = openAt < 0;
     if (openAt < 0) return;
     const day = week.days[openAt];
-    const real = day.sessions.filter((s) => !s.movedTo);
+    const real = onDay(day);
     const notes = notesOf(day);
-    if (!day.sessions.length && !day.off) notes.push(week.planned ? 'Rest day' : 'Nothing planned');
+    if (!real.length && !notes.length) notes.push(week.planned ? 'Rest day' : 'Nothing planned');
     panel.replaceChildren(dayBlock(day, real, { notes, label: day.today ? `Today, ${day.day} ${day.date}` : `${day.day} ${day.date}` }));
   };
   renderCircles(list, week, show);

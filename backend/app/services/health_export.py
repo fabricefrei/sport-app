@@ -21,7 +21,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Activity, Integration, PlannedSession, SessionResult, SetLog, User
-from app.services import activities, body_weight, clock, fmt, garmin_sync
+from app.services import activities, body_weight, clock, fmt, garmin_sync, sports
 from app.services.plan import NotFound
 
 DAYS = 28  # Health Connect shows the phone 30 days of other apps' numbers, which are compared before writing
@@ -32,16 +32,16 @@ RULES = "health_export"  # the Integration row with {"rules": {kind: {"rule": "a
 AFTER_LAST_SET = dt.timedelta(minutes=10)  # a clock that was forgotten does not burn anything
 
 # METs of the Compendium of Physical Activities. Gym: "multiple exercises, 8-15 reps", and "squats, deadlift, slow or
-# explosive effort" for a session that felt hard. The others: a moderate pace, on the low side.
+# explosive effort" for a session that felt hard. Every other sport has its own in data/seed/sports.json, a moderate pace,
+# on the low side; one logged as easy counts less, one logged as hard does not count more (the estimate stays low).
 GYM, GYM_HARD, STRETCHING = 3.5, 5.0, 2.3
-METS = {"run": 7.0, "ride": 6.8, "swim": 5.8, "row": 4.8, "walk": 3.5, "hike": 5.3, "ski": 6.8}
 OTHER = 4.0
+EASY = 0.75  # of the part above resting
 # With a distance: kcal per kg and km on top of resting (ACSM: 0.2 and 0.1 ml oxygen per kg and metre).
 PER_KM = {"run": 1.0, "walk": 0.5}
 MAX_MET = 15.0  # a mistyped distance is no world record
 
-# android.health.connect.datatypes.ExerciseSessionType, the numbers of services/health_connect.py
-TYPES = {"run": 33, "ride": 4, "swim": 49, "row": 31, "walk": 53, "hike": 21, "ski": 38}
+# android.health.connect.datatypes.ExerciseSessionType, the numbers of services/health_connect.py (sports: `health`)
 STRENGTH, STRETCH, OTHER_TYPE = 45, 46, 58
 # The kinds the user decides on, as the app names them
 KINDS = {"strength": "Gym sessions", "mobility": "Stretching", "run": "Runs", "ride": "Rides", "swim": "Swims",
@@ -49,21 +49,24 @@ KINDS = {"strength": "Gym sessions", "mobility": "Stretching", "run": "Runs", "r
 
 
 def active_kcal(kind: str, sport: str, hours: float, kg: float, distance_km: float | None = None,
-                feel: str | None = None) -> int:
-    """1 MET is 1 kcal per kg and hour."""
+                feel: str | None = None, intensity: str | None = None, known: dict[str, Any] | None = None) -> int:
+    """1 MET is 1 kcal per kg and hour. `known`: the sport's entry, for one that is not in the list."""
     if kind == "strength":
         met = GYM_HARD if feel in ("hard", "too_hard") else GYM
     elif kind == "mobility":
         met = STRETCHING
     else:
-        met = METS.get(sport, OTHER)
+        known = known or sports.get(sport) or {}
+        met = known.get("met", OTHER)
         if distance_km and sport in PER_KM:
             return round(kg * min(PER_KM[sport] * distance_km, (MAX_MET - 1) * hours))
+        hours *= known.get("part", 1.0) * (EASY if intensity == "easy" else 1.0)
     return round((met - 1) * kg * hours)
 
 
-def _type(kind: str, sport: str) -> int:
-    return {"strength": STRENGTH, "mobility": STRETCH}.get(kind) or TYPES.get(sport, OTHER_TYPE)
+def _type(kind: str, sport: str, known: dict[str, Any] | None = None) -> int:
+    known = known or sports.get(sport)
+    return known["health"] if known else {"strength": STRENGTH, "mobility": STRETCH}.get(kind, OTHER_TYPE)
 
 
 def _kind(kind: str, sport: str | None) -> str:
@@ -102,6 +105,19 @@ def _logged(user: User):
                    Activity.start >= clock.now() - dt.timedelta(days=DAYS)))
 
 
+def _place(start: dt.datetime, length: dt.timedelta, taken: list[tuple[dt.datetime, dt.datetime]], now: dt.datetime
+           ) -> dt.datetime:
+    """Where one ticked off or logged later stands: its time is a guess, so it takes the free stretch of its day next to
+    the others. Two at the same time would count as one."""
+    day = clock.local(start).date()
+    first, last = clock.at(day, 0), min(clock.at(day + dt.timedelta(days=1), 0), now)
+
+    def free(at: dt.datetime) -> bool:
+        return first <= at and at + length <= last and all(at + length <= lo or at >= hi for lo, hi in taken)
+    return next((at for at in (start, *sorted(hi for _, hi in taken), *sorted((lo - length for lo, _ in taken), reverse=True))
+                 if free(at)), start)
+
+
 def _recording(a: Activity, sport: str, end: dt.datetime, recordings: list[Activity]) -> Activity | None:
     """The device's recording of this workout: matched to the same session, the same kind of training
     on the same day, or at the same time for half of it (not asked of one ticked off by hand: its time is made up)."""
@@ -111,6 +127,11 @@ def _recording(a: Activity, sport: str, end: dt.datetime, recordings: list[Activ
             return r
         if not a.metrics.get("by_hand") and (min(end, garmin_sync.end_of(r)) - max(a.start, r.start)) * 2 >= end - a.start:
             return r
+        if a.metrics.get("intensity"):  # logged on top of the plan: any sport of the list, whatever the device calls its kind
+            mine, its = sports.of(a, sport), sports.of(r)
+            if clock.local(r.start).date() == day and (sports.alike(mine, its) if mine and its else r.kind == a.kind):
+                return r
+            continue
         other = garmin_sync.sport_for(str(r.metrics.get("sport") or ""))
         if r.kind == a.kind and clock.local(r.start).date() == day and (not sport or not other or sport == other):
             return r
@@ -180,11 +201,14 @@ def view(db: Session, user: User) -> dict[str, Any]:
             SetLog.user_id == user.id, SetLog.session_id.in_([a.matched_session_id for a, *_ in rows]))
         .group_by(SetLog.session_id)).all())
     seen = _import_seen(db, user)
-    before = since
     kinds = set(rules)
+    ready_now: list[tuple[dict[str, Any], dt.datetime, dt.datetime]] = []
     for a, sport, session, feel in rows:
         sport = sport or ""
         kind = _kind(a.kind, sport)
+        known = sports.of(a, sport) if a.metrics.get("intensity") else None
+        if known:
+            sport = known["key"]
         rule = rules.get(kind)
         by_hand = bool(a.metrics.get("by_hand"))
         length = dt.timedelta(seconds=a.metrics.get("duration_s") or a.minutes * 60)
@@ -198,7 +222,7 @@ def view(db: Session, user: User) -> dict[str, Any]:
             end = min(end, last + AFTER_LAST_SET)
         kcal = active_kcal(a.kind, sport, (end - start).total_seconds() / 3600,
                            body_weight.on(db, user, clock.local(start).date()), a.distance_km,
-                           feel or a.metrics.get("feel")) if weighed else None
+                           feel or a.metrics.get("feel"), a.metrics.get("intensity"), known) if weighed else None
         if kcal is not None and kcal < MIN_KCAL:
             continue
         kinds.add(kind)
@@ -221,11 +245,15 @@ def view(db: Session, user: User) -> dict[str, Any]:
                                    "kind": KINDS[kind], "rule": rule["rule"] if rule else None})
         if state != "on" or kcal is None:
             continue
-        if by_hand and start < before and before + length <= now:  # ticked off later, all of them stand at 18:00
-            start, end = before, before + length
-        before = max(before, end)
-        out["items"].append({"id": name, "type": _type(a.kind, sport), "title": a.title, "start": start.isoformat(),
-                             "end": end.isoformat(), "kcal": kcal, "byHand": by_hand})
+        ready_now.append(({"id": name, "type": _type(a.kind, sport, known), "title": a.title, "kcal": kcal, "byHand": by_hand}, start, end))
+    taken = [(start, end) for item, start, end in ready_now if not item["byHand"]]  # these times are true
+    for item, start, end in ready_now:
+        if item["byHand"]:
+            length = end - start
+            start = _place(start, length, taken, now)
+            end = start + length
+            taken.append((start, end))
+        out["items"].append({**item, "start": start.isoformat(), "end": end.isoformat()})
     out["rules"] = [{"kind": k, "label": label, "rule": rules[k]["rule"] if k in rules else None}
                     for k, label in KINDS.items() if k in kinds]
     return out

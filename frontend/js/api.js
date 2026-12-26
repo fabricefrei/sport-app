@@ -282,6 +282,13 @@ export const api = {
   getSamplePlans: () => get('/sample-plans'),
   getSamplePlan: (planId) => get(`/sample-plans/${id(planId)}`),
   startSamplePlan: (planId, body) => post(`/sample-plans/${id(planId)}/start`, body),
+  // { own: [{ key, name, kind, icon, effort, hidden }], kg, kcal: { key: an hour } }; every change answers the same.
+  // sport: { name, kind, effort: 'light' | 'medium' | 'hard', icon }. The list itself is js/utils/sports-list.js.
+  getSports: () => get('/sports'),
+  addSport: (sport) => post('/sports', sport),
+  updateSport: (key, sport) => put(`/sports/${id(key)}`, sport),
+  deleteSport: (key) => del(`/sports/${id(key)}`),
+  restoreSport: (key) => post(`/sports/${id(key)}/restore`),
   getAvailability: () => get('/profile/availability'),
   // The goal in the user's own words. Returns the profile.
   saveProfile: (statement) => put('/profile', { statement }),
@@ -295,6 +302,7 @@ export const api = {
   removeOwnActivity: (activityId) => del(`/profile/own-activities/${id(activityId)}`),
 
   // Plan, sessions and workouts
+  planStillFits: () => post('/plan/still-fits'),
   // offset 0 = this week, 1 = next week, -1 = last week. Carries planned, stale, canPlan, setupDone and job.
   // Not through get(): it belongs to no screen (js/phone-widgets.js).
   getWidget: async () => JSON.parse(await ask('GET', '/widget')),
