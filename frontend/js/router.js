@@ -9,7 +9,6 @@ import { openCoach } from './components/coach-card.js';
 import { selectTab } from './components/tab-bar.js';
 import { animates, changeTab, closeToCard, holdScreen, openedFrom, openFromCard, settled, withLoading } from './components/page-motion.js';
 import { warmMuscleMap } from './components/muscle-map.js';
-import { snapIsland } from './components/scroll-feel.js';
 import { showToast } from './components/toast.js';
 import { isOffline } from './outbox.js';
 import { showFailed } from './components/states.js';
@@ -207,7 +206,7 @@ function carryOver(from, to) {
   flip(true);
 }
 
-const content = (view) => view.innerHTML.replace(/ style="--q:[^"]*"/, '').replace(/ press-(card|row)/g, '');
+const content = (view) => view.innerHTML.replace(/ press-(card|row)/g, '');
 const sameContent = (a, b) => content(a) === content(b);
 
 // Typing in a kept screen while its fresh copy loads: keep what is being typed in, skip the swap.
@@ -335,7 +334,6 @@ async function render(event) {
     // A kept tab comes back where it was left, and so does a screen you go back to; anything else starts at the top.
     const top = inView.dataset.key && KEPT.has(inView.dataset.key.split('/')[0]) ? inView.scrollMemory : way === 'back' ? scrolls.get(here()) : 0;
     window.scrollTo(0, top || 0);
-    snapIsland();
     inView.focus({ preventScroll: true });
     if (way === 'back') closeToCard(ghost, leaving.hash); else openFromCard(ghost, here(), leaving?.hash);
     if (betweenTabs && left) changeTab(left, left.scrollMemory ?? 0);
@@ -346,7 +344,6 @@ async function render(event) {
     if (top && !top.title) top.title = view.querySelector('h1')?.textContent.trim() || route.title;
     setupBack(view);
     if (!shown) afterShow(left);
-    else snapIsland();
     openCoachOnce();
     standsStill();
   };
