@@ -45,6 +45,7 @@ export function holdScreen(screen, top) {
   ghost.append(screen);
   document.body.append(ghost);
   ghost.scrollTop = top;
+  screen.keeper?.attached(); // router.js
   return ghost;
 }
 
