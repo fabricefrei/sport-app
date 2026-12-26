@@ -22,11 +22,7 @@ const number = (n) => String(Math.round(n * 10) / 10);
 const clamp = (n) => `${Math.max(0, Math.min(100, n))}%`;
 
 export async function init(root, params = []) {
-  setCoachContext(root, { label: 'Progress', chips: [
-    { label: 'How am I doing?', text: 'How am I doing against my goals?' },
-    { label: 'Why is this lift flat?', text: 'Which of my lifts are stalled, and why?' },
-    { label: 'What comes next?', text: 'What comes after my current program?' },
-  ] });
+  setCoachContext(root, 'Progress');
   if (OLD[params[0]]) { replaceWith(OLD[params[0]]); return; }
   const section = SECTIONS[params[0]] ? params[0] : null;
   const [g, p, weeks, bw] = await Promise.all([api.getProgressGoals(), api.getProgress(), api.getActivityWeeks(),

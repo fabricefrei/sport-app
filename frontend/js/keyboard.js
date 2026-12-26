@@ -6,7 +6,8 @@
 // round, a box that loses the focus still has the keyboard below it for a moment: everything waits until the screen
 // has its height back, so nothing shows above the leaving keyboard and then jumps down.
 // How tall the keyboard was the last time is kept (keyboardHeight): the coach's card opens above it before it is there.
-// `sport:viewport` on window says that the height or the keyboard changed (the coach's card moves along).
+// `sport:viewport` on window says that the height or the keyboard changed (windows move along, components/above-keyboard.js);
+// `sport:keyboard` right before it that the keyboard has come.
 
 const root = document.documentElement;
 const tallest = new Map(); // tallest height seen per orientation = no keyboard
@@ -24,8 +25,9 @@ function noteHeight(orientation, px) {
 }
 const orientationNow = () => (window.innerWidth > window.innerHeight + 150 ? 'landscape' : 'portrait');
 
-// The last known height of the on-screen keyboard, 0 when none was seen yet or it is open already.
-export const keyboardHeight = () => (root.classList.contains('keyboard-open') ? 0 : heights()[orientationNow()] ?? 0);
+// The last known height of the on-screen keyboard, a third of the screen when none was seen yet, 0 when it is open
+// already or did not come the last time.
+export const keyboardHeight = () => (root.classList.contains('keyboard-open') ? 0 : heights()[orientationNow()] ?? Math.round(window.innerHeight / 3));
 // It did not come (a real keyboard is connected): nothing makes room for it until it shows again.
 export const forgetKeyboard = () => noteHeight(orientationNow(), 0);
 
@@ -51,6 +53,7 @@ function update() {
   if (open && !leaving) noteHeight(orientation, Math.round(max - height));
   // Some browsers scroll the page up to show the box; the Coach fits the visible area, so undo that.
   if (open && document.querySelector('.coachx') && window.scrollY) window.scrollTo(0, 0);
+  if (open && !was) window.dispatchEvent(new Event('sport:keyboard'));
   if (changed) window.dispatchEvent(new Event('sport:viewport'));
 }
 

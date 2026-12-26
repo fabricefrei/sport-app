@@ -16,11 +16,7 @@ import { $, $$, fill, renderList } from '../utils/dom.js';
 const MOVED = { goal: '#/profile', week: '#/profile', sports: '#/profile', focus: '#/profile', devices: '#/settings/connections' };
 
 export async function init(root, params = []) {
-  setCoachContext(root, { label: 'Me', chips: [
-    { label: 'Change my goal', text: 'I want to change my goal: ' },
-    { label: 'Something hurts', text: 'Something hurts: ' },
-    { label: 'Add a sport or class', text: 'I want to add a sport or class I do: ' },
-  ] });
+  setCoachContext(root, 'Me');
   if (MOVED[params[0]]) { replaceAddress(MOVED[params[0]]); return; }
   const coachView = params[0] === 'coach';
   $$(root, '[data-home]').forEach((el) => { el.hidden = coachView; });

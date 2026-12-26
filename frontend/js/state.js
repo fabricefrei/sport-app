@@ -125,11 +125,11 @@ export function setPicture(picture) {
   document.documentElement.dataset.picture = picture;
 }
 
-// What a page offers the coach's card: { label, chips: [{ label, text } | { label, run(card) }] }. Kept per screen
-// element, because the tabs are built out of sight and stay alive (js/router.js); the card asks the one in view.
+// What the coach's card says it is about: the name of the page behind it. Kept per screen element, because the tabs are
+// built out of sight and stay alive (js/router.js); the card asks the one in view.
 const coachContexts = new WeakMap();
-export function setCoachContext(root, context) {
-  coachContexts.set(root, context);
+export function setCoachContext(root, name) {
+  coachContexts.set(root, name);
 }
 export const coachContextOf = (view) => (view && coachContexts.get(view)) || null;
 

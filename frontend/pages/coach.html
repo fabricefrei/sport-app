@@ -1,5 +1,5 @@
-<!-- The coach's card (components/coach-card.js mounts this): what the page is about, the answer, chips for the
-     page, the message box. Earlier messages fold away behind "Earlier". -->
+<!-- The coach's card (components/coach-card.js mounts this): what the page is about, the answer, the message
+     box. Earlier messages fold away behind "Earlier". -->
 <section class="coachx">
   <header class="coachx__head">
     <span class="coachx__ctx" data-field="ctx">Your coach</span>
@@ -14,13 +14,12 @@
     </span>
   </header>
 
-  <!-- The conversation scrolls on its own; header, chips and message box stay where they are. -->
+  <!-- The conversation scrolls on its own; header and message box stay where they are. -->
   <div class="coachx__scroll" data-region="scroll">
     <p class="coachx__hello" data-region="hello">What can I do for you?</p>
     <ol class="coachx__thread" data-region="thread" aria-live="polite"></ol>
   </div>
 
-  <div class="coachx__chips" data-region="chips"></div>
   <form class="coachx__composer" data-region="composer">
     <label class="visually-hidden" for="coachx-input">Message the coach</label>
     <textarea class="coachx__input" id="coachx-input" rows="1" placeholder="Ask your coach…" autocomplete="off" aria-describedby="coachx-limit"></textarea>
@@ -32,21 +31,6 @@
   <p class="coachx__limit" id="coachx-limit" data-field="limit" role="status" hidden></p>
   <p class="coachx__disclaimer">Training suggestions, not medical advice. Nothing changes before you tap Apply.</p>
 </section>
-
-<template id="tpl-chip">
-  <button class="coachx__chip" type="button" data-field="label"></button>
-</template>
-
-<!-- A check-in's answer: what changed today, with Undo. -->
-<template id="tpl-checkin-card">
-  <div class="change-card">
-    <p class="change-card__title">Today, changed</p>
-    <ul class="change-card__list change-card__plain" data-region="changes"></ul>
-    <div class="row">
-      <button class="btn btn--small" type="button" data-action="undo">Undo</button>
-    </div>
-  </div>
-</template>
 
 <!-- An answered card folds to this line. -->
 <template id="tpl-settled">
@@ -63,10 +47,6 @@
     <summary>Why?<svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
     <div class="bubble__part" data-region="why"></div>
   </details>
-</template>
-
-<template id="tpl-checkin-change">
-  <li data-field="text"></li>
 </template>
 
 <template id="tpl-bubble">

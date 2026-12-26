@@ -1,12 +1,11 @@
 // Training (redesign 2026-12-21, Today and the week in one page): the week as seven circles (the other weeks to its left and right), the one next session
 // of any kind as a hero card with a moving picture of its sport (the user's own activity on a day without training, or what to do to get a plan), then the next two; what is
-// inside a session and the rest of the week fold open. The check-ins are chips in the coach's card (components/checkins.js).
+// inside a session and the rest of the week fold open.
 import { api } from '../api.js';
 import { getActive, elapsed } from '../active-session.js';
 import { setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
 import { openAddToWeek } from '../components/add-to-week.js';
-import { checkinChips } from '../components/checkins.js';
 import { holdForMenu, menuButton } from '../components/workout-menu.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { scene, sportArt } from '../components/sport-art.js';
@@ -224,13 +223,7 @@ export async function init(root, params = []) {
   new IntersectionObserver(([entry]) => offerMini(!entry.isIntersecting && entry.boundingClientRect.top < 0))
     .observe(start);
 
-  // The coach's card on this page offers the check-ins, for today's open session only.
-  const canCheckIn = Boolean(shown) && shown.status !== 'done' && Boolean(nextDay?.today);
-  setCoachContext(root, { label: 'Training', chips: canCheckIn ? checkinChips() : [
-    { label: 'What should I do today?', text: 'What should I do today?' },
-    { label: 'Less time this week', text: 'I have less time this week. Fit my training into: ' },
-    { label: 'How is my week going?', text: 'How is my week going so far?' },
-  ] });
+  setCoachContext(root, 'Training');
 }
 
 // The next two sessions as one-line rows; the rest of the week opens below them. Next week is on Plan: only its first
