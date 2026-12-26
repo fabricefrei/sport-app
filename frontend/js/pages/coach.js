@@ -1,5 +1,5 @@
 // Coach: the conversation inside the coach's card (components/coach-card.js), plan changes as before/after cards.
-// The card opens about the page behind it: its name on top, its chips (setCoachContext in js/state.js) above the message box;
+// The card opens about the page behind it: its name on top (setCoachContext in js/state.js);
 // earlier messages fold away behind "Earlier", except a card that still waits for an answer. Getting started happens here
 // (#/coach/start, from Today and Plan): while nothing is agreed the coach greets the user and offers two ways in,
 // telling it freely or answering its questions (the template behind them is ai/intake.py). Once the profile card is
@@ -20,9 +20,18 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 // What the coach goes through before it answers. Every call carries these, so the lines are true; the last one stays.
 const READING = ['Reading your week', 'Reading your last sessions', 'Writing the answer'];
 const READING_GOAL = ['Reading your goal', 'Reading your days', 'Writing the suggestion'];
-const READING_TODAY = ['Reading today’s session', 'Reading your last sessions', 'Adjusting today'];
 const MAX_MESSAGE = 8000; // characters in one message, the same as CoachMessageIn in backend/app/schemas/ai.py
 const LIMIT_NOTICE = 500; // from this many characters left on, a line under the box counts them
+
+// What was typed and not sent stays for the next time the card opens; another person signing in does not see it.
+const DRAFT_KEY = 'coachDraft';
+function draft() {
+  try { return sessionStorage.getItem(DRAFT_KEY) ?? ''; } catch { return ''; }
+}
+function keepDraft(text) {
+  try { if (text.trim()) sessionStorage.setItem(DRAFT_KEY, text); else sessionStorage.removeItem(DRAFT_KEY); } catch { /* storage blocked */ }
+}
+window.addEventListener('hashchange', () => { if (location.hash.startsWith('#/login')) keepDraft(''); });
 
 export async function init(root, params = []) {
   showResume(root);
@@ -228,57 +237,9 @@ export async function init(root, params = []) {
   let isLoaded;
   const loaded = new Promise((resolve) => { isLoaded = resolve; });
 
-  // What the page behind offers: its name and its chips. A chip sends its question, fills the box when the
-  // question needs more words (it ends with ": "), or runs its own action (the check-ins on Training).
   let startEl = null; // the way-in card of a new user, until the conversation starts
-  const context = coachContextOf(document.getElementById('view'));
-  fill(root, { ctx: context?.label ? `About ${context.label}` : 'Your coach' });
-  const cardApi = {
-    ask(text) {
-      if (startEl) { startEl.remove(); startEl = null; }
-      bubble('user', text);
-      const waiting = thinking(READING_TODAY);
-      toEnd(true);
-      return waiting;
-    },
-    answer(waiting, result, undo) {
-      waiting.remove();
-      const el = bubble('coach', `${result.title || 'Today is adjusted.'}${result.why ? `\n\nWhy:\n${result.why}` : ''}`);
-      const card = clone('tpl-checkin-card');
-      renderList($(card, '[data-region="changes"]'), 'tpl-checkin-change', (result.changes ?? []).map((text) => ({ text })));
-      const undoButton = $(card, '[data-action="undo"]');
-      keepFocus(undoButton);
-      undoButton.addEventListener('click', async () => {
-        undoButton.disabled = true;
-        try {
-          await undo();
-          settle(card, 'Undone. Today is back to the plan.', 'x');
-          window.dispatchEvent(new Event('sport:refresh'));
-        } catch (error) {
-          undoButton.disabled = false;
-          showToast(error.message);
-        }
-      });
-      el.append(card);
-      window.dispatchEvent(new Event('sport:refresh')); // the page behind shows the changed session
-      scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
-    },
-    fail(waiting, message) {
-      waiting.remove();
-      bubble('coach', message);
-      toEnd(true);
-    },
-  };
-  renderList($(root, '[data-region="chips"]'), 'tpl-chip', context?.chips ?? [], (el, chip) => {
-    keepFocus(el);
-    el.addEventListener('click', () => {
-      if (chip.run) { restKeyboard(); loaded.then(() => chip.run(cardApi)); return; }
-      setInput(chip.text);
-      if (chip.text.endsWith(': ')) { input.focus(); return; } // it needs words of the user's own
-      $(root, '[data-region="composer"]').requestSubmit();
-      restKeyboard(); // asked without typing: the answer gets the whole card
-    });
-  });
+  const about = coachContextOf(document.getElementById('view'));
+  fill(root, { ctx: about ? `About ${about}` : 'Your coach' });
 
   // The box grows with the text (up to about six lines, then it scrolls inside), so a long message stays readable.
   function grow() {
@@ -300,7 +261,7 @@ export async function init(root, params = []) {
   }
   function setAnswering(on) { answering = on; checkLength(); }
   function setInput(text) { input.value = text; grow(); checkLength(); }
-  input.addEventListener('input', () => { grow(); checkLength(); });
+  input.addEventListener('input', () => { grow(); checkLength(); keepDraft(input.value); });
   grow();
   // With a real keyboard Enter sends and Shift+Enter starts a new line; on a phone Enter is a new line and Send sends.
   input.addEventListener('keydown', (event) => {
@@ -314,6 +275,7 @@ export async function init(root, params = []) {
     const text = input.value.trim();
     if (!text || isTooLong()) return;
     setInput('');
+    if (draft().trim() === text) keepDraft('');
     await loaded; // earlier messages come first
     if (startEl) { startEl.remove(); startEl = null; } // the conversation has started: the way-in card is done
     input.placeholder = 'Ask your coach…';
@@ -330,6 +292,7 @@ export async function init(root, params = []) {
       setAnswering(false);
       bubble('coach', error.message);
       setInput(text);
+      keepDraft(text);
       toEnd(true);
       return;
     }
@@ -343,6 +306,7 @@ export async function init(root, params = []) {
   if (params[0] && params[0] !== 'ask') $(root, '[data-region="hello"]').remove(); // the conversation starts by itself
   // Opened from another screen with a prepared message (#/coach/ask/<text>): ready to send or edit.
   if (params[0] === 'ask' && params[1]) setInput(params[1]);
+  else if (params[0] !== 'send') setInput(draft());
 
   let history;
   let profile;

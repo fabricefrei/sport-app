@@ -19,12 +19,7 @@ const EARLIEST = 9;
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
 export async function init(root, params = [], { first = false } = {}) {
-  setCoachContext(root, { label: 'Plan', chips: [
-    { label: 'Less time this week', text: 'I have less time this week. Fit my training into: ' },
-    { label: 'Next week lighter', text: 'Please make next week a bit lighter.' },
-    { label: 'I am away next week', text: 'I am away next week. Fit my training into the days I have: ' },
-    { label: 'What comes after this program?', text: 'What comes after my current program?' },
-  ] });
+  setCoachContext(root, 'Plan');
   const wanted = Number.parseInt(params[0], 10) || 0;
   const [week, programData] = await Promise.all([api.getWeek(0), api.getProgram().catch(() => ({ program: null })), loadWeekTemplates()]);
   const program = programData.program;

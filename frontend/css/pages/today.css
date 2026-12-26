@@ -38,10 +38,6 @@
 .focus__line-target { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .focus__start { min-height: 56px; font-size: var(--fs-lg); }
 
-.focus__time-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
-.focus__time-options .chip { justify-content: center; }
-.focus__time-window { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
-
 @media (max-width: 820px) {
   .focus__next { padding: var(--s-4); }
 }

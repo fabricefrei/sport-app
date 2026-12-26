@@ -8,7 +8,10 @@
   --edge: calc(8px + env(safe-area-inset-bottom));
 }
 .keyboard-open .coach-layer, .coach-layer.is-expecting { --edge: 8px; }
-.coach-layer::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--scrim); animation: coach-dim 0.3s ease-out; }
+.coach-layer::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--dim, 1); transition: opacity 0.26s; animation: coach-dim 0.3s ease-out;
+  /* Below the card nothing of the page shows: the thin strip has the colour of the phone's bar or the keyboard's ground next to it. */
+  background: linear-gradient(var(--scrim), var(--scrim)), linear-gradient(to top, var(--bg) calc(var(--edge) + var(--kb) + 20px), transparent calc(var(--edge) + var(--kb) + 48px)); }
+.coach-layer.is-dragging::before { transition: none; }
 .coach-layer.is-closing { pointer-events: none; }
 .coach-layer.is-closing::before { opacity: 0; transition: opacity 0.22s; }
 @keyframes coach-dim { from { opacity: 0; } }
@@ -19,7 +22,6 @@
   padding: var(--s-3) var(--s-4) var(--s-3); border-radius: 28px;
   background: var(--surface); color: var(--text); border: var(--card-border); box-shadow: var(--shadow-window);
   transform: translateY(var(--drag, 0)); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  touch-action: none; /* pulled down by its head, the browser must not take the finger over */
 }
 .coach-card.is-dragging { transition: none; }
 .coach-card__grip { align-self: center; flex: none; width: 40px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text) 22%, var(--surface)); margin: -4px 0 var(--s-2); }
@@ -27,6 +29,7 @@
   .coach-card { --room: calc(var(--app-h, 100dvh) - var(--kb) - 16px); }
 }
 @media (min-width: 821px) {
+  .coach-layer::before { background: var(--scrim); }
   .coach-card { left: auto; right: var(--s-5); width: 460px; min-height: 500px; max-height: min(80vh, 760px); }
   .coach-card[data-from="top"] { top: 88px; bottom: auto; }
   .coach-card[data-from="button"] { bottom: 96px; }
@@ -65,19 +68,6 @@
 .bubble--coach { align-self: flex-start; max-width: 100%; padding: var(--s-1) 0; display: flex; flex-direction: column; gap: var(--s-3); }
 .bubble.is-waiting { color: var(--muted); }
 
-.coachx__chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.coachx__chips:empty { display: none; }
-/* While typing in a running conversation the answer needs the room: the chips become one line to slide along. */
-.keyboard-open .coachx:has(.coachx__thread > :not(.is-earlier)) .coachx__chips {
-  flex: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s-4)); padding: 0 var(--s-4);
-}
-.keyboard-open .coachx:has(.coachx__thread > :not(.is-earlier)) .coachx__chip { flex: none; }
-.coachx__chip {
-  min-height: 38px; padding: 0 var(--s-3); border: 0; border-radius: 999px;
-  background: var(--accent-weak); color: var(--accent-strong); font: inherit; font-size: var(--fs-sm); font-weight: 650; cursor: pointer;
-}
-.coachx__chip:hover { background: var(--accent); color: var(--on-accent); }
-
 .change-card { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3); background: var(--bg); border-radius: var(--radius); }
 .change-card__title { font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
 .change-card__list { list-style: none; display: flex; flex-direction: column; gap: var(--s-2); }
@@ -100,8 +90,8 @@
 
 /* Apply stays in reach at the lower edge while a long card is read. */
 .change-card__answer { position: sticky; bottom: 0; margin: 0 calc(-1 * var(--s-3)) calc(-1 * var(--s-3)); padding: var(--s-2) var(--s-3) var(--s-3); background: var(--bg); border-radius: 0 0 var(--radius) var(--radius); }
-/* A card waits while the keyboard is open: it gets the room of the chips. */
-.keyboard-open .coachx:has(.change-card__answer) :is(.coachx__chips, .coachx__disclaimer) { display: none; }
+/* A card waits while the keyboard is open: it gets the room of the small print. */
+.keyboard-open .coachx:has(.change-card__answer) .coachx__disclaimer { display: none; }
 
 /* An answered card: one line. */
 .change-card.is-settled { overflow: hidden; padding: var(--s-2) var(--s-3); }
@@ -181,5 +171,4 @@ textarea.coachx__input {
 .program-card__split { font-size: var(--fs-sm); font-weight: 700; }
 .bubble--coach:has(.program-card) { max-width: 100%; }
 
-.change-card__plain { padding-left: var(--s-4); list-style: disc; font-size: var(--fs-sm); }
 html.has-coach .mini-session { opacity: 0; visibility: hidden; transition: opacity 0.16s, visibility 0.16s; }
