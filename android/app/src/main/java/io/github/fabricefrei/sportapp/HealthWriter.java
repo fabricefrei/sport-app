@@ -3,18 +3,18 @@ package io.github.fabricefrei.sportapp;
 import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.health.connect.HealthConnectManager;
-import android.health.connect.HealthPermissions;
-import android.health.connect.InsertRecordsResponse;
-import android.health.connect.RecordIdFilter;
-import android.health.connect.TimeInstantRangeFilter;
-import android.health.connect.datatypes.ActiveCaloriesBurnedRecord;
-import android.health.connect.datatypes.ExerciseSessionRecord;
 import android.health.connect.datatypes.ExerciseSessionType;
-import android.health.connect.datatypes.Metadata;
-import android.health.connect.datatypes.Record;
-import android.health.connect.datatypes.units.Energy;
+import android.os.Build;
+
+import androidx.health.connect.client.HealthConnectClient;
+import androidx.health.connect.client.permission.HealthPermission;
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord;
+import androidx.health.connect.client.records.ExerciseSessionRecord;
+import androidx.health.connect.client.records.Record;
+import androidx.health.connect.client.records.metadata.Device;
+import androidx.health.connect.client.records.metadata.Metadata;
+import androidx.health.connect.client.time.TimeRangeFilter;
+import androidx.health.connect.client.units.Energy;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -24,10 +24,15 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import kotlin.jvm.JvmClassMappingKt;
 
 /**
  * Writes the workouts logged in the app into Health Connect: the session and an estimate of its active calories, so that
@@ -35,17 +40,19 @@ import java.util.Map;
  * is missing, corrects what changed and takes out what was deleted. A workout that another app recorded, or whose
  * calories it counts already, is left out. All calls block: use a background thread.
  */
-@TargetApi(34)
+@TargetApi(Build.VERSION_CODES.P)
 final class HealthWriter {
 
     /** Reading is needed to see what other apps recorded and count already. */
     static final String[] PERMISSIONS = {
-            HealthPermissions.WRITE_EXERCISE,
-            HealthPermissions.WRITE_ACTIVE_CALORIES_BURNED,
-            HealthPermissions.READ_ACTIVE_CALORIES_BURNED,
-            HealthPermissions.READ_EXERCISE,
+            HealthPermission.PERMISSION_PREFIX + "WRITE_EXERCISE",
+            HealthPermission.PERMISSION_PREFIX + "WRITE_ACTIVE_CALORIES_BURNED",
+            HealthPermission.PERMISSION_PREFIX + "READ_ACTIVE_CALORIES_BURNED",
+            HealthPermission.PERMISSION_PREFIX + "READ_EXERCISE",
     };
 
+    private static final List<Class<? extends Record>> WRITES =
+            Arrays.asList(ExerciseSessionRecord.class, ActiveCaloriesBurnedRecord.class);
     private static final String WRITTEN = "health-written"; // id -> what was written, to see what changed
     private static final int MIN_KCAL = 10;
     /** A record this long that holds the whole workout is the running sum of a watch or a pedometer: it counted the
@@ -53,20 +60,17 @@ final class HealthWriter {
     private static final Duration DAY_SUM = Duration.ofHours(3);
 
     private final Context context;
-    private final HealthConnectManager manager;
+    private final HealthConnectClient client;
     private final HealthReader reader;
 
     HealthWriter(Context context, HealthReader reader) {
         this.context = context;
         this.reader = reader;
-        this.manager = context.getSystemService(HealthConnectManager.class);
+        this.client = reader.client;
     }
 
-    boolean granted() {
-        for (String permission : PERMISSIONS) {
-            if (context.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) return false;
-        }
-        return true;
+    boolean mayWrite() throws Exception {
+        return reader.granted().containsAll(HealthReader.setOf(PERMISSIONS));
     }
 
     /** `wanted` is the server's answer: { since, items: [{ id, type, title, start, end, kcal, byHand }] }.
@@ -114,17 +118,15 @@ final class HealthWriter {
             kcal += (int) rest;
             keep.put(id, item);
             if (item.toString().equals(written.getString(id, null))) continue;
-            records.add(new ExerciseSessionRecord.Builder(about(item, now), start, end, item.getInt("type"))
-                    .setTitle(item.getString("title")).build());
-            records.add(new ActiveCaloriesBurnedRecord.Builder(about(item, now), start, end,
-                    Energy.fromCalories(rest * 1000.0)).build()); // the unit is the small calorie
+            ZoneOffset zone = OffsetDateTime.parse(item.getString("start")).getOffset();
+            records.add(new ExerciseSessionRecord(start, zone, end, zone, about(item, now),
+                    HealthTypes.ofLibrary(item.getInt("type")), item.getString("title")));
+            records.add(new ActiveCaloriesBurnedRecord(start, zone, end, zone, Energy.kilocalories(rest), about(item, now)));
         }
 
         takeOut(written, keep, since);
         if (!records.isEmpty()) {
-            HealthReader.Answer<InsertRecordsResponse> answer = new HealthReader.Answer<>();
-            manager.insertRecords(records, Runnable::run, answer); // the same client id replaces the older version
-            answer.get();
+            HealthReader.await(done -> client.insertRecords(records, done)); // the same client id replaces the older version
         }
         SharedPreferences.Editor edit = written.edit().clear();
         for (Map.Entry<String, JSONObject> item : keep.entrySet()) edit.putString(item.getKey(), item.getValue().toString());
@@ -133,12 +135,10 @@ final class HealthWriter {
     }
 
     private static Metadata about(JSONObject item, Instant now) throws JSONException {
-        return new Metadata.Builder()
-                .setClientRecordId(item.getString("id"))
-                .setClientRecordVersion(now.toEpochMilli())
-                .setRecordingMethod(item.getBoolean("byHand")
-                        ? Metadata.RECORDING_METHOD_MANUAL_ENTRY : Metadata.RECORDING_METHOD_ACTIVELY_RECORDED)
-                .build();
+        Device phone = new Device(Device.TYPE_PHONE, null, null);
+        return item.getBoolean("byHand")
+                ? Metadata.manualEntry(item.getString("id"), now.toEpochMilli(), phone)
+                : Metadata.activelyRecorded(phone, item.getString("id"), now.toEpochMilli());
     }
 
     /** "2026-12-22T18:00:00+01:00" */
@@ -147,8 +147,7 @@ final class HealthWriter {
     }
 
     private static String app(Record record) {
-        String name = record.getMetadata().getDataOrigin().getPackageName();
-        return name == null ? "" : name;
+        return record.getMetadata().getDataOrigin().getPackageName();
     }
 
     private <R extends Record> List<R> ofOthers(Class<R> type, Instant since, Instant now) throws Exception {
@@ -169,7 +168,7 @@ final class HealthWriter {
             Instant from = r.getStartTime().isAfter(start) ? r.getStartTime() : start;
             Instant to = r.getEndTime().isBefore(end) ? r.getEndTime() : end;
             if (!byHand && Duration.between(from, to).multipliedBy(2).compareTo(Duration.between(start, end)) >= 0) return r;
-            if (sport(r.getExerciseType()) == sport(type)
+            if (sport(HealthTypes.ofAndroid(r.getExerciseType())) == sport(type)
                     && r.getStartTime().atZone(zone).toLocalDate().equals(start.atZone(zone).toLocalDate())) return r;
         }
         return null;
@@ -204,7 +203,7 @@ final class HealthWriter {
             Instant to = r.getEndTime().isBefore(end) ? r.getEndTime() : end;
             double shared = Duration.between(from, to).toMillis();
             Duration length = Duration.between(r.getStartTime(), r.getEndTime());
-            double kcal = r.getEnergy().getInCalories() / 1000;
+            double kcal = r.getEnergy().getKilocalories();
             if (shared <= 0 || length.isZero() || kcal <= 0) continue;
             boolean daySum = length.compareTo(DAY_SUM) > 0 && from.equals(start) && to.equals(end);
             out.merge(app(r), daySum ? Double.MAX_VALUE : kcal * shared / length.toMillis(), Double::sum);
@@ -214,26 +213,24 @@ final class HealthWriter {
 
     /** Workouts written before that are gone since, or counted by another app now. Older ones than the server looks at stay. */
     private void takeOut(SharedPreferences written, Map<String, JSONObject> keep, Instant since) throws Exception {
-        List<RecordIdFilter> gone = new ArrayList<>();
+        List<String> gone = new ArrayList<>();
         for (Map.Entry<String, ?> old : written.getAll().entrySet()) {
             if (keep.containsKey(old.getKey())) continue;
             if (time(new JSONObject(String.valueOf(old.getValue())).getString("start")).isBefore(since)) continue;
-            gone.add(RecordIdFilter.fromClientRecordId(ExerciseSessionRecord.class, old.getKey()));
-            gone.add(RecordIdFilter.fromClientRecordId(ActiveCaloriesBurnedRecord.class, old.getKey()));
+            gone.add(old.getKey());
         }
         if (gone.isEmpty()) return;
-        HealthReader.Answer<Void> answer = new HealthReader.Answer<>();
-        manager.deleteRecords(gone, Runnable::run, answer);
-        answer.get();
+        for (Class<? extends Record> type : WRITES) {
+            HealthReader.await(done -> client.deleteRecords(JvmClassMappingKt.getKotlinClass(type),
+                    Collections.emptyList(), gone, done));
+        }
     }
 
     /** Health Connect only ever deletes an app's own records. */
     private void clear(Instant since, Instant now) throws Exception {
-        TimeInstantRangeFilter time = new TimeInstantRangeFilter.Builder().setStartTime(since).setEndTime(now).build();
-        for (Class<? extends Record> type : List.of(ExerciseSessionRecord.class, ActiveCaloriesBurnedRecord.class)) {
-            HealthReader.Answer<Void> answer = new HealthReader.Answer<>();
-            manager.deleteRecords(type, time, Runnable::run, answer);
-            answer.get();
+        TimeRangeFilter time = TimeRangeFilter.between(since, now);
+        for (Class<? extends Record> type : WRITES) {
+            HealthReader.await(done -> client.deleteRecords(JvmClassMappingKt.getKotlinClass(type), time, done));
         }
     }
 }

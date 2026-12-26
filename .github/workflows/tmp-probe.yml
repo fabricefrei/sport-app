@@ -1,0 +1,24 @@
+# Temporary, removed before the merge. A failed try is no failed run (GitHub mails those).
+name: Temporary probe
+on:
+  push:
+    branches: [claude/project-thread-5dihht]
+    paths: ['tmp-probe/**']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Library
+        continue-on-error: true
+        run: bash tmp-probe/library.sh
+      - name: Build
+        continue-on-error: true
+        run: cd android && gradle assembleRelease -PversionCode=9999 --no-daemon 2>&1 | tail -80; ls -l app/build/outputs/apk/release; gradle app:dependencies --configuration releaseRuntimeClasspath --no-daemon | head -80

@@ -10,7 +10,7 @@ def buildNumber = (project.findProperty('versionCode') ?: '1').toString().toInte
 
 android {
     namespace 'io.github.fabricefrei.sportapp'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'io.github.fabricefrei.sportapp'
@@ -42,4 +42,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    // Health Connect, the only library: before Android 14 there is no other way to it (HealthReader.java)
+    implementation 'androidx.health.connect:connect-client:1.2.0-alpha06'
 }
