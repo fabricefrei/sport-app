@@ -2,6 +2,8 @@
 
 Guidance for Claude Code working in this repository. Read [README.md](README.md) first for what the app does and why.
 
+@AGENTS.md
+
 ## Project in one paragraph
 
 Self-hosted training planner for one to two users. Python FastAPI backend, PostgreSQL, a vanilla JavaScript frontend without a build step, an MCP server and a background worker, all in Docker Compose on a home NAS (OpenMediaVault, Intel N100, 16 GB RAM) reached over Tailscale. An AI (Claude or a self-hosted model, behind one provider interface) plans training through a fixed set of tools; the app stores data, computes metrics and validates everything the AI returns. A mode without the coach (no AI at all) exists: the user writes the program in an editor and every week is planned from it.

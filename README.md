@@ -148,6 +148,8 @@ sport-app/
 ├── README.md
 ├── LICENSE                       MIT for the code; drawings, texts and fonts keep their own licences
 ├── CLAUDE.md                     Instructions for Claude Code working in this repo
+├── AGENTS.md                     The same for other AI tools, and how to keep dashboard.json current
+├── dashboard.json                What the owner's projects dashboard shows about this app (German)
 ├── docker-compose.yml            Builds the images from this folder (frontend and data are baked in)
 ├── .dockerignore                 The build context is the repo root; only what the images need
 ├── .env.example                  Every setting, no real secrets
@@ -160,6 +162,7 @@ sport-app/
 ├── docs/
 │   ├── architecture.md           Components, data flow, data model
 │   ├── planning-rules.md         The training rules the AI always reads when planning
+│   ├── dashboard/                Cover and screenshots for dashboard.json, with sample data
 │   └── decisions/                One short file per architecture decision (ADR)
 │
 ├── frontend/                     Static files, served as-is by Caddy (Dockerfile bakes them into the Caddy image)

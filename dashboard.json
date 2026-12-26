@@ -1,0 +1,27 @@
+{
+  "status": "live",
+  "version": "1.0.43",
+  "summary": "Trainingsplaner mit KI-Coach für Kraft, Ausdauer und Dehnen.",
+  "description": "Ein Plan für alles, was du trainierst: Kraft, Ausdauer und Dehnen an einem Ort, passend zu deinem Ziel, deinen Tagen und deinem Studio. Auch eigene Fixpunkte wie Tanzen oder Volleyball zählen mit.\n\nDer Coach ist eine KI. Er schreibt ein Programm für mehrere Wochen und passt Gewichte und Einheiten an, wenn du stärker wirst, müde bist oder wenig Zeit hast. Es geht auch ganz ohne Coach: mit fertigen Plänen oder einem selbst geschriebenen Programm.\n\nIm Studio hakst du Satz für Satz ab, viele Übungen zeigen ein Video mit den Muskeln, die arbeiten. Fortschritt siehst du bei Kraft, Ausdauer, Regelmässigkeit und Körpergewicht. Aufzeichnungen von Garmin lassen sich anbinden.\n\nLäuft auf dem eigenen NAS, im Browser und als Android-App. Die Oberfläche ist auf Englisch.",
+  "people": "Dirk",
+  "color": "#8138b4",
+  "cover": "docs/dashboard/titelbild.jpg",
+  "screenshots": [
+    { "file": "docs/dashboard/training.webp", "title": "Heutige Einheit und die Woche" },
+    { "file": "docs/dashboard/einheit.webp", "title": "Sätze abhaken im Studio" },
+    { "file": "docs/dashboard/uebung.webp", "title": "Übung mit Video und Muskeln" },
+    { "file": "docs/dashboard/plan.webp", "title": "Die Woche im Plan" },
+    { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
+  ],
+  "news": [
+    { "date": "2026-12-26", "title": "64 neue Übungsvideos", "body": "Insgesamt zeigen jetzt 88 Videos die Bewegung und welche Muskeln arbeiten, als Mann oder als Frau." },
+    { "date": "2026-12-26", "title": "Vergangene Trainings korrigieren", "body": "Tag, Dauer, Sätze und Übungen lassen sich nachträglich ändern, und der Fortschritt rechnet damit weiter." },
+    { "date": "2026-12-26", "title": "Jede Sportart eintragen", "body": "Rund 60 Sportarten stehen zur Auswahl, eigene kommen dazu, und das Training zählt in der Woche mit." },
+    { "date": "2026-12-26", "title": "Den Plan selbst anpassen", "body": "Einheiten verschieben, kürzen oder löschen und freie Tage eintragen geht jetzt mit wenigen Tipps, auch ohne Coach." },
+    { "date": "2026-12-26", "title": "Die Android-App aktualisiert sich selbst", "body": "Sie sagt, wenn eine neue Version da ist, und installiert sie, wenn du willst." },
+    { "date": "2026-12-25", "title": "Neues Farbthema Flock", "body": "Ruhiges Grau, Weiss und Schwarz, dazu ein Vogel für jede Art von Training." },
+    { "date": "2026-12-24", "title": "Trainieren ohne Verbindung", "body": "Die App öffnet mit dem letzten Stand und schickt alles nach, sobald das NAS wieder erreichbar ist." },
+    { "date": "2026-12-23", "title": "Fertige Trainingspläne zur Auswahl", "body": "21 Pläne für Kraft und Ausdauer lassen sich direkt starten, auch ohne Coach." },
+    { "date": "2026-12-23", "title": "Widgets für den Startbildschirm", "body": "Das heutige Training und ein Schnellstart liegen direkt auf dem Android-Startbildschirm." }
+  ]
+}
