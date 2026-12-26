@@ -1,4 +1,5 @@
 What is new in the Android app itself, newest first: one line per change, starting with "- ". An update shows the lines
 the installed app does not have yet (Updater.java), so add a line with every change under android/ and never edit old ones.
 
+- Test update: nothing else has changed. If you read this in the app, updates work.
 - Updates come by themselves: the app loads a new version, shows what is new and installs it when you say so.
