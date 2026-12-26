@@ -60,7 +60,7 @@ async function prepare() {
 const input = (cmd) => sh(cmd);
 let video;
 const d = { js, wait, missing: [],
-  at: async (sel) => { const a = await js(AT(sel)); if (!a) d.missing.push(sel); return a; },
+  at: async (sel) => { let a = await js(AT(sel)); for (let n = 0; !a && n < 8; n += 1) { await wait(500); a = await js(AT(sel)); } if (!a) d.missing.push(sel); return a; },
   tap: async (sel) => { const a = await d.at(sel); if (a) input(`input tap ${X(a[0])} ${Y(a[1])}`); },
   tapFast: async (sel) => d.tap(sel),
   doubleTap: async (sel) => { const a = await d.at(sel); if (a) input(`input tap ${X(a[0])} ${Y(a[1])} & sleep 0.12; input tap ${X(a[0])} ${Y(a[1])}; wait`); },
@@ -82,7 +82,7 @@ if (mode === 'film') {
   };
 }
 // "Pixel Launcher isn't responding" lies over the app on a slow machine: Wait
-d.before = async () => { if (/Application Not Responding/.test(sh('dumpsys window windows | grep -E "Window #"'))) { log('  another app hangs, waiting'); sh('input tap 160 633'); await wait(700); } };
+d.before = async () => { if (/Application Not Responding/.test(sh('dumpsys window windows | grep -E "Window #"'))) { log('  another app hangs, waiting'); sh('input tap 160 633'); await wait(500); sh('input tap 195 957'); await wait(700); } };
 async function revive() {
   log('EMULATOR GONE, starting it again'); ws = null;
   spawn(`${process.env.ANDROID_HOME ?? '/usr/local/lib/android/sdk'}/emulator/emulator`, '-port 5554 -avd test -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot'.split(' '), { detached: true, stdio: 'ignore' }).unref();
