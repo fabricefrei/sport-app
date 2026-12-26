@@ -9,6 +9,7 @@ const log = (...a) => console.log(...a);
 
 sh('wm size 1008x2244'); sh('wm density 360');
 sh('settings put secure show_ime_with_hard_keyboard 1');
+sh('settings put global hide_error_dialogs 1');
 sh('settings put secure stylus_handwriting_enabled 0');
 sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural');
 log('install', adb('install', '-r', '/tmp/app.apk').trim());
@@ -20,6 +21,13 @@ log('ime', sh('settings get secure default_input_method').trim(), 'webview', (sh
 
 let ws; let id = 0; const open = new Map();
 async function connect() {
+  for (let n = 0; n < 12; n += 1) { try { await connectOnce(); if ((await js('return 1')) === 1) return; } catch { /* again */ } await wait(1500); }
+  log('NO CONNECTION'); shot('no-connection'); process.exit(0);
+}
+function shot(name) {
+  try { execSync('adb exec-out screencap -p > /tmp/x.png; ffmpeg -v error -y -i /tmp/x.png -vf scale=300:-1 -q:v 6 /tmp/x.jpg'); log(`IMG ${name} ${readFileSync('/tmp/x.jpg').toString('base64')}`); } catch (e) { log('no shot', String(e).slice(0, 200)); }
+}
+async function connectOnce() {
   const pid = sh(`pidof ${PKG}`).trim();
   adb('forward', '--remove-all'); adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
   const pages = await (await fetch('http://localhost:9333/json')).json();
@@ -27,7 +35,7 @@ async function connect() {
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { open.get(d.id)?.(d); open.delete(d.id); } };
 }
-const send = (method, params = {}) => new Promise((r) => { id += 1; open.set(id, r); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => r({ timeout: true }), 15000); });
+const send = (method, params = {}) => new Promise((r) => { id += 1; open.set(id, r); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => r({ timeout: true }), 6000); });
 async function js(code) {
   const r = await send('Runtime.evaluate', { expression: `(async()=>{${code}})()`, awaitPromise: true, returnByValue: true });
   if (r.result?.exceptionDetails) log('JS ERROR', JSON.stringify(r.result.exceptionDetails).slice(0, 400));
@@ -41,15 +49,17 @@ await connect();
 log('at', await js('return location.href'));
 log('login', await js("const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'alex',password:'testtest1'})}); return r.status"));
 await js("location.hash='#/plan'; setTimeout(()=>location.reload(),50)");
-await wait(9000);
+await wait(7000);
 await connect();
 await js("(await import('/js/state.js')).setTheme('flock')");
 await wait(1500);
 
 // Where the page starts on the screen
 await js("addEventListener('touchstart',(e)=>{window.lastTouch=[e.touches[0].clientX,e.touches[0].clientY]},{capture:true,passive:true})");
-sh('input tap 500 330'); await wait(600);
-const [, ty] = await js('return window.lastTouch'); const dpr = await js('return devicePixelRatio');
+shot('start');
+let touch = null;
+for (let n = 0; n < 8 && !touch; n += 1) { sh('input tap 500 330'); await wait(1200); touch = await js('return window.lastTouch ?? null'); if (!touch) { log('no touch yet'); shot(`no-touch-${n}`); } }
+const [, ty] = touch; const dpr = await js('return devicePixelRatio');
 const top = Math.round(330 - ty * dpr);
 log('dpr', dpr, 'page starts at', top, 'inner', await js('return innerHeight'));
 await js("location.hash='#/plan'"); await wait(1500);

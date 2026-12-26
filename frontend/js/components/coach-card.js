@@ -18,6 +18,7 @@ const GLIDE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const OPEN_MS = 340;
 const FIT_MS = 280;
 const CLOSE_MS = 220;
+const CLOSES_AT = 130; // pulled down this far (px) it closes, a short way for a thumb on a card this tall
 const KEYBOARD_MS = 1200; // a keyboard that is not there by then does not come
 
 let current = null;
@@ -327,7 +328,7 @@ function dragToClose(card, layer, close) {
     const v = performance.now() - g.at > 80 ? 0 : g.v; // held still before letting go
     card.classList.remove('is-dragging');
     layer.classList.remove('is-dragging');
-    if (lets && v > -0.2 && (g.dy > g.height * 0.3 || (v > 0.5 && g.dy > 10))) { close({ pulled: g.dy, v }); return; }
+    if (lets && v > -0.2 && (g.dy > CLOSES_AT || (v > 0.5 && g.dy > 10))) { close({ pulled: g.dy, v }); return; }
     card.style.removeProperty('--drag'); // springs back
     layer.style.removeProperty('--dim');
   }
