@@ -4,6 +4,7 @@
 import { api } from '../api.js';
 import { busy } from './busy.js';
 import { openSheet } from './sheet.js';
+import { lengthPicker } from './length-picker.js';
 import { showToast } from './toast.js';
 import { readActivity } from '../utils/activity-text.js';
 import { $, clone, fill, renderList } from '../utils/dom.js';
@@ -13,7 +14,6 @@ import { loadPartial } from '../utils/partials.js';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const LONG = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
-const LENGTHS = [30, 45, 60, 90, 120];
 const EXAMPLE = 'Yoga on Fridays 18:00, 60 min';
 
 // The next such day, as the server dates a single activity (today counts).
@@ -101,7 +101,10 @@ export async function openAddActivity(onSaved = () => {}) {
       }));
     };
     if (!days.length) ask('Which day?', DAYS.map((d) => [d, { days: [d] }]));
-    else if (minutes === null) ask('How long?', LENGTHS.map((m) => [formatDuration(m), { minutes: m }]));
+    else if (minutes === null) {
+      ask('How long?', []);
+      lengthPicker($(card, '[data-region="answers"]'), { typed: 'change', onPick: (m) => { if (m) { answers = { ...answers, minutes: m }; show(); } } });
+    }
     else if (!said.weekly) ask('How often?', [['Every week', { weekly: true }], ['Once', { weekly: false }]], weekly ? 'Every week' : 'Once');
 
     // The start is optional: a field for it once the rest is clear.

@@ -149,12 +149,12 @@ def import_session(db: Session, user: User, s: HealthSessionIn) -> dict[str, Any
     metrics["device"] = APPS.get(s.app, "Health Connect")
     minutes = round((s.end - s.start).total_seconds() / 60)
     word = garmin_sync.sport_for(sport)
-    planned = garmin_sync._match_session(db, user, kind, s.start, word)
+    planned = garmin_sync._match_session(db, user, kind, s.start, word, sport)
     # Phones also record what was no training (a walk to the shops): it must not tick off the planned run.
     if planned is not None and (minutes * 2 < planned.minutes or (word == "walk" and planned.sport != "walk")):
         planned = None
     if planned is not None:
-        planned = garmin_sync.claim_session(db, user, kind, s.start, word)
+        planned = garmin_sync.claim_session(db, user, kind, s.start, word, sport)
     act = Activity(user_id=user.id, kind=kind, title=(s.title.strip() or title)[:160], start=s.start, minutes=minutes,
                    distance_km=round(s.distanceM / 1000, 2) if s.distanceM else None, metrics=metrics, source=SOURCE,
                    external_id=s.id, matched_session_id=planned.id if planned else None)

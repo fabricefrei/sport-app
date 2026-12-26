@@ -30,7 +30,7 @@ def view(db: Session, user: User) -> dict[str, Any]:
         .order_by(PlannedSession.date, PlannedSession.id)))
     with_result = set(db.scalars(select(SessionResult.session_id).where(
         SessionResult.user_id == user.id, SessionResult.session_id.in_([s.id for s in planned]))))
-    planned = [s for s in planned if plan_svc._detail(s, s.id in with_result)]
+    planned = [s for s in planned if plan_svc._detail(s, s.id in with_result) or s.content.get("logged")]
     slugs = {x["id"] for s in planned for x in s.content.get("exercises") or []}
     library = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))}
 
@@ -41,7 +41,7 @@ def view(db: Session, user: User) -> dict[str, Any]:
         after = min((s for s in planned if s.date > day and s.status == "planned"),
                     key=lambda s: (s.date, KIND_ORDER.get(s.kind, 3)), default=None)
         still = next((s for s in here if s.status == "planned"), None)
-        done = next((s for s in here if s.status == "done"), None)
+        done = next((s for s in sorted(here, key=lambda s: bool(s.content.get("logged"))) if s.status == "done"), None)
         own = next(iter(planning.own_on(db, user, day)), None)
         if still:
             entry = _open(still, library)
@@ -97,7 +97,8 @@ def _own(a: dict[str, Any]) -> dict[str, Any]:
 def _done(s: PlannedSession, after: PlannedSession | None, day: dt.date, has_result: bool) -> dict[str, Any]:
     screen = plan_svc._detail(s, has_result)
     return _entry("done", "Done today", s.title, kind=s.kind, meta=_next(after, day), short=_next(after, day, title=False),
-                  button={"label": "See summary" if screen == "done" else "Look at it again", "href": f"#/{screen}/{s.slug}"},
+                  button={"label": "See summary" if screen == "done" else "Look at it again",
+                          "href": f"#/{screen}/{s.slug}" if screen else TRAINING},
                   picture="done")
 
 

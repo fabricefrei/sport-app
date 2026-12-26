@@ -28,6 +28,18 @@
   </li>
 </template>
 
+<!-- How long it was: chips, and any other length by hand (js/components/length-picker.js). -->
+<template id="tpl-length">
+  <div class="length">
+    <div class="own-add__chips" role="radiogroup" aria-label="How long" data-region="chips"></div>
+    <div class="length__own" data-region="own" hidden>
+      <input class="input input--compact" type="text" inputmode="decimal" autocomplete="off" maxlength="5" aria-label="Hours" data-input="hours"><span>h</span>
+      <input class="input input--compact" type="text" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Minutes" data-input="minutes"><span>min</span>
+    </div>
+    <p class="card__meta" data-region="wrong" hidden>Between 5 minutes and 24 hours, please.</p>
+  </div>
+</template>
+
 <!-- What the app read from the line; it asks for what is missing. -->
 <template id="tpl-own-understood">
   <div class="own-add__card">

@@ -45,7 +45,7 @@ def duration(seconds: int) -> str:
 
 def hours_minutes(minutes: int) -> str:
     h, m = divmod(minutes, 60)
-    return f"{h} h {m} min" if h else f"{m} min"
+    return " ".join([*([f"{h} h"] if h else []), *([f"{m} min"] if m or not h else [])])
 
 
 def tonnes(kg: float) -> str:

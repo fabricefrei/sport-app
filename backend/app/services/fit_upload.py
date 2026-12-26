@@ -54,7 +54,7 @@ def import_file(db: Session, user: User, data: bytes) -> dict[str, Any]:
     garmin_sync._save(garmin_sync.user_dir(user.id) / "uploads" / f"{digest}.fit", raw)
     seconds = metrics.get("duration_s") or 0
     metrics.update(garmin_sync.replace_health_copy(db, user, start, seconds))
-    planned = garmin_sync.claim_session(db, user, kind, start, garmin_sync.sport_for(sport))
+    planned = garmin_sync.claim_session(db, user, kind, start, garmin_sync.sport_for(sport), sport)
     act = Activity(user_id=user.id, kind=kind, title=planned.title if planned else TITLES.get(sport, "Workout"),
                    start=start, minutes=round(seconds / 60), distance_km=metrics.get("distance_km"),
                    metrics=metrics, source="fit", external_id=digest, matched_session_id=planned.id if planned else None)

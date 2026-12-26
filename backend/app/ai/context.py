@@ -33,6 +33,7 @@ ALLOWED: dict[str, Any] = {
     "weekly_set_targets": {"list": {"group": "str", "done": "int", "planned": "int", "min": "int", "max": "int",
                                     "focus": "bool"}},
     "recent_sessions": {"list": {"date": "str", "kind": "str", "title": "str", "minutes": "int",
+                                 "sport": "str", "intensity": "str",  # of one logged by hand on top of the plan
                                  "feel": "str", "volume_kg": "num"}},
     "recent_activities": {"list": {"date": "str", "kind": "str", "sport": "str", "minutes": "int",
                                    "distance_km": "num", "avg_hr": "num", "max_hr": "num", "avg_power_w": "num",

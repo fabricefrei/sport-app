@@ -19,9 +19,11 @@ const RANGE = /\b(\d{1,2})(?:[:.](\d\d))?\s*(?:-|–|to|bis)\s*(\d{1,2})[:.](\d\
 const CLOCK = /\b(\d{1,2})[:.](\d\d)\b(?:\s*(am|pm|uhr)\b)?|\b(\d{1,2})\s*(am|pm|uhr)\b|\b(?:at|um|ab)\s+(\d{1,2})\b(?!\s*(?:min|h\b|std|hour|stund|[.,]\d))/;
 const HOURS = /\b(\d{1,2}(?:[.,]\d+)?)\s*(?:h(?=\d)|(?:h|hours?|hrs?|std|stunden?)\b)\.?(?:\s*(\d{1,2})\s*(?:min\w*|m)?\b)?/;
 const MINUTES = /\b(\d{1,3})\s*(?:min(?:utes?|uten)?|')(?!\w)\.?/;
+// A whole day out, breaks left out; the window shows the hours, so it is easy to correct.
+const LONG = [[420, /\b(?:(?:all|whole|full)[ -]day|(?:den )?ganze[nr]? tag|ganztags|tagestour)\b/], [240, /\b(?:half (?:a )?day|(?:den )?halbe[nr]? tag|halbtags)\b/]];
 const AGO = [[2, /\b(?:the day before yesterday|vorgestern)\b/], [1, /\b(?:yesterday|gestern)\b/], [0, /\b(?:today|heute)\b/]];
 const DISTANCE = /\b(\d{1,3}(?:[.,]\d+)?)\s*(?:km|kilomet(?:er|re)s?)\b\.?/;
-const FILLER = /\b(?:on|at|for|about|and|in the|the|a|an|my|i|do|go|have|this|next|from|am|um|ab|und|für|etwa|ca|ich|im|der|die|das|diesen|nächsten|evening|morning|abends?|morgens?)\b/g;
+const FILLER = /\b(?:on|at|for|about|and|in the|the|a|an|my|i|do|go|have|this|next|last|from|am|um|ab|und|für|etwa|ca|ich|im|der|die|das|diesen|nächsten|letzte[nrs]?|evening|morning|abends?|morgens?)\b/g;
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -46,7 +48,10 @@ export function readActivity(text) {
   }
   const hours = minutes === null ? take(HOURS) : null;
   if (hours) minutes = Math.round(Number(hours[1].replace(',', '.')) * 60) + Number(hours[2] ?? 0);
-  else if (minutes === null) minutes = Number(take(MINUTES)?.[1] ?? 0) || (take(/\b(?:an hour|one hour|eine stunde)\b/) ? 60 : null);
+  else if (minutes === null) {
+    minutes = Number(take(MINUTES)?.[1] ?? 0) || (take(/\b(?:an hour|one hour|eine stunde)\b/) ? 60 : null);
+    minutes ??= LONG.find(([, pattern]) => take(pattern))?.[0] ?? null;
+  }
   const clock = time ? null : take(CLOCK);
   if (clock) {
     let hour = Number(clock[1] ?? clock[4] ?? clock[6]);

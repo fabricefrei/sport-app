@@ -327,7 +327,7 @@ def test_a_hike_last_week_and_a_run_that_was_planned(planned, monday):
 
 @pytest.mark.parametrize(("title", "kind", "sport"), [
     ("Langlauf", "endurance", "ski"), ("Laufen", "endurance", "run"), ("Velotour", "endurance", "ride"),
-    ("Yoga", "mobility", ""), ("Football", "other", ""), ("Krafttraining", "strength", "")])
+    ("Yoga", "mobility", "yoga"), ("Football", "other", "football"), ("Krafttraining", "strength", "gym"), ("Badetag", "other", "")])
 def test_what_it_was_is_read_from_its_name(title, kind, sport):
     from app.services.activities import kind_of
     assert kind_of(title) == (kind, sport)

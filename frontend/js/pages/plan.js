@@ -12,7 +12,8 @@ import { $, clone, fill } from '../utils/dom.js';
 import { formatDay, setupHint, startLink, weeksAfter } from '../utils/format.js';
 
 const FURTHEST = 26; // a program block is planned up front; the list reaches as far as weeks are planned
-const EARLIER = 4;
+const EARLIER = 4; // weeks back, and further ones (as far as something can be logged) when they hold something
+const EARLIEST = 9;
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
 export async function init(root, params = [], { first = false } = {}) {
@@ -54,7 +55,8 @@ export async function init(root, params = [], { first = false } = {}) {
   const loadEarlier = async () => {
     if (loaded) return;
     loaded = true;
-    const past = (await Promise.all(Array.from({ length: EARLIER }, (_, i) => api.getWeek(-(i + 1)).catch(() => null)))).filter(Boolean);
+    const past = (await Promise.all(Array.from({ length: EARLIEST }, (_, i) => api.getWeek(-(i + 1)).catch(() => null))))
+      .filter((w, i) => w && (i < EARLIER || hasLogged(w)));
     $(root, '[data-region="earlier"]').replaceChildren(...past.map((w) => weekRow(w).el));
   };
   earlier.addEventListener('toggle', () => { if (earlier.open) loadEarlier(); });
@@ -121,12 +123,14 @@ async function planWeek(button) {
   }
 }
 
+const hasLogged = (w) => w.days.some((d) => d.sessions.some((s) => s.logged));
+
 // One week as a row: title, count, seven circles; tapping it shows the week day by day.
 function weekRow(w) {
   const el = clone('tpl-week-row');
   const o = w.offset;
   const programWeek = programWeekOf(w);
-  const count = !w.planned ? (o === 1 ? 'Planned on Sunday evening' : 'Nothing planned')
+  const count = !w.planned && !hasLogged(w) ? (o === 1 ? 'Planned on Sunday evening' : 'Nothing planned')
     : o > 0 ? '' : `${w.count.done} of ${w.count.total}`;
   const last = programWeek && programWeek === w.block.weeks && o >= 0 ? 'last of the program' : o === 1 && w.count.total ? w.label : '';
   fill(el, { title: weekTitle(w), meta: [count, last].filter(Boolean).join(' · ') });
