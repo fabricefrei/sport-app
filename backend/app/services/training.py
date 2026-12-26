@@ -377,7 +377,8 @@ def set_feel(db: Session, user: User, slug: str, feel: str | None) -> dict[str, 
 
 
 def stop(db: Session, user: User, slug: str) -> None:
-    """Discard a running session: no sets, no result, swaps forgotten; it stays planned. A finished one is kept."""
+    """Discard a running session: no sets, no result, swaps forgotten; it stays planned. A finished one is kept, and one
+    that began empty (by_hand.train_now) goes for good: nobody had planned it."""
     s = find_session(db, user, slug)
     if s.status == "done":
         raise Conflict("Session already finished")
@@ -385,7 +386,10 @@ def stop(db: Session, user: User, slug: str) -> None:
     db.execute(delete(SessionResult).where(SessionResult.user_id == user.id, SessionResult.session_id == s.id))
     db.execute(delete(Activity).where(Activity.user_id == user.id, Activity.source == "manual",
                                       Activity.matched_session_id == s.id))
-    s.content = {k: v for k, v in s.content.items() if k != "swaps"}
+    if s.content.get("grows"):
+        db.delete(s)
+    else:
+        s.content = {k: v for k, v in s.content.items() if k != "swaps"}
     db.commit()
 
 

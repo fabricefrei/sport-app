@@ -29,6 +29,16 @@
     <select class="input input--compact session__gym-select" id="gym-select"></select>
   </div>
 
+  <!-- `#/session/new`: the clock runs, and the first exercise is still to come -->
+  <div class="empty session__empty" data-region="empty" hidden>
+    <span data-region="bird"></span>
+    <h2>What do you start with?</h2>
+    <button class="btn btn--primary btn--block" type="button" data-action="add-first">
+      <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+      Add exercise
+    </button>
+  </div>
+
   <ol class="session__list" data-region="exercises"></ol>
 
   <!-- The end of the list: what is needed once in a while -->

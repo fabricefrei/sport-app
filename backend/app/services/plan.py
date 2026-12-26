@@ -203,6 +203,8 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
             out["gym"] = gym.name
     out["summary"] = s.summary
     out["exercises"] = exercises
+    if s.content.get("grows"):
+        out["unplanned"] = True  # began empty: Stop takes it out of the week
     if by_hand.can_repeat(db, user, s):
         out["everyWeek"] = True  # changed by the user, and the program could take it over
     return out
