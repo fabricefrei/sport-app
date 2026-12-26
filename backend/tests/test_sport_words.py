@@ -14,14 +14,14 @@ JS = Path(__file__).resolve().parents[2] / "frontend" / "js"
 NAMES = {
     "Ballet": ("gymnastics", "dance"), "Ballett": ("gymnastics", "dance"), "Kinderballett": ("gymnastics", "dance"),
     "Ballroom": ("gymnastics", "dance"), "Tanzen gehen": ("gymnastics", "dance"), "Aerobik": ("gymnastics", "dance"),
-    "Volleyball": ("ball-volleyball", "volleyball"), "Fussball": ("ball-volleyball", "football"),
-    "Völkerball": ("ball-volleyball", "volleyball"), "Unihockey": ("ball-volleyball", "floorball"),
-    "Ice hockey": ("user", "floorball"), "Frisbee": ("user", "handball"), "Skipping": ("user", "skip"),
-    "Skiing": ("mountain", "downhill"), "Langlauf": ("mountain", "ski"), "Distanzlauf": ("run", "run"),
+    "Volleyball": ("ball-volleyball", "volleyball"), "Fussball": ("ball-football", "football"),
+    "Völkerball": ("ball-volleyball", "volleyball"), "Unihockey": ("play-football", "floorball"),
+    "Ice hockey": ("ice-skating", "floorball"), "Frisbee": ("disc-golf", "handball"), "Skipping": ("jump-rope", "skip"),
+    "Skiing": ("ski-jumping", "downhill"), "Langlauf": ("ski-jumping", "ski"), "Distanzlauf": ("run", "run"),
     "Lange Distanz": ("user", None), "Wettkampf": ("user", None), "Schwimmabend": ("swimming", "swim"),
     "Schwimmen gehen": ("swimming", "swim"), "Shuttle run": ("run", "run"), "Intervals": ("run", "run"),
     "mountain_biking": ("bike", "ride"), "Rennrad": ("bike", "ride"), "Bikram yoga": ("yoga", "yoga"),
-    "Alpine hike": ("mountain", "hike"), "Nordic walking": ("walk", "hike"), "Stairs": ("walk", "hike"),
+    "Alpine hike": ("trekking", "hike"), "Nordic walking": ("trekking", "hike"), "Stairs": ("walk", "hike"),
 }
 
 
@@ -38,10 +38,10 @@ def test_icon_and_picture_fit_the_name() -> None:
 
 
 def test_skipping_is_no_skiing() -> None:
-    assert activities.kind_of("Rope skipping") == ("other", "")
-    assert activities.kind_of("Gymnastics class") == ("other", "")
-    assert activities.kind_of("Skiing") == ("endurance", "ski")
-    assert activities.kind_of("Gym") == ("strength", "")
+    assert activities.kind_of("Rope skipping") == ("other", "jump_rope")
+    assert activities.kind_of("Gymnastics class") == ("other", "gymnastics")
+    assert activities.kind_of("Skiing") == ("other", "downhill")
+    assert activities.kind_of("Gym") == ("strength", "gym")
     assert garmin_sync.sport_for("rope_skipping") == ""
     assert garmin_sync.sport_for("mountain_biking") == garmin_sync.sport_for("e_bike_fitness") == "ride"
 
@@ -49,6 +49,6 @@ def test_skipping_is_no_skiing() -> None:
 def test_ballet_is_dancing_and_no_ball_sport() -> None:
     for name in ("Ballet", "Ballett", "dancing", "Tanzen", "Aerobik"):
         assert training_base.sport_of(name) == "dance"
-        assert activities.kind_of(name) == ("other", "")
+        assert activities.kind_of(name)[0] == "other"
     assert training_base.sport_of("Volleyball") == "team"
     assert training_base.sport_of("Lange Distanz") == "other"

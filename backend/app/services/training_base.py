@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Activity, PlannedSession, SetLog, User
-from app.services import clock, fmt, garmin_sync, recommendation
+from app.services import clock, fmt, garmin_sync, recommendation, sports
 from app.services import profile as profile_svc
 
 WEEKS = 8
@@ -30,8 +30,9 @@ OTHER = {"team": ("football", "soccer", "fussball", "fußball", "handball", "bas
 
 def sport_of(*texts: str) -> str:
     text = " ".join(texts).lower()
-    return next((sport for sport, words in OTHER.items() if any(w in text for w in words)), "") or next(
-        (s for t in texts if (s := garmin_sync.sport_for(t))), "") or "other"
+    group = next((sport for sport, words in OTHER.items() if any(w in text for w in words)), "")
+    known = next((s for t in texts if (s := sports.get(t))), None)  # chosen from the list: a ski day is no cross-country skiing
+    return group or (known["key"] if known else "") or next((s for t in texts if (s := garmin_sync.sport_for(t))), "") or "other"
 
 
 def _counted(a: Activity, planned: PlannedSession | None) -> int:
@@ -41,7 +42,8 @@ def _counted(a: Activity, planned: PlannedSession | None) -> int:
     steps = (planned.content or {}).get("steps") if planned is not None else None
     if steps:
         return min(recommendation.minutes([{"steps": steps}]), 2 * a.minutes)
-    return a.minutes * recommendation.PER_INTENSITY.get((a.metrics or {}).get("intensity"), 1)  # logged without a watch
+    # logged without a watch: a day of skiing counts the time on the slope, not the lifts
+    return round(a.minutes * sports.moving(a) * recommendation.PER_INTENSITY.get((a.metrics or {}).get("intensity"), 1))
 
 
 def _hard(a: Activity, planned: PlannedSession | None) -> bool:
@@ -81,7 +83,7 @@ def summary(db: Session, user: User) -> dict[str, Any]:
             s["longest"] = max(s["longest"], a.minutes)
         counted += _counted(a, planned)
         hard += _hard(a, planned)
-        if planned is None:
+        if planned is None or (planned.content or {}).get("logged"):
             seen[day.weekday()] = seen.get(day.weekday(), 0) + 1
     first = min([*gym_days, *(clock.local(a.start).date() for a in acts)], default=None)
     weeks = max(1, min(WEEKS, -(-((today - first).days + 1) // 7))) if first else 1

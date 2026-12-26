@@ -66,6 +66,7 @@ def recent_sessions(db: Session, user: User, days: int) -> list[dict[str, Any]]:
         .where(PlannedSession.user_id == user.id, PlannedSession.status == "done",
                PlannedSession.date > clock.today() - dt.timedelta(days=days)).order_by(PlannedSession.date.desc())).all()
     return [{"date": s.date.isoformat(), "kind": s.kind, "title": s.title, "minutes": s.minutes,
+             **({k: v for k, v in (("sport", s.sport), ("intensity", s.content.get("intensity"))) if v} if s.content.get("logged") else {}),
              "feel": (r.feel if r else "") or "", "volume_kg": (r.volume if r else 0) or 0} for s, r in rows]
 
 

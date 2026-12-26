@@ -122,11 +122,33 @@
 <!-- Trained without a watch: one line, read by plain rules -->
 <template id="tpl-hand-log">
   <input class="input own-add__text" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-label="What did you do?" placeholder="Hike yesterday, 3 h, easy" data-input="text">
+  <div class="own-add__chips" aria-label="Sport" role="group" data-region="sports"></div>
   <div class="row" role="radiogroup" aria-label="Which day" data-region="days"></div>
   <input class="input" type="date" aria-label="Another day" data-input="date" hidden>
-  <div data-region="understood" aria-live="polite"></div>
+  <div class="own-add__card" data-region="understood" hidden>
+    <div class="own-add__row" aria-live="polite">
+      <span class="kind kind--other" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
+      <span class="own-add__words"><strong data-field="title"></strong><small data-field="meta"></small></span>
+    </div>
+    <div class="own-add__ask">
+      <span>How long?</span>
+      <div data-region="length"></div>
+    </div>
+    <div class="own-add__ask">
+      <span>How hard?</span>
+      <div class="own-add__chips" role="radiogroup" aria-label="How hard" data-region="hard"></div>
+    </div>
+  </div>
   <button class="btn btn--primary btn--block" type="button" data-action="save" disabled>Save</button>
 </template>
+<template id="tpl-sport-chip"><button class="chip" type="button"><svg class="icon icon--sm" aria-hidden="true"><use href=""/></svg><span data-field="label"></span></button></template>
+
+<!-- Something logged by hand, opened from its row in a week (js/components/logged-workout.js) -->
+<template id="tpl-hand-logged">
+  <div data-region="share"></div>
+  <button class="btn btn--danger btn--block" type="button" data-action="delete">Delete</button>
+</template>
+<template id="tpl-hand-share"><div data-region="share"></div></template>
 
 <!-- Train now: a workout still open, another one of the program, or an empty session -->
 <template id="tpl-hand-train">

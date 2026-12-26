@@ -6,7 +6,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models import Activity, CoachMessage, Metric, OwnActivity, PlannedSession, SessionResult, SetLog, User
-from app.services import clock, fmt
+from app.services import clock, fmt, sports
 from app.services import profile as profile_svc
 from app.services.plan import NotFound
 
@@ -22,7 +22,7 @@ def detail_text(a: Activity) -> str:
         if m.get("avg_hr"):
             parts.append(f"HR {m['avg_hr']}")
         return " · ".join(parts)
-    parts = [f"{a.minutes} min"]
+    parts = [fmt.hours_minutes(a.minutes)]
     if m.get("sets"):
         parts.append(f"{m['sets']} sets")
     if m.get("volume_kg"):
@@ -98,11 +98,12 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
         rows: list[tuple[dt.date, dict[str, Any]]] = []
         for a in acts:
             day = clock.local(a.start).date()
+            s = sessions.get(a.matched_session_id) if a.matched_session_id else None
+            on_top = s is not None and bool((s.content or {}).get("logged"))  # done, but not from the plan
             item: dict[str, Any] = {"kind": a.kind, "title": a.title, "when": fmt.wd(day),
                                     "detail": detail_text(a), "source": source_text(a),
-                                    "matched": a.matched_session_id is not None, "id": a.id,
+                                    "matched": a.matched_session_id is not None and not on_top, "id": a.id,
                                     "sport": str(a.metrics.get("sport") or "")}
-            s = sessions.get(a.matched_session_id) if a.matched_session_id else None
             if s is not None and "steps" in s.content:
                 item["href"] = f"#/workout/{s.slug}"
             elif s is not None and s.kind == "strength" and s.id in logged:
@@ -115,9 +116,10 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
             day = start + dt.timedelta(days=i)
             if day >= clock.today():
                 break
+            known = [x for d, item in rows if d == day if (x := sports.get(item["sport"]) or sports.find(item["title"]))]
             recorded = {name.lower() for d, item in rows if d == day for name in (item["title"], sport_name(item["sport"]))}
             for o in planning.own_on(db, user, day):
-                if o["title"].lower() in recorded:
+                if o["title"].lower() in recorded or any(sports.alike(sports.find(o["title"]), x) for x in known):
                     continue
                 own_minutes += o["minutes"] or 0
                 rows.append((day, {"kind": "other", "title": o["title"], "when": fmt.wd(day),
@@ -131,46 +133,57 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
 
 
 LOG_DAYS = 60  # that far back something can be logged
-# The kind and sport of what the user wrote, by the start of a word (English, German); the first hit counts.
-WORDS = (("other", "", ("skip", "gymnast")),  # no skiing and no gym
-         ("endurance", "ski", ("ski", "cross-country", "langlauf")), ("strength", "", ("gym", "strength", "weights", "kraft")),
-         ("mobility", "", ("stretch", "yoga", "pilates", "mobility", "dehn")),
-         ("endurance", "run", ("run", "jog", "lauf")), ("endurance", "ride", ("ride", "cycl", "bik", "velo", "rad", "mountainbik")),
-         ("endurance", "swim", ("swim", "schwimm")), ("endurance", "row", ("row", "ruder")),
-         ("endurance", "walk", ("walk", "spazier")), ("endurance", "hike", ("hik", "wander")))
-
 
 def kind_of(title: str) -> tuple[str, str]:
-    """"Hike with friends" -> ("endurance", "hike"); a class or a team sport is "other"."""
-    words = title.lower().replace("/", " ").split()
-    return next(((kind, sport) for kind, sport, starts in WORDS if any(w.startswith(starts) for w in words)), ("other", ""))
+    """"Hike with friends" -> ("endurance", "hike"); a sport the app does not know is "other"."""
+    s = sports.find(title)
+    return (s["kind"], s["key"]) if s else ("other", "")
+
+
+def _begin(day: dt.date, time: str | None, minutes: int) -> dt.datetime:
+    """When it was: as said, else in the evening, a long one over the day. Never on the day before, and over by now
+    where that is possible."""
+    if time:
+        hour, minute = map(int, time.split(":"))
+    else:
+        hour, minute = divmod(18 * 60 if minutes <= 240 else max(0, 17 * 60 - minutes), 60)
+    return max(clock.at(day, 0), min(clock.at(day, hour, minute), clock.now() - dt.timedelta(minutes=minutes)))
 
 
 def log(db: Session, user: User, body: Any) -> dict[str, Any]:
-    """What was trained without a watch, also on a past day. An open session of that day it fits is done with it."""
+    """What was trained without a watch, also on a past day. An open session of that day it fits is done with it; anything
+    else is a workout of its own in that week, done, and counts like the others (owner, 2026-12-26): a session with the
+    marks `extra` (on top of the program) and `logged`."""
     from app.services import training  # late: it imports this module's neighbours
 
     today = clock.today()
     if not today - dt.timedelta(days=LOG_DAYS) <= body.date <= today:
         raise training.Conflict(f"Pick a day of the last {LOG_DAYS} days.")
     title = body.title.strip()
-    kind, sport = kind_of(title)
+    chosen = sports.get(body.sport)
+    kind, sport = (chosen["kind"], chosen["key"]) if chosen else kind_of(title)
     planned = None if kind in ("strength", "other") else next((s for s in db.scalars(select(PlannedSession).where(
         PlannedSession.user_id == user.id, PlannedSession.date == body.date, PlannedSession.kind == kind,
-        PlannedSession.status == "planned").order_by(PlannedSession.id)) if (s.sport or "") == sport), None)
+        PlannedSession.status == "planned").order_by(PlannedSession.id))
+        if kind == "mobility" or s.sport == sport), None)
     if planned is not None:
         training.workout_done(db, user, planned.slug, body.minutes, body.distanceKm, None, None)
         a = training._app_activity(db, user, planned)
         if a is not None:
-            return {"id": a.id, "message": f"Counts as “{planned.title}” in your plan."}
-    hour, minute = map(int, (body.time or "18:00").split(":"))
-    start = min(clock.at(body.date, hour, minute), clock.now() - dt.timedelta(minutes=body.minutes))
-    a = Activity(user_id=user.id, source="manual", kind=kind, title=title, start=start, minutes=body.minutes,
-                 distance_km=body.distanceKm, metrics={"duration_s": body.minutes * 60, "by_hand": True, "sport": sport,
-                                                       "intensity": body.intensity})
+            return {"id": a.id, "session": planned.slug, "message": f"Counts as “{planned.title}” in your plan."}
+    a = Activity(user_id=user.id, source="manual", kind=kind, title=title, start=_begin(body.date, body.time, body.minutes),
+                 minutes=body.minutes, distance_km=body.distanceKm, metrics={
+                     "duration_s": body.minutes * 60, "by_hand": True, "sport": sport, "intensity": body.intensity})
     db.add(a)
+    db.flush()
+    s = PlannedSession(user_id=user.id, slug=f"log-{a.id}", status="done", kind=kind, sport=sport, title=title, minutes=body.minutes,
+                       summary="", content={"extra": True, "logged": True, "intensity": body.intensity})
+    training._put_on(db, s, body.date)
+    db.add(s)
+    db.flush()
+    a.matched_session_id = s.id
     db.commit()
-    return {"id": a.id, "message": f"{title} saved under Activities."}
+    return {"id": a.id, "session": s.slug, "message": f"{title} is in your plan on {fmt.wd(body.date)} {fmt.day_month(body.date)}."}
 
 
 def remove(db: Session, user: User, activity_id: int) -> None:
@@ -194,7 +207,9 @@ def remove(db: Session, user: User, activity_id: int) -> None:
     garmin_sync.forget_recording(user, a)
     db.delete(a)
     db.flush()
-    if s is not None:
+    if s is not None and (s.content or {}).get("logged"):
+        db.delete(s)  # it was in the week only because it was done
+    elif s is not None:
         still = db.scalar(select(Activity.id).where(Activity.user_id == user.id, Activity.matched_session_id == s.id).limit(1)) \
             or db.scalar(select(SetLog.id).where(SetLog.user_id == user.id, SetLog.session_id == s.id).limit(1))
         if not still:

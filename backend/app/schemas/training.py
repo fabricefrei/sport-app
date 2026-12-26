@@ -250,5 +250,6 @@ class LogActivityIn(BaseModel):
     date: dt.date
     time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     minutes: int = Field(ge=5, le=1440)
+    sport: str | None = Field(default=None, max_length=32)  # a key of data/seed/sports.json; left out: read from the title
     distanceKm: float | None = Field(default=None, ge=0, le=1000)
     intensity: Literal["easy", "moderate", "hard"] = "moderate"
