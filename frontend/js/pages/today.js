@@ -45,9 +45,13 @@ export async function init(root, params = []) {
     next = day.sessions.filter((s) => s.detail && open(s)).sort(byKind)[0] ?? null;
     if (next) { nextDay = day; break; }
   }
+  // One that is running comes before everything: the card's button leads back to it.
+  const active = getActive();
+  const runningDay = active && week.days.find((d) => d.sessions.some((s) => s.id === active.id));
+  if (runningDay) { nextDay = runningDay; next = runningDay.sessions.find((s) => s.id === active.id); }
   const doneToday = week.days[todayAt].sessions.filter((s) => s.detail && s.status === 'done').sort(byKind)[0];
   // No training left today, but a class or a sport of the user's own: the card shows that, with nothing to start.
-  const own = nextDay?.today ? null : week.days[todayAt].sessions.find((s) => s.kind === 'other' && !s.detail && open(s));
+  const own = nextDay?.today || runningDay ? null : week.days[todayAt].sessions.find((s) => s.kind === 'other' && !s.detail && open(s));
   const shown = own ?? next ?? doneToday ?? null;
   const isWorkout = shown?.detail === 'workout';
   const detail = !shown?.detail ? null : isWorkout ? await api.getWorkout(shown.id) : await api.getSession(shown.id);
@@ -192,14 +196,13 @@ export async function init(root, params = []) {
   }
 
   // The "⋯" and holding the card down open the menu of what it shows, like holding a row does.
-  if (shown && !running && !startsLater && getActive()?.id !== shown.id) {
+  if (shown && !running && !startsLater && active?.id !== shown.id) {
     const iso = own ? week.days[todayAt].iso : nextDay?.iso;
     holdForMenu(card, shown, iso, { skip: 'a, button, summary, .fold__body' });
     menuButton($(root, '[data-action="menu"]'), shown, iso);
   }
 
   // A running session (gym or stretching) shows here as Resume, with its running time, instead of a floating bar.
-  const active = getActive();
   if (active) {
     start.hidden = false;
     look.hidden = true;

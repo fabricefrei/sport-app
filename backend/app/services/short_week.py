@@ -264,12 +264,13 @@ def place(db: Session, user: User, rows: list[Row], lost: list[Row], free: list[
     for r in waiting:
         if r["kind"] != "strength":
             continue
-        for x in sorted(r["content"]["exercises"], key=lambda x: -importance.RANK[rated.get(x["id"], "normal")]):
+        for x in sorted(r["content"].get("exercises", []), key=lambda x: -importance.RANK[rated.get(x["id"], "normal")]):
             one = {**r, "content": {"exercises": [x]}}
             if not _untrained(db, one, week):
                 continue
-            hosts = [i for i, h in enumerate(week) if h["kind"] == "strength" and h["date"] in own and fits(one, h["date"])
-                     and added.get(i, 0) < CARRIED_EXERCISES and used(h["date"]) + MINUTES_PER_EXERCISE <= limit(h["date"])]
+            hosts = [i for i, h in enumerate(week) if h["kind"] == "strength" and h["content"].get("exercises")
+                     and h["date"] in own and fits(one, h["date"]) and added.get(i, 0) < CARRIED_EXERCISES
+                     and used(h["date"]) + MINUTES_PER_EXERCISE <= limit(h["date"])]
             if not hosts:
                 continue
             i = min(hosts, key=lambda i: (added.get(i, 0), week[i]["date"]))

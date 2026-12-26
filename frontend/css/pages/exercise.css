@@ -14,6 +14,8 @@
   opacity: 0; pointer-events: none; transition: opacity 0.3s;
 }
 [data-show="muscles"] > .exercise__muscles { opacity: 1; }
+.exercise__stage .ek__credit { transition: opacity 0.3s; }
+.exercise__stage[data-show="muscles"] .ek__credit { opacity: 0; pointer-events: none; } /* the map is ours */
 .exercise__muscles { --muscle-primary: var(--video-primary); --muscle-secondary: var(--video-secondary); }
 .exercise__main { gap: var(--s-2); }
 .exercise__switch { display: flex; align-items: center; gap: var(--s-2); }

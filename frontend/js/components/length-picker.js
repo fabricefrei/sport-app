@@ -27,6 +27,7 @@ export function lengthPicker(box, { minutes = null, typed = 'input', onPick }) {
       if (picked !== OTHER) { onPick(picked); return; }
       write(m);
       hours.focus();
+      hours.select(); // typing replaces what stood there
       onPick(m);
     });
     // the keyboard stays, except for the chip that needs it itself

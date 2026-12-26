@@ -30,6 +30,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 svg { flex-shrink: 0; }
 
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* On a phone typing counts as a keyboard: after a window with a text field the button it came from had the ring. */
+@media (hover: none) and (pointer: coarse) {
+  :root :is(a, button, summary, [role="button"], [tabindex]):focus-visible { outline: none; }
+}
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden;

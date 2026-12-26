@@ -60,3 +60,9 @@ def test_history_lists_own_classes_on_days_already_past(demo):
     weeks = demo.get("/api/activities/weeks").json()
     titles = [it["title"] for it in weeks[0]["items"]]
     assert "Dance class" in titles and "Volleyball" in titles
+
+
+def test_days_off_work_with_a_gym_day_that_lists_no_exercises(demo):
+    next_week = [d["iso"] for d in demo.get("/api/plan/week?offset=1").json()["days"]]
+    r = demo.post("/api/plan/days-off", json={"first": next_week[0], "last": next_week[5], "allow": "nothing", "dry": True})
+    assert r.status_code == 200 and r.json()["changes"]

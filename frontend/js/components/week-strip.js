@@ -3,6 +3,7 @@
 // module only fills the weeks near the one in view and shows the day that is open below. "Today" leads back.
 import { api } from '../api.js';
 import { dayBlock, notesOf, onDay, renderCircles } from './week.js';
+import { unfold } from './unfold.js';
 import { $, clone, fill } from '../utils/dom.js';
 
 const FURTHEST = 26; // weeks, each way
@@ -79,15 +80,15 @@ export function weekStrip(strip, panel, given, openDay) {
   // The open weekday of the week in view. Moving on to another week keeps the weekday, so nothing folds away.
   const showDay = () => {
     [...strip.children].forEach(mark);
-    panel.hidden = open < 0;
-    if (open < 0) { panel.replaceChildren(); return; }
+    if (open < 0) { unfold(panel, false, () => panel.replaceChildren()); return; }
     const { week, failed } = weeks.get(at);
     const day = week.days[open];
     const real = onDay(day);
     const notes = notesOf(day);
     if (week.waiting) notes.push(failed ? 'No connection' : 'Loading …');
     else if (!real.length && !notes.length) notes.push(week.planned ? 'Rest day' : 'Nothing planned');
-    panel.replaceChildren(dayBlock(day, real, { notes, label: day.today ? `Today, ${day.day} ${day.date}` : `${day.day} ${at ? `${day.date} ${monthOf(plusDays(day.iso, 0))}` : day.date}` }));
+    const block = dayBlock(day, real, { notes, label: day.today ? `Today, ${day.day} ${day.date}` : `${day.day} ${at ? `${day.date} ${monthOf(plusDays(day.iso, 0))}` : day.date}` });
+    unfold(panel, true, () => panel.replaceChildren(block));
   };
 
   const put = (offset, week) => {

@@ -82,7 +82,7 @@ export async function init(root) {
       showToast(`${sport.name} deleted. What you did of it stays.`, { action: 'Undo', onAction: async () => {
         try { changed(await api.restoreSport(sport.key)); } catch (error) { showToast(error.message || 'Could not take it back.'); }
       } });
-    }, { question: 'Tap again to delete' });
+    }, { question: 'Tap again' });
   }
 
   function openForm(sport = null) {
