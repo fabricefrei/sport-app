@@ -1,7 +1,8 @@
 // Training that was not planned for today: a workout still open this week (it moves to today), another one of the
-// program (a copy on top of the plan), or an empty gym session to fill. Nothing starts before its own Start button.
+// program (a copy on top of the plan), or an empty gym session. That one runs at once (`#/session/new`) and is filled on
+// the way; nothing else starts before its own Start button.
 import { api } from '../api.js';
-import { entryFor, pickExercise, planBody } from './exercise-picker.js';
+import { getActive } from '../active-session.js';
 import { handSheet, rows } from './hand-sheet.js';
 import { showToast } from './toast.js';
 import { isOpen } from './week.js';
@@ -50,13 +51,11 @@ export async function openTrainNow(on = null) {
       run: (row) => go(row, async () => screen(await api.trainNow({ copy_of: s.id }))) })));
     $(root, '[data-region="open-title"]').hidden = !open.length;
     $(root, '[data-region="program-title"]').hidden = !more.length;
-    rows($(root, '[data-region="empty"]'), [{ icon: 'plus', label: 'Empty gym session', note: 'you pick the exercises', run: async () => {
+    rows($(root, '[data-region="empty"]'), [{ icon: 'plus', label: 'Empty gym session', note: 'starts now', run: () => {
+      const running = getActive();
+      if (running) { showToast(`“${running.title}” is running. Finish or stop it first.`); return; }
       sheet.close();
-      const row = await pickExercise({ isGym: true, taken: new Set() });
-      if (!row) return;
-      try {
-        location.hash = screen(await api.trainNow({ title: 'Gym session', exercises: planBody([entryFor(row)]) }));
-      } catch (error) { showToast(error.message || 'Could not add it.'); }
+      location.hash = '#/session/new';
     } }]);
   });
 }

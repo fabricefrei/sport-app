@@ -2,14 +2,15 @@ import { api } from '../api.js';
 import { state } from '../state.js';
 import { replaceWith } from '../router.js';
 import { startActive, saveTicked, clearActive, elapsed, getActive, resumeActive } from '../active-session.js';
+import { refresh } from '../components/hand-sheet.js';
 import { change, changesWaiting, dropSets, isOffline, waiting } from '../outbox.js';
-import { pickExercise, entryFor } from '../components/exercise-picker.js';
+import { pickExercise, entryFor, planBody } from '../components/exercise-picker.js';
 import { renderGymList } from '../components/gym-list.js';
 import { resumeRest, stopRest } from '../components/rest-timer.js';
 import { renderShare, shareInfo } from '../components/share-workout.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
-import { icon } from '../components/states.js';
+import { birdInto, icon } from '../components/states.js';
 import { buzz } from '../components/press.js';
 import { busy } from '../components/busy.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
@@ -21,6 +22,7 @@ let writes = Promise.resolve();
 const enqueue = (task) => { writes = writes.then(task, task); return writes; };
 
 export async function init(root, params) {
+  if (params[0] === 'new') { await beginEmpty(root); return; }
   const session = await api.getSession(params[0]).catch((error) => {
     // A new plan took its place: nothing to resume any more.
     if (error.status === 404 && getActive()?.id === params[0]) { clearActive(); dropSets(params[0]); }
@@ -123,9 +125,11 @@ export async function init(root, params) {
     clearActive();
     let undone = false;
     const discard = setTimeout(() => {
-      if (undone) return;
+      if (undone || getActive()?.id === session.id) return; // started again meanwhile
       dropSets(session.id);
-      enqueue(() => change('stop', { session: session.id })).catch(() => { /* nothing to discard */ });
+      enqueue(() => change('stop', { session: session.id }))
+        .then(() => { if (session.unplanned && /^#\/(today|plan)\b/.test(location.hash)) refresh(); }) // it is gone from the week
+        .catch(() => { /* nothing to discard */ });
     }, 6500);
     showToast('Session stopped. Nothing was recorded.', {
       action: 'Undo',
@@ -179,6 +183,36 @@ export async function init(root, params) {
     else if (await shareInfo(session.id)) window.dispatchEvent(new HashChangeEvent('hashchange')); // this page, finished: share it or not
     else location.hash = '#/today';
   }, { question: 'Finish early?', when: () => !finish.classList.contains('is-ready') });
+}
+
+// `#/session/new`: a gym session nobody planned. The clock runs at once; the session itself is made with its first
+// exercise and takes the clock along, so leaving before that leaves nothing behind.
+async function beginEmpty(root) {
+  const title = 'Gym session';
+  const startedAt = Date.now();
+  const isHere = () => root.isConnected && location.hash === '#/session/new';
+  fill(root, { title });
+  startTimer(root, { startedAt });
+  $(root, '[data-action="finish"]').hidden = true; // nothing to finish yet
+  $(root, '[data-region="empty"]').hidden = false;
+  await birdInto($(root, '[data-region="bird"]'));
+
+  const add = $(root, '[data-action="add-first"]');
+  add.addEventListener('click', async () => {
+    const row = await pickExercise({ isGym: true, taken: new Set() });
+    if (!row || !isHere()) return;
+    try {
+      await busy(add, async () => {
+        const { id } = await api.trainNow({ title, exercises: planBody([entryFor(row)]) });
+        if (!isHere()) { api.stopSession(id).catch(() => { /* it can be deleted from the plan */ }); return; } // left meanwhile
+        startActive({ id, title }, startedAt);
+        replaceWith(`#/session/${id}`);
+      });
+    } catch (error) {
+      showToast(isOffline(error) ? 'No connection. The clock keeps running, add it once you are online.' : error.message || 'Could not add it.');
+    }
+  });
+  $(root, '[data-action="stop"]').addEventListener('click', () => { location.hash = '#/today'; });
 }
 
 // A quiet line while sets wait on the phone; once they are sent it says so for a moment.
