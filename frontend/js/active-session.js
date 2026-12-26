@@ -8,10 +8,10 @@ export function getActive() {
   try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
 }
 
-export function startActive(session) {
+export function startActive(session, startedAt = Date.now()) {
   const current = getActive();
   if (current?.id === session.id) return current;
-  const active = { id: session.id, title: session.title, startedAt: Date.now() };
+  const active = { id: session.id, title: session.title, startedAt };
   localStorage.setItem(KEY, JSON.stringify(active));
   say();
   return active;

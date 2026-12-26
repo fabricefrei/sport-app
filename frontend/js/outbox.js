@@ -127,7 +127,7 @@ const KINDS = {
   stop: {
     key: (x) => `stop|${x.session}`,
     send: (x, signal) => api.stopSession(x.session, signal).catch((error) => { if (![404, 409].includes(error?.status)) throw error; }),
-    here: ({ session }) => changeCopy(logOf(session), () => ({ sets: [], swaps: {}, swapped: {} })).then(() => ({})),
+    here: stopHere,
   },
   // { kg, date }
   weight: { key: (x) => `weight|${x.date}`, send: (x, signal) => api.addBodyWeight({ kg: x.kg, date: x.date }, signal), here: weightHere },
@@ -243,6 +243,13 @@ async function swapHere({ session, exercise, name, row }) {
     ...log, swaps: { ...log.swaps, [exercise]: name },
     swapped: { ...log.swapped, [exercise]: { id: row?.id ?? null, name, load: row ? row.load ?? 'free' : 'free', seconds, weight: null } },
   }), { sets: [], swaps: {}, swapped: {} });
+  return {};
+}
+
+// One that began empty goes from the week too, as on the server.
+async function stopHere({ session }) {
+  await changeCopy(logOf(session), () => ({ sets: [], swaps: {}, swapped: {} }));
+  if ((await readCopy(`/sessions/${encodeURIComponent(session)}`))?.unplanned) await changeWeeks((days) => { removeItem(days, session); });
   return {};
 }
 

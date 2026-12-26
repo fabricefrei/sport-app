@@ -410,7 +410,8 @@ KEPT_KEYS = ("exercises", "steps", "notes")
 
 
 def train_now(db: Session, user: User, copy: str | None, title: str, exercises: list[Any]) -> dict[str, Any]:
-    """A session today that the plan does not have: a copy of a planned one, or a gym session from these exercises.
+    """A session today that the plan does not have: a copy of a planned one, or a gym session from these exercises (the
+    app starts it empty and sends the first one; until then nothing of it is here).
     Returns {"id", "detail"}: which screen opens it."""
     today = clock.today()
     if copy:
@@ -420,7 +421,8 @@ def train_now(db: Session, user: User, copy: str | None, title: str, exercises: 
                                   "gym_id": like.gym_id, "summary": ""}
     else:
         gym, _ = planning._missing_equipment(db, user)
-        content = {"exercises": [], "grows": True}  # its length follows its exercises (training.edit_session)
+        # its length follows its exercises (training.edit_session), and Stop takes it away (training.stop)
+        content = {"exercises": [], "grows": True}
         fields = {"kind": "strength", "sport": "", "title": title.strip() or "Gym session",
                   "minutes": 10, "gym_id": gym.id if gym else None, "summary": ""}
     s = PlannedSession(user_id=user.id, slug=_free_slug(db, user, today, fields["kind"]), status="planned", date=today,

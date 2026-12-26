@@ -16,7 +16,7 @@ const share = () => (exportSupport() === 'ready' ? api.getHealthExport() : null)
 // What each screen asks for first (the calls at the top of its init). A screen left out just asks when it opens.
 const NEEDS = {
   preview: session,
-  session: ([id]) => Promise.all([session([id]), api.getGyms()]),
+  session: ([id]) => id !== 'new' && Promise.all([session([id]), api.getGyms()]),
   done: ([id]) => Promise.all([session([id]), api.getSessionResult(id), api.getMe(), share()]),
   workout: ([id]) => Promise.all([api.getWorkout(id), share()]),
   exercise: ([id]) => Promise.all([api.getExerciseMedia(id), api.getExercise(id)]),

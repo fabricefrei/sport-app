@@ -60,6 +60,13 @@ class GymIn(BaseModel):
     note: str = Field(default="", max_length=300)
 
 
+class GymEditIn(BaseModel):
+    """What is left out stays as it is. `missing` is the whole list of what the gym does not have."""
+    name: str | None = Field(default=None, min_length=1, max_length=128)
+    note: str | None = Field(default=None, max_length=300)
+    missing: list[Annotated[str, Field(min_length=1, max_length=64)]] | None = Field(default=None, max_length=100)
+
+
 class PlanIn(BaseModel):
     week: Literal["this", "next"] = "this"
     note: str = Field(default="", max_length=500)  # anything the coach should know for this plan

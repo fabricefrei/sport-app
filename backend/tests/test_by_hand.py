@@ -306,9 +306,22 @@ def test_a_session_of_ones_own_also_without_any_plan(fresh, monday, monkeypatch)
     s = post(fresh, "/plan/train-now", title="Quick arms", exercises=[{"id": "bench-press", "sets": 3, "reps": 8}])
     view = fresh.get(f"/api/sessions/{s['id']}").json()
     assert view["title"] == "Quick arms" and view["exercises"][0]["sets"] == 3 and view["date"] == day(monday, 0)
+    assert view["unplanned"] is True
     post(fresh, "/plan/train-now", 422)
     post(fresh, "/plan/train-now", 409, exercises=[{"id": "no-such", "sets": 3, "reps": 8}])
     assert len(sessions(fresh)) == 1
+
+
+def test_one_that_began_empty_goes_when_it_is_stopped(planned, monday):
+    before = plan_of(planned)
+    s = post(planned, "/plan/train-now", title="Gym session", exercises=[{"id": "bench-press", "sets": 3, "reps": 8}])["id"]
+    post(planned, f"/sessions/{s}/sets", exercise="bench-press", set=1, weight=40, reps=8)
+    post(planned, f"/sessions/{s}/stop", 204)
+    assert plan_of(planned) == before
+    post(planned, f"/sessions/{s}/stop", 404)
+    legs = find(planned, "Legs")["id"]  # a planned one stays
+    post(planned, f"/sessions/{legs}/stop", 204)
+    assert plan_of(planned) == before
 
 
 # ---- without a watch ----------------------------------------------------------------------------------------------

@@ -95,6 +95,7 @@
 
 /* The end of the list */
 .session__end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-3); }
+.session__empty:not([hidden]) ~ .session__end { justify-content: center; }
 .session__gym { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .session__gym-select { width: auto; }
 .session__stop { background: color-mix(in srgb, var(--text) 7%, var(--bg)); }

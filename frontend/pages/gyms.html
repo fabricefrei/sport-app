@@ -27,32 +27,52 @@
     </div>
   </form>
 
-  <p class="card__meta" data-region="gyms-empty" hidden>No gym yet. Add the place where you train, so the app can remember what it does not have.</p>
+  <p class="card__meta" data-region="gyms-empty" hidden>No gym yet. Add the place where you train and tick what it has.</p>
   <section class="card folds" data-region="gyms"></section>
 </section>
 
-<!-- One gym: closed it says whether you train there or what is missing -->
+<!-- One gym: closed it says whether you train there and what is missing, open everything about it is changed in place -->
 <template id="tpl-gym">
   <details class="fold gym">
     <summary><span class="fold__title" data-field="name"></span><span class="fold__value" data-field="state"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
     <div class="fold__body">
       <p class="card__meta" data-field="note"></p>
-      <div class="stack" data-region="lacks">
-        <span class="field__label">Missing equipment</span>
-        <div class="row" data-region="missing"></div>
-      </div>
-      <p class="card__meta gym__full">Full equipment. Tap “We don’t have this” in a session and the item is listed here.</p>
-      <div class="row">
+      <div class="row" data-region="actions">
         <button class="btn btn--small" type="button" data-action="activate">Train here</button>
-        <button class="btn btn--small btn--danger" type="button" data-action="remove">Remove</button>
+        <button class="btn btn--small" type="button" data-action="edit">Change name</button>
       </div>
+      <form class="gym__edit" data-region="edit" hidden>
+        <label class="field"><span class="field__label">Name</span>
+          <input class="input" name="name" maxlength="128" autocomplete="off"></label>
+        <label class="field"><span class="field__label">Note <span class="field__hint">(optional)</span></span>
+          <input class="input" name="note" maxlength="200" autocomplete="off" placeholder="e.g. Near the office, busy after 18:00"></label>
+        <div class="row">
+          <button class="btn btn--primary" type="submit">Save</button>
+          <button class="btn" type="button" data-action="cancel-edit">Cancel</button>
+        </div>
+      </form>
+      <div class="gym__kit-head">
+        <h2 class="card__title">What it has</h2>
+        <button class="btn btn--small" type="button" data-action="all">Tick all</button>
+        <button class="btn btn--small" type="button" data-action="none">Untick all</button>
+      </div>
+      <div class="gym__groups" data-region="groups"></div>
+      <button class="btn btn--small btn--danger" type="button" data-action="remove">Remove gym</button>
     </div>
   </details>
 </template>
 
-<template id="tpl-missing">
-  <button class="chip gym__missing" type="button">
-    <span data-field="item"></span>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+<template id="tpl-kit-group">
+  <div class="gym__group" role="group">
+    <h3 class="field__label" data-field="title"></h3>
+    <div class="gym__items" data-region="items"></div>
+  </div>
+</template>
+
+<!-- One piece of equipment: ticked = the gym has it -->
+<template id="tpl-kit">
+  <button class="kit" type="button" role="checkbox">
+    <span class="kit__tick"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+    <span data-field="label"></span>
   </button>
 </template>

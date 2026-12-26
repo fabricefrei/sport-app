@@ -35,7 +35,7 @@ def display_status(s: PlannedSession, today: dt.date) -> str:
 def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
     """One week (offset 0 = this week) with its days, the user's own activities as fixed points, and what
     the screen needs to offer planning: is there a plan, is it older than the profile, is a job running."""
-    from app.services import coach_ai, planning, programs  # late: they import this module
+    from app.services import coach_ai, gyms, planning, programs  # late: they import this module
     from app.services.profile import days_off
 
     today = clock.today()
@@ -70,6 +70,7 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
                 **({"note": a["time"]} if a["time"] else {})})
         days.append(entry)
     profile = db.scalar(select(Profile).where(Profile.user_id == user.id))
+    lacks = gyms.lacking(db, user, sessions, today) if plan else []
     ends = start + dt.timedelta(days=6)
     # One count for every screen (Today's ring, Plan's week): everything planned, stretching and own activities
     # included; a moved session counts once, on the day it moved to.
@@ -79,8 +80,11 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
         "label": fmt.week_range(start), "offset": offset, "weekStart": start.isoformat(), "split": plan.split if plan else "",
         "splitWhy": plan.split_reason if plan else "", "days": days,
         "planned": plan is not None or len(sessions) > len(logged),
-        # the profile changed after this plan was made (only worth saying for a week that is not over)
-        "stale": bool(plan and profile and profile.changed_at and ends >= today and plan.updated_at < profile.changed_at),
+        # the profile changed after this plan was made (only worth saying for a week that is not over), or the gym lacks
+        # what an open session of it uses (`lacks`)
+        "stale": bool(plan and profile and profile.changed_at and ends >= today and plan.updated_at < profile.changed_at)
+                 or bool(lacks),
+        "lacks": lacks,
         "canPlan": ends >= today and coach_ai.ai_on(db, user) and planning.ready(db, user),
         "setupDone": planning.ready(db, user),
         "setupMissing": planning.missing(db, user),
@@ -215,6 +219,8 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
             out["gym"] = gym.name
     out["summary"] = s.summary
     out["exercises"] = exercises
+    if s.content.get("grows"):
+        out["unplanned"] = True  # began empty: Stop takes it out of the week
     if by_hand.can_repeat(db, user, s):
         out["everyWeek"] = True  # changed by the user, and the program could take it over
     return out
