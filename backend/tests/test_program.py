@@ -136,6 +136,15 @@ def test_the_whole_block_is_planned_up_front(fresh, use, monday):
     assert fresh.get("/api/plan/week?offset=6").json()["block"]["past"]  # it would repeat there
 
 
+def test_the_week_says_how_far_back_there_are_workouts(fresh, use, monday, monkeypatch):
+    assert fresh.get("/api/plan/week").json()["behind"] == 0  # nothing yet
+    make(fresh, use, monday)
+    assert fresh.get("/api/plan/week").json()["behind"] == 0
+    monkeypatch.setattr(clock, "today", lambda: monday + dt.timedelta(weeks=2, days=3))
+    assert fresh.get("/api/plan/week").json()["behind"] == 2
+    assert fresh.get("/api/plan/week?offset=-1").json()["behind"] == 2  # the same from every week
+
+
 def test_later_weeks_take_the_logged_weight_and_the_coachs_target(fresh, use, monday):
     make(fresh, use, monday)
     first = next(s for s in sessions(fresh) if s["title"] == "Full body A")

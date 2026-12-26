@@ -100,9 +100,10 @@ export function asOfToday(week, offset, now = new Date()) {
       }),
     };
   });
+  const since = Math.max(0, week.offset - offset); // weeks that have passed since the answer
   return {
     ...week, days, offset, count: countOf(days),
-    ahead: Math.max(0, (week.ahead ?? 0) - (offset - week.offset < 0 ? week.offset - offset : 0)),
+    ahead: Math.max(0, (week.ahead ?? 0) - since), behind: (week.behind ?? 0) + since,
     job: week.job?.status === 'running' ? null : week.job, // it has ended long ago
   };
 }

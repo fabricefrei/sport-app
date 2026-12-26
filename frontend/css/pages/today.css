@@ -5,8 +5,26 @@
 .focus__week { padding: var(--s-2) 0 var(--s-1); gap: 0; background: none; border: 0; box-shadow: none; }
 /* The day that is open below */
 .focus__week .timeline__circle-btn[aria-pressed="true"] { background: var(--surface); }
-.focus__week-head { display: flex; justify-content: space-between; gap: var(--s-3); padding: 0 var(--s-1); font-size: var(--fs-sm); }
-.focus__week-head span { color: var(--muted); }
+/* The weeks side by side, edge to edge (components/week-strip.js): the browser scrolls and stops at one week each, so
+   nothing of it waits for a script. The room above and below is for today's ring and the small counts. */
+.week-strip {
+  --edge: var(--s-4);
+  list-style: none; display: flex; margin: calc(-1 * var(--s-2)) calc(-1 * var(--edge)); padding: 0;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.week-strip::-webkit-scrollbar { display: none; }
+.week-strip__week { flex: 0 0 100%; min-width: 0; padding: var(--s-2) var(--edge); scroll-snap-align: start; scroll-snap-stop: always; contain: layout paint; }
+.week-strip__head { position: relative; display: flex; align-items: baseline; gap: var(--s-2); padding: 0 var(--s-1); font-size: var(--fs-sm); white-space: nowrap; }
+.week-strip__head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-variant-numeric: tabular-nums; }
+.week-strip__week.is-now .week-strip__head { justify-content: space-between; }
+.week-strip__week.is-waiting .timeline__circle { opacity: 0.4; }
+/* As flat as the line it stands in, so every week is equally high; the finger has more room around it. */
+.week-strip__today {
+  position: relative; margin: -4px 0 -4px auto; padding: 4px 12px; border: 0; border-radius: 999px;
+  background: var(--soft); color: var(--accent-strong); font: inherit; font-weight: 600; cursor: pointer;
+}
+.week-strip__today::after { content: ""; position: absolute; inset: -9px -12px; }
+.is-now .week-strip__today { display: none; }
 .focus__week .timeline__circles { margin-top: var(--s-1); }
 .focus__week-note { color: var(--warn); font-size: var(--fs-sm); padding: 0 var(--s-1); }
 .focus__day:empty { display: none; }
