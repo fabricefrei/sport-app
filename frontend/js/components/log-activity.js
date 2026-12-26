@@ -12,16 +12,18 @@ import { readActivity } from '../utils/activity-text.js';
 import { $, clone, fill } from '../utils/dom.js';
 import { formatDay, formatDuration } from '../utils/format.js';
 import { setIcon } from '../utils/kind-icon.js';
-import { SPORTS } from '../utils/sports-list.js';
-import { COMMON, findSport, suggestSports } from '../utils/sports.js';
+import { loadPartial } from '../utils/partials.js';
+import { allSports, commonSports, findSport, suggestSports } from '../utils/sports.js';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const HARD = [['Easy', 'easy'], ['Moderate', 'moderate'], ['Hard', 'hard']];
 const FIRST = 8; // sports shown before anything is typed
 const back = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return isoDay(d); };
 
-export async function openLogActivity(on = null) {
+// on: the window that is open already; sport: its name, when it is known from the start.
+export async function openLogActivity(on = null, sport = '') {
   let date = back(0);
+  await loadPartial('add-activity'); // the card that says what was understood
   const sheet = await handSheet({ name: 'What did you do?', template: 'log', on }, (root) => {
     const input = $(root, '[data-input="text"]');
     const other = $(root, '[data-input="date"]');
@@ -71,8 +73,8 @@ export async function openLogActivity(on = null) {
     };
     const sports = () => {
       const found = findSport(read.title);
-      const list = all ? SPORTS.map((sport) => ({ sport, label: sport.name })) : read.title ? suggestSports(read.title)
-        : COMMON.slice(0, FIRST).map((sport) => ({ sport, label: sport.name }));
+      const list = all ? allSports().map((sport) => ({ sport, label: sport.name })) : read.title ? suggestSports(read.title)
+        : commonSports().slice(0, FIRST).map((sport) => ({ sport, label: sport.name }));
       const settled = !all && list.length === 1 && list[0].sport === found;
       chips.replaceChildren(...(settled ? [] : list).map((item) => {
         const chip = fill(clone('tpl-sport-chip'), { label: item.label });
@@ -121,7 +123,8 @@ export async function openLogActivity(on = null) {
     root.addEventListener('mousedown', (event) => { if (event.target.closest('.chip')) event.preventDefault(); });
     days();
     hardness();
-    sports();
+    input.value = sport;
+    if (sport) readLine(); else sports();
   });
 }
 

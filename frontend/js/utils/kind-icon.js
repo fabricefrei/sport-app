@@ -20,6 +20,8 @@ const KINDS = { strength: 'barbell', endurance: 'heart-rate-monitor', mobility: 
 const iconOf = (text) => (sportByKey(text) ?? findSport(text))?.icon ?? OWN.find(([words]) => words.test(text))?.[1] ?? ICONS[sportOf(text)];
 
 export function iconName({ kind, sport = '', title = '' } = {}) {
+  const known = sportByKey(sport);
+  if (known?.group === 'Yours') return known.icon; // picked by the user
   if (kind === 'strength' || kind === 'mobility') return KINDS[kind];
   return iconOf(sport) ?? iconOf(title) ?? KINDS[kind] ?? 'dots';
 }

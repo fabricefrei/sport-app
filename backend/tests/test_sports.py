@@ -196,3 +196,72 @@ def test_the_migration_puts_older_ones_into_their_week(client, user):  # noqa: F
     with get_engine().begin() as conn, Operations.context(MigrationContext.configure(conn)):
         m.downgrade()
     assert day_of(client, clock.local(start).date(), offset)[1] == []
+
+
+# ---- a sport of one's own ------------------------------------------------------------------------------------------
+LASER = {"name": "Lasertag", "kind": "other", "effort": "hard", "icon": "target"}
+
+
+def test_an_own_sport_is_known_everywhere(client, user):  # noqa: F811
+    from app.db import SessionLocal
+    from app.models import User
+    from app.services import coach
+    weigh(user)
+    view = client.post("/api/sports", json=LASER).json()
+    assert view["own"] == [LASER | {"key": "own-lasertag"}] and view["kcal"]["own-lasertag"] == 480 and view["kg"] == 80
+    assert view["kcal"]["snowboard"] < view["kcal"]["football"]
+    date = (clock.today() - dt.timedelta(days=2)).isoformat()
+    log(client, "Lasertag with Tom", date, minutes=60)
+    [w] = workouts(client)
+    assert w["kcal"] == 480
+    week, there = day_of(client, dt.date.fromisoformat(date), (clock.monday(dt.date.fromisoformat(date)) - clock.monday(clock.today())).days // 7)
+    assert there[0]["sport"] == "own-lasertag" and there[0]["title"] == "Lasertag with Tom"
+    with SessionLocal() as db:
+        u = db.get(User, user)
+        assert coach.recent_sessions(db, u, 14)[0]["sport"] == "lasertag"
+        assert training_base.summary(db, u)["sports"][0]["sport"] == "lasertag"
+    # changed or deleted later, what was done stays what it was
+    assert client.put("/api/sports/own-lasertag", json=LASER | {"name": "Laser", "effort": "light"}).status_code == 200
+    assert workouts(client)[0]["kcal"] == 480
+    assert client.delete("/api/sports/own-lasertag").json()["own"][0]["hidden"] is True
+    assert workouts(client)[0]["kcal"] == 480
+    log(client, "Laser", date, minutes=60)
+    assert sorted(w["kcal"] for w in workouts(client)) == [240, 480]  # unknown again: a guess
+    assert "hidden" not in client.post("/api/sports/own-lasertag/restore").json()["own"][0]
+
+
+def test_what_an_own_sport_may_not_be(client, user):  # noqa: F811
+    for name in ("Snowboard", "fussball", "  ", "x"):
+        assert client.post("/api/sports", json=LASER | {"name": name}).status_code == 422, name
+    assert client.post("/api/sports", json=LASER).status_code == 201
+    assert client.post("/api/sports", json=LASER | {"name": "laser-tag"}).status_code == 201
+    again = client.post("/api/sports", json=LASER | {"name": "LASERTAG"})
+    assert again.status_code == 422 and "already" in again.json()["detail"]
+    assert client.put("/api/sports/own-nothing", json=LASER | {"name": "Parkour"}).status_code == 404
+    assert client.delete("/api/sports/own-nothing").status_code == 404
+    client.delete("/api/sports/own-lasertag")
+    keys = [s["key"] for s in client.post("/api/sports", json=LASER).json()["own"]]
+    assert keys == ["own-lasertag", "own-laser-tag", "own-lasertag-2"]
+    assert client.post("/api/sports/own-lasertag/restore").status_code == 422  # the name is taken by now
+
+
+def test_only_its_owner_sees_it(client, user, make_user):  # noqa: F811
+    client.post("/api/sports", json=LASER)
+    name, password = make_user("berta", "berta-pw-1", "Berta")
+    client.post("/api/auth/login", json={"username": name, "password": password})
+    assert client.get("/api/sports").json()["own"] == []
+    log(client, "Lasertag", clock.today().isoformat(), minutes=60)
+    assert client.get("/api/plan/week").json()["days"][clock.today().weekday()]["sessions"][0].get("sport", "") == ""
+
+
+def test_a_recording_without_a_sport_takes_the_own_one(client, user, garmin):  # noqa: F811
+    from app.db import SessionLocal
+    from app.models import User
+    from app.services import garmin_sync
+    client.post("/api/sports", json=LASER)
+    log(client, "Lasertag", clock.local(START).date().isoformat(), minutes=60)
+    with SessionLocal() as db:
+        garmin_sync.sync(db, db.get(User, user), FakeGarmin([item(type_key="tennis_v2")]))
+        assert len(db.scalars(select(Activity)).all()) == 2
+        garmin_sync.sync(db, db.get(User, user), FakeGarmin([item(gid=222, type_key="other")]))
+        assert [a.source for a in db.scalars(select(Activity).where(Activity.matched_session_id.is_not(None)))] == ["garmin"]

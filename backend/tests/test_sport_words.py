@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from app.services import activities, garmin_sync, training_base
+from app.services import garmin_sync, sports, training_base
 
 JS = Path(__file__).resolve().parents[2] / "frontend" / "js"
 # name: (icon, movement of the picture); None = no sport the picture knows
@@ -37,11 +37,16 @@ def test_icon_and_picture_fit_the_name() -> None:
     assert {name: tuple(found) for name, found in json.loads(done.stdout)} == NAMES
 
 
+def kind_of(name: str) -> tuple[str, str]:
+    s = sports.find(name)
+    return s["kind"], s["key"]
+
+
 def test_skipping_is_no_skiing() -> None:
-    assert activities.kind_of("Rope skipping") == ("other", "jump_rope")
-    assert activities.kind_of("Gymnastics class") == ("other", "gymnastics")
-    assert activities.kind_of("Skiing") == ("other", "downhill")
-    assert activities.kind_of("Gym") == ("strength", "gym")
+    assert kind_of("Rope skipping") == ("other", "jump_rope")
+    assert kind_of("Gymnastics class") == ("other", "gymnastics")
+    assert kind_of("Skiing") == ("other", "downhill")
+    assert kind_of("Gym") == ("strength", "gym")
     assert garmin_sync.sport_for("rope_skipping") == ""
     assert garmin_sync.sport_for("mountain_biking") == garmin_sync.sport_for("e_bike_fitness") == "ride"
 
@@ -49,6 +54,6 @@ def test_skipping_is_no_skiing() -> None:
 def test_ballet_is_dancing_and_no_ball_sport() -> None:
     for name in ("Ballet", "Ballett", "dancing", "Tanzen", "Aerobik"):
         assert training_base.sport_of(name) == "dance"
-        assert activities.kind_of(name)[0] == "other"
+        assert kind_of(name)[0] == "other"
     assert training_base.sport_of("Volleyball") == "team"
     assert training_base.sport_of("Lange Distanz") == "other"

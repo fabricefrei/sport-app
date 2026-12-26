@@ -60,7 +60,7 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
                              | ({"movedTo": fmt.wd(m.date)} if (m := _moved_to(s, sessions)) else {})
                              for s in sessions if s.date == day]
         stored = [s.title.lower() for s in sessions if s.date == day]
-        done = [sports.get(s.sport) or sports.find(s.title) for s in sessions if s.date == day and s.id in logged]
+        done = [sports.known(s.sport, s.title) for s in sessions if s.date == day and s.id in logged]
         for a in planning.own_on(db, user, day):  # fixed points: shown in every week, never stored or moved
             if any(t.startswith(a["title"].lower()) for t in stored) or any(sports.alike(sports.find(a["title"]), d) for d in done):
                 continue

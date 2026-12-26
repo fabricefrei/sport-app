@@ -19,6 +19,7 @@ import { initAppVersion } from './app-version.js';
 import { initAppUpdate } from './components/app-update.js';
 import { initPageMotion } from './components/page-motion.js';
 import { loadIcons } from './utils/icons.js';
+import { setOwnSports } from './utils/sports.js';
 
 loadTheme();
 const icons = loadIcons();
@@ -47,6 +48,8 @@ askForStart();
 const known = await lastKnown('/ai/settings');
 const asked = api.getAiSettings().then(({ mode }) => mode, () => null); // no answer: shown on the next screen
 setAiMode(known?.mode ?? await asked ?? state.aiMode);
+const sports = await lastKnown('/sports');
+setOwnSports(sports?.own ?? []);
 await icons;
 initOfflineNote();
 startRouter();
@@ -55,6 +58,11 @@ asked.then((mode) => {
   setAiMode(mode);
   window.dispatchEvent(new Event('sport:refresh'));
 });
+api.getSports().then(({ own }) => {
+  if (JSON.stringify(own) === JSON.stringify(sports?.own ?? [])) return;
+  setOwnSports(own); // added on another phone
+  window.dispatchEvent(new Event('sport:refresh'));
+}, () => {}); // no answer: those the phone knows
 initKeepReady();
 initHealthSync();
 initHealthExport();

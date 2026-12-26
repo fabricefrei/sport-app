@@ -36,7 +36,7 @@ def source_text(a: Activity) -> str:
 
 def sport_name(key: str) -> str:
     """"beach_volleyball" -> "Beach volleyball"."""
-    return key.replace("_", " ").strip().capitalize()
+    return sports.label(key).capitalize()
 
 
 SUGGEST_WEEKS = 8  # how far back a habit is looked for
@@ -116,7 +116,7 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
             day = start + dt.timedelta(days=i)
             if day >= clock.today():
                 break
-            known = [x for d, item in rows if d == day if (x := sports.get(item["sport"]) or sports.find(item["title"]))]
+            known = [x for d, item in rows if d == day if (x := sports.known(item["sport"], item["title"]))]
             recorded = {name.lower() for d, item in rows if d == day for name in (item["title"], sport_name(item["sport"]))}
             for o in planning.own_on(db, user, day):
                 if o["title"].lower() in recorded or any(sports.alike(sports.find(o["title"]), x) for x in known):
@@ -133,11 +133,6 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
 
 
 LOG_DAYS = 60  # that far back something can be logged
-
-def kind_of(title: str) -> tuple[str, str]:
-    """"Hike with friends" -> ("endurance", "hike"); a sport the app does not know is "other"."""
-    s = sports.find(title)
-    return (s["kind"], s["key"]) if s else ("other", "")
 
 
 def _begin(day: dt.date, time: str | None, minutes: int) -> dt.datetime:
@@ -160,8 +155,8 @@ def log(db: Session, user: User, body: Any) -> dict[str, Any]:
     if not today - dt.timedelta(days=LOG_DAYS) <= body.date <= today:
         raise training.Conflict(f"Pick a day of the last {LOG_DAYS} days.")
     title = body.title.strip()
-    chosen = sports.get(body.sport)
-    kind, sport = (chosen["kind"], chosen["key"]) if chosen else kind_of(title)
+    what = sports.chosen(user, body.sport, title)
+    kind, sport = (what["kind"], what["key"]) if what else ("other", "")
     planned = None if kind in ("strength", "other") else next((s for s in db.scalars(select(PlannedSession).where(
         PlannedSession.user_id == user.id, PlannedSession.date == body.date, PlannedSession.kind == kind,
         PlannedSession.status == "planned").order_by(PlannedSession.id))
@@ -173,7 +168,8 @@ def log(db: Session, user: User, body: Any) -> dict[str, Any]:
             return {"id": a.id, "session": planned.slug, "message": f"Counts as “{planned.title}” in your plan."}
     a = Activity(user_id=user.id, source="manual", kind=kind, title=title, start=_begin(body.date, body.time, body.minutes),
                  minutes=body.minutes, distance_km=body.distanceKm, metrics={
-                     "duration_s": body.minutes * 60, "by_hand": True, "sport": sport, "intensity": body.intensity})
+                     "duration_s": body.minutes * 60, "by_hand": True, "sport": sport, "intensity": body.intensity,
+                     **({"own_sport": what} if what and sport.startswith(sports.OWN) else {})})
     db.add(a)
     db.flush()
     s = PlannedSession(user_id=user.id, slug=f"log-{a.id}", status="done", kind=kind, sport=sport, title=title, minutes=body.minutes,

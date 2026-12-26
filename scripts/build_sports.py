@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "frontend" / "js" / "utils" / "sports-list.js"
-FIELDS = ("key", "name", "de", "group", "kind", "icon", "common", "words")
+FIELDS = ("key", "name", "de", "group", "kind", "icon", "part", "common", "words")
 
 
 def text() -> str:

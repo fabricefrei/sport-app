@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Exercise, PlannedSession, SessionResult, User
-from app.services import clock, fmt
+from app.services import clock, fmt, sports
 from app.services import plan as plan_svc
 
 DAYS = 14
@@ -73,7 +73,7 @@ def _open(s: PlannedSession, library: dict[str, Exercise]) -> dict[str, Any]:
     look = {"kind": s.kind, "sport": s.sport or "", "title": s.title, "exercises": exercises}
     if s.kind in ("endurance", "other"):  # looked at, not started: the clock runs on the watch
         href = f"#/workout/{s.slug}"
-        what, button, quick = (s.sport or "").capitalize(), "Open workout", "Open"
+        what, button, quick = sports.label(s.sport or "").capitalize(), "Open workout", "Open"
         start = href
     else:
         n = len(exercises)

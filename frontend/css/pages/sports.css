@@ -1,0 +1,16 @@
+.sports { max-width: 760px; }
+.sports__card { padding-inline: 0; }
+.sports__title { padding: 0 var(--card-pad); font-size: var(--fs-lg); }
+.sports__none { padding: 0 var(--card-pad); }
+.sports .list > li + li { border-top: 1px solid var(--line); }
+.sports__row {
+  display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 60px; padding: var(--s-2) var(--card-pad);
+  background: none; border: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer;
+}
+.sports__row:active { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.sports__kcal { flex: none; color: var(--muted); font-size: var(--fs-sm); }
+.sports__own { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.sports [hidden], .sports__own[hidden], .sheet .field[hidden] { display: none; }
+.sports__icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: var(--s-2); }
+.sports__icon { display: grid; place-items: center; min-height: 44px; border: 0; border-radius: var(--radius-inner); background: var(--btn-soft); color: var(--text); cursor: pointer; }
+.sports__icon.is-selected { background: var(--accent); color: var(--on-accent); }
