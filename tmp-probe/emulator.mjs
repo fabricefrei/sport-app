@@ -33,10 +33,10 @@ async function js(code) {
 }
 let dpr = 1; let top = 0;
 const X = (v) => Math.round(v * dpr); const Y = (v) => Math.round(v * dpr + top);
-function shot(name) { try { execSync('adb exec-out screencap -p > /tmp/x.png; ffmpeg -v error -y -i /tmp/x.png -vf scale=360:-1 -q:v 5 /tmp/x.jpg'); log(`IMG ${name.replace(/\W+/g, '-')} ${readFileSync('/tmp/x.jpg').toString('base64')}`); } catch { log('no shot'); } }
+function shot(name) { try { execSync('adb exec-out screencap -p > /tmp/x.png; ffmpeg -v error -y -i /tmp/x.png -vf scale=360:-1:flags=lanczos -q:v 5 /tmp/x.jpg'); log(`IMG ${name.replace(/\W+/g, '-')} ${readFileSync('/tmp/x.jpg').toString('base64')}`); } catch { log('no shot'); } }
 
 async function prepare() {
-  sh('wm size 1008x2244'); sh('wm density 400');
+  sh('wm size 504x1122'); sh('wm density 200');
   sh('settings put secure show_ime_with_hard_keyboard 1'); sh('settings put global hide_error_dialogs 1'); sh('settings put secure stylus_handwriting_enabled 0');
   sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural');
   log('install', adb('install', '-r', '/tmp/app.apk').trim());
@@ -51,8 +51,8 @@ async function prepare() {
   await connect();
   await js("(await import('/js/state.js')).setTheme('flock')"); await wait(3000);
   let touch = null;
-  for (let n = 0; n < 8 && !touch; n += 1) { await js("if(!window.hears){window.hears=1;addEventListener('touchstart',(e)=>{window.lastTouch=[e.touches[0].clientX,e.touches[0].clientY]},{capture:true,passive:true})}"); sh('input tap 500 330'); await wait(1200); touch = await js('return window.lastTouch ?? null'); }
-  dpr = await js('return devicePixelRatio'); top = Math.round(330 - touch[1] * dpr);
+  for (let n = 0; n < 8 && !touch; n += 1) { await js("if(!window.hears){window.hears=1;addEventListener('touchstart',(e)=>{window.lastTouch=[e.touches[0].clientX,e.touches[0].clientY]},{capture:true,passive:true})}"); sh('input tap 250 165'); await wait(1200); touch = await js('return window.lastTouch ?? null'); }
+  dpr = await js('return devicePixelRatio'); top = Math.round(165 - touch[1] * dpr);
   log('dpr', dpr, 'page from', top, await js('return [innerWidth,innerHeight].join("x")'), (sh('dumpsys webviewupdate').match(/Current WebView package.*/) ?? [''])[0]);
   shot(`start-${names}`);
 }
@@ -65,7 +65,7 @@ const d = { js, wait, missing: [],
   tapFast: async (sel) => d.tap(sel),
   doubleTap: async (sel) => { const a = await d.at(sel); if (a) input(`input tap ${X(a[0])} ${Y(a[1])} & sleep 0.12; input tap ${X(a[0])} ${Y(a[1])}; wait`); },
   swipe: async (x1, y1, x2, y2, ms) => input(`input swipe ${X(x1)} ${Y(y1)} ${X(x2)} ${Y(y2)} ${ms}`),
-  back: async () => input('input swipe 2 1300 420 1300 120'),
+  back: async () => input('input swipe 1 650 210 650 120'),
   type: async (t) => { for (const w of t.split(/( )/)) input(w === ' ' ? 'input keyevent 62' : `input text '${w}'`); },
   hideKeyboard: async () => input('input keyevent 111'),
   ime: async () => /mInputShown=true/.test(sh('dumpsys input_method')),
@@ -90,15 +90,9 @@ async function revive() {
 for (let n = 0; n < 4; n += 1) { try { if (!alive()) await revive(); await prepare(); break; } catch (e) { log('start failed', String(e).slice(0, 300)); shot('start-failed'); } }
 // How slow the machine itself is: one plain box gliding over an empty layer
 log('calibration', await js("const b=document.createElement('div');b.style.cssText='position:fixed;inset:0;background:#fff;z-index:99';b.innerHTML='<i style=\"position:absolute;width:300px;height:300px;background:#888\"></i>';document.body.append(b);const a=b.firstChild.animate([{transform:'none'},{transform:'translateY(400px)'}],{duration:1500});const f=[];let on=1;const t=(x)=>{f.push(x);on&&requestAnimationFrame(t)};requestAnimationFrame(t);await a.finished;on=0;b.remove();const s=f.slice(1).map((x,i)=>x-f[i]);return `frames ${s.length} late ${s.filter(x=>x>34).length} worst ${Math.round(Math.max(...s))}`"));
-const todo = names.split(',');
-for (const g of todo) {
-  for (let n = 0; n < 3; n += 1) {
-    try { await play(d, [g], log, only); } catch (e) { log('group stopped', g, String(e).slice(0, 200)); }
-    if (alive() && (await js('return 1')) === 1) break;
-    if (!alive()) await revive();
-    try { await prepare(); } catch (e) { log('no way back', String(e).slice(0, 200)); }
-  }
-}
+d.gone = async () => !alive() || (await js('return 1')) !== 1;
+d.revive = async () => { for (let n = 0; n < 3; n += 1) { try { if (!alive()) await revive(); await prepare(); return; } catch (x) { log('no way back', String(x).slice(0, 200)); } } };
+await play(d, names.split(','), log, only);
 log('page errors at the end', JSON.stringify(await js('return window.__p?.errors')));
 const crash = adb('logcat', '-d', '-b', 'crash'); if (crash.includes(PKG)) log('CRASH', crash.slice(0, 1500));
 log('ALL DONE'); process.exit(0);

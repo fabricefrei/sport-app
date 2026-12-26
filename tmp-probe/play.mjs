@@ -1,8 +1,18 @@
 import { groups, clean } from './scenes.mjs';
 const list = (s) => Object.entries(s).map(([k, v]) => `${k}[${v.length > 26 ? [...v.slice(0, 18), '…', ...v.slice(-7)].join(' ') : v.join(' ')}]`).join('\n    ');
 export async function play(d, names, log, only = '') {
-  for (const g of names) for (const [name, prepare, act] of groups[g]) {
+  const tries = {};
+  for (const g of names) for (let i = 0; i < groups[g].length; i += 1) {
+    const [name, prepare, act] = groups[g][i];
     if (only && !name.includes(only) && prepare) continue;
+    // The emulator is gone: start it again and go on from the last scene that prepares itself.
+    if (d.gone && await d.gone()) {
+      await d.revive();
+      if (i > 0) { i -= 1; while (i > 0 && !groups[g][i][1]) i -= 1; }
+      tries[g + i] = (tries[g + i] ?? 0) + 1;
+      i += tries[g + i] > 2 ? 1 : -1;
+      continue;
+    }
     try {
       if (prepare) await prepare(d);
       d.missing = [];

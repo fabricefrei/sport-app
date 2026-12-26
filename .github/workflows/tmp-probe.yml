@@ -44,6 +44,7 @@ jobs:
           cd /tmp/app/backend && pip install -q -e ".[dev]" && sleep 3
           export DATABASE_URL=postgresql+psycopg://sport@127.0.0.1:5544/sport
           alembic upgrade head > /dev/null 2>&1
+          python -m app.cli bootstrap
           python -m app.cli create-user alex --name Alex --password testtest1
           python -m tests.fixtures.training_week alex
           python /tmp/probe/talk.py
