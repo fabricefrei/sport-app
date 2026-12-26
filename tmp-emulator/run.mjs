@@ -55,10 +55,9 @@ await js("(await import('/js/state.js')).setTheme('flock')");
 await wait(1500);
 
 // Where the page starts on the screen
-await js("addEventListener('touchstart',(e)=>{window.lastTouch=[e.touches[0].clientX,e.touches[0].clientY]},{capture:true,passive:true})");
 shot('start');
 let touch = null;
-for (let n = 0; n < 8 && !touch; n += 1) { sh('input tap 500 330'); await wait(1200); touch = await js('return window.lastTouch ?? null'); if (!touch) { log('no touch yet'); shot(`no-touch-${n}`); } }
+for (let n = 0; n < 8 && !touch; n += 1) { await js("if(!window.hears){window.hears=1;addEventListener('touchstart',(e)=>{window.lastTouch=[e.touches[0].clientX,e.touches[0].clientY]},{capture:true,passive:true})}"); sh('input tap 500 330'); await wait(1200); touch = await js('return window.lastTouch ?? null'); if (!touch) { log('no touch yet'); shot(`no-touch-${n}`); } }
 const [, ty] = touch; const dpr = await js('return devicePixelRatio');
 const top = Math.round(330 - ty * dpr);
 log('dpr', dpr, 'page starts at', top, 'inner', await js('return innerHeight'));
