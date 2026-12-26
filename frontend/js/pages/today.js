@@ -1,4 +1,4 @@
-// Training (redesign 2026-12-21, Today and the week in one page): the week as seven circles, the one next session
+// Training (redesign 2026-12-21, Today and the week in one page): the week as seven circles (the other weeks to its left and right), the one next session
 // of any kind as a hero card with a moving picture of its sport (the user's own activity on a day without training, or what to do to get a plan), then the next two; what is
 // inside a session and the rest of the week fold open.
 import { api } from '../api.js';
@@ -11,7 +11,8 @@ import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { scene, sportArt } from '../components/sport-art.js';
 import { birdInto, renderSteps } from '../components/states.js';
 import { $, fill, renderList } from '../utils/dom.js';
-import { dayPanel, isOpen, loadWeekTemplates } from '../components/week.js';
+import { isOpen, loadWeekTemplates } from '../components/week.js';
+import { weekStrip } from '../components/week-strip.js';
 import { formatDuration, formatDay, KIND_LABEL, setupHint, startLink, targetText } from '../utils/format.js';
 import { gymHint } from '../utils/equipment.js';
 import { setIcon } from '../utils/kind-icon.js';
@@ -50,21 +51,17 @@ export async function init(root, params = []) {
   const isWorkout = shown?.detail === 'workout';
   const detail = !shown?.detail ? null : isWorkout ? await api.getWorkout(shown.id) : await api.getSession(shown.id);
 
-  // The week's count comes from the backend, so Training and Plan always say the same.
-  const { done, total } = week.count;
   const now = new Date();
-  const block = week.block && !week.block.past ? week.block : null;
   const outOfDate = week.stale && week.canPlan; // without the coach there is nothing to plan again
   fill(root, {
     date: now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }),
-    weekName: block ? `Week ${block.week} of ${block.weeks}` : 'This week',
-    weekDone: total ? `${done} of ${total} done` : 'Nothing planned yet',
     // Only news belongs here; the program's split is on Your program.
     weekNote: !outOfDate ? '' : week.askCoach ? 'Something changed since your program was made. See Plan.'
       : `${gymHint(week) || 'Your goal or week changed since this plan was made.'} Plan again under Plan.`,
   });
   $(root, '[data-field="weekNote"]').hidden = !outOfDate;
-  dayPanel($(root, '[data-region="circles"]'), $(root, '[data-region="panel"]'), week, params[0]);
+  // The weeks stay where they were pushed to when the page is built again (router.js).
+  root.keeper = weekStrip($(root, '[data-region="weeks"]'), $(root, '[data-region="panel"]'), [week, nextWeek], params[0]);
   showUpNext(root, week, nextWeek, shown);
 
   const lines = $(root, '[data-region="list"]');

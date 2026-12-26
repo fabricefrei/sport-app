@@ -63,10 +63,10 @@ export function dayBlock(day, sessions, { notes = [], quietToday = false, label 
   return el;
 }
 
-const notesOf = (d) => [...(d.off ? ['Day off'] : []), ...d.sessions.filter((s) => s.movedTo).map((s) => `${s.title} moved to ${s.movedTo}`)];
+export const notesOf = (d) => [...(d.off ? ['Day off'] : []), ...d.sessions.filter((s) => s.movedTo).map((s) => `${s.title} moved to ${s.movedTo}`)];
 
 // What stands on a day: without a session moved away, and without something logged that is being deleted.
-const onDay = (d) => d.sessions.filter((s) => !s.movedTo && !leaving.has(s.activityId));
+export const onDay = (d) => d.sessions.filter((s) => !s.movedTo && !leaving.has(s.activityId));
 
 // The week's days that hold something, moved sessions and days off as a note. Rest days are the empty circles above.
 export function weekDays(container, week) {
@@ -109,24 +109,4 @@ export function renderCircles(list, week, onTap) {
     if (onTap) button.addEventListener('click', () => onTap(i));
     else button.tabIndex = -1;
   });
-}
-
-// A day panel under the circles: tapping a circle shows that day, tapping it again (or Close) hides it.
-export function dayPanel(list, panel, week, openDay) {
-  let openAt = -1;
-  const show = (i) => {
-    openAt = openAt === i ? -1 : i;
-    list.querySelectorAll('.timeline__circle-btn').forEach((b, j) => b.setAttribute('aria-pressed', String(j === openAt)));
-    panel.hidden = openAt < 0;
-    if (openAt < 0) return;
-    const day = week.days[openAt];
-    const real = onDay(day);
-    const notes = notesOf(day);
-    if (!real.length && !notes.length) notes.push(week.planned ? 'Rest day' : 'Nothing planned');
-    panel.replaceChildren(dayBlock(day, real, { notes, label: day.today ? `Today, ${day.day} ${day.date}` : `${day.day} ${day.date}` }));
-  };
-  renderCircles(list, week, show);
-  list.querySelectorAll('.timeline__circle-btn').forEach((b, i) => { b.dataset.keep = `day-${i}`; }); // router.js
-  const at = week.days.findIndex((d) => d.id === openDay);
-  if (at >= 0) show(at);
 }

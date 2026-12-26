@@ -14,13 +14,10 @@
     </button>
   </header>
 
-  <!-- The week of the program and the shared count from /plan/week; a circle shows that day below. -->
-  <section class="card focus__week" aria-label="This week">
-    <div class="focus__week-head">
-      <strong data-field="weekName"></strong>
-      <span data-field="weekDone"></span>
-    </div>
-    <ol class="timeline__circles" data-region="circles" aria-label="Days of the week"></ol>
+  <!-- The week of the program and the shared count from /plan/week; a finger pushes on to the weeks before and after
+       (components/week-strip.js), a circle shows that day below. -->
+  <section class="card focus__week" aria-label="Your weeks">
+    <ol class="week-strip" data-region="weeks"></ol>
     <p class="focus__week-note" data-field="weekNote" hidden></p>
   </section>
   <div class="focus__day" data-region="panel" hidden></div>

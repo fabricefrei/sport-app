@@ -541,15 +541,22 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
    dot = rest (2026-12-25: what is planned and done stands out, a day off takes no box). */
 .timeline__circles { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: var(--s-2); }
 .timeline__circle-btn {
-  display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-height: var(--tap);
-  background: none; border: 0; padding: var(--s-1) 0; cursor: pointer; border-radius: 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; min-height: var(--tap);
+  background: none; border: 0; padding: 3px 0; cursor: pointer; border-radius: 14px;
   font: inherit; font-size: var(--fs-xs); font-weight: 700; color: var(--muted);
 }
-.timeline__circle-btn[aria-pressed="true"] { background: var(--surface); }
-.is-today .timeline__circle-day { color: var(--accent-strong); }
+/* Two marks that never lie in each other (2026-12-26, the owner disliked a box around a ring): today is its letter on a
+   dot, the day that is open below has the ring. */
+.is-today .timeline__circle-day { position: relative; z-index: 0; color: var(--on-accent); }
+.is-today .timeline__circle-day::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+  border-radius: 50%; background: var(--accent);
+}
+.timeline__circle-btn[aria-pressed="true"] .timeline__circle { outline-color: var(--accent); }
 .timeline__circle {
   --type: var(--muted); --type-weak: var(--surface-2);
   position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px;
+  outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 0.15s;
 }
 .timeline__circle .icon { width: 18px; height: 18px; }
 .timeline__circle--strength { --type: var(--strength); --type-weak: var(--strength-weak); }
@@ -561,7 +568,6 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .timeline__circle.is-missed { background: var(--track); color: var(--muted); opacity: 0.6; }
 .timeline__circle.is-rest { background: radial-gradient(circle, color-mix(in srgb, var(--text) 38%, transparent) 0 3px, transparent 3.5px); }
 .timeline__circle.is-rest .icon { display: none; }
-.is-today .timeline__circle { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* More than one session that day: a small count. */
 .timeline__circle[data-more]::after {
   content: attr(data-more); position: absolute; right: -6px; top: -6px; min-width: 16px; height: 16px; padding: 0 3px;
@@ -612,7 +618,6 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 
 /* A session moved away, or a rest day: one quiet line. */
 .timeline__moved { font-size: var(--fs-sm); color: var(--muted); padding: var(--s-1) 0; }
-.timeline__circle-btn[aria-pressed="true"] { background: var(--surface-2); }
 
 /* E1: on the tab pages cards glide in softly as they scroll into view (scroll-driven, no script; browsers
    without scroll timelines simply show them). */
