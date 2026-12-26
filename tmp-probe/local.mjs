@@ -6,7 +6,7 @@ const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_module
 const [, , names, cpu = '4', only = ''] = process.argv;
 const O = process.env.O ?? 'http://localhost:8000';
 const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 403, height: 816 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-await c.request.post(`${O}/api/auth/login`, { data: { username: 'alex', password: 'testtest1' } });
+await c.request.post(`${O}/api/auth/login`, { data: { username: process.env.WHO ?? 'alex', password: 'testtest1' } });
 await c.addInitScript({ content: readFileSync(new URL('./page.js', import.meta.url), 'utf8') });
 const p = await c.newPage(); await p.goto(`${O}/#/today`); await p.waitForTimeout(5000);
 await p.evaluate(async () => (await import('/js/state.js')).setTheme(new URLSearchParams(location.search).get('t') ?? 'flock'));
