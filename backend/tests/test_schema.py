@@ -61,7 +61,8 @@ def test_library_loads_and_is_repeatable(migrated):
         assert swaps and "dumbbell" not in " ".join(swaps).lower()
         # the closest first: the same movement with a load, not the bodyweight one that comes first in the alphabet
         options = swap_options(db, db.get(Exercise, "barbell-squat"), missing=set())
-        assert options[0].slug == "hack-squat-machine" and "bodyweight-squat" not in [e.slug for e in options[:5]]
+        assert [e.slug for e in options[:2]] == ["leg-press", "hack-squat-machine"]  # equals: the one with a video first
+        assert "bodyweight-squat" not in [e.slug for e in options[:5]]
         assert len({e.equipment for e in options[:5]}) == 5  # another machine each time, not five barbell squats
         no_hack = swap_options(db, db.get(Exercise, "barbell-squat"), {"Hack squat machine"}, taken=["leg-press"])
         assert not {"hack-squat-machine", "leg-press", "barbell-squat"} & {e.slug for e in no_hack}
