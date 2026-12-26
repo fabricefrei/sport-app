@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { askTwice } from '../components/ask-twice.js';
 import { busy } from '../components/busy.js';
 import { deleteActivity, leaving } from '../components/delete-activity.js';
+import { openEditDone } from '../components/edit-done.js';
 import { healthConnectedHere, healthMessage, syncHealth } from '../components/health-sync.js';
 import { openSheet } from '../components/sheet.js';
 import { swipeToDelete } from '../components/swipe-row.js';
@@ -19,6 +20,7 @@ export async function init(root) {
   const healthHere = Boolean(health?.ok) && await healthConnectedHere();
   $(root, '[data-action="sync"]').hidden = !garmin?.ok && !healthHere;
   const container = $(root, '[data-region="weeks"]');
+  const more = $(root, '[data-action="more"]');
 
   let shown = 'all';
   const render = (filter) => {
@@ -26,6 +28,7 @@ export async function init(root) {
     const empty = $(root, '[data-region="feed-empty"]');
     empty.hidden = true;
     container.hidden = !weeks.some((w) => w.items.length);
+    if (container.hidden) more.hidden = true;
     $(root, '[data-region="filter"]').hidden = container.hidden;
     if (!weeks.some((w) => w.items.length)) {
       showEmpty(empty, { title: 'Your first session starts it all', link: ['Go to Training', '#/today'],
@@ -51,14 +54,27 @@ export async function init(root) {
         swipeToDelete(el, (bringBack) => remove(a, bringBack));
       });
   });
-  const reload = async () => { weeks = await api.getActivityWeeks(); render(shown); };
+  // Two weeks at a time; the further ones stay when the list is asked for again.
+  const load = async (upTo) => (await Promise.all(Array.from({ length: Math.ceil(upTo / 2) }, (_, i) => api.getActivityWeeks(i * 2)))).flat();
+  const reload = async () => { weeks = await load(weeks.length); render(shown); };
+  more.addEventListener('click', async () => {
+    try {
+      const older = await busy(more, () => api.getActivityWeeks(weeks.length));
+      more.hidden = older.length < 2;
+      if (!older.length) showToast('That is all there is.');
+      weeks = [...weeks, ...older];
+      render(shown);
+    } catch (error) { showToast(error.message || 'Could not load them.'); }
+  });
   const remove = (a, bringBack) => deleteActivity(a, {
     onUndo: () => { bringBack?.(); if (root.isConnected) render(shown); },
     onGone: () => { if (root.isConnected) reload().catch(() => { /* the row is gone already; the total follows */ }); },
   });
-  // One without a page of its own (outside the plan, or your own fixed class): what is known, and Delete.
+  // One without a page of its own (outside the plan, or your own fixed class): what is known, Edit and Delete.
   const openActivity = (a) => {
     const { root: sheet, close } = openSheet('tpl-activity-sheet');
+    $(sheet, '[data-action="edit"]').hidden = !a.id;
+    $(sheet, '[data-action="edit"]').addEventListener('click', () => { close(); openEditDone(a.id, { onSaved: () => { if (root.isConnected) reload().catch(() => {}); } }); });
     fill(sheet, { name: a.title, day: [a.when, a.matched ? '' : 'not in the plan', a.source].filter(Boolean).join(' · ') });
     renderList($(sheet, '[data-region="facts"]'), 'tpl-activity-fact', a.detail.split(' · ').map((text) => ({ text })));
     const button = $(sheet, '[data-action="delete"]');
@@ -99,8 +115,7 @@ export async function init(root) {
     try {
       const result = await api.uploadActivityFile(picked);
       showToast(result.message);
-      weeks = await api.getActivityWeeks();
-      render(shown);
+      await reload();
     } catch (error) {
       showToast(error.message || 'Could not read that file.');
     } finally {

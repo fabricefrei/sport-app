@@ -4,6 +4,7 @@ import { isoDay } from '../phone-copy.js';
 import { busy } from '../components/busy.js';
 import { offerDelete } from '../components/delete-activity.js';
 import { leavePage, offerDeletePlanned } from '../components/delete-planned.js';
+import { offerEdit } from '../components/edit-done.js';
 import { offerEveryWeek } from '../components/hand-sheet.js';
 import { openLessTime } from '../components/less-time.js';
 import { renderShare, shareInfo } from '../components/share-workout.js';
@@ -67,6 +68,7 @@ export async function init(root, params) {
     fill(root, { coach: actual.coach, intervalNote: actual.intervalNote ?? '' });
     $(root, '.workout__interval-note').hidden = !actual.intervalNote;
     $(root, '[data-region="by-hand"]').hidden = !w.byHand;
+    offerEdit($(root, '[data-action="edit"]'), w.doneId);
     offerDelete($(root, '[data-action="delete"]'), { id: w.activityId, title: w.title });
     renderShare($(root, '[data-region="share"]'), share);
     $(root, '[data-action="undo-done"]').addEventListener('click', async (event) => {

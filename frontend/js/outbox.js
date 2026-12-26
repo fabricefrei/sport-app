@@ -123,6 +123,12 @@ const KINDS = {
     send: async (x, signal) => { await stillAsKnown(x, `/workouts/${encodeURIComponent(x.session)}`, 'steps'); return api.editWorkout(x.session, x.steps, signal); },
     here: stepsHere,
   },
+  // { session }: its sets or exercises were corrected after the finish, and that is done now
+  corrected: {
+    key: (x) => `corrected|${x.session}`,
+    send: (x, signal) => api.sessionCorrected(x.session, signal).catch((error) => { if (error?.status !== 404) throw error; }),
+    here: async () => ({}),
+  },
   // { session }: discards what was trained; a session that is finished or gone needs nothing
   stop: {
     key: (x) => `stop|${x.session}`,
@@ -239,8 +245,10 @@ async function doneHere({ session: id, known, at }) {
 
 async function swapHere({ session, exercise, name, row }) {
   const seconds = row?.logging === 'seconds' ? 30 : null;
+  // Corrected after the finish: the sets logged already were the other exercise too, as on the server.
+  const over = (await readCopy(`/sessions/${encodeURIComponent(session)}`))?.status === 'done';
   await changeCopy(logOf(session), (log) => ({
-    ...log, swaps: { ...log.swaps, [exercise]: name },
+    ...log, sets: over ? log.sets.map((s) => (s.exercise === exercise ? { ...s, done: row?.id ?? null } : s)) : log.sets, swaps: { ...log.swaps, [exercise]: name },
     swapped: { ...log.swapped, [exercise]: { id: row?.id ?? null, name, load: row ? row.load ?? 'free' : 'free', seconds, weight: null } },
   }), { sets: [], swaps: {}, swapped: {} });
   return {};

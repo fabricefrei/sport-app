@@ -50,7 +50,9 @@ def _hard(a: Activity, planned: PlannedSession | None) -> bool:
     zones = (a.metrics or {}).get("hr_zone_minutes") or {}
     if zones:
         return float(zones.get("z4", 0)) + float(zones.get("z5", 0)) >= HARD_MINUTES
-    return (a.metrics or {}).get("intensity") == "hard" or any((st.get("zone") or 0) >= 4 for st in ((planned.content or {}).get("steps") or [] if planned else []))
+    if felt := (a.metrics or {}).get("intensity"):
+        return felt == "hard"
+    return any((st.get("zone") or 0) >= 4 for st in ((planned.content or {}).get("steps") or [] if planned else []))
 
 
 def summary(db: Session, user: User) -> dict[str, Any]:

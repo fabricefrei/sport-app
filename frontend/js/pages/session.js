@@ -2,6 +2,7 @@ import { api } from '../api.js';
 import { state } from '../state.js';
 import { replaceWith } from '../router.js';
 import { startActive, saveTicked, clearActive, elapsed, getActive, resumeActive } from '../active-session.js';
+import { offerEdit } from '../components/edit-done.js';
 import { refresh } from '../components/hand-sheet.js';
 import { change, changesWaiting, dropSets, isOffline, waiting } from '../outbox.js';
 import { pickExercise, entryFor, planBody } from '../components/exercise-picker.js';
@@ -20,6 +21,15 @@ let timerHandle;
 // Set ticks, swaps and finish are sent in order, so a quick Finish never overtakes the last set.
 let writes = Promise.resolve();
 const enqueue = (task) => { writes = writes.then(task, task); return writes; };
+// The finished session whose sets or exercises were just corrected: once the user is through with it, the server brings
+// the next weights up to date. A look at an exercise's page in between does not end it.
+let correcting = null;
+async function correctionDone() {
+  const session = correcting;
+  correcting = null;
+  if (session) await enqueue(() => change('corrected', { session })).catch(() => { /* the sets are saved */ });
+}
+window.addEventListener('hashchange', () => { if (correcting && !/^#\/(session|exercise)\//.test(location.hash)) correctionDone(); });
 
 export async function init(root, params) {
   if (params[0] === 'new') { await beginEmpty(root); return; }
@@ -43,6 +53,7 @@ export async function init(root, params) {
   // Changes to the plan while it runs: sent in order with the sets, the server's answer replaces the list.
   const editable = session.status !== 'done';
   const savePlan = async () => {
+    if (fixing) { correcting = session.id; view.fitToLog(); }
     try {
       const fresh = await enqueue(() => change('edit', { session: session.id, exercises: session.exercises }));
       session.exercises = fresh.exercises;
@@ -53,7 +64,8 @@ export async function init(root, params) {
       return false;
     }
   };
-  const view = { root, session, list, editable, fixing, savePlan, enqueue,
+  const view = { root, session, list, editable, fixing, savePlan,
+    enqueue: (task) => { if (fixing) correcting = session.id; return enqueue(task); },
     onProgress: (done, total) => showProgress(root, done, total, 'sets') };
   // Before the list, which it sits on: nothing may move down afterwards. One gym is no choice.
   const gyms = isGym && !fixing ? await setupGymSelect(root, session) : [];
@@ -64,7 +76,7 @@ export async function init(root, params) {
   watchConnection(root);
 
   const add = $(root, '[data-action="add"]');
-  add.hidden = !editable;
+  add.hidden = !editable && !fixing;
   $(root, '[data-region="add-label"]').textContent = isGym ? 'Add exercise' : 'Add stretch';
   add.addEventListener('click', async () => {
     const row = await pickExercise({ isGym, session, taken: new Set(session.exercises.map((x) => x.id)) });
@@ -78,9 +90,13 @@ export async function init(root, params) {
   });
 
   if (fixing) {
-    // Correcting a finished session: no clock, no Stop; Save goes back to its summary.
+    // Correcting a finished session: no clock, no Stop; Save goes back to its summary. Its day and length are one row.
+    const { when, duration, activityId } = await api.getSessionResult(session.id);
+    const day = $(root, '[data-action="when"]');
+    fill(day, { when: [when.split(' · ')[0], duration].join(' · ') });
+    offerEdit(day, activityId);
     $(root, '[data-action="stop"]').hidden = true;
-    $(root, '[data-region="timer"]').textContent = 'Correct';
+    $(root, '[data-region="timer"]').textContent = 'Edit';
     $(root, '[data-region="fix-hint"]').hidden = false;
     const save = $(root, '[data-action="finish"]');
     save.textContent = 'Save';
@@ -89,6 +105,7 @@ export async function init(root, params) {
     save.addEventListener('click', async () => {
       save.disabled = true;
       await writes.catch(() => {});
+      await correctionDone();
       replaceWith(`#/done/${session.id}`);
     });
     updateProgress(root);
@@ -106,6 +123,7 @@ export async function init(root, params) {
     $(root, '[data-action="finish"]').hidden = true;
     $(root, '[data-action="leave"]').hidden = false;
     $(root, '[data-region="timer"]').textContent = 'Done';
+    offerEdit($(root, '[data-action="edit"]'), session.doneId);
     renderShare($(root, '[data-region="share"]'), await shareInfo(session.id));
     return;
   }

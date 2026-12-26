@@ -97,16 +97,18 @@ def log_set(db: Session, user: User, slug: str, exercise: str, set_number: int, 
 
 def delete_set(db: Session, user: User, slug: str, exercise: str, set_number: int) -> dict[str, Any]:
     s = find_session(db, user, slug)
-    db.execute(delete(SetLog).where(SetLog.user_id == user.id, SetLog.session_id == s.id,
-                                    SetLog.planned_exercise_slug == exercise, SetLog.set_number == set_number))
+    gone = db.scalars(delete(SetLog).where(SetLog.user_id == user.id, SetLog.session_id == s.id,
+                                           SetLog.planned_exercise_slug == exercise, SetLog.set_number == set_number)
+                      .returning(SetLog.exercise_slug)).all()
     db.flush()
-    _refresh_result(db, user, s)
+    _refresh_result(db, user, s, set(gone))
     db.commit()
     return log_view(db, user, slug)
 
 
-def _refresh_result(db: Session, user: User, s: PlannedSession) -> None:
-    """Logged sets corrected after the finish: the summary's numbers, the activity and the estimated max follow."""
+def _refresh_result(db: Session, user: User, s: PlannedSession, before: set[str | None] = frozenset()) -> None:  # type: ignore[assignment]
+    """Logged sets corrected after the finish: the summary's numbers, the activity and the estimated max follow.
+    `before`: exercises that sets were taken from, which may have none left on that day."""
     if s.status != "done" or s.kind != "strength":
         return
     result = db.scalar(select(SessionResult).where(SessionResult.user_id == user.id, SessionResult.session_id == s.id))
@@ -120,7 +122,61 @@ def _refresh_result(db: Session, user: User, s: PlannedSession) -> None:
     act = _app_activity(db, user, s)
     if act is not None:
         act.metrics = {**(act.metrics or {}), "sets": len(logs), "volume_kg": round(result.volume)}
-    _record_e1rm(db, user, logs, day, body)
+    _e1rm_of_day(db, user, day, {g.exercise_slug for g in logs} | before)
+
+
+def _e1rm_of_day(db: Session, user: User, day: dt.date, slugs: set[str | None]) -> None:
+    """The estimated max of these exercises on that day, from what is logged now; none left when no set is."""
+    names = [f"e1rm:{x}" for x in slugs if x]
+    db.execute(delete(Metric).where(Metric.user_id == user.id, Metric.metric.in_(names), Metric.measured_on == day,
+                                    Metric.source == "app"))
+    db.flush()
+    same_day = [r.session_id for r in db.scalars(select(SessionResult).where(
+        SessionResult.user_id == user.id, SessionResult.finished_at >= clock.at(day, 0) - dt.timedelta(days=1),
+        SessionResult.finished_at < clock.at(day, 0) + dt.timedelta(days=2))) if r.finished_at.date() == day]
+    logs = list(db.scalars(select(SetLog).where(SetLog.user_id == user.id, SetLog.session_id.in_(same_day),
+                                                SetLog.exercise_slug.in_([x for x in slugs if x]))))
+    _record_e1rm(db, user, logs, day, body_weight.on(db, user, day))
+
+
+def corrected(db: Session, user: User, slug: str) -> bool:
+    """The user is through with correcting a finished gym session: what was read from it follows. Returns whether the
+    coach should decide the next weights again: not when a later session of the same exercises already did."""
+    s = find_session(db, user, slug)
+    if s.kind != "strength" or not is_finished(db, user, slug):
+        raise NotFound(slug)
+    logs = _logs(db, user, s)
+    mine = {g.exercise_slug for g in logs if g.exercise_slug}
+    later = [x for x in db.scalars(select(PlannedSession).join(SetLog, SetLog.session_id == PlannedSession.id).where(
+        PlannedSession.user_id == user.id, PlannedSession.id != s.id, SetLog.exercise_slug.in_(mine),
+        SetLog.done_at > max(g.done_at for g in logs)).distinct())] if logs else []
+    for x in later:  # "2.5 kg since last time"
+        if x.status == "done":
+            _refresh_result(db, user, x)
+    db.commit()
+    from app.services import programs
+    programs.refresh_weights(db, user, corrected=s.slug)
+    return bool(logs) and not later
+
+
+def move_result(db: Session, user: User, s: PlannedSession, start: dt.datetime, seconds: int) -> None:
+    """A finished session took place at another time or took another time (services/edit_done.py): its clock, its sets
+    and the estimated max of the day go along."""
+    result = db.scalar(select(SessionResult).where(SessionResult.user_id == user.id, SessionResult.session_id == s.id))
+    if result is None:
+        return
+    old_day, moved = (result.finished_at or result.started_at).date(), start - result.started_at
+    result.started_at, result.finished_at = start, start + dt.timedelta(seconds=seconds)
+    result.duration_seconds = seconds
+    logs = _logs(db, user, s)
+    for log in logs:
+        log.done_at += moved
+    db.flush()
+    slugs = {g.exercise_slug for g in logs}
+    if s.kind == "strength":
+        _refresh_result(db, user, s)
+        if old_day != result.finished_at.date():
+            _e1rm_of_day(db, user, old_day, slugs)
 
 
 def swap(db: Session, user: User, slug: str, exercise: str, name: str, missing: bool) -> dict[str, Any]:
@@ -130,7 +186,18 @@ def swap(db: Session, user: User, slug: str, exercise: str, name: str, missing: 
     match = _library_match(db, name)
     swaps = dict(s.content.get("swaps", {}))
     swaps[exercise] = {"name": name, "slug": match.slug if match else None}
+    if match is not None and match.slug == exercise:
+        del swaps[exercise]  # back to the planned one
     s.content = {**_not_in_program(s.content), "swaps": swaps}
+    if is_finished(db, user, slug):  # corrected afterwards: every set of it was the other exercise
+        logs = [log for log in _logs(db, user, s) if log.planned_exercise_slug == exercise]
+        before = {log.exercise_slug for log in logs}
+        done = swaps.get(exercise)
+        for log in logs:
+            log.exercise_slug = done["slug"] if done else exercise
+            log.exercise_name = done["name"] if done else None
+        db.flush()
+        _refresh_result(db, user, s, before)
     item = x.get("equipment")
     if missing and item and s.gym_id is not None:
         have = db.scalar(select(GymMissingEquipment).where(
@@ -202,7 +269,8 @@ def _highlights(db: Session, user: User, s: PlannedSession, logs: list[SetLog]) 
         first = group[0]
         same = SetLog.exercise_name == first.exercise_name if first.exercise_name else SetLog.exercise_slug == first.exercise_slug
         before = list(db.scalars(select(SetLog).where(
-            SetLog.user_id == user.id, SetLog.session_id != s.id, same).order_by(SetLog.done_at.desc())))
+            SetLog.user_id == user.id, SetLog.session_id != s.id, same, SetLog.done_at < min(g.done_at for g in logs))
+            .order_by(SetLog.done_at.desc())))
         up, detail = False, "First time logged"
         if before:
             last = max(b.weight or 0 for b in before if b.session_id == before[0].session_id)
@@ -232,6 +300,23 @@ def done_on(db: Session, s: PlannedSession, day: dt.date) -> None:
     if s.date != day:
         s.moved_from = s.date
         _put_on(db, s, day)
+
+
+def done_on_another_day(db: Session, s: PlannedSession, day: dt.date) -> None:
+    """The user corrected the day a finished session was done on. The day it was planned for stays known; one on top of
+    the plan was planned for no day."""
+    if not (s.content or {}).get("extra"):
+        planned = s.moved_from or s.date
+        s.moved_from = planned if planned != day else None
+    _put_on(db, s, day)
+
+
+def open_unless_done(db: Session, s: PlannedSession) -> None:
+    """One activity of this session is gone: it is open again, unless another one or logged sets still say it was done."""
+    still = db.scalar(select(Activity.id).where(Activity.user_id == s.user_id, Activity.matched_session_id == s.id).limit(1)) \
+        or db.scalar(select(SetLog.id).where(SetLog.user_id == s.user_id, SetLog.session_id == s.id).limit(1))
+    if not still:
+        open_again(db, s)
 
 
 def open_again(db: Session, s: PlannedSession) -> None:
@@ -476,13 +561,16 @@ def edit_session(db: Session, user: User, slug: str, items: list[Any], trained: 
     """The user's own version of a planned gym or stretching session: exercises in order, with sets, reps or
     seconds and weight. Kept exercises keep the coach's notes; new ones come from the library. The user's
     weights are taken as they are: the safety cap is for weights the AI sets. `trained`: it was done like this already
-    (`keep`), so a recording or missing equipment says nothing against it."""
+    (`keep`), so a recording or missing equipment says nothing against it. A finished gym session takes the change as a
+    correction of what was done: it is no change of the plan."""
     from app.services import planning  # late: it imports this module's neighbours
     from app.services.plan import session_view
 
     s = find_session(db, user, slug)
     if s.kind not in ("strength", "mobility"):
         raise NotFound(slug)
+    correcting = s.kind == "strength" and is_finished(db, user, slug)
+    trained = trained or correcting
     if not trained:
         _still_open(db, user, s)
     # A running session can be changed too: what is already logged stays (its exercise, at least its sets).
@@ -548,8 +636,10 @@ def edit_session(db: Session, user: User, slug: str, items: list[Any], trained: 
                 entry["weight"] = None  # cleared: bodyweight, or found on the day
         entries.append(entry)
     swaps = {k: v for k, v in s.content.get("swaps", {}).items() if k in ids}
-    s.content = {**_edited(s.content, "exercises", entries), "swaps": swaps}
-    if minutes:
+    s.content = {**(s.content | {"exercises": entries} if correcting else _edited(s.content, "exercises", entries)), "swaps": swaps}
+    if correcting:
+        pass  # how long it took is corrected with its day
+    elif minutes:
         s.minutes = minutes
     elif s.content.get("grows"):  # filled exercise by exercise (by_hand.train_now)
         s.minutes = max(10, 8 * len(entries))

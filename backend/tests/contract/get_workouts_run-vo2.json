@@ -223,5 +223,6 @@
     "sport": "Run",
     "intervalMain": "Pace /km",
     "intervalNote": "Intervals found in your heart rate (no matching laps). Heart rate fell 18 bpm on average in the minute after each."
-  }
+  },
+  "doneId": 3
 }

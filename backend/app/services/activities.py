@@ -83,11 +83,21 @@ def suggestions(db: Session, user: User) -> list[dict[str, Any]]:
     return out[:SUGGEST_MOST]
 
 
-def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
+WEEKS_AT_ONCE = 2
+
+
+def weeks_view(db: Session, user: User, back: int = 0) -> list[dict[str, Any]]:
+    """Two weeks, newest first. `back`: the newer one is that many weeks ago (0 = this and last week). Further back only
+    as far as something was done, so the list has an end."""
     from app.services import planning  # late: planning imports this module's neighbours
     this_monday = clock.monday(clock.today())
     out = []
-    for label, start in (("This week", this_monday), ("Last week", this_monday - dt.timedelta(weeks=1))):
+    for n in range(back, back + WEEKS_AT_ONCE):
+        start = this_monday - dt.timedelta(weeks=n)
+        if n >= WEEKS_AT_ONCE and not db.scalar(select(Activity.id).where(
+                Activity.user_id == user.id, Activity.start < clock.at(start + dt.timedelta(days=7), 0)).limit(1)):
+            break
+        label = {0: "This week", 1: "Last week"}.get(n, f"{n} weeks ago")
         lo, hi = clock.at(start, 0), clock.at(start + dt.timedelta(days=7), 0)
         acts = list(db.scalars(select(Activity).where(Activity.user_id == user.id, Activity.start >= lo,
                                                       Activity.start < hi).order_by(Activity.start.desc())))
@@ -206,10 +216,7 @@ def remove(db: Session, user: User, activity_id: int) -> None:
     if s is not None and (s.content or {}).get("logged"):
         db.delete(s)  # it was in the week only because it was done
     elif s is not None:
-        still = db.scalar(select(Activity.id).where(Activity.user_id == user.id, Activity.matched_session_id == s.id).limit(1)) \
-            or db.scalar(select(SetLog.id).where(SetLog.user_id == user.id, SetLog.session_id == s.id).limit(1))
-        if not still:
-            training.open_again(db, s)
+        training.open_unless_done(db, s)
     db.commit()
 
 

@@ -244,6 +244,17 @@ class TrainNowIn(BaseModel):
         return self
 
 
+class DoneEditIn(BaseModel):
+    """Correcting something that was done (PUT /api/activities/{id}): what is left out stays; null takes a value away."""
+    title: str | None = Field(default=None, min_length=1, max_length=128)
+    sport: str | None = Field(default=None, max_length=32)  # a key of the sports list or one of the user's own
+    date: dt.date | None = None
+    minutes: int | None = Field(default=None, ge=1, le=1440)
+    distanceKm: float | None = Field(default=None, ge=0, le=1000)
+    avgHr: int | None = Field(default=None, ge=30, le=250)
+    intensity: Literal["easy", "moderate", "hard"] | None = None
+
+
 class LogActivityIn(BaseModel):
     """Something trained without a watch, today or on a past day (POST /api/activities/log)."""
     title: str = Field(min_length=1, max_length=128)

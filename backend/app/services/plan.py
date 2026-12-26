@@ -229,6 +229,7 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
             else:
                 entry.setdefault("last", "")
         exercises.append(entry)
+        entry.pop("found_in", None)  # programs.refresh_weights
     out: dict[str, Any] = {"id": s.slug, "kind": s.kind, "title": s.title, "day": _day_line(s),
                            "date": s.date.isoformat(), "minutes": s.minutes, "status": s.status}
     if s.gym_id is not None:
@@ -237,6 +238,9 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
             out["gym"] = gym.name
     out["summary"] = s.summary
     out["exercises"] = exercises
+    if s.status == "done" and s.kind == "mobility" and (act := db.scalar(select(Activity.id).where(
+            Activity.matched_session_id == s.id, Activity.user_id == user.id).limit(1))):
+        out["doneId"] = act  # the activity to correct (edit_done.py)
     if s.content.get("grows"):
         out["unplanned"] = True  # began empty: Stop takes it out of the week
     if by_hand.can_repeat(db, user, s):
@@ -260,6 +264,7 @@ def result_view(db: Session, user: User, slug: str) -> dict[str, Any]:
         "volume": fmt.tonnes(r.volume or 0),
         "highlights": r.highlights, "coachNote": r.coach_note,
         # What Delete on the page takes away: the entry that goes with the sets, never a watch's recording of it.
+        # The same one holds the day and the length to correct.
         "activityId": db.scalar(select(Activity.id).where(
             Activity.matched_session_id == s.id, Activity.user_id == user.id, Activity.source == "manual").limit(1)),
     }
@@ -313,7 +318,8 @@ def _actual(db: Session, user: User, a: Activity, steps: list[dict[str, Any]]) -
     if curve.get("hr"):
         out["hr"] = curve["hr"]
         out["stepS"] = curve.get("step_s", 10)
-    out["sport"] = SPORT_WORD.get(sport, "")
+    chosen = m.get("own_sport") or sports.get(m.get("sport")) or {}  # from the list, also football in place of the run
+    out["sport"] = SPORT_WORD.get(sport) or chosen.get("name", "")
 
     rows = analysis.get("intervals", [])
     use_power = analysis.get("signal") == "power" or any(r.get("avg_power") for r in rows) and sport == "ride"
@@ -370,6 +376,7 @@ def workout_view(db: Session, user: User, slug: str) -> dict[str, Any]:
         out["everyWeek"] = True
     act = db.scalar(select(Activity).where(Activity.matched_session_id == s.id, Activity.user_id == user.id))
     if act is not None:
+        out["doneId"] = act.id  # the activity to correct (edit_done.py)
         out["actual"] = _actual(db, user, act, c["steps"])
         if out["actual"]["sport"] and out["actual"]["sport"] != out["sport"]:
             out["plannedSport"] = out["sport"]  # done as another sport than planned: show what was done
