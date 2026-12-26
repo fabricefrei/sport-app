@@ -5,7 +5,9 @@ from pathlib import Path
 
 from app.ai.tools import EQUIPMENT
 from tests.test_done_early import at, find, planned  # noqa: F401
-from tests.test_planning import fresh, monday, use  # noqa: F401
+from tests.test_planning import ex, fresh, monday, setup, use  # noqa: F401
+from tests.test_planning import week as day_plan
+from tests.test_short_week import plan
 
 
 def week(c, offset=0):
@@ -83,9 +85,37 @@ def test_only_missing_equipment_the_plan_uses_makes_it_out_of_date(planned, mond
     assert kit[0] not in used(planned) and week(planned)["stale"] is False and week(planned, 1)["stale"] is False
     at(monkeypatch, monday, hour=14)
     change(planned, city, missing=[])  # what was replaced for want of it can come back
-    assert week(planned)["stale"] is True and week(planned)["lacks"] == []
+    assert week(planned)["stale"] is True and week(planned)["lacks"] == [] and week(planned)["back"] == [kit[0]]
+    change(planned, city, missing=[kit[0]])  # not after all
+    assert week(planned)["stale"] is False
+    change(planned, city, missing=[])
     planned.post("/api/plan/generate", json={"week": "this"})
     assert used(planned) == kit and week(planned)["stale"] is False
+
+
+def test_a_stretch_needs_its_equipment_too(fresh, use, monday, monkeypatch):
+    at(monkeypatch, monday)
+    setup(fresh)
+    city = add(fresh, "City Gym")
+    roll = next(e for e in fresh.get("/api/exercises?limit=600").json() if e["equipment"] == "Foam roller" and e["kind"] == "mobility")
+    plan(fresh, use, day_plan(monday, wed=[{"kind": "mobility", "title": "Rolling", "minutes": 10, "summary": "Loose legs.",
+                                              "exercises": [ex(roll["id"], 1, hold=45)]}]))
+    change(fresh, city, missing=["Foam roller"])
+    assert week(fresh)["lacks"] == ["Foam roller"]
+
+
+def test_with_a_program_a_new_note_leads_to_the_coach(planned, monday, monkeypatch):
+    city, kit = add(planned, "City Gym"), used(planned)
+    assert week(planned)["askCoach"] is False
+    at(monkeypatch, monday, hour=13)
+    planned.post("/api/profile/focus-notes", json={"kind": "complaint", "text": "Neck hurts on the bike"})
+    assert week(planned)["stale"] is True and week(planned)["askCoach"] is True and week(planned, 1)["askCoach"] is True
+    change(planned, city, missing=[kit[0]])
+    assert planned.post("/api/plan/still-fits").status_code == 204
+    now = week(planned)  # that was about the note: the gym still lacks something
+    assert now["askCoach"] is False and now["stale"] is True and now["lacks"] == [kit[0]]
+    change(planned, city, missing=[])
+    assert week(planned)["stale"] is False
 
 
 def test_training_somewhere_else_counts_by_what_is_there(planned, monday, monkeypatch):

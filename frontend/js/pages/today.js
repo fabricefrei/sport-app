@@ -14,7 +14,7 @@ import { birdInto, renderSteps } from '../components/states.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { dayPanel, isOpen, loadWeekTemplates } from '../components/week.js';
 import { formatDuration, formatDay, KIND_LABEL, setupHint, startLink, targetText } from '../utils/format.js';
-import { lacksText } from '../utils/equipment.js';
+import { gymHint } from '../utils/equipment.js';
 import { setIcon } from '../utils/kind-icon.js';
 
 const KIND_ORDER = { strength: 0, endurance: 1, mobility: 2 };
@@ -61,7 +61,8 @@ export async function init(root, params = []) {
     weekName: block ? `Week ${block.week} of ${block.weeks}` : 'This week',
     weekDone: total ? `${done} of ${total} done` : 'Nothing planned yet',
     // Only news belongs here; the program's split is on Your program.
-    weekNote: outOfDate ? `${week.lacks?.length ? lacksText(week.lacks) : 'Your goal or week changed since this plan was made.'} Plan again under Plan.` : '',
+    weekNote: !outOfDate ? '' : week.askCoach ? 'Something changed since your program was made. See Plan.'
+      : `${gymHint(week) || 'Your goal or week changed since this plan was made.'} Plan again under Plan.`,
   });
   $(root, '[data-field="weekNote"]').hidden = !outOfDate;
   dayPanel($(root, '[data-region="circles"]'), $(root, '[data-region="panel"]'), week, params[0]);
