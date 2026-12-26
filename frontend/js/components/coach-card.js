@@ -19,7 +19,7 @@ const OPEN_MS = 340;
 const FIT_MS = 280;
 const CLOSE_MS = 220;
 const CLOSES_AT = 130; // pulled down this far (px) it closes, a short way for a thumb on a card this tall
-const KEYBOARD_MS = 1200; // a keyboard that is not there by then does not come
+const KEYBOARD_MS = 2500; // a keyboard that is not there by then does not come; the first one after a start takes its time
 
 let current = null;
 let files = null;
@@ -141,10 +141,15 @@ export async function openCoach(params = [], { behind } = {}) {
   window.addEventListener('sport:viewport', holdTop); // before the card's own listener, which moves it to its new box
 
   const ready = page.init(card, params); // draws all it can before its first server answer
-  if (types) {
-    expectKeyboard(layer, () => motion.fit());
-    card.querySelector('#coachx-input').focus({ preventScroll: true });
-  }
+  // Whenever the message box gets the focus the card goes above the keyboard's place at once, not only when it is there:
+  // else the keyboard cuts off the message box first.
+  const input = card.querySelector('#coachx-input');
+  input.addEventListener('focus', () => {
+    if (closed || !expectKeyboard(layer, () => motion?.fit())) return;
+    card.style.removeProperty('--held-top');
+    motion?.fit();
+  });
+  if (types) input.focus({ preventScroll: true });
   motion = moveCard(card, from);
   await ready;
   // Leaving for another screen (a link in the conversation) closes the card. Added after init: the conversation
@@ -172,16 +177,17 @@ function fadeBars(to, ms) {
   step();
 }
 
-// The card opens where it will stand above the keyboard, at the height the keyboard had the last time: so the keyboard
-// comes up below it and does not push it.
+// The card stands where it will be above the keyboard, at the height the keyboard had the last time: so the keyboard
+// comes up below it and does not push it. Says whether a keyboard is on its way.
 function expectKeyboard(layer, settle) {
   const height = matchMedia('(pointer: coarse)').matches && navigator.userActivation?.hasBeenActive !== false ? keyboardHeight() : 0;
-  if (!height) return;
+  if (!height || layer.classList.contains('is-expecting')) return false;
   layer.classList.add('is-expecting');
   layer.style.setProperty('--kb', `${height}px`);
   const end = () => {
     clearTimeout(timer);
     window.removeEventListener('sport:viewport', check);
+    layer.removeEventListener('focusout', left);
     layer.classList.remove('is-expecting');
     layer.style.removeProperty('--kb');
   };
@@ -192,7 +198,10 @@ function expectKeyboard(layer, settle) {
     if (document.activeElement?.id === 'coachx-input') forgetKeyboard();
     settle();
   }, KEYBOARD_MS);
+  const left = () => { end(); settle(); }; // something to tap came first: no keyboard after all
   window.addEventListener('sport:viewport', check);
+  layer.addEventListener('focusout', left);
+  return true;
 }
 
 // All movements of the card. Its place and size always come from the styles; when they change (content, keyboard) the

@@ -10,13 +10,13 @@ jobs:
   coach:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { app: [main, branch] } }
+    strategy: { fail-fast: false, matrix: { group: [keyboard, drag] } }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: Which app
         run: |
-          app=${{ matrix.app }}; cp -r tmp-emulator /tmp/check
+          app=branch; cp -r tmp-emulator /tmp/check
           git worktree add /tmp/app "$( [ "$app" = main ] && echo origin/main || echo HEAD )"; echo "app: $app"
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
@@ -56,7 +56,7 @@ jobs:
           ram-size: 4096M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: node /tmp/check/run.mjs || true
+          script: node /tmp/check/run.mjs ${{ matrix.group }} || true
       - name: Result
         if: always()
         run: echo "::notice::emulator check finished"

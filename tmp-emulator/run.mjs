@@ -7,22 +7,10 @@ const adb = (...a) => { try { return execFileSync('adb', a, { encoding: 'utf8' }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(...a);
 
-sh('wm size 1008x2244'); sh('wm density 360');
-sh('settings put secure show_ime_with_hard_keyboard 1');
-sh('settings put global hide_error_dialogs 1');
-sh('settings put secure stylus_handwriting_enabled 0');
-sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural');
-log('install', adb('install', '-r', '/tmp/app.apk').trim());
-adb('reverse', 'tcp:8000', 'tcp:8000');
-await wait(4000);
-sh(`am start -W -n ${PKG}/.MainActivity`);
-await wait(5000);
-log('ime', sh('settings get secure default_input_method').trim(), 'webview', (sh('dumpsys webviewupdate').match(/Current WebView package.*/) ?? [''])[0], 'nav', sh('settings get secure navigation_mode').trim());
-
 let ws; let id = 0; const open = new Map();
 async function connect() {
   for (let n = 0; n < 12; n += 1) { try { await connectOnce(); if ((await js('return 1')) === 1) return; } catch { /* again */ } await wait(1500); }
-  log('NO CONNECTION'); shot('no-connection'); process.exit(0);
+  log('NO CONNECTION'); shot('no-connection'); if (alive()) process.exit(0); throw new Error('emulator gone');
 }
 function shot(name) {
   try { execSync('adb exec-out screencap -p > /tmp/x.png; ffmpeg -v error -y -i /tmp/x.png -vf scale=300:-1 -q:v 6 /tmp/x.jpg'); log(`IMG ${name} ${readFileSync('/tmp/x.jpg').toString('base64')}`); } catch (e) { log('no shot', String(e).slice(0, 200)); }
@@ -35,12 +23,26 @@ async function connectOnce() {
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { open.get(d.id)?.(d); open.delete(d.id); } };
 }
-const send = (method, params = {}) => new Promise((r) => { id += 1; open.set(id, r); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => r({ timeout: true }), 6000); });
+const send = (method, params = {}) => new Promise((r) => { if (ws?.readyState !== 1) { r({}); return; } id += 1; open.set(id, r); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => r({ timeout: true }), 6000); });
 async function js(code) {
   const r = await send('Runtime.evaluate', { expression: `(async()=>{${code}})()`, awaitPromise: true, returnByValue: true });
   if (r.result?.exceptionDetails) log('JS ERROR', JSON.stringify(r.result.exceptionDetails).slice(0, 400));
   return r.result?.result?.value;
 }
+
+let dpr; let top;
+async function prepareAll() {
+sh('wm size 1008x2244'); sh('wm density 360');
+sh('settings put secure show_ime_with_hard_keyboard 1');
+sh('settings put global hide_error_dialogs 1');
+sh('settings put secure stylus_handwriting_enabled 0');
+sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural');
+log('install', adb('install', '-r', '/tmp/app.apk').trim());
+adb('reverse', 'tcp:8000', 'tcp:8000');
+await wait(4000);
+sh(`am start -W -n ${PKG}/.MainActivity`);
+await wait(5000);
+log('ime', sh('settings get secure default_input_method').trim(), 'webview', (sh('dumpsys webviewupdate').match(/Current WebView package.*/) ?? [''])[0], 'nav', sh('settings get secure navigation_mode').trim());
 
 await connect();
 await send('Runtime.evaluate', { expression: "SportShell.saveServer('http://localhost:8000')" });
@@ -58,10 +60,11 @@ await wait(1500);
 shot('start');
 let touch = null;
 for (let n = 0; n < 8 && !touch; n += 1) { await js("if(!window.hears){window.hears=1;addEventListener('touchstart',(e)=>{window.lastTouch=[e.touches[0].clientX,e.touches[0].clientY]},{capture:true,passive:true})}"); sh('input tap 500 330'); await wait(1200); touch = await js('return window.lastTouch ?? null'); if (!touch) { log('no touch yet'); shot(`no-touch-${n}`); } }
-const [, ty] = touch; const dpr = await js('return devicePixelRatio');
-const top = Math.round(330 - ty * dpr);
+const [, ty] = touch; dpr = await js('return devicePixelRatio');
+top = Math.round(330 - ty * dpr);
 log('dpr', dpr, 'page starts at', top, 'inner', await js('return innerHeight'));
 await js("location.hash='#/plan'"); await wait(1500);
+}
 const px = (x, y) => `${Math.round(x * dpr)} ${Math.round(y * dpr + top)}`;
 const at = async (sel) => js(`const e=[...document.querySelectorAll(${JSON.stringify(sel)})].find(x=>x.offsetWidth); if(!e) return null; const r=e.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]`);
 const tap = async (sel) => { const p = await at(sel); if (!p) { log('NOT THERE', sel); return; } sh(`input tap ${px(...p)}`); };
@@ -77,7 +80,7 @@ async function scene(name, act, after = 1500) {
     const f=(t)=>{ if(!window.recOn) return; const c=document.querySelector('.coach-card'); const r=c?.getBoundingClientRect(); const b=document.querySelector('.coachx__composer')?.getBoundingClientRect();
       const s=[innerHeight,r?Math.round(r.top):'-',r?Math.round(r.bottom):'-',b?Math.round(b.bottom):'-',document.documentElement.classList.contains('keyboard-open')?'K':'k',document.querySelector('.coachx__scroll')?.scrollTop|0].join('/');
       if(s!==last){window.rec.push(Math.round(t-t0)+':'+s);last=s} requestAnimationFrame(f)}; requestAnimationFrame(f)`);
-  sh('rm -f /sdcard/s.mp4');
+  sh('rm -f /sdcard/s.mp4'); execSync('rm -f /tmp/s.mp4');
   const video = spawn('adb', ['shell', 'screenrecord --size 504x1122 --bit-rate 6000000 --time-limit 12 /sdcard/s.mp4']);
   await wait(900);
   await act();
@@ -99,7 +102,6 @@ const openIt = async (typing) => {
   if (typing === false && ime()) { await js('document.activeElement.blur()'); await wait(1000); }
   if (typing === true && !ime()) { await tap('#coachx-input'); await wait(1300); }
 };
-const only = existsSync('/tmp/check/only.txt') ? readFileSync('/tmp/check/only.txt', 'utf8').trim().split(/\s+/).filter(Boolean) : [];
 const list = [];
 const add = (name, prepare, act, after) => list.push({ name, prepare, act, after });
 
@@ -110,6 +112,7 @@ add('back-key-typing', async () => { await openIt(true); sh('input text hello');
 add('open-draft', ensureClosed, () => tap('#view .coach-icon'), 2000);
 add('scroll-hides', async () => { await openIt(true); await js("document.querySelector('[data-action=earlier]')?.click()"); await wait(700); }, () => swipe(200, 220, 200, 400, 350), 1500);
 add('type-again', () => openIt(false), () => tap('#coachx-input'), 1800);
+add('ime-hide-key', async () => { await openIt(true); }, () => sh('input tap 95 2190'), 1800);
 add('drag-head-half', () => openIt(false), async () => { const p = await at('.coach-card__grip'); swipe(p[0], p[1] + 8, p[0], p[1] + 80, 900); }, 900);
 add('drag-head-far', () => openIt(false), async () => { const p = await at('.coach-card__grip'); swipe(p[0], p[1] + 8, p[0], p[1] + 420, 600); }, 900);
 add('drag-flick', () => openIt(false), async () => { const p = await at('.coach-card__grip'); swipe(p[0], p[1] + 8, p[0], p[1] + 150, 90); }, 900);
@@ -119,10 +122,29 @@ add('drag-hello', async () => { await ensureClosed(); await openIt(false); }, ()
 add('drag-typing', async () => { await ensureClosed(); await openIt(true); }, async () => { const p = await at('.coach-card__grip'); swipe(p[0], p[1] + 8, p[0], p[1] + 300, 500); }, 1500);
 add('drag-typing-half', async () => { await ensureClosed(); await openIt(true); }, async () => { const p = await at('.coach-card__grip'); swipe(p[0], p[1] + 8, p[0], p[1] + 70, 800); }, 1500);
 
+const alive = () => /device/.test(adb('get-state')) && !/error/.test(adb('get-state'));
+async function revive() {
+  log('EMULATOR GONE, starting it again');
+  ws = null;
+  spawn(`${process.env.ANDROID_HOME ?? '/usr/local/lib/android/sdk'}/emulator/emulator`, '-port 5554 -avd test -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot'.split(' '), { detached: true, stdio: 'ignore' }).unref();
+  for (let n = 0; n < 60 && sh('getprop sys.boot_completed').trim() !== '1'; n += 1) await wait(2000);
+  await wait(8000);
+  await prepareAll();
+}
+let revived = 0;
+const again = async () => { while (!alive() && revived < 4) { revived += 1; try { await revive(); } catch (e) { log('revive failed', String(e).slice(0, 200)); } } };
+try { await prepareAll(); } catch (e) { log('start failed', String(e).slice(0, 200)); await again(); }
+const group = process.argv[2];
 for (const s of list) {
-  if (only.length && !only.includes(s.name)) continue;
-  try { if (!(await state())) { sh(`am start -W -n ${PKG}/.MainActivity`); await wait(2500); await connect(); }
-    await s.prepare(); await scene(s.name, s.act, s.after); } catch (e) { log('FAILED', s.name, e); }
+  if ((group === 'drag') !== s.name.startsWith('drag')) continue;
+  for (let turn = 0; turn < 2; turn += 1) {
+    await again();
+    try {
+      if (!(await state())) { sh(`am start -W -n ${PKG}/.MainActivity`); await wait(2500); await connect(); }
+      await s.prepare(); await scene(s.name, s.act, s.after);
+    } catch (e) { log('FAILED', s.name, String(e).slice(0, 200)); }
+    if (alive()) break;
+  }
 }
 log('\nALL DONE');
 process.exit(0);

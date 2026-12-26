@@ -24,8 +24,9 @@ function noteHeight(orientation, px) {
 }
 const orientationNow = () => (window.innerWidth > window.innerHeight + 150 ? 'landscape' : 'portrait');
 
-// The last known height of the on-screen keyboard, 0 when none was seen yet or it is open already.
-export const keyboardHeight = () => (root.classList.contains('keyboard-open') ? 0 : heights()[orientationNow()] ?? 0);
+// The last known height of the on-screen keyboard, a third of the screen when none was seen yet, 0 when it is open
+// already or did not come the last time.
+export const keyboardHeight = () => (root.classList.contains('keyboard-open') ? 0 : heights()[orientationNow()] ?? Math.round(window.innerHeight / 3));
 // It did not come (a real keyboard is connected): nothing makes room for it until it shows again.
 export const forgetKeyboard = () => noteHeight(orientationNow(), 0);
 
