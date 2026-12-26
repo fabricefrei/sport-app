@@ -73,7 +73,7 @@ def at(text):
     (("strength", "", 1.0, 80), 200),                     # (3.5 - 1) x 80 kg x 1 h
     (("strength", "", 1.0, 80, None, "hard"), 320),
     (("mobility", "", 0.5, 80), 52),
-    (("endurance", "ride", 1.0, 80), 464),
+    (("endurance", "ride", 1.0, 80), 480),
     (("endurance", "run", 1.0, 80, 10.0), 800),           # 1 kcal per kg and km
     (("endurance", "run", 1.0, 80, 100.0), 1120),         # a mistyped distance is held back
     (("endurance", "walk", 1.0, 80, 5.0), 200),

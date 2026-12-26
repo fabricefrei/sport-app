@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.models import Activity, User
 
 OWN = "own-"  # how the key of a user's own sport starts
-EFFORT = {"light": 3.0, "medium": 5.0, "hard": 7.0}  # METs: like an easy walk, like doubles tennis, like football
+EFFORT = {"light": 3.0, "medium": 5.0, "hard": 7.0}  # METs: like an easy walk, like a dance class, like football
 OTHER_WORKOUT = 58  # ExerciseSessionType of Health Connect
 FILE = Path(__file__).resolve().parents[3] / "data" / "seed" / "sports.json"
 

@@ -13,7 +13,7 @@ import { allSports, ownSports, setOwnSports } from '../utils/sports.js';
 import { SPORTS } from '../utils/sports-list.js';
 
 const KINDS = { other: 'Sport or class', endurance: 'Endurance', mobility: 'Stretching', strength: 'Gym' };
-const EFFORTS = { light: ['Light', 'Like an easy walk'], medium: ['Medium', 'Like doubles in tennis'], hard: ['Hard', 'Like football'] };
+const EFFORTS = { light: ['Light', 'Like an easy walk'], medium: ['Medium', 'Like a dance class'], hard: ['Hard', 'Like football'] };
 const ICONS = ['user', 'run', 'walk', 'trekking', 'bike', 'swimming', 'kayak', 'ripple', 'sailboat', 'mountain', 'snowboarding', 'ski-jumping',
   'ice-skating', 'roller-skating', 'skateboarding', 'gymnastics', 'yoga', 'stretching', 'jump-rope', 'karate', 'swords', 'target', 'ball-football',
   'ball-basketball', 'ball-volleyball', 'ball-tennis', 'ping-pong', 'ball-bowling', 'disc-golf', 'golf', 'horse', 'plant-2'];
