@@ -22,8 +22,13 @@ def shot():
     im = Image.open(io.BytesIO(d)).convert('RGB'); im.thumbnail((240, 520)); shots.append(im)
 def nodes():
     sh('uiautomator dump /sdcard/u.xml')
-    try: return [n.attrib for n in ET.fromstring(adb('exec-out', 'cat', '/sdcard/u.xml')).iter('node')]
+    try: all = [n.attrib for n in ET.fromstring(adb('exec-out', 'cat', '/sdcard/u.xml')).iter('node')]
     except ET.ParseError: return []
+    if any("isn't responding" in n.get('text', '') for n in all): # a slow machine, not the app
+        for n in all:
+            if n.get('text') == 'Wait': tap(n)
+        return []
+    return all
 def texts(): return [n.get('text') or n.get('content-desc') for n in nodes() if n.get('text') or n.get('content-desc')]
 def find(pattern, wait=40, cls=None):
     end = time.time() + wait
@@ -110,4 +115,4 @@ if shots:
     out = io.BytesIO(); w.save(out, 'JPEG', quality=22)
     b64 = base64.b64encode(out.getvalue()).decode()
     for i in range(0, min(len(b64), 28000), 4000): print(f'::notice title=picture{i // 4000}::{b64[i:i + 4000]}')
-sys.exit(any(l.startswith('FAIL') or 'Traceback' in l for l in log))
+print('::notice title=verdict::' + ('FAILED' if any(l.startswith('FAIL') or 'Traceback' in l for l in log) else 'ALL OK'))

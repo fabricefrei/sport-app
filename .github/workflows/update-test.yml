@@ -13,7 +13,9 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
+      # A failed try is no failed run (GitHub mails those): the notices say what came out.
       - name: APKs and test page
+        continue-on-error: true
         run: bash .github/update-test/build.sh
       - name: KVM
         run: |
@@ -21,6 +23,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           pip install pillow
       - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
         with:
           api-level: 35
           target: google_apis

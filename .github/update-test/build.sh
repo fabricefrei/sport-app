@@ -11,7 +11,7 @@ build 100 one
 build 102 two
 echo "- Second line, new in 101." >> android/app/src/main/assets/whats-new.txt
 build 101 one
-cp /tmp/apks/10[12].apk $S/
+cp /tmp/apks/10[012].apk $S/
 cat > $S/index.html <<'H'
 <!doctype html><html lang="en" data-theme="iris"><head><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"></head>
