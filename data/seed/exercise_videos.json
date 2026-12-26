@@ -488,6 +488,490 @@
    "female": "rudern_einarmig_kurzhantel-female.mp4",
    "sides": "each",
    "hold": false
+  },
+  "trizeps_liegend_kabel": {
+   "slugs": [
+    "low-triceps-extension-with-cable"
+   ],
+   "name": "Low triceps extension with cable",
+   "male": "trizeps_liegend_kabel-male.mp4",
+   "seconds": 3.0,
+   "female": "trizeps_liegend_kabel-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "abduktoren_maschine": {
+   "slugs": [
+    "thigh-abductor"
+   ],
+   "name": "Thigh abductor",
+   "male": "abduktoren_maschine-male.mp4",
+   "seconds": 3.0,
+   "female": "abduktoren_maschine-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "schraegbankdruecken_kurzhantel": {
+   "slugs": [
+    "dumbbell-incline-bench-press"
+   ],
+   "name": "Dumbbell incline bench press",
+   "male": "schraegbankdruecken_kurzhantel-male.mp4",
+   "seconds": 3.0,
+   "female": "schraegbankdruecken_kurzhantel-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "hackenschmidt": {
+   "slugs": [
+    "hack-squat-machine"
+   ],
+   "name": "Hack squat machine",
+   "male": "hackenschmidt-male.mp4",
+   "seconds": 3.0,
+   "female": "hackenschmidt-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "kreuzheben_gestreckt_kurzhantel": {
+   "slugs": [
+    "stiff-legged-dumbbell-deadlift"
+   ],
+   "name": "Stiff-legged dumbbell deadlift",
+   "male": "kreuzheben_gestreckt_kurzhantel-male.mp4",
+   "seconds": 3.0,
+   "female": "kreuzheben_gestreckt_kurzhantel-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "schulterpresse_maschine": {
+   "slugs": [
+    "machine-shoulder-press"
+   ],
+   "name": "Machine shoulder press",
+   "male": "schulterpresse_maschine-male.mp4",
+   "seconds": 3.0,
+   "female": "schulterpresse_maschine-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "split_kniebeuge_kurzhantel": {
+   "slugs": [
+    "split-squat-with-dumbbells"
+   ],
+   "name": "Split squat with dumbbells",
+   "male": "split_kniebeuge_kurzhantel-male.mp4",
+   "seconds": 3.0,
+   "female": "split_kniebeuge_kurzhantel-female.mp4",
+   "sides": "each",
+   "hold": false
+  },
+  "dips_maschine": {
+   "slugs": [
+    "tricep-dips"
+   ],
+   "name": "Tricep dips using machine",
+   "male": "dips_maschine-male.mp4",
+   "seconds": 3.0,
+   "female": "dips_maschine-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "bizepscurl_maschine": {
+   "slugs": [
+    "biceps-curl-with-machine"
+   ],
+   "name": "Bicep curl with machine",
+   "male": "bizepscurl_maschine-male.mp4",
+   "seconds": 3.0,
+   "female": "bizepscurl_maschine-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "goblet_kniebeuge": {
+   "slugs": [
+    "goblet-squat"
+   ],
+   "name": "Goblet squat",
+   "male": "goblet_kniebeuge-male.mp4",
+   "seconds": 3.0,
+   "female": "goblet_kniebeuge-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "bankdruecken_kurzhantel": {
+   "slugs": [
+    "bench-press-dumbbell"
+   ],
+   "name": "Bench press dumbbell",
+   "male": "bankdruecken_kurzhantel-male.mp4",
+   "seconds": 3.0,
+   "female": "bankdruecken_kurzhantel-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "rudern_vorgebeugt_kurzhantel": {
+   "slugs": [
+    "bent-over-two-dumbbell-row"
+   ],
+   "name": "Bent over two-dumbbell row",
+   "male": "rudern_vorgebeugt_kurzhantel-male.mp4",
+   "seconds": 3.0,
+   "female": "rudern_vorgebeugt_kurzhantel-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "hip_thrust_langhantel": {
+   "slugs": [
+    "barbell-hip-thrust"
+   ],
+   "name": "Barbell hip thrust",
+   "male": "hip_thrust_langhantel-male.mp4",
+   "seconds": 3.33,
+   "female": "hip_thrust_langhantel-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "liegestuetz": {
+   "slugs": [
+    "push-ups"
+   ],
+   "name": "Push ups",
+   "male": "liegestuetz-male.mp4",
+   "seconds": 3.0,
+   "female": "liegestuetz-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "klimmzug_untergriff": {
+   "slugs": [
+    "chin-up"
+   ],
+   "name": "Chin-up",
+   "male": "klimmzug_untergriff-male.mp4",
+   "seconds": 3.0,
+   "female": "klimmzug_untergriff-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "kniebeuge_koerpergewicht": {
+   "slugs": [
+    "bodyweight-squat"
+   ],
+   "name": "Bodyweight squat",
+   "male": "kniebeuge_koerpergewicht-male.mp4",
+   "seconds": 3.0,
+   "female": "kniebeuge_koerpergewicht-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "rudern_umgekehrt": {
+   "slugs": [
+    "inverted-row"
+   ],
+   "name": "Inverted row",
+   "male": "rudern_umgekehrt-male.mp4",
+   "seconds": 3.0,
+   "female": "rudern_umgekehrt-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "beckenheben_einbeinig": {
+   "slugs": [
+    "single-leg-glute-bridge"
+   ],
+   "name": "Single leg glute bridge",
+   "male": "beckenheben_einbeinig-male.mp4",
+   "seconds": 3.42,
+   "female": "beckenheben_einbeinig-female.mp4",
+   "sides": "each",
+   "hold": false
+  },
+  "unterarmstuetz": {
+   "slugs": [
+    "plank"
+   ],
+   "name": "Plank",
+   "male": "unterarmstuetz-male.mp4",
+   "seconds": 4.83,
+   "female": "unterarmstuetz-female.mp4",
+   "sides": null,
+   "hold": true
+  },
+  "reverse_fly_schraegbank": {
+   "slugs": [
+    "reverse-flyes"
+   ],
+   "name": "Reverse flyes",
+   "male": "reverse_fly_schraegbank-male.mp4",
+   "seconds": 3.0,
+   "female": "reverse_fly_schraegbank-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "einbeinstand": {
+   "slugs": [
+    "one-leg-stand"
+   ],
+   "name": "One-leg stand",
+   "male": "einbeinstand-male.mp4",
+   "seconds": 4.83,
+   "female": "einbeinstand-female.mp4",
+   "sides": "each",
+   "hold": true
+  },
+  "tandemgang": {
+   "slugs": [
+    "heel-to-toe-walk"
+   ],
+   "name": "Heel-to-toe walk",
+   "male": "tandemgang-male.mp4",
+   "seconds": 3.0,
+   "female": "tandemgang-female.mp4",
+   "sides": "alternating",
+   "hold": false
+  },
+  "beinbeuger_liegend": {
+   "slugs": [
+    "lying-leg-curl-machine"
+   ],
+   "name": "Lying leg curl machine",
+   "male": "beinbeuger_liegend-male.mp4",
+   "seconds": 3.0,
+   "female": "beinbeuger_liegend-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "trizeps_maschine": {
+   "slugs": [
+    "triceps-extensions-using-machine"
+   ],
+   "name": "Triceps extensions using machine",
+   "male": "trizeps_maschine-male.mp4",
+   "seconds": 3.0,
+   "female": "trizeps_maschine-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "latzug_eng": {
+   "slugs": [
+    "close-grip-front-lat-pulldown"
+   ],
+   "name": "Close-grip front lat pulldown",
+   "male": "latzug_eng-male.mp4",
+   "seconds": 3.0,
+   "female": "latzug_eng-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "seitheben_vorgebeugt_kabel": {
+   "slugs": [
+    "bent-over-lateral-cable-raises"
+   ],
+   "name": "Bent-over lateral cable raises",
+   "male": "seitheben_vorgebeugt_kabel-male.mp4",
+   "seconds": 3.0,
+   "female": "seitheben_vorgebeugt_kabel-female.mp4",
+   "sides": "each",
+   "hold": false
+  },
+  "step_ups_kurzhantel": {
+   "slugs": [
+    "dumbbell-step-ups"
+   ],
+   "name": "Dumbbell step ups",
+   "male": "step_ups_kurzhantel-male.mp4",
+   "seconds": 6.33,
+   "female": "step_ups_kurzhantel-female.mp4",
+   "sides": "each",
+   "hold": false
+  },
+  "negativ_brustpresse_maschine": {
+   "slugs": [
+    "decline-chest-press"
+   ],
+   "name": "Decline chest press",
+   "male": "negativ_brustpresse_maschine-male.mp4",
+   "seconds": 3.0,
+   "female": "negativ_brustpresse_maschine-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "adduktoren_maschine": {
+   "slugs": [
+    "thigh-adductor"
+   ],
+   "name": "Thigh adductor",
+   "male": "adduktoren_maschine-male.mp4",
+   "seconds": 3.0,
+   "female": "adduktoren_maschine-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "preacher_curl_maschine": {
+   "slugs": [
+    "preacher-curl-with-machine"
+   ],
+   "name": "Preacher curl with machine",
+   "male": "preacher_curl_maschine-male.mp4",
+   "seconds": 3.0,
+   "female": "preacher_curl_maschine-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "reverse_hyperextension": {
+   "slugs": [
+    "reverse-hyperextension"
+   ],
+   "name": "Reverse hyperextension",
+   "male": "reverse_hyperextension-male.mp4",
+   "seconds": 3.17,
+   "female": "reverse_hyperextension-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "military_press_sitzend": {
+   "slugs": [
+    "seated-military-press"
+   ],
+   "name": "Seated military press",
+   "male": "military_press_sitzend-male.mp4",
+   "seconds": 3.0,
+   "female": "military_press_sitzend-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "rueckenstrecken_ball": {
+   "slugs": [
+    "back-extension-stability-ball"
+   ],
+   "name": "Back extension on stability ball",
+   "male": "rueckenstrecken_ball-male.mp4",
+   "seconds": 3.33,
+   "female": "rueckenstrecken_ball-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "wadenheben_esel": {
+   "slugs": [
+    "donkey-calf-raises"
+   ],
+   "name": "Donkey calf raises",
+   "male": "wadenheben_esel-male.mp4",
+   "seconds": 3.0,
+   "female": "wadenheben_esel-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "band_pull_apart": {
+   "slugs": [
+    "band-pull-apart"
+   ],
+   "name": "Band pull apart",
+   "male": "band_pull_apart-male.mp4",
+   "seconds": 3.25,
+   "female": "band_pull_apart-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "ausfallschritte_kurzhantel": {
+   "slugs": [
+    "dumbbell-lunges"
+   ],
+   "name": "Dumbbell lunges",
+   "male": "ausfallschritte_kurzhantel-male.mp4",
+   "seconds": 6.0,
+   "female": "ausfallschritte_kurzhantel-female.mp4",
+   "sides": "alternating",
+   "hold": false
+  },
+  "kniebeuge_kurzhanteln": {
+   "slugs": [
+    "squats-using-dumbbells"
+   ],
+   "name": "Squats using dumbbells",
+   "male": "kniebeuge_kurzhanteln-male.mp4",
+   "seconds": 3.0,
+   "female": "kniebeuge_kurzhanteln-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "kniebeuge_band": {
+   "slugs": [
+    "squats-with-exercise-bands"
+   ],
+   "name": "Squats with exercise bands",
+   "male": "kniebeuge_band-male.mp4",
+   "seconds": 3.0,
+   "female": "kniebeuge_band-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "liegestuetz_eng": {
+   "slugs": [
+    "close-triceps-pushup"
+   ],
+   "name": "Close triceps pushup",
+   "male": "liegestuetz_eng-male.mp4",
+   "seconds": 3.0,
+   "female": "liegestuetz_eng-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "band_hueftstreckung": {
+   "slugs": [
+    "hip-extension-with-bands"
+   ],
+   "name": "Hip extension with bands",
+   "male": "band_hueftstreckung-male.mp4",
+   "seconds": 3.25,
+   "female": "band_hueftstreckung-female.mp4",
+   "sides": "each",
+   "hold": false
+  },
+  "band_aufrechtes_rudern": {
+   "slugs": [
+    "upright-band-rows"
+   ],
+   "name": "Upright band rows",
+   "male": "band_aufrechtes_rudern-male.mp4",
+   "seconds": 3.0,
+   "female": "band_aufrechtes_rudern-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "frontheben_kurzhantel": {
+   "slugs": [
+    "front-dumbbell-raise"
+   ],
+   "name": "Front dumbbell raise",
+   "male": "frontheben_kurzhantel-male.mp4",
+   "seconds": 6.0,
+   "female": "frontheben_kurzhantel-female.mp4",
+   "sides": "alternating",
+   "hold": false
+  },
+  "kniebeuge_bank_kurzhanteln": {
+   "slugs": [
+    "squat-to-bench-with-dumbbells"
+   ],
+   "name": "Squat to bench with dumbbells",
+   "male": "kniebeuge_bank_kurzhanteln-male.mp4",
+   "seconds": 3.0,
+   "female": "kniebeuge_bank_kurzhanteln-female.mp4",
+   "sides": null,
+   "hold": false
+  },
+  "beckenheben": {
+   "slugs": [
+    "bridging"
+   ],
+   "name": "Bridging",
+   "male": "beckenheben-male.mp4",
+   "seconds": 3.42,
+   "female": "beckenheben-female.mp4",
+   "sides": null,
+   "hold": false
   }
  }
 }

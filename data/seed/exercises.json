@@ -388,9 +388,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -437,9 +437,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -482,9 +482,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -734,8 +734,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "side-lateral-raise",
+   "bent-over-lateral-cable-raises",
+   "front-dumbbell-raise",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -785,9 +785,9 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
-   "side-lateral-raise",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
+   "front-dumbbell-raise",
    "smith-machine-upright-row"
   ]
  },
@@ -832,8 +832,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "side-lateral-raise",
+   "bent-over-lateral-cable-raises",
+   "front-dumbbell-raise",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -1113,9 +1113,9 @@
   "hidden": false,
   "alternatives": [
    "bridging",
+   "reverse-hyperextension",
    "dumbbell-dead-lifts",
-   "pull-through",
-   "smith-machine-dead-lifts"
+   "pull-through"
   ]
  },
  {
@@ -1209,9 +1209,9 @@
   "hidden": false,
   "alternatives": [
    "bridging",
+   "reverse-hyperextension",
    "dumbbell-dead-lifts",
-   "pull-through",
-   "smith-machine-dead-lifts"
+   "pull-through"
   ]
  },
  {
@@ -1257,9 +1257,9 @@
   },
   "hidden": false,
   "alternatives": [
+   "stiff-legged-dumbbell-deadlift",
    "hamstring-walkout",
    "single-leg-romanian-deadlift-to-overhead-press",
-   "reverse-hyperextension",
    "smith-machine-good-mornings"
   ]
  },
@@ -1306,9 +1306,9 @@
   "hidden": false,
   "alternatives": [
    "bridging",
+   "reverse-hyperextension",
    "dumbbell-dead-lifts",
-   "pull-through",
-   "smith-machine-dead-lifts"
+   "pull-through"
   ]
  },
  {
@@ -1361,8 +1361,8 @@
   "alternatives": [
    "dumbbell-lunges",
    "dumbbell-step-ups",
-   "rear-lunges-with-dumbbell",
-   "split-squat-with-dumbbells"
+   "split-squat-with-dumbbells",
+   "rear-lunges-with-dumbbell"
   ]
  },
  {
@@ -1410,10 +1410,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "decline-chest-press",
+   "push-ups",
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -1513,10 +1513,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -1598,9 +1598,9 @@
   },
   "hidden": false,
   "alternatives": [
+   "tricep-dips",
    "smith-machine-close-grip-bench-press",
    "close-grip-barbell-bench-press",
-   "tricep-dips",
    "tricep-dips-using-body-weight"
   ]
  },
@@ -1649,10 +1649,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "decline-chest-press",
+   "push-ups",
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -1702,10 +1702,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
+   "decline-chest-press",
+   "push-ups",
    "bench-press",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -1845,10 +1845,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bent-over-two-dumbbell-row",
    "high-row",
-   "one-arm-dumbbell-row",
-   "body-row",
-   "inverted-row"
+   "inverted-row",
+   "body-row"
   ]
  },
  {
@@ -1897,8 +1897,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "external-rotation-with-band",
-   "side-lateral-raise",
+   "band-pull-apart",
+   "front-dumbbell-raise",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -1942,9 +1942,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -1988,8 +1988,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -2033,9 +2033,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -2084,9 +2084,9 @@
   "hidden": false,
   "alternatives": [
    "high-row",
+   "inverted-row",
    "bent-over-barbell-row",
-   "body-row",
-   "inverted-row"
+   "body-row"
   ]
  },
  {
@@ -2222,9 +2222,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -2447,9 +2447,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -2493,9 +2493,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-dumbbell",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -2589,8 +2589,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -2635,9 +2635,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -2728,10 +2728,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bent-over-two-dumbbell-row",
    "high-row",
-   "one-arm-dumbbell-row",
-   "bent-over-barbell-row",
-   "inverted-row"
+   "inverted-row",
+   "bent-over-barbell-row"
   ]
  },
  {
@@ -2775,10 +2775,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "barbell-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells",
+   "squats-with-exercise-bands"
   ]
  },
  {
@@ -2827,10 +2827,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
-   "bench-press",
    "bench-press-dumbbell",
-   "incline-bench-press-with-bands"
+   "decline-chest-press",
+   "push-ups",
+   "bench-press"
   ]
  },
  {
@@ -2903,10 +2903,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "reverse-hyperextension",
+   "barbell-hip-thrust",
    "dumbbell-dead-lifts",
-   "pull-through",
-   "smith-machine-dead-lifts",
-   "barbell-dead-lifts"
+   "pull-through"
   ]
  },
  {
@@ -3170,9 +3170,9 @@
   },
   "hidden": false,
   "alternatives": [
+   "donkey-calf-raises",
    "seated-calf-raise-using-machine",
    "smith-machine-reverse-calf-raises",
-   "donkey-calf-raises",
    "rocking-standing-calf-raise-with-barbell"
   ]
  },
@@ -3292,9 +3292,9 @@
   },
   "hidden": false,
   "alternatives": [
+   "donkey-calf-raises",
    "smith-machine-reverse-calf-raises",
    "calf-raises-with-band",
-   "donkey-calf-raises",
    "rocking-standing-calf-raise-with-barbell"
   ]
  },
@@ -3580,10 +3580,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
-   "bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up"
+   "decline-chest-press",
+   "push-ups",
+   "bench-press"
   ]
  },
  {
@@ -3744,8 +3744,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "wide-grip-lat-pulldown",
    "close-grip-front-lat-pulldown",
+   "wide-grip-lat-pulldown",
    "underhand-pull-down",
    "v-bar-pull-down"
   ]
@@ -3794,9 +3794,9 @@
   },
   "hidden": false,
   "alternatives": [
+   "tricep-dips",
    "bench-dips",
    "smith-machine-close-grip-bench-press",
-   "tricep-dips",
    "tricep-dips-using-body-weight"
   ]
  },
@@ -3844,8 +3844,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -3942,8 +3942,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -3986,9 +3986,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -4034,9 +4034,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -4165,9 +4165,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -4487,10 +4487,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "decline-chest-press",
+   "push-ups",
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -4533,10 +4533,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "push-ups",
+   "bench-press",
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -4582,9 +4582,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "close-triceps-pushup"
+   "close-triceps-pushup",
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -4674,10 +4674,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
+   "decline-chest-press",
+   "push-ups",
    "bench-press",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -4766,9 +4766,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "close-triceps-pushup"
+   "close-triceps-pushup",
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -4856,9 +4856,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -4949,8 +4949,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -5055,9 +5055,9 @@
   "hidden": false,
   "alternatives": [
    "bridging",
-   "pull-through",
-   "smith-machine-dead-lifts",
-   "barbell-dead-lifts"
+   "reverse-hyperextension",
+   "barbell-hip-thrust",
+   "pull-through"
   ]
  },
  {
@@ -5155,10 +5155,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
+   "decline-chest-press",
+   "push-ups",
    "bench-press",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -5211,8 +5211,8 @@
   "alternatives": [
    "barbell-lunges",
    "dumbbell-step-ups",
-   "rear-lunges-with-dumbbell",
-   "split-squat-with-dumbbells"
+   "split-squat-with-dumbbells",
+   "rear-lunges-with-dumbbell"
   ]
  },
  {
@@ -5309,8 +5309,8 @@
   "alternatives": [
    "barbell-lunges",
    "dumbbell-lunges",
-   "rear-lunges-with-dumbbell",
-   "split-squat-with-dumbbells"
+   "split-squat-with-dumbbells",
+   "rear-lunges-with-dumbbell"
   ]
  },
  {
@@ -5361,8 +5361,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -5607,8 +5607,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "side-lateral-raise",
+   "bent-over-lateral-cable-raises",
+   "front-dumbbell-raise",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -5656,8 +5656,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -5883,9 +5883,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -6105,8 +6105,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "external-rotation-with-band",
-   "side-lateral-raise",
+   "band-pull-apart",
+   "front-dumbbell-raise",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -6149,8 +6149,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -6240,10 +6240,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -6292,10 +6292,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -6384,10 +6384,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bodyweight-squat",
+   "hack-squat-machine",
    "leg-press",
-   "barbell-squat",
-   "single-leg-squat",
-   "hack-squat-machine"
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -6511,10 +6511,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bodyweight-squat",
    "leg-press",
-   "barbell-squat",
-   "single-leg-squat",
-   "pile-squat-with-dumbbell"
+   "squat-to-bench-with-dumbbells",
+   "squats-with-exercise-bands"
   ]
  },
  {
@@ -6562,10 +6562,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -6607,8 +6607,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "biceps-curls-with-barbell"
   ]
  },
  {
@@ -6655,10 +6655,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
+   "decline-chest-press",
+   "push-ups",
    "bench-press",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -6910,8 +6910,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "biceps-curls-with-barbell"
   ]
  },
  {
@@ -7389,10 +7389,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "decline-chest-press",
+   "push-ups",
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -7439,10 +7439,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
-   "bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up"
+   "decline-chest-press",
+   "push-ups",
+   "bench-press"
   ]
  },
  {
@@ -7685,9 +7685,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -7732,9 +7732,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -7820,9 +7820,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "close-triceps-pushup"
+   "close-triceps-pushup",
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -7866,9 +7866,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -7912,9 +7912,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -8034,8 +8034,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "external-rotation-with-band",
-   "side-lateral-raise",
+   "band-pull-apart",
+   "front-dumbbell-raise",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -8083,8 +8083,8 @@
   },
   "hidden": false,
   "alternatives": [
+   "bent-over-two-dumbbell-row",
    "high-row",
-   "one-arm-dumbbell-row",
    "bent-over-barbell-row",
    "body-row"
   ]
@@ -8367,9 +8367,9 @@
   },
   "hidden": false,
   "alternatives": [
+   "tricep-dips",
    "bench-dips",
    "smith-machine-close-grip-bench-press",
-   "tricep-dips",
    "tricep-dips-using-body-weight"
   ]
  },
@@ -8416,10 +8416,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "stiff-legged-dumbbell-deadlift",
    "hamstring-walkout",
    "romanian-dead-lift",
-   "single-leg-romanian-deadlift-to-overhead-press",
-   "reverse-hyperextension"
+   "single-leg-romanian-deadlift-to-overhead-press"
   ]
  },
  {
@@ -8661,9 +8661,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -8750,8 +8750,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -8927,10 +8927,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "barbell-squat",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "squat-to-bench-with-dumbbells",
+   "squats-with-exercise-bands"
   ]
  },
  {
@@ -9048,9 +9048,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -9206,8 +9206,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "biceps-curls-with-barbell"
   ]
  },
  {
@@ -9251,8 +9251,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "biceps-curls-with-barbell"
   ]
  },
  {
@@ -9295,9 +9295,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "close-triceps-pushup"
+   "close-triceps-pushup",
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -9340,9 +9340,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "close-triceps-pushup"
+   "close-triceps-pushup",
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -9577,8 +9577,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -9624,8 +9624,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -9752,8 +9752,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -9833,8 +9833,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -9882,10 +9882,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "barbell-squat",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "squat-to-bench-with-dumbbells",
+   "squats-with-exercise-bands"
   ]
  },
  {
@@ -9930,9 +9930,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -9977,9 +9977,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -10024,9 +10024,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -10069,9 +10069,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -10117,9 +10117,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "close-triceps-pushup"
+   "close-triceps-pushup",
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -10161,9 +10161,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -10255,8 +10255,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "hyperextensions",
    "back-extension-stability-ball",
+   "hyperextensions",
    "supermans"
   ]
  },
@@ -10302,10 +10302,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "push-ups",
+   "bench-press",
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -10567,10 +10567,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "wide-grip-lat-pulldown",
    "close-grip-front-lat-pulldown",
-   "underhand-pull-down",
-   "v-bar-pull-down"
+   "wide-grip-lat-pulldown",
+   "chin-up",
+   "underhand-pull-down"
   ]
  },
  {
@@ -10619,10 +10619,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bodyweight-squat",
    "leg-press",
-   "barbell-squat",
-   "single-leg-squat",
-   "pile-squat-with-dumbbell"
+   "squat-to-bench-with-dumbbells",
+   "squats-with-exercise-bands"
   ]
  },
  {
@@ -10668,10 +10668,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "barbell-squat",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "squat-to-bench-with-dumbbells",
+   "squats-with-exercise-bands"
   ]
  },
  {
@@ -10721,10 +10721,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -10767,9 +10767,9 @@
   },
   "hidden": false,
   "alternatives": [
+   "stiff-legged-dumbbell-deadlift",
    "romanian-dead-lift",
    "single-leg-romanian-deadlift-to-overhead-press",
-   "reverse-hyperextension",
    "smith-machine-good-mornings"
   ]
  },
@@ -10844,9 +10844,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "close-triceps-pushup"
+   "close-triceps-pushup",
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -11002,10 +11002,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "decline-chest-press",
+   "push-ups",
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -11055,10 +11055,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
+   "decline-chest-press",
+   "push-ups",
    "bench-press",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -11148,8 +11148,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -11200,9 +11200,9 @@
   "hidden": false,
   "alternatives": [
    "high-row",
+   "inverted-row",
    "bent-over-barbell-row",
-   "body-row",
-   "inverted-row"
+   "body-row"
   ]
  },
  {
@@ -11339,9 +11339,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -11389,9 +11389,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -11532,9 +11532,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -11576,9 +11576,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -11624,8 +11624,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -11845,10 +11845,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -11933,8 +11933,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "body-leg-lifts",
    "hip-extension-with-bands",
+   "body-leg-lifts",
    "glute-kickback"
   ]
  },
@@ -11981,8 +11981,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "biceps-curls-with-barbell"
   ]
  },
  {
@@ -12065,10 +12065,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -12414,10 +12414,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bodyweight-squat",
+   "hack-squat-machine",
    "leg-press",
-   "barbell-squat",
-   "single-leg-squat",
-   "hack-squat-machine"
+   "squats-with-exercise-bands"
   ]
  },
  {
@@ -12571,8 +12571,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -12619,8 +12619,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "biceps-curls-with-barbell"
   ]
  },
  {
@@ -12708,9 +12708,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -12755,9 +12755,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -12842,9 +12842,9 @@
   "hidden": false,
   "alternatives": [
    "bridging",
-   "dumbbell-dead-lifts",
-   "smith-machine-dead-lifts",
-   "barbell-dead-lifts"
+   "reverse-hyperextension",
+   "barbell-hip-thrust",
+   "dumbbell-dead-lifts"
   ]
  },
  {
@@ -12893,10 +12893,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "wide-grip-lat-pulldown",
    "close-grip-front-lat-pulldown",
-   "underhand-pull-down",
-   "v-bar-pull-down"
+   "wide-grip-lat-pulldown",
+   "chin-up",
+   "underhand-pull-down"
   ]
  },
  {
@@ -12944,8 +12944,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -12995,9 +12995,9 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
-   "bench-press",
    "bench-press-dumbbell",
+   "decline-chest-press",
+   "bench-press",
    "bosu-ball-push-up"
   ]
  },
@@ -13045,10 +13045,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
-   "bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up"
+   "decline-chest-press",
+   "push-ups",
+   "bench-press"
   ]
  },
  {
@@ -13205,8 +13205,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
+   "preacher-curl-with-machine",
+   "biceps-curls-with-barbell"
   ]
  },
  {
@@ -13392,8 +13392,8 @@
   "alternatives": [
    "dumbbell-lunges",
    "dumbbell-step-ups",
-   "rear-lunges-with-dumbbell",
-   "split-squat-with-dumbbells"
+   "split-squat-with-dumbbells",
+   "rear-lunges-with-dumbbell"
   ]
  },
  {
@@ -13531,8 +13531,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -13577,9 +13577,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -13630,10 +13630,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bent-over-two-dumbbell-row",
    "high-row",
-   "one-arm-dumbbell-row",
-   "body-row",
-   "inverted-row"
+   "inverted-row",
+   "body-row"
   ]
  },
  {
@@ -13642,11 +13642,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "hamstrings"
+   "glutes"
   ],
   "secondary": [
-   "calves",
-   "glutes"
+   "hamstrings",
+   "lower back"
   ],
   "equipment": "Reverse hyperextension machine",
   "gear": [
@@ -13678,11 +13678,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "hamstring-walkout",
-   "romanian-dead-lift",
-   "single-leg-romanian-deadlift-to-overhead-press",
-   "smith-machine-good-mornings"
-  ]
+   "bridging",
+   "barbell-hip-thrust",
+   "dumbbell-dead-lifts",
+   "pull-through"
+  ],
+  "checked": "hand"
  },
  {
   "slug": "reverse-plate-curls-with-weight",
@@ -13726,8 +13727,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
+   "preacher-curl-with-machine",
+   "biceps-curls-with-barbell"
   ]
  },
  {
@@ -13771,9 +13772,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "close-triceps-pushup"
+   "close-triceps-pushup",
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -13851,10 +13852,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "donkey-calf-raises",
    "seated-calf-raise-using-machine",
    "smith-machine-reverse-calf-raises",
-   "calf-raises-with-band",
-   "donkey-calf-raises"
+   "calf-raises-with-band"
   ]
  },
  {
@@ -13903,9 +13904,9 @@
   },
   "hidden": false,
   "alternatives": [
+   "stiff-legged-dumbbell-deadlift",
    "hamstring-walkout",
    "single-leg-romanian-deadlift-to-overhead-press",
-   "reverse-hyperextension",
    "smith-machine-good-mornings"
   ]
  },
@@ -14243,9 +14244,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -14295,10 +14296,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "one-arm-dumbbell-row",
+   "bent-over-two-dumbbell-row",
+   "inverted-row",
    "bent-over-barbell-row",
-   "body-row",
-   "inverted-row"
+   "body-row"
   ]
  },
  {
@@ -14341,9 +14342,9 @@
   },
   "hidden": false,
   "alternatives": [
+   "donkey-calf-raises",
    "smith-machine-reverse-calf-raises",
    "calf-raises-with-band",
-   "donkey-calf-raises",
    "rocking-standing-calf-raise-with-barbell"
   ]
  },
@@ -14384,10 +14385,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "donkey-calf-raises",
    "seated-calf-raise-using-machine",
    "smith-machine-reverse-calf-raises",
-   "calf-raises-with-band",
-   "donkey-calf-raises"
+   "calf-raises-with-band"
   ]
  },
  {
@@ -14475,8 +14476,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -14838,9 +14839,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -14882,10 +14883,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "donkey-calf-raises",
    "seated-calf-raise-using-machine",
    "smith-machine-reverse-calf-raises",
-   "calf-raises-with-band",
-   "donkey-calf-raises"
+   "calf-raises-with-band"
   ]
  },
  {
@@ -14966,9 +14967,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "close-triceps-pushup"
+   "close-triceps-pushup",
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -15010,8 +15011,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "external-rotation-with-band",
-   "side-lateral-raise",
+   "band-pull-apart",
+   "front-dumbbell-raise",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -15056,9 +15057,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -15101,9 +15102,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -15404,8 +15405,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -15679,10 +15680,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -15765,9 +15766,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -15812,9 +15813,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -15856,10 +15857,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "reverse-hyperextension",
+   "barbell-hip-thrust",
    "dumbbell-dead-lifts",
-   "pull-through",
-   "smith-machine-dead-lifts",
-   "barbell-dead-lifts"
+   "pull-through"
   ]
  },
  {
@@ -15995,10 +15996,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -16093,10 +16094,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
-   "bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up"
+   "decline-chest-press",
+   "push-ups",
+   "bench-press"
   ]
  },
  {
@@ -16140,9 +16141,9 @@
   },
   "hidden": false,
   "alternatives": [
+   "tricep-dips",
    "bench-dips",
    "close-grip-barbell-bench-press",
-   "tricep-dips",
    "tricep-dips-using-body-weight"
   ]
  },
@@ -16194,9 +16195,9 @@
   "hidden": false,
   "alternatives": [
    "bridging",
-   "dumbbell-dead-lifts",
-   "pull-through",
-   "barbell-dead-lifts"
+   "reverse-hyperextension",
+   "barbell-hip-thrust",
+   "dumbbell-dead-lifts"
   ]
  },
  {
@@ -16242,10 +16243,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "stiff-legged-dumbbell-deadlift",
    "hamstring-walkout",
    "romanian-dead-lift",
-   "single-leg-romanian-deadlift-to-overhead-press",
-   "reverse-hyperextension"
+   "single-leg-romanian-deadlift-to-overhead-press"
   ]
  },
  {
@@ -16295,10 +16296,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bodyweight-squat",
+   "hack-squat-machine",
    "leg-press",
-   "barbell-squat",
-   "single-leg-squat",
-   "hack-squat-machine"
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -16347,10 +16348,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
-   "bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up"
+   "decline-chest-press",
+   "push-ups",
+   "bench-press"
   ]
  },
  {
@@ -16445,9 +16446,9 @@
   },
   "hidden": false,
   "alternatives": [
+   "donkey-calf-raises",
    "seated-calf-raise-using-machine",
    "calf-raises-with-band",
-   "donkey-calf-raises",
    "rocking-standing-calf-raise-with-barbell"
   ]
  },
@@ -16546,10 +16547,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bodyweight-squat",
+   "hack-squat-machine",
    "leg-press",
-   "barbell-squat",
-   "single-leg-squat",
-   "hack-squat-machine"
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -16597,9 +16598,9 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
-   "side-lateral-raise",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
+   "front-dumbbell-raise",
    "ball-wall-circles"
   ]
  },
@@ -16690,10 +16691,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -16739,8 +16740,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -16921,10 +16922,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -16975,10 +16976,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bodyweight-squat",
+   "hack-squat-machine",
    "leg-press",
-   "barbell-squat",
-   "single-leg-squat",
-   "hack-squat-machine"
+   "squats-with-exercise-bands"
   ]
  },
  {
@@ -17028,10 +17029,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bodyweight-squat",
+   "hack-squat-machine",
    "leg-press",
-   "barbell-squat",
-   "single-leg-squat",
-   "hack-squat-machine"
+   "squats-with-exercise-bands"
   ]
  },
  {
@@ -17079,10 +17080,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bodyweight-squat",
+   "hack-squat-machine",
    "leg-press",
-   "barbell-squat",
-   "single-leg-squat",
-   "hack-squat-machine"
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -17168,10 +17169,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "donkey-calf-raises",
    "seated-calf-raise-using-machine",
    "smith-machine-reverse-calf-raises",
-   "calf-raises-with-band",
-   "donkey-calf-raises"
+   "calf-raises-with-band"
   ]
  },
  {
@@ -17219,8 +17220,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "biceps-curls-with-barbell"
   ]
  },
  {
@@ -17349,9 +17350,9 @@
   },
   "hidden": false,
   "alternatives": [
+   "donkey-calf-raises",
    "smith-machine-reverse-calf-raises",
    "calf-raises-with-band",
-   "donkey-calf-raises",
    "rocking-standing-calf-raise-with-barbell"
   ]
  },
@@ -17632,9 +17633,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -17714,8 +17715,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "seated-leg-curl",
-   "lying-leg-curl-machine"
+   "lying-leg-curl-machine",
+   "seated-leg-curl"
   ]
  },
  {
@@ -17764,8 +17765,8 @@
   "alternatives": [
    "dumbbell-shoulder-press",
    "machine-shoulder-press",
-   "incline-shoulder-press-dumbbell",
-   "one-arm-dumbbell-shoulder-press"
+   "seated-military-press",
+   "incline-shoulder-press-dumbbell"
   ]
  },
  {
@@ -17813,8 +17814,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "biceps-curls-with-barbell"
   ]
  },
  {
@@ -17862,9 +17863,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -17907,9 +17908,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "close-triceps-pushup"
+   "close-triceps-pushup",
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -18073,9 +18074,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -18116,9 +18117,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -18338,8 +18339,8 @@
   "alternatives": [
    "dumbbell-lunges",
    "dumbbell-step-ups",
-   "rear-lunges-with-dumbbell",
-   "split-squat-with-dumbbells"
+   "split-squat-with-dumbbells",
+   "rear-lunges-with-dumbbell"
   ]
  },
  {
@@ -18391,7 +18392,7 @@
    "barbell-lunges",
    "dumbbell-lunges",
    "dumbbell-step-ups",
-   "rear-lunges-with-dumbbell"
+   "split-squat-with-dumbbells"
   ]
  },
  {
@@ -18442,7 +18443,7 @@
    "hamstring-walkout",
    "romanian-dead-lift",
    "single-leg-romanian-deadlift-to-overhead-press",
-   "reverse-hyperextension"
+   "smith-machine-good-mornings"
   ]
  },
  {
@@ -18738,8 +18739,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "hyperextensions",
    "back-extension-stability-ball",
+   "hyperextensions",
    "machine-back-extension"
   ]
  },
@@ -18792,10 +18793,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bent-over-two-dumbbell-row",
    "high-row",
-   "one-arm-dumbbell-row",
-   "bent-over-barbell-row",
-   "body-row"
+   "inverted-row",
+   "bent-over-barbell-row"
   ]
  },
  {
@@ -18837,9 +18838,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -19224,10 +19225,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "tricep-dips",
    "bench-dips",
    "smith-machine-close-grip-bench-press",
-   "close-grip-barbell-bench-press",
-   "tricep-dips"
+   "close-grip-barbell-bench-press"
   ]
  },
  {
@@ -19303,9 +19304,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
-   "close-triceps-pushup"
+   "close-triceps-pushup",
+   "low-triceps-extension-with-cable",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -19349,9 +19350,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "triceps-pushdown-with-cable",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "low-triceps-extension-with-cable",
+   "triceps-extensions-using-machine"
   ]
  },
  {
@@ -19395,9 +19396,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -19441,9 +19442,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -19489,9 +19490,9 @@
   "hidden": false,
   "alternatives": [
    "banded-triceps-pushdown",
-   "bent-over-one-arm-triceps-extension-with-dumbbell",
    "close-triceps-pushup",
-   "decline-close-grip-bench-to-skull-crusher"
+   "triceps-extensions-using-machine",
+   "bent-over-one-arm-triceps-extension-with-dumbbell"
   ]
  },
  {
@@ -19573,9 +19574,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -19619,8 +19620,8 @@
   "hidden": false,
   "alternatives": [
    "chin-up",
-   "wide-grip-lat-pulldown",
    "close-grip-front-lat-pulldown",
+   "wide-grip-lat-pulldown",
    "v-bar-pull-down"
   ]
  },
@@ -19781,8 +19782,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "side-lateral-raise",
+   "bent-over-lateral-cable-raises",
+   "front-dumbbell-raise",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -19833,9 +19834,9 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
-   "external-rotation-with-band",
-   "side-lateral-raise",
+   "band-pull-apart",
+   "bent-over-lateral-cable-raises",
+   "front-dumbbell-raise",
    "ball-wall-circles"
   ]
  },
@@ -19885,8 +19886,8 @@
   },
   "hidden": false,
   "alternatives": [
-   "external-rotation-with-band",
-   "side-lateral-raise",
+   "band-pull-apart",
+   "front-dumbbell-raise",
    "ball-wall-circles",
    "smith-machine-upright-row"
   ]
@@ -19974,8 +19975,8 @@
   "hidden": false,
   "alternatives": [
    "chin-up",
-   "wide-grip-lat-pulldown",
    "close-grip-front-lat-pulldown",
+   "wide-grip-lat-pulldown",
    "underhand-pull-down"
   ]
  },
@@ -20029,8 +20030,8 @@
   "alternatives": [
    "dumbbell-lunges",
    "dumbbell-step-ups",
-   "rear-lunges-with-dumbbell",
-   "split-squat-with-dumbbells"
+   "split-squat-with-dumbbells",
+   "rear-lunges-with-dumbbell"
   ]
  },
  {
@@ -20121,10 +20122,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bodyweight-squat",
+   "hack-squat-machine",
    "leg-press",
-   "barbell-squat",
-   "single-leg-squat",
-   "hack-squat-machine"
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -20174,10 +20175,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "decline-chest-press",
+   "push-ups",
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -20226,10 +20227,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "wide-grip-lat-pulldown",
    "close-grip-front-lat-pulldown",
-   "underhand-pull-down",
-   "v-bar-pull-down"
+   "wide-grip-lat-pulldown",
+   "chin-up",
+   "underhand-pull-down"
   ]
  },
  {
@@ -20323,10 +20324,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "machine-bench-press",
    "bench-press-dumbbell",
-   "bosu-ball-push-up",
-   "incline-bench-press-with-bands"
+   "decline-chest-press",
+   "push-ups",
+   "bosu-ball-push-up"
   ]
  },
  {
@@ -20424,8 +20425,8 @@
   "alternatives": [
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "preacher-curl-with-machine",
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -20474,10 +20475,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -20651,10 +20652,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "leg-press",
-   "single-leg-squat",
+   "bodyweight-squat",
    "hack-squat-machine",
-   "pile-squat-with-dumbbell"
+   "leg-press",
+   "squat-to-bench-with-dumbbells"
   ]
  },
  {
@@ -20699,9 +20700,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  },
  {
@@ -20746,9 +20747,9 @@
   "hidden": false,
   "alternatives": [
    "biceps-curl-with-machine",
+   "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable",
-   "preacher-curl-with-machine"
+   "hammer-curls-with-rope-and-cable"
   ]
  }
 ]
