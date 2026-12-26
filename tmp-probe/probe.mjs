@@ -5,7 +5,7 @@ const adb = (...a) => { try { return execFileSync('adb', a, { encoding: 'utf8', 
 const sh = (c) => adb('shell', c); const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const log = console.log;
 const api = Number(sh('getprop ro.build.version.sdk'));
 let ws; let id = 0; const open = new Map();
-const send = (method, params = {}) => new Promise((r) => { id += 1; const n = id; open.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); setTimeout(() => r({ timeout: true }), 45000); });
+const send = (method, params = {}) => new Promise((r) => { id += 1; const n = id; open.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); setTimeout(() => r({ timeout: true }), 20000); });
 async function connect() {
   for (let n = 0; n < 12; n += 1) { try {
     const pid = sh(`pidof ${PKG}`).trim(); adb('forward', '--remove-all'); adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
@@ -21,7 +21,7 @@ async function js(code) {
   if (r.result?.exceptionDetails) return `JS ERROR ${JSON.stringify(r.result.exceptionDetails.exception?.description ?? '').slice(0, 400)}`;
   return r.timeout ? 'TIMEOUT' : r.result?.result?.value;
 }
-const shot = (n) => { try { execSync('adb exec-out screencap -p > /tmp/x.png; convert /tmp/x.png -resize 300x -quality 60 /tmp/x.jpg'); log(`IMG ${n} ${readFileSync('/tmp/x.jpg').toString('base64')}`); } catch { log('no shot'); } };
+const shot = (n) => { try { execSync('adb exec-out screencap -p > /tmp/x.png; python3 -c "from PIL import Image; i=Image.open('/tmp/x.png').convert('RGB'); i.thumbnail((400,900)); i.save('/tmp/x.jpg',quality=60)"'); log(`IMG ${n} ${readFileSync('/tmp/x.jpg').toString('base64')}`); } catch { log('no shot'); } };
 const top = () => sh('dumpsys activity activities | grep -E "ResumedActivity" | head -2').trim().replace(/\s+/g, ' ');
 const ui = () => { sh('uiautomator dump /sdcard/u.xml'); return sh('cat /sdcard/u.xml'); };
 const texts = () => [...ui().matchAll(/text="([^"]+)"/g)].map((m) => m[1]);
@@ -55,7 +55,7 @@ if (await connect()) {
     // The button of the sheet: permission screen, then the first sync
     await js("document.querySelector('[data-action=health-connect]').click()"); await wait(5000);
     log('permission screen', top(), JSON.stringify(texts()).slice(0, 700)); shot(`ask-${api}`);
-    await tapText(/^Allow all/i); shot(`ask2-${api}`); if (!await tapText(/^Allow$/i)) log('no Allow button', texts().join('|').slice(0, 400)); await wait(9000);
+    await tapText(/^Get started$/i); log('then', JSON.stringify(texts()).slice(0,600)); await tapText(/^Allow all/i); shot(`ask2-${api}`); if (!await tapText(/^Allow$/i)) log('no Allow button', texts().join('|').slice(0, 400)); await wait(9000);
     log('after', top()); shot(`after-${api}`);
     log('granted', await ask('healthGranted'));
     log('list', await ask('healthList'));
@@ -86,7 +86,7 @@ if (await connect()) {
     sh(`am start -n ${PKG}/.MainActivity`); await wait(1500);
     await js('SportShell.healthSettings()'); await wait(4000); log('settings page', top(), JSON.stringify(texts()).slice(0, 300)); shot(`settings-${api}`);
   }
-  log('privacy page', sh(`am start -W -a androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE ${PKG}`).match(/Activity.*/)?.[0]);
+  log('privacy page', sh('cmd package query-activities --brief -a androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE').trim());
 }
 const crash = adb('logcat', '-d', '-b', 'crash'); log('crashes', crash.includes('fabricefrei') ? crash.slice(0, 2500) : 'none');
 log('ALL DONE'); process.exit(0);

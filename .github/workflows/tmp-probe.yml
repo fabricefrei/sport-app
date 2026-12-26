@@ -17,7 +17,6 @@ jobs:
         include:
           - { api: 35, target: google_apis, arch: x86_64 }
           - { api: 33, target: google_apis_playstore, arch: x86_64 }
-          - { api: 31, target: google_apis_playstore, arch: x86_64 }
           - { api: 24, target: google_apis, arch: x86_64 }
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +68,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: timeout 600 node /tmp/probe/probe.mjs || true
+          script: timeout 400 node /tmp/probe/probe.mjs || true
       - name: Result
         if: always()
         run: grep -E "health|Traceback|Error" /tmp/uv.log | tail -40 || true
