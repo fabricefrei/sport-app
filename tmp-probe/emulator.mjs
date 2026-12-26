@@ -82,7 +82,14 @@ if (mode === 'film') {
   };
 }
 // "Pixel Launcher isn't responding" lies over the app on a slow machine: Wait
-d.before = async () => { if (/Application Not Responding/.test(sh('dumpsys window windows | grep -E "Window #"'))) { log('  another app hangs, waiting'); sh('input tap 160 633'); await wait(500); sh('input tap 195 957'); await wait(700); } };
+const hangs = () => /Application Not Responding/.test(sh('dumpsys window windows | grep -E "Window #"'));
+d.before = async () => {
+  if (!hangs()) return;
+  log('  another app hangs, waiting');
+  sh('input tap 160 633'); await wait(1500);
+  if (hangs()) { sh('input tap 195 957'); await wait(1000); }
+  await d.js('getSelection().removeAllRanges()'); await wait(400); // a slow tap selected text of the page
+};
 async function revive() {
   log('EMULATOR GONE, starting it again'); ws = null;
   spawn(`${process.env.ANDROID_HOME ?? '/usr/local/lib/android/sdk'}/emulator/emulator`, '-port 5554 -avd test -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot'.split(' '), { detached: true, stdio: 'ignore' }).unref();
