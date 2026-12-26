@@ -1,20 +1,25 @@
 // The icon and colour of a kind of training (owner's pick of 2026-12-22, "colour in measure"): a small tile in the pale
 // tone of the kind's colour with the icon in it. Everything around it stays neutral. Icons come from the Tabler sprite.
-const SPORTS = [
-  [/volley|ball|soccer|tennis|basket|handball|squash|badminton/i, 'ball-volleyball'],
-  [/yoga|pilates|danc|tanz/i, 'yoga'],
-  [/swim|schwimm|row/i, 'swimming'],
-  [/hik|wander|mountain|climb|boulder|ski/i, 'mountain'],
-  [/\brid|bike|bik|cycl|velo|rad\b|spin/i, 'bike'],
-  [/walk/i, 'walk'],
-  [/\brun|jog|lauf|interval/i, 'run'],
-];
+// Which sport a name means is decided in one place, for the icons and for the picture on Training: `sport-art/words.js`.
+import { sportOf } from '../components/sport-art/words.js';
+
+const ICONS = {
+  dance: 'gymnastics', yoga: 'yoga', stretch: 'stretching', walk: 'walk', run: 'run', ride: 'bike', squat: 'barbell',
+  swim: 'swimming', row: 'swimming', paddle: 'swimming',
+  hike: 'mountain', climb: 'mountain', ski: 'mountain', downhill: 'mountain', snowboard: 'mountain',
+  football: 'ball-volleyball', volleyball: 'ball-volleyball', basketball: 'ball-volleyball', handball: 'ball-volleyball',
+  rugby: 'ball-volleyball', baseball: 'ball-volleyball', floorball: 'ball-volleyball', tennis: 'ball-volleyball',
+  tableTennis: 'ball-volleyball', badminton: 'ball-volleyball',
+};
+// The picture comes close, its icon would be wrong: no ball in frisbee and on the ice, no mountain on stairs.
+const OWN = [[/frisbee|(?<!uni|land|feld)hockey/i, 'user'], [/walk|stair|treppe/i, 'walk']];
 const KINDS = { strength: 'barbell', endurance: 'heart-rate-monitor', mobility: 'stretching', other: 'user' };
+
+const iconOf = (text) => OWN.find(([words]) => words.test(text))?.[1] ?? ICONS[sportOf(text)];
 
 export function iconName({ kind, sport = '', title = '' } = {}) {
   if (kind === 'strength' || kind === 'mobility') return KINDS[kind];
-  const text = sport || title;
-  return SPORTS.find(([words]) => words.test(text))?.[1] ?? SPORTS.find(([words]) => words.test(title))?.[1] ?? KINDS[kind] ?? 'dots';
+  return iconOf(sport) ?? iconOf(title) ?? KINDS[kind] ?? 'dots';
 }
 
 export function setIcon(el, item) {
