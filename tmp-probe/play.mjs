@@ -1,3 +1,5 @@
+import { FIND } from './find.mjs';
+export { FIND };
 import { groups, clean } from './scenes.mjs';
 const list = (s) => Object.entries(s).map(([k, v]) => `${k}[${v.length > 26 ? [...v.slice(0, 18), '…', ...v.slice(-7)].join(' ') : v.join(' ')}]`).join('\n    ');
 export async function play(d, names, log, only = '') {
@@ -28,6 +30,4 @@ export async function play(d, names, log, only = '') {
     } catch (e) { log(`=== ${g} | ${name} FAILED ${String(e.stack ?? e).slice(0, 400)}`); await d.endVideo?.(`${g} ${name}`); if (e.fatal) throw e; }
   }
 }
-// "css >> text or number": the first visible one with that text, or the n-th visible one
-export const FIND = `(sel)=>{const [q,t]=sel.split(' >> ');let l=[...document.querySelectorAll(q)].filter(e=>e.offsetWidth&&!e.closest('.view--pending,.view-ghost,.is-closing'));if(t!==undefined)l=/^\\d+$/.test(t)?[l[+t]]:l.filter(e=>e.textContent.includes(t));return l[0]}`;
 export const AT = (sel) => `const f=${FIND}; const e=f(${JSON.stringify(sel)}); if(!e) return null; let r=e.getBoundingClientRect(); if((r.top<60||r.bottom>innerHeight-80)&&!e.closest('.nav,.sheet__header,.coach-card,[data-region=pad],.number-pad,#toast,.mini-session')){e.scrollIntoView({block:'center'}); await new Promise(x=>setTimeout(x,120)); r=e.getBoundingClientRect()} return [Math.max(4,Math.min(innerWidth-4,r.left+r.width/2)),r.top+Math.min(r.height/2,200)]`;

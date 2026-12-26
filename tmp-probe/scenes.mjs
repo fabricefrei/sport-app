@@ -1,4 +1,5 @@
 // What is played, the same in the browser and in the emulator. d: the driver (tap, swipe, back, type, js, wait, ime).
+import { FIND } from './find.mjs';
 export const groups = {};
 const g = (name, list) => { groups[name] = list; };
 const nav = (n) => `.nav a[href="#/${n}"]`;
@@ -10,6 +11,7 @@ export const clean = async (d) => {
 const go = (hash, ms = 1300) => async (d) => { await clean(d); await d.js(`location.hash=${JSON.stringify(hash)}`); await d.wait(ms); await d.js('scrollTo(0,0)'); await d.wait(150); };
 const then = (...f) => async (d) => { for (const x of f) await x(d); };
 const tap = (s, ms = 900) => async (d) => { await d.tap(s); await d.wait(ms); };
+const until = (s, there) => async (d) => { for (let i = 0; i < 5 && !(await d.js(`return Boolean((${FIND})(${JSON.stringify(there)}))`)); i += 1) { await d.tap(s); await d.wait(2500); } };
 const openAdd = then(go('#/today'), tap('#view .head-add', 1200));
 
 g('tabs', [
@@ -144,7 +146,7 @@ g('gyms', [
 ]);
 
 g('session', [
-  ['train empty', then(openAdd, tap(row('Train now'), 1300)), tap(row('Empty gym session'), 1800)],
+  ['train empty', then(async (d) => { await d.wait(12000); await go('#/today')(d); }, until('#view .head-add', '.sheet .hand-row'), until(row('Train now'), row('Empty gym session'))), tap(row('Empty gym session'), 1800)],
   ['empty picker', null, tap('#view [data-action="add-first"]', 1500)],
   ['empty picker search', null, tap('.sheet input[type="search"], .sheet input', 1800)],
   ['empty picker type', null, async (d) => { await d.type('row'); await d.wait(1200); }],
