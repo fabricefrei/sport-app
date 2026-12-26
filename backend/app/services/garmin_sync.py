@@ -143,8 +143,8 @@ def kind_for(type_key: str) -> str:
 def sport_for(type_key: str) -> str:
     """The plan's sport word (run, ride, swim, row, walk, hike, ski) for a Garmin or FIT sport, else ''."""
     key = (type_key or "").lower()
-    for word, sport in (("run", "run"), ("cycl", "ride"), ("bik", "ride"), ("ride", "ride"), ("swim", "swim"),
-                        ("row", "row"), ("walk", "walk"), ("hik", "hike"), ("ski", "ski")):
+    for word, sport in (("skip", ""), ("run", "run"), ("cycl", "ride"), ("bike", "ride"), ("biking", "ride"), ("ride", "ride"),
+                        ("swim", "swim"), ("row", "row"), ("walk", "walk"), ("hik", "hike"), ("ski", "ski")):
         if word in key:
             return sport
     return ""

@@ -132,7 +132,8 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
 
 LOG_DAYS = 60  # that far back something can be logged
 # The kind and sport of what the user wrote, by the start of a word (English, German); the first hit counts.
-WORDS = (("endurance", "ski", ("ski", "cross-country", "langlauf")), ("strength", "", ("gym", "strength", "weights", "kraft")),
+WORDS = (("other", "", ("skip", "gymnast")),  # no skiing and no gym
+         ("endurance", "ski", ("ski", "cross-country", "langlauf")), ("strength", "", ("gym", "strength", "weights", "kraft")),
          ("mobility", "", ("stretch", "yoga", "pilates", "mobility", "dehn")),
          ("endurance", "run", ("run", "jog", "lauf")), ("endurance", "ride", ("ride", "cycl", "bik", "velo", "rad", "mountainbik")),
          ("endurance", "swim", ("swim", "schwimm")), ("endurance", "row", ("row", "ruder")),

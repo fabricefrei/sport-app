@@ -24,7 +24,8 @@ ENDURANCE = ("run", "ride", "swim", "row", "walk", "hike", "ski")
 # Sports that are no endurance workout of the plan, by words in a recording's sport or a title (English, German).
 OTHER = {"team": ("football", "soccer", "fussball", "fußball", "handball", "basketball", "volleyball", "hockey", "tennis",
                   "badminton", "squash", "team"),
-         "climbing": ("climb", "boulder", "kletter"), "yoga": ("yoga", "pilates")}
+         "climbing": ("climb", "boulder", "kletter"), "yoga": ("yoga", "pilates"),
+         "dance": ("ballet", "ballroom", "dance", "dancing", "tanzen", "tanzk", "tänz", "zumba", "aerobi")}
 
 
 def sport_of(*texts: str) -> str:
