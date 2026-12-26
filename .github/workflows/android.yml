@@ -82,6 +82,7 @@ jobs:
           gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" sport-app.apk --target "$GITHUB_SHA" --latest \
             --title "Android app ${TAG#v}" \
             --notes "The Android app: a shell that opens the web app on your own server. Install sport-app.apk on the phone; on first start type the address you use in the browser. Later versions install themselves from the app."
-          # The fixed address from before 2026-12-26 keeps giving the newest APK
+          # The fixed address from before 2026-12-26 keeps giving the newest APK. A pre-release, so Obtainium leaves it out:
+          # the file is replaced each time, and the one Obtainium remembered was then gone (404)
           gh release upload android sport-app.apk --clobber
-          gh release edit android --latest=false --title "Android app (always the newest, ${TAG#v})"
+          gh release edit android --prerelease --title "Android app (always the newest, ${TAG#v})"
