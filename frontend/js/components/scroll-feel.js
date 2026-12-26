@@ -1,12 +1,8 @@
 // How the tab pages feel while they scroll (scrolling round, picked by the owner on 2026-12-21: T12 R1 B1 A1 E1 Z2 W0).
-// - The page header (css: .island-head) lies large on the ground and becomes a flat island as the page scrolls:
-//   --q on the header goes from 0 to 1 over the first 90 px, eased so it follows the finger softly, never in steps.
-//   Only the header carries it and only drawing follows from it (layout.css): on <html> every scrolled frame styled
-//   and laid out the whole page again.
 // - Each tab remembers where it was scrolled to (router.js); tapping the tab you are on goes back to the top.
 // - Pulling the top of a tab page down refreshes it and asks Garmin for new recordings, if Garmin is connected. When the
 //   server has a newer version of the app, the page loads again with it.
-// Sticky day labels, soft edges and cards gliding in are CSS only (layout.css, components.css).
+// The page header that stays the same while scrolling, soft edges and cards gliding in are CSS only (layout.css, components.css).
 import { api } from '../api.js';
 import { loadNewVersion } from '../app-version.js';
 import { syncHealthQuietly } from './health-sync.js';
@@ -15,44 +11,10 @@ import { showToast } from './toast.js';
 const phone = matchMedia('(max-width: 820px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const root = document.documentElement;
-const clamp = (v) => Math.max(0, Math.min(1, v));
 
 export function initScrollFeel() {
-  islandFollowsScroll();
   topOnSecondTap();
   pullToRefresh();
-}
-
-// The header takes the size that fits the scroll position at once (another screen came into view).
-export let snapIsland = () => {};
-
-function islandFollowsScroll() {
-  let target = 0;
-  let now = 0;
-  let raf = 0;
-  let last = 0;
-  const paint = () => {
-    const e = now < 0.5 ? 2 * now * now : 1 - ((-2 * now + 2) ** 2) / 2; // ease in and out
-    document.querySelector('#view .island-head')?.style.setProperty('--q', e.toFixed(3));
-  };
-  const step = (t) => {
-    const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016;
-    last = t;
-    now += (target - now) * (1 - Math.exp(-dt * 6));
-    if (Math.abs(target - now) < 0.002) { now = target; raf = 0; last = 0; } else raf = requestAnimationFrame(step);
-    paint();
-  };
-  const update = () => {
-    target = clamp(window.scrollY / 90);
-    if (still.matches) { now = target; paint(); return; }
-    if (!raf) raf = requestAnimationFrame(step);
-  };
-  window.addEventListener('scroll', update, { passive: true });
-  snapIsland = () => {
-    target = now = clamp(window.scrollY / 90);
-    paint();
-  };
-  update();
 }
 
 function topOnSecondTap() {

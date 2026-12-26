@@ -77,7 +77,7 @@ function surface(box, steps, timing) {
 }
 
 // From one tab to another, as in the Claude app (the owner, 2026-12-22): the old page fades away and the new one fades in
-// where it stands; the island at the top stays. After sliding along the tab bar the old page is gone already
+// where it stands; the bar at the top stays. After sliding along the tab bar the old page is gone already
 // (tab-scrub.js). The whole tab animation is in these two files.
 const TAB_OUT = { duration: 90, easing: 'ease-in', fill: 'forwards' };
 const TAB_IN = { duration: 160, easing: 'ease-out', fill: 'backwards' };

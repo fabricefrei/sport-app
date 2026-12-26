@@ -87,7 +87,7 @@
   /* Soft look (2026-12-20 redesign): cards without a border, the one card that matters most on a gentle gradient */
   --card-border: 0;
   /* Cards (2026-12-21, owner's picks G1 F2 O1 L3 D1 H0): content lies flat on a slightly darker page, only the
-     header island, the tab bar and the coach float. One corner for every card; what sits inside a card follows the
+     tab bar and the coach float. One corner for every card; what sits inside a card follows the
      same curve, smaller (radius minus the padding). Padding 16 inside every card; tight within a section, a big gap
      before the next one. */
   --card-shadow: none;

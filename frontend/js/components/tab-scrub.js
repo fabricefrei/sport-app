@@ -15,7 +15,7 @@ let at = 0; // the tab in view
 let labelX = 0;
 let timer = 0;
 
-// What changes with a tab: everything but the island at the top and its coach button. dir moves only the content.
+// What changes with a tab: everything but the bar at the top and its coach button. dir moves only the content.
 export function tabParts(view) {
   const page = view.firstElementChild;
   if (!page) return { content: [], heading: [] };
