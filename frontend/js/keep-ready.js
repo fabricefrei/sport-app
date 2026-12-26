@@ -41,7 +41,7 @@ async function fill() {
     session?.exercises.forEach((x) => exercises.add(x.id));
     if (session?.kind === 'strength' && session.status === 'planned') swaps.push(...session.exercises.map((x) => `/sessions/${seg(item.id)}/swaps/${seg(x.id)}`));
   }
-  for (const path of ['/gyms', '/body-weight', '/program', '/auth/me', '/integrations', '/ai/settings', '/ai/providers', '/profile/availability', '/sample-plans', '/progress', '/progress/goals', '/activities/weeks']) await have(path, PLAN_MS);
+  for (const path of ['/gyms', '/body-weight', '/sports', '/program', '/auth/me', '/integrations', '/ai/settings', '/ai/providers', '/profile/availability', '/sample-plans', '/progress', '/progress/goals', '/activities/weeks']) await have(path, PLAN_MS);
   await have('/exercises?limit=600', LIBRARY_MS);
   for (const path of swaps) await have(path, LIBRARY_MS);
   for (const id of exercises) {

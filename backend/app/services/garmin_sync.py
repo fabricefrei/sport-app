@@ -280,7 +280,9 @@ def _match_session(db: Session, user: User, kind: str, start: dt.datetime, sport
 def _same_sport(s: PlannedSession, kind: str, said: str) -> bool:
     if s.kind in ("strength", "mobility"):
         return s.kind == kind
-    return sports.alike(sports.get(s.sport) or sports.find(s.title), sports.find(said))
+    if s.sport.startswith(sports.OWN):  # no watch knows it by name: a recording that names no other sport is it
+        return kind == s.kind and sports.find(said) is None
+    return sports.alike(sports.known(s.sport, s.title), sports.find(said))
 
 
 def claim_session(db: Session, user: User, kind: str, start: dt.datetime, sport: str = "", said: str = "") -> PlannedSession | None:

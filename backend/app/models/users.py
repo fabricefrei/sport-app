@@ -1,6 +1,8 @@
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, false, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, false, func, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, Timestamps, user_fk
@@ -19,6 +21,8 @@ class User(Timestamps, Base):
     coach_drawings: Mapped[str] = mapped_column(String(8), default="missing", server_default="missing")
     # The coach writes a few sentences after a workout (Settings › Coach). Off saves those tokens; it still sets weights.
     coach_note: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Sports the user added to the list of data/seed/sports.json (services/sports.py): [{key, name, kind, icon, effort, hidden}]
+    sports: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
 
 
 class AuthSession(Base):

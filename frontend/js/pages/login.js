@@ -4,6 +4,7 @@ import { setsBelongTo } from '../outbox.js';
 import { navigate } from '../router.js';
 import { setAiMode, state } from '../state.js';
 import { $, $$ } from '../utils/dom.js';
+import { setOwnSports } from '../utils/sports.js';
 
 // Start screen: Log in and Sign up are separate. Logging in never creates an account; sign-up works only
 // while the app has no account at all (the backend decides).
@@ -32,7 +33,9 @@ export async function init(root) {
     el.hidden = false;
   };
   const enter = async () => {
-    setAiMode((await api.getAiSettings()).mode);
+    const [settings, sports] = await Promise.all([api.getAiSettings(), api.getSports()]);
+    setAiMode(settings.mode);
+    setOwnSports(sports.own);
     state.bodyMap = null; // another account may use the other body map and drawing choice: read them again
     navigate('today');
   };

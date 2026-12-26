@@ -49,14 +49,14 @@ KINDS = {"strength": "Gym sessions", "mobility": "Stretching", "run": "Runs", "r
 
 
 def active_kcal(kind: str, sport: str, hours: float, kg: float, distance_km: float | None = None,
-                feel: str | None = None, intensity: str | None = None) -> int:
-    """1 MET is 1 kcal per kg and hour."""
+                feel: str | None = None, intensity: str | None = None, known: dict[str, Any] | None = None) -> int:
+    """1 MET is 1 kcal per kg and hour. `known`: the sport's entry, for one that is not in the list."""
     if kind == "strength":
         met = GYM_HARD if feel in ("hard", "too_hard") else GYM
     elif kind == "mobility":
         met = STRETCHING
     else:
-        known = sports.get(sport) or {}
+        known = known or sports.get(sport) or {}
         met = known.get("met", OTHER)
         if distance_km and sport in PER_KM:
             return round(kg * min(PER_KM[sport] * distance_km, (MAX_MET - 1) * hours))
@@ -64,8 +64,8 @@ def active_kcal(kind: str, sport: str, hours: float, kg: float, distance_km: flo
     return round((met - 1) * kg * hours)
 
 
-def _type(kind: str, sport: str) -> int:
-    known = sports.get(sport)
+def _type(kind: str, sport: str, known: dict[str, Any] | None = None) -> int:
+    known = known or sports.get(sport)
     return known["health"] if known else {"strength": STRENGTH, "mobility": STRETCH}.get(kind, OTHER_TYPE)
 
 
@@ -206,7 +206,8 @@ def view(db: Session, user: User) -> dict[str, Any]:
     for a, sport, session, feel in rows:
         sport = sport or ""
         kind = _kind(a.kind, sport)
-        if a.metrics.get("intensity") and (known := sports.of(a, sport)):
+        known = sports.of(a, sport) if a.metrics.get("intensity") else None
+        if known:
             sport = known["key"]
         rule = rules.get(kind)
         by_hand = bool(a.metrics.get("by_hand"))
@@ -221,7 +222,7 @@ def view(db: Session, user: User) -> dict[str, Any]:
             end = min(end, last + AFTER_LAST_SET)
         kcal = active_kcal(a.kind, sport, (end - start).total_seconds() / 3600,
                            body_weight.on(db, user, clock.local(start).date()), a.distance_km,
-                           feel or a.metrics.get("feel"), a.metrics.get("intensity")) if weighed else None
+                           feel or a.metrics.get("feel"), a.metrics.get("intensity"), known) if weighed else None
         if kcal is not None and kcal < MIN_KCAL:
             continue
         kinds.add(kind)
@@ -244,7 +245,7 @@ def view(db: Session, user: User) -> dict[str, Any]:
                                    "kind": KINDS[kind], "rule": rule["rule"] if rule else None})
         if state != "on" or kcal is None:
             continue
-        ready_now.append(({"id": name, "type": _type(a.kind, sport), "title": a.title, "kcal": kcal, "byHand": by_hand}, start, end))
+        ready_now.append(({"id": name, "type": _type(a.kind, sport, known), "title": a.title, "kcal": kcal, "byHand": by_hand}, start, end))
     taken = [(start, end) for item, start, end in ready_now if not item["byHand"]]  # these times are true
     for item, start, end in ready_now:
         if item["byHand"]:

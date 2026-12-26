@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.routing import Route
 
-from app.api import accounts, activities, auth, body_weight, checkins, coach, exercises, health, plan, profile, progress, settings, sample_plans
+from app.api import accounts, activities, auth, body_weight, checkins, coach, exercises, health, plan, profile, progress, settings, sample_plans, sports
 from app.config import get_settings
 from app.mcp.server import McpEndpoint
 from app.services.coach_ai import AiError
@@ -37,7 +37,7 @@ def create_app() -> FastAPI:
         return JSONResponse({"detail": str(exc)}, status_code=exc.status)
 
     api = APIRouter(prefix="/api")
-    for module in (health, auth, accounts, profile, plan, exercises, activities, progress, coach, checkins, settings, body_weight, sample_plans):
+    for module in (health, auth, accounts, profile, plan, exercises, activities, progress, coach, checkins, settings, body_weight, sample_plans, sports):
         api.include_router(module.router)
     app.include_router(api)
     # The MCP server ("plan with me" from an AI app): its own protocol, its own access keys.

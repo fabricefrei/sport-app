@@ -25,6 +25,7 @@ const ROUTES = {
   workout: { title: 'Workout' },
   exercise: { title: 'Exercise' },
   exercises: { title: 'Exercise library' },
+  sports: { title: 'Sports library' },
   done: { title: 'Session done' },
   activities: { title: 'Activities' },
   progress: { title: 'Progress' },
@@ -51,7 +52,7 @@ const AI_ONLY = new Set(['coach']);
 // that shows a back button to wherever you came from and keeps that tab highlighted.
 const WORKOUT_SCREENS = new Set(['session', 'workout', 'done']);
 const TABS = new Set(['today', 'plan', 'progress', 'profile', 'activities', 'gyms', 'settings']);
-const UNDER_ME = new Set(['exercises', 'accounts', 'setup']);
+const UNDER_ME = new Set(['exercises', 'sports', 'accounts', 'setup']);
 const trail = [];
 // The four tabs in the order of the tab bar. A section of Me or Progress is a page of its own, one step further in.
 const TAB_ORDER = ['today', 'progress', 'plan', 'profile'];
@@ -241,7 +242,7 @@ let shownKey = ''; // the screen in view, once it is built
 // A screen built from the copy on the phone is built again once the server says something else, and so is the one in view
 // when the connection is back. Never one with something unsaved or open, and where things are changed only untouched.
 const HOLDS_WORK = new Set(['session', 'program-edit', 'setup', 'login']);
-const IS_CHANGED = new Set(['preview', 'workout', 'gyms', 'settings', 'accounts', 'sample-plan', 'exercises']);
+const IS_CHANGED = new Set(['preview', 'workout', 'gyms', 'settings', 'accounts', 'sample-plan', 'exercises', 'sports']);
 let touched = false;
 function mayBeReplaced() {
   const name = shownKey.split('/')[0];

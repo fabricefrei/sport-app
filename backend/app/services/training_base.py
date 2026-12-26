@@ -75,8 +75,10 @@ def summary(db: Session, user: User) -> dict[str, Any]:
             continue
         planned = plans.get(a.matched_session_id)
         day = clock.local(a.start).date()
-        s = sports.setdefault(sport_of(str((a.metrics or {}).get("sport") or ""), planned.sport or "" if planned else "", a.title),
-                              {"times": 0, "minutes": 0, "longest": 0})
+        own = (a.metrics or {}).get("own_sport")
+        name = own["name"].lower() if own else sport_of(
+            str((a.metrics or {}).get("sport") or ""), planned.sport or "" if planned else "", a.title)
+        s = sports.setdefault(name, {"times": 0, "minutes": 0, "longest": 0})
         s["times"] += 1
         s["minutes"] += a.minutes
         if day > today - dt.timedelta(days=LONGEST_DAYS):
