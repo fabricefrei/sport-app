@@ -516,6 +516,15 @@ class CheckExerciseMusclesArgs(_Args):
     exercises: list[ExerciseMuscles] = Field(min_length=1, max_length=40, description="Every exercise of the request")
 
 
+class ExerciseImportance(_Args):
+    exercise: str = Field(min_length=1, max_length=96, description="The exercise id as given")
+    importance: Literal["key", "normal", "extra"] = Field(description="key stays to the end, extra is the first to go")
+
+
+class RateExercisesArgs(_Args):
+    exercises: list[ExerciseImportance] = Field(min_length=1, max_length=80, description="Every exercise under 'rate'")
+
+
 class ExplainExerciseArgs(_Args):
     exercise: str = Field(min_length=1, max_length=80)
     what: str = Field(min_length=1, max_length=300, description="What it trains, one or two sentences")
@@ -646,6 +655,12 @@ _TOOLS = [
         "Give the checked muscle lists of the exercises in the request: main muscles and helpers, from the fixed list "
         "of muscle names. Keep a list that is right; correct one that misses or misnames a muscle.",
         CheckExerciseMusclesArgs,
+    ),
+    Tool(
+        "rate_exercises",
+        "Say how much each exercise of the request matters for this user's goals. When there is less time than planned, "
+        "the app shortens a session by it.",
+        RateExercisesArgs,
     ),
     Tool(
         "explain_exercise",

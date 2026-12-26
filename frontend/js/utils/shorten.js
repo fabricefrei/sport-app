@@ -1,7 +1,8 @@
 // Less time, or a lighter day, by plain rules on the phone (the owner, 2026-12-26: without the coach, also without a
 // connection). Only the amount of work changes: a weight is never touched.
-// - Gym and stretching: sets go before exercises. Small ones (isolation, core, holds) give theirs up first and are
-//   left out first, from the end of the list; the big lifts stay longest.
+// - Gym and stretching: sets go before exercises. What stays longest is the coach's decision (`importance` of each
+//   exercise: key, normal, extra; backend services/importance.py). One the coach has not rated goes by a plain rule:
+//   small ones (isolation, core, holds) give way first, the big lifts stay longest. Among equals, from the end.
 // - Endurance: the hard part stays, the easy minutes around it get fewer. Only when that is not enough, intervals go.
 // Every function returns { parts, minutes }: what is left of each exercise (sets, 0 = left out) or step (minutes).
 const SMALL = ['isolation', 'core', 'carry'];
@@ -13,6 +14,7 @@ const sum = (list) => list.reduce((a, b) => a + b, 0);
 const toFive = (minutes) => Math.max(5, Math.round(minutes / 5) * 5);
 export const setsOf = (x) => x.targets?.length || x.sets || 1;
 const isSmall = (x) => Boolean(x.hold || x.seconds) || SMALL.includes(x.pattern);
+const rank = (x) => ({ extra: 0, normal: 1, key: 2 }[x.importance] ?? (isSmall(x) ? 0 : 1));
 
 // Minutes one set takes, rest included.
 const setCost = (x) => (x.seconds || x.hold
@@ -30,13 +32,15 @@ export function shortenExercises(exercises, minutes, goal) {
   const sets = exercises.map(setsOf);
   const fits = () => time(sets) <= goal * 1.05;
   const last = exercises.map((_, i) => i).reverse();
-  const order = [...last.filter((i) => isSmall(exercises[i])), ...last.filter((i) => !isSmall(exercises[i]))];
+  const order = [...last].sort((a, b) => rank(exercises[a]) - rank(exercises[b]) || isSmall(exercises[b]) - isSmall(exercises[a]));
+  const ranked = (n) => order.filter((i) => rank(exercises[i]) === n);
+  const stay = Math.max(0, 3 - ranked(2).length); // three stay as long as they can: the key ones, then the big lifts
   const cutTo = (n) => order.forEach((i) => { while (!fits() && sets[i] > n) sets[i] -= 1; });
   const leaveOut = (which) => which.forEach((i) => { if (!fits() && sets.filter(Boolean).length > LEAST_EXERCISES) sets[i] = 0; });
   cutTo(3);
   cutTo(2);
-  leaveOut(order.filter((i) => isSmall(exercises[i])));
-  leaveOut(order.filter((i) => !isSmall(exercises[i])).slice(0, -3)); // three big lifts stay
+  leaveOut(ranked(0));
+  leaveOut(ranked(1).slice(0, Math.max(0, ranked(1).length - stay)));
   cutTo(1);
   leaveOut(order);
   return { parts: sets, minutes: fits() ? goal : toFive(time(sets)) };

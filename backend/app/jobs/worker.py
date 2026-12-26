@@ -20,7 +20,7 @@ from app.config import get_settings
 from app.db import SessionLocal, get_engine
 from app.integrations import garmin_api
 from app.models import Integration, User
-from app.services import coach_ai, garmin_sync, muscle_check, planning
+from app.services import coach_ai, garmin_sync, importance, muscle_check, planning
 
 log = logging.getLogger("worker")
 
@@ -58,6 +58,8 @@ def run_once() -> None:
                 log.info("Wrote the weekly check for user %s", user.id)
             if muscle_check.check_program(db, user):  # the program's exercises nobody checked yet
                 log.info("Checked exercise muscles for user %s", user.id)
+            if importance.rate_planned(db, user):  # what stays when time is short: new exercises, or new goals
+                log.info("Rated the planned exercises of user %s", user.id)
             # The coach no longer draws exercises (exercise_drawing): since 2026-12-19 the app shows prerendered
             # videos (data/seed/exercise_videos.json) and the coach prefers exercises that have one.
 

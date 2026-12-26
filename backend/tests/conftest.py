@@ -95,6 +95,17 @@ def _no_muscle_check(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_importance(request, monkeypatch):
+    """Same for the coach's rating of what stays when time is short: off unless a test is marked `importance`
+    (tests/test_importance.py)."""
+    if "importance" in request.keywords:
+        from app.services import importance
+        importance._last_try.clear()
+        return
+    monkeypatch.setattr("app.services.importance.rate_planned", lambda db, user: 0)
+
+
+@pytest.fixture(autouse=True)
 def _no_exercise_drawing(request, monkeypatch):
     """Same for the poses the coach writes for a program's exercises without a drawing: off unless a test is
     marked `exercise_drawing` (tests/test_exercise_drawing.py)."""

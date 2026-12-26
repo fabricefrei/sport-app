@@ -34,6 +34,9 @@ class Profile(Timestamps, Base):
     # services/by_hand.py
     days_off: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
     last_change: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    # What the coach keeps when a session gets shorter: {"basis", "levels": {exercise id: key | normal | extra}}
+    # (services/importance.py)
+    importance: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
 
 
 class FocusNote(Timestamps, Base):
