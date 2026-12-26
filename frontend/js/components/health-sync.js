@@ -33,11 +33,12 @@ export function askPhone(method, ...args) {
   });
 }
 
-// 'ready', or why not: 'browser' (not the Android app), 'old-app' (an APK from before this), 'old-android' (before 14).
+// 'ready', or why not: 'browser' (not the Android app), 'old-app' (an APK that cannot do it on this phone yet),
+// 'missing' (Android 9 to 13, where Health Connect is an app of its own, not installed or too old), 'old-android'.
 export function healthSupport() {
   if (!window.SportShell) return 'browser';
-  if (!window.SportShell.healthAvailable) return 'old-app';
-  return window.SportShell.healthAvailable() ? 'ready' : 'old-android';
+  if (window.SportShell.healthStatus) return { ready: 'ready', missing: 'missing' }[window.SportShell.healthStatus()] ?? 'old-android';
+  return window.SportShell.healthAvailable?.() ? 'ready' : 'old-app'; // up to 1.0.43 it needed Android 14
 }
 
 export const myId = async () => String((await api.getMe()).user.id);
@@ -63,6 +64,7 @@ export async function disconnectHealth() {
 }
 
 export const openHealthSettings = () => window.SportShell.healthSettings();
+export const installHealth = () => window.SportShell.healthInstall();
 
 // Sends what is new. Returns { imported: [{ title, minutes, matched }], failed } or null when this phone is not connected.
 export function syncHealth() {
@@ -118,7 +120,7 @@ export async function syncHealthQuietly() {
 }
 
 export function initHealthSync() {
-  if (healthSupport() !== 'ready') return;
+  if (!window.SportShell) return; // not ready yet may change: Health Connect can be installed while this is open
   const look = () => {
     if (document.visibilityState !== 'visible' || localStorage.getItem(OWNER) === null) return;
     if (Date.now() - lastRun >= EVERY_MS) syncHealthQuietly();

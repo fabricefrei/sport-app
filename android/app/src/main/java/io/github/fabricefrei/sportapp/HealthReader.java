@@ -92,7 +92,7 @@ final class HealthReader {
     }
 
     Set<String> granted() throws Exception {
-        return await(client.getPermissionController()::getGrantedPermissions);
+        return HealthReader.<Set<String>>await(done -> client.getPermissionController().getGrantedPermissions(done));
     }
 
     boolean mayRead() throws Exception {

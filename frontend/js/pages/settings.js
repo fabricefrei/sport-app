@@ -3,7 +3,7 @@ import { sendAll } from '../outbox.js';
 import { forgetCopies } from '../phone-copy.js';
 import { busy } from '../components/busy.js';
 import { exportMessage, exportsHere, exportSupport, exportWorkouts, REFUSED, startExport, stopExport } from '../components/health-export.js';
-import { connectHealth, disconnectHealth, healthConnectedHere, healthMessage, healthSupport, openHealthSettings, syncHealth } from '../components/health-sync.js';
+import { connectHealth, disconnectHealth, healthConnectedHere, healthMessage, healthSupport, installHealth, openHealthSettings, syncHealth } from '../components/health-sync.js';
 import { versionName } from '../app-version.js';
 import { androidVersion, searchUpdate, showUpdate, waitingUpdate } from '../components/app-update.js';
 import { sportArt } from '../components/sport-art.js';
@@ -341,7 +341,8 @@ function manageGarmin(item, onChange) {
 const HEALTH_MISSING = {
   browser: 'This works in the Android app only: open Settings › Connections there.',
   'old-app': 'This version of the Android app cannot do it yet. Install the newest one.',
-  'old-android': 'This needs Android 14 or newer.',
+  'old-android': 'This needs Android 9 or newer.',
+  missing: 'On this phone Health Connect is an app of its own from the Play Store. Install or update it, then come back here.',
 };
 
 async function manageHealth(onChange) {
@@ -356,6 +357,19 @@ async function manageHealth(onChange) {
   const connect = $(sheet, '[data-action="health-connect"]');
   const allow = $(sheet, '[data-action="health-settings"]');
   connect.hidden = support !== 'ready' || here;
+  const install = $(sheet, '[data-action="health-install"]');
+  install.hidden = support !== 'missing';
+  if (support === 'missing') {
+    install.addEventListener('click', installHealth);
+    const again = () => { // back from the Play Store
+      if (!sheet.isConnected) { document.removeEventListener('visibilitychange', again); return; }
+      if (document.visibilityState !== 'visible' || healthSupport() === 'missing') return;
+      document.removeEventListener('visibilitychange', again);
+      close();
+      manageHealth(onChange);
+    };
+    document.addEventListener('visibilitychange', again);
+  }
   allow.hidden = !here;
   $(sheet, '[data-action="health-sync"]').hidden = !here;
   const items = await api.getIntegrations().catch(() => []);

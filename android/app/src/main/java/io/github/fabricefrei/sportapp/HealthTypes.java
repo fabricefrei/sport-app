@@ -13,6 +13,8 @@ final class HealthTypes {
 
     /** Library, Android. */
     private static final int[][] TYPES = {
+            {ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT,
+                    ExerciseSessionType.EXERCISE_SESSION_TYPE_OTHER_WORKOUT},
             {ExerciseSessionRecord.EXERCISE_TYPE_BADMINTON,
                     ExerciseSessionType.EXERCISE_SESSION_TYPE_BADMINTON},
             {ExerciseSessionRecord.EXERCISE_TYPE_BASEBALL,
@@ -140,7 +142,7 @@ final class HealthTypes {
 
     static int ofAndroid(int library) {
         for (int[] type : TYPES) if (type[0] == library) return type[1];
-        return ExerciseSessionType.EXERCISE_SESSION_TYPE_OTHER;
+        return ExerciseSessionType.EXERCISE_SESSION_TYPE_OTHER_WORKOUT;
     }
 
     static int ofLibrary(int android) {

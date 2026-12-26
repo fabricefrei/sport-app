@@ -45,6 +45,8 @@ android {
 }
 
 dependencies {
-    // Health Connect, the only library: before Android 14 there is no other way to it (HealthReader.java)
+    // Health Connect: before Android 14 there is no other way to it (HealthReader.java). It is written for Kotlin's
+    // coroutines, so calling it from Java needs those by name, in the version it brings along itself
     implementation 'androidx.health.connect:connect-client:1.1.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
 }

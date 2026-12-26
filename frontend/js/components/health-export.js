@@ -72,7 +72,7 @@ export function exportMessage({ shared, kcal }) {
 }
 
 export function initHealthExport() {
-  if (exportSupport() !== 'ready') return;
+  if (!window.SportShell) return;
   const quietly = () => {
     if (localStorage.getItem(OWNER) !== null) exportWorkouts().catch(() => {}); // Settings › Connections says what is wrong
   };
