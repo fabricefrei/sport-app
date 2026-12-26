@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request
 
 from app.api.deps import CurrentUser, DbDep
-from app.schemas.training import OwnActivityIn
+from app.schemas.training import LogActivityIn, OwnActivityIn
 from app.services import activities as svc
 from app.services import fit_upload
 from app.services.profile import activity_fields
@@ -18,6 +18,12 @@ def get_weeks(db: DbDep, user: CurrentUser):
 def get_suggestions(db: DbDep, user: CurrentUser):
     """Weekly habits seen in the recordings, offered as fixed activities."""
     return svc.suggestions(db, user)
+
+
+@router.post("/log")
+def log_activity(body: LogActivityIn, db: DbDep, user: CurrentUser):
+    """Something trained without a watch. {"id", "message"}; DELETE /activities/{id} takes it back."""
+    return svc.log(db, user, body)
 
 
 @router.delete("/{activity_id}", status_code=204)

@@ -1,7 +1,7 @@
 import datetime as dt
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 Feel = Literal["easy", "just_right", "hard", "too_hard"]
 LATEST_SECONDS = 60 * 86400  # what was done without a connection gets through within this time
@@ -113,6 +113,7 @@ class PlannedExerciseIn(BaseModel):
 
 class SessionEditIn(BaseModel):
     exercises: list[PlannedExerciseIn] = Field(min_length=1, max_length=20)
+    minutes: int | None = Field(default=None, ge=5, le=480)  # how long it takes now ("Less time"); left out: as it was
 
 
 class WorkoutStepIn(BaseModel):
@@ -185,3 +186,62 @@ class DeletePlannedIn(BaseModel):
     id: str = Field(min_length=1, max_length=96)  # as in /plan/week: a session, or "own-<n>" with its date
     date: dt.date | None = None
     rework: bool = False
+
+
+class MoveIn(BaseModel):
+    """A planned workout on another day of its week (POST /api/plan/move)."""
+    id: str = Field(min_length=1, max_length=96)
+    to: dt.date
+    every: bool = False  # every week of the program from now on
+
+
+class EveryWeekIn(BaseModel):
+    exercise: str | None = Field(default=None, max_length=128)  # only the swap of this planned exercise
+
+
+class DayWorkoutIn(BaseModel):
+    kind: Literal["strength", "mobility", "endurance"]
+    title: str = Field(min_length=1, max_length=160)
+    to: Literal["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] | None = None  # null: left out
+
+
+class TrainingDayIn(BaseModel):
+    """A weekday switched on or off, and where the program's workouts of that day go (POST /api/plan/training-day)."""
+    day: Literal["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    on: bool
+    workouts: list[DayWorkoutIn] = Field(default_factory=list, max_length=3)
+
+
+class DaysOffIn(BaseModel):
+    """Holiday, trip, ill (POST /api/plan/days-off), both days included. `dry`: only say what would change."""
+    first: dt.date
+    last: dt.date
+    allow: Literal["nothing", "stretch"] = "nothing"
+    dry: bool = False
+
+
+class UndoIn(BaseModel):
+    id: str = Field(min_length=1, max_length=40)
+
+
+class TrainNowIn(BaseModel):
+    """A workout today on top of the plan (POST /api/plan/train-now): like a planned one, or from these exercises."""
+    copy_of: str | None = Field(default=None, max_length=96)
+    title: str = Field(default="", max_length=80)
+    exercises: list[PlannedExerciseIn] = Field(default_factory=list, max_length=20)
+
+    @model_validator(mode="after")
+    def _something(self) -> "TrainNowIn":
+        if not self.copy_of and not self.exercises:
+            raise ValueError("give copy_of or exercises")
+        return self
+
+
+class LogActivityIn(BaseModel):
+    """Something trained without a watch, today or on a past day (POST /api/activities/log)."""
+    title: str = Field(min_length=1, max_length=128)
+    date: dt.date
+    time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    minutes: int = Field(ge=5, le=1440)
+    distanceKm: float | None = Field(default=None, ge=0, le=1000)
+    intensity: Literal["easy", "moderate", "hard"] = "moderate"

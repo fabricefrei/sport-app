@@ -1,0 +1,138 @@
+<!-- Changing the plan by hand (2026-12-26): one window whose content changes with each step (js/components/hand-sheet.js).
+     Used by workout-menu.js, move-workout.js, less-time.js, training-day.js, days-off.js, log-activity.js,
+     train-now.js and add-to-week.js in js/components/. -->
+<template id="tpl-hand">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hand-name">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <div>
+        <h2 id="hand-name" data-field="handName"></h2>
+        <p class="card__meta" data-field="handWhen"></p>
+      </div>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-hand-menu">
+  <div class="hand-rows" data-region="rows"></div>
+</template>
+
+<!-- A choice: what it does, and in a few words what comes of it. -->
+<template id="tpl-hand-row">
+  <button class="hand-row" type="button">
+    <svg class="icon" aria-hidden="true"><use href=""/></svg>
+    <strong data-field="label"></strong>
+    <small data-field="note"></small>
+  </button>
+</template>
+
+<!-- A workout as such a row, its icon in the colour of its kind. -->
+<template id="tpl-hand-workout">
+  <button class="hand-row" type="button">
+    <span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
+    <strong data-field="title"></strong>
+    <small data-field="note"></small>
+  </button>
+</template>
+
+<!-- Taking a workout out of the plan (components/delete-planned.js): only this one, or the week adapted to it. -->
+<template id="tpl-hand-delete">
+  <div class="choice-rows">
+    <button class="choice-row" type="button" data-action="only">
+      <strong>Delete only this one</strong>
+      <span class="card__meta" data-field="only"></span>
+    </button>
+    <button class="choice-row" type="button" data-action="rework">
+      <strong>Delete and adapt the week</strong>
+      <span class="card__meta" data-field="rework"></span>
+    </button>
+  </div>
+</template>
+
+<!-- Move a workout to another day of its week -->
+<template id="tpl-hand-move">
+  <ol class="hand-days" role="radiogroup" aria-label="Day" data-region="days"></ol>
+  <p class="card__meta" data-field="note" aria-live="polite"></p>
+  <div class="segmented segmented--block" role="radiogroup" aria-label="How often" data-region="often" hidden>
+    <button type="button" role="radio" class="is-selected" aria-checked="true" data-every="">Only this week</button>
+    <button type="button" role="radio" aria-checked="false" data-every="1">Every week</button>
+  </div>
+  <button class="btn btn--primary btn--block" type="button" data-action="move" disabled></button>
+</template>
+<template id="tpl-hand-day">
+  <li><button class="hand-day" type="button" role="radio" aria-checked="false">
+    <span data-field="letter"></span>
+    <i class="hand-day__tile"><svg class="icon" aria-hidden="true"><use href=""/></svg></i>
+  </button></li>
+</template>
+
+<!-- Less time, or lighter: what is left of each exercise or step -->
+<template id="tpl-hand-less">
+  <div class="row" role="radiogroup" aria-label="Minutes" data-region="lengths"></div>
+  <ul class="hand-list" data-region="lines"></ul>
+  <p class="card__meta" data-field="note"></p>
+  <button class="btn btn--primary btn--block" type="button" data-action="apply"></button>
+</template>
+<template id="tpl-hand-line">
+  <li><span data-field="label"></span><span class="hand-list__value"><s data-field="before"></s> <b data-field="after"></b></span></li>
+</template>
+
+<!-- A training day switched off: where its workouts go -->
+<template id="tpl-hand-training-day">
+  <div class="stack" data-region="workouts"></div>
+  <button class="btn btn--primary btn--block" type="button" data-action="save">Save</button>
+</template>
+<template id="tpl-hand-goes">
+  <section class="hand-goes">
+    <div class="hand-goes__head">
+      <span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
+      <strong data-field="title"></strong>
+    </div>
+    <div class="row" role="radiogroup" data-region="chips"></div>
+    <p class="card__meta" data-field="note" aria-live="polite"></p>
+  </section>
+</template>
+
+<!-- Days off: holiday, trip, ill -->
+<template id="tpl-hand-days-off">
+  <ul class="hand-list" data-region="marked" hidden></ul>
+  <div class="hand-cal">
+    <div class="hand-cal__letters" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <div class="hand-cal__days" role="group" aria-label="First and last day" data-region="calendar"></div>
+    <button class="btn btn--small" type="button" data-action="later">More weeks</button>
+  </div>
+  <div class="segmented segmented--block" role="radiogroup" aria-label="What is possible on these days" data-region="allow">
+    <button type="button" role="radio" class="is-selected" aria-checked="true" data-allow="nothing">Nothing</button>
+    <button type="button" role="radio" aria-checked="false" data-allow="stretch">Only stretching</button>
+  </div>
+  <ul class="hand-list" data-region="changes" hidden></ul>
+  <p class="card__meta" data-field="note" aria-live="polite"></p>
+  <button class="btn btn--primary btn--block" type="button" data-action="save" disabled></button>
+</template>
+<template id="tpl-hand-marked">
+  <li>
+    <span data-field="label"></span>
+    <button class="btn btn--small btn--icon" type="button"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </li>
+</template>
+
+<!-- Trained without a watch: one line, read by plain rules -->
+<template id="tpl-hand-log">
+  <input class="input own-add__text" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-label="What did you do?" placeholder="Hike yesterday, 3 h, easy" data-input="text">
+  <div class="row" role="radiogroup" aria-label="Which day" data-region="days"></div>
+  <input class="input" type="date" aria-label="Another day" data-input="date" hidden>
+  <div data-region="understood" aria-live="polite"></div>
+  <button class="btn btn--primary btn--block" type="button" data-action="save" disabled>Save</button>
+</template>
+
+<!-- Train now: a workout still open, another one of the program, or an empty session -->
+<template id="tpl-hand-train">
+  <p class="own-add__label" data-region="open-title">Still open this week</p>
+  <div class="hand-rows" data-region="open"></div>
+  <p class="own-add__label" data-region="program-title">From your program</p>
+  <div class="hand-rows" data-region="program"></div>
+  <div class="hand-rows" data-region="empty"></div>
+</template>

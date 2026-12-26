@@ -36,6 +36,7 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
     """One week (offset 0 = this week) with its days, the user's own activities as fixed points, and what
     the screen needs to offer planning: is there a plan, is it older than the profile, is a job running."""
     from app.services import coach_ai, planning, programs  # late: they import this module
+    from app.services.profile import days_off
 
     today = clock.today()
     start = clock.monday(today) + dt.timedelta(weeks=offset)
@@ -44,6 +45,7 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
     with_result = set(db.scalars(select(SessionResult.session_id).where(
         SessionResult.user_id == user.id, SessionResult.session_id.in_([s.id for s in sessions]))))
     fits = _fits(db, user, sessions)
+    off = days_off(db, user)
     days = []
     for i in range(7):
         day = start + dt.timedelta(days=i)
@@ -51,6 +53,8 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
                                  "iso": day.isoformat()}
         if day == today:
             entry["today"] = True
+        if day in off:
+            entry["off"] = off[day]  # marked as a day off: "nothing" or "stretch"
         entry["sessions"] = [_session_item(s, today, s.id in with_result) | ({"fit": fits[s.id]} if s.id in fits else {})
                              | ({"movedTo": fmt.wd(m.date)} if (m := _moved_to(s, sessions)) else {})
                              for s in sessions if s.date == day]
@@ -144,19 +148,21 @@ def _session_item(s: PlannedSession, today: dt.date, has_result: bool = False) -
         item["detail"] = detail
     if s.sport:
         item["sport"] = s.sport
-    for key in ("garmin", "fixed", "note"):
+    for key in ("garmin", "fixed", "note", "extra"):  # extra: on top of the program
         if s.content.get(key):
             item[key] = s.content[key]
     return item
 
 
 def _day_line(s: PlannedSession) -> str:
+    from app.services.planning import planned_on  # late: it imports this module
+
     line = fmt.long_date(s.date)
-    return f"{line} · moved from {fmt.wd_long(s.moved_from)}" if s.moved_from else line
+    return f"{line} · moved from {fmt.wd_long(was)}" if (was := planned_on(s)) != s.date else line
 
 
 def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
-    from app.services import planning  # late: it imports this module
+    from app.services import by_hand, planning  # late: they import this module
 
     s = find_session(db, user, slug)
     library = {e.slug: e for e in db.scalars(select(Exercise).where(
@@ -194,6 +200,8 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
             out["gym"] = gym.name
     out["summary"] = s.summary
     out["exercises"] = exercises
+    if by_hand.can_repeat(db, user, s):
+        out["everyWeek"] = True  # changed by the user, and the program could take it over
     return out
 
 
@@ -305,18 +313,22 @@ def _actual(db: Session, user: User, a: Activity, steps: list[dict[str, Any]]) -
 
 
 def workout_view(db: Session, user: User, slug: str) -> dict[str, Any]:
+    from app.services import by_hand  # late: it imports this module
+
     s = find_session(db, user, slug)
     if s.kind not in ("endurance", "other") or "steps" not in s.content:
         raise NotFound(slug)
     c = s.content
     out: dict[str, Any] = {
-        "id": s.slug, "sport": s.sport.capitalize(), "title": s.title, "day": fmt.long_date(s.date),
+        "id": s.slug, "sport": s.sport.capitalize(), "title": s.title, "day": _day_line(s),
         "date": s.date.isoformat(),
         "status": s.status, "minutes": s.minutes, "device": c.get("device", ""),
         "deviceStatus": c.get("deviceStatus", ""), "summary": s.summary, "steps": c["steps"],
     }
     if c.get("notes"):
         out["notes"] = c["notes"]
+    if by_hand.can_repeat(db, user, s):
+        out["everyWeek"] = True
     act = db.scalar(select(Activity).where(Activity.matched_session_id == s.id, Activity.user_id == user.id))
     if act is not None:
         out["actual"] = _actual(db, user, act, c["steps"])

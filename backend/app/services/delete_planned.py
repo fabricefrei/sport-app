@@ -16,9 +16,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
-from app.models import Activity, OwnActivity, PlannedSession, PlanWeek, User
+from app.models import OwnActivity, PlannedSession, PlanWeek, User
 from app.services import clock, fmt
-from app.services.plan import NotFound, find_session, week_sessions
+from app.services.plan import NotFound, find_session
 
 OWN = "own-"  # the id of an own activity in /plan/week
 
@@ -79,8 +79,7 @@ def _delete_session(db: Session, user: User, slug: str, rework: bool) -> dict[st
     from app.services import planning, training  # late: they import this module's neighbours
 
     s = find_session(db, user, slug)
-    if s.status != "planned" or db.scalar(select(Activity.id).where(
-            Activity.user_id == user.id, Activity.matched_session_id == s.id).limit(1)):
+    if training.is_done(db, s):
         raise training.Conflict("This workout is done. Delete it from its own page or under Activities.")
     if planning._started(db, s):
         raise training.Conflict("This session has started. Stop it first, then delete it.")
@@ -100,47 +99,14 @@ def _delete_session(db: Session, user: User, slug: str, rework: bool) -> dict[st
             f"{title} deleted." + (" The rest of the week fits as it is." if rework else "")}
 
 
-def _row(s: PlannedSession) -> dict[str, Any]:
-    return {"id": s.id, "date": s.date, "kind": s.kind, "sport": s.sport or "", "title": s.title, "minutes": s.minutes,
-            "summary": s.summary, "content": s.content or {}}
-
-
 def _rework(db: Session, user: User, lost: PlannedSession, days: list[dt.date]) -> str:
-    """Fit the lost workout into the rest of its week. Sessions done or running count, but stay as they are, and so
-    does their day. Returns what changed in words, "" when nothing had to."""
-    from app.services import planning, programs, short_week
-    from app.services import profile as profile_svc
+    """Fit the lost workout into the rest of its week. Returns what changed in words, "" when nothing had to."""
+    from app.services import short_week
 
-    rows, open_, taken = [], {}, {lost.date}
-    for s in week_sessions(db, user, clock.monday(lost.date)):
-        if s.id == lost.id or s.status in ("skipped", "moved"):
-            continue
-        if s.status == "planned" and not planning._started(db, s):
-            if s.date < days[0]:
-                continue  # missed: trains nothing
-            open_[s.id] = s
-        elif s.kind != "mobility":
-            taken.add(s.date)
-        rows.append(_row(s))
-    p, prof = programs.active(db, user), profile_svc.get_profile(db, user)
-    after = short_week.place(db, user, rows, [_row(lost)], [d for d in days if d not in taken], set(),
-                             (prof.availability if prof else {}) or {},
-                             max(1, (p.data.get("rest_days_per_week") or 0) if p else 0), one_hard=False)
-
-    said = []
-    by_id = {r["id"]: r for r in after}
-    if (new := by_id.get(lost.id)) is not None:
-        gone = [s for i, s in open_.items() if i not in by_id]
-        said.append(f"now on {fmt.wd_long(new['date'])}" + (f", in place of {gone[0].title}" if gone else ""))
-        for s in gone:
-            db.delete(s)
-        lost.date, lost.summary = new["date"], new["summary"]
-    for i, s in open_.items():
-        r = by_id.get(i)
-        if r is None or r["content"] == (s.content or {}):
-            continue
-        s.minutes, s.summary, s.content = r["minutes"], r["summary"], r["content"]
-        said.append(f"its most important exercises are in {s.title} on {fmt.wd_long(s.date)} now")
+    done = short_week.fit(db, user, [lost], days, {lost.date})[0]
+    if done["to"]:
+        return f"now on {fmt.wd_long(done['to'])}" + (f", in place of {done['instead'].title}" if done["instead"] else "") + "."
+    said = [f"its most important exercises are in {s.title} on {fmt.wd_long(s.date)} now" for s in done["into"]]
     return ", ".join(said) + "." if said else ""
 
 
@@ -169,8 +135,9 @@ def without_deleted(rows: list[dict[str, Any]], week: PlanWeek | None) -> list[d
     out = list(rows)
     for e in (week.deleted or []) if week else []:
         x = e["session"]
+        day = (x["content"] or {}).get("planned_on") or x["date"]  # one moved by hand before it was deleted
         hit = next((r for r in out if (r["date"].isoformat(), r["kind"], r["title"].strip().lower())
-                    == (x["date"], x["kind"], x["title"].strip().lower())), None)
+                    == (day, x["kind"], x["title"].strip().lower())), None)
         if hit is not None:
             out.remove(hit)
     return out

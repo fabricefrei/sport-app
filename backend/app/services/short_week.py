@@ -1,12 +1,14 @@
 """Weeks with less time than planned: what a change costs, and where the work of a lost day goes.
 
 The program is one normal week that repeats. When a week is shorter, the work of the lost days should move to the
-days that remain instead of being deleted. Two paths use this module:
+days that remain instead of being deleted. Three paths use this module:
 
 - The coach (chat and MCP) adapts the week itself with propose_week_plan. `compare` puts the week before and after
   next to each other; what is in no other session any more must be named in `left_out`, so nothing disappears
   silently and the user sees the price of the short week on the card. Which workout matters most stays the coach's
   decision (ai/prompts/guidelines.txt), it is not a rule here.
+- What the user takes off a week by hand (a workout deleted with its week adapted, days off): `fit` does the same to the
+  sessions as they stand.
 - A program with dated exceptions (a trip) is filled without an AI call: `place` moves the lost workouts to free days
   of the same week, else keeps the essentials: one hard endurance session, and a few sets for each muscle group that
   would otherwise go a week without training (Spiering 2021: little volume keeps strength and fitness).
@@ -32,8 +34,8 @@ MINUTES_PER_EXERCISE = 6   # what two sets with their rest take
 
 
 def _row(s: PlannedSession) -> Row:
-    return {"date": s.date, "kind": s.kind, "sport": s.sport or "", "title": s.title, "minutes": s.minutes,
-            "content": s.content or {}}
+    return {"id": s.id, "date": s.date, "kind": s.kind, "sport": s.sport or "", "title": s.title, "minutes": s.minutes,
+            "summary": s.summary, "content": s.content or {}}
 
 
 def _is_hard(r: Row) -> bool:
@@ -146,6 +148,50 @@ def load_text(c: Change) -> str:
         parts.append(f"cardio {a} → {b} min")
     text = ", ".join(parts)
     return text[:1].upper() + text[1:]
+
+
+# ---- sessions taken off a week by hand (no AI) -------------------------------------------------------------
+def fit(db: Session, user: User, lost: list[PlannedSession], days: list[dt.date], off: set[dt.date]) -> list[dict[str, Any]]:
+    """Fit the lost sessions into the rest of their week. `days` are the days from today on, `off` those that take
+    nothing. Sessions done or running count, but stay as they are, and so does their day. Returns for every lost session
+    where its work is now: {"session", "to": its new day or None, "instead": the session it took the place of,
+    "into": the sessions that took its most important exercises}. One without a new day is still there: the caller
+    deletes it."""
+    from app.services import planning, programs
+    from app.services import profile as profile_svc
+    from app.services.plan import week_sessions
+
+    rows, open_, taken, gone = [], {}, set(off), {s.id for s in lost}
+    for s in week_sessions(db, user, clock.monday(lost[0].date)):
+        if s.id in gone or s.status in ("skipped", "moved"):
+            continue
+        if s.status == "planned" and not planning._started(db, s):
+            if s.date < days[0]:
+                continue  # missed: trains nothing
+            open_[s.id] = s
+        elif s.kind != "mobility":
+            taken.add(s.date)
+        rows.append(_row(s))
+    p, prof = programs.active(db, user), profile_svc.get_profile(db, user)
+    after = {r["id"]: r for r in place(db, user, rows, [_row(s) for s in lost], [d for d in days if d not in taken], set(),
+                                       (prof.availability if prof else {}) or {},
+                                       max(1, (p.data.get("rest_days_per_week") or 0) if p else 0), one_hard=False)}
+    replaced = {s.date: s for i, s in open_.items() if i not in after}
+    hosts = {s: {x["id"] for x in after[i]["content"].get("exercises", [])} - {x["id"] for x in (s.content or {}).get("exercises", [])}
+             for i, s in open_.items() if i in after and after[i]["content"] != (s.content or {})}
+    out = []
+    for s in lost:
+        new = after.get(s.id)
+        mine = {x["id"] for x in (s.content or {}).get("exercises", [])}
+        out.append({"session": s, "to": new["date"] if new else None, "instead": replaced.get(new["date"]) if new else None,
+                    "into": [] if new else [h for h, more in hosts.items() if more & mine]})
+        if new:
+            s.date, s.summary = new["date"], new["summary"]
+    for s in replaced.values():
+        db.delete(s)
+    for s in hosts:
+        s.minutes, s.summary, s.content = (after[s.id][k] for k in ("minutes", "summary", "content"))
+    return out
 
 
 # ---- a program week with dated exceptions (no AI) -------------------------------------------------------

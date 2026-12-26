@@ -306,13 +306,28 @@ export const api = {
   // rest of the week, without the coach. Returns { message }; restorePlanned takes it back.
   deletePlanned: (item) => post('/plan/delete', item),
   restorePlanned: (item) => post('/plan/restore', item),
+  // The plan changed by hand, without the coach. Each answers { message, undo }; undoChange takes the last one back.
+  // { id, to: 'YYYY-MM-DD' in the same week, every: true for every week of the program }
+  movePlanned: (move) => post('/plan/move', move),
+  // { day: 'Thu', on, workouts: [{ kind, title, to: 'Fri' or null to leave it out }] }
+  setTrainingDay: (change) => post('/plan/training-day', change),
+  // What was changed in this session goes into the program; exercise: only the swap of that one.
+  everyWeek: (sessionId, exercise = null) => post(`/sessions/${id(sessionId)}/every-week`, { exercise }),
+  undoChange: (changeId) => post('/plan/undo', { id: changeId }),
+  // Days off: { first, last, allow: 'nothing' | 'stretch', dry: only say what would change } -> { changes, message, id }
+  getDaysOff: () => get('/plan/days-off'),
+  markDaysOff: (range) => post('/plan/days-off', range),
+  dropDaysOff: (entryId) => del(`/plan/days-off/${id(entryId)}`),
+  // A workout today on top of the plan: { copy_of } or { title, exercises }. Returns { id, detail }.
+  trainNow: (what) => post('/plan/train-now', what),
   getPlanJob: () => get('/plan/job'),
   getSession: (sessionId) => get(`/sessions/${id(sessionId)}`),
   getSessionResult: (sessionId) => get(`/sessions/${id(sessionId)}/result`),
   // Change a gym or stretching session before it starts. exercises: [{ id, sets, reps, seconds, weight }] in order;
   // a new id comes from the library. Returns the session as getSession does.
   // Changes that may be made without a connection go through js/outbox.js: change('edit', …) and so on, which calls these.
-  editSession: (sessionId, exercises, signal) => put(`/sessions/${id(sessionId)}/plan`, { exercises }, signal),
+  // minutes: how long it takes now, left out when that stays.
+  editSession: (sessionId, exercises, minutes, signal) => put(`/sessions/${id(sessionId)}/plan`, { exercises, minutes }, signal),
   getWorkout: (workoutId) => get(`/workouts/${id(workoutId)}`),
   // Change an endurance workout before it is done. steps: [{ kind, label, minutes, zone, target }]. Returns the workout.
   editWorkout: (workoutId, steps, signal) => put(`/workouts/${id(workoutId)}/plan`, { steps }, signal),
@@ -378,6 +393,8 @@ export const api = {
   updateBodyWeight: (entryId, entry) => put(`/body-weight/${id(entryId)}`, entry),
   deleteBodyWeight: (entryId) => del(`/body-weight/${id(entryId)}`),
   deleteActivity: (activityId) => del(`/activities/${id(activityId)}`),
+  // Trained without a watch: { title, date, time, minutes, distanceKm, intensity }. Returns { id, message }.
+  logActivity: (done) => post('/activities/log', done),
 
 
   // Coach (AI mode only)

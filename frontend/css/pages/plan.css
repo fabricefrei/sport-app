@@ -43,7 +43,7 @@
 .plan__week-body .timeline__sessions > li + li { border-top: 0; }
 .plan__week-body .timeline__session { min-height: 48px; padding: var(--s-2) 0; }
 .plan__week-body .status::before { display: none; }
-.plan__week-body .timeline__moved { padding: 15px 0; }
+.plan__week-body .timeline__sessions > .timeline__moved { padding: 15px 0; }
 .plan__week-body .card__meta { display: none; }
 .plan__week-body .kind { width: 28px; height: 28px; border-radius: 9px; }
 .plan__week-body .kind .icon { width: 16px; height: 16px; }

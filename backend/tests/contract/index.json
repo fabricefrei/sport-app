@@ -3,6 +3,7 @@
   "GET /api/profile/availability": "get_profile_availability.json",
   "GET /api/plan/week": "get_plan_week.json",
   "GET /api/plan/week?offset=1": "get_plan_week_offset_1.json",
+  "GET /api/plan/days-off": "get_plan_days-off.json",
   "GET /api/sessions/gym-full": "get_sessions_gym-full.json",
   "GET /api/sessions/gym-full/swaps/squat": "get_sessions_gym-full_swaps_squat.json",
   "GET /api/sessions/stretch-sun": "get_sessions_stretch-sun.json",

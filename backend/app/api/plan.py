@@ -3,8 +3,8 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Response
 import datetime as dt
 
 from app.api.deps import CurrentUser, DbDep
-from app.schemas.training import DeletePlannedIn, OwnProgramIn, FeelIn, FinishIn, KeptSessionIn, PlanIn, SessionEditIn, SessionGymIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
-from app.services import clock, coach_ai, delete_planned, exercises, planning, programs
+from app.schemas.training import DaysOffIn, DeletePlannedIn, EveryWeekIn, MoveIn, OwnProgramIn, FeelIn, FinishIn, KeptSessionIn, PlanIn, SessionEditIn, SessionGymIn, SetIn, SwapIn, TrainingDayIn, TrainNowIn, UndoIn, WorkoutDoneIn, WorkoutEditIn
+from app.services import by_hand, clock, coach_ai, delete_planned, exercises, planning, programs
 from app.services import plan as svc
 from app.services import training, widget
 
@@ -27,6 +27,52 @@ def delete_from_plan(body: DeletePlannedIn, db: DbDep, user: CurrentUser):
 def restore_to_plan(body: DeletePlannedIn, db: DbDep, user: CurrentUser):
     """Undo of /plan/delete."""
     delete_planned.restore(db, user, body.id, body.date)
+
+
+@router.post("/plan/move")
+def move_workout(body: MoveIn, db: DbDep, user: CurrentUser):
+    """A workout on another day of its week, or every week of the program. {"message", "undo"} like the next ones."""
+    return by_hand.move(db, user, body.id, body.to, body.every)
+
+
+@router.post("/plan/training-day")
+def set_training_day(body: TrainingDayIn, db: DbDep, user: CurrentUser):
+    """A weekday to train on or not; the program's workouts of a day switched off go where the user says."""
+    return by_hand.training_day(db, user, body.day, body.on, body.workouts)
+
+
+@router.post("/plan/undo", status_code=204)
+def undo_change(body: UndoIn, db: DbDep, user: CurrentUser):
+    """Take back the last change made by /plan/move, /plan/training-day or /sessions/{id}/every-week."""
+    by_hand.undo(db, user, body.id)
+
+
+@router.get("/plan/days-off")
+def get_days_off(db: DbDep, user: CurrentUser):
+    return by_hand.days_off_view(db, user)
+
+
+@router.post("/plan/days-off")
+def mark_days_off(body: DaysOffIn, db: DbDep, user: CurrentUser):
+    """Keep these dates free and fit the training into the days left (no AI)."""
+    return by_hand.mark_days_off(db, user, body.first, body.last, body.allow, body.dry)
+
+
+@router.delete("/plan/days-off/{entry_id}", status_code=204)
+def drop_days_off(entry_id: str, db: DbDep, user: CurrentUser):
+    by_hand.drop_days_off(db, user, entry_id)
+
+
+@router.post("/plan/train-now")
+def train_now(body: TrainNowIn, db: DbDep, user: CurrentUser):
+    """A workout today that the plan does not have. {"id", "detail"}: the screen to open."""
+    return by_hand.train_now(db, user, body.copy_of, body.title, body.exercises)
+
+
+@router.post("/sessions/{slug}/every-week")
+def repeat_change(slug: str, db: DbDep, user: CurrentUser, body: EveryWeekIn | None = None):
+    """What the user changed in this session (also an endurance one) goes into the program, or only one swap."""
+    return by_hand.every_week(db, user, slug, body.exercise if body else None)
 
 
 @router.get("/widget")
@@ -83,7 +129,7 @@ def get_session(slug: str, db: DbDep, user: CurrentUser):
 @router.put("/sessions/{slug}/plan")
 def edit_session(slug: str, body: SessionEditIn, db: DbDep, user: CurrentUser):
     """Change a gym or stretching session before it starts: exercises, sets, reps, seconds, weights."""
-    return training.edit_session(db, user, slug, body.exercises)
+    return training.edit_session(db, user, slug, body.exercises, minutes=body.minutes)
 
 
 @router.get("/sessions/{slug}/result")

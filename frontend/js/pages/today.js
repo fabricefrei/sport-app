@@ -6,7 +6,7 @@ import { getActive, elapsed } from '../active-session.js';
 import { setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
 import { checkinChips } from '../components/checkins.js';
-import { holdToDelete } from '../components/delete-planned.js';
+import { holdForMenu, menuButton } from '../components/workout-menu.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { scene, sportArt } from '../components/sport-art.js';
 import { birdInto, renderSteps } from '../components/states.js';
@@ -189,9 +189,11 @@ export async function init(root, params = []) {
     }
   }
 
-  // Holding the card down offers to delete what it shows, like a row does.
+  // The "⋯" and holding the card down open the menu of what it shows, like holding a row does.
   if (shown && !running && !startsLater && getActive()?.id !== shown.id) {
-    holdToDelete(card, shown, own ? week.days[todayAt].iso : nextDay?.iso, { skip: 'a, button, summary, .fold__body' });
+    const iso = own ? week.days[todayAt].iso : nextDay?.iso;
+    holdForMenu(card, shown, iso, { skip: 'a, button, summary, .fold__body' });
+    menuButton($(root, '[data-action="menu"]'), shown, iso);
   }
 
   // A running session (gym or stretching) shows here as Resume, with its running time, instead of a floating bar.
@@ -242,7 +244,7 @@ function showUpNext(root, week, nextWeek, shown) {
     $(el, '.kind').classList.add(`kind--${s.kind}`);
     setIcon($(el, '.kind'), s);
     el.href = s.detail ? `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}` : '#/plan';
-    holdToDelete(el, s, s.iso);
+    holdForMenu(el, s, s.iso);
   });
   draw($(root, '[data-region="upnext-list"]'), rows.slice(0, 2));
   draw($(root, '[data-region="later-list"]'), rows.slice(2));

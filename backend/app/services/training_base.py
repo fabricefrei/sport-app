@@ -38,14 +38,16 @@ def _counted(a: Activity, planned: PlannedSession | None) -> int:
     if zones:
         return round(sum(float(zones.get(f"z{z}", 0)) * weight for z, weight in recommendation.PER_ZONE.items()))
     steps = (planned.content or {}).get("steps") if planned is not None else None
-    return min(recommendation.minutes([{"steps": steps}]), 2 * a.minutes) if steps else a.minutes
+    if steps:
+        return min(recommendation.minutes([{"steps": steps}]), 2 * a.minutes)
+    return a.minutes * recommendation.PER_INTENSITY.get((a.metrics or {}).get("intensity"), 1)  # logged without a watch
 
 
 def _hard(a: Activity, planned: PlannedSession | None) -> bool:
     zones = (a.metrics or {}).get("hr_zone_minutes") or {}
     if zones:
         return float(zones.get("z4", 0)) + float(zones.get("z5", 0)) >= HARD_MINUTES
-    return any((st.get("zone") or 0) >= 4 for st in ((planned.content or {}).get("steps") or [] if planned else []))
+    return (a.metrics or {}).get("intensity") == "hard" or any((st.get("zone") or 0) >= 4 for st in ((planned.content or {}).get("steps") or [] if planned else []))
 
 
 def summary(db: Session, user: User) -> dict[str, Any]:

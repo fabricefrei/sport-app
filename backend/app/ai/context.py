@@ -22,6 +22,8 @@ ALLOWED: dict[str, Any] = {
     "constraints": "strs",
     "equipment_missing": "strs",
     "availability": {"list": {"day": "str", "on": "bool", "max_minutes": "int"}},  # no max_minutes: the coach decides
+    # holiday, trip, ill: marked in the app, both days included; "nothing" or only a "stretch" there
+    "days_off": {"list": {"from": "str", "to": "str", "allow": "str"}},
     "focus_notes": {"list": {"kind": "str", "text": "str", "since": "str"}},
     "own_activities": {"list": {"title": "str", "schedule": "str", "weekday": "str", "date": "str",
                                 "not_on": "strs",  # dates from this week on that the user took out
@@ -86,7 +88,7 @@ LABELS = {
     "goal_written": "The day you wrote your goal", "priorities": "Priorities",
     "about": "What you told the coach when getting started (experience, sports, place, preferences, health, plans, numbers)",
     "constraints": "Constraints you entered", "equipment_missing": "Equipment marked missing",
-    "availability": "Training days (and a time limit where you set one)", "focus_notes": "Focus notes and complaints",
+    "availability": "Training days (and a time limit where you set one)", "days_off": "Days off you marked", "focus_notes": "Focus notes and complaints",
     "own_activities": "Your own activities", "weekly_sets": "Sets per muscle this week",
     "weekly_set_targets": "Sets per muscle this week against the target shown in Progress (the plan's sets)",
     "recent_sessions": "Recent session summaries",

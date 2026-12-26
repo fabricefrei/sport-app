@@ -130,7 +130,7 @@ def swap(db: Session, user: User, slug: str, exercise: str, name: str, missing: 
     match = _library_match(db, name)
     swaps = dict(s.content.get("swaps", {}))
     swaps[exercise] = {"name": name, "slug": match.slug if match else None}
-    s.content = {**s.content, "swaps": swaps}
+    s.content = {**_not_in_program(s.content), "swaps": swaps}
     item = x.get("equipment")
     if missing and item and s.gym_id is not None:
         have = db.scalar(select(GymMissingEquipment).where(
@@ -240,6 +240,11 @@ def open_again(db: Session, s: PlannedSession) -> None:
     if s.moved_from is not None:
         _put_on(db, s, s.moved_from)
         s.moved_from = None
+
+
+def is_done(db: Session, s: PlannedSession) -> bool:
+    return s.status != "planned" or db.scalar(select(Activity.id).where(
+        Activity.user_id == s.user_id, Activity.matched_session_id == s.id).limit(1)) is not None
 
 
 def is_finished(db: Session, user: User, slug: str) -> bool:
@@ -436,7 +441,34 @@ def _exercise_name(db: Session, slug: str, names: dict[str, str | None]) -> str:
     return names.get(slug) or db.scalar(select(Exercise.name).where(Exercise.slug == slug)) or slug
 
 
-def edit_session(db: Session, user: User, slug: str, items: list[Any], trained: bool = False) -> dict[str, Any]:
+def _not_in_program(content: dict[str, Any]) -> dict[str, Any]:
+    """Changed again after "Every week" (services/by_hand.py): the program does not know the newest change."""
+    return {k: v for k, v in content.items() if k != "in_program"}
+
+
+def amount(x: dict[str, Any], weight: bool = True) -> list[Any]:
+    """What the user can change in an exercise or a step, to compare two versions of it."""
+    from app.services import planning  # late: it imports this module's neighbours
+
+    if "zone" in x:
+        return [x.get("kind"), x.get("label"), x["minutes"], x["zone"], x.get("target") or ""]
+    sets = [] if "hold" in x else [(st["reps"], st["weight"] or None if weight else None) for st in planning.set_list(x)]
+    return [x["id"], x.get("sets"), x.get("seconds"), x.get("reps"), sets]
+
+
+def _edited(old: dict[str, Any], key: str, new: list[dict[str, Any]]) -> dict[str, Any]:
+    """The content with the user's version of its exercises or steps. `as_planned` keeps the one before the first change:
+    changed back to it, the session is the plan's again."""
+    content = _not_in_program(old)
+    known = "edited" not in old or old.get("in_program")
+    was = old[key] if known else old.get("as_planned")
+    if was is not None and [amount(x) for x in new] == [amount(x) for x in was]:
+        return {k: v for k, v in content.items() if k not in ("edited", "as_planned")} | {key: was}
+    return {**content, key: new, "edited": True} | ({"as_planned": was} if was is not None else {})
+
+
+def edit_session(db: Session, user: User, slug: str, items: list[Any], trained: bool = False,
+                 minutes: int | None = None) -> dict[str, Any]:
     """The user's own version of a planned gym or stretching session: exercises in order, with sets, reps or
     seconds and weight. Kept exercises keep the coach's notes; new ones come from the library. The user's
     weights are taken as they are: the safety cap is for weights the AI sets. `trained`: it was done like this already
@@ -512,7 +544,11 @@ def edit_session(db: Session, user: User, slug: str, items: list[Any], trained: 
                 entry["weight"] = None  # cleared: bodyweight, or found on the day
         entries.append(entry)
     swaps = {k: v for k, v in s.content.get("swaps", {}).items() if k in ids}
-    s.content = {**s.content, "exercises": entries, "swaps": swaps, "edited": True}
+    s.content = {**_edited(s.content, "exercises", entries), "swaps": swaps}
+    if minutes:
+        s.minutes = minutes
+    elif s.content.get("grows"):  # filled exercise by exercise (by_hand.train_now)
+        s.minutes = max(10, 8 * len(entries))
     db.commit()  # not profile.touch: the user's own change to one session does not make the week stale
     return session_view(db, user, slug)
 
@@ -525,10 +561,10 @@ def edit_workout(db: Session, user: User, slug: str, steps: list[Any]) -> dict[s
     if s.kind not in ("endurance", "other") or "steps" not in s.content:
         raise NotFound(slug)
     _not_started(db, user, s)
-    s.content = {**s.content, "edited": True, "steps": [
+    s.content = _edited(s.content, "steps", [
         {"label": st.label.strip() or {"warmup": "Warm-up", "work": "Main part", "recover": "Recovery",
                                        "cooldown": "Cool-down"}[st.kind],
-         "minutes": st.minutes, "zone": st.zone, "target": st.target.strip(), "kind": st.kind} for st in steps]}
+         "minutes": st.minutes, "zone": st.zone, "target": st.target.strip(), "kind": st.kind} for st in steps])
     s.minutes = sum(st.minutes for st in steps)
     db.commit()
     return workout_view(db, user, slug)

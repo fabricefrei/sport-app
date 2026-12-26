@@ -4,7 +4,9 @@ import { api } from '../api.js';
 import { change } from '../outbox.js';
 import { getActive } from '../active-session.js';
 import { replaceWith } from '../router.js';
-import { offerDeletePlanned } from '../components/delete-planned.js';
+import { leavePage, offerDeletePlanned } from '../components/delete-planned.js';
+import { offerEveryWeek } from '../components/hand-sheet.js';
+import { menuButton } from '../components/workout-menu.js';
 import { pickExercise, entryFor, perSet } from '../components/exercise-picker.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
@@ -37,11 +39,14 @@ export async function init(root, params) {
       // keep the server's view of every exercise (names, notes, weights it knows) without redrawing open cards
       const byId = Object.fromEntries(fresh.exercises.map((x) => [x.id, x]));
       exercises = exercises.map((x) => byId[x.id] ?? x);
+      offerEveryWeek(root, session.id, fresh.everyWeek, saved);
       return fresh;
     }).catch((error) => { showToast(error.message || 'Could not save the change.'); });
     return writes;
   };
   const saveSoon = () => { clearTimeout(timer); timer = setTimeout(save, 600); };
+
+  const saved = async () => { if (timer) save(); await writes; };
 
   const showHead = () => fill(root, {
     title: session.title,
@@ -188,12 +193,13 @@ export async function init(root, params) {
   $(root, '[data-action="add"]').addEventListener('click', () => pick());
 
   offerDeletePlanned(root, session);
+  offerEveryWeek(root, session.id, session.everyWeek, saved);
+  menuButton($(root, '[data-action="menu"]'), { ...session, detail: 'session' }, session.date, { leave: leavePage(root), before: saved });
   const start = $(root, '[data-action="start"]');
   start.textContent = isGym ? 'Start session' : 'Start stretching';
   start.addEventListener('click', async () => {
     start.classList.add('is-busy'); // no second tap
-    if (timer) save();
-    await writes;
+    await saved();
     replaceWith(`#/session/${session.id}`);
   });
 }

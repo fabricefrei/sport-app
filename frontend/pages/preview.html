@@ -8,6 +8,9 @@
       <h1 data-field="title"></h1>
       <p class="card__meta" data-field="meta"></p>
     </div>
+    <button class="btn btn--icon" type="button" data-action="menu" aria-label="Change this workout" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg>
+    </button>
   </header>
 
   <section class="card preview__card">
@@ -15,6 +18,7 @@
   </section>
   <div class="row">
     <button class="btn btn--small" type="button" data-action="add">+ <span data-region="add-label">Add exercise</span></button>
+    <button class="btn btn--small" type="button" data-action="every-week" hidden>Use every week</button>
   </div>
 
   <div class="preview__start">

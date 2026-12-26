@@ -30,6 +30,10 @@ class Profile(Timestamps, Base):
     # When the user last changed what a plan is made from (goal, days, notes, gyms, own activities).
     # A plan saved before that is shown as out of date. Not `updated_at`: saving a plan writes the profile too.
     changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Days without training the user marked (holiday, trip, ill), and what Undo of the last change by hand puts back:
+    # services/by_hand.py
+    days_off: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    last_change: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
 
 
 class FocusNote(Timestamps, Base):

@@ -767,3 +767,68 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 
 /* The moving picture of the session's sport (js/components/sport-art.js), a canvas in the theme's colours. */
 .sport-art { display: block; width: 100%; height: 100%; }
+
+/* Changing the plan by hand (pages/partials/by-hand.html) */
+.hand-rows { display: grid; border-radius: var(--radius-inner); background: var(--surface-2); overflow: hidden; }
+.hand-rows[hidden] { display: none; }
+.hand-row {
+  display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 56px; padding: var(--s-2) var(--s-4);
+  background: none; border: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer;
+}
+.hand-row + .hand-row { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+.hand-row:active { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.hand-row > .icon { flex: none; color: var(--accent); }
+.hand-row strong { min-width: 0; }
+.hand-row small { margin-left: auto; color: var(--muted); font-size: var(--fs-sm); text-align: right; }
+.hand-row.is-danger, .hand-row.is-danger > .icon { color: var(--danger); }
+
+.hand-days { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.hand-day {
+  display: grid; justify-items: center; gap: var(--s-1); width: 100%; padding: 0; background: none; border: 0;
+  font: inherit; font-size: var(--fs-sm); color: var(--muted); cursor: pointer;
+}
+.hand-day__tile {
+  display: grid; place-items: center; width: 100%; height: 54px; border-radius: var(--radius);
+  background: var(--type-weak, var(--surface-2)); color: var(--type, var(--muted));
+}
+.hand-day__tile.is-free .icon { visibility: hidden; }
+.hand-day__tile.is-from { background: none; outline: 2px dashed var(--muted); outline-offset: -2px; color: var(--muted); }
+.hand-day:disabled { cursor: default; }
+.hand-day:disabled .hand-day__tile:not(.is-from) { opacity: 0.4; }
+.hand-day__tile.is-to { background: var(--accent); color: var(--on-accent); }
+.hand-day__tile.is-to .icon { visibility: visible; }
+.hand-day[aria-checked="true"] { color: var(--accent-strong); font-weight: 650; }
+
+/* What a change does, line by line: the old value struck through, then the new one. */
+.hand-list { list-style: none; display: grid; border-radius: var(--radius-inner); background: var(--surface-2); padding: var(--s-1) var(--s-4); }
+.hand-list[hidden] { display: none; }
+.hand-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-3); min-height: 44px; padding: var(--s-1) 0; }
+.hand-list li + li { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+.hand-list li > span:first-child { flex: 1; min-width: 0; font-weight: 600; }
+.hand-list__value { color: var(--muted); font-size: var(--fs-sm); text-align: right; }
+.hand-list__value b { color: var(--text); font-weight: 600; }
+.hand-list small { flex-basis: 100%; color: var(--muted); font-size: var(--fs-sm); }
+.hand-list .is-out > span:first-child, .hand-list .is-out b { color: var(--muted); }
+
+.sheet__body > .own-add__text:first-child { margin-top: var(--s-1); } /* room for the focus ring */
+
+.hand-goes { display: grid; gap: var(--s-2); }
+.hand-goes__head { display: flex; align-items: center; gap: var(--s-3); }
+
+.hand-cal { display: grid; gap: var(--s-1); }
+.hand-cal__letters, .hand-cal__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.hand-cal__letters { text-align: center; color: var(--muted); font-size: var(--fs-sm); }
+.hand-cal__days { row-gap: var(--s-1); }
+.hand-cal__day { position: relative; height: 46px; padding: 0; background: none; border: 0; font: inherit; color: var(--text); cursor: pointer; }
+.hand-cal__day[data-month]::before { content: attr(data-month); position: absolute; top: 1px; left: 0; right: 0; font-size: 10px; line-height: 1; color: var(--muted); }
+.hand-cal__day:disabled { color: var(--muted); opacity: 0.5; cursor: default; }
+.hand-cal__day.is-today { font-weight: 700; color: var(--accent-strong); }
+.hand-cal__day.is-marked { text-decoration: line-through; }
+.hand-cal__day.is-chosen { background: var(--accent); color: var(--on-accent); font-weight: 650; }
+.hand-cal__day.is-chosen::before { color: inherit; }
+.hand-cal__day.is-chosen:not(.is-chosen + .is-chosen), .hand-cal__day.is-chosen:nth-child(7n + 1) { border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
+.hand-cal__day.is-chosen:not(:has(+ .is-chosen)), .hand-cal__day.is-chosen:nth-child(7n) { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
+.hand-cal .btn { justify-self: start; }
+
+/* A day marked as a day off in a week's circles */
+.timeline__circle.is-off { color: var(--muted); }

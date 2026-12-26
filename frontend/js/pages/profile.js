@@ -9,6 +9,7 @@ import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
 import { setCoachContext, state } from '../state.js';
 import { openAddActivity } from '../components/add-activity.js';
+import { switchTrainingDay } from '../components/training-day.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 
 // Old addresses: goal, week, sports and focus were screens of their own; devices are listed under Settings › Connections.
@@ -68,6 +69,11 @@ async function showHome(root) {
     show();
     btn.addEventListener('click', async () => {
       const on = !d.on;
+      // With a program the plan follows at once; a day switched off asks where its training goes.
+      if (programData.program && !programData.program.ended) {
+        try { await switchTrainingDay(d.day, on, extra.days, programData.program); } catch (error) { showToast(error.message || 'Could not save that day. Try again.'); }
+        return;
+      }
       try {
         await api.saveAvailability([{ day: d.day, on }]);
       } catch {

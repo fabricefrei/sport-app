@@ -4,7 +4,7 @@
 import { api } from '../api.js';
 import { setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
-import { openAddActivity } from '../components/add-activity.js';
+import { openAddToWeek } from '../components/add-to-week.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { renderSteps } from '../components/states.js';
 import { loadWeekTemplates, renderCircles, weekDays } from '../components/week.js';
@@ -62,8 +62,7 @@ export async function init(root, params = [], { first = false } = {}) {
 
   planBox(root, week, newest, manual);
 
-  $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity());
-  $(root, '[data-action="add-session"]').addEventListener('click', () => showToast('Adding one session to a single week is not built yet. Change your normal week in Your program.'));
+  $(root, '[data-action="add"]').addEventListener('click', () => openAddToWeek());
 }
 
 // The program card: name, week n of N, one bar per week of the block (done, this one partly, still to come).
