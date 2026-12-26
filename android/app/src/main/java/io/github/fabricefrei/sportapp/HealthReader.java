@@ -7,7 +7,6 @@ import android.os.Build;
 import androidx.health.connect.client.HealthConnectClient;
 import androidx.health.connect.client.aggregate.AggregateMetric;
 import androidx.health.connect.client.aggregate.AggregationResult;
-import androidx.health.connect.client.permission.HealthPermission;
 import androidx.health.connect.client.records.DistanceRecord;
 import androidx.health.connect.client.records.ElevationGainedRecord;
 import androidx.health.connect.client.records.ExerciseSessionRecord;
@@ -51,12 +50,13 @@ import kotlinx.coroutines.TimeoutKt;
 @TargetApi(Build.VERSION_CODES.P)
 final class HealthReader {
 
-    private static final String READ_EXERCISE = HealthPermission.PERMISSION_PREFIX + "READ_EXERCISE";
-    private static final String READ_HEART_RATE = HealthPermission.PERMISSION_PREFIX + "READ_HEART_RATE";
-    private static final String READ_DISTANCE = HealthPermission.PERMISSION_PREFIX + "READ_DISTANCE";
-    private static final String READ_SPEED = HealthPermission.PERMISSION_PREFIX + "READ_SPEED";
-    private static final String READ_POWER = HealthPermission.PERMISSION_PREFIX + "READ_POWER";
-    private static final String READ_ELEVATION = HealthPermission.PERMISSION_PREFIX + "READ_ELEVATION_GAINED";
+    static final String PERMISSION = "android.permission.health.";
+    private static final String READ_EXERCISE = PERMISSION + "READ_EXERCISE";
+    private static final String READ_HEART_RATE = PERMISSION + "READ_HEART_RATE";
+    private static final String READ_DISTANCE = PERMISSION + "READ_DISTANCE";
+    private static final String READ_SPEED = PERMISSION + "READ_SPEED";
+    private static final String READ_POWER = PERMISSION + "READ_POWER";
+    private static final String READ_ELEVATION = PERMISSION + "READ_ELEVATION_GAINED";
 
     /** Without the first one there is nothing to read; the others only add numbers. */
     static final String[] PERMISSIONS = {

@@ -407,7 +407,7 @@ public class MainActivity extends Activity {
                     startActivity(healthIsPartOfAndroid()
                             ? new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
                                     .putExtra(Intent.EXTRA_PACKAGE_NAME, getPackageName())
-                            : new Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS));
+                            : new Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS").setPackage(HEALTH_APP));
                 } catch (ActivityNotFoundException | SecurityException ignored) {
                     // The phone has no such page.
                 }

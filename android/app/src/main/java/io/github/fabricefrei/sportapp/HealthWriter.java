@@ -7,7 +7,6 @@ import android.health.connect.datatypes.ExerciseSessionType;
 import android.os.Build;
 
 import androidx.health.connect.client.HealthConnectClient;
-import androidx.health.connect.client.permission.HealthPermission;
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord;
 import androidx.health.connect.client.records.ExerciseSessionRecord;
 import androidx.health.connect.client.records.Record;
@@ -45,10 +44,10 @@ final class HealthWriter {
 
     /** Reading is needed to see what other apps recorded and count already. */
     static final String[] PERMISSIONS = {
-            HealthPermission.PERMISSION_PREFIX + "WRITE_EXERCISE",
-            HealthPermission.PERMISSION_PREFIX + "WRITE_ACTIVE_CALORIES_BURNED",
-            HealthPermission.PERMISSION_PREFIX + "READ_ACTIVE_CALORIES_BURNED",
-            HealthPermission.PERMISSION_PREFIX + "READ_EXERCISE",
+            HealthReader.PERMISSION + "WRITE_EXERCISE",
+            HealthReader.PERMISSION + "WRITE_ACTIVE_CALORIES_BURNED",
+            HealthReader.PERMISSION + "READ_ACTIVE_CALORIES_BURNED",
+            HealthReader.PERMISSION + "READ_EXERCISE",
     };
 
     private static final List<Class<? extends Record>> WRITES =

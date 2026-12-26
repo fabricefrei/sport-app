@@ -46,5 +46,5 @@ android {
 
 dependencies {
     // Health Connect, the only library: before Android 14 there is no other way to it (HealthReader.java)
-    implementation 'androidx.health.connect:connect-client:1.2.0-alpha06'
+    implementation 'androidx.health.connect:connect-client:1.1.0'
 }
