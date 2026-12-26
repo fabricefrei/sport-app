@@ -42,16 +42,18 @@
 
 <!-- What the app read from the line; it asks for what is missing. -->
 <template id="tpl-own-understood">
-  <div class="own-add__card">
-    <div class="own-add__row">
-      <span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
-      <span class="own-add__words"><strong data-field="title"></strong><small data-field="meta"></small></span>
+  <div class="stack">
+    <div class="own-add__card">
+      <div class="own-add__row">
+        <span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
+        <span class="own-add__words"><strong data-field="title"></strong><small data-field="meta"></small></span>
+      </div>
+      <div class="own-add__ask" data-region="ask" hidden>
+        <span data-field="question"></span>
+        <div class="own-add__chips" data-region="answers"></div>
+      </div>
+      <label class="own-add__start" data-region="start" hidden><span>Start (optional)</span><input class="input input--compact" type="time"></label>
     </div>
-    <div class="own-add__ask" data-region="ask" hidden>
-      <span data-field="question"></span>
-      <div class="own-add__chips" data-region="answers"></div>
-    </div>
-    <label class="own-add__start" data-region="start" hidden><span>Start (optional)</span><input class="input input--compact" type="time"></label>
-    <button class="btn btn--primary btn--block" type="button" data-action="save">Keep this time free</button>
+    <div class="hand-foot"><button class="btn btn--primary btn--block" type="button" data-action="save">Keep this time free</button></div>
   </div>
 </template>
