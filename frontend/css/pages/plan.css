@@ -61,3 +61,17 @@
 .timeline__planbox.is-busy { animation: plan-busy 1.6s ease-in-out infinite; }
 @keyframes plan-busy { 50% { opacity: 0.7; } }
 @media (prefers-reduced-motion: reduce) { .timeline__planbox.is-busy { animation: none; } }
+
+/* A browser on a computer: the frame with its two columns is in layout.css. */
+@media (min-width: 1100px) {
+  /* Every week a row of seven columns (components/week-board.js), the days below each other from week to week. */
+  .plan__week.has-board { padding: var(--s-3) var(--card-pad) var(--card-pad); }
+  .plan__now { padding: 0; }
+  .plan__all { padding: 0; }
+  .has-board .plan__week-head { cursor: default; padding: 0 var(--s-2); }
+  .has-board .plan__week-head:disabled { color: var(--text); }
+  .has-board .plan__week-text { justify-content: flex-start; }
+  .has-board .plan__week-chev { display: none; }
+  .has-board .plan__week-body { margin-top: var(--s-3); padding-top: 0; border-top: 0; }
+  .plan__now .board__tile { min-height: 124px; }
+}

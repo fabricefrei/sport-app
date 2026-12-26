@@ -9,7 +9,6 @@
   position: sticky; top: 0; height: 100vh;
   display: flex; flex-direction: column; gap: var(--s-5);
   padding: var(--s-5) var(--s-4);
-  background: var(--surface);
   border-right: 1px solid var(--line);
 }
 
@@ -27,19 +26,19 @@
 .nav__link {
   display: flex; align-items: center; gap: var(--s-3);
   min-height: var(--tap); padding: 0 var(--s-3);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-inner);
   color: var(--muted); text-decoration: none; font-weight: 500;
 }
 .nav__link svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) {
-  .nav__link:hover { background: var(--surface-2); color: var(--text); }
+  .nav__link:hover { background: var(--soft); color: var(--text); }
 }
 .nav__link.is-active { background: var(--accent-weak); color: var(--accent-strong); }
 .nav__drop { display: none; }
 
 
 .view {
-  width: 100%; max-width: 1080px;
+  width: 100%; max-width: calc(720px + 2 * var(--s-5));
   margin: 0 auto;
   padding: var(--s-6) var(--s-5) 96px;
   outline: none;
@@ -61,6 +60,54 @@
 .stack { display: flex; flex-direction: column; gap: var(--s-3); }
 .row { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
 .row--between { justify-content: space-between; }
+
+/* What stands side by side on a wide screen (below) is wrapped in .col; anywhere else the wrapper is not there. */
+.col { display: contents; }
+
+/* Between a phone and a computer (a tablet, a phone on its side): one column, and the sidebar is a strip of icons. */
+@media (min-width: 821px) and (max-width: 1099px) {
+  :root { --sidebar-w: 88px; }
+  .sidebar { padding: var(--s-4) var(--s-1); overflow-y: auto; scrollbar-width: none; }
+  .brand { justify-content: center; padding: 0; }
+  .brand span { display: none; }
+  .sidebar .nav__link { flex-direction: column; justify-content: center; gap: 3px; min-height: 56px; padding: 0; font-size: 11px; font-weight: 600; }
+  .view > :is(.focus, .done) { max-width: none; } /* as wide as every other page */
+}
+
+/* A browser on a computer (2026-12-27): every page has the same frame, a main column for what the page is about and a
+   narrow one for what goes with it. The columns are as high as what is in them; the page scrolls as one. */
+@media (min-width: 1100px) and (max-width: 1279px) { :root { --side-w: 330px; } }
+@media (min-width: 1100px) {
+  .view { max-width: calc(var(--page-w) + 2 * 40px); padding: var(--s-6) 40px var(--s-7); }
+  .view > .page { max-width: none; }
+  /* .has-cols twice: these win over the page's own gap and width for a phone. */
+  .view .has-cols.has-cols { display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w); align-items: start; column-gap: var(--s-5); }
+  .has-cols > * { grid-column: 1 / -1; }
+  .view .has-cols.has-cols > :not(.starts-section) { margin-top: 0; } /* both columns begin at the same height */
+  .view .has-cols.has-cols > .col { display: flex; flex-direction: column; row-gap: inherit; grid-column: 1; min-width: 0; }
+  .view .has-cols.has-cols > .col--side { grid-column: 2; }
+  .view .has-cols.has-cols > .col > :first-child, .view .has-cols.has-cols > .col--side > .starts-section { margin-top: 0; }
+  /* Nothing beside it: the main column takes the whole width. */
+  .view .has-cols:has(> .col--side):not(:has(> .col--side > :not([hidden]):not(:empty))) > .col { grid-column: 1 / -1; }
+  /* What was done has more rows than a column is high: picture and buttons on top, the rows below as cards in two columns. */
+  .view :is(.done, .workout:has([data-region="stats-card"]:not([hidden]))).has-cols.has-cols > .col:not(.col--side) { display: contents; }
+  .view :is(.done, .workout:has([data-region="stats-card"]:not([hidden]))).has-cols.has-cols > .col:not(.col--side) > .card:not(.folds) { grid-column: 1; grid-row: 2; }
+  .view :is(.done, .workout:has([data-region="stats-card"]:not([hidden]))).has-cols.has-cols > .col--side { grid-row: 2; }
+  .view :is(.done, .workout:has([data-region="stats-card"]:not([hidden]))).has-cols.has-cols .folds { display: block; grid-column: 1 / -1; grid-row: 3; order: 0; overflow: visible; border-radius: 0; background: none; columns: 2; column-gap: var(--s-5); }
+  .view :is(.done, .workout:has([data-region="stats-card"]:not([hidden]))).has-cols.has-cols .folds > .fold { break-inside: avoid; margin-bottom: var(--s-3); overflow: hidden; border: 0; border-radius: var(--radius-card); background: var(--surface); }
+
+  /* Settings: its menu stays on the left. */
+  .view .has-cols--menu.has-cols { grid-template-columns: 260px minmax(0, 1fr); }
+  .view .has-cols--menu.has-cols > .col { grid-column: 2; }
+  .view .has-cols--menu.has-cols > .col:first-of-type { grid-column: 1; }
+
+  .page__header, .page .island-head { min-height: 44px; margin-bottom: var(--s-2); }
+  .page h1 { font-size: var(--fs-2xl); line-height: 1.1; }
+  /* A card across the whole page: its buttons are not. */
+  .view :is(.plan__program, .timeline__planbox, .program > .card) > .btn { align-self: flex-start; width: auto; min-width: 260px; }
+  /* The sidebar leads there: no second way back. */
+  :is(.gyms, .settings, .feed) .back-link { display: none; }
+}
 
 /* Login screen hides the shell chrome */
 .shell.is-bare { grid-template-columns: minmax(0, 1fr); }

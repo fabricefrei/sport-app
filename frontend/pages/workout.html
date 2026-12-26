@@ -1,4 +1,4 @@
-<section class="page workout">
+<section class="page workout has-cols">
   <header class="page__header">
     <div>
       <a class="back-link" href="#/plan" data-back>
@@ -13,6 +13,8 @@
     </button>
   </header>
 
+  <!-- The order on a phone is set in css/pages/workout.css (`order`): the curve, what to do, the rows, the rest. -->
+  <div class="col">
   <section class="card">
     <p class="workout__headline" data-field="headline"></p>
     <figure class="workout__chart">
@@ -25,6 +27,55 @@
     <div class="big3" data-region="big3" hidden></div>
   </section>
 
+  <section class="card folds workout__folds">
+    <details class="fold" data-region="result" hidden data-wide-open>
+      <summary><span class="fold__title">Intervals</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <table class="workout__intervals">
+          <thead><tr><th scope="col">Interval</th><th scope="col" data-region="main-head"></th><th scope="col">HR avg / max</th><th scope="col">Zone</th></tr></thead>
+          <tbody data-region="intervals"></tbody>
+        </table>
+        <p class="card__meta workout__interval-note" data-field="intervalNote"></p>
+      </div>
+    </details>
+    <details class="fold" data-region="zones-card" hidden data-wide-open>
+      <summary><span class="fold__title">Time in zones</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body"><ol class="workout__zones" data-region="zones"></ol></div>
+    </details>
+    <details class="fold" data-region="stats-card" hidden data-wide-open>
+      <summary><span class="fold__title">All numbers</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body"><div class="workout__stats" data-region="stats"></div></div>
+    </details>
+    <details class="fold" data-region="steps-fold" data-wide-open>
+      <summary><span class="fold__title" data-field="stepsTitle"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <ol class="workout__steps" data-region="steps"></ol>
+        <div class="stack workout__edit" data-region="edit" hidden>
+          <ol class="workout__steps" data-region="edit-steps"></ol>
+          <p class="card__meta" data-region="edit-total"></p>
+          <div class="workout__edit-actions">
+            <button class="btn" type="button" data-action="edit-cancel">Cancel</button>
+            <button class="btn btn--primary" type="button" data-action="edit-save">Save changes</button>
+          </div>
+        </div>
+        <button class="btn btn--small" type="button" data-action="edit-steps" hidden>Change</button>
+      </div>
+    </details>
+    <details class="fold" data-region="notes" data-wide-open>
+      <summary><span class="fold__title">Good to know</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <p data-field="summary"></p>
+        <ul class="workout__notes" data-region="note-list"></ul>
+      </div>
+    </details>
+    <details class="fold" data-region="coach-note" data-ai hidden data-wide-open>
+      <summary><span class="fold__title">Coach’s note</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body"><p data-field="coach"></p></div>
+    </details>
+  </section>
+  </div>
+
+  <div class="col col--side">
   <div class="share-place" data-region="share"></div>
 
   <button class="btn btn--primary btn--block" type="button" data-region="open-done" hidden>Mark as done</button>
@@ -46,64 +97,18 @@
     <button class="btn btn--primary btn--block" type="button" data-action="mark-done">Save</button>
   </section>
 
-  <section class="card folds">
-    <details class="fold" data-region="result" hidden>
-      <summary><span class="fold__title">Intervals</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body">
-        <table class="workout__intervals">
-          <thead><tr><th scope="col">Interval</th><th scope="col" data-region="main-head"></th><th scope="col">HR avg / max</th><th scope="col">Zone</th></tr></thead>
-          <tbody data-region="intervals"></tbody>
-        </table>
-        <p class="card__meta workout__interval-note" data-field="intervalNote"></p>
-      </div>
-    </details>
-    <details class="fold" data-region="zones-card" hidden>
-      <summary><span class="fold__title">Time in zones</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body"><ol class="workout__zones" data-region="zones"></ol></div>
-    </details>
-    <details class="fold" data-region="stats-card" hidden>
-      <summary><span class="fold__title">All numbers</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body"><div class="workout__stats" data-region="stats"></div></div>
-    </details>
-    <details class="fold">
-      <summary><span class="fold__title" data-field="stepsTitle"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body">
-        <ol class="workout__steps" data-region="steps"></ol>
-        <div class="stack workout__edit" data-region="edit" hidden>
-          <ol class="workout__steps" data-region="edit-steps"></ol>
-          <p class="card__meta" data-region="edit-total"></p>
-          <div class="workout__edit-actions">
-            <button class="btn" type="button" data-action="edit-cancel">Cancel</button>
-            <button class="btn btn--primary" type="button" data-action="edit-save">Save changes</button>
-          </div>
-        </div>
-        <button class="btn btn--small" type="button" data-action="edit-steps" hidden>Change</button>
-      </div>
-    </details>
-    <details class="fold" data-region="notes">
-      <summary><span class="fold__title">Good to know</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body">
-        <p data-field="summary"></p>
-        <ul class="workout__notes" data-region="note-list"></ul>
-      </div>
-    </details>
-    <details class="fold" data-region="coach-note" data-ai hidden>
-      <summary><span class="fold__title">Coach’s note</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body"><p data-field="coach"></p></div>
-    </details>
-  </section>
-
-  <div class="row" data-region="planned-actions" hidden>
+  <div class="row workout__after" data-region="planned-actions" hidden>
     <button class="btn btn--small" type="button" data-action="short">Less time</button>
     <button class="btn btn--small" type="button" data-action="indoor" data-ai>Indoors</button>
     <button class="btn btn--small" type="button" data-action="every-week" hidden>Use every week</button>
   </div>
-  <div data-region="by-hand" hidden>
+  <div class="workout__after" data-region="by-hand" hidden>
     <button class="btn btn--small" type="button" data-action="undo-done">Not done after all</button>
   </div>
-  <button class="btn btn--block" type="button" data-action="edit" hidden>Edit workout</button>
-  <button class="btn btn--danger btn--block" type="button" data-action="delete" hidden>Delete activity</button>
-  <button class="btn btn--danger btn--block" type="button" data-action="delete-planned" hidden>Delete workout</button>
+  <button class="btn btn--block workout__after" type="button" data-action="edit" hidden>Edit workout</button>
+  <button class="btn btn--danger btn--block workout__after" type="button" data-action="delete" hidden>Delete activity</button>
+  <button class="btn btn--danger btn--block workout__after" type="button" data-action="delete-planned" hidden>Delete workout</button>
+  </div>
 </section>
 
 <template id="tpl-step">

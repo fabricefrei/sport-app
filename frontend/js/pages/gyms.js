@@ -6,6 +6,7 @@ import { isOffline } from '../outbox.js';
 import { setActiveGym } from '../state.js';
 import { $, $$, clone, fill, renderList } from '../utils/dom.js';
 import { EQUIPMENT, EQUIPMENT_GROUPS, shortName } from '../utils/equipment.js';
+import { wide } from '../utils/wide.js';
 
 const failed = (error, text) => showToast(isOffline(error) ? 'No connection. Gyms can be changed once you are online.' : error.message || text);
 
@@ -21,6 +22,7 @@ export async function init(root) {
   let gyms = await api.getGyms();
   const container = $(root, '[data-region="gyms"]');
   const opened = new Set(); // stays open when the list is drawn anew
+  if (wide.matches) gyms.filter((g) => g.active).forEach((g) => opened.add(g.id)); // room for the one you train at
   // Named in a session ("this gym has no …") but not one of the usual items: listed for as long as the page is open,
   // so a tick put back by mistake can be taken away again.
   const others = new Map();

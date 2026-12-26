@@ -26,3 +26,13 @@
 .program-edit .stepper__btn { width: 36px; }
 .program-edit__goal + .program-edit__goal { margin-top: var(--s-2); }
 .program-edit__add-goal { align-self: flex-start; }
+
+/* A browser on a computer: the frame with its two columns is in layout.css. */
+@media (min-width: 1100px) {
+  /* The days on the left, name, goals and Save beside them, always in view. */
+  .program-edit { display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w); grid-template-rows: auto auto auto 1fr; align-items: start; gap: var(--s-4) var(--s-5); }
+  .program-edit > .page__header { grid-column: 1 / -1; }
+  .program-edit > [data-region="days"] { grid-column: 1; grid-row: 2 / -1; }
+  .program-edit > :is(.program-edit__head, .program-edit__errors, .program-edit__save) { grid-column: 2; }
+  .program-edit > .program-edit__save { align-self: end; }
+}

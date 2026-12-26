@@ -13,6 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2026-12-27", "title": "Neue Ansicht am Computer", "body": "Im Browser nutzt die App jetzt das ganze Fenster: das heutige Training neben der Woche, der Plan mit einer Spalte pro Tag und der Coach am rechten Rand." },
     { "date": "2026-12-26", "title": "64 neue Übungsvideos", "body": "Insgesamt zeigen jetzt 88 Videos die Bewegung und welche Muskeln arbeiten, als Mann oder als Frau." },
     { "date": "2026-12-26", "title": "Vergangene Trainings korrigieren", "body": "Tag, Dauer, Sätze und Übungen lassen sich nachträglich ändern, und der Fortschritt rechnet damit weiter." },
     { "date": "2026-12-26", "title": "Jede Sportart eintragen", "body": "Rund 60 Sportarten stehen zur Auswahl, eigene kommen dazu, und das Training zählt in der Woche mit." },

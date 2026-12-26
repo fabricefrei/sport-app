@@ -1,6 +1,7 @@
 // Your program: the multi-week plan agreed with the coach. Every week is filled from it.
 import { api } from '../api.js';
 import { $, fill, renderList } from '../utils/dom.js';
+import { openFolds } from '../utils/wide.js';
 import { formatDuration } from '../utils/format.js';
 
 const ask = (text) => `#/coach/ask/${encodeURIComponent(text)}`;
@@ -39,6 +40,7 @@ export async function init(root) {
   // One row per workout; a day's second one stands under the first, without the day again.
   renderList($(root, '[data-region="days"]'), 'tpl-program-workout',
     program.days.flatMap((d) => d.workouts.map((w, i) => ({ ...w, day: i ? '' : d.day }))), renderWorkout);
+  openFolds($(root, '[data-region="days"]'));
 
   // What changes later (longer runs, a lighter last week): only the workouts that change, from which week on.
   $(root, '[data-region="later-box"]').hidden = !program.later.length;

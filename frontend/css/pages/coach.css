@@ -35,6 +35,12 @@
   .coach-card[data-from="button"] { bottom: 96px; }
   .coach-card__grip { display: none; }
 }
+/* A browser on a computer: the card is as high as the window and lies over the narrow column, so what the page is about
+   stays in view and bright next to it. */
+@media (min-width: 1100px) {
+  .coach-layer::before { display: none; }
+  .coach-card, .coach-card[data-from] { top: var(--s-4); bottom: var(--s-4); right: var(--s-4); width: calc(var(--side-w) + 40px); min-height: 0; max-height: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .coach-card { transition: none; }
   .coach-layer::before { animation: none; }

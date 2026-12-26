@@ -1,4 +1,4 @@
-<section class="page settings">
+<section class="page settings has-cols has-cols--menu">
   <header class="page__header">
     <div>
       <a class="back-link back-link--phone" href="#/profile" data-region="back">
@@ -10,6 +10,7 @@
   </header>
 
   <!-- Settings is a short menu like Me; each entry opens one group (#/settings/<group>). -->
+  <div class="col settings__side">
   <nav class="card menu-card" data-region="menu" aria-label="Settings">
     <ul class="more-list">
       <li><a href="#/settings/coach"><span class="menu-card__text"><span>Coach</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
@@ -21,6 +22,9 @@
   <p class="card__meta settings__version" data-field="version"></p>
   <button class="btn btn--block" type="button" data-action="app-update" hidden></button>
 
+  </div>
+
+  <div class="col">
   <section class="card folds" data-group="coach">
     <div class="settings__line">
       <span class="field__label">Planning</span>
@@ -282,6 +286,7 @@
       </form>
     </details>
   </section>
+  </div>
 </section>
 
 <template id="tpl-garmin-sheet">

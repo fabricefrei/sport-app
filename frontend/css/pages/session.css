@@ -122,3 +122,9 @@
 @media (prefers-reduced-motion: reduce) {
   .set.is-current :is(.set__fields, .set__check), .set__check.is-popped .icon, .session__finish.is-ready { animation: none; }
 }
+
+/* A browser on a computer: the frame with its two columns is in layout.css. */
+@media (min-width: 1100px) {
+  /* The open exercise and beside it the others. */
+  .session__list:has(> .session__others) { display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w); align-items: start; gap: var(--s-5); }
+}

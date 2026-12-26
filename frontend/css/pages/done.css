@@ -25,3 +25,19 @@
 .done__exercise-name { font-weight: 700; color: var(--text); text-decoration: none; }
 .done__exercise-name:hover { text-decoration: underline; }
 .done__exercise-logged { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+
+/* On a phone the question comes between the map and the rows, the buttons after them. */
+.done__folds { order: 1; }
+.done__after { order: 2; }
+/* A browser on a computer: the frame with its two columns is in layout.css. */
+.done__coach-name { display: none; }
+@media (min-width: 1100px) {
+  .done__coach[open] [data-field="noteStart"] { display: none; }
+  .done__coach[open] .done__coach-name { display: block; visibility: visible; }
+  .done__head { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-items: center; column-gap: var(--s-4); text-align: left; }
+  .done__tick { grid-row: 1 / span 2; margin: 0; }
+  .done__map { max-width: 400px; }
+  .done__feel { align-items: stretch; padding: var(--card-pad); background: var(--surface); }
+  .done__feel .row { justify-content: flex-start; flex-wrap: wrap; }
+  .done__feel .chip { background: var(--soft); }
+}

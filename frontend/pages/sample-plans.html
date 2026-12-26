@@ -19,12 +19,16 @@
     <span data-field="fitWhy"></span>
   </a>
 
-  <div class="segmented segmented--block" role="group" aria-label="Kind of plan">
+  <!-- One kind at a time on a phone, both side by side on a wide screen. -->
+  <div class="segmented segmented--block splans__kinds" role="group" aria-label="Kind of plan">
     <button type="button" data-kind="strength">Strength</button>
     <button type="button" data-kind="endurance">Endurance</button>
   </div>
 
-  <section class="card folds" data-region="plans"></section>
+  <div class="splans__lists">
+    <section aria-labelledby="splans-strength"><h2 class="splans__title" id="splans-strength">Strength</h2><div class="card folds" data-plans="strength"></div></section>
+    <section aria-labelledby="splans-endurance"><h2 class="splans__title" id="splans-endurance">Endurance</h2><div class="card folds" data-plans="endurance"></div></section>
+  </div>
 </section>
 
 <template id="tpl-splan-row">

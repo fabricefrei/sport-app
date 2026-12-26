@@ -1,4 +1,4 @@
-<section class="page preview">
+<section class="page preview has-cols">
   <header class="page__header">
     <div>
       <a class="back-link" href="#/plan" data-back>
@@ -13,9 +13,12 @@
     </button>
   </header>
 
+  <div class="col">
   <section class="card preview__card">
     <ol class="session__list" data-region="exercises"></ol>
   </section>
+  </div>
+  <div class="col col--side">
   <div class="row">
     <button class="btn btn--small" type="button" data-action="add">+ <span data-region="add-label">Add exercise</span></button>
     <button class="btn btn--small" type="button" data-action="every-week" hidden>Use every week</button>
@@ -25,6 +28,7 @@
     <button class="btn btn--primary btn--block preview__start-btn" type="button" data-action="start">Start session</button>
   </div>
   <button class="btn btn--danger btn--block" type="button" data-action="delete-planned" hidden>Delete workout</button>
+  </div>
 </section>
 
 <!-- One exercise: closed it shows what is planned; open it can be changed -->

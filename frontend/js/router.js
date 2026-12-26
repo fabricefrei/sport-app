@@ -13,6 +13,7 @@ import { showToast } from './components/toast.js';
 import { isOffline } from './outbox.js';
 import { showFailed } from './components/states.js';
 import { loadPartial } from './utils/partials.js';
+import { openFolds, wide } from './utils/wide.js';
 import { alreadyShown, here, noteAddress, replaceAddress } from './back-stack.js';
 
 // Hash router: #/name/param loads pages/name.html, css/pages/name.css and js/pages/name.js.
@@ -113,6 +114,7 @@ function markActiveNav(name) {
   if (name === 'activities') navName = 'progress'; // the full history belongs to Progress
   // The tab bar on phones has no Gyms and Settings: they live under Me, so its spot stays there.
   selectTab(['gyms', 'settings'].includes(navName) ? 'profile' : navName);
+  if (name === 'activities' && wide.matches) navName = name; // the sidebar has an entry of its own for it
   document.querySelectorAll('[data-route]').forEach((link) => {
     link.classList.toggle('is-active', link.dataset.route === navName);
     if (link.dataset.route === navName) link.setAttribute('aria-current', 'page');
@@ -233,6 +235,7 @@ async function unchanged(view) {
 // the copy on the phone; `copies` are the answers that came from there and `asOf` is when the oldest of them was given.
 async function buildInto(view, name, params, { first = false } = {}) {
   const module = await import(`./pages/${name}.js`);
+  openFolds(view);
   try {
     view.madeIn = circumstances();
     const { answers, copies } = await noteAnswers(() => module.init(view, params, { first }), { eager: first && isTabPage(name, params) });
@@ -554,6 +557,14 @@ export function startRouter() {
   window.addEventListener('sport:refresh', () => { noteChange(); render(); });
   window.addEventListener('sport:changed', noteChange);
   window.addEventListener('sport:connection', connectionChanged);
+  // The window gets wide or narrow: some of a page is drawn in another way (utils/wide.js).
+  let wasWide = wide.matches;
+  wide.addEventListener('change', () => {
+    if (wide.matches === wasWide) return;
+    wasWide = wide.matches;
+    noteChange();
+    if (mayBeReplaced()) render(AGAIN);
+  });
   window.addEventListener('sport:sent', ({ detail }) => {
     if (detail.refused) touched = false; // the screen in view shows a change that was not taken over
     connectionChanged();

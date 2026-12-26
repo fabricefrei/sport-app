@@ -19,14 +19,14 @@ export const isOpen = (s) => !s.movedTo && (s.status === 'today' || s.status ===
 // Sessions as rows: icon in the kind's colour, title, length and notes, status; each opens its screen (a session to do opens
 // its preview first, it starts only from there). withDay puts the weekday in front of the title; a session's
 // dayLabel shows small above it (Training's Up next: one list over several days). iso: their day; holding a row down
-// then opens its menu (workout-menu.js).
-export function renderSessions(list, sessions, { withDay = false, quietToday = false, iso = '' } = {}) {
+// then opens its menu (workout-menu.js). brief: one short line under the title, the icon already says the kind.
+export function renderSessions(list, sessions, { withDay = false, quietToday = false, brief = false, iso = '' } = {}) {
   renderList(list, 'tpl-wk-session', sessions.map((s) => ({
     ...s,
     title: withDay && s.dayName ? `${s.dayName} · ${s.title}` : s.title,
     dayLabel: s.dayLabel ?? '',
     // fit: how a finished session compares with its plan (as planned, shorter, longer)
-    meta: [s.logged ? '' : KIND_LABEL[s.kind], s.minutes ? formatDuration(s.minutes) : '', s.fit ?? '', s.intensity ?? '', s.fixed ? 'Yours, fixed' : '',
+    meta: brief ? [s.minutes ? formatDuration(s.minutes) : '', s.fit ?? '', s.note ?? ''].filter(Boolean).join(' · ') : [s.logged ? '' : KIND_LABEL[s.kind], s.minutes ? formatDuration(s.minutes) : '', s.fit ?? '', s.intensity ?? '', s.fixed ? 'Yours, fixed' : '',
       s.garmin === 'synced' ? 'Garmin: synced' : '', s.note ?? ''].filter(Boolean).join(' · '),
     statusLabel: quietToday && s.status === 'today' ? '' : STATUS[s.status]?.[0] ?? '',
   })), (el, s) => {
@@ -38,12 +38,17 @@ export function renderSessions(list, sessions, { withDay = false, quietToday = f
     if (s.status === 'done') link.classList.add('is-done');
     if (s.dayToday) link.classList.add('is-today');
     if (STATUS[s.status]?.[1] && !(quietToday && s.status === 'today')) $(el, '.status').classList.add(STATUS[s.status][1]);
-    if (s.detail) link.href = `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}`;
-    else if (s.logged) link.addEventListener('click', () => openLogged(s, iso));
-    else if (s.fixed) link.addEventListener('click', () => showOwnDay(s, iso));
-    else link.addEventListener('click', () => showToast('There are no details to show for this session.'));
-    holdForMenu(link, s, iso);
+    sessionLink(link, s, iso);
   });
+}
+
+// What a tap on a workout does, and what holding it down or a right click does (its menu).
+export function sessionLink(link, s, iso) {
+  if (s.detail) link.href = `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}`;
+  else if (s.logged) link.addEventListener('click', () => openLogged(s, iso));
+  else if (s.fixed) link.addEventListener('click', () => showOwnDay(s, iso));
+  else link.addEventListener('click', () => showToast('There are no details to show for this session.'));
+  holdForMenu(link, s, iso);
 }
 
 export function addNote(list, text) {
@@ -53,12 +58,12 @@ export function addNote(list, text) {
 }
 
 // One day as a dated block of rows ("Today", "Thu 24"), with notes for moved sessions or a rest day.
-export function dayBlock(day, sessions, { notes = [], quietToday = false, label } = {}) {
+export function dayBlock(day, sessions, { notes = [], quietToday = false, brief = false, label } = {}) {
   const el = clone('tpl-wk-day');
   if (day.today) el.classList.add('is-today');
   fill(el, { when: label ?? `${day.day} ${day.date}` });
   const list = $(el, '[data-region="sessions"]');
-  if (sessions.length) renderSessions(list, sessions, { quietToday, iso: day.iso });
+  if (sessions.length) renderSessions(list, sessions, { quietToday, brief, iso: day.iso });
   notes.forEach((text) => addNote(list, text));
   return el;
 }
@@ -69,11 +74,11 @@ export const notesOf = (d) => [...(d.off ? ['Day off'] : []), ...d.sessions.filt
 export const onDay = (d) => d.sessions.filter((s) => !s.movedTo && !leaving.has(s.activityId));
 
 // The week's days that hold something, moved sessions and days off as a note. Rest days are the empty circles above.
-export function weekDays(container, week) {
+export function weekDays(container, week, { brief = false } = {}) {
   container.replaceChildren(...week.days.filter((d) => onDay(d).length || notesOf(d).length).map((d) => {
     const real = onDay(d);
     const notes = notesOf(d);
-    return dayBlock(d, real, { notes });
+    return dayBlock(d, real, { notes, brief });
   }));
   if (!container.childElementCount) addNote(container, week.planned ? 'Nothing on this week.' : 'Nothing planned');
 }

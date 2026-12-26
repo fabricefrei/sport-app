@@ -12,6 +12,7 @@ import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
 import { setAiMode, setAiProvider, setBodyMap, setCoachDrawings, setCoachEntry, setMode, setPicture, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
+import { wide } from '../utils/wide.js';
 
 const DEFAULT_MODEL = { anthropic: 'claude-sonnet-5-5', 'self-hosted': 'qwen3:14b' };
 // The page calls the self-hosted provider 'self-hosted'; the backend calls it 'openai_compatible'.
@@ -22,11 +23,14 @@ const fromBackend = (name) => (name === 'openai_compatible' ? 'self-hosted' : na
 const GROUPS = { coach: 'Coach', look: 'Look', connections: 'Connections', account: 'Account' };
 
 export async function init(root, params = []) {
-  const group = GROUPS[params[0]] ? params[0] : null;
-  $(root, '[data-region="menu"]').hidden = Boolean(group);
+  // On a wide screen the menu stays next to the group that is open, the first one to begin with.
+  const chosen = GROUPS[params[0]] ? params[0] : null;
+  const group = chosen ?? (wide.matches ? 'coach' : null);
+  $(root, '[data-region="menu"]').hidden = Boolean(group) && !wide.matches;
+  if (group) $(root, `[data-region="menu"] a[href="#/settings/${group}"]`).setAttribute('aria-current', 'page');
   $$(root, '[data-group]').forEach((el) => { el.hidden = el.dataset.group !== group; });
-  fill(root, { title: GROUPS[group] ?? 'Settings', backLabel: group ? 'Settings' : 'Me' });
-  if (!group) showVersions(root);
+  fill(root, { title: wide.matches ? 'Settings' : GROUPS[group] ?? 'Settings', backLabel: group ? 'Settings' : 'Me' });
+  if (!chosen) showVersions(root);
   $(root, '[data-region="back"]').href = group ? '#/settings' : '#/profile';
 
   const [integrations, providers, saved, availability] = await Promise.all([

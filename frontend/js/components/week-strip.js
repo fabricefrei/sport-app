@@ -2,9 +2,10 @@
 // before and after, one week at a time; the rest of the page stays. The browser scrolls (css/pages/today.css), this
 // module only fills the weeks near the one in view and shows the day that is open below. "Today" leads back.
 import { api } from '../api.js';
-import { dayBlock, notesOf, onDay, renderCircles } from './week.js';
+import { addNote, dayBlock, notesOf, onDay, renderCircles, weekDays } from './week.js';
 import { unfold } from './unfold.js';
 import { $, clone, fill } from '../utils/dom.js';
+import { wide } from '../utils/wide.js';
 
 const FURTHEST = 26; // weeks, each way
 const NEAR = 2; // weeks on both sides that are ready before a finger asks for them
@@ -80,8 +81,16 @@ export function weekStrip(strip, panel, given, openDay) {
   // The open weekday of the week in view. Moving on to another week keeps the weekday, so nothing folds away.
   const showDay = () => {
     [...strip.children].forEach(mark);
-    if (open < 0) { unfold(panel, false, () => panel.replaceChildren()); return; }
     const { week, failed } = weeks.get(at);
+    if (open < 0 && wide.matches) { // room for all of it: the whole week, day by day
+      if (week.waiting && !failed) return; // the week before stays until this one is there
+      const days = Object.assign(document.createElement('ol'), { className: 'timeline__days' });
+      if (failed) addNote(days, 'No connection');
+      else weekDays(days, week, { brief: true });
+      unfold(panel, true, () => panel.replaceChildren(days));
+      return;
+    }
+    if (open < 0) { unfold(panel, false, () => panel.replaceChildren()); return; }
     const day = week.days[open];
     const real = onDay(day);
     const notes = notesOf(day);
@@ -91,12 +100,22 @@ export function weekStrip(strip, panel, given, openDay) {
     unfold(panel, true, () => panel.replaceChildren(block));
   };
 
+  // Below the circles there is something to draw again when the week in view changes.
+  const shows = () => open >= 0 || wide.matches;
+  // A mouse has no finger to push the weeks with: two arrows on a wide screen.
+  const arrows = [[-1, 'week-back'], [1, 'week-on']].map(([way, action]) => {
+    const button = $(strip.parentElement, `[data-action="${action}"]`);
+    button.addEventListener('click', () => strip.scrollTo({ left: strip.clientWidth * (at + way - first), behavior: still.matches ? 'auto' : 'smooth' }));
+    return { button, way };
+  });
+  const showArrows = () => arrows.forEach(({ button, way }) => { button.disabled = at + way < first || at + way > last; });
+
   const put = (offset, week) => {
     const before = weeks.get(offset);
     weeks.set(offset, { week, changes, at: Date.now(), failed: false });
     if (before && JSON.stringify(before.week) === JSON.stringify(week)) return;
     draw(offset);
-    if (offset === at && open >= 0) showDay();
+    if (offset === at && shows()) showDay();
   };
   const ask = async (offset) => {
     const entry = weeks.get(offset);
@@ -111,7 +130,7 @@ export function weekStrip(strip, panel, given, openDay) {
       if (!entry.week.waiting || entry.failed) return; // what is there stays
       entry.failed = true;
       draw(offset);
-      if (offset === at && open >= 0) showDay();
+      if (offset === at && shows()) showDay();
     }
   };
   // The weeks around the one in view get their circles, and with `load` what is on them, the one in view first.
@@ -136,7 +155,8 @@ export function weekStrip(strip, panel, given, openDay) {
       if (seen !== at) {
         at = seen;
         fillNear(true);
-        if (open >= 0) showDay();
+        showArrows();
+        if (shows()) showDay();
       }
     }
     waiting.splice(0).forEach((done) => done());
@@ -160,6 +180,7 @@ export function weekStrip(strip, panel, given, openDay) {
   weeks.forEach((_, offset) => draw(offset));
   fillNear(false);
   showDay();
+  showArrows();
   place();
 
   return {
@@ -181,6 +202,7 @@ export function weekStrip(strip, panel, given, openDay) {
       open = was.open;
       fillNear(false);
       showDay();
+      showArrows();
       place();
     },
   };
