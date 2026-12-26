@@ -15,7 +15,7 @@
 .coach-card {
   --room: calc(var(--app-h, 100dvh) - var(--kb) - 28px - env(safe-area-inset-top));
   position: absolute; left: 8px; right: 8px; bottom: calc(var(--edge) + var(--kb)); overflow: hidden;
-  display: flex; flex-direction: column; min-height: min(var(--room), 500px); max-height: var(--room);
+  display: flex; flex-direction: column; min-height: min(var(--room), max(500px, var(--app-h, 100dvh) - var(--edge) - var(--held-top, 100dvh))); max-height: var(--room);
   padding: var(--s-3) var(--s-4) var(--s-3); border-radius: 28px;
   background: var(--surface); color: var(--text); border: var(--card-border); box-shadow: var(--shadow-window);
   transform: translateY(var(--drag, 0)); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
@@ -27,7 +27,7 @@
   .coach-card { --room: calc(var(--app-h, 100dvh) - var(--kb) - 16px); }
 }
 @media (min-width: 821px) {
-  .coach-card { left: auto; right: var(--s-5); width: 460px; max-height: min(80vh, 760px); }
+  .coach-card { left: auto; right: var(--s-5); width: 460px; min-height: 500px; max-height: min(80vh, 760px); }
   .coach-card[data-from="top"] { top: 88px; bottom: auto; }
   .coach-card[data-from="button"] { bottom: 96px; }
   .coach-card__grip { display: none; }
