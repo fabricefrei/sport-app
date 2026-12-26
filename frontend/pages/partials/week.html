@@ -28,6 +28,18 @@
   </li>
 </template>
 
+<!-- One week of Training's row (components/week-strip.js). Today leads back to this week, so it is only on the others. -->
+<template id="tpl-wk-slide">
+  <div class="week-strip__inside">
+    <div class="week-strip__head">
+      <strong data-field="name"></strong>
+      <span data-field="about"></span>
+      <button class="week-strip__today" type="button" data-action="this-week">Today</button>
+    </div>
+    <ol class="timeline__circles" data-region="circles" aria-label="Days of the week"></ol>
+  </div>
+</template>
+
 <template id="tpl-wk-day">
   <li class="timeline__day">
     <span class="timeline__date" data-field="when"></span>

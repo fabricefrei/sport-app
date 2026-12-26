@@ -2,7 +2,7 @@
 import datetime as dt
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Activity, Exercise, Gym, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User
@@ -99,6 +99,8 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
         "block": programs.block_view(db, user, start),
         # weeks after this one that have a plan: how far the screen lets the user browse ahead
         "ahead": programs.weeks_planned_ahead(db, user),
+        # weeks before this one, back to the first with a workout: how far Training swipes back
+        "behind": _weeks_behind(db, user, today),
     }
 
 
@@ -149,6 +151,11 @@ def _logged(db: Session, user: User, sessions: list[PlannedSession]) -> dict[int
     return {i: {"logged": True, "intensity": s.content.get("intensity", "")}
             | ({"activityId": a.id, "minutes": a.minutes, "distanceKm": a.distance_km, "recorded": a.source != "manual"} if (a := of.get(i)) else {})
             for i, s in ids.items()}
+
+
+def _weeks_behind(db: Session, user: User, today: dt.date) -> int:
+    first = db.scalar(select(func.min(PlannedSession.date)).where(PlannedSession.user_id == user.id))
+    return max(0, (clock.monday(today) - clock.monday(first)).days // 7) if first else 0
 
 
 def _plan_starts(db: Session, user: User, start: dt.date) -> str:
