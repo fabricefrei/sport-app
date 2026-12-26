@@ -19,7 +19,7 @@ def adb(*a, ok=True):
 def sh(c): return adb('shell', c)
 def shot():
     d = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout
-    im = Image.open(io.BytesIO(d)).convert('RGB'); im.thumbnail((300, 640)); shots.append(im)
+    im = Image.open(io.BytesIO(d)).convert('RGB'); im.thumbnail((240, 520)); shots.append(im)
 def nodes():
     sh('uiautomator dump /sdcard/u.xml')
     try: return [n.attrib for n in ET.fromstring(adb('exec-out', 'cat', '/sdcard/u.xml')).iter('node')]
@@ -78,7 +78,7 @@ try:
     q = len([a for a in asked if 'latest' in a]); sh('input keyevent HOME'); time.sleep(2); start(); time.sleep(5)
     check('opened again within 3 h: GitHub not asked', q == len([a for a in asked if 'latest' in a]))
     tap(find('^Update now$')); time.sleep(4); say('  permission:', texts()); shot()
-    s = find('', 20, cls='Switch'); check('permission screen', s)
+    s = find('^Allow from this source$', 20); check('permission screen', s)
     if s: tap(s); time.sleep(2); sh('input keyevent BACK')
     confirm(101)
     # 3. afterwards
@@ -104,6 +104,7 @@ if shots:
     w = Image.new('RGB', (sum(s.width for s in shots[:4]), max(s.height for s in shots[:4])))
     x = 0
     for s in shots[:4]: w.paste(s, (x, 0)); x += s.width
-    out = io.BytesIO(); w.save(out, 'JPEG', quality=35)
-    print('::notice title=picture::' + base64.b64encode(out.getvalue()).decode())
+    out = io.BytesIO(); w.save(out, 'JPEG', quality=22)
+    b64 = base64.b64encode(out.getvalue()).decode()
+    for i in range(0, min(len(b64), 28000), 4000): print(f'::notice title=picture{i // 4000}::{b64[i:i + 4000]}')
 sys.exit(any(l.startswith('FAIL') or 'Traceback' in l for l in log))
