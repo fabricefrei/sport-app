@@ -14,14 +14,15 @@ import { $, fill } from '../utils/dom.js';
 
 const capital = (text) => (text ? text[0].toUpperCase() + text.slice(1) : '');
 
-export async function openSwap({ exercise, session, enqueue, onSwapped }) {
+// fixing: a finished session is corrected, so it is about what was done and not about the gym or the plan.
+export async function openSwap({ exercise, session, enqueue, onSwapped, fixing = false }) {
   const gym = session.gym ?? '';
   const taken = session.exercises.map((x) => x.id);
   const { root: sheet, close, step } = openSheet('tpl-swap-sheet');
   fill(sheet, { swapTitle: `Swap ${exercise.name}` });
   const missing = $(sheet, '[data-input="missing"]');
   // Only equipment can be missing: a bodyweight exercise, or no gym at all, has nothing to mark.
-  missing.closest('label').hidden = !exercise.equipment || !gym;
+  missing.closest('label').hidden = fixing || !exercise.equipment || !gym;
   fill(sheet, { missingLabel: `${gym} has no ${(exercise.equipment ?? '').toLowerCase()}: don’t plan it here again` });
 
   const apply = async (name, button, row) => {
@@ -34,6 +35,7 @@ export async function openSwap({ exercise, session, enqueue, onSwapped }) {
     }
     close();
     onSwapped();
+    if (fixing) { showToast(`Changed to ${name}.`); return; }
     if (noKit) { showToast(`Noted: no ${exercise.equipment.toLowerCase()} at ${gym}. Logging ${name}.`); return; }
     // For today only, or for every week of the program when it has this workout.
     const known = row && await api.getSession(session.id).catch(() => null);

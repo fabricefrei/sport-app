@@ -206,7 +206,7 @@ def view(db: Session, user: User) -> dict[str, Any]:
     for a, sport, session, feel in rows:
         sport = sport or ""
         kind = _kind(a.kind, sport)
-        known = sports.of(a, sport) if a.metrics.get("intensity") else None
+        known = sports.of(a, sport) if a.metrics.get("intensity") or a.metrics.get("sport") else None
         if known:
             sport = known["key"]
         rule = rules.get(kind)

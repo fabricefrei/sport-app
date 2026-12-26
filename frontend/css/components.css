@@ -824,6 +824,11 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .hand-list small { flex-basis: 100%; color: var(--muted); font-size: var(--fs-sm); }
 .hand-list .is-out > span:first-child, .hand-list .is-out b { color: var(--muted); }
 
+.hand-ask { display: grid; gap: var(--s-2); font-size: var(--fs-sm); font-weight: 650; }
+.hand-ask[hidden], .hand-numbers[hidden] { display: none; }
+.hand-ask .card__meta { font-weight: 400; }
+.hand-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+
 .sheet__body > .own-add__text:first-child { margin-top: var(--s-1); } /* room for the focus ring */
 
 .hand-goes { display: grid; gap: var(--s-2); }

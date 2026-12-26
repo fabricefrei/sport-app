@@ -35,7 +35,7 @@ ALLOWED: dict[str, Any] = {
     "recent_sessions": {"list": {"date": "str", "kind": "str", "title": "str", "minutes": "int",
                                  "sport": "str", "intensity": "str",  # of one logged by hand on top of the plan
                                  "feel": "str", "volume_kg": "num"}},
-    "recent_activities": {"list": {"date": "str", "kind": "str", "sport": "str", "minutes": "int",
+    "recent_activities": {"list": {"date": "str", "kind": "str", "sport": "str", "minutes": "int", "intensity": "str",
                                    "distance_km": "num", "avg_hr": "num", "max_hr": "num", "avg_power_w": "num",
                                    "normalized_power_w": "num", "tss": "num", "hr_load": "num",
                                    "hr_drift_pct": "num", "efficiency_factor": "num", "elevation_gain_m": "num",

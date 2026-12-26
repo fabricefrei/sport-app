@@ -26,6 +26,10 @@
 
 .session__list { list-style: none; display: flex; flex-direction: column; gap: var(--gap-in); }
 .session__fix-hint { font-size: var(--fs-sm); }
+.session__when { display: flex; flex-direction: row; align-items: center; gap: var(--s-3); width: 100%; min-height: var(--tap); border: 0; font: inherit; font-weight: 600; color: var(--text); text-align: left; cursor: pointer; }
+.session__when[hidden] { display: none; }
+.session__when > .icon { flex: none; color: var(--accent); }
+.session__when > .icon:last-child { margin-left: auto; color: var(--muted); }
 
 /* The open exercise */
 .exercise-card { position: relative; z-index: 1; gap: var(--s-3); }

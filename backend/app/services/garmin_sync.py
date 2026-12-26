@@ -89,10 +89,10 @@ def overlapping(db: Session, user: User, start: dt.datetime, end: dt.datetime, s
 
 def replace_health_copy(db: Session, user: User, start: dt.datetime, seconds: float) -> dict[str, Any]:
     """The recording from the device itself is better than the copy that came through Health Connect: the copy goes.
-    Returns the coach's note on it, to carry over. Its planned session is free to be matched again."""
+    Returns the coach's note on it and what the user corrected, to carry over. Its planned session is free to be matched again."""
     note: dict[str, Any] = {}
     for old in overlapping(db, user, start, start + dt.timedelta(seconds=seconds), (HEALTH,)):
-        note.update({k: old.metrics[k] for k in ("coach", "coach_tried") if k in old.metrics})
+        note.update({k: old.metrics[k] for k in ("coach", "coach_tried", "by_user") if k in old.metrics})
         db.delete(old)
     db.flush()
     return note
@@ -215,7 +215,7 @@ def recompute_recordings(db: Session, user: User, limit: int = 50) -> int:
     for act in db.scalars(select(Activity).where(Activity.user_id == user.id, Activity.source.in_(("garmin", "fit")))
                           .order_by(Activity.start.desc())):
         m = act.metrics or {}
-        if "curve" in m or m.get("curve_checked") or m.get("recording") == "missing":
+        if "curve" in m or m.get("curve_checked") or m.get("recording") == "missing" or m.get("by_user"):
             continue
         if done >= limit:
             break
@@ -307,6 +307,8 @@ def claim_session(db: Session, user: User, kind: str, start: dt.datetime, sport:
 
 def import_activity(db: Session, user: User, client: garmin_api.GarminClient, item: dict[str, Any],
                     *, hr_zones: list[int] | None, ftp: float | None) -> Activity | None:
+    from app.services import edit_done  # late: it imports this module
+
     gid = item.get("activityId")
     start = _start(item)
     if gid is None or start is None:
@@ -348,6 +350,7 @@ def import_activity(db: Session, user: User, client: garmin_api.GarminClient, it
                    matched_session_id=session.id if session else None)
     db.add(act)
     db.flush()
+    edit_done.carry_over(db, user, act)
     return act
 
 

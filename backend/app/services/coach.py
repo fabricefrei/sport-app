@@ -65,7 +65,9 @@ def recent_sessions(db: Session, user: User, days: int) -> list[dict[str, Any]]:
         select(PlannedSession, SessionResult).outerjoin(SessionResult, SessionResult.session_id == PlannedSession.id)
         .where(PlannedSession.user_id == user.id, PlannedSession.status == "done",
                PlannedSession.date > clock.today() - dt.timedelta(days=days)).order_by(PlannedSession.date.desc())).all()
-    return [{"date": s.date.isoformat(), "kind": s.kind, "title": s.title, "minutes": s.minutes,
+    took = {i: m for i, m in db.execute(select(Activity.matched_session_id, Activity.minutes).where(
+        Activity.user_id == user.id, Activity.matched_session_id.in_([s.id for s, _ in rows])))}  # not what was planned
+    return [{"date": s.date.isoformat(), "kind": s.kind, "title": s.title, "minutes": took.get(s.id) or s.minutes,
              **({k: v for k, v in (("sport", sports.label(s.sport)), ("intensity", s.content.get("intensity"))) if v} if s.content.get("logged") else {}),
              "feel": (r.feel if r else "") or "", "volume_kg": (r.volume if r else 0) or 0} for s, r in rows]
 
@@ -93,7 +95,9 @@ def activity_row(db: Session, user: User, a: Activity) -> dict[str, Any]:
     intervals planned against done. Never the curve."""
     m = a.metrics or {}
     row: dict[str, Any] = {"date": clock.local(a.start).date().isoformat(), "kind": a.kind,
-                           "sport": m.get("sport", ""), "minutes": a.minutes}
+                           "sport": (m.get("own_sport") or {}).get("name") or m.get("sport", ""), "minutes": a.minutes}
+    if m.get("intensity"):  # how hard it was, added by the user
+        row["intensity"] = m["intensity"]
     if a.distance_km is not None:
         row["distance_km"] = a.distance_km
     row.update({k: m[src] for k, src in ACTIVITY_FIELDS.items() if m.get(src) not in (None, [], {})})
