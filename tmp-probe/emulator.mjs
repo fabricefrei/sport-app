@@ -51,7 +51,7 @@ async function prepare() {
   await connect();
   await js("(await import('/js/state.js')).setTheme('flock')"); await wait(3000);
   let touch = null;
-  for (let n = 0; n < 8 && !touch; n += 1) { await js("if(!window.hears){window.hears=1;addEventListener('touchstart',(e)=>{window.lastTouch=[e.touches[0].clientX,e.touches[0].clientY]},{capture:true,passive:true})}"); sh('input tap 250 165'); await wait(1200); touch = await js('return window.lastTouch ?? null'); }
+  for (let n = 0; n < 8 && !touch; n += 1) { await js("if(!window.hears){window.hears=1;addEventListener('touchstart',(e)=>{window.lastTouch=[e.touches[0].clientX,e.touches[0].clientY]},{capture:true,passive:true})}"); await d.before(); sh('input tap 250 165'); await wait(1200); touch = await js('return window.lastTouch ?? null'); }
   dpr = await js('return devicePixelRatio'); top = Math.round(165 - touch[1] * dpr);
   log('dpr', dpr, 'page from', top, await js('return [innerWidth,innerHeight].join("x")'), (sh('dumpsys webviewupdate').match(/Current WebView package.*/) ?? [''])[0]);
   shot(`start-${names}`);
@@ -81,6 +81,8 @@ if (mode === 'film') {
     } catch { log('  no picture'); }
   };
 }
+// "Pixel Launcher isn't responding" lies over the app on a slow machine: Wait
+d.before = async () => { if (/Application Not Responding/.test(sh('dumpsys window windows | grep -E "Window #"'))) { log('  another app hangs, waiting'); sh('input tap 160 633'); await wait(700); } };
 async function revive() {
   log('EMULATOR GONE, starting it again'); ws = null;
   spawn(`${process.env.ANDROID_HOME ?? '/usr/local/lib/android/sdk'}/emulator/emulator`, '-port 5554 -avd test -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot'.split(' '), { detached: true, stdio: 'ignore' }).unref();

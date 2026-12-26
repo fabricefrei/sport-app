@@ -207,6 +207,9 @@ g('coach', [
   ['coach again', null, tap('#view .coach-icon', 2000)],
   ['coach type', null, async (d) => { await d.type('hello'); await d.wait(600); }],
   ['coach back', null, async (d) => { await d.back(); await d.wait(1500); }],
+  ['coach pull away', then(go('#/today'), async (d) => { await d.tap('#view .coach-icon'); await d.wait(2500); }), async (d) => { const b = await d.js('const r=document.querySelector(".coach-card").getBoundingClientRect(); return [r.left+r.width/2, r.top+20]'); await d.swipe(b[0], b[1], b[0], b[1] + 330, 400); await d.wait(1300); }],
+  ['coach pull a little', then(go('#/progress'), async (d) => { await d.tap('#view .coach-icon'); await d.wait(2500); }), async (d) => { const b = await d.js('const r=document.querySelector(".coach-card").getBoundingClientRect(); return [r.left+r.width/2, r.top+20]'); await d.swipe(b[0], b[1], b[0], b[1] + 50, 500); await d.wait(1300); }],
+  ['coach hide keyboard', null, async (d) => { await d.hideKeyboard(); await d.wait(1300); }],
   ['coach double', go('#/plan'), async (d) => { await d.doubleTap('#view .coach-icon'); await d.wait(2500); }],
 ]);
 
@@ -224,6 +227,6 @@ g('edit', [
   ['edit save', null, tap('.sheet [data-action="save"]', 1800)],
   ['edit undo', null, tap('#toast button, .toast button', 1500)],
   ['open a finished gym session', go('#/activities', 1600), tap('#view .feed__item >> Full body A', 1500)],
-  ['fix opens', null, tap('#view [data-region="fix"]', 1600)],
+  ['fix opens', null, tap('.sheet [data-action="edit"]', 1600)],
   ['fix back', null, async (d) => { await d.back(); await d.wait(1300); }],
 ]);

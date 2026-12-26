@@ -14,6 +14,7 @@ export async function play(d, names, log, only = '') {
       continue;
     }
     try {
+      await d.before?.();
       if (prepare) await prepare(d);
       d.missing = [];
       await d.js('window.__p.start()');
