@@ -162,16 +162,19 @@ def _day_line(s: PlannedSession) -> str:
 
 
 def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
-    from app.services import by_hand, planning  # late: they import this module
+    from app.services import by_hand, importance, planning  # late: they import this module
 
     s = find_session(db, user, slug)
     library = {e.slug: e for e in db.scalars(select(Exercise).where(
         Exercise.slug.in_([x["id"] for x in s.content.get("exercises", [])])))}
     names = {k: e.name for k, e in library.items()}
     lifts = planning.last_lifts(db, user) if s.kind == "strength" else {}
+    rated = importance.levels(db, user)
     exercises = []
     for x in s.content.get("exercises", []):
         entry = dict(x)
+        if x["id"] in rated:
+            entry["importance"] = rated[x["id"]]  # what stays when time is short
         e = library.get(x["id"])
         entry["name"] = e.name if e else x.get("name", x["id"])
         if e is not None:

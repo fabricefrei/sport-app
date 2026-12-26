@@ -200,8 +200,9 @@ def place(db: Session, user: User, rows: list[Row], lost: list[Row], free: list[
     """The week with the lost gym and endurance workouts put back as well as the days allow. `free` are the days
     that may take something, `easy` those among them without leg strength or hard work, `rest_days` how many days of
     the week stay without training; `one_hard` is a gentle first week (at most one hard session)."""
-    from app.services import planning
+    from app.services import importance, planning
 
+    rated = importance.levels(db, user)
     week = list(rows)
     own = {d: planning.own_on(db, user, d) for d in free}
     waiting = [r for r in lost if r["kind"] != "mobility"]
@@ -257,12 +258,13 @@ def place(db: Session, user: User, rows: list[Row], lost: list[Row], free: list[
             at = next(i for i, x in enumerate(week) if x is out)
             week[at] = {**r, "date": out["date"], "summary": f"In place of {out['title']}: the key session of a short week. {r['summary']}".strip()}
 
-    # 3. Muscle groups nobody trains now: the lost session's first exercise for each joins another gym session.
+    # 3. Muscle groups nobody trains now: the lost session's first exercise for each (the coach's
+    # key ones before the others) joins another gym session.
     added: dict[int, int] = {}
     for r in waiting:
         if r["kind"] != "strength":
             continue
-        for x in r["content"]["exercises"]:
+        for x in sorted(r["content"]["exercises"], key=lambda x: -importance.RANK[rated.get(x["id"], "normal")]):
             one = {**r, "content": {"exercises": [x]}}
             if not _untrained(db, one, week):
                 continue

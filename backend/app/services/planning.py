@@ -787,8 +787,9 @@ def run_job(job_id: int) -> None:
             result = generate(db, user, dt.date.fromisoformat(j.data["week_start"]), j.data.get("note", ""), step)
             j.status, j.message = "done", f"Your plan is ready: {result['sessions']} sessions."
             db.commit()
-            from app.services import muscle_check
+            from app.services import importance, muscle_check
             muscle_check.check_program(db, user)  # best effort, once per exercise
+            importance.rate_planned(db, user)  # the same: what stays when time is short
         except coach_ai.AiError as e:
             db.rollback()
             j.status, j.message = "error", str(e)

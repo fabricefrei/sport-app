@@ -29,4 +29,5 @@ include = ["app*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["muscle_check: keep the coach's muscle check after a program (off in other tests)",
+           "importance: keep the coach's rating of what stays when time is short (off in other tests)",
            "exercise_drawing: keep the coach's pose writing after a program (off in other tests)"]

@@ -41,6 +41,7 @@ PURPOSES = {"checkin": "Re-plan after check-in", "plan_week": "Weekly planning",
             "weekly_review": "Weekly check",
             "provider_test": "Connection test",
             "muscle_check": "Check exercise muscles",
+            "importance": "What stays when time is short",
             "exercise_pose": "Draw an exercise",
             "mcp": "Request from your AI app (MCP)"}
 GROUPS = [  # group title, context keys in it
