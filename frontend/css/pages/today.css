@@ -3,10 +3,8 @@
 .focus__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
 /* The week lies open on the page: the one card here is the next training. */
 .focus__week { padding: var(--s-2) 0 var(--s-1); gap: 0; background: none; border: 0; box-shadow: none; }
-/* The day that is open below */
-.focus__week .timeline__circle-btn[aria-pressed="true"] { background: var(--surface); }
 /* The weeks side by side, edge to edge (components/week-strip.js): the browser scrolls and stops at one week each, so
-   nothing of it waits for a script. The room above and below is for today's ring and the small counts. */
+   nothing of it waits for a script. The room above and below is for the ring of the open day and the small counts. */
 .week-strip {
   --edge: var(--s-4);
   list-style: none; display: flex; margin: calc(-1 * var(--s-2)) calc(-1 * var(--edge)); padding: 0;
