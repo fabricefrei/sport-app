@@ -190,6 +190,7 @@ def test_other_user_cannot_touch_a_gym(demo):
     assert demo.put(f"/api/gyms/{gym['id']}/active").status_code == 404
     assert demo.post(f"/api/gyms/{gym['id']}/missing", json={"item": "x"}).status_code == 404
     assert demo.delete(f"/api/gyms/{gym['id']}/missing/Barbell").status_code == 404
+    assert demo.put(f"/api/gyms/{gym['id']}", json={"name": "Mine"}).status_code == 404
     demo.post("/api/auth/login", json={"username": "alex", "password": "secret-pw"})
     assert "x" not in next(g for g in demo.get("/api/gyms").json() if g["id"] == gym["id"])["missing"]
 
