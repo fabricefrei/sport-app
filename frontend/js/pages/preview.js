@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { change } from '../outbox.js';
 import { getActive } from '../active-session.js';
 import { replaceWith } from '../router.js';
+import { offerDeletePlanned } from '../components/delete-planned.js';
 import { pickExercise, entryFor, perSet } from '../components/exercise-picker.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
@@ -186,6 +187,7 @@ export async function init(root, params) {
   $(root, '[data-region="add-label"]').textContent = isGym ? 'Add exercise' : 'Add stretch';
   $(root, '[data-action="add"]').addEventListener('click', () => pick());
 
+  offerDeletePlanned(root, session);
   const start = $(root, '[data-action="start"]');
   start.textContent = isGym ? 'Start session' : 'Start stretching';
   start.addEventListener('click', async () => {

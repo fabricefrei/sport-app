@@ -302,6 +302,10 @@ export const api = {
   // The coach plans 'this' week (from today) or the 'next' one, in the background. Returns the job;
   // poll getPlanJob until status is 'done' or 'error'.
   generatePlan: (week = 'this', note = '') => post('/plan/generate', { week, note }),
+  // Takes one workout, or one date of an own activity, out of the plan: { id, date, rework }; rework also fits it into the
+  // rest of the week, without the coach. Returns { message }; restorePlanned takes it back.
+  deletePlanned: (item) => post('/plan/delete', item),
+  restorePlanned: (item) => post('/plan/restore', item),
   getPlanJob: () => get('/plan/job'),
   getSession: (sessionId) => get(`/sessions/${id(sessionId)}`),
   getSessionResult: (sessionId) => get(`/sessions/${id(sessionId)}/result`),

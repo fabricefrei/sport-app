@@ -318,10 +318,14 @@ def _applied_changes(db: Session, user: User, today: dt.date) -> list[CoachMessa
 
 
 def agreed_weeks(db: Session, user: User, today: dt.date | None = None) -> set[dt.date]:
-    """The Mondays of the weeks that were agreed with the coach for once and are not over: changing the program
+    """The Mondays of the weeks that were agreed with the coach for once, or reworked after a workout was deleted, and
+    are not over: changing the program
     leaves them as they are, or the workouts of a short week would be back."""
+    from app.services import delete_planned
+
+    today = today or clock.today()
     return {dt.date.fromisoformat(m.payload["args"]["week_start"])
-            for m in _applied_changes(db, user, today or clock.today())}
+            for m in _applied_changes(db, user, today)} | delete_planned.reworked_weeks(db, user, today)
 
 
 # ---- saving a program ----------------------------------------------------------------------------------
@@ -329,6 +333,7 @@ def save(db: Session, user: User, args: Any, today: dt.date | None = None, chang
     """Store the program as the active one (an older one is replaced) and plan its weeks from today on. A `change`
     of the program there is leaves the weeks agreed for once (`agreed_weeks`); a new program replaces them too. A
     change also keeps this week's days off that are over, so a workout moved from one of them stays in the week."""
+    from app.services import delete_planned
     from app.services.planning import muscle_targets
 
     today = today or clock.today()
@@ -353,6 +358,7 @@ def save(db: Session, user: User, args: Any, today: dt.date | None = None, chang
     if not change:
         for m in _applied_changes(db, user, today):
             m.payload = {k: v for k, v in m.payload.items() if k != "undo"} | {"replaced": True}
+        delete_planned.forget(db, user, today)
     db.commit()
     fill_block(db, user, p, today)
     return p

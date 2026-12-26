@@ -3,8 +3,8 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Response
 import datetime as dt
 
 from app.api.deps import CurrentUser, DbDep
-from app.schemas.training import OwnProgramIn, FeelIn, FinishIn, KeptSessionIn, PlanIn, SessionEditIn, SessionGymIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
-from app.services import clock, coach_ai, exercises, planning, programs
+from app.schemas.training import DeletePlannedIn, OwnProgramIn, FeelIn, FinishIn, KeptSessionIn, PlanIn, SessionEditIn, SessionGymIn, SetIn, SwapIn, WorkoutDoneIn, WorkoutEditIn
+from app.services import clock, coach_ai, delete_planned, exercises, planning, programs
 from app.services import plan as svc
 from app.services import training, widget
 
@@ -14,6 +14,19 @@ router = APIRouter(tags=["plan"])
 @router.get("/plan/week")
 def get_week(db: DbDep, user: CurrentUser, offset: int = 0):
     return svc.week_view(db, user, offset)
+
+
+@router.post("/plan/delete")
+def delete_from_plan(body: DeletePlannedIn, db: DbDep, user: CurrentUser):
+    """Take one planned workout, or one date of an own activity, out of the plan. `rework` also adapts the rest of the
+    week, without AI. Returns {"message"}."""
+    return delete_planned.delete(db, user, body.id, body.date, body.rework)
+
+
+@router.post("/plan/restore", status_code=204)
+def restore_to_plan(body: DeletePlannedIn, db: DbDep, user: CurrentUser):
+    """Undo of /plan/delete."""
+    delete_planned.restore(db, user, body.id, body.date)
 
 
 @router.get("/widget")

@@ -1,5 +1,6 @@
 // A week as Training and Plan show it (redesign 2026-12-21): seven circles, sessions as rows, a day as a list.
 // The templates are in pages/partials/week.html; call loadWeekTemplates() before rendering.
+import { holdToDelete, showOwnDay } from './delete-planned.js';
 import { showToast } from './toast.js';
 import { $, clone, fill, renderList } from '../utils/dom.js';
 import { formatDuration, KIND_LABEL } from '../utils/format.js';
@@ -14,8 +15,9 @@ export const isOpen = (s) => !s.movedTo && (s.status === 'today' || s.status ===
 
 // Sessions as rows: icon in the kind's colour, title, length and notes, status; each opens its screen (a session to do opens
 // its preview first, it starts only from there). withDay puts the weekday in front of the title; a session's
-// dayLabel shows small above it (Training's Up next: one list over several days).
-export function renderSessions(list, sessions, { withDay = false, quietToday = false } = {}) {
+// dayLabel shows small above it (Training's Up next: one list over several days). iso: their day; holding a row down
+// then offers to delete it.
+export function renderSessions(list, sessions, { withDay = false, quietToday = false, iso = '' } = {}) {
   renderList(list, 'tpl-wk-session', sessions.map((s) => ({
     ...s,
     title: withDay && s.dayName ? `${s.dayName} · ${s.title}` : s.title,
@@ -34,8 +36,9 @@ export function renderSessions(list, sessions, { withDay = false, quietToday = f
     if (s.dayToday) link.classList.add('is-today');
     if (STATUS[s.status]?.[1] && !(quietToday && s.status === 'today')) $(el, '.status').classList.add(STATUS[s.status][1]);
     if (s.detail) link.href = `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}`;
-    else if (s.fixed) link.addEventListener('click', () => showToast(`${s.title} is your own activity. The coach plans around it and never moves it.`));
+    else if (s.fixed) link.addEventListener('click', () => showOwnDay(s, iso));
     else link.addEventListener('click', () => showToast('There are no details to show for this session.'));
+    holdToDelete(link, s, iso);
   });
 }
 
@@ -51,7 +54,7 @@ export function dayBlock(day, sessions, { notes = [], quietToday = false, label 
   if (day.today) el.classList.add('is-today');
   fill(el, { when: label ?? `${day.day} ${day.date}` });
   const list = $(el, '[data-region="sessions"]');
-  if (sessions.length) renderSessions(list, sessions, { quietToday });
+  if (sessions.length) renderSessions(list, sessions, { quietToday, iso: day.iso });
   notes.forEach((text) => addNote(list, text));
   return el;
 }

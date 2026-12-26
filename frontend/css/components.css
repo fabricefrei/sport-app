@@ -192,6 +192,19 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
   .sheet, .sheet-backdrop.is-closing .sheet { transition: none; }
 }
 
+/* Two or three ways to go on, as rows of one inset area (a question in a window). */
+.choice-rows { background: var(--surface-2); border-radius: var(--radius-inner); overflow: hidden; }
+.choice-row {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 64px; justify-content: center; padding: var(--s-3) var(--s-4);
+  background: none; border: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer;
+}
+.choice-row:active { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.choice-row:not([hidden]) ~ .choice-row { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+.choice-row[hidden] { display: none; }
+
+/* What can be held down (js/components/long-press.js): no text is selected and no link menu of the browser opens. */
+.can-hold { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
 /* A short note: a capsule above the tab bar, with its button (Undo) inside. */
 .toast {
   position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 50;

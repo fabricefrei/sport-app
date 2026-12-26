@@ -1,7 +1,7 @@
 import datetime as dt
 from typing import Any
 
-from sqlalchemy import Date, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Date, ForeignKey, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -18,6 +18,8 @@ class PlanWeek(Timestamps, Base):
     label: Mapped[str] = mapped_column(String(128), default="")
     split: Mapped[str] = mapped_column(String(64), default="")
     split_reason: Mapped[str] = mapped_column(Text, default="")
+    # Workouts the user took out of this week, to undo it and to keep them out (services/delete_planned.py)
+    deleted: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
 
 
 class PlannedSession(Timestamps, Base):

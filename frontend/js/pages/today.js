@@ -6,6 +6,7 @@ import { getActive, elapsed } from '../active-session.js';
 import { setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
 import { checkinChips } from '../components/checkins.js';
+import { holdToDelete } from '../components/delete-planned.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { scene, sportArt } from '../components/sport-art.js';
 import { birdInto, renderSteps } from '../components/states.js';
@@ -188,6 +189,11 @@ export async function init(root, params = []) {
     }
   }
 
+  // Holding the card down offers to delete what it shows, like a row does.
+  if (shown && !running && !startsLater && getActive()?.id !== shown.id) {
+    holdToDelete(card, shown, own ? week.days[todayAt].iso : nextDay?.iso, { skip: 'a, button, summary, .fold__body' });
+  }
+
   // A running session (gym or stretching) shows here as Resume, with its running time, instead of a floating bar.
   const active = getActive();
   if (active) {
@@ -228,7 +234,7 @@ export async function init(root, params = []) {
 function showUpNext(root, week, nextWeek, shown) {
   const todayAt = Math.max(0, week.days.findIndex((d) => d.today));
   const of = (days) => days.flatMap((d) => d.sessions.filter((s) => isOpen(s) && s.id !== shown?.id).map((s) => ({
-    ...s, dayLabel: d.today ? 'Today' : d.day, time: s.minutes ? formatDuration(s.minutes) : '',
+    ...s, iso: d.iso, dayLabel: d.today ? 'Today' : d.day, time: s.minutes ? formatDuration(s.minutes) : '',
   })));
   let rows = of(week.days.slice(todayAt));
   if (!rows.length && nextWeek?.planned) rows = of(nextWeek.days).slice(0, 1).map((s) => ({ ...s, time: 'Next week' }));
@@ -236,6 +242,7 @@ function showUpNext(root, week, nextWeek, shown) {
     $(el, '.kind').classList.add(`kind--${s.kind}`);
     setIcon($(el, '.kind'), s);
     el.href = s.detail ? `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}` : '#/plan';
+    holdToDelete(el, s, s.iso);
   });
   draw($(root, '[data-region="upnext-list"]'), rows.slice(0, 2));
   draw($(root, '[data-region="later-list"]'), rows.slice(2));

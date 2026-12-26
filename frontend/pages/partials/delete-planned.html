@@ -1,0 +1,43 @@
+<!-- Taking a workout out of the plan (components/delete-planned.js): only this one, or the week adapted to it. -->
+<template id="tpl-delete-planned">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delete-planned-name">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <div>
+        <h2 id="delete-planned-name" data-field="name"></h2>
+        <p class="card__meta" data-field="when"></p>
+      </div>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="choice-rows">
+      <button class="choice-row" type="button" data-action="only">
+        <strong>Delete only this one</strong>
+        <span class="card__meta" data-field="only"></span>
+      </button>
+      <button class="choice-row" type="button" data-action="rework">
+        <strong>Delete and adapt the week</strong>
+        <span class="card__meta" data-field="rework"></span>
+      </button>
+    </div>
+  </div>
+</template>
+
+<!-- An own activity has no page: what it is, and the way to delete this one date. -->
+<template id="tpl-own-day">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="own-day-name">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <div>
+        <h2 id="own-day-name" data-field="name"></h2>
+        <p class="card__meta" data-field="when"></p>
+      </div>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <p>Your own activity. The plan is made around it.</p>
+    <button class="btn btn--danger btn--block" type="button" data-action="delete">Delete on this day</button>
+  </div>
+</template>

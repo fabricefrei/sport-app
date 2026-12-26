@@ -24,6 +24,7 @@ ALLOWED: dict[str, Any] = {
     "availability": {"list": {"day": "str", "on": "bool", "max_minutes": "int"}},  # no max_minutes: the coach decides
     "focus_notes": {"list": {"kind": "str", "text": "str", "since": "str"}},
     "own_activities": {"list": {"title": "str", "schedule": "str", "weekday": "str", "date": "str",
+                                "not_on": "strs",  # dates from this week on that the user took out
                                 "minutes": "int", "intensity": "str", "loads": "strs"}},
     "weekly_sets": "nums",  # muscle -> sets this week
     # what Progress › Sets this week shows: done, planned and the box (in range from min to max)

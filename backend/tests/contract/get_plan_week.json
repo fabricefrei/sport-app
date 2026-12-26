@@ -13,6 +13,7 @@
       "id": "mon",
       "day": "Mon",
       "date": "7",
+      "iso": "2026-12-07",
       "sessions": [
         {
           "id": "gym-a",
@@ -37,6 +38,7 @@
       "id": "tue",
       "day": "Tue",
       "date": "8",
+      "iso": "2026-12-08",
       "sessions": [
         {
           "id": "run-vo2",
@@ -71,12 +73,14 @@
       "id": "wed",
       "day": "Wed",
       "date": "9",
+      "iso": "2026-12-09",
       "sessions": []
     },
     {
       "id": "thu",
       "day": "Thu",
       "date": "10",
+      "iso": "2026-12-10",
       "sessions": [
         {
           "id": "ride-z2",
@@ -100,6 +104,7 @@
       "id": "fri",
       "day": "Fri",
       "date": "11",
+      "iso": "2026-12-11",
       "sessions": [
         {
           "id": "gym-b-fri",
@@ -116,6 +121,7 @@
       "id": "sat",
       "day": "Sat",
       "date": "12",
+      "iso": "2026-12-12",
       "today": true,
       "sessions": [
         {
@@ -133,6 +139,7 @@
       "id": "sun",
       "day": "Sun",
       "date": "13",
+      "iso": "2026-12-13",
       "sessions": [
         {
           "id": "ride-long",
