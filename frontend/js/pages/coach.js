@@ -387,6 +387,8 @@ export async function init(root, params = []) {
 
   // Opened from another screen with a prepared message (#/coach/ask/<text>): ready to send or edit.
   if (params[0] === 'ask' && params[1]) { setInput(params[1]); input.focus(); }
+  // Opened by a choice that is the question already (components/delete-planned.js): sent at once.
+  if (params[0] === 'send' && params[1]) { setInput(params[1]); $(root, '[data-region="composer"]').requestSubmit(); }
   // Opened from Setup (#/coach/approach): the coach reads the goal and suggests the week before planning.
   if (params[0] === 'approach') {
     renameAddress('#/coach'); // a reload must not ask again (`history` is the chat here)

@@ -2,6 +2,7 @@ import { api } from '../api.js';
 import { change, takeBackDone } from '../outbox.js';
 import { busy } from '../components/busy.js';
 import { offerDelete } from '../components/delete-activity.js';
+import { offerDeletePlanned } from '../components/delete-planned.js';
 import { renderShare, shareInfo } from '../components/share-workout.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
@@ -76,6 +77,7 @@ export async function init(root, params) {
     });
   } else {
     setupEdit(root, w, refresh);
+    offerDeletePlanned(root, w);
     $(root, '[data-region="planned-actions"]').hidden = false;
     // Changes go through the coach: the message is prepared there and sent when you tap Send.
     const ask = (text) => { location.hash = `#/coach/ask/${encodeURIComponent(text)}`; };

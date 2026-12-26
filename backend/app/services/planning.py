@@ -17,7 +17,7 @@ from app.ai.planner import ToolRejected
 from app.models import (
     Exercise, Gym, GymMissingEquipment, Job, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User,
 )
-from app.services import body_weight, clock, fmt
+from app.services import body_weight, clock, delete_planned, fmt
 from app.services import coach_ai
 from app.services import profile as profile_svc
 from app.services.library import alternatives, muscle_text
@@ -84,6 +84,8 @@ def own_on(db: Session, user: User, day: dt.date) -> list[dict[str, Any]]:
     out = []
     for a in profile_svc.own_activities(db, user):
         sch = a.schedule or {}
+        if day.isoformat() in sch.get("skip", []):
+            continue  # deleted for this date
         hit = (sch.get("type") == "once" and sch.get("date") == day.isoformat()) or (
             sch.get("type") == "weekly" and fmt.wd(day) in sch.get("days", []))
         if hit:
@@ -536,11 +538,13 @@ def _clear_days(db: Session, user: User, days: list[dt.date]) -> list[PlannedSes
 def save_plan(db: Session, user: User, args: Any, rows: list[dict[str, Any]], today: dt.date,
               refill: bool = False) -> dict[str, Any]:
     """Replace the not-yet-started sessions on the listed days with the checked ones. `refill`: the rows come from
-    the program (`without_kept`). A plan for one week says nothing about the goal, so the profile stays as it is."""
+    the program (`without_kept`), without the workouts the user deleted from this week. A plan for one week says nothing about the goal, so the profile stays as it is."""
     now = clock.now()
     kept = _clear_days(db, user, [d.date for d in args.days if d.date >= today])
-    rows = without_kept(rows, kept, refill)
     week = db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == args.week_start))
+    if refill:
+        rows = delete_planned.without_deleted(rows, week)
+    rows = without_kept(rows, kept, refill)
     if week is None:
         week = PlanWeek(user_id=user.id, week_start=args.week_start)
         db.add(week)
@@ -592,7 +596,11 @@ def restore(db: Session, user: User, snap: dict[str, Any]) -> None:
     elif week is not None and snap["week"]:
         week.split, week.split_reason = snap["week"]["split"], snap["week"]["split_reason"]
     rows = [{**r, "date": dt.date.fromisoformat(r["date"])} for r in snap["sessions"]]
-    rows = without_kept([r for r in rows if r["date"] in days], kept, refill=True)
+    put_back(db, user, week, without_kept([r for r in rows if r["date"] in days], kept, refill=True))
+
+
+def put_back(db: Session, user: User, week: PlanWeek | None, rows: list[dict[str, Any]]) -> None:
+    """Sessions from a snapshot (UNDO_FIELDS and `date`) are in the plan again, under their old id where it is free."""
     taken = set(db.scalars(select(PlannedSession.slug).where(PlannedSession.user_id == user.id)))
     for r in rows:
         slug, n = r["slug"], 1

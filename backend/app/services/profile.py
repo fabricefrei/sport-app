@@ -30,8 +30,9 @@ def active_focus_notes(db: Session, user: User) -> list[FocusNote]:
 
 
 def own_activities(db: Session, user: User) -> list[OwnActivity]:
-    return list(db.scalars(select(OwnActivity).where(OwnActivity.user_id == user.id)
-                           .order_by(OwnActivity.id)))
+    """All of them, except one planned for a single date that was deleted there (services/delete_planned.py)."""
+    return [a for a in db.scalars(select(OwnActivity).where(OwnActivity.user_id == user.id).order_by(OwnActivity.id))
+            if not ((s := a.schedule or {}).get("type") == "once" and s.get("date") in s.get("skip", []))]
 
 
 def schedule_text(schedule: dict[str, Any]) -> str:

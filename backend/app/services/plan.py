@@ -47,7 +47,8 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
     days = []
     for i in range(7):
         day = start + dt.timedelta(days=i)
-        entry: dict[str, Any] = {"id": fmt.wd(day).lower(), "day": fmt.wd(day), "date": str(day.day)}
+        entry: dict[str, Any] = {"id": fmt.wd(day).lower(), "day": fmt.wd(day), "date": str(day.day),
+                                 "iso": day.isoformat()}
         if day == today:
             entry["today"] = True
         entry["sessions"] = [_session_item(s, today, s.id in with_result) | ({"fit": fits[s.id]} if s.id in fits else {})
@@ -185,8 +186,8 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
             else:
                 entry.setdefault("last", "")
         exercises.append(entry)
-    out: dict[str, Any] = {"id": s.slug, "kind": s.kind, "title": s.title, "day": _day_line(s), "minutes": s.minutes,
-                           "status": s.status}
+    out: dict[str, Any] = {"id": s.slug, "kind": s.kind, "title": s.title, "day": _day_line(s),
+                           "date": s.date.isoformat(), "minutes": s.minutes, "status": s.status}
     if s.gym_id is not None:
         gym = db.scalar(select(Gym).where(Gym.id == s.gym_id, Gym.user_id == user.id))
         if gym:
@@ -310,6 +311,7 @@ def workout_view(db: Session, user: User, slug: str) -> dict[str, Any]:
     c = s.content
     out: dict[str, Any] = {
         "id": s.slug, "sport": s.sport.capitalize(), "title": s.title, "day": fmt.long_date(s.date),
+        "date": s.date.isoformat(),
         "status": s.status, "minutes": s.minutes, "device": c.get("device", ""),
         "deviceStatus": c.get("deviceStatus", ""), "summary": s.summary, "steps": c["steps"],
     }

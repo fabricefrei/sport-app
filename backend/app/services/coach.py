@@ -149,7 +149,9 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
         "own_activities": [{"title": a.title, "schedule": a.schedule.get("type", ""), "minutes": a.minutes,
                             "intensity": a.intensity, "loads": a.loads,
                             **({"date": a.schedule["date"]} if a.schedule.get("date") else {}),
-                            **({"weekday": ", ".join(a.schedule.get("days", []))} if a.schedule.get("days") else {})}
+                            **({"weekday": ", ".join(a.schedule.get("days", []))} if a.schedule.get("days") else {}),
+                            **({"not_on": off} if (off := [d for d in a.schedule.get("skip", [])
+                                                                 if d >= clock.monday(today).isoformat()]) else {})}
                            for a in own_activities(db, user)],
         "weekly_sets": sets_per_group(db, user, clock.monday(today)),
         "weekly_set_targets": [{"group": t["label"], "done": t["sets"], "min": t["min"], "max": t["max"],

@@ -178,3 +178,10 @@ class SamplePlanStartIn(BaseModel):
     weeks: int = Field(ge=3, le=16)
     sport: Literal["run", "ride", "swim", "row", "walk", "hike", ""] = ""
     keep: bool = Field(default=False, description="Workouts of another kind in the program there is stay")
+
+
+class DeletePlannedIn(BaseModel):
+    """What to take out of the plan, or to put back (POST /api/plan/delete and /api/plan/restore)."""
+    id: str = Field(min_length=1, max_length=96)  # as in /plan/week: a session, or "own-<n>" with its date
+    date: dt.date | None = None
+    rework: bool = False

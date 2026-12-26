@@ -13,6 +13,7 @@
       "id": "mon",
       "day": "Mon",
       "date": "14",
+      "iso": "2026-12-14",
       "sessions": [
         {
           "id": "next-mon-1",
@@ -34,6 +35,7 @@
       "id": "tue",
       "day": "Tue",
       "date": "15",
+      "iso": "2026-12-15",
       "sessions": [
         {
           "id": "next-tue-1",
@@ -48,6 +50,7 @@
       "id": "wed",
       "day": "Wed",
       "date": "16",
+      "iso": "2026-12-16",
       "sessions": [
         {
           "id": "next-wed-1",
@@ -62,6 +65,7 @@
       "id": "thu",
       "day": "Thu",
       "date": "17",
+      "iso": "2026-12-17",
       "sessions": [
         {
           "id": "next-thu-1",
@@ -76,6 +80,7 @@
       "id": "fri",
       "day": "Fri",
       "date": "18",
+      "iso": "2026-12-18",
       "sessions": [
         {
           "id": "next-fri-1",
@@ -90,6 +95,7 @@
       "id": "sat",
       "day": "Sat",
       "date": "19",
+      "iso": "2026-12-19",
       "sessions": [
         {
           "id": "next-sat-1",
@@ -104,6 +110,7 @@
       "id": "sun",
       "day": "Sun",
       "date": "20",
+      "iso": "2026-12-20",
       "sessions": [
         {
           "id": "next-sun-1",
