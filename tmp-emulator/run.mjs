@@ -59,7 +59,7 @@ await wait(1500);
 // Where the page starts on the screen
 shot('start');
 let touch = null;
-for (let n = 0; n < 8 && !touch; n += 1) { await js("if(!window.hears){window.hears=1;addEventListener('touchstart',(e)=>{window.lastTouch=[e.touches[0].clientX,e.touches[0].clientY]},{capture:true,passive:true})}"); sh('input tap 500 330'); await wait(1200); touch = await js('return window.lastTouch ?? null'); if (!touch) { log('no touch yet'); shot(`no-touch-${n}`); } }
+for (let n = 0; n < 8 && !touch; n += 1) { await js("if(!window.hears){window.hears=1;addEventListener('touchstart',(e)=>{window.lastTouch=[e.touches[0].clientX,e.touches[0].clientY]},{capture:true,passive:true})}"); sh('input tap 500 330'); await wait(1200); touch = await js('return window.lastTouch ?? null'); if (!touch) { log('no touch yet'); if (n < 2) shot(`no-touch-${n}`); sh('input tap 420 1303'); await wait(1500); await js("location.hash='#/plan'"); await wait(800); } }
 const [, ty] = touch; dpr = await js('return devicePixelRatio');
 top = Math.round(330 - ty * dpr);
 log('dpr', dpr, 'page starts at', top, 'inner', await js('return innerHeight'));
