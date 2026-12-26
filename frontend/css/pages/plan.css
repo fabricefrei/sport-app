@@ -17,7 +17,7 @@
 .plan__now .plan__week-text strong { font-family: var(--font-display); font-size: var(--fs-lg); }
 .plan__now .plan__week .timeline__circle { width: 34px; height: 34px; border-radius: 12px; }
 .plan__week { padding: var(--s-2) var(--s-3) var(--s-3); gap: 0; background: none; border: 0; border-radius: 0; animation: none; }
-.plan__week { scroll-margin-top: calc(82px + env(safe-area-inset-top)); } /* below the header island */
+.plan__week { scroll-margin-top: calc(82px + env(safe-area-inset-top)); } /* below the header */
 .plan__all :is(.plan__week + .plan__week), .plan__all > .fold { border-top: 1px solid var(--line); }
 .plan__week--wait { min-height: 94px; }
 .plan__week-head {
