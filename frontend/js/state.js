@@ -142,14 +142,31 @@ export function setTheme(theme) {
   applyTheme();
 }
 
-function applyTheme() {
-  document.documentElement.dataset.theme = state.theme;
-  document.documentElement.dataset.mode = isDark() ? 'dark' : 'light';
-  const colour = (isDark() ? DARK_COLOUR : THEME_COLOUR)[state.theme];
+// The phone's bars take the page's ground, and with `share` (0..1) of the scrim over it when the page is dimmed: a light bar
+// above a dimmed page, or a light gap where the keyboard is still on its way, would show brighter than the card in front.
+let barShare = 0;
+export function dimBars(share) {
+  barShare = share;
+  paintBars();
+}
+function paintBars() {
+  let colour = (isDark() ? DARK_COLOUR : THEME_COLOUR)[state.theme];
+  const scrim = getComputedStyle(document.documentElement).getPropertyValue('--scrim').match(/[\d.]+/g)?.map(Number);
+  if (barShare && scrim) {
+    const a = scrim[3] * barShare;
+    const ground = [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16));
+    colour = `#${ground.map((c, i) => Math.round(c * (1 - a) + scrim[i] * a).toString(16).padStart(2, '0')).join('')}`;
+  }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = colour;
   // The Android app (android/) colours the phone's bars itself; in a browser SportShell does not exist.
   window.SportShell?.setBarColour?.(colour);
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = state.theme;
+  document.documentElement.dataset.mode = isDark() ? 'dark' : 'light';
+  paintBars();
   // An installed app on Android colours its navigation bar from the manifest, which cannot change from JS.
   // Caddy reads this cookie and serves manifests/<theme>.webmanifest instead, so the next manifest check
   // (Chrome does one when the app opens) picks up the theme.

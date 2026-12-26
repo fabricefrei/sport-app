@@ -6,7 +6,7 @@
 // [data-open-coach] element and every #/coach/... address open it; the conversation itself is pages/coach.html +
 // js/pages/coach.js, mounted inside. Every movement is one movement (2026-12-22, the owner saw it jerk): it opens
 // from the tapped button, grows and shrinks with its content, makes room for the keyboard, and closes from where it is.
-import { state } from '../state.js';
+import { state, dimBars } from '../state.js';
 import { lastKnown } from '../api.js';
 import { keyboardHeight, forgetKeyboard } from '../keyboard.js';
 import { replaceAddress } from '../back-stack.js';
@@ -93,6 +93,8 @@ export async function openCoach(params = [], { behind } = {}) {
     closed = true;
     current = null;
     window.removeEventListener('hashchange', close);
+    window.removeEventListener('sport:viewport', holdTop);
+    fadeBars(0, CLOSE_MS);
     release();
     document.documentElement.classList.remove('has-coach');
     layer.classList.add('is-closing');
@@ -103,6 +105,15 @@ export async function openCoach(params = [], { behind } = {}) {
     else document.activeElement?.blur?.(); // the keyboard goes now, not when the card is gone
   };
   const release = closesOnBack(close);
+  // The keyboard goes (the phone's back, a chip, an answer to tap) to make room for reading: the top of the card stays
+  // where it is and the card grows down into the free space, it does not slide down (the owner, 2026-12-26).
+  let typedAt = 0; // the width of the screen while the keyboard is open; another one means the phone was turned
+  const holdTop = () => {
+    const open = document.documentElement.classList.contains('keyboard-open');
+    if (!open && typedAt === window.innerWidth) card.style.setProperty('--held-top', `${motion.top()}px`);
+    else if (open || typedAt) card.style.removeProperty('--held-top');
+    typedAt = open ? window.innerWidth : 0;
+  };
   current = { close };
 
   card.innerHTML = `<i class="coach-card__grip" aria-hidden="true"></i>${html}`;
@@ -119,6 +130,8 @@ export async function openCoach(params = [], { behind } = {}) {
   const from = button?.getBoundingClientRect();
   document.body.append(layer);
   document.documentElement.classList.add('has-coach');
+  fadeBars(1, 200);
+  window.addEventListener('sport:viewport', holdTop); // before the card's own listener, which moves it to its new box
 
   const ready = page.init(card, params); // draws all it can before its first server answer
   if (types) {
@@ -133,6 +146,24 @@ export async function openCoach(params = [], { behind } = {}) {
 }
 
 export function closeCoach() { current?.close(); }
+
+// The phone's bars are dimmed with the page, in a few steps (the Android app takes one colour at a time).
+let barTimer = null;
+let barShare = 0;
+function fadeBars(to, ms) {
+  clearInterval(barTimer);
+  const from = barShare;
+  const steps = still.matches ? 1 : 5;
+  let n = 0;
+  const step = () => {
+    n += 1;
+    barShare = from + ((to - from) * n) / steps;
+    dimBars(barShare);
+    if (n >= steps) clearInterval(barTimer);
+  };
+  barTimer = setInterval(step, ms / steps);
+  step();
+}
 
 // The card opens where it will stand above the keyboard, at the height the keyboard had the last time: so the keyboard
 // comes up below it and does not push it.
@@ -194,8 +225,8 @@ function moveCard(card, button) {
     if (still.matches || (Math.abs(from.top - to.top) < 1 && Math.abs(from.height - to.height) < 1)) { from = to; move = null; return; }
     const shift = hangs ? from.top - to.top : from.top + from.height - to.top - to.height;
     move = card.animate(
-      [{ height: `${from.height}px`, maxHeight: 'none', translate: `0 ${shift}px` }, // its limit has already changed
-        { height: `${to.height}px`, maxHeight: 'none', translate: '0 0' }],
+      [{ height: `${from.height}px`, minHeight: 0, maxHeight: 'none', translate: `0 ${shift}px` }, // its limit has already changed
+        { height: `${to.height}px`, minHeight: 0, maxHeight: 'none', translate: '0 0' }],
       { duration: FIT_MS, easing: GLIDE });
     // Shorter while the conversation was scrolled to its end: the latest message stays in view.
     if (atEnd && to.height < from.height) {
@@ -214,6 +245,7 @@ function moveCard(card, button) {
 
   return {
     fit,
+    top: () => to.top, // where it stands, or is on its way to
     // Closing keeps the place and size it is drawn at: the keyboard leaves at the same time and must not move it.
     leave(done) {
       const now = drawn();
@@ -221,7 +253,7 @@ function moveCard(card, button) {
       gone = true;
       content.disconnect();
       window.removeEventListener('sport:viewport', fit);
-      Object.assign(card.style, { top: `${now.top}px`, bottom: 'auto', height: `${now.height}px`, maxHeight: 'none' });
+      Object.assign(card.style, { top: `${now.top}px`, bottom: 'auto', height: `${now.height}px`, minHeight: 0, maxHeight: 'none' });
       move?.cancel();
       appear?.cancel();
       setOrigin(now.top);

@@ -203,6 +203,17 @@ export async function init(root, params = []) {
   // Something to read or tap comes first: the phone's keyboard goes. Words already typed keep it.
   const restKeyboard = () => { if (!input.value.trim() && matchMedia('(pointer: coarse)').matches) input.blur(); };
 
+  // Scrolling the conversation means reading: the keyboard goes, as in other chat apps; what is typed stays in the box
+  // (the owner, 2026-12-26). Only a finger's scroll counts, not the ones made here.
+  let finger = null; // where the conversation stood when the finger came down
+  scroller.addEventListener('touchstart', () => { finger = scroller.scrollTop; }, { passive: true });
+  ['touchend', 'touchcancel'].forEach((name) => scroller.addEventListener(name, () => { finger = null; }, { passive: true }));
+  scroller.addEventListener('scroll', () => {
+    if (finger === null || Math.abs(scroller.scrollTop - finger) < 10 || document.activeElement !== input) return;
+    finger = null;
+    input.blur();
+  }, { passive: true });
+
   // A reply on the screen. One with a card needs an answer by tap, not by typing: the phone's keyboard goes, so the card
   // and its Apply have room.
   const showReply = (el, reply) => {
