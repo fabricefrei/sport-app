@@ -61,30 +61,45 @@ def confirm(code):
     check(f'installed is {code}: {version()}', version() == [str(code)])
 
 def installer(): return re.findall(r'(?:installerPackageName|initiatingPackageName)=(\S+)', sh(f'dumpsys package {PKG}'))[:2]
+def latest(): return len([a for a in asked if 'latest' in a])
+def search(want, wait=60):
+    n = latest(); tap(find('^Search now$')); b = find(want, wait); check(f'search says {want}', b); check('  GitHub asked', latest() == n + 1 or 'connection' in want)
+    if not b: say(texts())
+    return b
 try:
     old, new = sys.argv[1], sys.argv[2]
     say(adb('root')); time.sleep(5); adb('wait-for-device')
+    say('install 100', adb('install', '/tmp/apks/100.apk'), version())
+    release(100); set_prefs(); start(); check('version shown', find(r'^Installed: 1\.0\.100$')); time.sleep(3)
+    check('asked once on opening', latest() == 1)
+    search('^up to date$'); shot()
+    release(101); sh('input keyevent HOME'); time.sleep(2); n = latest(); start(); time.sleep(6)
+    check('opened again the same day: not asked, silent', latest() == n and not find('is here', 2))
+    day = str(int(time.time() * 1000) - 26 * 3600 * 1000)
+    sh(f'am force-stop {PKG}'); f = f'/data/data/{PKG}/shared_prefs/shell.xml'
+    say('  prefs', prefs()); sh(f"sed -i 's/name=\"updateAsked\" value=\"[0-9]*\"/name=\"updateAsked\" value=\"{day}\"/' {f}"); check('set to yesterday', day in prefs())
+    start(); check('a day later: offered by itself', find('Version 1.0.101 is here', 60)); shot(); check('  asked', latest() == n + 1)
+    # by the button, with everything in the way of the automatic one: asked today, installed by a store
     for store in ('dev.imranr.obtainium', 'com.android.vending'):
-        adb('uninstall', PKG); say('install 35 as', store, adb('install', '-i', store, '/tmp/apks/old.apk'), version(), installer())
+        adb('uninstall', PKG); say('install 100 as', store, adb('install', '-i', store, '/tmp/apks/100.apk'), installer())
         if installer()[:1] == [store]: break
-    set_prefs(); start(); time.sleep(20)
-    check('from a store: silent', not find('is here', 3)); check('from a store: GitHub not asked', 'updateAsked' not in prefs())
-    adb('push', '/tmp/apks/old.apk', '/sdcard/Download/sport-app.apk'); time.sleep(4)
-    row = sh("content query --uri content://media/external/file --projection _id:_data --where \"_data like '%sport-app.apk'\""); say(row)
-    n = re.search(r'_id=(\d+)', row).group(1)
-    say(sh(f'am start -a android.intent.action.VIEW -t application/vnd.android.package-archive --grant-read-uri-permission -d content://media/external/file/{n}'))
-    b = find(r'^(Update|Install|Reinstall|Update anyway)$', 60); say('  Android asks:', texts()); shot(); tap(b)
-    d = find('^(Done|Open)$', 60); say('  then:', texts()); check('same version installed over it', d)
-    say('  installer now', installer(), version()); check('no longer a store', installer()[0] not in ('dev.imranr.obtainium', 'com.android.vending'))
-    check('data kept', 'http://10.0.2.2:8000' in prefs())
-    sh('input keyevent HOME'); start()
+    release(102); set_prefs('v1.0.102'); n = latest(); start(); time.sleep(8); check('from a store: not asked by itself', latest() == n)
+    search('Could not search'); check('another key: no APK kept', '.apk' not in sh(f'ls /data/data/{PKG}/cache'))
+    os.remove('/tmp/site/latest.json'); search('Could not search')
+    release(101); search('Version 1.0.101 is here'); say('  window:', texts()); shot()
+    tap(find('^Update now$')); time.sleep(4); s = find('^Allow from this source$', 20); check('permission screen', s)
+    if s: tap(s); time.sleep(2); sh('input keyevent BACK')
+    confirm(101); start(); check('version shown', find(r'^Installed: 1\.0\.101$')); search('^up to date$')
+    sh('svc wifi disable; svc data disable'); time.sleep(5); search('Could not search. *connection|Could not search'); sh('svc wifi enable; svc data enable'); time.sleep(10)
+    crash = [l for l in adb('logcat', '-d', '-b', 'crash').splitlines() if PKG in l]
+    check('no crash', not crash); say(*crash[:5])
+    # the published 1.0.35, the real GitHub
+    adb('uninstall', PKG); say('install 1.0.35', adb('install', '/tmp/apks/old.apk'), version()); set_prefs(); start()
     b = find(f'Version {new} is here', 90); say('  window:', texts()); shot(); check('real GitHub: window', b)
     if not b: say(prefs())
     tap(find('^Update now$')); time.sleep(4); s = find('^Allow from this source$', 20); check('permission screen', s)
     if s: tap(s); time.sleep(2); sh('input keyevent BACK')
     confirm(new.split('.')[-1])
-    crash = [l for l in adb('logcat', '-d', '-b', 'crash').splitlines() if PKG in l]
-    check('no crash', not crash); say(*crash[:5])
 except Exception:
     say(traceback.format_exc()); say(texts()); shot()
 print('::notice title=result::' + '%0A'.join(l.replace('%', '%25').replace('\n', '%0A') for l in log))
