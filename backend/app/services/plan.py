@@ -70,7 +70,9 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
                 **({"note": a["time"]} if a["time"] else {})})
         days.append(entry)
     profile = db.scalar(select(Profile).where(Profile.user_id == user.id))
-    lacks = gyms.lacking(db, user, sessions, today) if plan else []
+    fit = gyms.fit(db, user, sessions, today) if plan else {"lacks": [], "back": []}
+    changed = bool(plan and profile and profile.changed_at and profile.changed_at > plan.updated_at)
+    program = programs.active(db, user) if changed else None
     ends = start + dt.timedelta(days=6)
     # One count for every screen (Today's ring, Plan's week): everything planned, stretching and own activities
     # included; a moved session counts once, on the day it moved to.
@@ -81,10 +83,12 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
         "splitWhy": plan.split_reason if plan else "", "days": days,
         "planned": plan is not None or len(sessions) > len(logged),
         # the profile changed after this plan was made (only worth saying for a week that is not over), or the gym lacks
-        # what an open session of it uses (`lacks`)
-        "stale": bool(plan and profile and profile.changed_at and ends >= today and plan.updated_at < profile.changed_at)
-                 or bool(lacks),
-        "lacks": lacks,
+        # what an open session of it uses (`lacks`) or has again what the program wanted (`back`)
+        "stale": ends >= today and (changed or bool(fit["lacks"] or fit["back"])),
+        **fit,
+        # planning again only fills the week from the program there is: for a new goal, note or activity that changes
+        # nothing, so the screen leads to the coach, who can change the program
+        "askCoach": ends >= today and program is not None and not programs.outdated(db, user, program),
         "canPlan": ends >= today and coach_ai.ai_on(db, user) and planning.ready(db, user),
         "setupDone": planning.ready(db, user),
         "setupMissing": planning.missing(db, user),
@@ -96,6 +100,13 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
         # weeks after this one that have a plan: how far the screen lets the user browse ahead
         "ahead": programs.weeks_planned_ahead(db, user),
     }
+
+
+def still_fits(db: Session, user: User) -> None:
+    profile = db.scalar(select(Profile).where(Profile.user_id == user.id))
+    if profile is not None:
+        profile.changed_at = None
+        db.commit()
 
 
 def _moved_to(s: PlannedSession, sessions: list[PlannedSession]) -> PlannedSession | None:

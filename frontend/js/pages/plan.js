@@ -9,7 +9,7 @@ import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { renderSteps } from '../components/states.js';
 import { loadWeekTemplates, renderCircles, weekDays } from '../components/week.js';
 import { $, clone, fill } from '../utils/dom.js';
-import { lacksText } from '../utils/equipment.js';
+import { gymHint } from '../utils/equipment.js';
 import { formatDay, setupHint, startLink, weeksAfter } from '../utils/format.js';
 
 const FURTHEST = 26; // a program block is planned up front; the list reaches as far as weeks are planned
@@ -219,10 +219,21 @@ function planBox(root, week, newest, manual) {
     const failed = forThisScreen && week.job.status === 'error';
     showBox(failed ? `Planning did not work: ${week.job.message}` : 'There is no plan for this week yet.',
       week.canPlan ? (failed ? 'Try again' : 'Plan this week') : null);
+  } else if (week.stale && week.askCoach && week.canPlan) {
+    // Planning again would only repeat the program: the coach can change it, or the user says it still fits.
+    showBox('Your goal, days, notes or activities changed since your program was made. Does it still fit?');
+    $(root, '[data-region="planbox-ask"]').hidden = false;
+    const fits = $(root, '[data-action="still-fits"]');
+    fits.addEventListener('click', async () => {
+      fits.disabled = true;
+      try { await api.planStillFits(); } catch (error) { fits.disabled = false; showToast(error.message); return; }
+      refresh();
+    });
   } else if (week.stale) {
-    showBox(week.lacks?.length ? `${lacksText(week.lacks)} Planning again picks other exercises.` : week.block
-      ? 'Your goal, your days, your notes or your gym changed after this week was planned. Planning again fills this week and the rest of your program from it.'
-      : 'Your goal, your days, your notes or your gym changed after this week was planned.', week.canPlan ? 'Plan again' : null);
+    const gym = gymHint(week);
+    showBox(gym ? `${gym} Planning again picks the exercises to match.` : week.block
+      ? 'Your goal, your days or your notes changed after this week was planned. Planning again fills this week and the rest of your program from it.'
+      : 'Your goal, your days or your notes changed after this week was planned.', week.canPlan ? 'Plan again' : null);
     replan.hidden = true;
   }
 }

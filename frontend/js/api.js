@@ -295,6 +295,7 @@ export const api = {
   removeOwnActivity: (activityId) => del(`/profile/own-activities/${id(activityId)}`),
 
   // Plan, sessions and workouts
+  planStillFits: () => post('/plan/still-fits'),
   // offset 0 = this week, 1 = next week, -1 = last week. Carries planned, stale, canPlan, setupDone and job.
   // Not through get(): it belongs to no screen (js/phone-widgets.js).
   getWidget: async () => JSON.parse(await ask('GET', '/widget')),
