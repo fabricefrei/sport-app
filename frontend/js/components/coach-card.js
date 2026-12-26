@@ -223,16 +223,16 @@ function dragToClose(card, layer, close) {
   const scroller = card.querySelector('[data-region="scroll"]');
   let s = null;
   card.addEventListener('touchstart', (event) => {
-    if (event.touches.length !== 1 || event.target.closest('input, textarea')) { release(false); return; }
+    if (event.touches.length !== 1 || event.target.closest('input, textarea')) { release(event, false); return; }
     const t = event.touches[0];
-    s = { x0: t.clientX, y0: t.clientY, y: t.clientY, at: performance.now(), v: 0, dy: 0, on: false,
+    s = { x0: t.clientX, y0: t.clientY, y: t.clientY, at: event.timeStamp, v: 0, dy: 0, on: false,
       from: new DOMMatrixReadOnly(getComputedStyle(card).transform).m42, // still springing back from the last pull
       inside: scroller.contains(event.target), height: card.offsetHeight };
   }, { passive: true });
 
   card.addEventListener('touchmove', (event) => {
     if (!s) return;
-    if (event.touches.length !== 1) { release(false); return; }
+    if (event.touches.length !== 1) { release(event, false); return; }
     const t = event.touches[0];
     if (!s.on) {
       const dy = t.clientY - s.y0;
@@ -244,7 +244,7 @@ function dragToClose(card, layer, close) {
       layer.classList.add('is-dragging');
     }
     if (event.cancelable) event.preventDefault();
-    const now = performance.now();
+    const now = event.timeStamp; // when the finger moved, not when a busy phone gets to it
     if (now > s.at) s.v = 0.6 * s.v + 0.4 * ((t.clientY - s.y) / (now - s.at)); // px per ms
     s.y = t.clientY;
     s.at = now;
@@ -253,17 +253,17 @@ function dragToClose(card, layer, close) {
     layer.style.setProperty('--dim', String(Math.max(0, 1 - s.dy / s.height)));
   }, { passive: false });
 
-  function release(lets) {
+  function release(event, lets) {
     const g = s;
     s = null;
     if (!g?.on) return;
-    const v = performance.now() - g.at > 80 ? 0 : g.v; // held still before letting go
+    const v = event.timeStamp - g.at > 80 ? 0 : g.v; // held still before letting go
     card.classList.remove('is-dragging');
     layer.classList.remove('is-dragging');
     if (lets && v > -0.2 && (g.dy > CLOSES_AT || (v > 0.5 && g.dy > 10))) { close({ pulled: g.dy, v }); return; }
     card.style.removeProperty('--drag'); // springs back
     layer.style.removeProperty('--dim');
   }
-  card.addEventListener('touchend', () => release(true));
-  card.addEventListener('touchcancel', () => release(false));
+  card.addEventListener('touchend', (event) => release(event, true));
+  card.addEventListener('touchcancel', (event) => release(event, false));
 }

@@ -80,20 +80,12 @@ async function scene(name, act, after = 1500) {
     const f=(t)=>{ if(!window.recOn) return; const c=[...document.querySelectorAll('.coach-card,.sheet')].at(-1); const r=c?.getBoundingClientRect(); const b=c?.querySelector('.coachx__composer,[data-input=text]')?.getBoundingClientRect();
       const s=[innerHeight,r?Math.round(r.top):'-',r?Math.round(r.bottom):'-',b?Math.round(b.bottom):'-',document.documentElement.classList.contains('keyboard-open')?'K':'k',document.querySelector('.coachx__scroll')?.scrollTop|0].join('/');
       if(s!==last){window.rec.push(Math.round(t-t0)+':'+s);last=s} requestAnimationFrame(f)}; requestAnimationFrame(f)`);
-  sh('rm -f /sdcard/s.mp4'); execSync('rm -f /tmp/s.mp4');
-  const video = spawn('adb', ['shell', 'screenrecord --size 504x1122 --bit-rate 6000000 --time-limit 12 /sdcard/s.mp4']);
-  await wait(900);
   await act();
   await wait(after);
-  sh('pkill -INT screenrecord'); await wait(900); video.kill();
   const rec = await js('window.recOn=false; return window.rec.join(" ")');
   log(`\n=== ${name}\nend`, JSON.stringify(await state()), 'keyboard', ime());
   log('frames (ms:vh/top/bottom/box/kb/scroll)', rec);
-  adb('pull', '/sdcard/s.mp4', '/tmp/s.mp4');
-  try {
-    execSync('rm -f /tmp/s.jpg; ffmpeg -v error -y -i /tmp/s.mp4 -vf "mpdecimate=hi=200:lo=100:frac=0.05,setpts=N/30/TB,fps=30,scale=150:-1,tile=12x3" -frames:v 1 -q:v 6 /tmp/s.jpg');
-    if (existsSync('/tmp/s.jpg')) log(`IMG ${name.replace(/\W+/g, '-')} ${readFileSync('/tmp/s.jpg').toString('base64')}`);
-  } catch (e) { log('no picture', String(e).slice(0, 200)); }
+  shot(name);
 }
 
 const ensureClosed = async () => { await js("(await import('/js/components/coach-card.js')).closeCoach()"); await wait(900); };
@@ -146,7 +138,7 @@ const again = async () => { while (!alive() && revived < 4) { revived += 1; try 
 try { await prepareAll(); } catch (e) { log('start failed', String(e).slice(0, 200)); await again(); }
 const group = process.argv[2];
 for (const s of list) {
-  if ((s.name.match(/^(drag|window)/)?.[0] ?? 'keyboard') !== group) continue;
+  if (!group.split('+').includes(s.name)) continue;
   if (Date.now() - startedAt > 11 * 60000) { log('OUT OF TIME'); break; }
   for (let turn = 0; turn < 2; turn += 1) {
     await again();

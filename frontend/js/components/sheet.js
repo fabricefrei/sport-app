@@ -79,7 +79,7 @@ function dragToClose(sheet, body, backdrop, close, tall, glide) {
   sheet.addEventListener('touchstart', (event) => {
     if (event.touches.length !== 1 || event.target.closest('input, textarea, select, [data-no-drag]')) { s = null; return; }
     const t = event.touches[0];
-    s = { x0: t.clientX, y0: t.clientY, y: t.clientY, at: performance.now(), v: 0, dy: 0, on: false,
+    s = { x0: t.clientX, y0: t.clientY, y: t.clientY, at: event.timeStamp, v: 0, dy: 0, on: false,
       inBody: body.contains(event.target), height: sheet.offsetHeight, full: sheet.classList.contains('is-full') };
   }, { passive: true });
 
@@ -97,7 +97,7 @@ function dragToClose(sheet, body, backdrop, close, tall, glide) {
       sheet.classList.add('is-dragging');
     }
     if (event.cancelable) event.preventDefault();
-    const now = performance.now();
+    const now = event.timeStamp;
     if (now > s.at) s.v = 0.6 * s.v + 0.4 * ((t.clientY - s.y) / (now - s.at)); // px per ms
     s.y = t.clientY;
     s.at = now;
