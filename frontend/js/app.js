@@ -16,6 +16,7 @@ import { initKeepReady } from './keep-ready.js';
 import { initOfflineNote } from './components/offline-note.js';
 import { initOutbox } from './outbox.js';
 import { initAppVersion } from './app-version.js';
+import { initAppUpdate } from './components/app-update.js';
 import { initPageMotion } from './components/page-motion.js';
 import { loadIcons } from './utils/icons.js';
 
@@ -58,6 +59,7 @@ initKeepReady();
 initHealthSync();
 initHealthExport();
 initPhoneWidgets();
+initAppUpdate();
 setTimeout(() => { warmCoach(); warmScreens(); }, 1500); // the coach's card and other screens then open without waiting for their files
 
 // Offline cache for the shell (installable PWA). Needs HTTPS or localhost.

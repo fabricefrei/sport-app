@@ -1,0 +1,20 @@
+<!-- A newer version of the Android app waits on the phone (js/components/app-update.js). -->
+<template id="tpl-app-update">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="app-update-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="app-update-title" data-field="title"></h2>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <ul class="app-update__news" data-region="news"></ul>
+    <p class="card__meta">Android asks you once more. Your data stays.</p>
+    <button class="btn btn--primary btn--block" type="button" data-action="install">Update now</button>
+    <button class="btn btn--block" type="button" data-close>Later</button>
+  </div>
+</template>
+
+<template id="tpl-app-update-line">
+  <li data-field="line"></li>
+</template>

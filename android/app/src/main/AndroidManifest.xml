@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- A newer version of this app itself, after the user said yes. Updater.java -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Health Connect (Android 14+); the route of a workout is not asked for. HealthReader.java -->
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
@@ -46,6 +48,10 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".UpdateReceiver"
+            android:exported="false" />
 
         <!-- The home screen widgets (SportWidget.java). -->
         <receiver

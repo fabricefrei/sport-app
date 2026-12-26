@@ -1,6 +1,8 @@
 # Builds the Android app (android/, a shell around the web app on the user's server).
-# On main it replaces the APK on the "android" release, so its download link never changes:
-# https://github.com/<owner>/<repo>/releases/download/android/sport-app.apk
+# On main every build becomes a release of its own, tag v1.0.<versionCode> with exactly one APK: the installed app looks
+# at the latest one and updates itself (Updater.java). The versionCode is the run number, which only ever rises; it
+# starts again at 1 when this file gets another name, and phones would then see no update any more.
+# Newest APK: https://github.com/<owner>/<repo>/releases/latest/download/sport-app.apk
 name: Android app
 
 on:
@@ -70,12 +72,16 @@ jobs:
           path: sport-app.apk
           retention-days: 3
 
-      - name: Publish on the "android" release
+      - name: Release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: v1.0.${{ github.run_number }}
         run: |
-          gh release delete android --cleanup-tag --yes || true
-          gh release create android sport-app.apk --target "$GITHUB_SHA" --latest=false \
-            --title "Android app (build ${{ github.run_number }})" \
-            --notes "The Android app: a shell that opens the web app on your own server. Install sport-app.apk on the phone; on first start type the address you use in the browser."
+          # Run again by hand: the release is there already
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" sport-app.apk --target "$GITHUB_SHA" --latest \
+            --title "Android app ${TAG#v}" \
+            --notes "The Android app: a shell that opens the web app on your own server. Install sport-app.apk on the phone; on first start type the address you use in the browser. Later versions install themselves from the app."
+          # The fixed address from before 2026-12-26 keeps giving the newest APK
+          gh release upload android sport-app.apk --clobber
+          gh release edit android --latest=false --title "Android app (always the newest, ${TAG#v})"

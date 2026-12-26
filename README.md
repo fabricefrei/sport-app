@@ -151,7 +151,7 @@ sport-app/
 ├── Caddyfile
 │
 ├── android/                      Android app: a native shell that opens the web app from your server (see android/README.md)
-├── .github/workflows/android.yml Builds the APK and puts it on the "android" release
+├── .github/workflows/android.yml Builds the APK, one release per version
 ├── .github/workflows/images.yml  Builds and publishes both server images on every change to main
 │
 ├── docs/
@@ -371,7 +371,7 @@ An update is then `docker compose up -d` (or Up in a compose GUI). The app on th
 
 ### Android app
 
-Besides the web app in the browser, there is an Android app: a shell that opens the same web app from your server, with its own icon, full screen and the theme's colours in the phone's bars. Install https://github.com/fabricefrei/sport-app/releases/download/android/sport-app.apk on the phone and type your server address on first start. It has two home screen widgets: Today (today's training, in the colours of your bird; with Flock in those of the bird of the day's kind of training) and Quick start (start the session or open the coach). How it is built and signed: [android/README.md](android/README.md).
+Besides the web app in the browser, there is an Android app: a shell that opens the same web app from your server, with its own icon, full screen and the theme's colours in the phone's bars. Install https://github.com/fabricefrei/sport-app/releases/latest/download/sport-app.apk on the phone and type your server address on first start; later versions it loads itself and offers them with what is new. It has two home screen widgets: Today (today's training, in the colours of your bird; with Flock in those of the bird of the day's kind of training) and Quick start (start the session or open the coach). How it is built and signed: [android/README.md](android/README.md).
 
 ## Licence
 
