@@ -1,6 +1,7 @@
 // Which movement the picture on Training shows for a session or an activity: words in English and German, as the sports are
 // named by Garmin, by the library and by people. The first match wins, so a name that holds the word of another sport comes
-// first.
+// first. The icons of the lists read the same words (`js/utils/kind-icon.js`), so icon and picture agree.
+// Mind the words inside others: a ball in ballet, a ski in skipping, "bik" in aerobik, "tanz" in Distanz.
 import { BALL_SPORTS } from './ball-sports.js';
 import { LIFTS } from './lifts.js';
 import { OTHER_SPORTS } from './sports.js';
@@ -10,25 +11,26 @@ export const MOVEMENTS = { ...OTHER_SPORTS, ...BALL_SPORTS, ...LIFTS };
 const WORDS = [
   ['empty', /wheel.?chair|rollstuhl/i], // a standing figure would be wrong here
   ['hike', /stair|treppe|nordic.?walk/i], ['ski', /langlauf|cross.?country.?ski|skitour/i], ['skate', /eislauf/i],
-  ['walk', /walk(?!ing pole)|spazier|\bgehen|crosstrainer|elliptical|ellipsentrainer/i],
-  ['yoga', /yoga|pilates|tai.?chi|qi.?gong|breath|atem|meditat/i],
-  ['dance', /danc|tanz|tänz|zumba|aerobic|ballet|salsa|hip.?hop|gymnasti|turnen|exercise.class/i],
+  ['walk', /walk(?!ing pole)|spazier|crosstrainer|elliptical|ellipsentrainer/i],
+  ['yoga', /yoga|bikram|pilates|tai.?chi|qi.?gong|breath|atem|meditat/i],
+  ['dance', /danc|(?<!dis|subs)tanz|tänz|zumba|aerobi[ck]|ballet|ballroom|salsa|hip.?hop|gymnasti|turnen|exercise.class/i],
   ['floorball', /hockey|floor.?ball|lacrosse/i],
-  ['tableTennis', /table.?tennis|tischtennis|ping.?pong/i], ['badminton', /badminton|feder.?ball|shuttle/i],
+  ['tableTennis', /table.?tennis|tischtennis|ping.?pong/i], ['badminton', /badminton|feder.?ball|shuttle.?cock/i],
   ['baseball', /baseball|softball|cricket|schlagball/i], ['golf', /golf/i],
   ['rugby', /rugby|american.?foot|australian.?foot|flag.?foot/i], ['handball', /hand.?ball|water.?polo|wasserball|frisbee|dodge/i],
   ['basketball', /basket|netball|korbball|street.?ball/i], ['tennis', /tennis|squash|padel|racquet|racket/i],
   ['inline', /inline|roller/i], ['skate', /ice.?skat|skating|schlittschuh/i], ['football', /soccer|foot.?ball|fu(ss|ß)ball|futsal/i],
   ['volleyball', /volley|faustball/i], ['climb', /climb|kletter|boulder/i],
-  ['box', /\bbox|karate|judo|taekwondo|kung.?fu|martial|kampf|mma|fencing|fechten/i],
+  ['box', /\bbox|karate|judo|taekwondo|kung.?fu|martial|(?<!wett)kampf|\bmma\b|fencing|fechten/i],
   ['paddle', /paddl|kayak|kajak|canoe|kanu|\bsup\b/i],
   ['snowboard', /snowboard/i], ['skateboard', /skateboard|longboard/i], ['surf', /surf|wakeboard/i],
-  ['downhill', /alpin|downhill.ski|resort.ski|skifahren|\bskiing/i], ['ski', /\bski/i],
+  ['downhill', /alpin.{0,2}ski|ski.?alpin|downhill.ski|resort.ski|skifahren|\bskiing/i], ['ski', /\bski(?!p|ll)/i],
   ['hike', /hik|wander|nordic|snow.?shoe|schneeschuh|mountaineer|bergsteig|hochtour/i],
-  ['swim', /swim|schwimm|diving|tauchen|aqua/i], ['row', /\brow|ruder/i], ['ride', /\brid|bik|cycl|velo|radfahr|\brad\b|spin/i],
-  ['run', /\brun|jog|lauf|triathlon/i], ['stretch', /stretch|dehn|mobilit|beweglich/i],
-  ['skip', /rope|seil|hiit|circuit|zirkel|boot.?camp|cross.?fit|cardio|interval/i],
+  ['swim', /swim|schwimm|diving|tauchen|aqua/i], ['row', /\brow|ruder/i], ['ride', /\brid|bik(?:e|ing)|cycl|velo|radfahr|radtour|rad\b|spin(?!e|al)/i],
+  ['run', /\brun|jog|lauf|triathlon|interval/i], ['stretch', /stretch|dehn|mobilit|beweglich/i],
+  ['skip', /\brope|jump.?rope|\bskip|seil|hiit|circuit|zirkel|boot.?camp|cross.?fit|cardio/i],
   ['squat', /strength|gym|kraft|weight|calisthenic|full body|upper|lower/i],
+  ['volleyball', /ball(?:s|spiele?)?\b/i], ['hike', /mountain|\bberg/i], ['walk', /\bgehen/i], // when nothing above fits
 ];
 export const sportOf = (text) => WORDS.find(([, words]) => words.test(String(text ?? '').replaceAll('_', ' ')))?.[0];
 

@@ -5,6 +5,7 @@ import { api } from '../api.js';
 import { getActive, elapsed } from '../active-session.js';
 import { setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
+import { openAddToWeek } from '../components/add-to-week.js';
 import { checkinChips } from '../components/checkins.js';
 import { holdForMenu, menuButton } from '../components/workout-menu.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
@@ -33,6 +34,7 @@ export async function init(root, params = []) {
   const look = $(root, '[data-region="look"]');
   const planButton = $(root, '[data-action="plan"]');
   const alive = () => document.body.contains(card);
+  $(root, '[data-action="add"]').addEventListener('click', () => openAddToWeek());
 
   // The next thing to do: today's open session (gym before endurance before stretching), else the next one this week.
   const todayAt = Math.max(0, week.days.findIndex((d) => d.today));

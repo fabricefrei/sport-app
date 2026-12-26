@@ -90,7 +90,8 @@ export function changeTab(screen, top) {
     ghost.animate([{ opacity: 1 }, { opacity: 0 }], TAB_OUT).finished.then(() => ghost.remove(), () => ghost.remove());
   }
   const { content, heading } = tabParts(document.getElementById('view'));
-  const all = [...content, ...heading].map((el) => el.animate([{ opacity: 0, offset: 0 }], { ...TAB_IN, delay: gone ? 0 : 80 }).finished);
+  const comes = gone ? heading : heading.filter((el) => !el.matches('.head-add')); // "+ Add" stands in the same place on Training and Plan
+  const all = [...content, ...comes].map((el) => el.animate([{ opacity: 0, offset: 0 }], { ...TAB_IN, delay: gone ? 0 : 80 }).finished);
   running = Promise.allSettled(all);
 }
 
