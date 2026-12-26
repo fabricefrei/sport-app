@@ -26,10 +26,16 @@ a { color: var(--accent-strong); }
 @media (hover: hover) { a:hover { color: var(--accent); } }
 
 button, input, select, textarea { font: inherit; color: inherit; }
+/* A finger that rests a little too long on something to tap must not mark its words (Android then offers Copy). */
+:is(a, button, summary, [role="button"]) { user-select: none; -webkit-user-select: none; }
 
 svg { flex-shrink: 0; }
 
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* On a phone typing counts as a keyboard: after a window with a text field the button it came from had the ring. */
+@media (hover: none) and (pointer: coarse) {
+  :root :is(a, button, summary, [role="button"], [tabindex]):focus-visible { outline: none; }
+}
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden;

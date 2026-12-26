@@ -8,6 +8,7 @@ import { openAddToWeek } from '../components/add-to-week.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { renderSteps } from '../components/states.js';
 import { loadWeekTemplates, renderCircles, weekDays } from '../components/week.js';
+import { unfold } from '../components/unfold.js';
 import { $, clone, fill } from '../utils/dom.js';
 import { gymHint } from '../utils/equipment.js';
 import { formatDay, setupHint, startLink, weeksAfter } from '../utils/format.js';
@@ -133,8 +134,8 @@ function weekRow(w) {
   if (o === 0) el.classList.add('is-now');
   const head = $(el, '.plan__week-head');
   const body = $(el, '[data-region="body"]');
-  const toggle = (on = body.hidden) => {
-    body.hidden = !on;
+  const toggle = (on = head.getAttribute('aria-expanded') !== 'true') => {
+    unfold(body, on);
     head.setAttribute('aria-expanded', String(on));
     el.classList.toggle('is-open', on);
   };
