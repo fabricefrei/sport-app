@@ -209,3 +209,21 @@ g('coach', [
   ['coach back', null, async (d) => { await d.back(); await d.wait(1500); }],
   ['coach double', go('#/plan'), async (d) => { await d.doubleTap('#view .coach-icon'); await d.wait(2500); }],
 ]);
+
+g('edit', [
+  ['activities', go('#/progress'), async (d) => { await d.js("location.hash='#/activities'"); await d.wait(1500); }],
+  ['earlier weeks', null, tap('#view [data-action="more"]', 1500)],
+  ['open an activity', go('#/activities', 1600), tap('#view .feed__item >> Walk', 1500)],
+  ['edit opens', null, tap('[data-action="edit"]', 1500)],
+  ['edit other sport', null, tap('.sheet .chip >> Other sport', 900)],
+  ['edit type sport', null, async (d) => { await d.type('swim'); await d.wait(900); }],
+  ['edit pick sport', null, tap('.sheet [data-region="sports"] .chip', 900)],
+  ['edit other length', null, tap('.sheet [data-region="length"] .chip >> Other', 900)],
+  ['edit type length', null, async (d) => { await d.type('2'); await d.wait(700); }],
+  ['edit hide keyboard', null, async (d) => { await d.hideKeyboard(); await d.wait(900); }],
+  ['edit save', null, tap('.sheet [data-action="save"]', 1800)],
+  ['edit undo', null, tap('#toast button, .toast button', 1500)],
+  ['open a finished gym session', go('#/activities', 1600), tap('#view .feed__item >> Full body A', 1500)],
+  ['fix opens', null, tap('#view [data-region="fix"]', 1600)],
+  ['fix back', null, async (d) => { await d.back(); await d.wait(1300); }],
+]);
