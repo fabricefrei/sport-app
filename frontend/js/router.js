@@ -538,7 +538,7 @@ function noteChange() {
 
 export function startRouter() {
   window.addEventListener('hashchange', (event) => { if (!alreadyShown(event)) render(event); });
-  // Something changed the data behind the open page (a check-in in the coach's card): build it again; a kept tab
+  // Something changed the data behind the open page (a change applied in the coach's card): build it again; a kept tab
   // on screen is swapped in place without scrolling.
   window.addEventListener('sport:refresh', () => { noteChange(); render(); });
   window.addEventListener('sport:changed', noteChange);

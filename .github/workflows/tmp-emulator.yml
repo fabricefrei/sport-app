@@ -29,7 +29,7 @@ jobs:
         continue-on-error: true
         run: |
           sudo apt-get install -y ffmpeg > /dev/null 2>&1 &
-          (cd /tmp/app/android && sed -i 's/web = new \(Shell\)\?WebView(this);/&\n        WebView.setWebContentsDebuggingEnabled(true);/' app/src/main/java/io/github/fabricefrei/sportapp/MainActivity.java \
+          (cd /tmp/app/android && sed -i 's/web = new .*View(.*);/&\n        WebView.setWebContentsDebuggingEnabled(true);/' app/src/main/java/io/github/fabricefrei/sportapp/MainActivity.java \
             && gradle assembleRelease -PversionCode=9999 --no-daemon -q && cp app/build/outputs/apk/release/app-release.apk /tmp/app.apk) &
           docker run -d -p 5544:5432 -e POSTGRES_USER=sport -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16-alpine > /dev/null
           cd /tmp/app/backend && pip install -q -e ".[dev]" && sleep 3

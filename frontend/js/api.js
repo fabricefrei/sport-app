@@ -353,12 +353,6 @@ export const api = {
   // Discards the running session: logged sets are deleted, nothing is recorded.
   stopSession: (sessionId, signal) => post(`/sessions/${id(sessionId)}/stop`, {}, signal),
 
-  // Same-day check-in: the coach rewrites today's session (AI mode only)
-// note: optional detail, e.g. '40 minutes' or 'left calf'. Returns { title, changes, why }.
-  submitCheckin: (optionId, note) => post('/checkins', note ? { option: optionId, note } : { option: optionId }),
-  // Puts today's session back as planned.
-  undoCheckin: () => del('/checkins/today'),
-
   // Exercise library
   getExercise: (exerciseId) => get(`/exercises/${id(exerciseId)}`),
   getExerciseMedia: (exerciseId) => get(`/exercises/${id(exerciseId)}/media`),

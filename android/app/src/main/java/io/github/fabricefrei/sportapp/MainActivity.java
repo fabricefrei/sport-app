@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -58,6 +59,7 @@ public class MainActivity extends Activity {
     private HealthReader health; // null before Android 14
     private HealthWriter healthWriter; // null when health is
     private String pendingHealth; // the page's call that waits for the permission screen
+    private volatile boolean backClosesWindow; // while the keyboard is open, back closes the page's window with it
     private boolean webAppShown; // a page of the server has loaded, not the setup page or an error
     private final ExecutorService background = Executors.newSingleThreadExecutor();
 
@@ -67,7 +69,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
 
         root = new FrameLayout(this);
-        web = new WebView(this);
+        web = new PageView();
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -187,6 +189,37 @@ public class MainActivity extends Activity {
         return uri.getScheme().toLowerCase() + "://" + uri.getEncodedAuthority() + path;
     }
 
+    /**
+     * Android gives back to an open keyboard first, which only hides itself. The coach asks for more (setBackPastKeyboard):
+     * then this view, which hears of the key before the keyboard does, closes the coach and the keyboard goes with it.
+     * The keyboard's own key for hiding does not come through here.
+     */
+    private class PageView extends WebView {
+        private boolean taken;
+
+        PageView() {
+            super(MainActivity.this);
+        }
+
+        @Override
+        public boolean dispatchKeyEventPreIme(KeyEvent event) {
+            if (event.getKeyCode() != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEventPreIme(event);
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) taken = backClosesWindow && keyboardOpen();
+            if (!taken) return super.dispatchKeyEventPreIme(event);
+            if (event.getAction() == KeyEvent.ACTION_UP) {
+                taken = false;
+                if (!event.isCanceled()) evaluateJavascript("window.sportBack && window.sportBack()", null);
+            }
+            return true;
+        }
+
+        private boolean keyboardOpen() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false;
+            WindowInsets insets = getRootWindowInsets();
+            return insets != null && insets.isVisible(WindowInsets.Type.ime());
+        }
+    }
+
     /** Pages of the user's server and the shell's own pages stay in the app; every other link opens the browser. */
     private boolean belongsToApp(Uri uri) {
         if ("file".equals(uri.getScheme())) return true;
@@ -235,6 +268,12 @@ public class MainActivity extends Activity {
             } catch (IllegalArgumentException ignored) {
                 // Not a colour: keep the current one.
             }
+        }
+
+        /** While the coach is open (js/components/coach-card.js). */
+        @JavascriptInterface
+        public void setBackPastKeyboard(boolean on) {
+            backClosesWindow = on;
         }
 
         // The home screen widgets (js/phone-widgets.js): what they show, and the pictures of the movements.
@@ -445,6 +484,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
             webAppShown = false;
+            backClosesWindow = false;
         }
 
         @Override

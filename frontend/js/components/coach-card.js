@@ -2,7 +2,7 @@
 // the sparkle at the top right (Settings › Coach › Icon at the top, the default) or the round button next to the
 // tab bar (Round button). Since 2026-12-26 it stands clearly in front: the page is dimmed, the card takes most of the
 // screen, and the keyboard opens with it, right below the message box (`typesFirst`). It opens about the page behind it
-// (its name and chips come from setCoachContext in js/state.js). X, a tap beside it, a swipe down, Escape or a link closes it. Every
+// (its name comes from setCoachContext in js/state.js). X, a tap beside it, a swipe down, Escape or a link closes it. Every
 // [data-open-coach] element and every #/coach/... address open it; the conversation itself is pages/coach.html +
 // js/pages/coach.js, mounted inside. Every movement is one movement (2026-12-22, the owner saw it jerk): it opens
 // from the tapped button, grows and shrinks with its content, makes room for the keyboard, and closes from where it is.
@@ -88,24 +88,30 @@ export async function openCoach(params = [], { behind } = {}) {
 
   let motion = null;
   let closed = false;
-  const close = () => {
+  // pull: { pulled, v } when a finger pulled the card down (its way and speed): it goes on down, not back into its button.
+  const close = (pull = null) => {
     if (closed) return;
     closed = true;
     current = null;
-    window.removeEventListener('hashchange', close);
+    window.removeEventListener('hashchange', shut);
     window.removeEventListener('sport:viewport', holdTop);
     fadeBars(0, CLOSE_MS);
+    window.SportShell?.setBackPastKeyboard?.(false);
     release();
     document.documentElement.classList.remove('has-coach');
     layer.classList.add('is-closing');
-    motion.leave(() => layer.remove());
+    motion.leave(() => layer.remove(), pull);
     // Opened through an address (#/coach/...): leave the page behind it at its own address.
     if (location.hash.startsWith('#/coach')) replaceAddress(behind || '#/today');
     if (previousFocus?.isConnected && previousFocus !== document.body) previousFocus.focus({ preventScroll: true });
     else document.activeElement?.blur?.(); // the keyboard goes now, not when the card is gone
   };
-  const release = closesOnBack(close);
-  // The keyboard goes (the phone's back, a chip, an answer to tap) to make room for reading: the top of the card stays
+  const shut = () => close();
+  const release = closesOnBack(shut);
+  // The phone's back closes the coach also while the keyboard is open (the owner, 2026-12-26). Only the Android app can do
+  // that: a browser gives back to the keyboard and does not hear of it.
+  window.SportShell?.setBackPastKeyboard?.(true);
+  // The keyboard goes (scrolling, its own key, an answer to tap) to make room for reading: the top of the card stays
   // where it is and the card grows down into the free space, it does not slide down (the owner, 2026-12-26).
   let typedAt = 0; // the width of the screen while the keyboard is open; another one means the phone was turned
   const holdTop = () => {
@@ -114,7 +120,7 @@ export async function openCoach(params = [], { behind } = {}) {
     else if (open || typedAt) card.style.removeProperty('--held-top');
     typedAt = open ? window.innerWidth : 0;
   };
-  current = { close };
+  current = { close: shut };
 
   card.innerHTML = `<i class="coach-card__grip" aria-hidden="true"></i>${html}`;
   const x = document.createElement('button');
@@ -122,10 +128,10 @@ export async function openCoach(params = [], { behind } = {}) {
   x.className = 'coach-card__close';
   x.setAttribute('aria-label', 'Close');
   x.innerHTML = '<svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg>';
-  x.addEventListener('click', close);
+  x.addEventListener('click', shut);
   card.querySelector('[data-region="tools"]')?.append(x);
   layer.addEventListener('click', (event) => { if (event.target === layer) close(); });
-  swipeDown(card, close);
+  dragToClose(card, layer, close);
   const button = [...document.querySelectorAll(state.coachEntry === 'button' ? '.coach-fab' : '#view .coach-icon')].find((el) => el.offsetWidth);
   const from = button?.getBoundingClientRect();
   document.body.append(layer);
@@ -142,7 +148,7 @@ export async function openCoach(params = [], { behind } = {}) {
   await ready;
   // Leaving for another screen (a link in the conversation) closes the card. Added after init: the conversation
   // may rewrite its own address on start.
-  if (!closed) window.addEventListener('hashchange', close);
+  if (!closed) window.addEventListener('hashchange', shut);
 }
 
 export function closeCoach() { current?.close(); }
@@ -240,14 +246,14 @@ function moveCard(card, button) {
   }
 
   const content = new ResizeObserver(fit);
-  card.querySelectorAll('[data-region="thread"], [data-region="chips"], [data-region="composer"]').forEach((el) => content.observe(el));
+  card.querySelectorAll('[data-region="thread"], [data-region="composer"]').forEach((el) => content.observe(el));
   window.addEventListener('sport:viewport', fit);
 
   return {
     fit,
     top: () => to.top, // where it stands, or is on its way to
     // Closing keeps the place and size it is drawn at: the keyboard leaves at the same time and must not move it.
-    leave(done) {
+    leave(done, pull = null) {
       const now = drawn();
       const { scale, opacity } = getComputedStyle(card);
       gone = true;
@@ -258,6 +264,15 @@ function moveCard(card, button) {
       appear?.cancel();
       setOrigin(now.top);
       if (still.matches) { done(); return; }
+      if (pull) { // on its way down already: it keeps the finger's speed
+        const way = Math.max(window.innerHeight, window.screen.height) - now.top;
+        const ms = Math.min(280, Math.max(140, ((way - pull.pulled) / Math.max(pull.v, 0.1)) * 1.4));
+        const slide = card.animate([{ transform: `translateY(${pull.pulled}px)` }, { transform: `translateY(${way}px)` }],
+          { duration: ms, easing: 'cubic-bezier(0.3, 0.4, 0.7, 1)', fill: 'forwards' });
+        slide.onfinish = done;
+        setTimeout(done, ms + 200);
+        return;
+      }
       const leave = card.animate(
         [{ scale: scale === 'none' ? 1 : scale, opacity }, { opacity, offset: 0.4 }, { scale: 0.3, opacity: 0 }],
         { duration: CLOSE_MS, easing: 'cubic-bezier(0.5, 0, 0.7, 0.6)', fill: 'forwards' });
@@ -267,34 +282,55 @@ function moveCard(card, button) {
   };
 }
 
-// Pulling the card down by its head (or anywhere while its conversation is at the top)
-// closes it from where the finger lets go.
-function swipeDown(card, close) {
-  let y0 = null;
-  let dy = 0;
-  card.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse' || event.target.closest('input, textarea, button, a')) return;
-    const scroller = card.querySelector('[data-region="scroll"]');
-    if (scroller?.contains(event.target) && scroller.scrollTop > 0) return;
-    y0 = event.clientY;
-    dy = 0;
-  });
-  card.addEventListener('pointermove', (event) => {
-    if (y0 === null) return;
-    dy = event.clientY - y0;
-    if (dy > 8) {
+// The finger pulls the card down by its head, or anywhere while its conversation is at the top: it follows the finger
+// from where it lies, the page behind gets its light back on the way, and let go it slides on out of the screen (far
+// enough, or fast) or springs back. Touch events and not pointer events: a finger the browser has taken for scrolling
+// sends no more of those, and the card stopped after a few pixels.
+function dragToClose(card, layer, close) {
+  const scroller = card.querySelector('[data-region="scroll"]');
+  let s = null;
+  card.addEventListener('touchstart', (event) => {
+    if (event.touches.length !== 1 || event.target.closest('input, textarea')) { release(false); return; }
+    const t = event.touches[0];
+    s = { x0: t.clientX, y0: t.clientY, y: t.clientY, at: performance.now(), v: 0, dy: 0, on: false,
+      from: new DOMMatrixReadOnly(getComputedStyle(card).transform).m42, // still springing back from the last pull
+      inside: scroller.contains(event.target), height: card.offsetHeight };
+  }, { passive: true });
+
+  card.addEventListener('touchmove', (event) => {
+    if (!s) return;
+    if (event.touches.length !== 1) { release(false); return; }
+    const t = event.touches[0];
+    if (!s.on) {
+      const dy = t.clientY - s.y0;
+      if (Math.abs(dy) < 6 && Math.abs(t.clientX - s.x0) < 6) return;
+      if (dy <= 0 || Math.abs(t.clientX - s.x0) > dy || (s.inside && scroller.scrollTop > 0)) { s = null; return; }
+      s.on = true;
+      s.y0 = t.clientY; // from here on, so it does not jump by the first pixels
       card.classList.add('is-dragging');
-      card.style.setProperty('--drag', `${dy}px`);
+      layer.classList.add('is-dragging');
     }
-  });
-  const end = () => {
-    if (y0 === null) return;
-    y0 = null;
+    if (event.cancelable) event.preventDefault();
+    const now = performance.now();
+    if (now > s.at) s.v = 0.6 * s.v + 0.4 * ((t.clientY - s.y) / (now - s.at)); // px per ms
+    s.y = t.clientY;
+    s.at = now;
+    s.dy = Math.max(0, s.from + t.clientY - s.y0);
+    card.style.setProperty('--drag', `${s.dy}px`);
+    layer.style.setProperty('--dim', String(Math.max(0, 1 - s.dy / s.height)));
+  }, { passive: false });
+
+  function release(lets) {
+    const g = s;
+    s = null;
+    if (!g?.on) return;
+    const v = performance.now() - g.at > 80 ? 0 : g.v; // held still before letting go
     card.classList.remove('is-dragging');
-    if (dy > 70) close();
-    else card.style.removeProperty('--drag'); // glides back
-    dy = 0;
-  };
-  card.addEventListener('pointerup', end);
-  card.addEventListener('pointercancel', end);
+    layer.classList.remove('is-dragging');
+    if (lets && v > -0.2 && (g.dy > g.height * 0.3 || (v > 0.5 && g.dy > 10))) { close({ pulled: g.dy, v }); return; }
+    card.style.removeProperty('--drag'); // springs back
+    layer.style.removeProperty('--dim');
+  }
+  card.addEventListener('touchend', () => release(true));
+  card.addEventListener('touchcancel', () => release(false));
 }

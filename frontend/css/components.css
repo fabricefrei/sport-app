@@ -149,7 +149,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 /* A window over the page (components/sheet.js; owner's picks of 2026-12-22: floating card, grip and X, soft dim,
    glides in with a small overshoot). Grip and title stay, `.sheet__body` scrolls. */
 .sheet-backdrop {
-  position: fixed; inset: 0; z-index: 47; /* above the coach's card (46): its check-ins ask in a sheet */
+  position: fixed; inset: 0; z-index: 47; /* above the coach's card (45) */
   display: flex; align-items: flex-end; justify-content: center; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
 }
 .sheet-backdrop::before {
