@@ -8,6 +8,7 @@ import { renameAddress } from '../back-stack.js';
 import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { waitForPlan } from '../components/plan-job.js';
+import { cardWaits } from '../components/coach-card.js';
 import { getActive, elapsed } from '../active-session.js';
 import { buzz } from '../components/press.js';
 import { $, $$, clone, fill, renderList } from '../utils/dom.js';
@@ -199,11 +200,14 @@ export async function init(root, params = []) {
     if (message.changes?.length) el.append(changeCard(message));
   };
 
+  // Something to read or tap comes first: the phone's keyboard goes. Words already typed keep it.
+  const restKeyboard = () => { if (!input.value.trim() && matchMedia('(pointer: coarse)').matches) input.blur(); };
+
   // A reply on the screen. One with a card needs an answer by tap, not by typing: the phone's keyboard goes, so the card
-  // and its Apply have room. Words already typed keep it.
+  // and its Apply have room.
   const showReply = (el, reply) => {
     attach(el, reply);
-    if ($(el, '.change-card') && !input.value.trim() && matchMedia('(pointer: coarse)').matches) input.blur();
+    if ($(el, '.change-card')) restKeyboard();
     // Long answers: show where the answer starts, not its last line.
     scroller.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
   };
@@ -257,10 +261,11 @@ export async function init(root, params = []) {
   renderList($(root, '[data-region="chips"]'), 'tpl-chip', context?.chips ?? [], (el, chip) => {
     keepFocus(el);
     el.addEventListener('click', () => {
-      if (chip.run) { loaded.then(() => chip.run(cardApi)); return; }
+      if (chip.run) { restKeyboard(); loaded.then(() => chip.run(cardApi)); return; }
       setInput(chip.text);
-      if (chip.text.endsWith(': ')) input.focus(); // it needs words of the user's own
-      else $(root, '[data-region="composer"]').requestSubmit();
+      if (chip.text.endsWith(': ')) { input.focus(); return; } // it needs words of the user's own
+      $(root, '[data-region="composer"]').requestSubmit();
+      restKeyboard(); // asked without typing: the answer gets the whole card
     });
   });
 
@@ -324,6 +329,10 @@ export async function init(root, params = []) {
     followPlan(reply.job);
   });
 
+  if (params[0] && params[0] !== 'ask') $(root, '[data-region="hello"]').remove(); // the conversation starts by itself
+  // Opened from another screen with a prepared message (#/coach/ask/<text>): ready to send or edit.
+  if (params[0] === 'ask' && params[1]) setInput(params[1]);
+
   let history;
   let profile;
   let programData;
@@ -345,9 +354,9 @@ export async function init(root, params = []) {
   });
   // Earlier messages fold away; a card that still waits for an answer stays in view, with the question before it.
   const old = [...thread.children];
-  const lastMsg = history.at(-1);
+  const cardWaiting = cardWaits(history);
   let keep = 0;
-  if (lastMsg && ['approach', 'program', 'proposal', 'changes'].some((k) => lastMsg[k])) keep = old.at(-2)?.classList.contains('bubble--user') ? 2 : 1;
+  if (cardWaiting) keep = old.at(-2)?.classList.contains('bubble--user') ? 2 : 1;
   old.slice(0, old.length - keep).forEach((el) => el.classList.add('is-earlier'));
   const earlier = $(root, '[data-action="earlier"]');
   earlier.hidden = old.length - keep <= 0;
@@ -362,8 +371,6 @@ export async function init(root, params = []) {
   toEnd();
 
   // Nothing agreed yet, no program running and no card waiting: greet and offer the two ways in (asking or telling).
-  const last = history.at(-1);
-  const cardWaiting = last && ['approach', 'program', 'proposal', 'changes'].some((k) => last[k]);
   if (!profile.approach && !programData.program && !cardWaiting && params[0] !== 'approach') {
     startEl = bubble('coach', history.length
       ? 'Ready to plan your training? Tell me in your own words, or let me ask you a few questions.'
@@ -382,11 +389,10 @@ export async function init(root, params = []) {
     startEl.append(card);
     toEnd();
   }
+  if (cardWaiting || startEl) restKeyboard(); // the phone's copy did not know yet
   isLoaded();
   if (params[0] === 'start') renameAddress('#/coach');
 
-  // Opened from another screen with a prepared message (#/coach/ask/<text>): ready to send or edit.
-  if (params[0] === 'ask' && params[1]) { setInput(params[1]); input.focus(); }
   // Opened by a choice that is the question already (components/delete-planned.js): sent at once.
   if (params[0] === 'send' && params[1]) { setInput(params[1]); $(root, '[data-region="composer"]').requestSubmit(); }
   // Opened from Setup (#/coach/approach): the coach reads the goal and suggests the week before planning.

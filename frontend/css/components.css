@@ -154,7 +154,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 }
 .sheet-backdrop::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: rgba(20, 16, 40, 0.42); opacity: var(--dim, 1); animation: sheet-dim 0.3s ease-out;
+  background: var(--scrim); opacity: var(--dim, 1); animation: sheet-dim 0.3s ease-out;
 }
 .sheet {
   position: relative; width: 100%; max-width: 560px; max-height: calc(var(--app-h, 100dvh) - 56px - env(safe-area-inset-top));

@@ -1,11 +1,14 @@
 // The coach as a card over the page (redesign 2026-12-21, "V2 Karte"): it grows out of where the coach waits,
 // the sparkle at the top right (Settings › Coach › Icon at the top, the default) or the round button next to the
-// tab bar (Round button), and the page stays visible around it. It opens about the page behind it (its name and
-// chips come from setCoachContext in js/state.js). X, a tap beside it, a swipe down, Escape or a link closes it. Every
+// tab bar (Round button). Since 2026-12-26 it stands clearly in front: the page is dimmed, the card takes most of the
+// screen, and the keyboard opens with it, right below the message box (`typesFirst`). It opens about the page behind it
+// (its name and chips come from setCoachContext in js/state.js). X, a tap beside it, a swipe down, Escape or a link closes it. Every
 // [data-open-coach] element and every #/coach/... address open it; the conversation itself is pages/coach.html +
 // js/pages/coach.js, mounted inside. Every movement is one movement (2026-12-22, the owner saw it jerk): it opens
 // from the tapped button, grows and shrinks with its content, makes room for the keyboard, and closes from where it is.
 import { state } from '../state.js';
+import { lastKnown } from '../api.js';
+import { keyboardHeight, forgetKeyboard } from '../keyboard.js';
 import { replaceAddress } from '../back-stack.js';
 import { closesOnBack } from './back.js';
 import { showToast } from './toast.js';
@@ -15,6 +18,7 @@ const GLIDE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const OPEN_MS = 340;
 const FIT_MS = 280;
 const CLOSE_MS = 220;
+const KEYBOARD_MS = 1200; // a keyboard that is not there by then does not come
 
 let current = null;
 let files = null;
@@ -40,6 +44,18 @@ export function warmCoach() {
   if (state.aiMode !== 'manual') loadFiles().catch(() => { /* tried again when it opens */ });
 }
 
+// Does the keyboard open with the card? Yes, unless something else comes first: a card that waits for Apply, the two
+// ways in of a new user, a question already asked. Told from the copies on the phone, so nothing waits for the server.
+async function typesFirst([what]) {
+  if (['start', 'approach', 'send'].includes(what)) return false;
+  if (what === 'ask') return true;
+  const [history, profile, program] = await Promise.all(
+    ['/coach/messages', '/profile', '/program'].map((path) => lastKnown(path).catch(() => null)));
+  return !cardWaits(history) && !(profile && !profile.approach && !program?.program);
+}
+// The last message of the conversation carries a card without an answer.
+export const cardWaits = (history) => ['approach', 'program', 'proposal', 'changes'].some((k) => history?.at(-1)?.[k]);
+
 export const coachOpen = () => Boolean(current);
 
 export async function openCoach(params = [], { behind } = {}) {
@@ -50,8 +66,9 @@ export async function openCoach(params = [], { behind } = {}) {
   const mine = current;
   let html;
   let page;
+  let types;
   try {
-    [html, page] = await loadFiles();
+    [[html, page], types] = await Promise.all([loadFiles(), typesFirst(params)]);
   } catch {
     current = null;
     showToast('The coach could not be opened. Check the connection and try again.');
@@ -97,13 +114,17 @@ export async function openCoach(params = [], { behind } = {}) {
   x.addEventListener('click', close);
   card.querySelector('[data-region="tools"]')?.append(x);
   layer.addEventListener('click', (event) => { if (event.target === layer) close(); });
-  if (state.coachEntry === 'button') swipeDown(card, close);
+  swipeDown(card, close);
   const button = [...document.querySelectorAll(state.coachEntry === 'button' ? '.coach-fab' : '#view .coach-icon')].find((el) => el.offsetWidth);
   const from = button?.getBoundingClientRect();
   document.body.append(layer);
   document.documentElement.classList.add('has-coach');
 
   const ready = page.init(card, params); // draws all it can before its first server answer
+  if (types) {
+    expectKeyboard(layer, () => motion.fit());
+    card.querySelector('#coachx-input').focus({ preventScroll: true });
+  }
   motion = moveCard(card, from);
   await ready;
   // Leaving for another screen (a link in the conversation) closes the card. Added after init: the conversation
@@ -113,11 +134,34 @@ export async function openCoach(params = [], { behind } = {}) {
 
 export function closeCoach() { current?.close(); }
 
+// The card opens where it will stand above the keyboard, at the height the keyboard had the last time: so the keyboard
+// comes up below it and does not push it.
+function expectKeyboard(layer, settle) {
+  const height = matchMedia('(pointer: coarse)').matches && navigator.userActivation?.hasBeenActive !== false ? keyboardHeight() : 0;
+  if (!height) return;
+  layer.classList.add('is-expecting');
+  layer.style.setProperty('--kb', `${height}px`);
+  const end = () => {
+    clearTimeout(timer);
+    window.removeEventListener('sport:viewport', check);
+    layer.classList.remove('is-expecting');
+    layer.style.removeProperty('--kb');
+  };
+  const check = () => { if (document.documentElement.classList.contains('keyboard-open')) end(); }; // before the card's own listener
+  const timer = setTimeout(() => {
+    end();
+    if (!layer.isConnected || layer.classList.contains('is-closing')) return;
+    if (document.activeElement?.id === 'coachx-input') forgetKeyboard();
+    settle();
+  }, KEYBOARD_MS);
+  window.addEventListener('sport:viewport', check);
+}
+
 // All movements of the card. Its place and size always come from the styles; when they change (content, keyboard) the
 // card glides there from where it is drawn at that moment, also in the middle of another movement.
 function moveCard(card, button) {
   const scroller = card.querySelector('[data-region="scroll"]');
-  const hangs = card.dataset.from === 'top'; // held at its top edge, else it stands on its lower one
+  const hangs = card.dataset.from === 'top' && matchMedia('(min-width: 821px)').matches; // held at its top edge, else it stands on its lower one
   const box = () => ({ top: card.offsetTop, height: card.offsetHeight });
   let from = box();
   let to = from;
@@ -169,6 +213,7 @@ function moveCard(card, button) {
   window.addEventListener('sport:viewport', fit);
 
   return {
+    fit,
     // Closing keeps the place and size it is drawn at: the keyboard leaves at the same time and must not move it.
     leave(done) {
       const now = drawn();
@@ -190,7 +235,7 @@ function moveCard(card, button) {
   };
 }
 
-// The card from the round button: pulling it down by its head (or anywhere while its conversation is at the top)
+// Pulling the card down by its head (or anywhere while its conversation is at the top)
 // closes it from where the finger lets go.
 function swipeDown(card, close) {
   let y0 = null;
