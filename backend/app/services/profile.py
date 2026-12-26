@@ -25,7 +25,7 @@ def own_profile(db: Session, user: User) -> Profile:
 
 def touch(db: Session, user: User) -> Profile:
     """Mark the profile as changed now: a plan made before that is shown as out of date. Only for what a plan is made
-    from and only when it really changed; gyms have their own rule (`gyms.lacking`)."""
+    from and only when it really changed; gyms have their own rule (`gyms.fit`)."""
     p = own_profile(db, user)
     p.changed_at = clock.now()
     return p

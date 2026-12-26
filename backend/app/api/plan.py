@@ -16,6 +16,12 @@ def get_week(db: DbDep, user: CurrentUser, offset: int = 0):
     return svc.week_view(db, user, offset)
 
 
+@router.post("/plan/still-fits", status_code=204)
+def plan_still_fits(db: DbDep, user: CurrentUser):
+    """The user looked at it: what changed in the profile needs no other plan. The hint goes for every week."""
+    svc.still_fits(db, user)
+
+
 @router.post("/plan/delete")
 def delete_from_plan(body: DeletePlannedIn, db: DbDep, user: CurrentUser):
     """Take one planned workout, or one date of an own activity, out of the plan. `rework` also adapts the rest of the
