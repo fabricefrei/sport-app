@@ -95,6 +95,7 @@ def test_the_exercises_the_owner_missed_are_in_with_his_settings():
     wanted = {
         "Banded lateral walk": ("strength", "reps", "each", ["abductors"], ["glutes"], band),
         "Banded squat side tap": ("strength", "reps", "each", ["abductors"], ["glutes"], band),
+        "Banded standing hip abduction": ("strength", "reps", "alternating", ["abductors"], ["glutes"], band),
         "Single-leg squat": ("strength", "reps", "each", ["quadriceps"], ["glutes"], ""),
         "Hamstring walkout": ("strength", "reps", "each", ["hamstrings"], ["glutes"], ""),
         "Spanish squat hold": ("hold", "seconds", "both", ["quadriceps"], ["glutes"], band),
@@ -103,7 +104,8 @@ def test_the_exercises_the_owner_missed_are_in_with_his_settings():
             ("strength", "weight_reps", "each", ["hamstrings"], ["shoulders"], "Weight plate"),
         "Copenhagen plank": ("hold", "seconds", "each", ["adductors"], ["obliques"], "Bench"),
         "Banded serratus punch": ("strength", "reps", "both", ["serratus"], ["shoulders", "chest"], band),
-        "Serratus wall walk": ("strength", "reps", "alternating", ["serratus"], ["shoulders"], ""),
+        "Serratus wall walk": ("strength", "reps", "alternating", ["serratus"],
+                               ["shoulders", "middle back", "traps"], band),
         "Banded triceps pushdown": ("strength", "reps", "both", ["triceps"], [], band),
         "Prone T raise": ("strength", "reps", "both", ["traps"], ["shoulders"], ""),
         "Cable external rotation": ("strength", "weight_reps", "each", ["shoulders"], [], "Cable machine"),
