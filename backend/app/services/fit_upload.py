@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.integrations import fit as fitlib
 from app.integrations.workout_metrics import summarize
 from app.models import Activity, User
-from app.services import clock, garmin_sync
+from app.services import clock, edit_done, garmin_sync
 from app.services.training import Conflict
 
 MAX_BYTES = 25 * 1024 * 1024
@@ -59,6 +59,8 @@ def import_file(db: Session, user: User, data: bytes) -> dict[str, Any]:
                    start=start, minutes=round(seconds / 60), distance_km=metrics.get("distance_km"),
                    metrics=metrics, source="fit", external_id=digest, matched_session_id=planned.id if planned else None)
     db.add(act)
+    db.flush()
+    edit_done.carry_over(db, user, act)
     db.commit()
     day = clock.local(start).date()
     return {"ok": True, "title": act.title, "minutes": act.minutes, "date": day.isoformat(),

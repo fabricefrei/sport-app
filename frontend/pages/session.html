@@ -18,7 +18,12 @@
     <span data-field="offlineText"></span>
   </p>
   <h1 class="visually-hidden" data-field="title"></h1>
-  <p class="card__meta session__fix-hint" data-region="fix-hint" hidden>Tap a set to change it. It is saved right away. Take back the tick of a set you did not do.</p>
+  <button class="card session__when" type="button" data-action="when" hidden>
+    <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+    <span data-field="when"></span>
+    <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+  </button>
+  <p class="card__meta session__fix-hint" data-region="fix-hint" hidden>Tap a set to change it, take back the tick of one you did not do. It is saved right away.</p>
   <p class="session__summary" data-field="summary" data-region="summary"></p>
 
   <div class="share-place" data-region="share"></div>
@@ -49,6 +54,7 @@
     </button>
     <button class="btn btn--danger session__stop" type="button" data-action="stop">Stop session</button>
     <a class="btn btn--primary btn--block" href="#/today" data-action="leave" hidden>Done</a>
+    <button class="btn btn--block" type="button" data-action="edit" hidden>Edit workout</button>
   </div>
 
 </section>

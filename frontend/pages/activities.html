@@ -24,6 +24,7 @@
 
   <div data-region="feed-empty" hidden></div>
   <div class="feed__weeks" data-region="weeks"></div>
+  <button class="btn feed__more" type="button" data-action="more">Earlier weeks</button>
 </section>
 
 <template id="tpl-feed-week">
@@ -66,6 +67,7 @@
       </button>
     </div>
     <ul class="feed__facts" data-region="facts"></ul>
+    <button class="btn btn--block" type="button" data-action="edit" hidden>Edit</button>
     <button class="btn btn--danger btn--block" type="button" data-action="delete">Delete activity</button>
   </div>
 </template>

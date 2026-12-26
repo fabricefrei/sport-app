@@ -75,6 +75,13 @@ export async function renderGymList(view) {
   const complete = (id) => rowsOf(id).length > 0 && rowsOf(id).every((s) => s.done);
   const nextSet = (id) => { const i = rowsOf(id).findIndex((s) => !s.done); return i < 0 ? null : i; };
   const exercise = (id) => session.exercises.find((x) => x.id === id);
+  // Sets added while correcting are only in the log: before the plan is sent it has to hold them too.
+  view.fitToLog = () => {
+    session.exercises = session.exercises.map((x) => {
+      const done = rowsOf(x.id).findLastIndex((s) => s.done) + 1;
+      return done > (x.targets?.length || x.sets || 1) ? withSets(x, done) : x;
+    });
+  };
   const doing = (ex) => swappedTo(ex, swaps[ex.id]);
   const muscles = (ex) => media[swaps[ex.id]?.id ?? ex.id] ?? {};
 
@@ -304,7 +311,7 @@ export async function renderGymList(view) {
     });
     showMore();
     $(el, '[data-field="why"]').hidden = !ex.why;
-    $(el, '[data-action="swap"]').addEventListener('click', () => openSwap({ exercise: planned, session, enqueue,
+    $(el, '[data-action="swap"]').addEventListener('click', () => openSwap({ exercise: planned, session, enqueue, fixing,
       onSwapped: () => { sets.delete(ex.id); return view.redraw(ex.id); } })); // the weights planned for the first one do not count
 
     const addSet = $(el, '[data-action="add-set"]');
@@ -312,7 +319,7 @@ export async function renderGymList(view) {
     const remove = $(el, '[data-action="remove"]');
     addSet.hidden = !editable && !fixing;
     removeSet.hidden = !editable;
-    remove.hidden = !editable;
+    remove.hidden = !editable && !fixing;
     const changeSets = async (n) => {
       session.exercises = session.exercises.map((x) => (x.id === ex.id ? withSets(x, n) : x));
       if (n < rowsOf(ex.id).length) sets.set(ex.id, rowsOf(ex.id).slice(0, n));
@@ -328,15 +335,20 @@ export async function renderGymList(view) {
     });
     removeSet.addEventListener('click', () => changeSets(rowsOf(ex.id).length - 1));
     remove.addEventListener('click', async () => {
+      const logged = fixing ? rowsOf(ex.id).flatMap((s, i) => (s.done ? [{ ...s, set: i + 1 }] : [])) : [];
+      const write = (s, value) => { const saving = saveSet(session.id, ex.id, s.set, value); return enqueue(() => saving); };
       session.exercises = session.exercises.filter((x) => x.id !== ex.id);
-      const ok = await savePlan();
+      let ok = true;
+      try { for (const s of logged) await write(s, null); } catch { ok = false; showToast('Could not remove it. Try again.'); }
+      if (ok) ok = await savePlan();
+      else session.exercises = [...session.exercises.slice(0, index), planned, ...session.exercises.slice(index)];
       if (ok) sets.delete(ex.id);
       await view.redraw();
       if (!ok) return;
       showToast(`${ex.name} removed.`, { action: 'Undo', onAction: async () => {
         if (!root.isConnected || exercise(ex.id)) return;
         session.exercises = [...session.exercises.slice(0, index), planned, ...session.exercises.slice(index)];
-        await savePlan();
+        if (await savePlan()) for (const s of logged) await write(s, { weight: s.weight || 0, reps: s.reps || 0 }).catch(() => showToast('Could not save that set.'));
         await view.redraw(ex.id);
       } });
     });
@@ -350,7 +362,7 @@ export async function renderGymList(view) {
       drawSets(el, ex, popped);
       addSet.disabled = rows.length >= 10;
       removeSet.disabled = rows.length <= 1 || rows.at(-1).done;
-      remove.disabled = rows.some((s) => s.done) || session.exercises.length <= 1;
+      remove.disabled = (!fixing && rows.some((s) => s.done)) || session.exercises.length <= 1;
     };
     return { id: ex.id, el, refresh };
   };

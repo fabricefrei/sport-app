@@ -239,3 +239,48 @@ def summarize(fit: FitFile, *, hr_zones: list[int] | None = None, ftp: float | N
     if gain is not None:
         out["elevation_gain_m"] = gain
     return out
+
+
+SUMS = ("hr_zone_minutes", "power_zone_minutes")  # numbers that grow with the time
+LOADS = ("tss", "hr_load", "zone5_s")
+
+
+def cut(metrics: dict, seconds: int, distance_km: float | None, ftp: float | None = None) -> tuple[dict, float | None]:
+    """The summary and distance of a recording that ran on after the training: only its first `seconds` count. Read again
+    from the stored curve (10-s averages, so the highest values come out a little lower); without one the zones and the
+    load shrink with the time."""
+    whole = metrics.get("duration_s") or 0
+    if not 0 < seconds < whole:
+        return {**metrics, "duration_s": seconds}, distance_km
+    curve = metrics.get("curve") or {}
+    step = curve.get("step_s") or CURVE_STEP_S
+    lines = {k: v for k, v in curve.items() if k != "step_s"}
+    speed = [v or 0 for v in lines.get("speed_kmh", [])]
+    share = sum(speed[:seconds // step]) / sum(speed) if sum(speed) else seconds / whole
+    km = round(distance_km * share, 2) if distance_km is not None else None
+    if not lines:
+        out = dict(metrics, duration_s=seconds)
+        out.update({k: {z: round(m * seconds / whole, 1) for z, m in metrics[k].items()} for k in SUMS if metrics.get(k)})
+        out.update({k: round(metrics[k] * seconds / whole, 1) for k in LOADS if metrics.get(k) is not None})
+        return out, km
+    start, records = dt.datetime(2000, 1, 1, tzinfo=dt.UTC), []
+    for i in range(min(seconds // step, max(map(len, lines.values())))):
+        values = {name: line[i] / scale for name, line, scale in (
+            ("heart_rate", lines.get("hr"), 1), ("power", lines.get("power"), 1), ("speed", lines.get("speed_kmh"), 3.6))
+            if line and i < len(line) and line[i] is not None}
+        if values:
+            records.extend({**values, "timestamp": start + dt.timedelta(seconds=i * step + s)} for s in range(step))
+    fresh = summarize(FitFile(records=records, sessions=[{"total_timer_time": seconds, "total_distance": km and km * 1000}]),
+                      hr_zones=metrics.get("hr_zone_floors"), ftp=ftp)
+    measured = {"avg_hr", "max_hr", "avg_power", "max_power", "normalized_power", "intensity_factor", "tss", "hr_load", "hr_drift_pct",
+                "ef", "zone5_s", *SUMS}
+    out = {**{k: v for k, v in metrics.items() if k not in measured}, **fresh,
+           "curve": {"step_s": step, **{k: v[:seconds // step] for k, v in lines.items()}}}
+    laps = [lap for lap in metrics.get("laps") or [] if lap["at_s"] + lap["duration_s"] <= seconds + step]
+    if metrics.get("laps"):
+        out["laps"] = laps
+    if metrics.get("intervals"):
+        out.pop("hr_drift_pct", None)  # says something on steady work only
+        if len(laps) != len(metrics.get("laps") or []):
+            out.pop("intervals")
+    return out, km

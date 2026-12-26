@@ -73,9 +73,10 @@ def test_a_running_session_can_change_but_keeps_what_is_logged(demo):
     assert r.status_code == 409 and "logged sets" in r.json()["detail"]
     r = demo.put("/api/sessions/gym-full/plan", json={"exercises": [{**changed[0], "sets": 1}, *changed[1:]]})
     assert r.status_code == 409 and "at least 2" in r.json()["detail"]
-    # once finished, the plan is closed
-    demo.post("/api/sessions/gym-full/finish", json={"durationSeconds": 1800})
-    r = demo.put("/api/sessions/gym-full/plan", json={"exercises": changed})
+    # a finished stretching session is closed; a finished gym session can be corrected (test_edit_done.py)
+    demo.post("/api/sessions/stretch-sun/finish", json={})
+    stretches = items(demo.get("/api/sessions/stretch-sun").json())
+    r = demo.put("/api/sessions/stretch-sun/plan", json={"exercises": stretches})
     assert r.status_code == 409 and "finished" in r.json()["detail"]
 
 

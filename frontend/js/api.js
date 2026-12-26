@@ -358,6 +358,8 @@ export const api = {
   finishSession: (sessionId, { durationSeconds, endedSecondsAgo } = {}, signal = undefined) => post(`/sessions/${id(sessionId)}/finish`, { durationSeconds, endedSecondsAgo }, signal),
   // feel: 'easy' | 'just_right' | 'hard' | 'too_hard' | null
   setSessionFeel: (sessionId, feel, signal) => put(`/sessions/${id(sessionId)}/feel`, { feel }, signal),
+  // Sets or exercises of a finished session were corrected, and the user is through with it: the next weights follow.
+  sessionCorrected: (sessionId, signal) => post(`/sessions/${id(sessionId)}/corrected`, {}, signal),
   // Discards the running session: logged sets are deleted, nothing is recorded.
   stopSession: (sessionId, signal) => post(`/sessions/${id(sessionId)}/stop`, {}, signal),
 
@@ -385,7 +387,12 @@ export const api = {
   getUnlistedExercises: () => get('/exercises/unlisted'),
 
   // Activities and own sports
-  getActivityWeeks: () => get('/activities/weeks'),
+  // Two weeks, newest first; back: how many weeks ago the newer one of them is.
+  getActivityWeeks: (back = 0) => get(`/activities/weeks${back ? `?back=${back}` : ''}`),
+  // One thing that was done: { id, title, kind, sport, sportName, date, minutes, distanceKm, avgHr, intensity, recorded, can },
+  // `can`: which of these can be corrected. editActivity takes only what changes and answers the same.
+  getActivity: (activityId) => get(`/activities/${id(activityId)}`),
+  editActivity: (activityId, changes) => put(`/activities/${id(activityId)}`, changes),
   // A recording from a watch or bike computer (.fit, or a .zip holding one). Returns { title, minutes, matched, message }.
   uploadActivityFile: (file) => upload('/activities/upload', file),
   // Weekly habits seen in the recordings: [{ title, kind, sport, day, time, minutes, times, seen }]
