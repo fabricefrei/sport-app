@@ -1,7 +1,8 @@
 // A week as Training and Plan show it (redesign 2026-12-21): seven circles, sessions as rows, a day as a list.
 // The templates are in pages/partials/week.html; call loadWeekTemplates() before rendering.
-import { holdToDelete, showOwnDay } from './delete-planned.js';
+import { showOwnDay } from './delete-planned.js';
 import { showToast } from './toast.js';
+import { holdForMenu } from './workout-menu.js';
 import { $, clone, fill, renderList } from '../utils/dom.js';
 import { formatDuration, KIND_LABEL } from '../utils/format.js';
 import { setIcon } from '../utils/kind-icon.js';
@@ -16,7 +17,7 @@ export const isOpen = (s) => !s.movedTo && (s.status === 'today' || s.status ===
 // Sessions as rows: icon in the kind's colour, title, length and notes, status; each opens its screen (a session to do opens
 // its preview first, it starts only from there). withDay puts the weekday in front of the title; a session's
 // dayLabel shows small above it (Training's Up next: one list over several days). iso: their day; holding a row down
-// then offers to delete it.
+// then opens its menu (workout-menu.js).
 export function renderSessions(list, sessions, { withDay = false, quietToday = false, iso = '' } = {}) {
   renderList(list, 'tpl-wk-session', sessions.map((s) => ({
     ...s,
@@ -38,7 +39,7 @@ export function renderSessions(list, sessions, { withDay = false, quietToday = f
     if (s.detail) link.href = `#/${s.detail === 'session' ? 'preview' : s.detail}/${s.id}`;
     else if (s.fixed) link.addEventListener('click', () => showOwnDay(s, iso));
     else link.addEventListener('click', () => showToast('There are no details to show for this session.'));
-    holdToDelete(link, s, iso);
+    holdForMenu(link, s, iso);
   });
 }
 
@@ -59,11 +60,13 @@ export function dayBlock(day, sessions, { notes = [], quietToday = false, label 
   return el;
 }
 
-// The week's days that hold something, moved sessions as a note. Rest days are the empty circles above.
+const notesOf = (d) => [...(d.off ? ['Day off'] : []), ...d.sessions.filter((s) => s.movedTo).map((s) => `${s.title} moved to ${s.movedTo}`)];
+
+// The week's days that hold something, moved sessions and days off as a note. Rest days are the empty circles above.
 export function weekDays(container, week) {
-  container.replaceChildren(...week.days.filter((d) => d.sessions.length).map((d) => {
+  container.replaceChildren(...week.days.filter((d) => d.sessions.length || d.off).map((d) => {
     const real = d.sessions.filter((s) => !s.movedTo);
-    const notes = d.sessions.filter((s) => s.movedTo).map((s) => `${s.title} moved to ${s.movedTo}`);
+    const notes = notesOf(d);
     return dayBlock(d, real, { notes });
   }));
   if (!container.childElementCount) addNote(container, week.planned ? 'Nothing on this week.' : 'Nothing planned');
@@ -81,7 +84,10 @@ export function renderCircles(list, week, onDay) {
     const main = real.find((s) => s.status !== 'done' && s.kind !== 'mobility') ?? real.find((s) => s.status !== 'done')
       ?? real.find((s) => s.kind !== 'mobility') ?? real[0];
     const circle = $(el, '.timeline__circle');
-    if (!main) circle.classList.add('is-rest');
+    if (!main && d.off) {
+      circle.classList.add('is-off');
+      $(circle, 'use').setAttribute('href', '#i-sun');
+    } else if (!main) circle.classList.add('is-rest');
     else {
       setIcon(circle, main);
       const allDone = real.every((s) => s.status === 'done');
@@ -92,7 +98,7 @@ export function renderCircles(list, week, onDay) {
     const doneCount = real.filter((s) => s.status === 'done').length;
     const button = $(el, 'button');
     button.setAttribute('aria-label', real.length
-      ? `${d.day} ${d.date}: ${doneCount} of ${real.length} done` : `${d.day} ${d.date}: rest day`);
+      ? `${d.day} ${d.date}: ${doneCount} of ${real.length} done` : `${d.day} ${d.date}: ${d.off ? 'day off' : 'rest day'}`);
     button.setAttribute('aria-pressed', 'false');
     if (onDay) button.addEventListener('click', () => onDay(i));
     else button.tabIndex = -1;
@@ -109,8 +115,8 @@ export function dayPanel(list, panel, week, openDay) {
     if (openAt < 0) return;
     const day = week.days[openAt];
     const real = day.sessions.filter((s) => !s.movedTo);
-    const notes = day.sessions.filter((s) => s.movedTo).map((s) => `${s.title} moved to ${s.movedTo}`);
-    if (!day.sessions.length) notes.push(week.planned ? 'Rest day' : 'Nothing planned');
+    const notes = notesOf(day);
+    if (!day.sessions.length && !day.off) notes.push(week.planned ? 'Rest day' : 'Nothing planned');
     panel.replaceChildren(dayBlock(day, real, { notes, label: day.today ? `Today, ${day.day} ${day.date}` : `${day.day} ${day.date}` }));
   };
   renderCircles(list, week, show);

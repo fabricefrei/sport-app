@@ -35,6 +35,18 @@ def own_activities(db: Session, user: User) -> list[OwnActivity]:
             if not ((s := a.schedule or {}).get("type") == "once" and s.get("date") in s.get("skip", []))]
 
 
+def days_off(db: Session, user: User) -> dict[dt.date, str]:
+    """The days the user marked as off (services/by_hand.py): date -> "nothing" or "stretch"."""
+    p = get_profile(db, user)
+    out = {}
+    for e in (p.days_off or []) if p else []:
+        day, last = dt.date.fromisoformat(e["from"]), dt.date.fromisoformat(e["to"])
+        while day <= last:
+            out[day] = e["allow"]
+            day += dt.timedelta(days=1)
+    return out
+
+
 def schedule_text(schedule: dict[str, Any]) -> str:
     """Weekly {"type":"weekly","days":["Mon"],"time":"18:00"} or once {"type":"once","date":"2026-12-20"}."""
     time = f" {schedule['time']}" if schedule.get("time") else ""

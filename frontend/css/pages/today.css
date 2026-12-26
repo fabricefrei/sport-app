@@ -13,6 +13,7 @@
 
 .focus__next { box-shadow: var(--card-shadow); gap: var(--s-2); }
 .focus__next .tag { background: var(--hero-tag, var(--surface)); color: var(--hero-tag-text, var(--text)); }
+.focus__meta { display: inline-flex; align-items: center; gap: var(--s-2); }
 .focus__title { font-size: var(--fs-2xl); line-height: 1.08; text-wrap: balance; }
 .focus__why { color: var(--muted); }
 .focus__list { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; }

@@ -276,7 +276,13 @@ def _match_session(db: Session, user: User, kind: str, start: dt.datetime, sport
 
 def claim_session(db: Session, user: User, kind: str, start: dt.datetime, sport: str = "") -> PlannedSession | None:
     """Match a recording to its planned session. The recording is the proof: the session is done, and a
-    "done by hand" entry for it is replaced."""
+    "done by hand" entry for it is replaced, and so is the same sport typed in for that day (activities.log)."""
+    day = clock.local(start).date()
+    for typed in db.scalars(select(Activity).where(
+            Activity.user_id == user.id, Activity.source == "manual", Activity.matched_session_id.is_(None), Activity.kind == kind,
+            Activity.start >= clock.at(day, 0), Activity.start < clock.at(day + dt.timedelta(days=1), 0))):
+        if typed.metrics.get("by_hand") and typed.metrics.get("sport", "") == sport:
+            db.delete(typed)
     session = _match_session(db, user, kind, start, sport)
     if session is not None:
         for old in db.scalars(select(Activity).where(Activity.user_id == user.id, Activity.source == "manual",

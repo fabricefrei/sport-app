@@ -7,6 +7,7 @@ import { renderExerciseVisual } from './exercise-visual.js';
 import { renderMuscleMap } from './muscle-map.js';
 import { renderPickRows } from './exercise-picker.js';
 import { openSheet } from './sheet.js';
+import { sayDone } from './hand-sheet.js';
 import { showToast } from './toast.js';
 import { busy } from './busy.js';
 import { $, fill } from '../utils/dom.js';
@@ -33,7 +34,12 @@ export async function openSwap({ exercise, session, enqueue, onSwapped }) {
     }
     close();
     onSwapped();
-    showToast(noKit ? `Noted: no ${exercise.equipment.toLowerCase()} at ${gym}. Logging ${name}.` : `Swapped to ${name} for today.`);
+    if (noKit) { showToast(`Noted: no ${exercise.equipment.toLowerCase()} at ${gym}. Logging ${name}.`); return; }
+    // For today only, or for every week of the program when it has this workout.
+    const known = row && await api.getSession(session.id).catch(() => null);
+    showToast(`Swapped to ${name} for today.`, known?.everyWeek ? { action: 'Every week', onAction: async () => {
+      try { sayDone(await api.everyWeek(session.id, exercise.id)); } catch (error) { showToast(error.message || 'Could not take it over.'); }
+    } } : {});
   };
 
   const one = $(sheet, '[data-region="one"]');

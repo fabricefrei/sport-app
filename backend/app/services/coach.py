@@ -144,6 +144,8 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
         "availability": [{"day": d, "on": bool(avail[d].get("on")),
                           **({"max_minutes": m} if (m := int(avail[d].get("minutes") or 0)) else {})}
                          for d in fmt.WEEKDAYS if d in avail],
+        "days_off": [{k: e[k] for k in ("from", "to", "allow")} for e in ((p.days_off or []) if p else [])
+                     if e["to"] >= clock.monday(today).isoformat()],
         "focus_notes": [{"kind": n.kind, "text": n.text, "since": n.since.isoformat()}
                         for n in active_focus_notes(db, user)],
         "own_activities": [{"title": a.title, "schedule": a.schedule.get("type", ""), "minutes": a.minutes,

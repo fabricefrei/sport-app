@@ -130,6 +130,48 @@ def weeks_view(db: Session, user: User) -> list[dict[str, Any]]:
     return out
 
 
+LOG_DAYS = 60  # that far back something can be logged
+# The kind and sport of what the user wrote, by the start of a word (English, German); the first hit counts.
+WORDS = (("endurance", "ski", ("ski", "cross-country", "langlauf")), ("strength", "", ("gym", "strength", "weights", "kraft")),
+         ("mobility", "", ("stretch", "yoga", "pilates", "mobility", "dehn")),
+         ("endurance", "run", ("run", "jog", "lauf")), ("endurance", "ride", ("ride", "cycl", "bik", "velo", "rad", "mountainbik")),
+         ("endurance", "swim", ("swim", "schwimm")), ("endurance", "row", ("row", "ruder")),
+         ("endurance", "walk", ("walk", "spazier")), ("endurance", "hike", ("hik", "wander")))
+
+
+def kind_of(title: str) -> tuple[str, str]:
+    """"Hike with friends" -> ("endurance", "hike"); a class or a team sport is "other"."""
+    words = title.lower().replace("/", " ").split()
+    return next(((kind, sport) for kind, sport, starts in WORDS if any(w.startswith(starts) for w in words)), ("other", ""))
+
+
+def log(db: Session, user: User, body: Any) -> dict[str, Any]:
+    """What was trained without a watch, also on a past day. An open session of that day it fits is done with it."""
+    from app.services import training  # late: it imports this module's neighbours
+
+    today = clock.today()
+    if not today - dt.timedelta(days=LOG_DAYS) <= body.date <= today:
+        raise training.Conflict(f"Pick a day of the last {LOG_DAYS} days.")
+    title = body.title.strip()
+    kind, sport = kind_of(title)
+    planned = None if kind in ("strength", "other") else next((s for s in db.scalars(select(PlannedSession).where(
+        PlannedSession.user_id == user.id, PlannedSession.date == body.date, PlannedSession.kind == kind,
+        PlannedSession.status == "planned").order_by(PlannedSession.id)) if (s.sport or "") == sport), None)
+    if planned is not None:
+        training.workout_done(db, user, planned.slug, body.minutes, body.distanceKm, None, None)
+        a = training._app_activity(db, user, planned)
+        if a is not None:
+            return {"id": a.id, "message": f"Counts as “{planned.title}” in your plan."}
+    hour, minute = map(int, (body.time or "18:00").split(":"))
+    start = min(clock.at(body.date, hour, minute), clock.now() - dt.timedelta(minutes=body.minutes))
+    a = Activity(user_id=user.id, source="manual", kind=kind, title=title, start=start, minutes=body.minutes,
+                 distance_km=body.distanceKm, metrics={"duration_s": body.minutes * 60, "by_hand": True, "sport": sport,
+                                                       "intensity": body.intensity})
+    db.add(a)
+    db.commit()
+    return {"id": a.id, "message": f"{title} saved under Activities."}
+
+
 def remove(db: Session, user: User, activity_id: int) -> None:
     """Delete one thing that was done. Its planned session is open again, unless another recording or logged sets
     still say it was done. A gym session logged in the app goes with its sets. A Garmin recording is remembered as

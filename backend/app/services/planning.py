@@ -8,6 +8,7 @@ import datetime as dt
 import difflib
 import logging
 from collections.abc import Callable
+from types import SimpleNamespace
 from typing import Any
 
 from sqlalchemy import delete, func, or_, select
@@ -159,8 +160,8 @@ def catalogue(db: Session, missing: set[str], user_id: int | None = None) -> str
 def _session_brief(s: PlannedSession) -> dict[str, Any]:
     out: dict[str, Any] = {"date": s.date.isoformat(), "kind": s.kind, "title": s.title, "minutes": s.minutes,
                            "status": s.status}
-    if s.moved_from:
-        out["planned_for"] = s.moved_from.isoformat()  # done earlier or later than planned
+    if planned_on(s) != s.date:
+        out["planned_for"] = planned_on(s).isoformat()  # moved by the user, or done earlier or later than planned
     if s.sport:
         out["sport"] = s.sport
     if s.content.get("exercises"):
@@ -398,7 +399,7 @@ def week_rules(db: Session, user: User, week_start: dt.date, rows: list[dict[str
     week, interval length, leg balance) are guidance in ai/prompts/guidelines.txt, not checks: the coach weighs
     them for this user."""
     if limits is None:
-        return []
+        limits = SimpleNamespace(day_rules=[], rest_days_per_week=None, ramp_up=False)  # the days marked off still count
     kept = [{"date": s.date, "kind": s.kind, "title": s.title, "minutes": s.minutes, "content": s.content or {}}
             for s in db.scalars(select(PlannedSession).where(
                 PlannedSession.user_id == user.id, PlannedSession.status != "moved",
@@ -431,7 +432,10 @@ def limit_problems(db: Session, user: User, week_start: dt.date, rows: list[dict
         g = _sets_by_group(db, rs)
         return sum(g.get(m, 0) for m in LEGS)
 
-    for rule in limits.day_rules:
+    named = {r.date for r in limits.day_rules}  # what the user says now goes before what they marked in the app
+    marked = [SimpleNamespace(date=d, allow=allow, why="marked as a day off in the app")
+              for d, allow in profile_svc.days_off(db, user).items() if d not in named]
+    for rule in [*limits.day_rules, *marked]:
         if rule.date not in days:
             continue
         mine = [r for r in rows if r["date"] == rule.date]
@@ -493,22 +497,40 @@ def _dose(content: dict[str, Any]) -> list[Any]:
 
 
 # ---- saving ---------------------------------------------------------------------------------------
+# What the user did by hand (services/by_hand.py) is marked in a session's content: `planned_on` is the day the program
+# has the workout on when it stands on another one, `extra` a workout trained on top of the plan.
+def planned_on(s: PlannedSession) -> dt.date:
+    """The day of the plan this session stands for."""
+    day = (s.content or {}).get("planned_on")
+    return dt.date.fromisoformat(day) if day else s.moved_from or s.date
+
+
+def _by_hand(s: PlannedSession, edited: bool) -> bool:
+    c = s.content or {}
+    return bool(c.get("planned_on") or c.get("extra") or (edited and c.get("edited")))
+
+
 def _named(s: PlannedSession, r: dict[str, Any]) -> bool:
     return s.kind == r["kind"] and s.title.strip().lower() == str(r["title"]).strip().lower()
 
 
-def without_kept(rows: list[dict[str, Any]], kept: list[PlannedSession], refill: bool = False) -> list[dict[str, Any]]:
+def without_kept(rows: list[dict[str, Any]], kept: list[PlannedSession], refill: bool = False,
+                 since: dt.date | None = None) -> list[dict[str, Any]]:
     """The rows still to add: a session that stays (done, skipped, moved or started) already covers the same row
     on its day, one for one. Without this a day refilled after its stretch was ticked off got that stretch again.
 
     With `refill` the rows are a day's plan put there again (from the program, or by Undo), not a new wish: then a
     session done on another day covers the day it was planned for, and one under another title (the plan was changed
-    since) covers a row of its kind."""
-    left, out = list(kept), list(rows)
+    since) covers a row of its kind. One moved by hand covers its workout wherever the plan has it now
+    (`since`: the first day being filled; what was planned before it covers nothing there)."""
+    left, out = [s for s in kept if not (refill and (s.content or {}).get("extra"))], list(rows)
     fits = [lambda s, r: s.date == r["date"] and _named(s, r)]
     if refill:
-        fits = [lambda s, r: (s.moved_from or s.date) == r["date"] and _named(s, r),
-                lambda s, r: (s.moved_from or s.date) == r["date"] and s.kind == r["kind"]]
+        def day(r: dict[str, Any]) -> str:  # a row from a snapshot can be one moved by hand itself
+            return r["content"].get("planned_on") or r["date"].isoformat()
+        fits = [lambda s, r: planned_on(s).isoformat() == day(r) and _named(s, r),
+                lambda s, r: since is not None and "planned_on" in (s.content or {}) and planned_on(s) >= since and _named(s, r),
+                lambda s, r: planned_on(s).isoformat() == day(r) and s.kind == r["kind"]]
     for fit in fits:
         rest = []
         for r in out:
@@ -521,13 +543,15 @@ def without_kept(rows: list[dict[str, Any]], kept: list[PlannedSession], refill:
     return out
 
 
-def _clear_days(db: Session, user: User, days: list[dt.date]) -> list[PlannedSession]:
-    """Take the sessions not yet started off these days. Returns the ones that stay, those planned for one of the
-    days and done on another included."""
+def _clear_days(db: Session, user: User, days: list[dt.date], keep: Callable[[PlannedSession], bool] = lambda s: False
+                ) -> list[PlannedSession]:
+    """Take the sessions not yet started off these days, except those to `keep`. Returns the ones that stay, those
+    planned for one of the days and standing on another included."""
     kept = []
     for s in db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id, or_(
-            PlannedSession.date.in_(days), PlannedSession.moved_from.in_(days)))):
-        if s.status != "planned" or _started(db, s):
+            PlannedSession.date.in_(days), PlannedSession.moved_from.in_(days),
+            PlannedSession.content["planned_on"].astext.in_([d.isoformat() for d in days])))):
+        if s.status != "planned" or _started(db, s) or keep(s):
             kept.append(s)
         elif s.date in days:
             db.delete(s)
@@ -535,16 +559,46 @@ def _clear_days(db: Session, user: User, days: list[dt.date]) -> list[PlannedSes
     return kept
 
 
+def _still_planned(db: Session, kept: list[PlannedSession], rows: list[dict[str, Any]], days: list[dt.date]
+                   ) -> list[PlannedSession]:
+    """Of the sessions that stay: not one changed by hand whose workout the plan has dropped."""
+    def dropped(s: PlannedSession) -> bool:
+        return (s.status == "planned" and _by_hand(s, True) and not (s.content or {}).get("extra")
+                and planned_on(s) in days and not _started(db, s)
+                and _row_for(s, rows) is None)
+    return [s for s in kept if not dropped(s)]
+
+
+def _row_for(s: PlannedSession, rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    day = [r for r in rows if r["date"] == planned_on(s) and r["kind"] == s.kind]
+    return next((r for r in [*day, *rows] if _named(s, r)), day[0] if day else None)
+
+
 def save_plan(db: Session, user: User, args: Any, rows: list[dict[str, Any]], today: dt.date,
-              refill: bool = False) -> dict[str, Any]:
+              refill: bool = False, keep_edited: bool = False) -> dict[str, Any]:
     """Replace the not-yet-started sessions on the listed days with the checked ones. `refill`: the rows come from
-    the program (`without_kept`), without the workouts the user deleted from this week. A plan for one week says nothing about the goal, so the profile stays as it is."""
+    the program (`without_kept`), without the workouts the user deleted from this week, and what the user moved or added
+    by hand stays (`keep_edited`: also a session they edited). A plan for one week says nothing about the goal, so the
+    profile stays as it is."""
     now = clock.now()
-    kept = _clear_days(db, user, [d.date for d in args.days if d.date >= today])
+    days = [d.date for d in args.days if d.date >= today]
+    kept = _clear_days(db, user, days, (lambda s: _by_hand(s, keep_edited)) if refill else (lambda s: False))
+    if refill:
+        stays = _still_planned(db, kept, rows, days)
+        for s in kept:
+            if s not in stays:
+                db.delete(s)
+        kept = stays
+        for s in kept:  # moved by hand: it keeps its day and takes what the plan has for it now
+            if "planned_on" in (s.content or {}) and s.status == "planned" and not (keep_edited and s.content.get("edited")) \
+                    and not _started(db, s) and (r := _row_for(s, rows)):
+                s.title, s.minutes, s.summary, s.gym_id = r["title"], r["minutes"], r["summary"], r["gym_id"]
+                s.content = {**r["content"], "planned_on": s.content["planned_on"]}
+        db.flush()
     week = db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == args.week_start))
     if refill:
         rows = delete_planned.without_deleted(rows, week)
-    rows = without_kept(rows, kept, refill)
+    rows = without_kept(rows, kept, refill, days[0] if days else None)
     if week is None:
         week = PlanWeek(user_id=user.id, week_start=args.week_start)
         db.add(week)

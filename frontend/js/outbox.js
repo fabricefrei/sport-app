@@ -111,10 +111,10 @@ const KINDS = {
   },
   // { session, exercise, name, missing, row: the library's entry, or undefined for one typed by name }
   swap: { send: (x, signal) => api.swapExercise(x.session, { exercise: x.exercise, name: x.name, missing: x.missing }, signal), here: swapHere },
-  // { session, exercises: as the screen has them }
+  // { session, exercises: as the screen has them, minutes: how long it takes now, or undefined }
   edit: {
     merge: true,
-    send: async (x, signal) => { await stillAsKnown(x, `/sessions/${encodeURIComponent(x.session)}`, 'exercises'); return api.editSession(x.session, planBody(x.exercises), signal); },
+    send: async (x, signal) => { await stillAsKnown(x, `/sessions/${encodeURIComponent(x.session)}`, 'exercises'); return api.editSession(x.session, planBody(x.exercises), x.minutes, signal); },
     here: editHere,
   },
   // { session, steps }
@@ -161,7 +161,7 @@ function keep(item) {
     // something of this session came in between.
     const last = items().filter(([, x]) => x.session === item.session).at(-1);
     if (last && last[1].kind === item.kind) {
-      write({ ...read(), [last[0]]: { ...item, base: last[1].base, stamp: last[1].stamp } });
+      write({ ...read(), [last[0]]: { ...item, minutes: item.minutes ?? last[1].minutes, base: last[1].base, stamp: last[1].stamp } });
       return;
     }
   }
@@ -246,22 +246,27 @@ async function swapHere({ session, exercise, name, row }) {
   return {};
 }
 
-async function editHere({ session, exercises }) {
+async function editHere({ session, exercises, minutes }) {
   let base;
   const answer = await changeCopy(`/sessions/${encodeURIComponent(session)}`, (s) => {
     base = planOf(s.exercises);
-    return { ...s, exercises: exercises.map((x) => (x.seconds ? { ...x, hold: `${x.sets} × ${x.seconds} s` } : x)) };
+    return { ...s, minutes: minutes ?? s.minutes, exercises: exercises.map((x) => (x.seconds ? { ...x, hold: `${x.sets} × ${x.seconds} s` } : x)) };
   });
   if (!answer) throw new ApiError(0, 'No connection. Try again when you are back online.');
+  if (minutes) await minutesInWeek(session, minutes);
   return { answer, base, title: answer.title };
 }
+
+const minutesInWeek = (session, minutes) => changeWeeks((days) => {
+  days.forEach((day) => { day.sessions = day.sessions.map((s) => (s.id === session ? { ...s, minutes } : s)); });
+});
 
 async function stepsHere({ session, steps }) {
   let base;
   const minutes = steps.reduce((sum, s) => sum + s.minutes, 0);
   const answer = await changeCopy(`/workouts/${encodeURIComponent(session)}`, (w) => { base = planOf(w.steps); return { ...w, steps, minutes }; });
   if (!answer) throw new ApiError(0, 'No connection. Try again when you are back online.');
-  await changeWeeks((days) => { days.forEach((day) => { day.sessions = day.sessions.map((s) => (s.id === session ? { ...s, minutes } : s)); }); });
+  await minutesInWeek(session, minutes);
   return { answer, base, title: answer.title };
 }
 

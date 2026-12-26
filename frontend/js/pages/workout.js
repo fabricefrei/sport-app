@@ -1,11 +1,15 @@
 import { api } from '../api.js';
 import { change, takeBackDone } from '../outbox.js';
+import { isoDay } from '../phone-copy.js';
 import { busy } from '../components/busy.js';
 import { offerDelete } from '../components/delete-activity.js';
-import { offerDeletePlanned } from '../components/delete-planned.js';
+import { leavePage, offerDeletePlanned } from '../components/delete-planned.js';
+import { offerEveryWeek } from '../components/hand-sheet.js';
+import { openLessTime } from '../components/less-time.js';
 import { renderShare, shareInfo } from '../components/share-workout.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
+import { menuButton } from '../components/workout-menu.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { numberBetween } from '../utils/number.js';
 import { formatDuration } from '../utils/format.js';
@@ -79,9 +83,13 @@ export async function init(root, params) {
     setupEdit(root, w, refresh);
     offerDeletePlanned(root, w);
     $(root, '[data-region="planned-actions"]').hidden = false;
-    // Changes go through the coach: the message is prepared there and sent when you tap Send.
+    offerEveryWeek(root, w.id, w.everyWeek);
+    const item = { ...w, kind: 'endurance', detail: 'workout' };
+    menuButton($(root, '[data-action="menu"]'), item, w.date, { leave: leavePage(root) });
+    $(root, '[data-action="short"]').hidden = w.date < isoDay(new Date());
+    $(root, '[data-action="short"]').addEventListener('click', () => openLessTime(item));
+    // This one goes through the coach: the message is prepared there and sent when you tap Send.
     const ask = (text) => { location.hash = `#/coach/ask/${encodeURIComponent(text)}`; };
-    $(root, '[data-action="short"]').addEventListener('click', () => ask(`I have less time for “${w.title}” on ${w.day}: only `));
     const indoor = $(root, '[data-action="indoor"]');
     indoor.hidden = w.sport !== 'Ride';
     indoor.addEventListener('click', () => ask(`I will do “${w.title}” indoors on the trainer. Please adapt it.`));

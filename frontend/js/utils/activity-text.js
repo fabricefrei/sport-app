@@ -1,5 +1,6 @@
 // Reads one line such as "Yoga on Fridays 18:00, 60 min, easy" into a fixed activity, with plain rules and no AI.
-// English and German day and time words. What is missing stays null, and the sheet asks for it.
+// English and German day and time words. For what is done already (components/log-activity.js) it also reads
+// "yesterday" (`ago`: days back) and a distance. What is missing stays null, and the sheet asks for it.
 const DAYS = [
   ['Mon', /\bmon(?:day)?(s)?\b|\bmontag(s)?\b/], ['Tue', /\btue(?:s|sday)?(s)?\b|\bdienstag(s)?\b/],
   ['Wed', /\bwed(?:nesday)?(s)?\b|\bmittwoch(s)?\b/], ['Thu', /\bthu(?:r|rs|rsday)?(s)?\b|\bdonnerstag(s)?\b/],
@@ -18,6 +19,8 @@ const RANGE = /\b(\d{1,2})(?:[:.](\d\d))?\s*(?:-|–|to|bis)\s*(\d{1,2})[:.](\d\
 const CLOCK = /\b(\d{1,2})[:.](\d\d)\b(?:\s*(am|pm|uhr)\b)?|\b(\d{1,2})\s*(am|pm|uhr)\b|\b(?:at|um|ab)\s+(\d{1,2})\b(?!\s*(?:min|h\b|std|hour|stund|[.,]\d))/;
 const HOURS = /\b(\d{1,2}(?:[.,]\d+)?)\s*(?:h(?=\d)|(?:h|hours?|hrs?|std|stunden?)\b)\.?(?:\s*(\d{1,2})\s*(?:min\w*|m)?\b)?/;
 const MINUTES = /\b(\d{1,3})\s*(?:min(?:utes?|uten)?|')(?!\w)\.?/;
+const AGO = [[2, /\b(?:the day before yesterday|vorgestern)\b/], [1, /\b(?:yesterday|gestern)\b/], [0, /\b(?:today|heute)\b/]];
+const DISTANCE = /\b(\d{1,3}(?:[.,]\d+)?)\s*(?:km|kilomet(?:er|re)s?)\b\.?/;
 const FILLER = /\b(?:on|at|for|about|and|in the|the|a|an|my|i|do|go|have|this|next|from|am|um|ab|und|für|etwa|ca|ich|im|der|die|das|diesen|nächsten|evening|morning|abends?|morgens?)\b/g;
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -29,6 +32,8 @@ export function readActivity(text) {
     if (hit) rest = rest.replace(hit[0], ' , ');
     return hit;
   };
+  const ago = AGO.find(([, pattern]) => take(pattern))?.[0] ?? null; // days back, for something already done
+  const km = take(DISTANCE);
   const daily = Boolean(take(DAILY));
   const short = SHORT.filter(([, pattern]) => take(pattern)).map(([day]) => day); // before the times, which they need
   let time = null;
@@ -61,5 +66,5 @@ export function readActivity(text) {
   const words = rest.replace(FILLER, ' ').replace(/[^\p{L}\p{N}\s&/-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
   const title = /\p{L}{2}/u.test(words) ? words[0].toUpperCase() + words.slice(1) : null;
   if (minutes !== null && (minutes < 5 || minutes > 1440)) minutes = null;
-  return { title, days, weekly: weekly || days.length > 1, time, minutes, intensity };
+  return { title, days, weekly: weekly || days.length > 1, time, minutes, intensity, ago, distanceKm: km ? Number(km[1].replace(',', '.')) : null };
 }

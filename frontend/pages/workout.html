@@ -8,6 +8,9 @@
       <h1 data-field="title"></h1>
       <p class="card__meta" data-field="meta"></p>
     </div>
+    <button class="btn btn--icon" type="button" data-action="menu" aria-label="Change this workout" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg>
+    </button>
   </header>
 
   <section class="card">
@@ -90,9 +93,10 @@
     </details>
   </section>
 
-  <div class="row" data-region="planned-actions" data-ai hidden>
+  <div class="row" data-region="planned-actions" hidden>
     <button class="btn btn--small" type="button" data-action="short">Less time</button>
-    <button class="btn btn--small" type="button" data-action="indoor">Indoors</button>
+    <button class="btn btn--small" type="button" data-action="indoor" data-ai>Indoors</button>
+    <button class="btn btn--small" type="button" data-action="every-week" hidden>Use every week</button>
   </div>
   <div data-region="by-hand" hidden>
     <button class="btn btn--small" type="button" data-action="undo-done">Not done after all</button>

@@ -214,7 +214,7 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
     args = week_args(p.data, clock.monday(days[0]), week_number(p, days[0]))
     lib = {e.slug: e for e in db.scalars(select(Exercise))}
     first_week = week_number(p, days[0]) == 1 and p.data.get("ramp_up")
-    rules = {dt.date.fromisoformat(r["date"]): r["allow"] for r in p.data.get("exceptions", [])}
+    rules = profile_svc.days_off(db, user) | {dt.date.fromisoformat(r["date"]): r["allow"] for r in p.data.get("exceptions", [])}
     week_start = clock.monday(days[0])
     # A week with exceptions is worked out whole, so filling it again on a later day finds the same places; the days
     # before the program was made take nothing.
@@ -290,9 +290,10 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
     return [r for r in out if r["date"] in days]
 
 
-def fill_week(db: Session, user: User, p: Program, week_start: dt.date, today: dt.date | None = None) -> dict[str, Any]:
-    """Plan the days of that week from today on from the program, replacing sessions not yet started there.
-    No AI call. Returns {"saved", "sessions", "week_start"} like a weekly plan."""
+def fill_week(db: Session, user: User, p: Program, week_start: dt.date, today: dt.date | None = None,
+              keep_edited: bool = False) -> dict[str, Any]:
+    """Plan the days of that week from today on from the program, replacing sessions not yet started there (what the
+    user moved or added by hand stays; with `keep_edited` also what they changed in a session). No AI call. Returns {"saved", "sessions", "week_start"} like a weekly plan."""
     from app.services import planning
 
     today = today or clock.today()
@@ -305,7 +306,7 @@ def fill_week(db: Session, user: User, p: Program, week_start: dt.date, today: d
     args = SimpleNamespace(week_start=week_start, days=[SimpleNamespace(date=d) for d in days],
                            split=p.data.get("split", "")[:64], split_reason=f"{p.name}, {label.lower()}. "
                            + p.data.get("split_reason", ""), understood=None, focus_groups=None)
-    return planning.save_plan(db, user, args, rows, today, refill=True)
+    return planning.save_plan(db, user, args, rows, today, refill=True, keep_edited=keep_edited)
 
 
 # ---- weeks changed for once ------------------------------------------------------------------------------
@@ -377,7 +378,7 @@ def weeks_to_fill(db: Session, user: User, p: Program, today: dt.date) -> list[d
     return sorted(set(block_weeks(p, today)) | after)
 
 
-def fill_block(db: Session, user: User, p: Program, today: dt.date | None = None) -> list[str]:
+def fill_block(db: Session, user: User, p: Program, today: dt.date | None = None, keep_edited: bool = False) -> list[str]:
     """Plan every remaining week of the program up front (no AI), so nobody thinks a week still needs planning.
     Weeks already planned after its end (from an older program) are refilled too: the program repeats there.
     Weights in later weeks follow the coach's targets and the logs as they come in (`refresh_weights`)."""
@@ -386,7 +387,7 @@ def fill_block(db: Session, user: User, p: Program, today: dt.date | None = None
     for week_start in weeks_to_fill(db, user, p, today):
         if week_start in agreed:
             continue
-        fill_week(db, user, p, week_start, today)
+        fill_week(db, user, p, week_start, today, keep_edited)
         out.append(week_start.isoformat())
     return out
 
@@ -778,6 +779,52 @@ def draft_view(db: Session, user: User) -> dict[str, Any]:
 CHANGED_WEEK = "You changed the week. Before: "
 
 
+def split_text(workouts: list[dict[str, Any]]) -> str:
+    kinds = [w["kind"] for w in workouts]
+    return ", ".join(f"{kinds.count(k)} {KIND_WORDS[k]}" for k in ("strength", "endurance", "mobility") if k in kinds)
+
+
+# ---- one workout of the running program changed by hand (services/by_hand.py) -----------------------------
+def find_workout(workouts: list[dict[str, Any]], day: dt.date, kind: str, title: str) -> dict[str, Any] | None:
+    """The program's workout a planned session came from: by day and title; a title can differ (an easy version in the
+    first week), and a day (a week with days off)."""
+    same = [w for w in workouts if w["kind"] == kind]
+    on_day = [w for w in same if w["day"] == DAYS[day.weekday()]]
+    named = [w for w in same if w["title"].strip().lower() == title.strip().lower()]
+    return next((w for w in on_day if w in named), None) or (on_day[0] if len(on_day) == 1 else None) or (
+        named[0] if len(named) == 1 else None)
+
+
+def move_workout(data: dict[str, Any], day: dt.date, kind: str, title: str, to: str | None) -> bool:
+    """That workout on another weekday (None: left out) in every week, the later stages included. Changes `data`."""
+    moved = False
+    for holder in (data, *(data.get("stages") or [])):
+        w = find_workout(holder["workouts"], day, kind, title)
+        if w is None:
+            continue
+        moved = True
+        holder["workouts"] = [x for x in holder["workouts"] if x is not w] + ([w | {"day": to}] if to else [])
+    return moved
+
+
+def change(db: Session, user: User, p: Program, data: dict[str, Any], today: dt.date) -> None:
+    """Store the changed program and plan its weeks again, except what the user changed in single weeks. The program
+    stays the same one: its start, weeks and goals do not move."""
+    for n in change_weeks(data):
+        workouts = week_workouts(data, n)
+        if not workouts:
+            raise ToolRejected("The program needs at least one workout.")
+        for name in DAYS:
+            if sum(w["day"] == name for w in workouts) > 3:
+                raise ToolRejected(f"{fmt.WEEKDAYS_LONG[DAYS.index(name)]} already has three workouts.")
+    if sorted(w["kind"] for w in data["workouts"]) != sorted(w["kind"] for w in p.data["workouts"]):
+        data["split"] = split_text(data["workouts"])[:60]
+        data["split_reason"] = (CHANGED_WEEK + data.get("split_reason", "").removeprefix(CHANGED_WEEK))[:400]
+    p.data = data
+    db.commit()
+    fill_block(db, user, p, today, keep_edited=True)
+
+
 def _old_workout(w: dict[str, Any], old: list[dict[str, Any]]) -> dict[str, Any] | None:
     """The workout of the program before that `w` came from: same kind, with the same title or on the same day."""
     same = [o for o in old if o["kind"] == w["kind"]]
@@ -889,7 +936,7 @@ def save_own(db: Session, user: User, body: Any, today: dt.date | None = None) -
     before = week_workouts(was, now)
     _keep_texts(workouts, before)
     kinds = sorted(w["kind"] for w in workouts)
-    split = ", ".join(f"{kinds.count(k)} {KIND_WORDS[k]}" for k in ("strength", "endurance", "mobility") if k in kinds)
+    split = split_text(workouts)
     reason = was.get("split_reason") or "Set up by you."
     if was and kinds == sorted(w["kind"] for w in before):
         split = was.get("split") or split
