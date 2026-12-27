@@ -425,9 +425,9 @@ async function shareSwitch(sheet) {
   const showList = (workouts) => renderList(list, 'tpl-share-workout', workouts, (el, w) => {
     fill(el, { meta: [w.day, w.kcal ? `${w.kcal} kcal` : '', w.note].filter(Boolean).join(' · ') });
     const chip = $(el, '.chip');
-    const chosen = w.state === 'on' || w.state === 'waiting';
-    chip.hidden = w.state === 'recorded'; // counted there already: nothing to choose
-    chip.textContent = w.state === 'on' ? 'Shared' : 'Share';
+    const chosen = w.state === 'on';
+    chip.hidden = !['on', 'off'].includes(w.state); // counted there already, or too short: nothing to choose
+    chip.textContent = chosen ? 'Shared' : 'Share';
     chip.classList.toggle('is-selected', chosen);
     chip.setAttribute('aria-checked', String(chosen));
     chip.setAttribute('aria-label', `Share ${w.title}, ${w.day}`);
@@ -474,7 +474,8 @@ async function shareSwitch(sheet) {
       return;
     }
     try {
-      if (!await startExport()) { say(REFUSED); return; }
+      // Refused twice, Android does not ask again: only its own page can allow it then.
+      if (!await startExport()) { say(REFUSED); $(sheet, '[data-action="health-settings"]').hidden = false; return; }
     } catch (error) { say(error.message); return; }
     show(true);
     await share();

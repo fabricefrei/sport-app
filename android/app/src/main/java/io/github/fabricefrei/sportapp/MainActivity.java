@@ -407,7 +407,7 @@ public class MainActivity extends Activity {
                         ? new Intent[] {
                                 new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
                                         .putExtra(Intent.EXTRA_PACKAGE_NAME, getPackageName()),
-                                new Intent(HealthConnectManager.ACTION_HEALTH_HOME_SETTINGS),
+                                new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"),
                         }
                         : new Intent[] { new Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS").setPackage(HEALTH_APP) };
                 for (Intent page : pages) {

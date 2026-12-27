@@ -3,7 +3,7 @@ import datetime as dt
 
 import pytest
 
-from app.models import Activity, Integration, Metric, PlannedSession, SessionResult, SetLog, User
+from app.models import Activity, Metric, PlannedSession, SessionResult, SetLog, User
 from app.services import clock, garmin_sync, health_export
 from tests.test_garmin import START, FakeGarmin, garmin, item, user  # noqa: F401
 
@@ -174,37 +174,40 @@ def test_ticked_off_after_the_import_on_another_session(client, user, garmin):  
     assert items(client) == [] and workouts(client)[0]["state"] == "recorded"
 
 
-def test_a_fresh_session_waits_for_the_watch(client, user):  # noqa: F811
-    """Also when the user switched it on: the recording may still be on its way."""
-    weigh(user)
-    aid, _ = done(user, start=clock.now() - dt.timedelta(minutes=70), saved=clock.now())
-    choose(client, aid, True)
-    assert items(client) == [] and workouts(client)[0]["state"] == "waiting"
-    choose(client, aid, False)
-    assert items(client) == [] and workouts(client)[0]["state"] == "off"
-
-
-def test_one_ticked_off_by_hand_waits_a_day_from_the_tick(client, user):  # noqa: F811
-    weigh(user)
-    aid, _ = done(user, "endurance", "run", by_hand=True, saved=clock.now() - dt.timedelta(hours=20))
-    choose(client, aid, True)
-    assert items(client) == [] and workouts(client)[0]["state"] == "waiting"
-
-
-def test_with_garmin_it_waits_for_an_import_after_the_workout(client, user, monkeypatch):  # noqa: F811
-    from app.db import SessionLocal
+def test_a_finished_session_goes_out_at_once(client, user, monkeypatch):  # noqa: F811
+    """Also with Garmin connected and no import since (the owner, 2026-12-27: write at once, take it back later)."""
     from app.services import integrations
     monkeypatch.setattr(integrations, "garmin_connected", lambda u: True)
     weigh(user)
-    done(user)
-    share_all(client)
-    assert workouts(client)[0]["state"] == "waiting"
-    add(Integration(user_id=user, kind="garmin", status="error", detail="", data={"last_sync": T0.isoformat()}))
-    assert workouts(client)[0]["state"] == "waiting"
-    with SessionLocal() as db:
-        db.query(Integration).filter_by(user_id=user).one().data = {"last_sync": clock.now().isoformat()}
-        db.commit()
+    always(client)
+    done(user, start=clock.now() - dt.timedelta(minutes=61), saved=clock.now() + dt.timedelta(seconds=1))
+    assert len(items(client)) == 1 and workouts(client)[0]["state"] == "on"
+
+
+def test_one_ticked_off_by_hand_goes_out_at_once(client, user):  # noqa: F811
+    weigh(user)
+    aid, _ = done(user, "endurance", "run", by_hand=True, saved=clock.now())
+    choose(client, aid, True)
     assert len(items(client)) == 1
+
+
+def test_the_list_says_why_one_is_not_shared(client, user):  # noqa: F811
+    weigh(user)
+    aid, _ = done(user)
+    assert [(w["state"], w["note"]) for w in workouts(client)] == [("off", "Not shared, you were not asked yet")]
+    always(client)
+    assert workouts(client)[0]["note"] == "Not shared, done before you chose Always"
+    choose(client, aid, False)
+    assert workouts(client)[0]["note"] == "Not shared"
+
+
+def test_a_very_short_one_is_listed_with_the_reason(client, user):  # noqa: F811
+    """Two minutes to try it out: too few calories, but the app says so."""
+    weigh(user)
+    aid, _ = done(user, minutes=2)
+    choose(client, aid, True)
+    assert items(client) == []
+    assert [(w["state"], w["note"]) for w in workouts(client)] == [("small", "Not shared, under 10 kcal")]
 
 
 def test_a_recording_deleted_here_still_counts_as_recorded(client, user, garmin):  # noqa: F811
@@ -270,11 +273,11 @@ def test_by_hand_keeps_what_went_out_and_leaves_the_rest_to_the_user(client, use
     assert client.put(f"{URL}/rules", json={"kind": "chess", "rule": "always"}).status_code == 404
 
 
-def test_always_never_gives_out_what_the_watch_recorded(client, user, garmin):  # noqa: F811
-    """Ticked off first, imported later, with the rule on: waiting until the recording is in, then left out for good."""
+def test_always_takes_back_what_the_watch_recorded(client, user, garmin):  # noqa: F811
+    """Ticked off first, imported later, with the rule on: given out until the recording is in, then left out for good."""
     weigh(user)
     always(client, "run")
     done(user, "endurance", "run", start=T0 + dt.timedelta(hours=3), minutes=40, by_hand=True, saved=clock.now() + dt.timedelta(seconds=1))
-    assert items(client) == [] and workouts(client)[0]["state"] == "waiting"
+    assert len(items(client)) == 1
     import_run(user)
     assert items(client) == [] and workouts(client) == []

@@ -17,7 +17,7 @@ const APPS = {
 };
 let running = null;
 let lastRun = 0;
-let leftOut = {}; // what the phone left out the last time: { name: package of the app that has it }
+let phone = null; // the phone's last answer: { written, leftOut: { name: package of the app that has it }, counted, later }
 
 export const REFUSED = 'Sport may not write yet. Allow all it asks for: "Exercise" and "Active calories burned".';
 
@@ -42,13 +42,21 @@ export async function startExport() {
 // What was written stays: the workouts did happen.
 export const stopExport = () => localStorage.removeItem(OWNER);
 
-// What the phone found in another app counts as recorded, too.
-export const asOnPhone = (workouts) => workouts.map((w) => (w.name in leftOut
-  ? { ...w, state: 'recorded', note: `Already in ${APPS[leftOut[w.name]] ?? 'another app'}` } : w));
+// What the phone found in another app counts as recorded, too. Every workout says what became of it.
+export const asOnPhone = (workouts) => workouts.map((w) => {
+  if (!phone || w.state !== 'on') return w;
+  const { written, leftOut, counted = [], later = [] } = phone; // `written`, `counted`, `later` came after app 1.0.43
+  if (w.name in leftOut) {
+    const app = APPS[leftOut[w.name]] ?? 'Another app';
+    return { ...w, state: 'recorded', note: counted.includes(w.name) ? `${app} counts these calories already` : `Already in ${app}` };
+  }
+  if (later.includes(w.name)) return { ...w, note: 'Not written yet, the clock of this phone is behind' };
+  return !written || written.includes(w.name) ? { ...w, note: 'In Health Connect' } : w;
+});
 
 // { needsWeight, shared, kcal, workouts, rules } as GET /api/integrations/health/export has them; null when this phone
-// does not share. `state` of a workout: on, off, waiting (for the watch's recording) or recorded (a device or another
-// app has it).
+// does not share. `state` of a workout: on, off, small (too few calories) or recorded (a device or another app has it);
+// `note` says why one is not there.
 export async function exportWorkouts({ fresh = false } = {}) {
   if (fresh) await running?.catch(() => {}); // the one under way does not know the user's last tap
   running ??= run().finally(() => { running = null; });
@@ -58,12 +66,12 @@ export async function exportWorkouts({ fresh = false } = {}) {
 async function run() {
   if (!await exportsHere()) return null;
   lastRun = Date.now();
-  if (!await askPhone('healthExportGranted')) throw new Error('Sport may not write to Health Connect any more. Tap On again.');
+  if (!await askPhone('healthExportGranted')) throw new Error('Sport may not write to Health Connect any more. Tap On in Settings › Connections › Health Connect.');
   await syncHealth().catch(() => {}); // a recording that is new on the phone takes the place of what was ticked off
   const { workouts, rules, needsWeight, ...list } = await api.getHealthExport();
   if (needsWeight) return { needsWeight, workouts, rules };
   const answer = await askPhone('healthExport', JSON.stringify(list));
-  leftOut = answer.leftOut;
+  phone = answer;
   return { needsWeight, shared: answer.shared, kcal: answer.kcal, workouts: asOnPhone(workouts), rules };
 }
 

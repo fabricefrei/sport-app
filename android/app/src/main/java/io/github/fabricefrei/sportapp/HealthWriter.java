@@ -57,6 +57,8 @@ final class HealthWriter {
     /** A record this long that holds the whole workout is the running sum of a watch or a pedometer: it counted the
      * workout too, and how much of it nobody can tell. */
     private static final Duration DAY_SUM = Duration.ofHours(3);
+    /** A workout goes out right after its finish: the server's clock may be a little ahead of the phone's. */
+    private static final Duration CLOCKS_DIFFER = Duration.ofMinutes(10);
 
     private final Context context;
     private final HealthConnectClient client;
@@ -73,7 +75,8 @@ final class HealthWriter {
     }
 
     /** `wanted` is the server's answer: { since, items: [{ id, type, title, start, end, kcal, byHand }] }.
-     * Returns { shared, kcal, leftOut: { id: the package that has it already } }. */
+     * Returns { shared, kcal, written: [ids], leftOut: { id: the package that has it already }, counted: [ids of leftOut
+     * whose calories that app counts, without a recording of the workout], later: [ids the phone's clock is behind] }. */
     JSONObject write(String wanted) throws Exception {
         JSONObject list = new JSONObject(wanted);
         JSONArray items = list.getJSONArray("items");
@@ -88,12 +91,18 @@ final class HealthWriter {
         List<Record> records = new ArrayList<>();
         int kcal = 0;
         JSONObject leftOut = new JSONObject();
+        JSONArray calories = new JSONArray();
+        JSONArray later = new JSONArray();
         for (int i = 0; i < items.length(); i++) {
             JSONObject item = items.getJSONObject(i);
             Instant start = time(item.getString("start"));
             Instant end = time(item.getString("end"));
-            if (end.isAfter(now)) continue; // the phone's clock is behind the server's: next time
             String id = item.getString("id");
+            if (end.isAfter(now) && end.isBefore(now.plus(CLOCKS_DIFFER))) end = now; // just finished
+            if (end.isAfter(now) || !start.isBefore(end)) { // next time
+                later.put(id);
+                continue;
+            }
             ExerciseSessionRecord same = sameWorkout(recorded, start, end, item.getInt("type"),
                     item.getBoolean("byHand"));
             if (same != null) {
@@ -111,6 +120,7 @@ final class HealthWriter {
             long rest = Math.round(item.getInt("kcal") - most);
             if (rest < MIN_KCAL) {
                 leftOut.put(id, by);
+                calories.put(id);
                 continue;
             }
             item.put("kcal", rest);
@@ -130,7 +140,8 @@ final class HealthWriter {
         SharedPreferences.Editor edit = written.edit().clear();
         for (Map.Entry<String, JSONObject> item : keep.entrySet()) edit.putString(item.getKey(), item.getValue().toString());
         edit.apply();
-        return new JSONObject().put("shared", keep.size()).put("kcal", kcal).put("leftOut", leftOut);
+        return new JSONObject().put("shared", keep.size()).put("kcal", kcal).put("leftOut", leftOut)
+                .put("written", new JSONArray(keep.keySet())).put("counted", calories).put("later", later);
     }
 
     private static Metadata about(JSONObject item, Instant now) throws JSONException {
