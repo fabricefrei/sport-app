@@ -2,26 +2,24 @@ package io.github.fabricefrei.sportapp;
 
 import android.annotation.TargetApi;
 import android.content.Context;
-import android.content.pm.PackageManager;
-import android.health.connect.AggregateRecordsRequest;
-import android.health.connect.AggregateRecordsResponse;
-import android.health.connect.HealthConnectException;
-import android.health.connect.HealthConnectManager;
-import android.health.connect.HealthPermissions;
-import android.health.connect.ReadRecordsRequestUsingFilters;
-import android.health.connect.ReadRecordsResponse;
-import android.health.connect.TimeInstantRangeFilter;
-import android.health.connect.datatypes.AggregationType;
-import android.health.connect.datatypes.DataOrigin;
-import android.health.connect.datatypes.DistanceRecord;
-import android.health.connect.datatypes.ElevationGainedRecord;
-import android.health.connect.datatypes.ExerciseSessionRecord;
-import android.health.connect.datatypes.HeartRateRecord;
-import android.health.connect.datatypes.PowerRecord;
-import android.health.connect.datatypes.Record;
-import android.health.connect.datatypes.SpeedRecord;
-import android.health.connect.datatypes.units.Length;
-import android.os.OutcomeReceiver;
+import android.os.Build;
+
+import androidx.health.connect.client.HealthConnectClient;
+import androidx.health.connect.client.aggregate.AggregateMetric;
+import androidx.health.connect.client.aggregate.AggregationResult;
+import androidx.health.connect.client.records.DistanceRecord;
+import androidx.health.connect.client.records.ElevationGainedRecord;
+import androidx.health.connect.client.records.ExerciseSessionRecord;
+import androidx.health.connect.client.records.HeartRateRecord;
+import androidx.health.connect.client.records.PowerRecord;
+import androidx.health.connect.client.records.Record;
+import androidx.health.connect.client.records.SpeedRecord;
+import androidx.health.connect.client.records.metadata.DataOrigin;
+import androidx.health.connect.client.request.AggregateRequest;
+import androidx.health.connect.client.request.ReadRecordsRequest;
+import androidx.health.connect.client.response.ReadRecordsResponse;
+import androidx.health.connect.client.time.TimeRangeFilter;
+import androidx.health.connect.client.units.Length;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -30,56 +28,75 @@ import org.json.JSONObject;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
+import java.util.Set;
+
+import kotlin.coroutines.Continuation;
+import kotlin.coroutines.EmptyCoroutineContext;
+import kotlin.jvm.JvmClassMappingKt;
+import kotlinx.coroutines.BuildersKt;
+import kotlinx.coroutines.TimeoutKt;
 
 /**
- * Reads recorded workouts from Health Connect, the health store built into Android 14 and later (older
- * versions would need Google's library, so they are left out). Never the route: the permission for it is
- * not even asked for. HealthWriter.java writes. All calls block: use a background thread.
+ * Reads recorded workouts from Health Connect: part of Android from version 14 on, an app from the Play Store on
+ * Android 9 to 13. Google's library speaks to both. Never the route: the permission for it is not even asked for.
+ * HealthWriter.java writes. All calls block: use a background thread.
  */
-@TargetApi(34)
+@TargetApi(Build.VERSION_CODES.P)
 final class HealthReader {
+
+    static final String PERMISSION = "android.permission.health.";
+    private static final String READ_EXERCISE = PERMISSION + "READ_EXERCISE";
+    private static final String READ_HEART_RATE = PERMISSION + "READ_HEART_RATE";
+    private static final String READ_DISTANCE = PERMISSION + "READ_DISTANCE";
+    private static final String READ_SPEED = PERMISSION + "READ_SPEED";
+    private static final String READ_POWER = PERMISSION + "READ_POWER";
+    private static final String READ_ELEVATION = PERMISSION + "READ_ELEVATION_GAINED";
 
     /** Without the first one there is nothing to read; the others only add numbers. */
     static final String[] PERMISSIONS = {
-            HealthPermissions.READ_EXERCISE,
-            HealthPermissions.READ_HEART_RATE,
-            HealthPermissions.READ_DISTANCE,
-            HealthPermissions.READ_SPEED,
-            HealthPermissions.READ_POWER,
-            HealthPermissions.READ_ELEVATION_GAINED,
+            READ_EXERCISE, READ_HEART_RATE, READ_DISTANCE, READ_SPEED, READ_POWER, READ_ELEVATION,
     };
 
     private static final int DAYS = 30; // Health Connect shows an app no more than this
-    private static final int TIMEOUT_S = 30;
+    private static final long TIMEOUT_MS = 30_000;
+    private static final int PAGE = 1000;
 
     private interface Adder<R> {
         void add(R record, JSONArray out) throws JSONException;
     }
 
+    /** A call into the library, which is written for Kotlin's coroutines. */
+    interface Call<T> {
+        Object start(Continuation<? super T> done);
+    }
+
     private final Context context;
-    private final HealthConnectManager manager;
+    final HealthConnectClient client;
     private final Map<String, ExerciseSessionRecord> listed = new HashMap<>();
 
     HealthReader(Context context) {
         this.context = context;
-        this.manager = context.getSystemService(HealthConnectManager.class);
+        this.client = HealthConnectClient.getOrCreate(context);
     }
 
-    boolean available() {
-        return manager != null;
+    /** Waits for the answer; what went wrong in the library is thrown here. */
+    static <T> T await(Call<T> call) throws Exception {
+        return BuildersKt.<T>runBlocking(EmptyCoroutineContext.INSTANCE, (scope, done) ->
+                TimeoutKt.<T>withTimeout(TIMEOUT_MS, (inner, answered) -> call.start(answered), done));
     }
 
-    boolean granted() {
-        return has(HealthPermissions.READ_EXERCISE);
+    Set<String> granted() throws Exception {
+        return HealthReader.<Set<String>>await(done -> client.getPermissionController().getGrantedPermissions(done));
     }
 
-    private boolean has(String permission) {
-        return context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+    boolean mayRead() throws Exception {
+        return granted().contains(READ_EXERCISE);
     }
 
     /** The workouts of the last 30 days: id, type, start and end of each. */
@@ -99,39 +116,31 @@ final class HealthReader {
     JSONObject details(String id) throws Exception {
         ExerciseSessionRecord s = listed.get(id);
         if (s == null) throw new IllegalArgumentException("Not listed: " + id);
+        Set<String> granted = granted();
         DataOrigin app = s.getMetadata().getDataOrigin();
-        Instant start = s.getStartTime();
         JSONObject out = head(s);
-        out.put("title", s.getTitle() == null ? "" : s.getTitle().toString());
-        out.put("app", app.getPackageName() == null ? "" : app.getPackageName());
-        if (has(HealthPermissions.READ_DISTANCE)) {
-            put(out, "distanceM", total(DistanceRecord.DISTANCE_TOTAL, s, app));
-        }
-        if (has(HealthPermissions.READ_ELEVATION_GAINED)) {
+        out.put("title", s.getTitle() == null ? "" : s.getTitle());
+        out.put("app", app.getPackageName());
+        if (granted.contains(READ_DISTANCE)) put(out, "distanceM", total(DistanceRecord.DISTANCE_TOTAL, s, app));
+        if (granted.contains(READ_ELEVATION)) {
             put(out, "elevationM", total(ElevationGainedRecord.ELEVATION_GAINED_TOTAL, s, app));
         }
-        if (has(HealthPermissions.READ_HEART_RATE)) {
+        if (granted.contains(READ_HEART_RATE)) {
             Adder<HeartRateRecord> add = (r, to) -> {
-                for (HeartRateRecord.HeartRateSample p : r.getSamples()) {
-                    sample(to, s, p.getTime(), p.getBeatsPerMinute());
-                }
+                for (HeartRateRecord.Sample p : r.getSamples()) sample(to, s, p.getTime(), p.getBeatsPerMinute());
             };
             JSONArray hr = samples(HeartRateRecord.class, s, app, add);
             // Some watches write the heart rate through another app than the workout.
             out.put("hr", hr.length() > 0 ? hr : samples(HeartRateRecord.class, s, null, add));
         }
-        if (has(HealthPermissions.READ_SPEED)) {
+        if (granted.contains(READ_SPEED)) {
             out.put("speed", samples(SpeedRecord.class, s, app, (r, to) -> {
-                for (SpeedRecord.SpeedRecordSample p : r.getSamples()) {
-                    sample(to, s, p.getTime(), p.getSpeed().getInMetersPerSecond());
-                }
+                for (SpeedRecord.Sample p : r.getSamples()) sample(to, s, p.getTime(), p.getSpeed().getMetersPerSecond());
             }));
         }
-        if (has(HealthPermissions.READ_POWER)) {
+        if (granted.contains(READ_POWER)) {
             out.put("power", samples(PowerRecord.class, s, app, (r, to) -> {
-                for (PowerRecord.PowerRecordSample p : r.getSamples()) {
-                    sample(to, s, p.getTime(), p.getPower().getInWatts());
-                }
+                for (PowerRecord.Sample p : r.getSamples()) sample(to, s, p.getTime(), p.getPower().getWatts());
             }));
         }
         return out;
@@ -140,13 +149,13 @@ final class HealthReader {
     private static JSONObject head(ExerciseSessionRecord s) throws JSONException {
         return new JSONObject()
                 .put("id", s.getMetadata().getId())
-                .put("type", s.getExerciseType())
+                .put("type", HealthTypes.ofAndroid(s.getExerciseType()))
                 .put("start", s.getStartTime().toString())
                 .put("end", s.getEndTime().toString());
     }
 
     private static void put(JSONObject out, String key, Length length) throws JSONException {
-        if (length != null) out.put(key, length.getInMeters());
+        if (length != null) out.put(key, length.getMeters());
     }
 
     /** [seconds since the start, value], only inside the workout. */
@@ -165,47 +174,31 @@ final class HealthReader {
         return out;
     }
 
+    private static Set<DataOrigin> only(DataOrigin app) {
+        return app == null ? Collections.emptySet() : Collections.singleton(app);
+    }
+
     <R extends Record> List<R> read(Class<R> type, Instant from, Instant to, DataOrigin app) throws Exception {
         List<R> all = new ArrayList<>();
-        long page = -1;
+        String page = null;
         do {
-            ReadRecordsRequestUsingFilters.Builder<R> request = new ReadRecordsRequestUsingFilters.Builder<>(type)
-                    .setTimeRangeFilter(new TimeInstantRangeFilter.Builder().setStartTime(from).setEndTime(to).build());
-            if (app != null) request.addDataOrigins(app);
-            if (page != -1) request.setPageToken(page);
-            Answer<ReadRecordsResponse<R>> answer = new Answer<>();
-            manager.readRecords(request.build(), Runnable::run, answer);
-            ReadRecordsResponse<R> response = answer.get();
+            ReadRecordsRequest<R> request = new ReadRecordsRequest<>(JvmClassMappingKt.getKotlinClass(type),
+                    TimeRangeFilter.between(from, to), only(app), true, PAGE, page);
+            ReadRecordsResponse<R> response = await(done -> client.readRecords(request, done));
             all.addAll(response.getRecords());
-            page = response.getNextPageToken();
-        } while (page != -1);
+            page = response.getPageToken();
+        } while (page != null && !page.isEmpty());
         return all;
     }
 
-    private Length total(AggregationType<Length> what, ExerciseSessionRecord s, DataOrigin app) throws Exception {
-        AggregateRecordsRequest<Length> request = new AggregateRecordsRequest.Builder<Length>(
-                new TimeInstantRangeFilter.Builder().setStartTime(s.getStartTime()).setEndTime(s.getEndTime()).build())
-                .addAggregationType(what).addDataOriginsFilter(app).build();
-        Answer<AggregateRecordsResponse<Length>> answer = new Answer<>();
-        manager.aggregate(request, Runnable::run, answer);
-        return answer.get().get(what);
+    private Length total(AggregateMetric<Length> what, ExerciseSessionRecord s, DataOrigin app) throws Exception {
+        AggregateRequest request = new AggregateRequest(Collections.singleton(what),
+                TimeRangeFilter.between(s.getStartTime(), s.getEndTime()), only(app));
+        AggregationResult result = await(done -> client.aggregate(request, done));
+        return result.get(what);
     }
 
-    static final class Answer<T> implements OutcomeReceiver<T, HealthConnectException> {
-        private final CompletableFuture<T> future = new CompletableFuture<>();
-
-        @Override
-        public void onResult(T result) {
-            future.complete(result);
-        }
-
-        @Override
-        public void onError(HealthConnectException error) {
-            future.completeExceptionally(error);
-        }
-
-        T get() throws Exception {
-            return future.get(TIMEOUT_S, TimeUnit.SECONDS);
-        }
+    static Set<String> setOf(String[] permissions) {
+        return new HashSet<>(Arrays.asList(permissions));
     }
 }

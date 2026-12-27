@@ -3,9 +3,9 @@ estimate of the active calories (js/components/health-export.js, HealthWriter.ja
 app that counts active calories.
 
 The same workout must not count twice (the owner, 2026-12-24), and a recording from a watch reaches other apps by its own
-way. So: what a device recorded is never given out, also when the recording comes in after the workout was ticked off,
-whatever the user chose. Every workout therefore waits until the import had its chance, one only ticked off by hand
-longer: the watch often recorded that one, and its time is a guess.
+way. So: what a device recorded is not given out, whatever the user chose. A finished workout goes out at once (the owner,
+2026-12-27; before, it waited hours for a recording that might still come): when its recording is imported later, the
+workout leaves the list and the phone takes its own entry out again.
 
 The user decides once per kind of training (gym, stretching, each sport), asked after the first workout of that kind:
 always, or by hand. Until then nothing of the kind goes out. "Always" starts with that workout; every single workout
@@ -26,8 +26,6 @@ from app.services.plan import NotFound
 
 DAYS = 28  # Health Connect shows the phone 30 days of other apps' numbers, which are compared before writing
 MIN_KCAL = 10
-WAIT = dt.timedelta(hours=3)  # a watch hands its recording on within this time, normally in minutes
-WAIT_BY_HAND = dt.timedelta(hours=24)  # counted from the tick; the time of the workout itself is made up
 RULES = "health_export"  # the Integration row with {"rules": {kind: {"rule": "always" | "manual", "since": time}}}
 AFTER_LAST_SET = dt.timedelta(minutes=10)  # a clock that was forgotten does not burn anything
 
@@ -75,6 +73,15 @@ def _kind(kind: str, sport: str | None) -> str:
 
 def _rules_row(db: Session, user: User) -> Integration | None:
     return db.scalar(select(Integration).where(Integration.user_id == user.id, Integration.kind == RULES))
+
+
+def _why_off(a: Activity, rule: dict[str, str] | None) -> str:
+    """Nothing is left out without a word (the owner, 2026-12-27: sharing seemed not to work, and the app did not say why)."""
+    if rule is None:
+        return "Not shared, you were not asked yet"
+    if "share" not in a.metrics and rule["rule"] == "always":
+        return "Not shared, done before you chose Always"
+    return "Not shared"
 
 
 def _by_rule(a: Activity, rule: dict[str, str] | None) -> bool:
@@ -146,17 +153,6 @@ def _deleted_recording(user: User, a: Activity, end: dt.datetime) -> bool:
                for lo, hi in garmin_sync.removed_spans(user))
 
 
-def _import_seen(db: Session, user: User) -> dt.datetime | None:
-    """Until when Garmin's recordings are in: now without Garmin, None when no import has worked yet."""
-    from app.services import integrations  # late: it imports the Garmin import
-
-    if not integrations.garmin_connected(user):
-        return clock.now()
-    row = db.scalar(select(Integration).where(Integration.user_id == user.id, Integration.kind == "garmin"))
-    last = (row.data or {}).get("last_sync") if row else None
-    return dt.datetime.fromisoformat(last) if last else None
-
-
 def choose(db: Session, user: User, activity_id: int, share: bool, rule: str | None = None) -> dict[str, Any]:
     """Switch one workout on or off; with `rule` also say what holds for this kind of training from now on."""
     a = db.get(Activity, activity_id)
@@ -181,7 +177,8 @@ def set_rule(db: Session, user: User, kind: str, rule: str) -> dict[str, Any]:
 def view(db: Session, user: User) -> dict[str, Any]:
     """`items` is everything Health Connect should hold from this app since `since`: what is missing there is written,
     what is not in the list any more is taken out. `workouts` is the list the user chooses from, newest first; without
-    a body weight they carry no kcal and nothing is given out. `rules` are the kinds of training decided on or done
+    a body weight they carry no kcal and nothing is given out. `state`: on, off, small (too few calories) or recorded (by a
+    device), `note` says why one is not given out. `rules` are the kinds of training decided on or done
     lately, `rule` null until the user was asked."""
     now = clock.now()
     since = now - dt.timedelta(days=DAYS)
@@ -200,7 +197,6 @@ def view(db: Session, user: User) -> dict[str, Any]:
         select(SetLog.session_id, func.max(SetLog.done_at)).where(
             SetLog.user_id == user.id, SetLog.session_id.in_([a.matched_session_id for a, *_ in rows]))
         .group_by(SetLog.session_id)).all())
-    seen = _import_seen(db, user)
     kinds = set(rules)
     ready_now: list[tuple[dict[str, Any], dt.datetime, dt.datetime]] = []
     for a, sport, session, feel in rows:
@@ -223,22 +219,17 @@ def view(db: Session, user: User) -> dict[str, Any]:
         kcal = active_kcal(a.kind, sport, (end - start).total_seconds() / 3600,
                            body_weight.on(db, user, clock.local(start).date()), a.distance_km,
                            feel or a.metrics.get("feel"), a.metrics.get("intensity"), known) if weighed else None
-        if kcal is not None and kcal < MIN_KCAL:
-            continue
         kinds.add(kind)
-        ready = a.created_at + WAIT_BY_HAND if by_hand else end + WAIT
         note = ""
         if recording is not None or deleted:
             state = "recorded"
             note = f"Recorded by {activities.source_text(recording)}" if recording else "Recorded by a device"
+        elif kcal is not None and kcal < MIN_KCAL:
+            state, note = "small", f"Not shared, under {MIN_KCAL} kcal"
         elif not a.metrics.get("share", _by_rule(a, rule)):
-            state = "off"
-        elif now < ready:
-            state, note = "waiting", "Waits for a recording from your watch first"
-        elif seen is None or seen < ready:
-            state, note = "waiting", "Waits for the next Garmin import"
+            state, note = "off", _why_off(a, rule)
         else:
-            state = "on"
+            state, note = "on", "" if weighed else "Not written, your body weight is missing"
         name = f"sport-{a.id}"
         out["workouts"].insert(0, {"id": a.id, "name": name, "title": a.title, "kcal": kcal, "state": state, "note": note,
                                    "day": fmt.day_month(clock.local(a.start).date()), "session": session,

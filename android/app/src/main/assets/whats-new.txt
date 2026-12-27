@@ -1,6 +1,8 @@
 What is new in the Android app itself, newest first: one line per change, starting with "- ". An update shows the lines
 the installed app does not have yet (Updater.java), so add a line with every change under android/ and never edit old ones.
 
+- A finished workout is in Health Connect at once, and the button to what Sport may read and write works on Android 15 too.
+- Health Connect works from Android 9 on. Before Android 14 it needs the Health Connect app from the Play Store.
 - With the keyboard open, one back swipe closes the coach, not only the keyboard. What you typed is still there next time.
 - Settings shows the version of the app and can search for an update. By itself the app searches once a day.
 - Test update: nothing else has changed. If you read this in the app, updates work.
