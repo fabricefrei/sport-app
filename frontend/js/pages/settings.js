@@ -427,7 +427,7 @@ async function shareSwitch(sheet) {
     const chip = $(el, '.chip');
     const chosen = w.state === 'on';
     chip.hidden = !['on', 'off'].includes(w.state); // counted there already, or too short: nothing to choose
-    chip.textContent = chosen ? 'Shared' : 'Share';
+    chip.textContent = chosen && w.kcal ? 'Shared' : 'Share';
     chip.classList.toggle('is-selected', chosen);
     chip.setAttribute('aria-checked', String(chosen));
     chip.setAttribute('aria-label', `Share ${w.title}, ${w.day}`);

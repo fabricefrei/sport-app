@@ -86,7 +86,7 @@ if (await connect()) {
     // The user's way: finish a gym session, answer Always on its page; the next one goes out by itself
     const look = async (label) => { sh('logcat -c'); sh(`am start -S -n ${SEED}/io.github.fabricefrei.sportapp.LookActivity`); await wait(5000); log(label, sh('logcat -d -s SEED').slice(-1800)); sh(`am start -n ${PKG}/.MainActivity`); await wait(1500); };
     const session = async (label) => {
-      const sid = await js("const {api}=await import('/js/api.js'); const e=(await (await fetch('/api/exercises?limit=600')).json()); const one=(e.items??e.exercises??e).find((x)=>/bench press/i.test(x.name)); const r=await api.trainNow({exercises:[{id:one.id}]}); return r.id");
+      const sid = await js("const {api}=await import('/js/api.js'); const r=await api.trainNow({exercises:[{id:'squat',sets:3,reps:8}]}); return r.id");
       log(label, sid, await js(`const {api}=await import('/js/api.js'); const r=await api.finishSession('${sid}',{durationSeconds:3000}); location.hash='#/done/${sid}'; return JSON.stringify(r)?.slice(0,200)`)); await wait(9000);
       log('page says', await js("return document.querySelector('#view .share')?.textContent.replace(/\\s+/g,' ')"));
     };

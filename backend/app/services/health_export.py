@@ -229,7 +229,7 @@ def view(db: Session, user: User) -> dict[str, Any]:
         elif not a.metrics.get("share", _by_rule(a, rule)):
             state, note = "off", _why_off(a, rule)
         else:
-            state = "on"
+            state, note = "on", "" if weighed else "Not written, your body weight is missing"
         name = f"sport-{a.id}"
         out["workouts"].insert(0, {"id": a.id, "name": name, "title": a.title, "kcal": kcal, "state": state, "note": note,
                                    "day": fmt.day_month(clock.local(a.start).date()), "session": session,

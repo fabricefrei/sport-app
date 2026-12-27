@@ -97,7 +97,7 @@ def test_nothing_without_a_body_weight(client, user):  # noqa: F811
     choose(client, aid, True, "always")  # the question can be answered, the estimate comes with the weight
     assert client.get(URL).json()["needsWeight"] is True and items(client) == []
     [w] = workouts(client)
-    assert w["kcal"] is None and w["rule"] == "always"
+    assert w["kcal"] is None and w["rule"] == "always" and w["note"] == "Not written, your body weight is missing"
     weigh(user)
     assert len(items(client)) == 1
 
