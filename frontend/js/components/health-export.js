@@ -2,8 +2,8 @@
 // store with an estimate of the active calories, for apps that count them (a health insurer's bonus app). Only the
 // Android app can (HealthWriter.java) and only while it is open: when it comes to the front, at most every ten
 // minutes, and a moment after something was saved. Nothing may count twice: new recordings are read first, the server
-// says what the user wants shared and when a device recorded it, and the phone takes out what is there from another app
-// with its active calories. A recording without them takes nothing out.
+// says what the user wants shared and when a device recorded it, and the phone takes out what is there from another app:
+// the workout and its calories each on its own.
 // It is its own switch, apart from reading, and belongs to one account per phone.
 import { getActive } from '../active-session.js';
 import { api } from '../api.js';
@@ -18,7 +18,7 @@ const APPS = {
 };
 let running = null;
 let lastRun = 0;
-let phone = null; // the phone's last answer: { written, leftOut: { name: package of the app that has it }, counted, beside, later }
+let phone = null; // the phone's last answer: { written, leftOut: { name: package of the app that has it }, counted, beside, sessionOnly, later }
 
 export const REFUSED = 'Sport may not write yet. Allow all it asks for: "Exercise" and "Active calories burned".';
 
@@ -48,19 +48,20 @@ const nameOf = (app) => APPS[app] ?? 'Another app';
 // What the phone found in another app counts as recorded, too. Every workout says what became of it.
 export const asOnPhone = (workouts) => workouts.map((w) => {
   if (!phone || w.state !== 'on') return w;
-  const { written, leftOut, counted = [], beside = {}, later = [] } = phone; // `beside` came after app 1.0.45
+  const { written, leftOut, counted = [], beside = {}, sessionOnly = {}, later = [] } = phone; // `beside` came after app 1.0.45, `sessionOnly` after 1.0.47
   if (w.name in leftOut) {
     const app = nameOf(leftOut[w.name]);
     return { ...w, state: 'recorded', note: counted.includes(w.name) ? `${app} counts these calories already` : `Already in ${app}` };
   }
   if (w.name in beside) return { ...w, note: `Calories in Health Connect, ${nameOf(beside[w.name])} wrote none` };
+  if (w.name in sessionOnly) return { ...w, theirs: true, note: `Workout in Health Connect, ${nameOf(sessionOnly[w.name])} counts the calories` };
   if (later.includes(w.name)) return { ...w, note: 'Not written yet, the clock of this phone is behind' };
   return !written || written.includes(w.name) ? { ...w, note: 'In Health Connect' } : w;
 });
 
 // { needsWeight, shared, kcal, workouts, rules } as GET /api/integrations/health/export has them; null when this phone
-// does not share. `state` of a workout: on, off, small (too few calories) or recorded (another app has its calories);
-// `note` says why one is not there.
+// does not share. `state` of a workout: on, off, small (too few calories) or recorded (another app has all of it);
+// `note` says why one is not there, `theirs`: the calories there are another app's.
 export async function exportWorkouts({ fresh = false } = {}) {
   if (fresh) await running?.catch(() => {}); // the one under way does not know the user's last tap
   running ??= run().finally(() => { running = null; });
