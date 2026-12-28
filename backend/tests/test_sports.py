@@ -153,7 +153,8 @@ def test_a_day_last_week_goes_out_for_that_day(client, user):  # noqa: F811
     always(client, "other")
     for x in workouts(client):
         client.put(f"/api/integrations/health/export/{x['id']}", json={"share": True})
-    out = {x["title"]: x for x in items(client)}
+    names = {w["name"]: w["title"] for w in workouts(client)}
+    out = {names[x["id"]]: x for x in items(client)}
     assert out["Snowboard"]["kcal"] == 1039 and out["Snowboard"]["type"] == 39 and out["Snowboard"]["byHand"]
     spans = sorted((dt.datetime.fromisoformat(x["start"]), dt.datetime.fromisoformat(x["end"])) for x in out.values())
     assert spans[0][1] <= spans[1][0] and {clock.local(t).date() for span in spans for t in span} == {date}
