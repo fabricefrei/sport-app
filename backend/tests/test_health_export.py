@@ -48,6 +48,12 @@ def workouts(client):
     return client.get(URL).json()["workouts"]
 
 
+def given_out(client):
+    """The names of the workouts in `items`, which carry none themselves."""
+    names = {w["name"]: w["title"] for w in workouts(client)}
+    return [names[x["id"]] for x in items(client)]
+
+
 def choose(client, activity_id, share, rule=None):
     r = client.put(f"{URL}/{activity_id}", json={"share": share, "rule": rule})
     assert r.status_code == 200, r.text
@@ -88,8 +94,23 @@ def test_a_gym_session_is_given_out(client, user):  # noqa: F811
     aid, _ = done(user)
     share_all(client)
     [x] = items(client)
-    assert (x["id"], x["type"], x["title"], x["kcal"], x["byHand"]) == (f"sport-{aid}", 45, "Full body", 200, False)
+    assert (x["id"], x["type"], x["title"], x["kcal"], x["byHand"]) == (f"sport-{aid}", 45, "", 200, False)
     assert at(x["start"]) == T0 and at(x["end"]) == T0 + dt.timedelta(hours=1)
+
+
+@pytest.mark.parametrize("kind, sport, title", [
+    ("strength", "", ""),                 # "Strength training" is what Health Connect says
+    ("endurance", "run", ""),
+    ("other", "floorball", "Floorball"),  # there only "Other workout"
+    ("other", "own-hula-hoop", "Hula hoop"),
+    ("other", "", ""),
+])
+def test_health_connect_reads_the_sport_not_the_workouts_name(client, user, kind, sport, title):  # noqa: F811
+    weigh(user)
+    done(user, kind, sport, title="Home: knee and shoulder")
+    share_all(client)
+    assert [x["title"] for x in items(client)] == [title]
+    assert given_out(client) == ["Home: knee and shoulder"]
 
 
 def test_nothing_without_a_body_weight(client, user):  # noqa: F811
@@ -237,7 +258,7 @@ def test_a_made_up_time_on_another_sports_recording_is_no_double(client, user): 
     aid, _ = done(user, "mobility", minutes=30, by_hand=True, title="Stretch")
     done(user, "endurance", "ride", source="garmin", sport_recorded="cycling")
     choose(client, aid, True)
-    assert [x["title"] for x in items(client)] == ["Stretch"]
+    assert given_out(client) == ["Stretch"]
 
 
 def test_nothing_goes_out_before_the_user_was_asked(client, user):  # noqa: F811
@@ -256,9 +277,9 @@ def test_always_holds_for_this_kind_from_this_workout_on(client, user):  # noqa:
     now = clock.now()
     later, _ = done(user, start=T0 + dt.timedelta(hours=2), title="Later", saved=now + dt.timedelta(seconds=1))
     run, _ = done(user, "endurance", "run", title="Run", saved=now + dt.timedelta(seconds=1))
-    assert [x["title"] for x in items(client)] == ["First", "Later"]
+    assert given_out(client) == ["First", "Later"]
     choose(client, later, False)  # the switch of one workout
-    assert [x["title"] for x in items(client)] == ["First"]
+    assert given_out(client) == ["First"]
     assert {w["title"]: w["rule"] for w in workouts(client)} == {"Before": "always", "First": "always", "Later": "always", "Run": None}
 
 
@@ -266,10 +287,10 @@ def test_by_hand_keeps_what_went_out_and_leaves_the_rest_to_the_user(client, use
     weigh(user)
     assert always(client) == {"strength": "always"}
     done(user, title="Went out", saved=clock.now() + dt.timedelta(seconds=1))
-    assert [x["title"] for x in items(client)] == ["Went out"]
+    assert given_out(client) == ["Went out"]
     assert always(client, rule="manual") == {"strength": "manual"}
     done(user, start=T0 + dt.timedelta(hours=2), title="Next", saved=clock.now() + dt.timedelta(seconds=1))
-    assert [x["title"] for x in items(client)] == ["Went out"]
+    assert given_out(client) == ["Went out"]
     assert client.put(f"{URL}/rules", json={"kind": "chess", "rule": "always"}).status_code == 404
 
 

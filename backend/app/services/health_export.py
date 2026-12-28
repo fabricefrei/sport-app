@@ -67,6 +67,15 @@ def _type(kind: str, sport: str, known: dict[str, Any] | None = None) -> int:
     return known["health"] if known else {"strength": STRENGTH, "mobility": STRETCH}.get(kind, OTHER_TYPE)
 
 
+def _title(kind: str, sport: str, known: dict[str, Any] | None = None) -> str:
+    """Health Connect names the sport of the type itself and puts the title behind it, and the sport is enough (the owner,
+    2026-12-28). So only one it has no name for ("Other workout") gets a title: the sport's name, never the workout's."""
+    if _type(kind, sport, known) != OTHER_TYPE:
+        return ""
+    known = known or sports.get(sport)
+    return known["name"] if known else sports.label(sport).capitalize()
+
+
 def _kind(kind: str, sport: str | None) -> str:
     return kind if kind in ("strength", "mobility") else sport if sport in KINDS else "other"
 
@@ -176,8 +185,8 @@ def set_rule(db: Session, user: User, kind: str, rule: str) -> dict[str, Any]:
 
 def view(db: Session, user: User) -> dict[str, Any]:
     """`items` is everything Health Connect should hold from this app since `since`: what is missing there is written,
-    what is not in the list any more is taken out. `workouts` is the list the user chooses from, newest first; without
-    a body weight they carry no kcal and nothing is given out. `state`: on, off, small (too few calories) or recorded (by a
+    what is not in the list any more is taken out. The `title` there is a sport or empty (`_title`). `workouts` is the list the user
+    chooses from, newest first; without a body weight they carry no kcal and nothing is given out. `state`: on, off, small (too few calories) or recorded (by a
     device), `note` says why one is not given out. `rules` are the kinds of training decided on or done
     lately, `rule` null until the user was asked."""
     now = clock.now()
@@ -236,7 +245,8 @@ def view(db: Session, user: User) -> dict[str, Any]:
                                    "kind": KINDS[kind], "rule": rule["rule"] if rule else None})
         if state != "on" or kcal is None:
             continue
-        ready_now.append(({"id": name, "type": _type(a.kind, sport, known), "title": a.title, "kcal": kcal, "byHand": by_hand}, start, end))
+        ready_now.append(({"id": name, "type": _type(a.kind, sport, known), "title": _title(a.kind, sport, known), "kcal": kcal,
+                           "byHand": by_hand}, start, end))
     taken = [(start, end) for item, start, end in ready_now if not item["byHand"]]  # these times are true
     for item, start, end in ready_now:
         if item["byHand"]:
