@@ -39,9 +39,9 @@ import kotlin.jvm.JvmClassMappingKt;
 /**
  * Writes the workouts logged in the app into Health Connect: the session and an estimate of its active calories, so that
  * other apps can count them. The server says what should stand there (services/health_export.py); this class adds what
- * is missing, corrects what changed and takes out what was deleted. A workout goes out again once another app's active
- * calories for it are there (the owner, 2026-12-28): a recording without them takes only our session's place, the calories
- * stay. All calls block: use a background thread.
+ * is missing, corrects what changed and takes out what was deleted. Each of the two goes out again on its own, once another
+ * app has it there (the owner, 2026-12-28): the session when another app recorded the workout, the calories when another app
+ * counts them. All calls block: use a background thread.
  */
 @TargetApi(Build.VERSION_CODES.P)
 final class HealthWriter {
@@ -57,6 +57,9 @@ final class HealthWriter {
     private static final List<Class<? extends Record>> WRITES =
             Arrays.asList(ExerciseSessionRecord.class, ActiveCaloriesBurnedRecord.class);
     private static final String WRITTEN = "health-written"; // id -> what was written, to see what changed
+    /** In what is remembered of a workout: which of the two records stand there. */
+    private static final String SESSION = "session";
+    private static final String CALORIES = "calories";
     private static final int MIN_KCAL = 10;
     /** A record this long that holds the whole workout is the running sum of a watch or a pedometer: how much of it the
      * workout was nobody can tell, at most all of it. */
@@ -83,9 +86,10 @@ final class HealthWriter {
 
     /** `wanted` is the server's answer: { since, items: [{ id, type, title, start, end, kcal, byHand, recording }] };
      * `recording` { start, end } when the server knows that a device recorded it.
-     * Returns { shared, kcal, written: [ids], leftOut: { id: the package whose calories are there }, counted: [ids of leftOut
-     * without a recording of the workout by that app], beside: { id: the package that recorded it without calories, ours
-     * stand next to it }, later: [ids the phone's clock is behind] }. */
+     * Returns { shared, kcal, written: [ids], leftOut: { id: the package whose calories are there, both are }, counted: [ids
+     * of leftOut whose calories come from another app than the recording], beside: { id: the package that recorded it, only
+     * our calories stand there }, sessionOnly: { id: the package that counts the calories, only our session stands there },
+     * later: [ids the phone's clock is behind] }. */
     JSONObject write(String wanted) throws Exception {
         JSONObject list = new JSONObject(wanted);
         JSONArray items = list.getJSONArray("items");
@@ -103,6 +107,7 @@ final class HealthWriter {
         JSONArray calories = new JSONArray();
         JSONArray later = new JSONArray();
         JSONObject beside = new JSONObject();
+        JSONObject sessionOnly = new JSONObject();
         ExerciseSessionRecord[] recordings = recordingsOf(items, recorded);
         for (int i = 0; i < items.length(); i++) {
             JSONObject item = items.getJSONObject(i);
@@ -128,13 +133,19 @@ final class HealthWriter {
             }
             long rest = Math.round(item.getInt("kcal") - most);
             boolean measured = (same != null || known != null) && most * ENOUGH >= item.getInt("kcal");
-            if (measured || rest < MIN_KCAL) {
+            boolean hasCalories = measured || rest < MIN_KCAL;
+            if (hasCalories && same != null) {
                 leftOut.put(id, by);
-                if (same == null || !by.equals(app(same))) calories.put(id);
+                if (!by.equals(app(same))) calories.put(id);
                 continue;
             }
             if (same != null) beside.put(id, app(same));
-            item.put("session", same == null); // the workout itself stands there already
+            if (hasCalories) {
+                sessionOnly.put(id, by);
+                rest = 0;
+            }
+            item.put(SESSION, same == null);
+            item.put(CALORIES, !hasCalories);
             item.put("kcal", rest);
             kcal += (int) rest;
             keep.put(id, item);
@@ -142,11 +153,12 @@ final class HealthWriter {
             ZoneOffset zone = OffsetDateTime.parse(item.getString("start")).getOffset();
             if (same == null) records.add(new ExerciseSessionRecord(start, zone, end, zone, about(item, now),
                     HealthTypes.ofLibrary(item.getInt("type")), item.getString("title")));
-            records.add(new ActiveCaloriesBurnedRecord(start, zone, end, zone, Energy.kilocalories(rest), about(item, now)));
+            if (!hasCalories) records.add(new ActiveCaloriesBurnedRecord(start, zone, end, zone, Energy.kilocalories(rest), about(item, now)));
         }
 
         takeOut(written, keep, since);
-        takeOutSessions(written, keep);
+        takeOutPart(ExerciseSessionRecord.class, SESSION, written, keep);
+        takeOutPart(ActiveCaloriesBurnedRecord.class, CALORIES, written, keep);
         if (!records.isEmpty()) {
             HealthReader.await(done -> client.insertRecords(records, done)); // the same client id replaces the older version
         }
@@ -155,6 +167,7 @@ final class HealthWriter {
         edit.apply();
         return new JSONObject().put("shared", keep.size()).put("kcal", kcal).put("leftOut", leftOut)
                 .put("written", new JSONArray(keep.keySet())).put("counted", calories).put("beside", beside)
+                .put("sessionOnly", sessionOnly)
                 .put("later", later);
     }
 
@@ -280,21 +293,20 @@ final class HealthWriter {
         }
     }
 
-    /** Another app has the recording of these by now, but not their calories: our session goes, our calories stay. */
-    private void takeOutSessions(SharedPreferences written, Map<String, JSONObject> keep) throws Exception {
+    /** Another app has this part of these workouts by now, but not the other one, which stays. */
+    private void takeOutPart(Class<? extends Record> type, String part, SharedPreferences written, Map<String, JSONObject> keep)
+            throws Exception {
         List<String> gone = new ArrayList<>();
         for (Map.Entry<String, JSONObject> item : keep.entrySet()) {
             String old = written.getString(item.getKey(), null);
-            if (old != null && hasSession(new JSONObject(old)) && !hasSession(item.getValue())) gone.add(item.getKey());
+            // Older versions of the app always wrote both.
+            if (old != null && new JSONObject(old).optBoolean(part, true) && !item.getValue().getBoolean(part)) {
+                gone.add(item.getKey());
+            }
         }
         if (gone.isEmpty()) return;
-        HealthReader.await(done -> client.deleteRecords(JvmClassMappingKt.getKotlinClass(ExerciseSessionRecord.class),
-                Collections.emptyList(), gone, done));
-    }
-
-    /** Before app 1.0.46 every workout had one. */
-    private static boolean hasSession(JSONObject item) {
-        return item.optBoolean("session", true);
+        HealthReader.await(done -> client.deleteRecords(JvmClassMappingKt.getKotlinClass(type), Collections.emptyList(), gone,
+                done));
     }
 
     /** Health Connect only ever deletes an app's own records. */

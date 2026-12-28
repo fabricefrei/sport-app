@@ -1,6 +1,6 @@
 {
   "status": "live",
-  "version": "1.0.47",
+  "version": "1.0.49",
   "summary": "Trainingsplaner mit KI-Coach für Kraft, Ausdauer und Dehnen.",
   "description": "Ein Plan für alles, was du trainierst: Kraft, Ausdauer und Dehnen an einem Ort, passend zu deinem Ziel, deinen Tagen und deinem Studio. Auch eigene Fixpunkte wie Tanzen oder Volleyball zählen mit.\n\nDer Coach ist eine KI. Er schreibt ein Programm für mehrere Wochen und passt Gewichte und Einheiten an, wenn du stärker wirst, müde bist oder wenig Zeit hast. Es geht auch ganz ohne Coach: mit fertigen Plänen oder einem selbst geschriebenen Programm.\n\nIm Studio hakst du Satz für Satz ab, viele Übungen zeigen ein Video mit den Muskeln, die arbeiten. Fortschritt siehst du bei Kraft, Ausdauer, Regelmässigkeit und Körpergewicht. Aufzeichnungen von Garmin lassen sich anbinden.\n\nLäuft auf dem eigenen NAS, im Browser und als Android-App. Die Oberfläche ist auf Englisch.",
   "color": "#8138b4",
@@ -13,7 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
-    { "date": "2026-12-28", "title": "Kalorien bleiben in Health Connect", "body": "Ein Training verschwindet dort erst, wenn die aktiven Kalorien der Uhr wirklich da sind, nicht schon, weil sie es aufgezeichnet hat." },
+    { "date": "2026-12-28", "title": "Kalorien bleiben in Health Connect", "body": "Training und Kalorien verschwinden dort je für sich und erst, wenn eine andere App dasselbe wirklich eingetragen hat." },
     { "date": "2026-12-28", "title": "Nur die Sportart in Health Connect", "body": "Geteilte Trainings stehen dort als Krafttraining, Lauf oder Unihockey, ohne den Namen des Trainings." },
     { "date": "2026-12-27", "title": "Trainings sofort in Health Connect", "body": "Ein beendetes Training steht gleich in Health Connect, und die App sagt, falls es fehlt, warum." },
     { "date": "2026-12-26", "title": "Health Connect auch auf älteren Handys", "body": "Trainings aus anderen Apps einlesen und eigene teilen geht jetzt ab Android 9, vor Android 14 mit der App Health Connect aus dem Play Store." },
