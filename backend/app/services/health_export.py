@@ -221,11 +221,12 @@ def set_rule(db: Session, user: User, kind: str, rule: str) -> dict[str, Any]:
 
 def view(db: Session, user: User) -> dict[str, Any]:
     """`items` is everything Health Connect should hold from this app since `since`: what is missing there is written,
-    what is not in the list any more is taken out. The `title` there is a sport or empty (`_title`). `recording`: when a device
-    recorded the workout; the phone leaves it out if that app's active calories are there. `workouts` is the list the user
-    chooses from, newest first; without a body weight they carry no kcal and nothing is given out. `state`: on, off or small (too few calories); the phone adds
-    recorded (another app has it), `note` says why one is not given out. `rules` are the kinds of training decided on or done
-    lately, `rule` null until the user was asked."""
+    what is not in the list any more is taken out. The `title` there is a sport or empty (`_title`). `recording`: when a
+    device recorded the workout; the phone leaves it out if another app's active calories for it are there. `workouts` is
+    the list the user chooses from, newest first; without a body weight they carry no kcal and nothing is given out.
+    `state`: on, off or small (too few calories), the phone adds recorded (another app's calories are there); `note` says
+    why one is not given out. `rules` are the kinds of training decided on or done lately, `rule` null until the user was
+    asked."""
     now = clock.now()
     since = now - dt.timedelta(days=DAYS)
     weighed = body_weight.latest(db, user) is not None
