@@ -1,7 +1,7 @@
 // On the page of a finished workout, in the Android app only: share it with Health Connect or not (health-export.js).
 // After the first workout of a kind (gym, stretching, each sport) it asks once: always, only this one, or no. From then
 // on it is a row with a switch that stands as decided and changes this one workout; Settings › Connections › Health
-// Connect changes the rule. A workout a watch or another app recorded has no switch: it never goes out twice.
+// Connect changes the rule. A workout whose calories another app wrote has no switch: it never goes out twice.
 // The row says what became of the workout: written, or why not.
 import { api } from '../api.js';
 import { $, $$, clone, fill } from '../utils/dom.js';

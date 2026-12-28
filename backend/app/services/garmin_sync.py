@@ -92,7 +92,7 @@ def replace_health_copy(db: Session, user: User, start: dt.datetime, seconds: fl
     Returns the coach's note on it and what the user corrected, to carry over. Its planned session is free to be matched again."""
     note: dict[str, Any] = {}
     for old in overlapping(db, user, start, start + dt.timedelta(seconds=seconds), (HEALTH,)):
-        note.update({k: old.metrics[k] for k in ("coach", "coach_tried", "by_user") if k in old.metrics})
+        note.update({k: old.metrics[k] for k in ("coach", "coach_tried", "by_user", "stands_for", "share") if k in old.metrics})
         db.delete(old)
     db.flush()
     return note
@@ -285,21 +285,29 @@ def _same_sport(s: PlannedSession, kind: str, said: str) -> bool:
     return sports.alike(sports.known(s.sport, s.title), sports.find(said))
 
 
-def claim_session(db: Session, user: User, kind: str, start: dt.datetime, sport: str = "", said: str = "") -> PlannedSession | None:
+def claim_session(db: Session, user: User, kind: str, start: dt.datetime, sport: str = "", said: str = "",
+                  metrics: dict[str, Any] | None = None) -> PlannedSession | None:
     """Match a recording to its planned session. The recording is the proof: the session is done, and a
-    "done by hand" entry for it is replaced, and so is the same sport typed in for that day (activities.log)."""
+    "done by hand" entry for it is replaced, and so is the same sport typed in for that day (activities.log).
+    `metrics` of the recording note which entry in Health Connect it stands for now (health_export.stand_in)."""
+    from app.services import health_export  # late: it imports this module
+
+    def replace(old: Activity, planned_sport: str) -> None:
+        if metrics is not None and "stands_for" not in metrics:
+            metrics.update(health_export.stand_in(db, user, old, planned_sport))
+        db.delete(old)
     day = clock.local(start).date()
     for typed in db.scalars(select(Activity).where(
             Activity.user_id == user.id, Activity.source == "manual", Activity.matched_session_id.is_(None), Activity.kind == kind,
             Activity.start >= clock.at(day, 0), Activity.start < clock.at(day + dt.timedelta(days=1), 0))):
         if typed.metrics.get("by_hand") and typed.metrics.get("sport", "") == sport:
-            db.delete(typed)
+            replace(typed, "")
     session = _match_session(db, user, kind, start, sport, said)
     if session is not None:
         for old in db.scalars(select(Activity).where(Activity.user_id == user.id, Activity.source == "manual",
                                                      Activity.matched_session_id == session.id)):
             if old.metrics.get("by_hand"):
-                db.delete(old)
+                replace(old, session.sport)
         if session.status == "planned" and kind != "strength":  # gym sessions are finished in the app, with their sets
             session.status = "done"
     return session
@@ -342,7 +350,7 @@ def import_activity(db: Session, user: User, client: garmin_api.GarminClient, it
     dist = _num(item.get("distance"))
     secs = metrics.get("duration_s") or _num(item.get("duration")) or 0
     metrics.update(replace_health_copy(db, user, start, secs))
-    session = claim_session(db, user, kind, start, sport_for(type_key), type_key)
+    session = claim_session(db, user, kind, start, sport_for(type_key), type_key, metrics)
     act = Activity(user_id=user.id, kind=kind, title=(item.get("activityName") or type_key.replace("_", " ").title()
                                                      or "Activity")[:160],
                    start=start, minutes=round(secs / 60), distance_km=round(dist / 1000, 2) if dist else None,

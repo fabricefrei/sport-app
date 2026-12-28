@@ -1,6 +1,7 @@
 What is new in the Android app itself, newest first: one line per change, starting with "- ". An update shows the lines
 the installed app does not have yet (Updater.java), so add a line with every change under android/ and never edit old ones.
 
+- A workout leaves Health Connect only when the active calories of your watch are really there, not as soon as it was recorded.
 - A finished workout is in Health Connect at once, and the button to what Sport may read and write works on Android 15 too.
 - Health Connect works from Android 9 on. Before Android 14 it needs the Health Connect app from the Play Store.
 - With the keyboard open, one back swipe closes the coach, not only the keyboard. What you typed is still there next time.
