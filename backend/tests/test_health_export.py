@@ -131,15 +131,36 @@ def test_a_forgotten_clock_ends_after_the_last_set(client, user):  # noqa: F811
     assert at(x["end"]) == T0 + dt.timedelta(hours=1) and x["kcal"] == 200
 
 
-def test_what_a_device_recorded_is_left_out(client, user):  # noqa: F811
+def recorded_at(x):
+    return x["recording"] and (at(x["recording"]["start"]), at(x["recording"]["end"]))
+
+
+def test_a_recording_alone_does_not_take_it_back(client, user):  # noqa: F811
+    """The owner, 2026-12-28: only when the calories are in Health Connect from another app, which the phone sees. The
+    server tells it when the device recorded the workout."""
     weigh(user)
-    _, sid = done(user)
-    add(Activity(user_id=user, kind="strength", title="Strength", start=T0 + dt.timedelta(minutes=5), minutes=50, metrics={},
-                 source="garmin", external_id="1"))
+    done(user)
     share_all(client)
-    assert items(client) == []
+    assert items(client)[0]["recording"] is None
+    watch = T0 + dt.timedelta(minutes=5)
+    add(Activity(user_id=user, kind="strength", title="Strength", start=watch, minutes=50, metrics={},
+                 source="garmin", external_id="1"))
+    [x] = items(client)
+    assert recorded_at(x) == (watch, watch + dt.timedelta(minutes=50))
+    assert (at(x["start"]), x["kcal"]) == (T0, 200) and workouts(client)[0]["state"] == "on"
     done(user, "endurance", "run", start=T0 - dt.timedelta(days=2), source="garmin")
-    assert items(client) == []
+    assert len(items(client)) == 1  # what was never logged in the app is not given out
+
+
+def test_one_recording_stands_for_one_workout(client, user):  # noqa: F811
+    """Two gym sessions on a day, the watch recorded the second: its calories are not those of the first."""
+    weigh(user)
+    done(user, start=T0 - dt.timedelta(hours=5), title="Morning")
+    done(user, title="Evening")
+    add(Activity(user_id=user, kind="strength", title="Strength", start=T0, minutes=60, metrics={}, source="garmin", external_id="1"))
+    share_all(client)
+    morning, evening = items(client)
+    assert morning["recording"] is None and recorded_at(evening)[0] == T0
 
 
 def test_entries_by_hand_do_not_lie_on_each_other(client, user):  # noqa: F811
@@ -173,26 +194,51 @@ def import_run(user_id):
         db.commit()
 
 
-def test_ticked_off_first_and_imported_later_is_never_given_out(client, user, garmin):  # noqa: F811
-    """The owner's case: intervals recorded by the watch, ticked off in the app before the import."""
+def test_the_recording_takes_the_place_of_one_ticked_off(client, user, garmin):  # noqa: F811
+    """The owner's case: intervals recorded by the watch, ticked off in the app before the import. The entry in Health
+    Connect keeps its name, so it is the same one, with the true time."""
     weigh(user)
     aid, _ = done(user, "endurance", "run", start=T0 + dt.timedelta(hours=3), minutes=40, by_hand=True, title="Intervals")
-    assert items(client) == []
+    choose(client, aid, True)
+    [before] = items(client)
+    import_run(user)
+    [x] = items(client)
+    assert x["id"] == before["id"] == f"sport-{aid}" and x["type"] == 33 and x["byHand"] is False
+    assert recorded_at(x) == (at(x["start"]), at(x["end"])) and at(x["start"]) == T0
     [w] = workouts(client)
-    assert w["state"] == "off"
-    choose(client, aid, True)  # even switched on by mistake: the recording takes its place
-    assert len(items(client)) == 1
+    assert (w["name"], w["state"]) == (x["id"], "on") and w["id"] != aid
+    choose(client, w["id"], False)  # the switch still works
+    assert items(client) == []
+
+
+def test_a_recording_of_one_not_shared_stays_out(client, user, garmin):  # noqa: F811
+    weigh(user)
+    done(user, "endurance", "run", start=T0 + dt.timedelta(hours=3), minutes=40, by_hand=True, title="Intervals")
     import_run(user)
     assert items(client) == [] and workouts(client) == []
 
 
+def test_it_still_stands_for_it_after_a_correction(client, user, garmin):  # noqa: F811
+    weigh(user)
+    aid, _ = done(user, "endurance", "run", start=T0 + dt.timedelta(hours=3), minutes=40, by_hand=True)
+    choose(client, aid, True)
+    import_run(user)
+    rec = workouts(client)[0]["id"]
+    assert client.put(f"/api/activities/{rec}", json={"minutes": 20}).status_code == 200
+    assert [x["id"] for x in items(client)] == [f"sport-{aid}"]
+    assert client.delete(f"/api/activities/{rec}").status_code == 204  # deleted by the user: then it goes
+    assert items(client) == []
+
+
 def test_ticked_off_after_the_import_on_another_session(client, user, garmin):  # noqa: F811
-    """The recording matched nothing, the session is ticked off later with a made-up time on the same day."""
+    """The recording matched nothing, the session is ticked off later with a made-up time on the same day: it goes to the
+    time of the recording, where the phone looks for other calories."""
     weigh(user)
     import_run(user)
     aid, _ = done(user, "endurance", "", start=T0 + dt.timedelta(hours=3), minutes=30, by_hand=True)
     choose(client, aid, True)
-    assert items(client) == [] and workouts(client)[0]["state"] == "recorded"
+    [x] = items(client)
+    assert recorded_at(x) == (at(x["start"]), at(x["end"])) and at(x["start"]) == T0
 
 
 def test_a_finished_session_goes_out_at_once(client, user, monkeypatch):  # noqa: F811
@@ -240,7 +286,7 @@ def test_a_recording_deleted_here_still_counts_as_recorded(client, user, garmin)
     assert client.delete(f"/api/activities/{rec}").status_code == 204
     aid, _ = done(user, minutes=40)
     choose(client, aid, True, "always")
-    assert items(client) == [] and workouts(client)[0]["state"] == "recorded"
+    assert recorded_at(items(client)[0])[0] == T0
 
 
 def test_the_choice_survives_and_is_the_owners_only(client, user, make_user):  # noqa: F811
@@ -294,11 +340,11 @@ def test_by_hand_keeps_what_went_out_and_leaves_the_rest_to_the_user(client, use
     assert client.put(f"{URL}/rules", json={"kind": "chess", "rule": "always"}).status_code == 404
 
 
-def test_always_takes_back_what_the_watch_recorded(client, user, garmin):  # noqa: F811
-    """Ticked off first, imported later, with the rule on: given out until the recording is in, then left out for good."""
+def test_always_holds_when_the_recording_comes(client, user, garmin):  # noqa: F811
+    """Ticked off first, imported later, with the rule on: it stays given out, and the rule may change after that."""
     weigh(user)
     always(client, "run")
-    done(user, "endurance", "run", start=T0 + dt.timedelta(hours=3), minutes=40, by_hand=True, saved=clock.now() + dt.timedelta(seconds=1))
-    assert len(items(client)) == 1
+    aid, _ = done(user, "endurance", "run", start=T0 + dt.timedelta(hours=3), minutes=40, by_hand=True, saved=clock.now() + dt.timedelta(seconds=1))
     import_run(user)
-    assert items(client) == [] and workouts(client) == []
+    always(client, "run", "manual")
+    assert [x["id"] for x in items(client)] == [f"sport-{aid}"]

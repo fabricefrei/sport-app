@@ -13,6 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2026-12-28", "title": "Kalorien bleiben in Health Connect", "body": "Ein Training verschwindet dort erst, wenn die aktiven Kalorien der Uhr wirklich da sind, nicht schon, weil sie es aufgezeichnet hat." },
     { "date": "2026-12-28", "title": "Nur die Sportart in Health Connect", "body": "Geteilte Trainings stehen dort als Krafttraining, Lauf oder Unihockey, ohne den Namen des Trainings." },
     { "date": "2026-12-27", "title": "Trainings sofort in Health Connect", "body": "Ein beendetes Training steht gleich in Health Connect, und die App sagt, falls es fehlt, warum." },
     { "date": "2026-12-26", "title": "Health Connect auch auf älteren Handys", "body": "Trainings aus anderen Apps einlesen und eigene teilen geht jetzt ab Android 9, vor Android 14 mit der App Health Connect aus dem Play Store." },
