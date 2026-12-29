@@ -1,5 +1,5 @@
 // Fills the copy on the phone with what a day without a connection needs, also what was never opened: the sessions of
-// this week and next week with their exercises and drawings, and the exercise library to pick from. Runs while nothing else
+// this week and next week with their exercises, and the exercise library to pick from. Runs while nothing else
 // does, one question after the other, and asks only for what the copy lacks or what a change may have made old.
 import { loadForLater } from './api.js';
 import { getActive } from './active-session.js';
@@ -46,10 +46,8 @@ async function fill() {
   for (const path of swaps) await have(path, LIBRARY_MS);
   for (const id of exercises) {
     await have(`/exercises/${seg(id)}`, LIBRARY_MS);
-    const media = await have(`/exercises/${seg(id)}/media`, LIBRARY_MS);
+    await have(`/exercises/${seg(id)}/media`, LIBRARY_MS);
     await have(`/exercises/media?ids=${seg(id)}`, LIBRARY_MS);
-    // The service worker keeps every drawing that was fetched once.
-    if (media?.everkinetic) await Promise.all(['relaxation', 'tension'].map((phase) => fetch(`assets/everkinetic/${media.everkinetic.id}-${phase}.svg`))).catch(() => {});
   }
 }
 

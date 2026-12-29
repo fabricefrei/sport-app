@@ -366,9 +366,9 @@ export const api = {
   // Exercise library
   getExercise: (exerciseId) => get(`/exercises/${id(exerciseId)}`),
   getExerciseMedia: (exerciseId) => get(`/exercises/${id(exerciseId)}/media`),
-  // Muscles and drawing ids by exercise id, for the given exercises (a session's list).
+  // Muscles and video by exercise id, for the given exercises (a session's list).
   getAllExerciseMedia: (ids) => mediaFor(ids),
-  // Library search: { q, muscle, kind } → [{ id, name, kind, primary, equipment, drawing }]
+  // Library search: { q, muscle, kind } → [{ id, name, kind, primary, equipment, video }]
   searchExercises,
   // What to do instead of an exercise of this session, the closest first, with equipment its gym has: rows as above
   getSwaps: (sessionId, exerciseId) => get(`/sessions/${id(sessionId)}/swaps/${id(exerciseId)}`),

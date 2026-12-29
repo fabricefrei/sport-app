@@ -20,7 +20,6 @@
    "Repeat for 10-20 repetitions, and then switch to the other leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -57,7 +56,6 @@
    "After a pause at the stretched position, start pulling yourself back to the starting position as you breathe out. Tip: Go slowly and keep your abs tight at all times."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -107,7 +105,6 @@
    "Roll back up bring the bar under your shoulders and return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0286",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -152,7 +149,6 @@
    "Note: Practice raising your hips and butt as high as you can with this exercise."
   ],
   "tips": [],
-  "everkinetic": "0285",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -191,7 +187,6 @@
    "While trying to relax the muscles if the inner thigh, roll over the foam between your hip and knee, holding points of tension for 10-30 seconds. Repeat with the other leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -232,7 +227,6 @@
    "Now, relax the muscles in your legs as your partner pushes your feet apart, stretching as far as is comfortable for you. Be sure to let your partner know when the stretch is adequate to prevent overstretching or injury."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -271,7 +265,6 @@
    "Note: Move your arms across your chest, squeezing your abs as you move."
   ],
   "tips": [],
-  "everkinetic": "0284",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -313,7 +306,6 @@
    "Focus on extending your hips, thrusting them towards the floor. Hold for 10-20 seconds and then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -355,7 +347,6 @@
    "Note: Do not swing your body as you perform this exercise."
   ],
   "tips": [],
-  "everkinetic": "0223",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -400,7 +391,6 @@
    "Note: Do not turn your wrists during this exercise."
   ],
   "tips": [],
-  "everkinetic": "0213",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -441,7 +431,6 @@
    "In a controlled manner lower the weight and repeat with your left arm."
   ],
   "tips": [],
-  "everkinetic": "0214",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -483,7 +472,6 @@
    "Reverse the direction (counter-clockwise) as well as switch feet."
   ],
   "tips": [],
-  "everkinetic": "0270",
   "source": "everkinetic",
   "category": "mobility",
   "logging": "reps",
@@ -525,7 +513,6 @@
    "Grasp the thigh or knee of the bottom leg and pull both of your legs into the chest. Relax your neck and shoulders. Hold for 10-20 seconds and then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -562,7 +549,6 @@
    "Using a Muscle Roller or a rolling pin, apply pressure to the muscles on the outside of your shins. Work from just below the knee to above the ankle, pausing at points of tension for 10-30 seconds. Repeat on the other leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -603,7 +589,6 @@
    "Continue the circular motion of the outstretched arms for about ten seconds. Then reverse the movement, going the opposite direction."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -651,7 +636,6 @@
   "gear": [
    "Dumbbells"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -702,7 +686,6 @@
   "gear": [
    "Pull-up assist station"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -751,7 +734,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0104",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -798,7 +780,6 @@
   "tips": [
    "Maintain a good upright posture at all times during this exercise ensuring you do not arch your back."
   ],
-  "everkinetic": "0020",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -845,7 +826,6 @@
    "Maintain a good upright posture throughout this exercise.",
    "Ensure the swiss ball is inflated enough to allow for smooth rhythmical circles."
   ],
-  "everkinetic": "0019",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -888,7 +868,6 @@
    "Pause as you complete the movement, returning to the starting position under control."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -939,7 +918,6 @@
   "gear": [
    "Resistance band"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -986,7 +964,6 @@
   "gear": [
    "Resistance band"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -1035,7 +1012,6 @@
   "gear": [
    "Resistance band"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -1079,7 +1055,6 @@
   "gear": [
    "Resistance band"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -1127,7 +1102,6 @@
   "gear": [
    "Resistance band"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -1171,7 +1145,6 @@
   "gear": [
    "Resistance band"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -1225,7 +1198,6 @@
   "tips": [
    "This is an advanced exercise and should be perfected first with the Smith Machine."
   ],
-  "everkinetic": "0099",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -1275,7 +1247,6 @@
    "Slowly return the barbell to the starting position on your thighs."
   ],
   "tips": [],
-  "everkinetic": "0058",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -1318,7 +1289,6 @@
    "Extend as far as possible, then reverse the motion to return to the starting position."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -1363,7 +1333,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0101",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -1412,7 +1381,6 @@
    "Begin the movement by driving through your feet, extending your hips vertically through the bar. Your weight should be supported by your shoulder blades and your feet. Extend as far as possible, then reverse the motion to return to the starting position."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -1467,7 +1435,6 @@
   "tips": [
    "Your front knee should never go past the toes of that foot and should remain at a 90 degree angle in order, to prevent knee injury."
   ],
-  "everkinetic": "0114",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -1520,7 +1487,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0067",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -1566,7 +1532,6 @@
   "tips": [
    "Do not arch your back at all during the exercise."
   ],
-  "everkinetic": "0030",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -1617,7 +1582,6 @@
    "Pause in the downward position and slowly return upright to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0122",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -1663,7 +1627,6 @@
    "Now, relax your muscles and have your partner gently pull the elbows back as far as it comfortable for you. Be sure to let your partner know when the stretch is adequate to prevent overstretching or injury."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -1705,7 +1668,6 @@
    "Note: Do not go below a 90 degree angle as this can cause on your shoulders."
   ],
   "tips": [],
-  "everkinetic": "0162",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -1755,7 +1717,6 @@
    "Return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0042",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -1809,7 +1770,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0055",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -1861,7 +1821,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0045",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -1899,7 +1858,6 @@
    "Contract your abs for a moment and then return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0287",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -1945,7 +1903,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -1999,7 +1956,6 @@
    "Start with a lower weight in order to perfect the technique.",
    "Ensure your back remains straight throughout this exercise in order to prevent injury."
   ],
-  "everkinetic": "0017",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2039,7 +1995,6 @@
    "Return to the starting position repeat and switch arms."
   ],
   "tips": [],
-  "everkinetic": "0196",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2082,7 +2037,6 @@
   "tips": [
    "ensure your back is straight and parallel to the floor throughout the exercise."
   ],
-  "everkinetic": "0032",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2122,7 +2076,6 @@
    "Return to the starting position repeat and switch arms."
   ],
   "tips": [],
-  "everkinetic": "0197",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2168,7 +2121,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -2221,7 +2173,6 @@
    "Note: Use slow and steady movements with this exercies."
   ],
   "tips": [],
-  "everkinetic": "0262",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2268,7 +2219,6 @@
    "Lower your arms and return to starting position and switch legs."
   ],
   "tips": [],
-  "everkinetic": "0263",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2310,7 +2260,6 @@
    "Pause for a moment and then return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0257",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2358,7 +2307,6 @@
    "Slowly lower your arms to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0255",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2403,7 +2351,6 @@
    "Note: Contract your biceps as you curl your arms up."
   ],
   "tips": [],
-  "everkinetic": "0256",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2448,7 +2395,6 @@
    "Note: Try to keep your balance steady and not move your legs throughout this exercise."
   ],
   "tips": [],
-  "everkinetic": "0269",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2496,7 +2442,6 @@
    "Note: Performing this exercise in front of a mirror may help you spot and correct your form."
   ],
   "tips": [],
-  "everkinetic": "0259",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2540,7 +2485,6 @@
    "Note: Do not swing your body as you perform this exercise."
   ],
   "tips": [],
-  "everkinetic": "0224",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2587,7 +2531,6 @@
    "Slowly lower your arms back to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0253",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2639,7 +2582,6 @@
    "Note: Work with a Personal Trainer or Instructor to learn how to safely perform this exercise."
   ],
   "tips": [],
-  "everkinetic": "0260",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2684,7 +2626,6 @@
    "Note: Do not swing your hips or back during this exercise."
   ],
   "tips": [],
-  "everkinetic": "0211",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2732,7 +2673,6 @@
    "Note: Do not turn your wrists during this exercise."
   ],
   "tips": [],
-  "everkinetic": "0227",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -2781,7 +2721,6 @@
    "Move slowly. A flat back matters more than a high leg."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -2824,7 +2763,6 @@
    "Repeat with your other leg."
   ],
   "tips": [],
-  "everkinetic": "0111",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -2870,7 +2808,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0086",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -2913,7 +2850,6 @@
    "Continue down to full depth if you are able,and quickly reverse the motion until you return to the starting position. As you squat, keep your head and chest up and push your knees out."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -2967,7 +2903,6 @@
    "Ensure your elbows remain close to your body while lowering your chest to the ball.",
    "Beginners may want to start on your knees with your feet off the ground so you are rocking into the Push Up."
   ],
-  "everkinetic": "0069",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -3005,7 +2940,6 @@
    "Raise your hips off of the floor, supporting your weight on your arm and on your feet. Hold for 10-30 seconds, and then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -3040,7 +2974,6 @@
    "Lift up hips and bum off the floor as you draw your abs in and keep your gluts tight."
   ],
   "tips": [],
-  "everkinetic": "0109",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -3089,7 +3022,6 @@
    "Most of your weight is on the front leg. Hold on to something if you wobble."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -3134,7 +3066,6 @@
    "Slowly go back to the starting position as you breathe in."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -3174,7 +3105,6 @@
    "Do not press your knees down. Sitting on a cushion makes it easier to stay tall."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "stretch",
@@ -3217,7 +3147,6 @@
    "With a slow controlled motion return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0048",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -3264,7 +3193,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -3308,7 +3236,6 @@
   "gear": [
    "Cable machine"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -3355,7 +3282,6 @@
   "gear": [
    "Cable machine"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -3406,7 +3332,6 @@
   "tips": [
    "Bend your knees slightly when standing."
   ],
-  "everkinetic": "0009",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -3447,7 +3372,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0274",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -3489,7 +3413,6 @@
    "Attempt to keep your heels on the ground. Hold for 10-20 seconds. You may move further or closer the wall, making it more or less difficult, respectively."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -3523,7 +3446,6 @@
    "Attempt to keep your heel on the ground. Hold for 10-20 seconds and then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -3565,7 +3487,6 @@
    "Note: Use a lighter weight on this exercise than you are able to lift with a leg press until you are familiar with the movements."
   ],
   "tips": [],
-  "everkinetic": "0273",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -3608,7 +3529,6 @@
    "Place your hands to your side or just behind you, and press down to raise your hips off of the floor, placing much of your weight against your calf muscle. Roll from below the knee to above the ankle, pausing at points of tension for 10-30 seconds. Repeat for the other leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -3650,7 +3570,6 @@
    "Hold for 15 seconds."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -3693,7 +3612,6 @@
    "Repeat for your other leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -3729,7 +3647,6 @@
    "Hold for 10 seconds, and repeat for your other side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -3765,7 +3682,6 @@
    "Straighten your arms, keeping your back straight, and pull your upper body forward so you feel a stretch. Hold for 20-30 seconds."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -3801,7 +3717,6 @@
    "Carefully lift the pole up and behind your head."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -3844,7 +3759,6 @@
   "tips": [
    "Ensure not to lock your elbows once you have raised yourself up."
   ],
-  "everkinetic": "0054",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -3888,7 +3802,6 @@
    "Lower your torso towards the floor, keeping your elbow on top of the ball. Hold the stretch for 20-30 seconds, and repeat with the other arm."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -3932,7 +3845,6 @@
   "gear": [
    "Dumbbells"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -3978,7 +3890,6 @@
    "Once you settle onto your heels, bring your hands next to your feet and relax. \"breathe\" into your back. Rest your forehead on the floor. Avoid this position if you have knee problems."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -4016,7 +3927,6 @@
    "Place both hands at the rear of your head, fingers interlocked, thumbs pointing down and elbows pointing straight ahead. Slowly pull your head down to your chest. Hold for 20-30 seconds."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -4060,7 +3970,6 @@
    "Repeat this motion for the prescribed amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -4111,7 +4020,6 @@
    "Return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0049",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -4160,7 +4068,6 @@
    "Note: Lean up against a wall or post if you have problems keeping from swinging."
   ],
   "tips": [],
-  "everkinetic": "0218",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -4206,7 +4113,6 @@
    "6. Repeat this motion for the prescribed amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -4255,7 +4161,6 @@
    "Note: Lean up against a wall or post if you have problems keeping from swinging."
   ],
   "tips": [],
-  "everkinetic": "0219",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -4296,7 +4201,6 @@
    "In a controlled manner raise your body back up to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0188",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -4342,7 +4246,6 @@
    "If you feel it in your lower back, come down a little or rest on your forearms."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "stretch",
@@ -4386,7 +4289,6 @@
    "Note: Keep all of your body still except the arm you are exercising."
   ],
   "tips": [],
-  "everkinetic": "0220",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -4432,7 +4334,6 @@
   "gear": [
    "Bench"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "hold",
@@ -4472,7 +4373,6 @@
    "Note: Contract your abs as you twist during this exercise."
   ],
   "tips": [],
-  "everkinetic": "0289",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -4515,7 +4415,6 @@
    "Slowly with a controlled manner, lower the dumbbell back to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0221",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -4562,7 +4461,6 @@
   "tips": [
    "Keep your arms straight with a slight bend in your elbows throughout this exercise."
   ],
-  "everkinetic": "0050",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -4605,7 +4503,6 @@
    "After a brief pause, return to the starting position and repeat on the other side, continuing in an alternating fashion."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -4648,7 +4545,6 @@
    "Note: Keep your hips straight and your lower back against the floor during this exercise."
   ],
   "tips": [],
-  "everkinetic": "0291",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -4694,7 +4590,6 @@
    "Note: Take your time and perform this exercise in a slow controlled manner."
   ],
   "tips": [],
-  "everkinetic": "0290",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -4735,7 +4630,6 @@
    "Rotate your upper body to the right, and hold for 10-20 seconds. Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -4776,7 +4670,6 @@
    "Repeat on the opposite side, alternating until the set is complete."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -4827,7 +4720,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0051",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -4875,7 +4767,6 @@
    "Pause for a moment and then with a controlled movement lower your hands back to starting position."
   ],
   "tips": [],
-  "everkinetic": "0085",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -4919,7 +4810,6 @@
    "Raise the bar back up over your chest and repeat."
   ],
   "tips": [],
-  "everkinetic": "0168",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -4959,7 +4849,6 @@
    "Note: Use the full range of movement in this exercise for the optimal results."
   ],
   "tips": [],
-  "everkinetic": "0292",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -5008,7 +4897,6 @@
    "Raise the dumbbells back up to starting position."
   ],
   "tips": [],
-  "everkinetic": "0052",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -5053,7 +4941,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0053",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -5092,7 +4979,6 @@
    "Slowly return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0170",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -5134,7 +5020,6 @@
    "Lay fully back and repeat with your right elbow to your left knee."
   ],
   "tips": [],
-  "everkinetic": "0293",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -5174,7 +5059,6 @@
    "Slowly return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0169",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -5214,7 +5098,6 @@
    "Note: Have a Personal Trainer or Instructor show you how to perform this exercise safely."
   ],
   "tips": [],
-  "everkinetic": "0275",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -5255,7 +5138,6 @@
    "Keep your shoulder low. If it hurts in the joint, put your elbow a little lower."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "stretch",
@@ -5298,7 +5180,6 @@
    "A long back matters more than straight legs: bend your knees if you need to."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "stretch",
@@ -5345,7 +5226,6 @@
    "Note: Do not move your elbows or shoulders during this exercise."
   ],
   "tips": [],
-  "everkinetic": "0222",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -5391,7 +5271,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0046",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -5443,7 +5322,6 @@
   "tips": [
    "Do not increase the weight on this exercise until you have mastered the correct form."
   ],
-  "everkinetic": "0107",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -5496,7 +5374,6 @@
   "tips": [
    "Ensure your back and hips remain in contact with the bench at all times during this exercise."
   ],
-  "everkinetic": "0056",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -5546,7 +5423,6 @@
    "Slowly return the dumbbells to starting position."
   ],
   "tips": [],
-  "everkinetic": "0061",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -5601,7 +5477,6 @@
   "tips": [
    "Ensure not maintain your front knee at a 90 degree angle, in order to prevent knee injury."
   ],
-  "everkinetic": "0115",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -5651,7 +5526,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -5701,7 +5575,6 @@
    "Repeat with the right leg for the recommended amount of repetitions and then perform with the left leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -5756,7 +5629,6 @@
    "Ensure the dumbbells are held close to your body throughout the exercise.",
    "Do not perform this exercise if you have wrist, shoulder or elbow pain."
   ],
-  "everkinetic": "0016",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -5793,7 +5665,6 @@
    "Keeping your arms straight, swing them straight up in front of you 5-10 times, increasing the range of motion each time until your arms are above your head."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -5833,7 +5704,6 @@
    "Keeping your arms straight, quickly move your arms back as far as possible and back in again, similar to an exaggerated clapping motion. Repeat 5-10 times, increasing speed as you do so."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -5874,7 +5744,6 @@
    "Slowly make a circle with your elbows. Breathe out as you start the circle and breathe in as you complete the circle."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -5917,7 +5786,6 @@
    "Then gently pull your elbows back aiming to touch them together."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -5958,7 +5826,6 @@
    "Note: Keep your back straight as you perform this exercise."
   ],
   "tips": [],
-  "everkinetic": "0296",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -5999,7 +5866,6 @@
    "Continue as far as you are able, pause, and then return to the starting position."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -6047,7 +5913,6 @@
    "Note: Lean up against a wall or post to keep yourself from swaying."
   ],
   "tips": [],
-  "everkinetic": "0226",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -6091,7 +5956,6 @@
    "Facing a high pulley with a rope or dual handles attached, pull the weight directly towards your face, separating your hands as you do so. Keep your upper arms parallel to the ground."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -6142,7 +6006,6 @@
    "Walk taking short, quick steps, and don't forget to breathe. Move for a given distance, typically 50-100 feet, as fast as possible."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -6188,7 +6051,6 @@
    "Ensure your back and hips stay in contact with the bench at all times during this exercise."
   ],
   "tips": [],
-  "everkinetic": "0057",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -6231,7 +6093,6 @@
    "If you are pregnant you should contact your doctor prior to doing this exercise.",
    "Ensure your back stays in contact with the bench at all times during this exercise."
   ],
-  "everkinetic": "0021",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -6276,7 +6137,6 @@
    "Concentrate on squeezing your biceps as you contract (raise) your arms."
   ],
   "tips": [],
-  "everkinetic": "0228",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -6319,7 +6179,6 @@
    "Alternate kicking each leg."
   ],
   "tips": [],
-  "everkinetic": "0116",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -6355,7 +6214,6 @@
    "Press down firmly, rolling across the arch of your foot. Hold for 10-30 seconds, and then switch feet."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -6407,7 +6265,6 @@
    "Note: Have a Personal Trainer or Instructor show you how to properly perform this exercise."
   ],
   "tips": [],
-  "everkinetic": "0265",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -6447,7 +6304,6 @@
    "Jump forward several feet, avoiding jumping unnecessarily high. As your feet contact the ground, absorb the impact through your legs, and jump again. Repeat this action 5-10 times."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -6499,7 +6355,6 @@
    "Maintain a good posture at all times during this exercise ensuring not swaying or arching at your back.",
    "Do not perform this exercise if you have shoulder pain."
   ],
-  "everkinetic": "0008",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -6539,7 +6394,6 @@
    "<h3></h3>"
   ],
   "tips": [],
-  "everkinetic": "0033",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -6580,7 +6434,6 @@
    "Swing your leg forward, keeping the leg straight. Continue with a downward swing, bringing the leg as far back as your flexibility allows. Repeat 5-10 times, and then switch legs."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -6634,7 +6487,6 @@
    "Note: Practice the squat without any weight to allow yourself to become comfortable with the movements. Do not sit on the bench during the exercise."
   ],
   "tips": [],
-  "everkinetic": "0139",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -6682,7 +6534,6 @@
    "Note: Practice the squat without any weight to allow yourself to become comfortable with the movements."
   ],
   "tips": [],
-  "everkinetic": "0138",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -6728,7 +6579,6 @@
    "Continue to alternate legs until all of the recommended repetitions have been performed."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -6774,7 +6624,6 @@
    "At the bottom position, pause and use your elbows to push your knees out. Return to the starting position, and repeat for 10-20 repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -6817,7 +6666,6 @@
    "Curl downwards, bringing your elbows to the inside of your thighs. After a brief pause, return to the starting position with your head up and your back straight. Repeat for 10-20 repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -6851,7 +6699,6 @@
    "Return to the starting position and immediately repeat the movement, continuing for 10-20 repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -6901,7 +6748,6 @@
    "Return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0123",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -6953,7 +6799,6 @@
    "Slowly raise yourself up to starting position."
   ],
   "tips": [],
-  "everkinetic": "0125",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -6993,7 +6838,6 @@
    "Note: Keep your elbows at your side throughout this exercise. Do not swing your hips or back during this exercise."
   ],
   "tips": [],
-  "everkinetic": "0216",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -7043,7 +6887,6 @@
    "Slowly return the dumbbells to the starting position at the sides of your chest."
   ],
   "tips": [],
-  "everkinetic": "0059",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -7083,7 +6926,6 @@
    "Roll over the foam from below the hip to above the back of the knee, pausing at points of tension for 10-30 seconds. Repeat for the other leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -7122,7 +6964,6 @@
    "Pull on the belt to create tension in the calves and hamstrings. Hold this stretch for 10-30 seconds, and repeat with the other leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -7164,7 +7005,6 @@
   ],
   "tips": [],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -7212,7 +7052,6 @@
   "gear": [
    "Pull-up bar"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -7258,7 +7097,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -7304,7 +7142,6 @@
    "Steady? Walk without the wall, later backwards."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "hold",
@@ -7348,7 +7185,6 @@
    "Slowly return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0229",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -7389,7 +7225,6 @@
   "gear": [
    "Cable machine"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -7434,7 +7269,6 @@
    "Repeat and switch ankles."
   ],
   "tips": [],
-  "everkinetic": "0135",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -7477,7 +7311,6 @@
    "Perform this slowly for a number of repetitions, and repeat on the other side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -7523,7 +7356,6 @@
    "Return the leg to the starting position."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -7565,7 +7397,6 @@
    "Hug your arms around the ball to support your body. Adjust your legs so that your feet are flat on the floor and your knees line up over your ankles. Keep a good grip on the ball so it doesn't roll away from you and send you back onto your buttocks."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -7601,7 +7432,6 @@
    "Slowly pull the knees toward your shoulders. This also stretches your buttocks muscles."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -7644,7 +7474,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0103",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -7691,7 +7520,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -7731,7 +7559,6 @@
    "Roll your leg over the foam from you hip to your knee, pausing for 10-30 seconds at points of tension. Repeat with the opposite leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -7771,7 +7598,6 @@
    "Continue walking until your feet are by hour hands, keeping your legs straight as you do so."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -7824,7 +7650,6 @@
   "tips": [
    "Do not bounce the bar off your chest always maintain a controlled motion."
   ],
-  "everkinetic": "0043",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -7875,7 +7700,6 @@
    "With a slow controlled motion return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0044",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -7921,7 +7745,6 @@
    "Hold for a moment and then slowly lower your hands back to starting position at along the same arc."
   ],
   "tips": [],
-  "everkinetic": "0060",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -7966,7 +7789,6 @@
   "tips": [
    "Ensure your hips and back remain in contact with the bench throughout the exercise."
   ],
-  "everkinetic": "0062",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -8016,7 +7838,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0080",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -8063,7 +7884,6 @@
   "tips": [
    "Ensure your hips and back remain in contact with the bench at all times throughout the exercise."
   ],
-  "everkinetic": "0063",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -8106,7 +7926,6 @@
    "Note: Practice steady movements in this exercise, be careful not to let your arms sway."
   ],
   "tips": [],
-  "everkinetic": "0231",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -8150,7 +7969,6 @@
    "The lower your hands, the harder it gets."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -8199,7 +8017,6 @@
    "Note: Keep your elbows steady throughout this exercise."
   ],
   "tips": [],
-  "everkinetic": "0163",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -8239,7 +8056,6 @@
    "Lower the dumbbells in a slow controlled manner to starting position."
   ],
   "tips": [],
-  "everkinetic": "0031",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -8279,7 +8095,6 @@
    "Slowly return back to the starting position with the bar over your head."
   ],
   "tips": [],
-  "everkinetic": "0174",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -8321,7 +8136,6 @@
    "Pause at the bottom and then return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0164",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -8363,7 +8177,6 @@
    "With a controlled motion raise your arms back up to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0209",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -8399,7 +8212,6 @@
    "Pull gently on the belt to create tension in your groin and hamstring muscles. Hold for 10-20 seconds, and repeat on the other side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -8432,7 +8244,6 @@
    "Flex the knee and extend the hip of the leg to be stretched, using both hands to pull on the belt. Your knee and your hip should come off of the floor, creating tension in the hip flexors and quadriceps. Hold the stretch for 10-20 seconds, and repeat on the other leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -8474,7 +8285,6 @@
   "tips": [
    "Ensure your back is straight throughout the exercise."
   ],
-  "everkinetic": "0034",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -8523,7 +8333,6 @@
    "Repeat for the desired number of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -8574,7 +8383,6 @@
    "Note: Do this exercise with light weights until you are comfortable with the movements."
   ],
   "tips": [],
-  "everkinetic": "0140",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -8611,7 +8419,6 @@
    "Promptly return the leg to the starting position, and quickly repeat with the other leg. Continue alternating for 10-20 repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -8654,7 +8461,6 @@
    "Rest for the recommended amount of time and repeat with your hands placed on the back side of your head."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "hold",
   "logging": "seconds",
@@ -8694,7 +8500,6 @@
    "Rest for the recommended amount of time and repeat with your right hand placed on the right side of your head."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "hold",
   "logging": "seconds",
@@ -8731,7 +8536,6 @@
    "Keeping your foot off of the floor, pull on the belt, using the tension to pull the toes up. Hold for 10-20 seconds, and repeat on the other side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -8769,7 +8573,6 @@
    "Slowly return to a starting position just above the floor."
   ],
   "tips": [],
-  "everkinetic": "0141",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -8813,7 +8616,6 @@
    "Note: The bar should move in straight line, up and down."
   ],
   "tips": [],
-  "everkinetic": "0175",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -8857,7 +8659,6 @@
    "Continue lowering the kettlebell until you are parallel to the ground, and then return to the upright position."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -8910,7 +8711,6 @@
   "gear": [
    "Kettlebell"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -8959,7 +8759,6 @@
    "Pause for a second after reaching the ground and reverse the motion back to the starting position."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -8999,7 +8798,6 @@
    "Place your left arm comfortably beside you and turn your head to the left. Imagine you have a weight tied to your tailbone. let your tailbone fall back toward the floor as your chest reaches in the opposite direction to stretch your lower back. Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -9039,7 +8837,6 @@
    "Note: Do not perform this exercise is you have rolled or unstable ankles."
   ],
   "tips": [],
-  "everkinetic": "0277",
   "source": "everkinetic",
   "category": "mobility",
   "logging": "reps",
@@ -9080,7 +8877,6 @@
    "Slowly lean back keeping your palms flat on the floor until you feel a stretch in your wrists and forearms. Hold for 20-30 seconds."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -9113,7 +8909,6 @@
    "Shift your weight forward until you feel a stretch in your hip. Hold for 15 seconds, then repeat for your other side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -9156,7 +8951,6 @@
    "Note: Keep all of your body still except the arm you are exercising."
   ],
   "tips": [],
-  "everkinetic": "0176",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -9197,7 +8991,6 @@
    "Note: Keep your abs drawn in and your back straight as you perform this exercise."
   ],
   "tips": [],
-  "everkinetic": "0177",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -9243,7 +9036,6 @@
   "tips": [
    "Maintain a good upright posture ensuring no arching in the back in order to prevent injuries."
   ],
-  "everkinetic": "0018",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -9287,7 +9079,6 @@
    "Start with a small step and go deeper as your inner thighs allow it."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -9343,7 +9134,6 @@
    "Note: Have a Personal Trainer or Instructor show you how to properly perform this exercise."
   ],
   "tips": [],
-  "everkinetic": "0264",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -9381,7 +9171,6 @@
    "Keep the arm of the side being stretched behind and to the side of you as you shift your weight onto your lats, keeping your upper body off of the ground. Hold for 10-30 seconds, and switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -9421,7 +9210,6 @@
    "Note: Use controlled movements for this exercise, do not swing the weight up."
   ],
   "tips": [],
-  "everkinetic": "0142",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -9466,7 +9254,6 @@
    "Do not lock your knees or bounce the weight."
   ],
   "tips": [],
-  "everkinetic": "0127",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -9509,7 +9296,6 @@
    "Slowly straighten the legs as much as possible and then pull the leg toward your nose. Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -9547,7 +9333,6 @@
    "Lift your buttocks up and forward while bringing your head back to look up at the ceiling, to give an arch in your back."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -9585,7 +9370,6 @@
    "Return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0178",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -9621,7 +9405,6 @@
    "Using your lower back muscles, extend your spine lifting your chest off of the ground. Do not use your arms to push yourself up. Keep your head up during the movement. Repeat for 10-20 repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "reps",
@@ -9659,7 +9442,6 @@
    "Raise your hips off of the floor and lean back, keeping your weight on your lower back. Now shift your weight slightly to one side, keeping your weight off of the spine and on the muscles to the side of it. Roll over your lower back, holding points of tension for 10-30 seconds. Repeat on the other side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -9704,7 +9486,6 @@
    "Keep your upper body tall and the front knee in line with your toes."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -9747,7 +9528,6 @@
    "After 10-20 seconds, relax your muscles as your partner gently pushes your knees towards the floor. Be sure to inform your helper when the stretch is adequate to prevent injury or overstretching."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -9787,7 +9567,6 @@
    "Pause for a moment contracting your biceps, and then return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0232",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -9828,7 +9607,6 @@
    "Slowly return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0233",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -9869,7 +9647,6 @@
    "Slowly return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0179",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -9910,7 +9687,6 @@
    "Return the bar to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0180",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -9948,7 +9724,6 @@
    "After 10-20 seconds, relax the leg as your partner gently presses the knee towards the floor. Repeat with the other side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -9985,7 +9760,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -10029,7 +9803,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -10073,7 +9846,6 @@
    "After 10-20 seconds, completely relax as your partner gently pushes the ankle and knee towards your chest. Be sure to inform your helper when the stretch is adequate to prevent injury or overstretching."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -10109,7 +9881,6 @@
    "Then relax your leg, allowing your partner to gently push the leg towards your head. Be sure to inform your helper when the stretch is adequate to prevent injury or overstretching. Switch sides once complete."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -10147,7 +9918,6 @@
    "Slowly return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0234",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -10190,7 +9960,6 @@
    "Note: Practice steady movements in this exercise, be careful not to let your arms sway."
   ],
   "tips": [],
-  "everkinetic": "0215",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -10230,7 +9999,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0117",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -10275,7 +10043,6 @@
    "As you inhale, bring the legs back to the initial position. Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -10320,7 +10087,6 @@
   "tips": [
    "Ensure your back is straight throughout this exercise."
   ],
-  "everkinetic": "0037",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -10358,7 +10124,6 @@
    "After 10-20 seconds, switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -10398,7 +10163,6 @@
    "Return to starting position and repeat."
   ],
   "tips": [],
-  "everkinetic": "0023",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -10442,7 +10206,6 @@
    "Do not lock your knees or bounce the weight."
   ],
   "tips": [],
-  "everkinetic": "0144",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -10486,7 +10249,6 @@
    "Note: Practice the motions of this exercise with light weights to become familiar with the movements."
   ],
   "tips": [],
-  "everkinetic": "0235",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -10529,7 +10291,6 @@
    "Note: Do not perform this exercise if your arms are fatigued, as you are lifting the weight over your face."
   ],
   "tips": [],
-  "everkinetic": "0182",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -10572,7 +10333,6 @@
    "Note: Keep your elbows level throughout the exercises."
   ],
   "tips": [],
-  "everkinetic": "0165",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -10613,7 +10373,6 @@
    "Slowly raise the dumbbell back to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0181",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -10662,7 +10421,6 @@
    "Note: Keep your arms straight throughout this exercise moving only your elbows."
   ],
   "tips": [],
-  "everkinetic": "0183",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -10707,7 +10465,6 @@
    "Slowly return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0184",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -10748,7 +10505,6 @@
   "gear": [
    "Ab crunch machine"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -10798,7 +10554,6 @@
   "gear": [
    "Back extension machine"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -10845,7 +10600,6 @@
    "Pause for a moment and then return slowly to starting position."
   ],
   "tips": [],
-  "everkinetic": "0066",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -10895,7 +10649,6 @@
   "gear": [
    "Chest fly machine"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -10947,7 +10700,6 @@
   "gear": [
    "Row machine"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -10997,7 +10749,6 @@
   "gear": [
    "Shoulder press machine"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -11047,7 +10798,6 @@
    "Note: Grasp the Medicine Ball with your fingers spread wide to balance the ball."
   ],
   "tips": [],
-  "everkinetic": "0267",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -11087,7 +10837,6 @@
    "Twist at your waist until you feel a stretch. Hold for 10 to 15 seconds, then twist to the other side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -11123,7 +10872,6 @@
    "After several steps, do just the opposite and walk backward to where you started."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -11168,7 +10916,6 @@
    "Explosively reverse the positions of your legs, extending the bent leg until the leg is straight and supported by the toe, and bringing the other foot up with the hip and knee flexed. Repeat in an alternating fashion for 20-30 seconds."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -11218,7 +10965,6 @@
   "tips": [
    "Ensure that your body remains in one line throughout this exercise."
   ],
-  "everkinetic": "0090",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -11271,7 +11017,6 @@
    "Return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0145",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -11317,7 +11062,6 @@
    "Note: Do not lock your knees at the top."
   ],
   "tips": [],
-  "everkinetic": "0143",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -11365,7 +11109,6 @@
    "Notes: A pad on the bar or towel on your shoulders can help improve your grip and reduce the discomfort of the bar against your back. Practice the squat without any weight to allow yourself to become comfortable with the movements."
   ],
   "tips": [],
-  "everkinetic": "0146",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -11408,7 +11151,6 @@
    "If you are unable to complete a rep, use a band, a partner, or push off of a box to aid in completing a repetition."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -11449,7 +11191,6 @@
    "Starting at the top of your neck, slowly roll down the muscles of your neck, pausing at points of tension for 10-30 seconds."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -11486,7 +11227,6 @@
    "Bending only your elbows, slowly lower and raise the barbell."
   ],
   "tips": [],
-  "everkinetic": "0185",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -11524,7 +11264,6 @@
    "Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -11557,7 +11296,6 @@
    "Bend your left knee behind you and hold your left foot with your left hand. To stretch your hip flexor, press your left hip forward as you push your left foot back into your hand. Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -11594,7 +11332,6 @@
    "Slowly lean toward your arm until you feel a stretch in your lats."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -11637,7 +11374,6 @@
    "Complete reps and switch arms."
   ],
   "tips": [],
-  "everkinetic": "0070",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -11686,7 +11422,6 @@
    "Ensure your hips and back remain in contact with the bench at all times during this exercise.",
    "Start with a lighter weight in order to perfect the exercise technique and then when progressing onto a heavier weight you should be spotted to ensure safety and injury prevention."
   ],
-  "everkinetic": "0068",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -11730,7 +11465,6 @@
    "Return to starting position and change hands."
   ],
   "tips": [],
-  "everkinetic": "0258",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -11774,7 +11508,6 @@
    "Note: If an Olympic bar is too heavy use a lighter weight barbell."
   ],
   "tips": [],
-  "everkinetic": "0254",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -11822,7 +11555,6 @@
    "Switch sides and repeat again with the other arm."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -11872,7 +11604,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0038",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -11913,7 +11644,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0071",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -11955,7 +11685,6 @@
    "Repeat and switch arms."
   ],
   "tips": [],
-  "everkinetic": "0199",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -12001,7 +11730,6 @@
    "Note: Perform this exercise in a slow controlled manner for best results."
   ],
   "tips": [],
-  "everkinetic": "0237",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -12048,7 +11776,6 @@
    "Note: Perform this exercise with an empty bar to become familiar with the movement before adding weights."
   ],
   "tips": [],
-  "everkinetic": "0150",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -12096,7 +11823,6 @@
    "Note: Bend your knees as you lift and lower the weight to help control the movement."
   ],
   "tips": [],
-  "everkinetic": "0148",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -12138,7 +11864,6 @@
    "Tips: Keep your elbow close to your side while performing this exercise."
   ],
   "tips": [],
-  "everkinetic": "0166",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -12178,7 +11903,6 @@
    "Note: Place your free hand across your chest to help steady yourself during this exercise."
   ],
   "tips": [],
-  "everkinetic": "0173",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -12222,7 +11946,6 @@
    "Lower your arm to starting position and repeat."
   ],
   "tips": [],
-  "everkinetic": "0039",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -12270,7 +11993,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0072",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -12312,7 +12034,6 @@
    "Lift the foot in the air and simultaneously lift your shoulders off the floor. This also stretches the right hip flexor and the chest and shoulders. Switch sides. If it doesn't bother your back, you can try it with both arms and legs at the same time."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -12346,7 +12067,6 @@
    "Grab onto a chinup bar with one hand, using a pronated grip. Keep your feet on the floor or a step. Allow the majority of your weight to hang from that hand, while keeping your feet on the ground. Hold for 10-20 seconds and switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -12384,7 +12104,6 @@
    "Switch sides. This stretches the buttocks and lower back of the bent leg and the hip flexor of the straight leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -12435,7 +12154,6 @@
    "Notes: A pad on the bar or towel on your shoulders can help improve your grip and reduce the discomfort of the bar against your back. Practice the squat without any weight to allow yourself to become comfortable with the movements."
   ],
   "tips": [],
-  "everkinetic": "0147",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -12484,7 +12202,6 @@
    "Steady for the whole time? Let go with your hand, later turn your head slowly from side to side."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "hold",
@@ -12526,7 +12243,6 @@
    "Return to starting position and switch ankles."
   ],
   "tips": [],
-  "everkinetic": "0112",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -12571,7 +12287,6 @@
    "Then return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0238",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -12610,7 +12325,6 @@
    "After 10-20 seconds, relax the arm and allow your partner to further stretch the lat by applying gentle pressure to the tricep. Hold for 10-20 seconds, and then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -12653,7 +12367,6 @@
    "Notes: Keep your feet firmly planted on the floor throughout this exercise. Keep your abs drawn in your back tight and your chest up you perform this exercise."
   ],
   "tips": [],
-  "everkinetic": "0151",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -12695,7 +12408,6 @@
    "To create a full torso stretch, pull your tailbone down and stabilize your torso as you do this. Stretch the muscles on both the front and the back of the torso."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -12733,7 +12445,6 @@
    "After 10-20 seconds, relax the arm and allow your partner to further stretch the tricep by applying gentle pressure to the wrist. Hold for 10-20 seconds, and then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -12772,7 +12483,6 @@
   "gear": [
    "Cable machine"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -12823,7 +12533,6 @@
    "At the conclusion of the set, repeat facing the other direction."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -12876,7 +12585,6 @@
    "Then, reposition and repeat the same series of movements on the opposite side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -12914,7 +12622,6 @@
    "To go into a bridge, lift the entire spine except the neck."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "reps",
@@ -12952,7 +12659,6 @@
    "Raise your hips off of the ground and begin to roll from below the knee to above the ankle on the side of your leg, pausing at points of tension for 10-30 seconds. Repeat on the other leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -12990,7 +12696,6 @@
    "With the leg extended and the heel off of the ground, pull on the belt so that the foot is inverted, with the inside of the foot being pulled towards you. Hold for 10-20 seconds, and then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -13030,7 +12735,6 @@
    "If your knee hurts, do the figure four stretch on your back instead."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "stretch",
@@ -13074,7 +12778,6 @@
    "Too hard? Put your hands on a bench. Harder: put your feet on it."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -13127,7 +12830,6 @@
    "Notes: Keep your feet planted firmly on the floor throughout this exercise."
   ],
   "tips": [],
-  "everkinetic": "0152",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -13171,7 +12873,6 @@
    "Shift your weight to the side of the crossed leg, rolling over the buttocks until you feel tension in your upper glute. You may assist the stretch by using one hand to pull the bent knee towards your chest. Hold this position for 10-30 seconds, and then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -13204,7 +12905,6 @@
    "Keep your body straight at all times, and hold this position as long as possible. To increase difficulty, an arm or leg can be raised."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "hold",
   "logging": "seconds",
@@ -13240,7 +12940,6 @@
    "With the leg extended and the heel off of the ground, pull on the belt so that the foot is everted, with the outside of the foot being pulled towards you. Hold for 10-20 seconds, and then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -13282,7 +12981,6 @@
    "Note: Perform this exercise in a slow controlled manner for best results."
   ],
   "tips": [],
-  "everkinetic": "0239",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -13331,7 +13029,6 @@
    "Note: Perform this exercise in a slow controlled manner for best results."
   ],
   "tips": [],
-  "everkinetic": "0217",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -13372,7 +13069,6 @@
    "Note: Perform this exercise in a slow controlled manner for best results. Read the instructions on the machine before performing this exercise."
   ],
   "tips": [],
-  "everkinetic": "0236",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -13418,7 +13114,6 @@
    "Note: Perform this exercise in a slow controlled manner for best results."
   ],
   "tips": [],
-  "everkinetic": "0240",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -13461,7 +13156,6 @@
    "Note: Practice steady movements in this exercise, be careful not to let your arms sway."
   ],
   "tips": [],
-  "everkinetic": "0225",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -13500,7 +13194,6 @@
   ],
   "tips": [],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -13545,7 +13238,6 @@
    "Begin the movement by reaching through your legs as far as possible, bending at the hips. Keep your knees slightly bent. Keeping your arms straight, extend through the hip to stand straight up. Avoid pulling upward through the shoulders; all of the motion should originate through the hips."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -13597,7 +13289,6 @@
    "Concentrate on squeezing the back muscles once you reach the full contracted position. The upper torso should remain stationary as it moves through space and only the arms should move. The forearms should do no other work other than hold the bar."
   ],
   "tips": [],
-  "everkinetic": "0087",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -13650,7 +13341,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0098",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -13696,7 +13386,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0077",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -13747,7 +13436,6 @@
    "Slowly return to the starting position with your chest lowered towards the ground."
   ],
   "tips": [],
-  "everkinetic": "0076",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -13788,7 +13476,6 @@
    "Rest your hands and feet on the floor. Your arms and legs can be slightly bent or straight, depending on the size of the ball, your flexibility, and the length of your limbs. This also helps develop stabilizing strength in your torso and shoulders."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -13821,7 +13508,6 @@
    "With the belt being held over the shoulder or overhead, gently pull to increase the stretch in the quadriceps. Hold for 10-20 seconds, and then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -13856,7 +13542,6 @@
    "Shifting as much weight onto the leg to be stretched as is tolerable, roll over the foam from above the knee to below the hip, holding points of tension for 10-30 seconds. Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -13900,7 +13585,6 @@
    "Note: Contract your biceps as you curl your arms up."
   ],
   "tips": [],
-  "everkinetic": "0261",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -13949,7 +13633,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0028",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -13997,7 +13680,6 @@
   "tips": [
    "maintain a good posture at all times throughout the exercise."
   ],
-  "everkinetic": "0024",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -14033,7 +13715,6 @@
    "Extend one leg up and behind you. The knee and hip should both extend. Repeat for 5-10 repetitions, and then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -14077,7 +13758,6 @@
    "Hold for a moment and then return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0128",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -14125,7 +13805,6 @@
    "Hold for a moment and then return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0129",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -14170,7 +13849,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -14217,7 +13895,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -14263,7 +13940,6 @@
    "Note: You may want to stager one foot in front of the other for a better stance."
   ],
   "tips": [],
-  "everkinetic": "0189",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -14312,7 +13988,6 @@
   "tips": [
    "Ensure that the weight of the barbell is evenly distributed through both hands."
   ],
-  "everkinetic": "0026",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -14357,7 +14032,6 @@
    "Repeat for the desired number of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -14403,7 +14077,6 @@
   "gear": [
    "Chest fly machine"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -14451,7 +14124,6 @@
    "Slowly return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0241",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -14493,7 +14165,6 @@
    "Extend your arms fully raising the bar fully and then lower the bar to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0190",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -14535,7 +14206,6 @@
   "gear": [
    "Dumbbells"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -14578,7 +14248,6 @@
    "Raise your hips off of the ground, placing your weight onto the foam roll. Shift your weight to one side at a time, rolling over your middle and upper back. Pause at points of tension for 10-30 seconds."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "seconds",
@@ -14616,7 +14285,6 @@
    "Note: Wear running or cross training shoes while performing this exercise. Try performing this exercise without weight to become familiar with the movement,"
   ],
   "tips": [],
-  "everkinetic": "0278",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -14663,7 +14331,6 @@
    "Lower the bar to the floor with a slight bend in your knees flexing your hips back for stability."
   ],
   "tips": [],
-  "everkinetic": "0118",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -14709,7 +14376,6 @@
    "Slowly lift your arms up behind your head. Don't force it if it gets hard to lift further."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -14745,7 +14411,6 @@
    "Place your hands on either side of your front leg. To get more out of this stretch, push your butt up toward the ceiling, and then gradually lower it back toward the floor. You'll Stretch the hip flexor of the back leg and the hamstring and buttocks of the front."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -14782,7 +14447,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -14829,7 +14493,6 @@
    "Pause at the completion of the movement, and then slowly return to the starting position before performing more repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -14868,7 +14531,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -14915,7 +14577,6 @@
    "Note: Perform this exercise in a slow controlled manner."
   ],
   "tips": [],
-  "everkinetic": "0288",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -14957,7 +14618,6 @@
   "gear": [
    "Resistance band"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -15003,7 +14663,6 @@
    "After 10-20 seconds, relax your arms while your partner gently pulls your wrists up to stretch your biceps. Be sure to let your partner know when the stretch is appropriate to prevent injury or overstretching."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -15043,7 +14702,6 @@
    "Note: If possible use a short backed bench to help your posture."
   ],
   "tips": [],
-  "everkinetic": "0243",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -15085,7 +14743,6 @@
   "gear": [
    "Cable machine"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -15139,7 +14796,6 @@
   "tips": [
    "Ensure that your back is straight at all times and do not lock your knees when rowing back."
   ],
-  "everkinetic": "0025",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -15187,7 +14843,6 @@
    "Note: Practice slow and precise movements with this exercise."
   ],
   "tips": [],
-  "everkinetic": "0279",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -15231,7 +14886,6 @@
    "Slowly raise and lower your toes up as high as possible without lifting your foot off the block."
   ],
   "tips": [],
-  "everkinetic": "0272",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -15272,7 +14926,6 @@
    "Using a band, towel, or your hand if you can reach, pull the toes toward you. Hold for 10 to 20 seconds, then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -15312,7 +14965,6 @@
    "Note: Keep all of your body still except the arm you are exercising."
   ],
   "tips": [],
-  "everkinetic": "0242",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -15350,7 +15002,6 @@
    "Lean forward from your hips and reach for your ankle until you feel a stretch in your hamstring. Hold for 15 seconds, then repeat for your other side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -15391,7 +15042,6 @@
    "Now, relax your muscles and allow your partner to gently increase the stretch on the shoulders and chest. Hold for 10 to 20 seconds."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -15427,7 +15077,6 @@
    "Now relax your muscles as your partner increases the stretch by gently pushing your torso forward for 10-20 seconds."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -15463,7 +15112,6 @@
    "Now relax your muscles as your partner increases the stretch by gently pushing your torso forward for 10-20 seconds."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -15498,7 +15146,6 @@
    "Leaning forward slightly, pull on the belt to draw the toes of your foot back. Hold this position for 10-20 seconds and then repeat with the other leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -15535,7 +15182,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -15575,7 +15221,6 @@
    "With controlled movement return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0119",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -15627,7 +15272,6 @@
    "Ensure your hips, knees and ankles are at 90 degree positions to ensure optimal posture.",
    "This exercise can also be performed with the bar in the starting position behind your head."
   ],
-  "everkinetic": "0004",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -15674,7 +15318,6 @@
    "Return to the starting position repeat and switch arms."
   ],
   "tips": [],
-  "everkinetic": "0191",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -15715,7 +15358,6 @@
    "Switch feet and repeat."
   ],
   "tips": [],
-  "everkinetic": "0276",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -15753,7 +15395,6 @@
    "Lift your elbow to the ceiling as you incline your torso to the other side. Hold for 10 to 20 seconds, then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -15790,7 +15431,6 @@
    "Return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0193",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -15831,7 +15471,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0035",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -15872,7 +15511,6 @@
    "Slowly return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0194",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -15918,7 +15556,6 @@
    "Return to the starting position repeat and switch arms."
   ],
   "tips": [],
-  "everkinetic": "0192",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -15962,7 +15599,6 @@
   "gear": [
    "Resistance band"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -16003,7 +15639,6 @@
    "Reverse direction. You can do this exercise alternating shoulders or both at the same time."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -16044,7 +15679,6 @@
    "Relax your arms to your sides and raise your shoulders up toward your ears, then back down."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -16093,7 +15727,6 @@
   "tips": [
    "Do not do this exercise if you are experiencing any shoulder or neck pain."
   ],
-  "everkinetic": "0005",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -16132,7 +15765,6 @@
    "Reach your left arm across your body and hold it straight."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -16171,7 +15803,6 @@
    "Note: Be careful to bend only at your waist and not at the hips or knees."
   ],
   "tips": [],
-  "everkinetic": "0294",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -16216,7 +15847,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -16258,7 +15888,6 @@
    "Repeat this swinging motion 5-10 times, increasing the range of motion as you do so."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -16297,7 +15926,6 @@
    "Straighten your right leg and rest the right foot on the floor behind your left. Straighten your right arm over your head and gently pull on your right wrist to stretch the entire right side of the body. Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -16333,7 +15961,6 @@
    "Pull your left knee in toward your left shoulder and simultaneously press your foot or knee down to the floor. To intensify this stretch, straighten your left leg. Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -16366,7 +15993,6 @@
    "Assist stretch with a gentle pull on the side of the head."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -16406,7 +16032,6 @@
    "Repeat on other side."
   ],
   "tips": [],
-  "everkinetic": "0113",
   "source": "everkinetic",
   "checked": "hand",
   "category": "hold",
@@ -16447,7 +16072,6 @@
   "gear": [
    "Resistance band"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "hold",
@@ -16493,7 +16117,6 @@
    "Return to the starting position and switch legs."
   ],
   "tips": [],
-  "everkinetic": "0131",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -16533,7 +16156,6 @@
    "Slowly straighten, pull, and lift it up to shoulder height, as pictured. Feel this stretch originate in your back, not your shoulders, and don't pull too hard on the shoulders joint. Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -16571,7 +16193,6 @@
    "Note: Practice this exercise with light weight to get used to the movements."
   ],
   "tips": [],
-  "everkinetic": "0187",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -16614,7 +16235,6 @@
    "Note: Practice this exercise with light weight to get used to the movements."
   ],
   "tips": [],
-  "everkinetic": "0186",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -16653,7 +16273,6 @@
    "On the edge of a step the heel can go lower, which makes it harder."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -16699,7 +16318,6 @@
    "Extend as far as possible, pause and then return to the starting position."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -16746,7 +16364,6 @@
   "gear": [
    "Weight plate"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -16789,7 +16406,6 @@
   ],
   "tips": [],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -16841,7 +16457,6 @@
    "Switch legs and repeat."
   ],
   "tips": [],
-  "everkinetic": "0132",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -16884,7 +16499,6 @@
    "Continue until you have squatted a portion of the way down, but are above parallel, and quickly reverse the motion until you return to the starting position. Repeat for 5-10 repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "mobility",
@@ -16936,7 +16550,6 @@
   "tips": [
    "Ensure your hips and back remain in contact with the bench throughout this exercise."
   ],
-  "everkinetic": "0078",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -16984,7 +16597,6 @@
    "Pause just before the bar hits your chest and raise the bar by extending your arms to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0195",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17033,7 +16645,6 @@
    "Bend over again lowering the bar to just above the floor."
   ],
   "tips": [],
-  "everkinetic": "0100",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17078,7 +16689,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0102",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17127,7 +16737,6 @@
    "Note: Your knees should be moving in the same direction as your feet."
   ],
   "tips": [],
-  "everkinetic": "0126",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17175,7 +16784,6 @@
   "tips": [
    "when you are doing this exercise for the first time, start on a lower weight in oder to perfect the technique."
   ],
-  "everkinetic": "0081",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17231,7 +16839,6 @@
   "tips": [
    "Ensure you back is straight and that you maintain a good posture throughout this exercise."
   ],
-  "everkinetic": "0022",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -17272,7 +16879,6 @@
    "Note: Use the bar for support as you perform this exercise."
   ],
   "tips": [],
-  "everkinetic": "0280",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -17315,7 +16921,6 @@
    "Hold for a moment and then return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0041",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17364,7 +16969,6 @@
    "If needed, a pad on the bar or towel on your shoulders can help improve your grip and the reduce the discomfort of the bar against your back. First practice the squat without any weight to allow yourself to become comfortable with the movements."
   ],
   "tips": [],
-  "everkinetic": "0124",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17416,7 +17020,6 @@
   "tips": [
    "Ensure you do not arch your back when pulling the bar up towards your chin."
   ],
-  "everkinetic": "0013",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17458,7 +17061,6 @@
   "gear": [
    "Resistance band"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "hold",
@@ -17506,7 +17108,6 @@
    "Note: Keep your feet firmly planted on the floor throughout this exercise."
   ],
   "tips": [],
-  "everkinetic": "0154",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17550,7 +17151,6 @@
    "Note: Use a low weight to get used to the motion of this exercise."
   ],
   "tips": [],
-  "everkinetic": "0245",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -17593,7 +17193,6 @@
    "Return to upright position and then repeat for your other side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -17635,7 +17234,6 @@
    "At the bottom of the movement, drive through the heel to extend the knee and hip to return to the starting position."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -17682,7 +17280,6 @@
    "As you descend, immediately reverse direction, standing back up and jumping, reversing the position of your legs. Repeat 5-10 times on each leg."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "stretch",
@@ -17729,7 +17326,6 @@
    "A pad on the bar or towel on your shoulders can help improve your grip and reduce discomfort of the bar against your back. Practice the squat without any weight to allow yourself to become comfortable with the movements. Do not sit on the bench during the exercise."
   ],
   "tips": [],
-  "everkinetic": "0133",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17779,7 +17375,6 @@
    "Practice the squat without any weight to allow yourself to become comfortable with the movements. Do not sit on the bench during the exercise."
   ],
   "tips": [],
-  "everkinetic": "0136",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17828,7 +17423,6 @@
    "Note: Practicing the squat without any weight will allow you to become comfortable with the movements."
   ],
   "tips": [],
-  "everkinetic": "0130",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17880,7 +17474,6 @@
    "Note: Keep your feet firmly planted on the floor throughout this exercise."
   ],
   "tips": [],
-  "everkinetic": "0155",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -17922,7 +17515,6 @@
    "Note: For best results, use a full range of motion in this exercise."
   ],
   "tips": [],
-  "everkinetic": "0295",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -17967,7 +17559,6 @@
    "Return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0281",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -18017,7 +17608,6 @@
    "Note: Do not swing your hips or back during this exercise."
   ],
   "tips": [],
-  "everkinetic": "0212",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -18061,7 +17651,6 @@
    "Raise your arms up and hold until you feel a stretch in your biceps."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -18107,7 +17696,6 @@
    "Then, reposition and repeat the same series of movements on the opposite side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -18153,7 +17741,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -18198,7 +17785,6 @@
    "Hold for a moment and then return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0282",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -18235,7 +17821,6 @@
    "Keep your supporting knee slightly bent and avoid letting that knee extend out beyond your toes. Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -18271,7 +17856,6 @@
    "Pull your right toes toward your knee until you feel a stretch in your calf."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -18311,7 +17895,6 @@
    "Using the belt, pull on the top of the foot to increase the stretch in the calf. Hold for 10-20 seconds and repeat with the other foot."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -18348,7 +17931,6 @@
    "Perform this movement slowly for a number of repetitions, and repeat on the other side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -18388,7 +17970,6 @@
    "Bend both knees and lift the back heel off the floor as you press the right hip forward. You can't get a thorough, deep stretch in this position, however, because it's hard to relax the hip flexor and stand on it at the same time. Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -18432,7 +18013,6 @@
    "Note: Try to keep your forearms in line with your shoulders as you lift the weight."
   ],
   "tips": [],
-  "everkinetic": "0246",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -18473,7 +18053,6 @@
    "Lean straight to the side, not forward."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "stretch",
@@ -18515,7 +18094,6 @@
    "Keep your weight evenly distributed between both legs (don't lean into your left hip). Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -18553,7 +18131,6 @@
    "Return to the starting position and chance legs."
   ],
   "tips": [],
-  "everkinetic": "0120",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -18603,7 +18180,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -18654,7 +18230,6 @@
    "Slowly lower the stirrup to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0247",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -18700,7 +18275,6 @@
    "Note: Perform this exercise in a slow controlled manner for best results."
   ],
   "tips": [],
-  "everkinetic": "0248",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -18741,7 +18315,6 @@
    "Note: Keep your elbows close to your head during the exercise"
   ],
   "tips": [],
-  "everkinetic": "0201",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -18780,7 +18353,6 @@
    "You may want to move your pelvis forward and backward and back few times before holding the tailbone forward in this stretch."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "reps",
@@ -18819,7 +18391,6 @@
    "Tighten your stomach so your lower back does not arch."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "stretch",
@@ -18857,7 +18428,6 @@
    "Bend both knees, keeping your back heel on the floor. Switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -18894,7 +18464,6 @@
    "Bend at the waist, keeping your legs straight, until you can relax and let your upper body hang down in front of you. Let your arms and hands hang down naturally. Hold for 10 to 20 seconds."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -18940,7 +18509,6 @@
    "Note: Keep your elbows close to your head during the exercise."
   ],
   "tips": [],
-  "everkinetic": "0198",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -18979,7 +18547,6 @@
    "Note: Keep your elbows close to your head during the exercise."
   ],
   "tips": [],
-  "everkinetic": "0202",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -19019,7 +18586,6 @@
    "Repeat with hands on the back of your head, pressing against them."
   ],
   "tips": [],
-  "everkinetic": "0001",
   "source": "everkinetic",
   "category": "hold",
   "logging": "seconds",
@@ -19056,7 +18622,6 @@
   "tips": [
    "Make sure you maintain your chin at a 90 degree angle to your neck"
   ],
-  "everkinetic": "0002",
   "source": "everkinetic",
   "category": "hold",
   "logging": "seconds",
@@ -19094,7 +18659,6 @@
   "tips": [
    "For this exercise to be maximally effective your back should not move at all through out the contraction and relaxation."
   ],
-  "everkinetic": "0027",
   "source": "everkinetic",
   "category": "hold",
   "logging": "seconds",
@@ -19141,7 +18705,6 @@
    "Return to the starting position and switch legs."
   ],
   "tips": [],
-  "everkinetic": "0266",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -19188,7 +18751,6 @@
    "Note: Use a lighter weight until you are used to the motion of this exercise."
   ],
   "tips": [],
-  "everkinetic": "0134",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -19236,7 +18798,6 @@
    "Note: Use a lighter weight until you are used to the motion of this exercise."
   ],
   "tips": [],
-  "everkinetic": "0137",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -19283,7 +18844,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -19328,7 +18888,6 @@
    "Repeat for the recommended amount of sets."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "hold",
   "logging": "seconds",
@@ -19372,7 +18931,6 @@
    "Note: Have a Personal Trainer or Instructor show you how to properly perform this exercise."
   ],
   "tips": [],
-  "everkinetic": "0268",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -19418,7 +18976,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0079",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -19464,7 +19021,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -19508,7 +19064,6 @@
    "With a controlled motion bring the bar back up to starting position."
   ],
   "tips": [],
-  "everkinetic": "0092",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -19557,7 +19112,6 @@
   "gear": [
    "Barbell"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -19604,7 +19158,6 @@
    "Repeat for the recommended amount of repetitions prescribed in your program."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "reps",
@@ -19644,7 +19197,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0105",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -19697,7 +19249,6 @@
    "Keep your back straight throughout this exercise in order to prevent injury.",
    "Keep your elbows close to your body throughout the exercise."
   ],
-  "everkinetic": "0029",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -19743,7 +19294,6 @@
    "Without moving elbows, slowly raise your arms up and out contracting your triceps."
   ],
   "tips": [],
-  "everkinetic": "0020",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -19783,7 +19333,6 @@
    "Without moving elbows, slowly raise your arms up and out contracting your triceps."
   ],
   "tips": [],
-  "everkinetic": "0203",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -19822,7 +19371,6 @@
    "With your hands on the floor, lean forward as far as possible. Hold for 10 to 20 seconds."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -19865,7 +19413,6 @@
    "Note: Maintain the same level of resistance throughout this exercise for best results."
   ],
   "tips": [],
-  "everkinetic": "0156",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -19911,7 +19458,6 @@
    "Note: Maintain the same level of resistance throughout this exercise for best results."
   ],
   "tips": [],
-  "everkinetic": "0157",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -19954,7 +19500,6 @@
    "Feet further from the wall make it harder, closer makes it easier."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -20000,7 +19545,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -20044,7 +19588,6 @@
    "Rotate your torso to one side, keeping your eyes on the ball as you move. Now, rotate back to the opposite direction. Repeat for 10-20 repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "mobility",
@@ -20091,7 +19634,6 @@
    "At the completion of the movement, lower the weight back to the ground under control."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "checked": "hand",
   "category": "strength",
@@ -20137,7 +19679,6 @@
    "Pause, and then return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0171",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -20182,7 +19723,6 @@
    "Note: Keep your abs drawn in and your body straight during this exercise."
   ],
   "tips": [],
-  "everkinetic": "0172",
   "source": "everkinetic",
   "category": "strength",
   "logging": "reps",
@@ -20219,7 +19759,6 @@
    "Bring right arm across your body and over your left shoulder, holding your elbow with your left hand, until you feel a stretch in your tricep. Then repeat for your other arm."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -20255,7 +19794,6 @@
    "Note: Stay seated and keep your feet firmly on the floor throughout this exercise."
   ],
   "tips": [],
-  "everkinetic": "0210",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -20302,7 +19840,6 @@
    "Note: Keep your elbow close to your body during this exercise."
   ],
   "tips": [],
-  "everkinetic": "0204",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -20349,7 +19886,6 @@
    "Note: You may want to stager one foot in front of the other for a better stance."
   ],
   "tips": [],
-  "everkinetic": "0205",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -20396,7 +19932,6 @@
    "Note: You may want to stager one foot in front of the other for a better stance."
   ],
   "tips": [],
-  "everkinetic": "0206",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -20445,7 +19980,6 @@
    "Note: You may want to stager one foot in front of the other for a better stance."
   ],
   "tips": [],
-  "everkinetic": "0207",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -20482,7 +20016,6 @@
    "Reach your hand behind your head, grasp your elbow and gently pull. Hold for 10 to 20 seconds, then switch sides."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -20524,7 +20057,6 @@
    "Note: Perform this exercise in a slow controlled manner for best results."
   ],
   "tips": [],
-  "everkinetic": "0249",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -20566,7 +20098,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0095",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -20613,7 +20144,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0093",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -20652,7 +20182,6 @@
    "Keep your knees together and your legs extended out as you bring your chest down to your knees. You can also stretch your middle back by pulling your back away from your knees as your hugging them."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -20684,7 +20213,6 @@
    "Clasp fingers together with your thumbs pointing down, round your shoulders as you reach your hands forward."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -20724,7 +20252,6 @@
    "Slowly lower your arms and return to starting position."
   ],
   "tips": [],
-  "everkinetic": "0094",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -20772,7 +20299,6 @@
   "tips": [
    "Do not arch your back when raising the barbell towards your chin."
   ],
-  "everkinetic": "0014",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -20825,7 +20351,6 @@
   "tips": [
    "Do not arch your back when raising the bar to your shoulders."
   ],
-  "everkinetic": "0015",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -20870,7 +20395,6 @@
    "Slowly push your hands up and back, keeping your back straight."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "stretch",
   "logging": "seconds",
@@ -20911,7 +20435,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0096",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -20960,7 +20483,6 @@
   "tips": [
    "Practice the walking lunge without any weights until you are comfortable with the movements."
   ],
-  "everkinetic": "0121",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -21009,7 +20531,6 @@
    "Too hard? Stay a little higher."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "hold",
@@ -21053,7 +20574,6 @@
    "With controlled movements lower yourself back onto the ball."
   ],
   "tips": [],
-  "everkinetic": "0208",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -21097,7 +20617,6 @@
   "gear": [
    "Weight plate"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -21144,7 +20663,6 @@
    "Note: Keep your feet placed firmly on the floor throughout this exercise."
   ],
   "tips": [],
-  "everkinetic": "0158",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -21192,7 +20710,6 @@
   "tips": [
    "Ensure that your hips and back remain in contact through out the exercise."
   ],
-  "everkinetic": "0082",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -21240,7 +20757,6 @@
   "tips": [
    "Ensure to hang dow completely before alternating to the other side."
   ],
-  "everkinetic": "0091",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -21284,7 +20800,6 @@
   "tips": [
    "Ensure your back and hips remain in contact with the bench at all times."
   ],
-  "everkinetic": "0064",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -21330,7 +20845,6 @@
    "Repeat."
   ],
   "tips": [],
-  "everkinetic": "0083",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -21376,7 +20890,6 @@
    "Repeat this motion for the prescribed amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "weight_reps",
@@ -21426,7 +20939,6 @@
    "Note: Lean up against a wall or post if you have problems keeping from swinging."
   ],
   "tips": [],
-  "everkinetic": "0250",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -21473,7 +20985,6 @@
    "Note: A pad on the bar or towel on your shoulders can help improve your grip and reduce the discomfort of the bar against your back. Practice the squat without any weight to allow yourself to become comfortable with the movements."
   ],
   "tips": [],
-  "everkinetic": "0160",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -21515,7 +21026,6 @@
    "Return to the starting position, and repeat with the opposite leg. Continue to alternate for 10-20 repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -21560,7 +21070,6 @@
    "After 10-20 seconds, place your hands on either side of your front foot. Raise the toes of the front foot off of the ground, and straighten your leg. You may need to reposition your rear leg to do so. Hold for 10-20 seconds, and then repeat the entire sequence for the other side."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -21602,7 +21111,6 @@
    "Repeat for the recommended amount of repetitions."
   ],
   "tips": [],
-  "everkinetic": null,
   "source": "free-exercise-db",
   "category": "mobility",
   "logging": "reps",
@@ -21644,7 +21152,6 @@
   "gear": [
    "Dumbbells"
   ],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "strength",
@@ -21686,7 +21193,6 @@
    "For the outer forearm let the hand hang down and pull it gently towards you."
   ],
   "gear": [],
-  "everkinetic": null,
   "source": "app",
   "checked": "hand",
   "category": "stretch",
@@ -21732,7 +21238,6 @@
    "Note: Practice the squat without any weight to allow yourself to become comfortable with the movements."
   ],
   "tips": [],
-  "everkinetic": "0161",
   "source": "everkinetic",
   "checked": "hand",
   "category": "strength",
@@ -21776,7 +21281,6 @@
    "Pause for a moment and then return to the starting position."
   ],
   "tips": [],
-  "everkinetic": "0251",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",
@@ -21819,7 +21323,6 @@
    "Pause for a moment and then return to the starting position and switch arms."
   ],
   "tips": [],
-  "everkinetic": "0252",
   "source": "everkinetic",
   "category": "strength",
   "logging": "weight_reps",

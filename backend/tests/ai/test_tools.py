@@ -5,7 +5,7 @@ import pytest
 from app.ai.tools import TOOLS, ToolArgumentError, tool_defs, validate_args
 
 EXPECTED = {"get_profile", "get_intake", "update_profile", "get_week_plan", "propose_week_plan", "set_next_weights", "set_next_workout",
-            "adjust_today", "get_recent_training", "add_own_activity", "explain_exercise", "write_exercise_pose",
+            "adjust_today", "get_recent_training", "add_own_activity", "explain_exercise",
             "search_exercises", "propose_approach", "get_program", "propose_program", "check_exercise_muscles", "rate_exercises", "get_progress",
             "get_sample_plans"}
 
@@ -54,10 +54,6 @@ def test_confirm_first_and_activity_rules():
     assert a.confirm is False
 
 
-def test_checkin_option_and_pose():
+def test_checkin_option():
     with pytest.raises(ToolArgumentError):
         validate_args("adjust_today", {"option": "tired"})
-    rig = {"view": "side", "start": {"knees": {"flex": 10}}, "end": {"knees": {"flex": 110}}}
-    assert validate_args("write_exercise_pose", {"exercise": "squat", "rig": rig})
-    with pytest.raises(ToolArgumentError):
-        validate_args("write_exercise_pose", {"exercise": "squat", "rig": {**rig, "end": {"knees": {"flex": 400}}}})

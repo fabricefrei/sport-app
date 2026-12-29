@@ -1,8 +1,5 @@
 {
   "squat": {
-    "everkinetic": {
-      "id": "0122"
-    },
     "name": "Back squat",
     "primary": [
       "quadriceps",
@@ -13,70 +10,9 @@
       "hamstrings",
       "lower back",
       "abdominals"
-    ],
-    "rig": {
-      "view": "front",
-      "fixed": "feet",
-      "start": {
-        "rest": {
-          "on": "floor"
-        },
-        "shoulders": {
-          "flex": 0,
-          "out": 55,
-          "turn": 90
-        },
-        "elbows": {
-          "flex": 130
-        },
-        "ankles": {
-          "flat": true
-        }
-      },
-      "end": {
-        "rest": {
-          "on": "floor"
-        },
-        "pelvis": {
-          "pitch": 30
-        },
-        "spine": {
-          "bend": -6
-        },
-        "neck": {
-          "bend": -18
-        },
-        "hips": {
-          "flex": 118,
-          "out": 14
-        },
-        "knees": {
-          "flex": 112
-        },
-        "ankles": {
-          "flat": true
-        },
-        "shoulders": {
-          "flex": 0,
-          "out": 55,
-          "turn": 90
-        },
-        "elbows": {
-          "flex": 130
-        }
-      },
-      "equipment": [
-        {
-          "type": "barbell",
-          "on": "shoulders"
-        }
-      ]
-    }
+    ]
   },
   "rdl": {
-    "everkinetic": {
-      "id": "0118"
-    },
     "name": "Romanian deadlift",
     "primary": [
       "hamstrings",
@@ -89,9 +25,6 @@
     ]
   },
   "row": {
-    "everkinetic": {
-      "id": "0025"
-    },
     "name": "Seated cable row",
     "primary": [
       "middle back",
@@ -104,9 +37,6 @@
     ]
   },
   "incline": {
-    "everkinetic": {
-      "id": "0061"
-    },
     "name": "Incline dumbbell press",
     "primary": [
       "chest"

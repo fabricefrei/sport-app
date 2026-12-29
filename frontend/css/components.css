@@ -399,46 +399,6 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .length__own[hidden] { display: none; }
 .length__own .input { width: 72px; min-height: var(--tap); height: var(--tap); text-align: center; }
 
-/* Everkinetic start/end drawings, crossfading (js/components/exercise-visual.js) */
-.ek { position: relative; width: 100%; height: 100%; background: var(--figure-bg); }
-.ek__frame {
-  position: absolute; inset: 4% 4% 10%; width: 92%; height: 86%; object-fit: contain;
-  mix-blend-mode: multiply; /* drops the white paper so the theme background shows */
-}
-.ek__frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.ek__credit a { color: inherit; }
-
-/* The coach's own drawing in Everkinetic's look: black line art on white, no colour, no guides. */
-.ek__frame--tension { animation: ek-fade 3.2s ease-in-out infinite; }
-.ek.is-paused .ek__frame--tension { animation-play-state: paused; }
-@keyframes ek-fade {
-  0%, 30% { opacity: 0; }
-  50%, 80% { opacity: 1; }
-  100% { opacity: 0; }
-}
-.ek__frame--relaxation { animation: ek-fade-out 3.2s ease-in-out infinite; }
-.ek.is-paused .ek__frame--relaxation { animation-play-state: paused; }
-@keyframes ek-fade-out {
-  0%, 30% { opacity: 1; }
-  50%, 80% { opacity: 0; }
-  100% { opacity: 1; }
-}
-.ek__credit { position: absolute; right: var(--s-2); bottom: var(--s-1); font-size: var(--fs-xs); color: var(--muted); }
-@media (prefers-reduced-motion: reduce) {
-  .ek__frame--tension, .ek__frame--relaxation { animation: none; }
-}
-.ek--generated .ek__frame { inset: 6% 8% 12%; width: 84%; height: 82%; }
-/* The coach's line drawing (js/components/line-figure.js): paper-filled shapes with black outlines,
-   stacked back to front, so nearer parts cover farther ones like in a hand drawing. Clothes are
-   only their edges (lf-hem); lf-brush is a second, shifted outline that makes the line heavier on
-   one side; lf-patch joins two body parts into one outline. */
-.lf { width: 100%; height: 100%; display: block; }
-.lf path { stroke: var(--line-art); stroke-linejoin: round; stroke-linecap: round; }
-.lf .lf-part, .lf .lf-eq { fill: var(--line-art-paper); stroke-width: 1.9; }
-.lf .lf-brush { fill: none; stroke-width: 1.9; }
-.lf .lf-line { fill: none; stroke-width: 1.3; }
-.lf .lf-hem { stroke-width: 1.7; }
-.lf .lf-patch { fill: var(--line-art-paper); stroke: none; }
 /* C2: risky buttons are quiet grey with red text; the red only fills when they ask (X5). */
 .btn--danger { color: var(--danger); }
 .btn--danger:hover { color: var(--danger); }
@@ -465,9 +425,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 .pick-list__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pick-list__text strong { font-weight: 600; }
 .thumb { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius-inner); overflow: hidden; background: var(--figure-bg); }
-.thumb > :is(img, svg) { width: 100%; height: 100%; object-fit: contain; display: block; }
-.thumb > .thumb__still { object-fit: cover; }
-.thumb > img:not(.thumb__still) { mix-blend-mode: multiply; } /* some drawings come on white */
+.thumb > :is(img, svg) { width: 100%; height: 100%; object-fit: cover; display: block; }
 .thumb--muscles { background: none; }
 
 /* Redesign 2026-12-20: soft cards, a gradient hero card for the one thing that matters on a screen, Tabler icons. */

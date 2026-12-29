@@ -10,7 +10,7 @@ import { sportArt } from '../components/sport-art.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
-import { setAiMode, setAiProvider, setBodyMap, setCoachDrawings, setCoachEntry, setMode, setPicture, setTheme, state } from '../state.js';
+import { setAiMode, setAiProvider, setBodyMap, setCoachEntry, setMode, setPicture, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 import { wide } from '../utils/wide.js';
 
@@ -248,28 +248,6 @@ async function setupAccount(root) {
     }
   }));
   showMap();
-
-  // When the coach draws exercises, saved the same way
-  setCoachDrawings(me.coachDrawings);
-  const drawButtons = $$(root, '[data-coach-drawings]');
-  const showDrawings = () => drawButtons.forEach((b) => {
-    const on = state.coachDrawings === b.dataset.value;
-    b.classList.toggle('is-selected', on);
-    b.setAttribute('aria-checked', String(on));
-  });
-  drawButtons.forEach((b) => b.addEventListener('click', async () => {
-    const before = state.coachDrawings;
-    setCoachDrawings(b.dataset.value);
-    showDrawings();
-    try {
-      await api.updateMyAccount({ coachDrawings: state.coachDrawings });
-    } catch (error) {
-      setCoachDrawings(before);
-      showDrawings();
-      showToast(error.message || 'Could not save. Try again.');
-    }
-  }));
-  showDrawings();
 
   // The coach's few sentences after a workout cost tokens, so they are off until you want them.
   const noteButtons = $$(root, '[data-coach-note]');

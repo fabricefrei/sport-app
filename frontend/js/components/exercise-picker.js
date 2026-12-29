@@ -31,8 +31,8 @@ export function entryFor(row, current = null) {
     ...(hold ? {} : { targets: Array.from({ length: base.sets }, () => ({ reps: base.reps, weight: null })) }) };
 }
 
-// Library rows to pick from, each with its picture. `box` holds the list and, below it, the credit for the drawings.
-export async function renderPickRows(box, list, rows, onPick) {
+// Library rows to pick from, each with its picture.
+export async function renderPickRows(list, rows, onPick) {
   await loadTemplates();
   const thumbs = [];
   renderList(list, 'tpl-pick-option', rows.map((r) => ({
@@ -41,12 +41,9 @@ export async function renderPickRows(box, list, rows, onPick) {
     thumbs.push([$(row, '[data-region="thumb"]'), r.id]);
     $(row, 'button').addEventListener('click', (event) => onPick(r, event.currentTarget));
   });
-  const credit = $(box, '[data-region="credit"]');
-  credit.hidden = true;
   if (!rows.length) return;
   const media = await api.getAllExerciseMedia(rows.map((r) => r.id)).catch(() => ({})); // the names are enough without
-  const shown = await Promise.all(thumbs.map(([el, id]) => media[id] && el.isConnected && renderThumb(el, media[id])));
-  if (thumbs[0][0].isConnected) credit.hidden = !shown.includes('everkinetic');
+  await Promise.all(thumbs.map(([el, id]) => media[id] && el.isConnected && renderThumb(el, media[id])));
 }
 
 // Opens the library sheet. Resolves with the picked library row, or null when the sheet is closed.

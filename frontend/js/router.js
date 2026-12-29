@@ -223,7 +223,7 @@ const sameContent = (a, b) => content(a) === content(b);
 const busyTyping = (view) => view.contains(document.activeElement) && document.activeElement.matches('input, textarea, select');
 
 // What a screen shows besides the server's answers.
-const circumstances = () => [new Date().toDateString(), getActive()?.id, state.aiMode, state.bodyMap, state.coachDrawings].join();
+const circumstances = () => [new Date().toDateString(), getActive()?.id, state.aiMode, state.bodyMap].join();
 // A screen that comes back is only built again when the server says something else than when it was built.
 async function unchanged(view) {
   if (!view.answers || view.madeIn !== circumstances() || !await sameAnswers(view.answers).catch(() => false)) return false;

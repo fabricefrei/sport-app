@@ -60,8 +60,6 @@ def run_once() -> None:
                 log.info("Checked exercise muscles for user %s", user.id)
             if importance.rate_planned(db, user):  # what stays when time is short: new exercises, or new goals
                 log.info("Rated the planned exercises of user %s", user.id)
-            # The coach no longer draws exercises (exercise_drawing): since 2026-12-19 the app shows prerendered
-            # videos (data/seed/exercise_videos.json) and the coach prefers exercises that have one.
 
 
 def check() -> None:

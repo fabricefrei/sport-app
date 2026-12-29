@@ -31,7 +31,7 @@ Per-user tables carry `user_id` and every query filters by it. Only `exercises` 
 | `focus_notes` | kind (focus/complaint), text, since, effect, active |
 | `own_activities` | title, schedule, minutes, intensity, loads |
 | `gyms`, `gym_missing_equipment` | per-user gyms, active gym, missing items |
-| `exercises` | library: slug, name, muscles, primary/secondary, what, how, mistakes, easier, harder, instructions, everkinetic id, rig (AI pose data, JSONB) |
+| `exercises` | library: slug, name, muscles, primary/secondary, what, how, mistakes, easier, harder, instructions |
 | `plan_weeks` | week start, label, split, split reason |
 | `programs` | the program for several weeks: status, name, start Monday, weeks, the coach's program (goals, why, split, workouts), next target weights, review time |
 | `planned_sessions` | slug, date, kind (`strength`, `mobility`, `endurance`, `other`), sport, title, minutes, gym, summary, status (`planned`, `done`, `skipped`, `moved`), content JSONB (exercise targets with reason, or workout steps), moved_from |
