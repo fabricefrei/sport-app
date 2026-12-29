@@ -29,29 +29,31 @@
 }
 
 /* Training's card, and the pictures in Settings: sky (hero), hills behind (partner), land in front, person, words. By day
-   the strong colours of the Today widget (owner, 2026-12-29: the pale card was as light as the page behind it), so the
-   picture is painted light on dark (--art-night) and the main button is white. */
+   pale, but full enough to stand out from the grey page (owner, 2026-12-29: before, its top was as light as the page). */
 :root[data-theme="flock"] :is(.focus__next, .settings__picture) {
-  --art-night: 1; --hero-from: #55524F; --hero-to: #1E1C1C; --partner: #E5B35A; --art-land: #DAD9D6; --art-near: #DAD9D6; --art-person: #FFFFFF;
-  --text: #FFFFFF; --muted: #E4E2DE; --line: color-mix(in srgb, var(--text) 22%, transparent);
-  --hero-tag: #FFFFFF; --hero-tag-text: #17171A; --hero-btn: color-mix(in srgb, #FFFFFF 20%, transparent);
-  --accent: #FFFFFF; --accent-strong: #FFFFFF; --on-accent: #17171A;
+  --hero-from: #CFCDC6; --hero-to: #B4B2AB; --partner: #E3B65B; --art-land: #5B5D66; --art-near: #5B5D66; --art-person: #1D1C1B;
+  --text: #1D1C1B; --muted: #3F3D3A; --line: color-mix(in srgb, var(--text) 16%, transparent);
+  --hero-tag: #FFFFFF; --hero-tag-text: #17171A; --hero-btn: #FFFFFF;
 }
 :root[data-theme="flock"] .focus__next[data-kind="strength"] {
-  --hero-from: #C7374F; --hero-to: #8C1149; --partner: #FFC28F; --art-land: #FFC2CF; --art-near: #FFC2CF; --muted: #FFF0F2;
+  --hero-from: #FFCBBD; --hero-to: #FF9F96; --partner: #FF8E79; --art-land: #B81F5C; --art-near: #B81F5C; --art-person: #3B0A1E;
+  --text: #33071A; --muted: #5C1830;
 }
 :root[data-theme="flock"] :is(.focus__next[data-kind="endurance"], .settings__picture) {
-  --hero-from: #04789E; --hero-to: #00405F; --partner: #F7A04B; --art-land: #8FDCF7; --art-near: #8FDCF7; --muted: #D6F0FA;
+  --hero-from: #B4DDF1; --hero-to: #7DC1E3; --partner: #F39A45; --art-land: #075A85; --art-near: #075A85; --art-person: #06263B;
+  --text: #04233A; --muted: #0F3D57;
 }
 :root[data-theme="flock"] .focus__next[data-kind="mobility"] {
-  --hero-from: #9440BC; --hero-to: #561290; --partner: #45CFC7; --art-land: #E2C2F7; --art-near: #E2C2F7; --muted: #F1E2FA;
+  --hero-from: #DDC1F5; --hero-to: #C095E8; --partner: #35BDB6; --art-land: #6A2499; --art-near: #6A2499; --art-person: #270A3E;
+  --text: #260A3C; --muted: #43215F;
 }
 :root[data-theme="flock"] .focus__next[data-kind="other"] {
-  --hero-from: #57770C; --hero-to: #2B4700; --partner: #F2C641; --art-land: #D0E88C; --art-near: #D0E88C; --muted: #EAF4CC;
+  --hero-from: #D3E49A; --hero-to: #B0CA62; --partner: #F0B92E; --art-land: #41690F; --art-near: #41690F; --art-person: #8E1B20;
+  --text: #1B2B04; --muted: #33460F;
 }
 :root[data-theme="flock"][data-mode="dark"] :is(.focus__next, .settings__picture) {
   --hero-from: #35343A; --hero-to: #232227; --partner: #B88A35; --art-land: #9C9EA8; --art-near: #9C9EA8; --art-person: #FFFFFF;
-  --text: #F7F6F3; --muted: #C3C1BC; --line: color-mix(in srgb, var(--text) 16%, transparent); --accent: #F6F6F4;
+  --text: #F7F6F3; --muted: #C3C1BC; --hero-btn: color-mix(in srgb, #FFFFFF 20%, transparent);
 }
 :root[data-theme="flock"][data-mode="dark"] .focus__next[data-kind="strength"] {
   --hero-from: #5E1C33; --hero-to: #43101F; --partner: #E0654F; --art-land: #E8508C; --art-near: #E8508C; --art-person: #FFF1EC;
