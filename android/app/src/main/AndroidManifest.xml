@@ -35,11 +35,13 @@
         android:theme="@style/Shell"
         android:usesCleartextTraffic="true">
 
+        <!-- Upright only (the owner, 2026-12-29). From targetSdk 36 on Android 16 ignores this on tablets. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density"
             android:exported="true"
             android:launchMode="singleTask"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -51,7 +53,8 @@
              by Android itself (the alias) from then on. -->
         <activity
             android:name=".PrivacyActivity"
-            android:exported="true">
+            android:exported="true"
+            android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>

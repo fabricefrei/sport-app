@@ -17,6 +17,7 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -273,6 +274,12 @@ public class MainActivity extends Activity {
             backClosesWindow = on;
         }
 
+        /** While a session runs (js/stay-awake.js). Android lets go by itself once the app is out of sight. */
+        @JavascriptInterface
+        public void setStayAwake(boolean on) {
+            forServerPage(() -> stayAwake(on));
+        }
+
         // The home screen widgets (js/phone-widgets.js): what they show, and the pictures of the movements.
 
         @JavascriptInterface
@@ -422,6 +429,11 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void stayAwake(boolean on) {
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
     /** Runs what the page asks for, but only for a page of the user's own server. */
     private void forServerPage(Runnable call) {
         runOnUiThread(() -> {
@@ -544,6 +556,7 @@ public class MainActivity extends Activity {
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
             webAppShown = false;
             backClosesWindow = false;
+            stayAwake(false); // the new page asks for it again
         }
 
         @Override

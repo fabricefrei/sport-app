@@ -16,6 +16,8 @@ What the shell adds over the browser:
   (`HealthWriter.java`).
 - Two home screen widgets, **Today** (today's training with its picture; small, square and large, the large one
   with a start button) and **Quick start** (start today's session, open the coach). See below.
+- The app stays upright when the phone is turned, and the screen stays on while a session runs
+  (`SportShell.setStayAwake`, called by `frontend/js/stay-awake.js`).
 - Links to other sites open in the browser; the back button goes back inside the app.
 - When the server cannot be reached (Tailscale off, NAS down) it says so, with Try again and a way to change
   the address.

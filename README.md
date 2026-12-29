@@ -207,6 +207,7 @@ sport-app/
 │   │   ├── app-version.js        Loads the page again when the server has a newer version; the name shown in Settings
 │   │   ├── state.js              Current user, active gym, AI mode, theme
 │   │   ├── active-session.js     The running session (kept when you leave the screen)
+│   │   ├── stay-awake.js         Keeps the screen on while a session runs
 │   │   ├── phone-widgets.js      What the Android app's home screen widgets show (days, colours, pictures)
 │   │   ├── keyboard.js           Visible screen height and whether the phone keyboard is open
 │   │   ├── components/           Reusable UI: sheet, back, page-motion, segmented, coach-card, tab-bar, tab-scrub, week, checkins, toast, muscle-map, line-figure, exercise-visual, exercise-thumb, mini-session, gym-list, number-pad, rest-timer, swap-sheet, named-map, sport-art (the moving picture on Training; its movements, the words that choose one and the two styles are in sport-art/, sport-art/ink/ and sport-art/flat/), lines, swipe-row, delete-activity, delete-planned, workout-menu, hand-sheet, move-workout, less-time, training-day, days-off, log-activity, train-now, add-to-week, long-press, muscle-zoom, add-activity, plan-job, stepper
