@@ -277,6 +277,7 @@ function renderMobility(view) {
   };
   const active = getActive()?.id === session.id ? getActive() : null;
   const run = runStretches({ list, session, editable, ticked: active?.ticked, place: active?.place, onRemove: remove,
+    onLeft: (text) => { $(root, '[data-region="left"]').textContent = text; },
     onChange: ({ ticked, place }) => {
       saveStretches(session.id, { ticked, place });
       showProgress(root, ticked.length, session.exercises.length, 'stretches');
