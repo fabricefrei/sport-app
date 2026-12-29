@@ -117,25 +117,88 @@
   </button></li>
 </template>
 
-<!-- Stretching exercise card -->
-<template id="tpl-mobility-exercise">
-  <li class="card exercise-card exercise-card--mobility">
-    <div class="exercise-card__head">
-      <div class="stack exercise-card__title">
-        <span class="exercise-card__name" data-field="name"></span>
-        <span class="card__meta" data-field="hold"></span>
+<!-- The running stretching session (components/stretch-run.js): one stretch at a time, its seconds readable from the mat -->
+<template id="tpl-stretch-run">
+  <li class="stretch">
+    <div class="card stretch__stage">
+      <div class="stretch__art">
+        <div class="stretch__picture" data-region="art"></div>
+        <button class="muscle-thumb stretch__map" type="button" data-region="map"></button>
       </div>
-      <button class="set__check" type="button" aria-label="Mark done">
-        <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+      <button class="stretch__head" type="button" data-action="how">
+        <h2 class="stretch__name" data-field="name"></h2>
+        <svg class="icon" aria-hidden="true"><use href="#i-info-circle"/></svg>
+        <span class="visually-hidden">How it’s done</span>
       </button>
+      <button class="stretch__clock" type="button" data-action="clock" aria-label="Pause or go on">
+        <svg class="stretch__ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46"/>
+          <circle class="stretch__ring-now" cx="50" cy="50" r="46"/>
+        </svg>
+        <span class="stretch__phase" data-field="phase"></span>
+        <span class="stretch__number" data-region="number"></span>
+        <span class="stretch__side" data-field="side"></span>
+        <svg class="icon stretch__done" aria-hidden="true"><use href="#i-check"/></svg>
+      </button>
+      <p class="stretch__set"><span class="stretch__holds" data-region="holds" aria-hidden="true"></span><span data-field="set"></span></p>
+      <div class="stretch__controls">
+        <button class="btn btn--icon stretch__small" type="button" data-action="sound" aria-label="Tone at each change">
+          <svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg>
+        </button>
+        <button class="btn btn--icon" type="button" data-action="back" aria-label="Back">
+          <svg class="icon" aria-hidden="true"><use href="#i-player-skip-back"/></svg>
+        </button>
+        <button class="btn btn--icon btn--primary stretch__main" type="button" data-action="toggle">
+          <svg class="icon" aria-hidden="true"><use href="#i-player-pause"/></svg>
+        </button>
+        <button class="btn btn--icon" type="button" data-action="next" aria-label="Skip">
+          <svg class="icon" aria-hidden="true"><use href="#i-player-skip-forward"/></svg>
+        </button>
+        <button class="btn btn--icon stretch__small" type="button" data-action="again" aria-label="Start this hold again">
+          <svg class="icon" aria-hidden="true"><use href="#i-reload"/></svg>
+        </button>
+      </div>
+      <p class="visually-hidden" role="status" data-region="said"></p>
     </div>
-    <p class="card__meta" data-field="why"></p>
-    <div class="exercise-card__actions">
-      <a class="btn btn--small" href="#/plan" data-region="how">How it’s done</a>
-      <button class="btn btn--small btn--danger" type="button" data-action="remove">Remove</button>
+    <div class="card folds">
+      <details class="fold stretch__list">
+        <summary>
+          <span class="stretch__next-label" data-field="nextLabel"></span>
+          <span class="fold__title" data-field="nextName"></span>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </summary>
+        <ol class="stretch__rows" data-region="rows"></ol>
+      </details>
     </div>
   </li>
 </template>
+
+<template id="tpl-stretch-row">
+  <li class="stretch__row">
+    <button type="button">
+      <span class="stretch__num" data-region="num"></span>
+      <svg class="icon stretch__tick" aria-hidden="true"><use href="#i-check"/></svg>
+      <strong data-field="name"></strong>
+      <span class="card__meta" data-field="plan"></span>
+    </button>
+  </li>
+</template>
+
+<template id="tpl-stretch-how">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="stretch-how-name">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="stretch-how-name" data-field="name"></h2>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <ol class="stretch__steps" data-region="steps"></ol>
+    <p class="card__meta" data-field="why"></p>
+    <button class="btn btn--danger" type="button" data-action="remove">Remove stretch</button>
+  </div>
+</template>
+<template id="tpl-stretch-step"><li data-field="text"></li></template>
 
 <!-- Swap (components/swap-sheet.js): one suggestion at a time; Search turns the same window into the library -->
 <template id="tpl-swap-sheet">

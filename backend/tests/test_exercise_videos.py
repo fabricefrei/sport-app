@@ -25,6 +25,7 @@ def test_every_video_belongs_to_library_exercises_and_its_files_ship():
             assert still.is_file(), still.name  # shown in lists and until the video plays
         assert row["sides"] in (None, "each", "alternating"), vid
         assert isinstance(row["hold"], bool), vid
+        assert row.get("side") in (None, "left", "right"), vid
         shown += row["slugs"]
     assert len(shown) == len(set(shown))  # one video per exercise
 
@@ -44,7 +45,7 @@ def test_library_load_stores_videos_and_drops_one_the_file_no_longer_names(clien
         "squat": {"slugs": ["barbell-squat"], "male": "squat-male.mp4", "female": "squat-female.mp4", "seconds": 3.0,
                   "sides": None},
         "plank": {"slugs": ["side-plank", "no-such-exercise"], "male": "plank-male.mp4", "seconds": 4.5,
-                  "sides": "each", "hold": True},
+                  "sides": "each", "hold": True, "side": "right"},
     }}), encoding="utf-8")
     with SessionLocal() as db:
         load_library(db, tmp_path / "exercises.json")
@@ -53,7 +54,7 @@ def test_library_load_stores_videos_and_drops_one_the_file_no_longer_names(clien
             "male": "assets/videos/squat-male.mp4", "female": "assets/videos/squat-female.mp4", "seconds": 3.0,
             "sides": None, "hold": False}
         plank = exercises.media_of(rows["side-plank"])["video"]
-        assert plank["sides"] == "each" and plank["hold"] is True
+        assert plank["sides"] == "each" and plank["hold"] is True and plank["side"] == "right"
         assert "video" not in exercises.media_of(rows["leg-press"])
         # the coach's library list marks exercises with a video
         lines = planning.catalogue(db, set())

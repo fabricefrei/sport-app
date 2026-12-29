@@ -42,7 +42,6 @@
 .exercise-card__actions .btn { min-height: 40px; }
 .exercise-card__more.is-selected { background: var(--accent-weak); color: var(--accent-strong); }
 .exercise-card__extras { display: flex; flex-direction: column; gap: var(--s-3); }
-.exercise-card--mobility.is-done { background: var(--accent-weak); }
 
 /* Sets: lines, the current one large (2B1) */
 .set-list { list-style: none; display: flex; flex-direction: column; }
@@ -58,7 +57,7 @@
   background: var(--surface-2); color: var(--muted); transition: scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1), background-color 0.2s;
 }
 .set__check:active { scale: 0.88; transition-duration: 0.08s; }
-.set.is-done .set__check, .exercise-card--mobility.is-done .set__check { background: none; color: var(--accent); }
+.set.is-done .set__check { background: none; color: var(--accent); }
 .set__check.is-popped .icon { animation: tick-pop 0.45s cubic-bezier(0.34, 1.6, 0.5, 1); }
 @keyframes tick-pop { from { scale: 0.2; } 60% { scale: 1.35; } }
 .set.is-current { gap: var(--s-2); min-height: 76px; margin: var(--s-1) 0; }
@@ -96,6 +95,67 @@
 .session__row-tick { display: none; color: var(--accent); }
 .is-done > .session__row .session__row-tick { display: block; }
 .is-done > .session__row .session__row-text, .is-done > .session__row-map { opacity: 0.55; }
+
+/* Stretching (components/stretch-run.js): the picture on top, the seconds below it as the largest thing on the page,
+   readable from the mat. Both take what the screen leaves (--room), and each keeps its place through the whole session.
+   The hold has the colour of stretching, getting into position is grey. */
+.stretch {
+  --room: calc(100svh - 402px); --art: clamp(136px, calc(var(--room) * 0.46), 250px); --size: clamp(184px, calc(var(--room) * 0.54), 290px);
+  display: flex; flex-direction: column; gap: var(--gap-in);
+}
+.stretch__stage { align-items: center; gap: var(--s-3); overflow: hidden; }
+.stretch__art { position: relative; align-self: stretch; height: var(--art); margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) 0; background: var(--soft); overflow: hidden; }
+.stretch__picture { height: 100%; pointer-events: none; }
+.stretch__ground { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stretch__art .ex-video { position: relative; width: auto; height: 100%; aspect-ratio: 1; margin: 0 auto; mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.stretch__art .is-mirrored { scale: -1 1; }
+.stretch__map { position: absolute; inset: 12px 0; display: grid; place-items: center; }
+.stretch__map svg { height: calc(var(--art) - 24px); width: auto; }
+:root[data-mode="dark"] .stretch__art { background: color-mix(in srgb, var(--bg) 55%, var(--surface)); }
+:root:not([data-mode="dark"]) .stretch__art .ek { background: none; }
+.stretch__art .ek__credit { pointer-events: auto; }
+.has-picture .stretch__map { display: none; } /* a video shows the muscles itself */
+.stretch__head { width: min(100%, 380px); display: flex; align-items: center; justify-content: center; position: relative; height: 48px; padding: 0 34px; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; } /* room for two lines: the clock never moves */
+.stretch__head .icon { position: absolute; right: 0; color: var(--muted); }
+.stretch__name { font-size: var(--fs-lg); line-height: 1.15; text-align: center; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.stretch__clock {
+  position: relative; width: var(--size); height: var(--size); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.stretch__ring { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke: var(--track); stroke-width: 5; }
+.stretch__ring-now { stroke: var(--mobility); stroke-dasharray: 289.03; stroke-linecap: round; }
+.stretch[data-phase="ready"] .stretch__ring-now { stroke: var(--muted); }
+.stretch__phase { font-size: var(--fs-md); color: var(--muted); min-height: 1.2em; }
+.stretch__number { font-family: var(--font-display); font-size: calc(var(--size) * 0.42); font-weight: 700; letter-spacing: -0.03em; }
+.stretch[data-phase="ready"] .stretch__number, .stretch.is-paused .stretch__number { color: var(--muted); }
+.stretch__side { font-size: min(1.75rem, var(--size, 100rem) * 0.115); font-weight: 700; min-height: 1.2em; }
+.stretch__set { display: flex; align-items: center; gap: var(--s-3); min-height: 20px; font-size: var(--fs-sm); color: var(--muted); }
+.stretch__holds { display: flex; gap: 6px; }
+.stretch__holds i { width: 22px; height: 6px; border-radius: 3px; background: var(--track); }
+.stretch__holds i.is-on { background: var(--mobility); }
+.stretch__holds i.is-now { background: color-mix(in srgb, var(--mobility) 50%, var(--track)); }
+.stretch__controls { width: min(100%, 380px); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.stretch__controls .btn { width: 56px; height: 56px; min-height: 0; padding: 0; }
+.stretch__controls .stretch__main { width: 76px; height: 76px; }
+.stretch__main .icon { width: 32px; height: 32px; }
+.stretch__controls .stretch__small { width: 44px; height: 44px; background: none; color: var(--muted); }
+.stretch__controls .stretch__small:last-child { color: var(--text); }
+.stretch__done { display: none; }
+.stretch[data-phase="end"] :is(.stretch__controls, .stretch__set, .stretch__head, .stretch__art) { display: none; }
+.stretch[data-phase="end"] .stretch__done { display: block; width: 45%; height: 45%; color: var(--mobility); }
+.stretch[data-phase="end"] :is(.stretch__number, .stretch__phase, .stretch__side) { display: none; }
+.stretch__next-label { color: var(--muted); font-size: var(--fs-sm); }
+.stretch__rows { list-style: none; }
+.stretch__row { border-top: 1px solid var(--line); }
+.stretch__row button { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 56px; padding: var(--s-2) var(--card-pad); border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.stretch__row strong { flex: 1; min-width: 0; font-weight: 600; }
+.stretch__num, .stretch__tick { width: 20px; flex: none; text-align: center; color: var(--muted); }
+.stretch__tick { display: none; color: var(--accent); }
+.stretch__row.is-done .stretch__num { display: none; }
+.stretch__row.is-done .stretch__tick { display: block; }
+.stretch__row.is-done strong { color: var(--muted); }
+.stretch__row.is-now { background: var(--mobility-weak); }
+.stretch__steps { display: flex; flex-direction: column; gap: var(--s-2); padding-left: 1.2em; }
 
 /* The end of the list */
 .session__end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-3); }

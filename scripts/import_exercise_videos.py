@@ -78,6 +78,8 @@ def main(folder: Path) -> int:
             row["seconds"] = v["sekunden"]
         row["sides"] = SIDES.get(entry.get("seiten") or "", None)
         row["hold"] = entry.get("art") == "halten"  # a held position, not repetitions
+        if old.get(vid, {}).get("side"):  # left or right: the side it shows, set by hand like `slugs`
+            row["side"] = old[vid]["side"]
         videos[vid] = row
     SEED.write_text(json.dumps({"_about": ABOUT, "videos": videos}, ensure_ascii=False, indent=1) + "\n",
                     encoding="utf-8")
