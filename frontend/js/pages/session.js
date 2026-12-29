@@ -279,7 +279,14 @@ function renderMobility(view) {
     onChange: ({ ticked, place }) => {
       saveStretches(session.id, { ticked, place });
       showProgress(root, ticked.length, session.exercises.length, 'stretches');
+      // It goes on by itself: Finish waits with the other rare things below, and stands under the tick once it is over.
+      const finish = $(root, '[data-action="finish"]');
+      const home = $(root, place?.end ? '.stretch__stage' : '.session__end');
+      if (finish.parentElement !== home) home.append(finish);
     } });
+  // No bar of its own: back and the time left lie over the picture.
+  $(list, '.stretch__stage').prepend($(root, '.session__top'));
+  $(list, '.stretch__list').append($(root, '[data-action="add"]')); // at the end of the list it adds to
   view.redraw = () => run.redraw();
 }
 

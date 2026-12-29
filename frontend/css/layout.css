@@ -324,7 +324,7 @@ body:not(.is-manual) [data-manual] { display: none !important; }
   .sidebar { transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s; }
   .shell.is-workout .sidebar { translate: 0 110px; visibility: hidden; }
   .shell.is-workout::after { display: none; }
-  .shell.is-workout::before { /* content fades out above the session's island */
+  .shell.is-workout:not(:has(#view .stretch__stage))::before { /* content fades out above the session's island */
     content: ""; position: fixed; inset: 0 0 auto 0; z-index: 11; height: calc(env(safe-area-inset-top) + 48px); pointer-events: none;
     background: linear-gradient(var(--bg) calc(env(safe-area-inset-top) + 12px), color-mix(in srgb, var(--bg) 0%, transparent));
   }
