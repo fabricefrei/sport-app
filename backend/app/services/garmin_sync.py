@@ -28,6 +28,9 @@ log = logging.getLogger(__name__)
 
 PAGE = 50
 MAX_ACTIVITIES_PER_RUN = 200  # the first import of a long history spreads over several runs
+# A watch can reach Garmin Connect days after the workout (a trip, a bike computer that waits for the Wi-Fi at home). What
+# the app has already is skipped, so looking back costs one list.
+LOOK_BACK_DAYS = 14
 DAILY_CHUNK_DAYS = 28  # Garmin rejects longer windows on some daily endpoints
 
 ENDURANCE = {"running", "cycling", "swimming", "walking", "hiking", "rowing", "skiing", "elliptical",
@@ -454,7 +457,7 @@ def sync(db: Session, user: User, client: garmin_api.GarminClient | None = None)
         client = make_client(key)
     today = clock.today()
     last = row.data.get("synced_until")
-    since = (dt.date.fromisoformat(last) - dt.timedelta(days=2) if last
+    since = (dt.date.fromisoformat(last) - dt.timedelta(days=LOOK_BACK_DAYS) if last
              else today - dt.timedelta(days=settings.garmin_history_days))
     try:
         hr_zones = hr_zone_floors(client.heart_rate_zones())

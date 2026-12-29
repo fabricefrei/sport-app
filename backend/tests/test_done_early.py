@@ -243,3 +243,23 @@ def test_a_body_weight_needs_a_likely_year(fresh):
     r = fresh.post("/api/body-weight", json={"kg": 75, "date": "1900-01-01"})
     assert r.status_code == 409 and "Check the year" in r.json()["detail"]
     assert fresh.post("/api/body-weight", json={"kg": 75, "date": "2015-05-01"}).status_code == 200
+
+
+def test_two_sessions_of_one_day_keep_the_better_max(fresh, monday, monkeypatch):
+    """The exercise's line has one value a day: the best of the day, also when the second session was lighter or goes."""
+    at(monkeypatch, monday)
+    ids = []
+    for weight in (100, 60):
+        r = fresh.post("/api/plan/train-now", json={"exercises": [{"id": "barbell-squat", "sets": 1, "reps": 5}]})
+        assert r.status_code == 200, r.text
+        ids.append(r.json()["id"])
+        fresh.post(f"/api/sessions/{ids[-1]}/sets", json={"exercise": "barbell-squat", "set": 1, "weight": weight, "reps": 5})
+        assert fresh.post(f"/api/sessions/{ids[-1]}/finish", json={"durationSeconds": 600}).status_code == 200
+    line = lambda: [p["e1rm"] for p in fresh.get("/api/exercises/barbell-squat").json()["history"]]  # noqa: E731
+    assert line() == [116.7]
+    light = fresh.get(f"/api/sessions/{ids[1]}/result").json()["activityId"]
+    assert fresh.delete(f"/api/activities/{light}").status_code == 204
+    assert line() == [116.7]
+    heavy = fresh.get(f"/api/sessions/{ids[0]}/result").json()["activityId"]
+    fresh.delete(f"/api/activities/{heavy}")
+    assert line() == []

@@ -148,6 +148,20 @@ def test_sync_stores_raw_files_summaries_and_daily_metrics(client, user, garmin,
     assert (folder / "111.zip").read_bytes()[:2] == b"PK" and (folder / "111.json").exists()
 
 
+def test_a_workout_that_reaches_garmin_days_later_is_imported(client, user, garmin, monkeypatch):
+    """A watch without its phone for a week, a bike computer that waits for the Wi-Fi at home."""
+    from app.db import SessionLocal
+    from app.models import User
+    asked = []
+    search = garmin.search_activities
+    garmin.search_activities = lambda since, until, **k: asked.append(since) or search(since, until, **k)
+    with SessionLocal() as db:
+        u = db.get(User, user)
+        garmin_sync.sync(db, u, garmin)
+        garmin_sync.sync(db, u, garmin)
+    assert asked[-1] <= clock.today() - dt.timedelta(days=10)
+
+
 def test_missing_recording_keeps_the_json_summary(client, user, garmin):
     from app.db import SessionLocal
     from app.models import Activity, User
