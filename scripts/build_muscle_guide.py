@@ -4,7 +4,7 @@
 
 The folder holds, all of one size:
 - <body>-<view>.webp      the standing figure on a transparent ground; body male / female, view front, back, side and
-                          side_arms_up (the arm out of the way)
+                          side_arms_up (the arm beside the head, the ribs free)
 - <body>-<view>-ids.png   the same picture as numbers: the grey value says which muscle is there, 0 is none
 - ../muskeln.json         `ids_png`: the grey values of each muscle
 
@@ -44,6 +44,7 @@ def outline(mask: np.ndarray, left: int, top: int) -> str:
 def build(folder: Path, body: str, values: dict[str, list[int]]) -> None:
     figures = {v: Image.open(folder / f"{body}-{v}.webp").convert("RGBA") for v in VIEWS}
     boxes = [f.getchannel("A").point(lambda a: 255 * (a > 8)).getbbox() for f in figures.values()]
+    boxes[-1] = (boxes[-1][0], boxes[0][1], *boxes[-1][2:])  # a raised hand may leave the picture, the body stays as large
     w, h = figures["front"].size
     pad = round(MARGIN * h)
     left, top = max(0, min(b[0] for b in boxes) - pad), max(0, min(b[1] for b in boxes) - pad)
