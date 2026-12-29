@@ -38,7 +38,8 @@ function readColours(el) {
   const token = (name) => { reader.fillStyle = '#888888'; reader.fillStyle = css.getPropertyValue(name).trim(); return reader.fillStyle; };
   const own = (name) => (css.getPropertyValue(name) ? token(name) : null); // only a theme whose person and land differ has them
   const [from, to] = [token('--hero-from'), token('--hero-to')]; const land = own('--art-near');
-  return { dark: document.documentElement.dataset.mode === 'dark', from, to, paper: mix(from, to, 0.5), accent: own('--art-person') ?? token('--accent'), partner: token('--partner'), soil: token('--art-land'), ...(land && { land }) };
+  const dark = document.documentElement.dataset.mode === 'dark' || Boolean(css.getPropertyValue('--art-night').trim()); // light on dark: at night, or on a card that is dark by day too
+  return { dark, from, to, paper: mix(from, to, 0.5), accent: own('--art-person') ?? token('--accent'), partner: token('--partner'), soil: token('--art-land'), ...(land && { land }) };
 }
 
 const pictures = new Map(); // id -> { canvas (weak), tell, seen }, until the page a picture is on is gone for good
