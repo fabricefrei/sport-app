@@ -1,7 +1,7 @@
 // The ink landscape (the owner's pick of 2026-12-24): the person as one stroke of the brush in a landscape of ink, with a
 // pale sun behind the hills. The place goes with the sport, everything else stays the same.
 import { coarse, paintPerson } from '../brush.js';
-import { ease, mix } from '../drawing.js';
+import { clearOn, ease, mix } from '../drawing.js';
 import { sun } from './sun.js';
 import { hills, ridge, slide } from './hills.js';
 import { GRASS, MEADOW, REEDS, bamboo, farAway, pines, plants, water } from './plants.js';
@@ -69,14 +69,24 @@ function reveal(s) {
   c.save(); c.setTransform(s.scale, 0, 0, s.scale, 0, 0); c.globalCompositeOperation = 'destination-in'; c.fillStyle = edge; c.fillRect(0, 0, s.W, s.H); c.restore();
 }
 
+// By day the ground is pale, and so are the second feather colours of most birds: hills, plants and rock take them darker,
+// as far as it takes to be seen (2026-12-29; the owner: "contrast is not the best"). By night they shine as they are.
+const seen = new WeakMap(); // colours -> the same, clear enough
+function clear(colours) {
+  if (colours.dark) return colours;
+  if (!seen.has(colours)) seen.set(colours, { ...colours, partner: clearOn(colours.paper, colours.partner, 2.3) });
+  return seen.get(colours);
+}
+
 // { c, W, H, x, ground, k, scale, colours, info, name, time, phase, rounds }: x and ground say where the person stands, k how
 // large one is; time in seconds, phase where in the movement (0 to 1), rounds how often it was done. `colours.land` is for a
 // person who stands out from everything else. `only` leaves out the person ('place') or everything else ('person', for the
 // widget's moving figure).
-export function ink(s, only) {
+export function ink(picture, only) {
+  const s = { ...picture, colours: clear(picture.colours) };
   const { dark, accent, land = accent, partner: second, from, paper } = s.colours; const tone = (colour, night, day) => (dark ? mix(colour, from, night) : mix(colour, paper, day));
   const v = {
-    pale: tone(second, 0.62, 0.72), grey: tone(land, 0.62, 0.5), deep: tone(land, 0.82, 0.72), wash: tone(land, 0.6, 0.4),
+    pale: tone(second, 0.62, 0.92), grey: tone(land, 0.62, 0.72), deep: tone(land, 0.82, 0.88), wash: tone(land, 0.6, 0.62),
     way: s.time * (PACE[s.name] ?? 0), drift: s.time * 1.2,
     person: () => { reveal(s); if (only !== 'place' && !s.info.placeOnly) paintPerson(s); },
     mirrored: () => { if (only !== 'place' && s.time > COMES) paintPerson(s, { bare: true }); },

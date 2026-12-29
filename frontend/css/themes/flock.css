@@ -32,7 +32,7 @@
 :root[data-theme="flock"] :is(.focus__next, .settings__picture) {
   --hero-from: #FAF9F6; --hero-to: #DDDCD8; --partner: #E3B65B; --art-land: #74767F; --art-near: #74767F; --art-person: #1D1C1B;
   --text: #1D1C1B; --muted: #55534F; --line: color-mix(in srgb, var(--text) 16%, transparent);
-  --hero-tag: #FFFFFF; --hero-tag-text: #17171A; --hero-btn: color-mix(in srgb, #FFFFFF 70%, transparent);
+  --hero-tag: #FFFFFF; --hero-tag-text: #17171A; --hero-btn: #FFFFFF;
 }
 :root[data-theme="flock"] .focus__next[data-kind="strength"] {
   --hero-from: #FFE6D9; --hero-to: #FFC3B8; --partner: #FF8E79; --art-land: #D93A78; --art-near: #D93A78; --art-person: #3B0A1E;
@@ -52,7 +52,7 @@
 }
 :root[data-theme="flock"][data-mode="dark"] :is(.focus__next, .settings__picture) {
   --hero-from: #35343A; --hero-to: #232227; --partner: #B88A35; --art-land: #9C9EA8; --art-near: #9C9EA8; --art-person: #FFFFFF;
-  --text: #F7F6F3; --muted: #C3C1BC; --hero-btn: color-mix(in srgb, #FFFFFF 16%, transparent);
+  --text: #F7F6F3; --muted: #C3C1BC; --hero-btn: color-mix(in srgb, #FFFFFF 20%, transparent);
 }
 :root[data-theme="flock"][data-mode="dark"] .focus__next[data-kind="strength"] {
   --hero-from: #5E1C33; --hero-to: #43101F; --partner: #E0654F; --art-land: #E8508C; --art-near: #E8508C; --art-person: #FFF1EC;
