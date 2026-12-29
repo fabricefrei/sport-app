@@ -39,8 +39,8 @@ export const planText = (ex) => {
 };
 
 // list: where it is drawn. place: where it was left ({ i, h, left } or { end }), null at the start. ticked: the stretches done, by
-// their place in the list. onChange({ ticked, place }) after each step, onLeft(text) the time left, onRemove(index).
-export function runStretches({ list, session, ticked = [], place = null, editable, onChange, onLeft, onRemove }) {
+// their place in the list. onChange({ ticked, place }) after each step, onRemove(index).
+export function runStretches({ list, session, ticked = [], place = null, editable, onChange, onRemove }) {
   const el = clone('tpl-stretch-run');
   list.replaceChildren(el);
   const done = new Set(ticked);
@@ -138,8 +138,7 @@ export function runStretches({ list, session, ticked = [], place = null, editabl
     // Getting ready fills it, the hold empties it.
     const share = phase === 'end' || counted ? 1 : phase === 'ready' ? 1 - left / total : left / total;
     $(el, '.stretch__ring-now').style.strokeDashoffset = String(RING * (1 - Math.min(1, Math.max(0, share))));
-    const minutes = Math.ceil(secondsLeft() / 60);
-    onLeft(phase !== 'end' ? `${minutes} min left` : done.size === session.exercises.length ? 'All done' : 'At the end');
+    $(el, '[data-field="left"]').textContent = `${Math.ceil(secondsLeft() / 60)} min left`;
   };
   // The stretch's own video: it shows how to get into position, then comes to rest in the stretched position for the hold,
   // because movement beside the seconds is hard to ignore. A stretch without a video or drawing shows its muscles there:
@@ -250,13 +249,18 @@ export function runStretches({ list, session, ticked = [], place = null, editabl
     paint();
   };
 
-  // How it is done, in a window: the clock waits meanwhile.
-  const showHow = async () => {
-    const ex = exercise();
+  // The clock waits while a window is open. Returns what lets it go on, unless something else is in view by then.
+  const wait = () => {
     const at = i;
     const ran = Boolean(until);
     pause();
-    const { root, close } = openSheet('tpl-stretch-how', { onClose: () => { if (ran && el.isConnected && at === i) play(); } });
+    return () => { if (ran && el.isConnected && at === i) play(); };
+  };
+  // How it is done, in a window.
+  const showHow = async () => {
+    const ex = exercise();
+    const at = i;
+    const { root, close } = openSheet('tpl-stretch-how', { onClose: wait() });
     fill(root, { name: ex.name, why: ex.why ?? '' });
     renderList($(root, '[data-region="steps"]'), 'tpl-stretch-step', (media[ex.id]?.instructions ?? []).map((text) => ({ text })));
     const remove = $(root, '[data-action="remove"]');
@@ -320,5 +324,5 @@ export function runStretches({ list, session, ticked = [], place = null, editabl
     goTo(i, 0);
   }
   timer = setInterval(tick, 100);
-  return { redraw, stop, get ticked() { return [...done]; }, get at() { return i; } };
+  return { redraw, stop, wait, get ticked() { return [...done]; }, get at() { return i; } };
 }
