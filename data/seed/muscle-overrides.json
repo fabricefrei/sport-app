@@ -32,6 +32,8 @@
  "anti-rotation": {"primary": ["obliques", "abdominals"], "secondary": ["shoulders"]},
  "windmill": {"primary": ["obliques"], "secondary": ["glutes", "hamstrings", "shoulders"]},
  "side-plank": {"primary": ["obliques"], "secondary": ["abdominals", "abductors"]},
+ "side-stretch": {"primary": ["obliques"], "secondary": ["abdominals", "lats"]},
+ "heel-on-step": {"primary": ["hamstrings"], "secondary": ["calves"]},
  "exercises": {
   "barbell-squat": "squat",
   "narrow-stance-squat-with-barbell": "squat",
@@ -138,6 +140,8 @@
   "pallof-press": "anti-rotation",
   "pallof-press-with-rotation": "anti-rotation",
   "kettlebell-windmill": "windmill",
-  "side-plank": "side-plank"
+  "side-plank": "side-plank",
+  "standing-lateral-stretch": "side-stretch",
+  "standing-gastrocnemius-calf-stretch": "heel-on-step"
  }
 }

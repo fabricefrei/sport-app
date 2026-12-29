@@ -13,6 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2026-12-29", "title": "Gängige Dehnübungen", "body": "Die Auswahl zeigt jetzt 33 übliche Dehnübungen für den ganzen Körper, neu zum Beispiel Kobra, Taube und die Quadrizeps-Dehnung im Stehen; seltene Varianten sind weg." },
     { "date": "2026-12-29", "title": "Neue Ansicht am Computer", "body": "Im Browser nutzt die App jetzt das ganze Fenster: das heutige Training neben der Woche, der Plan mit einer Spalte pro Tag und der Coach am rechten Rand." },
     { "date": "2026-12-29", "title": "Ein Haken für das erledigte Training", "body": "Ist das Training geschafft, malt die Figur auf der Trainingskarte und im Widget mit einem grossen Pinsel einen Haken in die Landschaft." },
     { "date": "2026-12-29", "title": "Training zeigt nur noch heute", "body": "Ist das Training erledigt oder Ruhetag, sagt die Karte das jetzt wie das Widget, und die nächste Einheit steht darunter." },
