@@ -26,7 +26,7 @@
   "GET /api/ai/providers": "get_ai_providers.json",
   "POST /api/ai/providers/test": "post_ai_providers_test.json",
   "GET /api/program": "get_program.json",
-  "GET /api/exercises/unlisted": "get_exercises_unlisted.json",
+  "GET /api/exercises/requests": "get_exercises_requests.json",
   "GET /api/program/draft": "get_program_draft.json",
   "GET /api/activities/suggestions": "get_activities_suggestions.json",
   "GET /api/sample-plans": "get_sample_plans.json",

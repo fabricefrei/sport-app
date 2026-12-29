@@ -13,6 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2026-12-29", "title": "Fehlende Übungen wünschen", "body": "In der Übungsbibliothek lässt sich eine fehlende Übung mit einem Namen wünschen. Alle Wünsche sammeln sich in einer Liste, die sich kopieren oder als Datei speichern lässt." },
     { "date": "2026-12-29", "title": "Mehr Platz beim Dehnen",
       "body": "Der Balken oben ist weg, und alles passt ohne Scrollen auf den Bildschirm. Früher aufhören oder abbrechen geht über die drei Punkte auf dem Bild." },
     { "date": "2026-12-29", "title": "Gängige Dehnübungen", "body": "Die Auswahl zeigt jetzt 33 übliche Dehnübungen für den ganzen Körper, neu zum Beispiel Kobra, Taube und die Quadrizeps-Dehnung im Stehen; seltene Varianten sind weg." },
