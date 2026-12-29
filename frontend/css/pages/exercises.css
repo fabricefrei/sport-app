@@ -10,6 +10,8 @@
 .exercises__off { gap: var(--s-1); }
 .exercises__off .icon { width: 16px; height: 16px; }
 .exercises__done { display: grid; grid-template-columns: auto 1fr; gap: var(--s-2); }
+.exercises__ask { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.exercises__request { align-self: flex-start; }
 .exercises__selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
 .exercises__name { font-weight: 600; }
 .exercises__thumb { width: 56px; height: 56px; }

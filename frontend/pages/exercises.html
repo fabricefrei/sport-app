@@ -8,7 +8,7 @@
       <h1>Exercise library</h1>
     </div>
     <div class="page__actions">
-      <a class="btn btn--primary" href="#/exercises/new" data-region="add-own">Add your own</a>
+      <button class="btn btn--primary" type="button" data-region="add-own" aria-haspopup="dialog">New exercise</button>
     </div>
   </header>
 
@@ -71,7 +71,7 @@
       <button class="btn btn--primary" type="submit">Save</button>
       <a class="btn" href="#/exercises">Cancel</a>
     </div>
-    <p class="card__meta">Only you see it. It can be planned like any other exercise.</p>
+    <p class="card__meta">Only you can find and plan it. It also goes on the list of exercises the library should get.</p>
   </form>
 
   <!-- One line to search, one to pick the kind; everything else is in the filter window. What is set there shows as a
@@ -95,18 +95,31 @@
     </div>
   </section>
 
+  <!-- What the library lacks (components/exercise-requests.js): the first account sees what everyone asked for and
+       exports it for data/seed, others what they asked for. -->
+  <section class="card folds" data-region="requests" hidden>
+    <details class="fold">
+      <summary>
+        <span class="fold__title">Requested exercises</span>
+        <span class="fold__value" data-field="requestCount"></span>
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+      </summary>
+      <div class="fold__body">
+        <ul class="list" data-region="request-list"></ul>
+        <div class="row" data-region="request-export" hidden>
+          <button class="btn" type="button" data-action="copy-requests">Copy list</button>
+          <button class="btn" type="button" data-action="save-requests">Save as file</button>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="card" data-region="results">
     <p class="card__meta" data-field="count"></p>
     <ul class="list" data-region="list"></ul>
     <p class="card__meta" data-region="empty" hidden>Nothing fits. Try fewer filters.</p>
+    <button class="btn exercises__request" type="button" data-action="request" aria-haspopup="dialog" hidden></button>
     <p class="card__meta">Drawings: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic, CC BY-SA 4.0</a></p>
-  </section>
-
-  <!-- First account only: what people use that the shared library lacks, to add it to data/seed later. -->
-  <section class="card" data-region="unlisted" hidden>
-    <div class="section-title"><h2>Used but not in the library</h2></div>
-    <p class="card__meta">Own exercises that were planned or logged, and what was logged by name in a swap. Candidates to add to the shared library.</p>
-    <ul class="list" data-region="unlisted-list"></ul>
   </section>
 </section>
 
@@ -124,14 +137,40 @@
   </li>
 </template>
 
-<template id="tpl-unlisted-row">
+<template id="tpl-request-row">
   <li class="list__item">
     <span class="list__main">
-      <span data-field="name"></span>
+      <strong class="exercises__name" data-field="name"></strong>
       <span class="list__sub" data-field="sub"></span>
+      <span class="list__sub" data-field="note"></span>
     </span>
-    <span class="tag tag--neutral" data-field="times"></span>
+    <button class="btn btn--small" type="button" data-action="remove">Remove</button>
   </li>
+</template>
+
+<template id="tpl-request-sheet">
+  <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="request-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="request-title">New exercise</h2>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <label class="field">
+      <span class="field__label">Name</span>
+      <input class="input" name="wish" required minlength="2" maxlength="80" autocomplete="off" placeholder="e.g. Nordic curl">
+    </label>
+    <label class="field">
+      <span class="field__label">What is it like? <span class="card__meta">optional</span></span>
+      <textarea class="input" name="note" rows="2" maxlength="500" placeholder="Machine, muscle or a link"></textarea>
+    </label>
+    <p class="card__meta">A request goes on the list for the library. One you create yourself can be planned right away.</p>
+    <div class="exercises__ask">
+      <button class="btn" type="button" data-action="create">Create it yourself</button>
+      <button class="btn btn--primary" type="submit" data-action="send">Request</button>
+    </div>
+  </form>
 </template>
 
 <template id="tpl-filter-set">

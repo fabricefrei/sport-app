@@ -1,0 +1,25 @@
+{
+  "admin": true,
+  "items": [
+    {
+      "key": "nordic curl",
+      "name": "Nordic curl",
+      "from": ["own", "request"],
+      "by": ["Alex", "Other"],
+      "note": "Feet under the rack",
+      "equipment": "Resistance band",
+      "times": 3,
+      "last": "2026-12-19"
+    },
+    {
+      "key": "sandbag squat",
+      "name": "Sandbag squat",
+      "from": ["swap"],
+      "by": ["Alex"],
+      "note": "",
+      "equipment": "",
+      "times": 0,
+      "last": null
+    }
+  ]
+}

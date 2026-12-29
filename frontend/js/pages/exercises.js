@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { askForExercise, showRequests, takeDraft } from '../components/exercise-requests.js';
 import { renderThumb } from '../components/exercise-thumb.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
@@ -11,14 +12,16 @@ const MUSCLES = ['abdominals', 'abductors', 'adductors', 'biceps', 'calves', 'ch
 // #/exercises lists the library; #/exercises/new and #/exercises/edit/<id> show the form for an own exercise.
 // The whole library is small (about 400 rows): load it once and filter on the phone.
 export async function init(root, params) {
-  const rows = await api.searchExercises({ limit: 600 });
+  const library = api.searchExercises({ limit: 600 });
+  // The list of requests stands above the exercises: a moment's wait, so that it does not push them down later.
+  if (!params[0]) await Promise.race([showRequests(root), new Promise((resolve) => setTimeout(resolve, 600))]);
+  const rows = await library;
   const editing = params[0] === 'edit' ? params[1] : null;
   if (params[0] === 'new' || editing) {
     await showForm(root, rows, editing);
     return;
   }
   browse(root, rows);
-  showUnlisted(root);
 }
 
 // The small pictures come only for the rows about to be seen: there are about 450 of them.
@@ -44,6 +47,9 @@ function browse(root, rows) {
     render();
   }));
   $(root, '[data-action="filters"]').addEventListener('click', openFilters);
+  $(root, '[data-region="add-own"]').addEventListener('click', () => askForExercise(root));
+  const typed = () => $(root, '[data-region="q"]').value.trim();
+  $(root, '[data-action="request"]').addEventListener('click', () => askForExercise(root, typed()));
 
   function openFilters() {
     const { root: sheet } = openSheet('tpl-filter-sheet');
@@ -98,6 +104,9 @@ function browse(root, rows) {
     });
     fill(root, { count: `${shown.length} of ${rows.length} exercises` });
     $(root, '[data-region="empty"]').hidden = shown.length > 0;
+    const request = $(root, '[data-action="request"]');
+    request.hidden = shown.length > 0 || typed().length < 2;
+    request.textContent = `Request “${typed()}”`;
 
     const set = Object.keys(NO_FILTER).filter((key) => filter[key]);
     renderList($(root, '[data-region="set"]'), 'tpl-filter-set', set.map((key) => ({ key, label: nameOf[key](filter[key]) })), (chip, { key, label }) => {
@@ -117,26 +126,8 @@ function press(chip, on) {
   chip.setAttribute('aria-pressed', String(on));
 }
 
-// Only the first account gets the list; the others get a 409 and see nothing.
-async function showUnlisted(root) {
-  let rows;
-  try {
-    rows = await api.getUnlistedExercises();
-  } catch {
-    return;
-  }
-  if (!rows.length) return;
-  renderList($(root, '[data-region="unlisted-list"]'), 'tpl-unlisted-row', rows.map((r) => ({
-    name: r.name,
-    sub: [r.kind === 'own' ? `Own exercise of ${r.by}` : `Logged instead by ${r.by}`, r.equipment,
-      r.last ? `last ${r.last}` : ''].filter(Boolean).join(' · '),
-    times: `${r.times}×`,
-  })));
-  $(root, '[data-region="unlisted"]').hidden = false;
-}
-
 async function showForm(root, rows, editing) {
-  ['browse', 'results', 'add-own'].forEach((r) => { $(root, `[data-region="${r}"]`).hidden = true; });
+  ['browse', 'results', 'add-own', 'requests'].forEach((r) => { $(root, `[data-region="${r}"]`).hidden = true; });
   const form = $(root, '[data-region="form"]');
   form.hidden = false;
   const field = (name) => form.elements.namedItem(name);
@@ -175,6 +166,12 @@ async function showForm(root, rows, editing) {
     field('secondary').value = e.secondary[0] ?? '';
     field('equipment').value = e.equipment;
     field('how').value = e.how.join('\n');
+  }
+
+  const draft = editing ? null : takeDraft(); // typed in the window before "Create it yourself"
+  if (draft) {
+    field('name').value = draft.name;
+    field('how').value = draft.note;
   }
 
   form.addEventListener('submit', async (event) => {

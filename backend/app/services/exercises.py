@@ -196,7 +196,7 @@ def update_own(db: Session, user: User, slug: str, data: Any) -> dict[str, Any]:
     return exercise_view(db, user, e.slug)
 
 
-def _used(db: Session, slugs: set[str]) -> dict[str, dict[str, Any]]:
+def used(db: Session, slugs: set[str]) -> dict[str, dict[str, Any]]:
     """How often and when last each of these exercises was planned or logged, over every user."""
     out: dict[str, dict[str, Any]] = {}
 
@@ -219,7 +219,7 @@ def delete_own(db: Session, user: User, slug: str) -> None:
     e = _own(db, user, slug)
     logged = db.scalar(select(SetLog.id).where(or_(SetLog.exercise_slug == slug, SetLog.planned_exercise_slug == slug))
                        .limit(1))
-    if logged is not None or _used(db, {slug}):
+    if logged is not None or used(db, {slug}):
         e.hidden = True
     else:
         db.delete(e)
@@ -229,32 +229,3 @@ def delete_own(db: Session, user: User, slug: str) -> None:
 def is_admin(db: Session, user: User) -> bool:
     """The first account (the one the app was set up with) looks after the shared library."""
     return db.scalar(select(User.id).order_by(User.id).limit(1)) == user.id
-
-
-def unlisted(db: Session, user: User) -> list[dict[str, Any]]:
-    """Exercises people use that the shared library lacks: own exercises that were planned or logged, and what
-    was logged by name in a swap ("Something else"). For the admin, to add them to data/seed later."""
-    if not is_admin(db, user):
-        raise Conflict("Only the first account sees this list.")
-    owners = {u.id: u.display_name for u in db.scalars(select(User))}
-    own = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.owner_id.is_not(None)))}
-    used = _used(db, set(own))
-    for log in db.scalars(select(SetLog).where(or_(SetLog.exercise_slug.in_(own), SetLog.planned_exercise_slug.in_(own)))):
-        slug = log.exercise_slug if log.exercise_slug in own else log.planned_exercise_slug
-        row = used.setdefault(slug, {"times": 0, "last": None})
-        row["times"] += 1
-        row["last"] = max(filter(None, [row["last"], log.done_at.date() if log.done_at else None]), default=None)
-    out = [{"name": own[slug].name, "kind": "own", "id": slug, "by": owners.get(own[slug].owner_id, ""),
-            "category": own[slug].category, "equipment": own[slug].equipment, "primary": own[slug].primary_muscles,
-            "times": u["times"], "last": u["last"].isoformat() if u["last"] else None} for slug, u in used.items()]
-    swaps: dict[str, dict[str, Any]] = {}
-    for log in db.scalars(select(SetLog).where(SetLog.exercise_name.is_not(None), SetLog.exercise_slug.is_(None))):
-        key = log.exercise_name.strip().lower()
-        row = swaps.setdefault(key, {"name": log.exercise_name.strip(), "kind": "swap", "id": None,
-                                     "by": owners.get(log.user_id, ""), "category": "", "equipment": "", "primary": [],
-                                     "times": 0, "last": None})
-        row["times"] += 1
-        day = log.done_at.date().isoformat() if log.done_at else None
-        row["last"] = max(filter(None, [row["last"], day]), default=None)
-    out += swaps.values()
-    return sorted(out, key=lambda r: (-r["times"], r["name"].lower()))

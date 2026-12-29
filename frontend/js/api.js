@@ -377,8 +377,13 @@ export const api = {
   createExercise: (body) => post('/exercises', body),
   updateExercise: (exerciseId, body) => put(`/exercises/${id(exerciseId)}`, body),
   deleteExercise: (exerciseId) => del(`/exercises/${id(exerciseId)}`),
-  // Used but not in the shared library (own exercises, swaps by name); first account only, 409 for others.
-  getUnlistedExercises: () => get('/exercises/unlisted'),
+  // Exercises the library lacks: { admin, items: [{ key, name, from, by, note, equipment, times, last }] }. The first
+  // account gets everyone's (asked for, added for themselves, logged by name in a swap), others what they asked for.
+  // Adding and removing answer the same. The export is the list for data/seed, first account only.
+  getExerciseRequests: () => get('/exercises/requests'),
+  addExerciseRequest: (name, note) => post('/exercises/requests', { name, note }),
+  removeExerciseRequest: (key) => post('/exercises/requests/remove', { key }),
+  exportExerciseRequests: () => get('/exercises/requests/export'),
 
   // Activities and own sports
   // Two weeks, newest first; back: how many weeks ago the newer one of them is.
