@@ -248,6 +248,7 @@
     {
       "id": "squat",
       "name": "Back squat",
+      "family": "",
       "status": "rising",
       "note": "+9 kg since 5 Oct",
       "points": [

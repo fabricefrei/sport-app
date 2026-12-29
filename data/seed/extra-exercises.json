@@ -196,6 +196,167 @@
    "what": "Stretches the outside of the hip and thigh.",
    "steps": ["Stand next to a wall or a chair and hold on. Cross the outer leg behind the other one.", "Lift the arm on that side over your head and lean towards the wall until you feel the outside of your hip.", "Hold, then switch sides."],
    "tips": ["Lean straight to the side, not forward."]
+  },
+  {
+   "slug": "wall-sit", "name": "Wall sit", "kind": "strength", "type": "compound",
+   "primary": ["quadriceps", "glutes"], "secondary": ["hamstrings"], "equipment": "",
+   "what": "Strengthens the thighs while you hold still, without any equipment.",
+   "steps": ["Lean your back against a wall and walk your feet forward.", "Slide down until your thighs are about level with the floor and your knees are above your ankles.", "Hold, breathe calmly and keep your whole back on the wall.", "Slide back up to finish."],
+   "tips": ["Too hard? Stay a little higher."]
+  },
+  {
+   "slug": "bulgarian-split-squat", "name": "Bulgarian split squat", "kind": "strength", "type": "compound",
+   "primary": ["quadriceps", "glutes"], "secondary": ["hamstrings", "adductors"], "equipment": "",
+   "what": "Strengthens the thigh and the buttock of one leg at a time, with your own weight.",
+   "steps": ["Stand a big step in front of a bench or a chair and put the top of one foot on it behind you.", "Bend the front knee and lower your body straight down.", "Go down until the front thigh is about level with the floor.", "Push yourself up through the heel of the front foot. Do all repetitions, then switch legs."],
+   "tips": ["Most of your weight is on the front leg. Hold on to something if you wobble."]
+  },
+  {
+   "slug": "lunges", "name": "Lunges", "kind": "strength", "type": "compound",
+   "primary": ["quadriceps", "glutes"], "secondary": ["hamstrings", "adductors", "calves"], "equipment": "",
+   "what": "Strengthens thighs and buttocks one leg at a time, without any equipment.",
+   "steps": ["Stand tall with your feet hip width apart.", "Take a big step forward and lower your body until both knees are bent to about 90 degrees.", "Push off with the front foot and come back to standing.", "Repeat with the other leg."],
+   "tips": ["Keep your upper body tall and the front knee in line with your toes."]
+  },
+  {
+   "slug": "lateral-lunge", "name": "Lateral lunge", "kind": "strength", "type": "compound",
+   "primary": ["quadriceps", "glutes", "adductors"], "secondary": ["hamstrings"], "equipment": "",
+   "what": "Strengthens thighs, buttocks and the inner thighs with a step to the side.",
+   "steps": ["Stand tall with your feet together.", "Take a big step to the side, push your hips back and bend that knee. The other leg stays straight.", "Keep both feet flat on the floor and your chest up.", "Push off and come back to the middle, then go to the other side."],
+   "tips": ["Start with a small step and go deeper as your inner thighs allow it."]
+  },
+  {
+   "slug": "sumo-deadlift", "name": "Sumo deadlift", "kind": "strength", "type": "compound",
+   "primary": ["glutes", "quadriceps", "adductors"], "secondary": ["hamstrings", "lower back", "traps", "forearms"], "equipment": "Barbell",
+   "what": "A deadlift with a wide stance: more work for the inner thighs and buttocks, a more upright back.",
+   "steps": ["Stand with your feet well outside shoulder width, toes turned out, the bar over the middle of your feet.", "Bend your knees and hips and grip the bar between your legs with straight arms.", "Tighten your belly, keep your back straight and push the floor away until you stand tall.", "Lower the bar the same way, close to your legs."],
+   "tips": ["Your knees point the same way as your toes the whole time."]
+  },
+  {
+   "slug": "kettlebell-swing", "name": "Kettlebell swing", "kind": "strength", "type": "compound",
+   "primary": ["glutes", "hamstrings"], "secondary": ["lower back", "abdominals", "shoulders"], "equipment": "Kettlebell",
+   "what": "Strengthens buttocks and the back of the thighs with a quick push of the hips.",
+   "steps": ["Stand with your feet a little wider than your hips, the kettlebell a step in front of you.", "Push your hips back, keep your back straight and take the handle with both hands.", "Swing the kettlebell back between your legs, then push your hips forward fast so that it floats up to chest height.", "Let it swing back down between your legs and go straight into the next repetition."],
+   "tips": ["The power comes from your hips. Your arms only hold on."]
+  },
+  {
+   "slug": "single-leg-calf-raise", "name": "Single-leg calf raise", "kind": "strength", "type": "isolation",
+   "primary": ["calves"], "secondary": [], "equipment": "",
+   "what": "Strengthens the calves one at a time, without any equipment.",
+   "steps": ["Stand on one leg next to a wall and put your fingertips on it.", "Push up onto the ball of your foot as high as you can.", "Pause for a moment, then lower slowly. Do all repetitions, then switch legs."],
+   "tips": ["On the edge of a step the heel can go lower, which makes it harder."]
+  },
+  {
+   "slug": "machine-chest-fly", "name": "Machine chest fly", "kind": "strength", "type": "isolation",
+   "primary": ["chest"], "secondary": ["shoulders"], "equipment": "Chest fly machine",
+   "what": "Strengthens the chest on a guided path, without the arms getting tired first.",
+   "steps": ["Set the seat so that the handles are at chest height.", "Sit with your back on the pad and take the handles, elbows slightly bent.", "Bring the handles together in front of your chest.", "Go back slowly until you feel a light stretch in your chest."],
+   "tips": ["Keep your shoulders down and the bend in your elbows the same."]
+  },
+  {
+   "slug": "incline-push-up", "name": "Incline push-up", "kind": "strength", "type": "compound",
+   "primary": ["chest"], "secondary": ["triceps", "shoulders", "abdominals"], "equipment": "",
+   "what": "The easier push-up: your hands are raised, so you push less of your weight.",
+   "steps": ["Put your hands on a bench, a table or a stable step, a little wider than your shoulders.", "Walk your feet back until your body is a straight line from head to heels.", "Lower your chest to the edge.", "Push yourself back up."],
+   "tips": ["The lower your hands, the harder it gets."]
+  },
+  {
+   "slug": "arnold-press", "name": "Arnold press", "kind": "strength", "type": "compound",
+   "primary": ["shoulders"], "secondary": ["triceps"], "equipment": "Dumbbells",
+   "what": "Strengthens the shoulders with a turn of the arms on the way up.",
+   "steps": ["Sit or stand tall with a dumbbell in each hand in front of your shoulders, palms facing you.", "Press up and turn your palms forward on the way.", "Stop when your arms are almost straight.", "Lower slowly and turn your palms back to you."],
+   "tips": ["Take a little less weight than for the normal shoulder press."]
+  },
+  {
+   "slug": "pike-push-up", "name": "Pike push-up", "kind": "strength", "type": "compound",
+   "primary": ["shoulders"], "secondary": ["triceps", "chest"], "equipment": "",
+   "what": "Strengthens the shoulders with your own weight, without any equipment.",
+   "steps": ["Start in a push-up position and walk your feet towards your hands until your hips are high in the air.", "Bend your elbows and lower the top of your head towards the floor between your hands.", "Push yourself back up, hips stay high."],
+   "tips": ["Too hard? Put your hands on a bench. Harder: put your feet on it."]
+  },
+  {
+   "slug": "cable-lateral-raise", "name": "Cable lateral raise", "kind": "strength", "type": "isolation",
+   "primary": ["shoulders"], "secondary": ["traps"], "equipment": "Cable machine",
+   "what": "Strengthens the side of the shoulder with an even pull from start to end.",
+   "steps": ["Set the pulley at the bottom and stand sideways to it.", "Take the handle with the hand further away, arm in front of your body.", "Raise your arm to the side up to shoulder height, elbow slightly bent.", "Lower slowly. Do all repetitions, then switch sides."],
+   "tips": ["Stand still. If you have to swing, take less weight."]
+  },
+  {
+   "slug": "reverse-machine-fly", "name": "Reverse machine fly", "kind": "strength", "type": "isolation",
+   "primary": ["shoulders"], "secondary": ["middle back", "traps"], "equipment": "Chest fly machine",
+   "what": "Strengthens the back of the shoulders and the upper back on a guided path.",
+   "steps": ["Sit facing the pad of the fly machine, chest against it, handles at shoulder height.", "Take the handles with almost straight arms.", "Open your arms out and back until they are in line with your shoulders.", "Return slowly."],
+   "tips": ["Keep your shoulders away from your ears."]
+  },
+  {
+   "slug": "machine-row", "name": "Machine row", "kind": "strength", "type": "compound",
+   "primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders"], "equipment": "Row machine",
+   "what": "Strengthens the back with your chest on a pad, so the lower back can rest.",
+   "steps": ["Set the seat so that the handles are at chest height and your chest rests on the pad.", "Take the handles with straight arms.", "Pull your elbows back until the handles are next to your body.", "Return slowly until your arms are straight."],
+   "tips": ["Your chest stays on the pad."]
+  },
+  {
+   "slug": "chest-supported-dumbbell-row", "name": "Chest-supported dumbbell row", "kind": "strength", "type": "compound",
+   "primary": ["middle back", "lats"], "secondary": ["shoulders", "biceps", "traps"], "equipment": "Dumbbells",
+   "what": "Strengthens the back while a sloped bench carries your chest, so the lower back can rest and nothing swings.",
+   "steps": ["Set a bench to a slope of about 30 to 45 degrees and lie on it face down, feet on the floor.", "Let a dumbbell hang from each hand with straight arms.", "Pull your elbows back until the dumbbells are next to your ribs.", "Lower slowly until your arms are straight."],
+   "tips": ["Your chest stays on the bench. If it lifts, take less weight."]
+  },
+  {
+   "slug": "band-row", "name": "Band row", "kind": "strength", "type": "compound",
+   "primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders"], "equipment": "Resistance band",
+   "what": "Strengthens the back at home with a band.",
+   "steps": ["Sit on the floor with your legs almost straight and put the band around your feet, or fix it in a closed door at chest height.", "Hold one end in each hand, back tall, arms straight.", "Pull your elbows back close to your body.", "Return slowly."],
+   "tips": ["Closer to the anchor is easier, further away harder."]
+  },
+  {
+   "slug": "assisted-pull-up", "name": "Assisted pull-up", "kind": "strength", "type": "compound",
+   "primary": ["lats"], "secondary": ["biceps", "middle back"], "equipment": "Pull-up assist station",
+   "what": "A pull-up with a counterweight that helps: the usual way to your first one without help.",
+   "steps": ["Set the counterweight. More weight means more help.", "Take the bar and kneel or stand on the pad.", "Pull yourself up until your chin is above the bar.", "Lower yourself slowly until your arms are straight."],
+   "tips": ["When you reach all repetitions, take less help next time."]
+  },
+  {
+   "slug": "overhead-triceps-extension-with-cable", "name": "Overhead triceps extension with cable", "kind": "strength", "type": "isolation",
+   "primary": ["triceps"], "secondary": [], "equipment": "Cable machine",
+   "what": "Strengthens the back of the upper arms in a stretched position.",
+   "steps": ["Fix a rope to the pulley, stand with your back to it and hold the rope behind your head.", "Step forward, elbows next to your ears and pointing forward.", "Straighten your arms.", "Bend them slowly until your hands are behind your head again."],
+   "tips": ["Only your forearms move."]
+  },
+  {
+   "slug": "wrist-curl", "name": "Wrist curl", "kind": "strength", "type": "isolation",
+   "primary": ["forearms"], "secondary": [], "equipment": "Dumbbells",
+   "what": "Strengthens the inner forearms and your grip.",
+   "steps": ["Sit down and rest your forearms on your thighs, palms up, hands over your knees.", "Hold a dumbbell in each hand and let the wrists bend down.", "Curl your hands up as far as you can.", "Lower slowly."],
+   "tips": ["Your forearms stay on your thighs."]
+  },
+  {
+   "slug": "reverse-wrist-curl", "name": "Reverse wrist curl", "kind": "strength", "type": "isolation",
+   "primary": ["forearms"], "secondary": [], "equipment": "Dumbbells",
+   "what": "Strengthens the outer forearms, the counterpart to the wrist curl.",
+   "steps": ["Sit down and rest your forearms on your thighs, palms down, hands over your knees.", "Hold a light dumbbell in each hand and let the wrists bend down.", "Raise the backs of your hands as far as you can.", "Lower slowly."],
+   "tips": ["You need clearly less weight than for the wrist curl."]
+  },
+  {
+   "slug": "weighted-crunch", "name": "Weighted crunch", "kind": "strength", "type": "isolation",
+   "primary": ["abdominals"], "secondary": ["obliques"], "equipment": "Weight plate",
+   "what": "The crunch with added weight, once many repetitions without it are easy.",
+   "steps": ["Lie on your back, knees bent, feet on the floor, and hold a weight plate against your chest.", "Round your upper body up until your shoulder blades leave the floor.", "Pause for a moment, then lower slowly."],
+   "tips": ["Your lower back stays on the floor. Start with a light plate, and pull with your belly and not with your neck."]
+  },
+  {
+   "slug": "bird-dog", "name": "Bird dog", "kind": "strength", "type": "compound",
+   "primary": ["lower back", "glutes"], "secondary": ["abdominals", "shoulders"], "equipment": "",
+   "what": "Strengthens the lower back, buttocks and belly while you keep your balance.",
+   "steps": ["Start on your hands and knees, back flat.", "Stretch one arm forward and the opposite leg back until both are level with your body.", "Hold for a moment without letting your hips tilt.", "Come back and switch sides."],
+   "tips": ["Move slowly. A flat back matters more than a high leg."]
+  },
+  {
+   "slug": "hanging-knee-raise", "name": "Hanging knee raise", "kind": "strength", "type": "isolation",
+   "primary": ["abdominals"], "secondary": ["forearms"], "equipment": "Pull-up bar",
+   "what": "Strengthens the belly, the easier step before the hanging leg raise.",
+   "steps": ["Hang from a bar with straight arms.", "Pull your knees up towards your chest without swinging.", "Lower your legs slowly."],
+   "tips": ["Round your lower back a little at the top, so the belly does the work and not only the hips."]
   }
  ]
 }

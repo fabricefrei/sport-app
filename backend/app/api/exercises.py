@@ -18,6 +18,7 @@ class OwnExercise(BaseModel):
     sides: Literal["both", "each", "alternating"] = "both"
     pattern: Literal["squat", "hinge", "lunge", "push_horizontal", "push_vertical", "pull_horizontal", "pull_vertical",
                      "carry", "core", "isolation", ""] = ""
+    family: str = Field(default="", max_length=48)  # one of the library's, or none
     equipment: str = Field(default="", max_length=64)
     primary: list[str] = Field(min_length=1, max_length=3)
     secondary: list[str] = Field(default_factory=list, max_length=4)

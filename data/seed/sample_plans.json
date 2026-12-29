@@ -143,7 +143,7 @@
          "minutes": 29,
          "exercises": [
           "leg-press 1x12 0 / hack-squat-machine",
-          "machine-bench-press 1x12 0 / decline-chest-press",
+          "machine-bench-press 1x12 0 / smith-machine-bench-press",
           "leg-extensions 1x12 0",
           "seated-cable-rows 1x12 0 / close-grip-front-lat-pulldown",
           "seated-leg-curl 1x12 0 / lying-leg-curl-machine",
@@ -152,7 +152,7 @@
           "tricep-dips 1x12 0 / triceps-extensions-using-machine",
           "standing-calf-raises 1x12 0 / seated-calf-raise-using-machine",
           "biceps-curl-with-machine 1x12 0 / preacher-curl-with-machine",
-          "hyperextensions 1x12 0 / reverse-hyperextension",
+          "hyperextensions 1x12 0 / machine-back-extension",
           "cable-crunch 1x12 0 / reverse-crunch"
          ]
         }
@@ -166,7 +166,7 @@
          "minutes": 41,
          "exercises": [
           "leg-press 2x12 60 / hack-squat-machine",
-          "machine-bench-press 2x12 60 / decline-chest-press",
+          "machine-bench-press 2x12 60 / smith-machine-bench-press",
           "leg-extensions 1x12 0",
           "seated-cable-rows 2x12 60 / close-grip-front-lat-pulldown",
           "seated-leg-curl 2x12 60 / lying-leg-curl-machine",
@@ -175,7 +175,7 @@
           "tricep-dips 1x12 0 / triceps-extensions-using-machine",
           "standing-calf-raises 1x12 0 / seated-calf-raise-using-machine",
           "biceps-curl-with-machine 1x12 0 / preacher-curl-with-machine",
-          "hyperextensions 1x12 0 / reverse-hyperextension",
+          "hyperextensions 1x12 0 / machine-back-extension",
           "cable-crunch 1x12 0 / reverse-crunch"
          ]
         }
@@ -448,7 +448,7 @@
           "bench-press 4x6 120 / machine-bench-press",
           "seated-cable-rows 3x10 90 / one-arm-dumbbell-row",
           "seated-leg-curl 3x12 75 / lying-leg-curl-machine",
-          "side-lateral-raise 3x12 60 / bent-over-lateral-cable-raises"
+          "side-lateral-raise 3x12 60 / cable-lateral-raise"
          ]
         },
         {
@@ -472,7 +472,7 @@
           "bent-over-barbell-row 4x10 90 / seated-cable-rows",
           "face-pull 2x12 60 / reverse-flyes",
           "biceps-curl-with-dumbbell 2x12 60 / biceps-curl-with-machine",
-          "low-triceps-extension-with-cable 2x12 60 / triceps-extensions-using-machine"
+          "triceps-pushdown-with-cable 2x12 60 / triceps-extensions-using-machine"
          ]
         }
        ]
@@ -495,7 +495,7 @@
           "machine-bench-press 4x6 120 / bench-press",
           "seated-cable-rows 3x10 90 / one-arm-dumbbell-row",
           "seated-leg-curl 3x12 75 / lying-leg-curl-machine",
-          "side-lateral-raise 3x12 60 / bent-over-lateral-cable-raises"
+          "side-lateral-raise 3x12 60 / cable-lateral-raise"
          ]
         },
         {
@@ -519,7 +519,7 @@
           "seated-cable-rows 4x10 90 / bent-over-barbell-row",
           "face-pull 2x12 60 / reverse-flyes",
           "machine-ab-crunch 2x12 60 / cable-crunch",
-          "low-triceps-extension-with-cable 2x12 60 / triceps-extensions-using-machine"
+          "triceps-pushdown-with-cable 2x12 60 / triceps-extensions-using-machine"
          ]
         }
        ]
@@ -585,8 +585,8 @@
           "leg-press 3x6 150 / split-squat-with-dumbbells",
           "seated-leg-curl 3x8 90 / barbell-hip-thrust",
           "machine-bench-press 3x8 90 / push-ups",
-          "hyperextensions 2x12 60 / back-extension-stability-ball",
-          "isometric-neck-exercise-front-and-back 2x20s 30 / static-neck-flexion-extension"
+          "hyperextensions 2x12 60 / machine-back-extension",
+          "isometric-neck-exercise-front-and-back 2x20s 30 / isometric-neck-exercise-sides"
          ]
         }
        ]
@@ -618,8 +618,8 @@
           "leg-press 3x6 150 / split-squat-with-dumbbells",
           "seated-leg-curl 3x8 90 / barbell-hip-thrust",
           "machine-bench-press 3x8 90 / push-ups",
-          "hyperextensions 2x12 60 / back-extension-stability-ball",
-          "isometric-neck-exercise-front-and-back 2x20s 30 / static-neck-flexion-extension"
+          "hyperextensions 2x12 60 / machine-back-extension",
+          "isometric-neck-exercise-front-and-back 2x20s 30 / isometric-neck-exercise-sides"
          ]
         }
        ]
@@ -675,7 +675,7 @@
          "exercises": [
           "barbell-squat 3x5 150 / leg-press",
           "romanian-dead-lift 3x6 120 / seated-leg-curl",
-          "standing-calf-raises 3x8 90 / smith-machine-reverse-calf-raises",
+          "standing-calf-raises 3x8 90 / calves-press-on-leg-machine",
           "seated-cable-rows 2x8 90 / one-arm-dumbbell-row",
           "side-plank 2x30s 45 / pallof-press"
          ]
@@ -686,7 +686,7 @@
          "exercises": [
           "split-squat-with-dumbbells 3x6 90 / dumbbell-step-ups",
           "barbell-hip-thrust 3x6 120 / single-leg-glute-bridge",
-          "seated-calf-raise-using-machine 3x10 75 / donkey-calf-raises",
+          "seated-calf-raise-using-machine 3x10 75 / single-leg-calf-raise",
           "machine-bench-press 2x8 90 / push-ups",
           "dead-bug 2x10 45 / reverse-crunch"
          ]
@@ -709,7 +709,7 @@
          "exercises": [
           "leg-press 3x5 150 / barbell-squat",
           "seated-leg-curl 3x6 120 / romanian-dead-lift",
-          "standing-calf-raises 3x8 90 / smith-machine-reverse-calf-raises",
+          "standing-calf-raises 3x8 90 / calves-press-on-leg-machine",
           "seated-cable-rows 2x8 90 / one-arm-dumbbell-row",
           "side-plank 2x30s 45 / pallof-press"
          ]
@@ -720,7 +720,7 @@
          "exercises": [
           "hack-squat-machine 3x6 90 / split-squat-with-dumbbells",
           "thigh-abductor 3x6 120 / barbell-hip-thrust",
-          "seated-calf-raise-using-machine 3x10 75 / donkey-calf-raises",
+          "seated-calf-raise-using-machine 3x10 75 / single-leg-calf-raise",
           "machine-bench-press 2x8 90 / push-ups",
           "dead-bug 2x10 45 / reverse-crunch"
          ]
@@ -780,8 +780,8 @@
           "bent-over-barbell-row 4x8 120 / seated-cable-rows",
           "dumbbell-shoulder-press 3x8 90 / seated-military-press",
           "wide-grip-lat-pulldown 3x10 90 / chin-up",
-          "side-lateral-raise 3x12 60 / bent-over-lateral-cable-raises",
-          "low-triceps-extension-with-cable 2x12 60 / triceps-extensions-using-machine",
+          "side-lateral-raise 3x12 60 / cable-lateral-raise",
+          "triceps-pushdown-with-cable 2x12 60 / triceps-extensions-using-machine",
           "biceps-curl-with-dumbbell 2x12 60 / biceps-curl-with-machine"
          ]
         },
@@ -807,7 +807,7 @@
           "machine-bench-press 3x12 90 / bench-press-dumbbell",
           "face-pull 3x12 60 / reverse-flyes",
           "biceps-curl-with-dumbbell 2x12 60 / biceps-curl-with-machine",
-          "low-triceps-extension-with-cable 2x12 60 / triceps-extensions-using-machine"
+          "triceps-pushdown-with-cable 2x12 60 / triceps-extensions-using-machine"
          ]
         },
         {
@@ -842,8 +842,8 @@
           "seated-cable-rows 4x8 120 / bent-over-barbell-row",
           "machine-shoulder-press 3x8 90 / dumbbell-shoulder-press",
           "wide-grip-lat-pulldown 3x10 90 / chin-up",
-          "side-lateral-raise 3x12 60 / bent-over-lateral-cable-raises",
-          "low-triceps-extension-with-cable 2x12 60 / triceps-extensions-using-machine",
+          "side-lateral-raise 3x12 60 / cable-lateral-raise",
+          "triceps-pushdown-with-cable 2x12 60 / triceps-extensions-using-machine",
           "biceps-curl-with-dumbbell 2x12 60 / biceps-curl-with-machine"
          ]
         },
@@ -869,7 +869,7 @@
           "machine-bench-press 3x12 90 / bench-press-dumbbell",
           "face-pull 3x12 60 / reverse-flyes",
           "biceps-curl-with-dumbbell 2x12 60 / biceps-curl-with-machine",
-          "low-triceps-extension-with-cable 2x12 60 / triceps-extensions-using-machine"
+          "triceps-pushdown-with-cable 2x12 60 / triceps-extensions-using-machine"
          ]
         },
         {
@@ -968,10 +968,10 @@
          "title": "Full body",
          "minutes": 35,
          "exercises": [
-          "bodyweight-squat 3x20 60 / squats-with-exercise-bands",
+          "bodyweight-squat 3x20 60 / lunges",
           "push-ups 3x12 60 / close-triceps-pushup",
           "inverted-row 3x10 60 / band-pull-apart",
-          "single-leg-glute-bridge 2x15 30 / hip-extension-with-bands",
+          "single-leg-glute-bridge 2x15 30 / bridging",
           "plank 2x30s 30 / side-plank"
          ]
         }
@@ -1013,10 +1013,10 @@
          "title": "Neck, upper back, core",
          "minutes": 25,
          "exercises": [
-          "shoulder-shrugs 3x12 + / upright-band-rows",
+          "shoulder-shrugs 3x12 + / barbell-shrugs",
           "reverse-flyes 3x12 45 / band-pull-apart",
           "side-lateral-raise 2x12 + / front-dumbbell-raise",
-          "isometric-neck-exercise-front-and-back 2x20s 30 / static-neck-flexion-extension",
+          "isometric-neck-exercise-front-and-back 2x20s 30 / isometric-neck-exercise-sides",
           "dead-bug 2x10 30 / side-plank"
          ]
         }
@@ -1076,7 +1076,7 @@
          "exercises": [
           "one-leg-stand 2x30s 15",
           "heel-to-toe-walk 2x30s 30",
-          "leg-press 3x10 90 / squat-to-bench-with-dumbbells bodyweight-squat",
+          "leg-press 3x10 90 / goblet-squat bodyweight-squat",
           "seated-cable-rows 2x10 75 / one-arm-dumbbell-row",
           "machine-bench-press 2x10 75 / bench-press-dumbbell",
           "seated-leg-curl 2x10 75 / single-leg-glute-bridge bridging",

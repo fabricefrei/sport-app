@@ -70,6 +70,10 @@ def test_swaps_offer_own_exercises_to_their_owner_only(demo):
             "equipment": "Belt squat machine", "primary": ["quadriceps"], "secondary": [], "how": []}
     own = demo.post("/api/exercises", json=body).json()["id"]
     rows = demo.get("/api/sessions/gym-full/swaps/barbell-squat").json()
+    assert rows[0]["same"] and not next(r for r in rows if r["id"] == own)["same"]
+    assert demo.put(f"/api/exercises/{own}", json={**body, "family": "Squat"}).json()["family"] == "Squat"
+    rows = demo.get("/api/sessions/gym-full/swaps/barbell-squat").json()
+    assert next(r for r in rows if r["id"] == own)["same"]  # grouped with the squats: one of them now
     ids = [r["id"] for r in rows]
     assert own in ids and "hack-squat-machine" in ids and not {"squat", "rdl", "barbell-squat"} & set(ids)
     with SessionLocal() as db:  # without a user, and so for the names in a plan, nobody's own exercises

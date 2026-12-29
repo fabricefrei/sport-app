@@ -49,6 +49,10 @@
         <span class="field__label">Movement</span>
         <select class="input input--compact" name="pattern"><option value="">Pick for me</option></select>
       </label>
+      <label class="field" data-region="form-family">
+        <span class="field__label">Grouped with</span>
+        <select class="input input--compact" name="family"><option value="">Nothing</option></select>
+      </label>
       <label class="field">
         <span class="field__label">Main muscle</span>
         <select class="input input--compact" name="primary" required><option value="">Choose</option></select>
@@ -134,6 +138,23 @@
       <span class="tag tag--strength" data-region="own">Yours</span>
       <svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
     </a>
+  </li>
+</template>
+
+<!-- One movement with several ways of doing it: opens in place -->
+<template id="tpl-exercise-movement">
+  <li>
+    <details class="fold exercises__movement">
+      <summary class="list__item exercises__row">
+        <span class="thumb exercises__thumb" data-region="thumb" aria-hidden="true"></span>
+        <span class="list__main">
+          <strong class="exercises__name" data-field="name"></strong>
+          <span class="list__sub" data-field="sub"></span>
+        </span>
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+      </summary>
+      <ul class="exercises__ways" data-region="ways"></ul>
+    </details>
   </li>
 </template>
 
