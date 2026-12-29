@@ -447,14 +447,17 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 
 /* The coach at the top right of Training, Progress, Plan and Me: sparkle and word (nobody knows what a sparkle alone
    does), quiet, because the filled colour belongs to the page's one main button. */
-.coach-icon, .head-add {
+.coach-icon, .head-add, .head-gear {
   display: inline-flex; align-items: center; gap: 6px; flex: none; height: 44px; padding: 0 var(--s-4) 0 var(--s-3); border-radius: 999px;
   border: 0; background: var(--surface); color: var(--accent-strong); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
 }
-.coach-icon:hover, .head-add:hover { background: var(--accent-weak); }
+.coach-icon:hover, .head-add:hover, .head-gear:hover { background: var(--accent-weak); }
 /* "+ Add" next to it on Training and Plan: always in view, the coach keeps its place in the corner. */
 .head-add { margin-left: auto; gap: 4px; }
-.island-head .head-add + .coach-icon { margin-left: calc(var(--s-2) - var(--s-3)); }
+.island-head :is(.head-add, .head-gear) + .coach-icon { margin-left: calc(var(--s-2) - var(--s-3)); }
+/* Settings, on Me only; on wider screens the sidebar leads there. */
+.head-gear { width: 44px; margin-left: auto; padding: 0; justify-content: center; color: var(--text); }
+@media (min-width: 821px) { .head-gear { display: none; } }
 /* Narrow phones: the date on Training needs the room of the word. */
 @media (max-width: 389px) {
   .head-add { width: 44px; padding: 0; justify-content: center; }

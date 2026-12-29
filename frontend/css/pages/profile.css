@@ -1,7 +1,12 @@
 .me { max-width: 760px; }
 /* The goal in one line and the training days as seven circles; a tap switches a day. */
 .me__plan { gap: var(--s-3); }
-.me__plan-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
+/* The goal folds open to the user's own words; Edit stands beside it, not in it. */
+.me__goal { position: relative; }
+.me__goal > .btn { position: absolute; top: 0; right: 0; }
+.me__words > summary { justify-content: flex-start; gap: 6px; min-height: 36px; margin-right: 64px; padding: 0; }
+.me__words > summary:hover { background: none; }
+.me__words > .fold__body { padding: var(--s-2) 0; }
 .me__plan-goal { font-size: var(--fs-lg); font-weight: 650; line-height: 1.25; text-wrap: balance; }
 .me__days { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-2); }
 .me__day {
@@ -12,7 +17,33 @@
 .me__notes { display: flex; flex-direction: column; gap: var(--s-1); margin-top: var(--s-1); padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .me__notes-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .me__notes-head h2 { font-size: var(--fs-md); }
-.me__notes .fold__list { gap: 0; }
+.me__lines { list-style: none; display: grid; gap: var(--s-1); margin: 0; padding: 0; line-height: 1.35; }
+.me__lines:empty { display: none; }
+.me__lines li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me__lines .is-more { color: var(--muted); font-size: var(--fs-sm); }
+
+/* Three pictures side by side: exercises, muscles, sports. They take the height that is left on the phone, so that the
+   page fits without scrolling: the number is what everything else on it needs. */
+.me__tiles { --rest: 668px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-in); }
+.me__tile { gap: var(--s-2); padding: 0 0 var(--s-2); overflow: hidden; color: var(--text); font-weight: 600; text-align: center; text-decoration: none; }
+.me__tile > :first-child {
+  display: block; width: 100%; object-fit: cover; background: var(--video-ground);
+  height: clamp(40px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--rest)), 132px);
+}
+.me__tile [data-tile="exercises"] { object-position: 50% 35%; }
+.me__tile [data-tile="muscles"] { object-position: 50% 14%; }
+.me__tile > .me__tile-art { background: linear-gradient(160deg, var(--hero-from), var(--hero-to)); }
+.me__tile .sport-art { object-fit: cover; object-position: 84% 60%; }
+/* Short phones: everything a little closer. */
+@media (max-width: 820px) and (max-height: 727px) {
+  .me { --gap-section: var(--s-4); }
+  .me__plan { gap: var(--s-2); }
+  .me .fold-link, .me .folds > .fold > summary { min-height: 48px; }
+  .me__words:not([open]) .me__plan-goal { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .me__tiles { --rest: 602px; }
+}
+
+/* The window for them (components/focus-notes.js) */
 .me__quote { margin: 0; color: var(--muted); line-height: 1.45; }
 .me__remove { min-width: 44px; padding: 0 var(--s-2); background: none; color: var(--muted); }
 .me__remove:not(.is-asking) { margin-right: -13px; } /* the cross stands under the arrows */
@@ -35,8 +66,12 @@
   background: var(--surface-2); font-size: var(--fs-xs); line-height: 1.5; white-space: pre;
 }
 .me__sub { margin: 0; font-size: var(--fs-md); }
-.me__note-form { display: flex; flex-direction: column; gap: var(--s-2); padding-top: var(--s-2); }
-.me__note-form[hidden] { display: none; }
+.focus-notes__list { list-style: none; display: flex; flex-direction: column; margin: 0; padding: 0; }
+.focus-notes__list:empty { display: none; }
+.focus-notes__list li { display: flex; align-items: center; gap: var(--s-2); min-height: 48px; }
+.focus-notes__list li + li { border-top: 1px solid var(--line); }
+.focus-notes__text { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.focus-notes__form { display: flex; flex-direction: column; gap: var(--s-3); }
 
 .me__calls { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
 .me__call { display: grid; gap: 2px; padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
@@ -51,6 +86,7 @@
 
 /* A browser on a computer: the frame with its two columns is in layout.css. */
 @media (min-width: 1100px) {
-  .me .fold-link:is([href="#/gyms"], [href="#/settings"]) { display: none; } /* the sidebar leads there */
+  .me .fold-link[href="#/gyms"] { display: none; } /* the sidebar leads there */
+  .me__tile > :first-child { height: 104px; }
   .me__coach { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--s-4); }
 }

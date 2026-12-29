@@ -1,8 +1,8 @@
-// Me (lean since 2026-12-22): the goal in one line and the training days as circles, both changed right here,
-// focus and complaints open below them, the rest folds open in place: your words with what the coach understood, sports
-// and classes. Gyms, the
-// exercise library and Settings open their own screens, the program is on Plan. "What the coach sees" also lives here
-// (#/profile/coach) but is opened from Settings › Coach.
+// Me, on one screen without scrolling (the owner, 2026-12-29): the goal in one line, which opens to your words with what
+// the coach understood, the training days as circles, focus and complaints as lines (changed in a window), sports and
+// classes and the gym as rows, then three pictures that lead to the exercises, the muscles and the sports. Settings is the
+// gear at the top, the program is on Plan. "What the coach sees" also lives here (#/profile/coach) but is opened from
+// Settings › Coach.
 import { api } from '../api.js';
 import { replaceAddress } from '../back-stack.js';
 import { showToast } from '../components/toast.js';
@@ -10,7 +10,11 @@ import { askTwice } from '../components/ask-twice.js';
 import { setCoachContext, state } from '../state.js';
 import { openAddActivity } from '../components/add-activity.js';
 import { switchTrainingDay } from '../components/training-day.js';
+import { inOrder, openFocusNotes } from '../components/focus-notes.js';
+import { sportArt } from '../components/sport-art.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
+
+const LINES = 3; // of focus and complaints, "and n more" included
 
 // Old addresses: goal, week, sports and focus were screens of their own; devices are listed under Settings › Connections.
 const MOVED = { goal: '#/profile', week: '#/profile', sports: '#/profile', focus: '#/profile', devices: '#/settings/connections' };
@@ -36,9 +40,8 @@ async function showHome(root) {
     goalLine: goal.charAt(0).toUpperCase() + goal.slice(1),
     statement: profile.statement ? `“${profile.statement}”` : 'No goal yet. Tap Edit to write one.',
     gymName: gyms.find((g) => g.active)?.name ?? '',
-    constraints: profile.constraints === 'No injuries.' ? '' : `Constraints: ${profile.constraints}`,
   });
-  $(root, '[data-field="constraints"]').hidden = profile.constraints === 'No injuries.';
+  const constraints = profile.constraints === 'No injuries.' ? '' : profile.constraints;
   renderList($(root, '[data-region="parsed"]'), 'tpl-me-parsed', profile.parsed);
   $(root, '[data-region="parsed-box"]').hidden = !profile.parsed.length;
   // The weekly structure agreed with the coach before planning; every weekly plan follows it.
@@ -83,25 +86,20 @@ async function showHome(root) {
     });
   });
 
-  const renderNotes = (notes) => {
-    $(root, '[data-region="notes-empty"]').hidden = notes.length > 0;
-    renderList($(root, '[data-region="notes"]'), 'tpl-me-line', notes.map((n) => ({ title: n.text, when: '' })), (el, _, i) => {
-      const n = notes[i];
-      const remove = $(el, 'button');
-      remove.setAttribute('aria-label', `Drop “${n.text}”`);
-      askTwice(remove, async () => {
-        try {
-          renderNotes((await api.dropFocusNote(n.id)).focusNotes);
-        } catch {
-          showToast('Could not drop that note. Try again.');
-          return;
-        }
-        showToast(`Dropped “${n.text}”. It no longer shapes the plan.`);
-      });
-    });
+  // Focus and complaints: at most three lines so the page keeps its length, what hurts first; all of them in the window.
+  let notes = profile.focusNotes;
+  const editNotes = $(root, '[data-action="edit-notes"]');
+  const renderNotes = () => {
+    const all = [...(constraints ? [`Constraints: ${constraints}`] : []), ...inOrder(notes).map((n) => n.text)];
+    const shown = all.length > LINES ? all.slice(0, LINES - 1) : all;
+    const rest = all.length - shown.length;
+    renderList($(root, '[data-region="notes"]'), 'tpl-me-li', [...shown, ...(rest ? [`and ${rest} more`] : [])].map((text) => ({ text })),
+      (el, _, i) => el.classList.toggle('is-more', i === shown.length));
+    $(root, '[data-region="notes-empty"]').hidden = all.length > 0;
+    editNotes.textContent = notes.length ? 'Edit' : 'Add';
   };
-  renderNotes(profile.focusNotes);
-  bindNoteForm(root, renderNotes);
+  renderNotes();
+  editNotes.addEventListener('click', () => openFocusNotes({ notes, constraints, onChange: (now) => { notes = now; renderNotes(); } }));
 
   // "Every Tuesday, 20:00" is "Tue, 20:00" in a row.
   const when = (a) => a.when.replace(/^(?:Every|Once ·) (\w{3})\w*/, '$1');
@@ -124,6 +122,12 @@ async function showHome(root) {
     });
   };
   renderOwn(profile.ownActivities);
+  // What there is to look up, as pictures: in the body of Settings › Body, the runner in the theme's colours.
+  const { body } = document.documentElement.dataset;
+  $(root, '[data-tile="exercises"]').src = `assets/video-stills/kniebeuge_langhantel-${body}.jpg`;
+  $(root, '[data-tile="muscles"]').src = `assets/muscles/${body}-tile.webp`;
+  sportArt($(root, '[data-region="sports-art"]'), 'run', 'flat', { rests: true });
+
   $(root, '[data-action="add-activity"]').addEventListener('click', () => openAddActivity(async () => renderOwn((await api.getProfile()).ownActivities)));
 }
 
@@ -150,39 +154,4 @@ async function showCoachView(root) {
     line: [c.when, c.model, c.tokens, ['ok', 'tool_use'].includes(c.outcome) ? '' : c.outcome].filter(Boolean).join(' · '),
   })));
   $(root, '[data-region="calls-empty"]').hidden = view.usage.calls.length > 0;
-}
-
-// Focus notes and complaints are typed in directly; they reach every plan until dropped.
-function bindNoteForm(root, renderNotes) {
-  const form = $(root, '[data-region="note-form"]');
-  const input = $(root, '#me-note-text');
-  const kinds = [...form.querySelectorAll('[data-kind]')];
-  let kind = 'focus';
-  const pick = (k) => {
-    kind = k;
-    kinds.forEach((b) => {
-      b.classList.toggle('is-selected', b.dataset.kind === k);
-      b.setAttribute('aria-pressed', String(b.dataset.kind === k));
-    });
-    input.placeholder = k === 'complaint' ? 'e.g. Neck hurts on the bike' : 'e.g. More work for legs';
-  };
-  kinds.forEach((b) => b.addEventListener('click', () => pick(b.dataset.kind)));
-  const add = $(root, '[data-action="add-note"]');
-  const open = (on) => { form.hidden = !on; add.hidden = on; };
-  add.addEventListener('click', () => { open(true); input.focus(); });
-  $(root, '[data-action="cancel-note"]').addEventListener('click', () => { open(false); input.value = ''; });
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const text = input.value.trim();
-    if (!text) { input.focus(); return; }
-    try {
-      renderNotes((await api.addFocusNote(kind, text)).focusNotes);
-    } catch (error) {
-      showToast(error.message || 'Could not save the note. Try again.');
-      return;
-    }
-    input.value = '';
-    open(false);
-    showToast(state.aiMode === 'manual' ? 'Saved.' : 'Saved. The coach uses it from the next plan.');
-  });
 }

@@ -10,7 +10,8 @@ The folder holds, all of one size:
 
 What it does: writes frontend/assets/muscles/<body>-<view>.webp, cut to the figure with the same frame in every view, and
 <body>-<view>.svg with one outline per muscle (`data-muscle` the key of frontend/js/utils/muscles-list.js, `data-area` how
-much of it is seen). The app colours and enlarges the outlines, so the pictures carry no colour.
+much of it is seen). The app colours and enlarges the outlines, so the pictures carry no colour. The upper body of the
+front view is also written small, as <body>-tile.webp, for the picture that leads there from Me.
 """
 import json
 import sys
@@ -24,6 +25,7 @@ OUT = Path(__file__).resolve().parents[1] / "frontend" / "assets" / "muscles"
 BODIES = ("male", "female")
 VIEWS = {"front": "front", "back": "back", "side": "side", "side_arms_up": "open"}  # theirs: ours
 MARGIN = 0.03  # of the height, around the figure
+TILE = 400  # px, the small square picture
 SEEN = 0.09  # a view that shows less of a muscle than this share of its best view leaves it out
 
 
@@ -39,6 +41,12 @@ def outline(mask: np.ndarray, left: int, top: int) -> str:
         steps = np.diff(points, axis=0)
         parts.append(f"M{points[0][0]} {points[0][1]}l" + " ".join(f"{x} {y}" for x, y in steps) + "z")
     return "".join(parts).replace(" -", "-")
+
+
+def tile(body: str) -> None:
+    front = Image.open(OUT / f"{body}-front.webp")
+    top = round(0.12 * front.height)  # from the chin down
+    front.crop((0, top, front.width, top + front.width)).resize((TILE, TILE), Image.LANCZOS).save(OUT / f"{body}-tile.webp", quality=84, method=6)
 
 
 def build(folder: Path, body: str, values: dict[str, list[int]]) -> None:
@@ -64,6 +72,7 @@ def build(folder: Path, body: str, values: dict[str, list[int]]) -> None:
         (OUT / f"{body}-{view}.svg").write_text(
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {right - left} {bottom - top}" fill-rule="evenodd" aria-hidden="true">\n'
             f"<!-- Outlines: BodyParts3D, (c) The Database Center for Life Science, CC BY 4.0, adapted -->\n{paths}</svg>\n", encoding="utf-8")
+    tile(body)
     print(body, f"{right - left} x {bottom - top}", {VIEWS[v]: sum(n > SEEN * most[k] for k, n in a.items()) for v, a in area.items()},
           "nowhere:", [k for k, n in most.items() if not n])
 
