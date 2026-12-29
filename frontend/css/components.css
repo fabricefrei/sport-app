@@ -311,7 +311,7 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 /* Muscle map (assets/svg/muscle-map.svg) */
 .muscle-map__svg { width: 100%; height: auto; display: block; }
 .muscle-map__body * { fill: var(--surface-2); }
-.muscle-map__regions [data-muscle] { fill: var(--muscle-base); stroke: var(--surface); stroke-width: 1.5; }
+.muscle-map__regions [data-muscle] { fill: var(--muscle-base); stroke: var(--surface-2); stroke-width: 1.1; }
 .muscle-map__regions .is-secondary { fill: var(--muscle-secondary); }
 .muscle-map__regions .is-primary { fill: var(--muscle-primary); }
 .muscle-map__regions .is-share { fill: color-mix(in srgb, var(--muscle-primary) var(--share), var(--muscle-tint)); }

@@ -26,7 +26,7 @@ Parts of this repository come from other projects and keep their own licences:
   CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
 - Exercise texts from free-exercise-db (https://github.com/yuhonas/free-exercise-db) in
   data/seed/exercises.json: Unlicense (public domain).
-- The muscle outlines in frontend/assets/muscles/, adapted (drawn over another figure, simplified, two muscles
+- The muscle outlines in frontend/assets/muscles/ and frontend/assets/svg/, adapted (drawn over another figure, simplified, two muscles
   shaped by hand): BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0
   International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html,
   https://creativecommons.org/licenses/by/4.0/). The figure under them is based on MakeHuman's body, CC0.

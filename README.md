@@ -57,7 +57,7 @@ The coach reads this as: priority health and VO2max; strength maintained, with e
 Decided 2026-12-19 and 2026-12-29: an exercise shows its own prerendered video, or the muscle map while it has none. No line drawings, no photos, nothing drawn by an AI.
 
 1. **Videos.** The exercises of the owner's program are rendered once in Blender (one mannequin model, male and female, simple grey equipment): one repetition as a seamless loop with the main muscles red, helpers orange and the rest light grey. `scripts/import_exercise_videos.py <blender folder>` copies them to `frontend/assets/videos/` and writes `data/seed/exercise_videos.json`, which maps each video to the library exercises it shows. The coach prefers exercises that have a video when it writes a program.
-2. **Muscle map.** One SVG body template (front and back) with a shape per muscle. The exercise's primary and secondary muscles light up.
+2. **Muscle map.** One SVG figure per body (man and woman, front and back), the same as in the muscle guide, with a shape per muscle. The exercise's primary and secondary muscles light up.
 3. **Text.** Names, muscles and step-by-step instructions are seeded from [Everkinetic](https://github.com/everkinetic/data) (CC BY-SA 4.0, credited at the end of the Exercise library) and [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain); the AI writes the short "what it does" explanation once. The muscle lists of common lifts (squats, lunges, deadlifts, hip thrusts, presses, rows, pull-ups) are corrected by hand in `data/seed/muscle-overrides.json`, because the sources name only one main muscle and miss helpers (a barbell squat came without the glutes). The muscle map shows main muscles strong and helpers in a lighter shade. Every entry also says what kind of exercise it is (strength, hold, stretch, mobility), how a set is logged (kg and reps, reps with optional added weight, or seconds), which sides, its movement pattern, level, usual dose and alternatives; doubles and odd entries are hidden (`data/seed/exercise-details.json`), and only the common ones are offered: 180 strength exercises and 33 stretches, each covering the whole body. The strength exercises are grouped into 49 movements (a chest press with a barbell, dumbbells, on a machine or as a push-up): swaps offer the same movement first, the library shows one row per movement and Progress puts its variants together, each with its own line. Me › Exercise library lists and filters them, and each person can add their own exercises there (only they see them); one that is missing can also just be requested by name. The first account sees everything the server collected from all accounts (requests, own exercises, what was logged by name in a swap) and exports it, without names of people, as entries for `data/seed`.
 
 ## Screens
@@ -218,7 +218,7 @@ sport-app/
 │       ├── videos/               Prerendered exercise videos (Blender, own work)
 │       ├── muscles/              Figure of the muscle guide: a picture per view and the muscles' outlines (scripts/build_muscle_guide.py)
 │       ├── video-stills/         The first frame of each video as a picture (lists, and until the video plays)
-│       └── svg/muscle-map.svg  Front and back body template, one region per muscle
+│       └── svg/                  The muscle map, front and back, man and woman, one shape per muscle (scripts/build_muscle_map.py)
 │
 ├── backend/
 │   ├── pyproject.toml
@@ -384,4 +384,4 @@ Besides the web app in the browser, there is an Android app: a shell that opens 
 
 ## Licence
 
-The code is MIT licensed, see [LICENSE](LICENSE). The Everkinetic texts stay CC BY-SA 4.0, the muscle outlines in `frontend/assets/muscles/` are adapted from BodyParts3D (© The Database Center for Life Science, CC BY 4.0), free-exercise-db texts are public domain, and the fonts are under the SIL Open Font License.
+The code is MIT licensed, see [LICENSE](LICENSE). The Everkinetic texts stay CC BY-SA 4.0, the muscle outlines in `frontend/assets/muscles/` and `frontend/assets/svg/` are adapted from BodyParts3D (© The Database Center for Life Science, CC BY 4.0), free-exercise-db texts are public domain, and the fonts are under the SIL Open Font License.

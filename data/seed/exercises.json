@@ -248,9 +248,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "abdominals"
+   "abdominals",
+   "obliques"
   ],
-  "secondary": [],
+  "secondary": [
+   "hip flexors"
+  ],
   "equipment": "",
   "gear": [],
   "what": "This exercise works your abs by raising your arms to meet your legs.",
@@ -286,7 +289,8 @@
    "stability-ball-abdominal-crunch",
    "toe-touchers"
   ],
-  "family": "Crunch"
+  "family": "Crunch",
+  "checked": "hand"
  },
  {
   "slug": "all-fours-quad-stretch",
@@ -460,7 +464,8 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
-   "calves"
+   "calves",
+   "shins"
   ],
   "secondary": [],
   "equipment": "",
@@ -493,7 +498,8 @@
    "anterior-tibialis-smr",
    "foot-smr"
   ],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "ankle-on-the-knee",
@@ -538,7 +544,7 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
-   "calves"
+   "shins"
   ],
   "secondary": [],
   "equipment": "",
@@ -567,7 +573,8 @@
    "peroneals-smr",
    "ankle-circles"
   ],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "arm-circles",
@@ -670,7 +677,8 @@
   ],
   "secondary": [
    "biceps",
-   "middle back"
+   "middle back",
+   "rotator cuff"
   ],
   "equipment": "Pull-up assist station",
   "what": "A pull-up with a counterweight that helps: the usual way to your first one without help.",
@@ -854,7 +862,8 @@
   ],
   "secondary": [
    "middle back",
-   "traps"
+   "traps",
+   "rotator cuff"
   ],
   "equipment": "Resistance band",
   "gear": [
@@ -889,7 +898,8 @@
    "reverse-flyes",
    "reverse-machine-fly"
   ],
-  "family": "Rear delt"
+  "family": "Rear delt",
+  "checked": "hand"
  },
  {
   "slug": "band-row",
@@ -902,7 +912,8 @@
   ],
   "secondary": [
    "biceps",
-   "shoulders"
+   "shoulders",
+   "rotator cuff"
   ],
   "equipment": "Resistance band",
   "what": "Strengthens the back at home with a band.",
@@ -1889,7 +1900,8 @@
    "biceps",
    "shoulders",
    "lower back",
-   "forearms"
+   "forearms",
+   "rotator cuff"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -1936,8 +1948,9 @@
    "shoulders"
   ],
   "secondary": [
+   "middle back",
    "traps",
-   "middle back"
+   "rotator cuff"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -1972,7 +1985,8 @@
   },
   "hidden": true,
   "alternatives": [],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "bent-over-one-arm-triceps-extension-with-dumbbell",
@@ -2021,7 +2035,11 @@
   "primary": [
    "shoulders"
   ],
-  "secondary": [],
+  "secondary": [
+   "middle back",
+   "traps",
+   "rotator cuff"
+  ],
   "equipment": "Dumbbells",
   "gear": [
    "Dumbbells"
@@ -2053,7 +2071,8 @@
   },
   "hidden": true,
   "alternatives": [],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "bent-over-two-arm-triceps-extension-with-dumbbell",
@@ -2107,7 +2126,8 @@
    "biceps",
    "shoulders",
    "lower back",
-   "forearms"
+   "forearms",
+   "rotator cuff"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -2793,7 +2813,8 @@
   "secondary": [
    "biceps",
    "shoulders",
-   "abdominals"
+   "abdominals",
+   "rotator cuff"
   ],
   "equipment": "Pull-up bar",
   "gear": [
@@ -2964,7 +2985,7 @@
    "glutes"
   ],
   "secondary": [
-   "abdominals"
+   "hamstrings"
   ],
   "equipment": "",
   "gear": [],
@@ -2995,7 +3016,8 @@
    "dumbbell-dead-lifts",
    "pull-through"
   ],
-  "family": "Hip thrust and bridge"
+  "family": "Hip thrust and bridge",
+  "checked": "hand"
  },
  {
   "slug": "bulgarian-split-squat",
@@ -3222,9 +3244,11 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
+   "rotator cuff"
+  ],
+  "secondary": [
    "shoulders"
   ],
-  "secondary": [],
   "equipment": "Cable machine",
   "what": "Strengthens the small muscles that keep the shoulder joint steady.",
   "steps": [
@@ -3303,7 +3327,7 @@
    "side-lateral-raise",
    "reverse-machine-fly",
    "upright-barbell-rows",
-   "cable-external-rotation"
+   "front-dumbbell-raise"
   ]
  },
  {
@@ -3829,7 +3853,8 @@
   "secondary": [
    "shoulders",
    "biceps",
-   "traps"
+   "traps",
+   "rotator cuff"
   ],
   "equipment": "Dumbbells",
   "what": "Strengthens the back while a sloped bench carries your chest, so the lower back can rest and nothing swings.",
@@ -3955,7 +3980,8 @@
   ],
   "secondary": [
    "middle back",
-   "forearms"
+   "forearms",
+   "rotator cuff"
   ],
   "equipment": "Pull-up bar",
   "gear": [
@@ -5850,9 +5876,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
+   "rotator cuff"
+  ],
+  "secondary": [
    "shoulders"
   ],
-  "secondary": [],
   "equipment": "Resistance band",
   "gear": [
    "Resistance band"
@@ -5887,7 +5915,8 @@
    "band-pull-apart",
    "front-dumbbell-raise"
   ],
-  "family": "Shoulder rotation"
+  "family": "Shoulder rotation",
+  "checked": "hand"
  },
  {
   "slug": "ez-bar-curl-with-barbell",
@@ -5945,7 +5974,9 @@
    "shoulders"
   ],
   "secondary": [
-   "middle back"
+   "middle back",
+   "traps",
+   "rotator cuff"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -5977,7 +6008,8 @@
    "band-pull-apart",
    "prone-t-raise"
   ],
-  "family": "Rear delt"
+  "family": "Rear delt",
+  "checked": "hand"
  },
  {
   "slug": "farmer-s-walk",
@@ -6077,7 +6109,9 @@
   "primary": [
    "abdominals"
   ],
-  "secondary": [],
+  "secondary": [
+   "hip flexors"
+  ],
   "equipment": "",
   "gear": [],
   "what": "This is an exercise for lower abdominal strengthening.",
@@ -6114,7 +6148,8 @@
    "scissor-kick",
    "hanging-leg-raise"
   ],
-  "family": "Leg raise"
+  "family": "Leg raise",
+  "checked": "hand"
  },
  {
   "slug": "flexor-incline-curls-with-dumbbell",
@@ -6410,7 +6445,7 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-external-rotation",
+   "cable-lateral-raise",
    "reverse-machine-fly",
    "upright-barbell-rows",
    "reverse-flyes"
@@ -6425,7 +6460,9 @@
   "primary": [
    "hamstrings"
   ],
-  "secondary": [],
+  "secondary": [
+   "hip flexors"
+  ],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -6455,7 +6492,8 @@
    "world-s-greatest-stretch",
    "hamstring-smr"
   ],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "front-squat-to-bench-with-barbells",
@@ -7037,6 +7075,7 @@
    "abdominals"
   ],
   "secondary": [
+   "hip flexors",
    "forearms"
   ],
   "equipment": "Pull-up bar",
@@ -7084,7 +7123,10 @@
   "primary": [
    "abdominals"
   ],
-  "secondary": [],
+  "secondary": [
+   "hip flexors",
+   "forearms"
+  ],
   "equipment": "Pull-up bar",
   "gear": [
    "Pull-up bar"
@@ -7118,7 +7160,8 @@
    "hanging-knee-raise",
    "scissor-kick"
   ],
-  "family": "Leg raise"
+  "family": "Leg raise",
+  "checked": "hand"
  },
  {
   "slug": "heel-to-toe-walk",
@@ -7212,7 +7255,8 @@
    "middle back"
   ],
   "secondary": [
-   "shoulders"
+   "shoulders",
+   "rotator cuff"
   ],
   "equipment": "Cable machine",
   "what": "Strengthens the upper back and the back of the shoulders.",
@@ -8233,9 +8277,11 @@
   "kind": "mobility",
   "type": "compound",
   "primary": [
+   "hip flexors"
+  ],
+  "secondary": [
    "quadriceps"
   ],
-  "secondary": [],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -8257,7 +8303,8 @@
   },
   "hidden": true,
   "alternatives": [],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "internal-cable-rotation",
@@ -8265,10 +8312,12 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "shoulders"
+   "rotator cuff"
   ],
   "secondary": [
-   "biceps"
+   "chest",
+   "lats",
+   "shoulders"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -8306,7 +8355,8 @@
    "front-dumbbell-raise",
    "reverse-machine-fly"
   ],
-  "family": "Shoulder rotation"
+  "family": "Shoulder rotation",
+  "checked": "hand"
  },
  {
   "slug": "inverted-row",
@@ -8320,7 +8370,8 @@
   "secondary": [
    "biceps",
    "shoulders",
-   "abdominals"
+   "abdominals",
+   "rotator cuff"
   ],
   "equipment": "",
   "gear": [],
@@ -8407,9 +8458,11 @@
   "kind": "mobility",
   "type": "compound",
   "primary": [
+   "hip flexors"
+  ],
+  "secondary": [
    "quadriceps"
   ],
-  "secondary": [],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -8439,7 +8492,8 @@
    "sit-squats",
    "quadriceps-smr"
   ],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "isometric-neck-exercise-front-and-back",
@@ -8898,9 +8952,11 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
+   "hip flexors"
+  ],
+  "secondary": [
    "quadriceps"
   ],
-  "secondary": [],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -8926,7 +8982,8 @@
    "standing-hip-flexors",
    "standing-quad-stretch"
   ],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "kneeling-triceps-extension-with-cable",
@@ -10069,7 +10126,11 @@
   "primary": [
    "shoulders"
   ],
-  "secondary": [],
+  "secondary": [
+   "middle back",
+   "traps",
+   "rotator cuff"
+  ],
   "equipment": "Dumbbells",
   "gear": [
    "Dumbbells",
@@ -10103,7 +10164,8 @@
   },
   "hidden": true,
   "alternatives": [],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "lying-prone-quadriceps",
@@ -10147,7 +10209,11 @@
   "primary": [
    "shoulders"
   ],
-  "secondary": [],
+  "secondary": [
+   "middle back",
+   "traps",
+   "rotator cuff"
+  ],
   "equipment": "Dumbbells",
   "gear": [
    "Bench",
@@ -10179,7 +10245,8 @@
   },
   "hidden": true,
   "alternatives": [],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "lying-squat",
@@ -10684,7 +10751,8 @@
   ],
   "secondary": [
    "biceps",
-   "shoulders"
+   "shoulders",
+   "rotator cuff"
   ],
   "equipment": "Row machine",
   "what": "Strengthens the back with your chest on a pad, so the lower back can rest.",
@@ -10901,11 +10969,11 @@
   "kind": "strength",
   "type": "compound",
   "primary": [
-   "quadriceps"
+   "abdominals"
   ],
   "secondary": [
-   "chest",
-   "hamstrings",
+   "hip flexors",
+   "quadriceps",
    "shoulders"
   ],
   "equipment": "",
@@ -10935,7 +11003,8 @@
    "ab-roller",
    "plank"
   ],
-  "family": "Plank"
+  "family": "Plank",
+  "checked": "hand"
  },
  {
   "slug": "narrow-parallel-grip-chin-ups",
@@ -10948,7 +11017,8 @@
   "secondary": [
    "biceps",
    "middle back",
-   "forearms"
+   "forearms",
+   "rotator cuff"
   ],
   "equipment": "Pull-up bar",
   "gear": [
@@ -11538,7 +11608,8 @@
   "secondary": [
    "biceps",
    "shoulders",
-   "forearms"
+   "forearms",
+   "rotator cuff"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -12646,7 +12717,7 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
-   "calves"
+   "shins"
   ],
   "secondary": [],
   "equipment": "Foam roller",
@@ -12677,7 +12748,8 @@
    "foot-smr",
    "ankle-circles"
   ],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "peroneals-stretch",
@@ -12685,7 +12757,7 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
-   "calves"
+   "shins"
   ],
   "secondary": [],
   "equipment": "",
@@ -12709,7 +12781,8 @@
   },
   "hidden": true,
   "alternatives": [],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "pigeon-stretch",
@@ -12721,7 +12794,7 @@
   ],
   "secondary": [
    "abductors",
-   "quadriceps"
+   "hip flexors"
   ],
   "equipment": "",
   "what": "Stretches the buttock of the front leg and the hip of the back leg.",
@@ -13183,7 +13256,8 @@
    "traps"
   ],
   "secondary": [
-   "shoulders"
+   "shoulders",
+   "rotator cuff"
   ],
   "equipment": "",
   "what": "Strengthens the upper back between and behind the shoulders.",
@@ -13272,7 +13346,8 @@
   "secondary": [
    "biceps",
    "middle back",
-   "forearms"
+   "forearms",
+   "rotator cuff"
   ],
   "equipment": "Pull-up bar",
   "gear": [
@@ -13880,7 +13955,11 @@
   "primary": [
    "shoulders"
   ],
-  "secondary": [],
+  "secondary": [
+   "middle back",
+   "traps",
+   "rotator cuff"
+  ],
   "equipment": "Dumbbells",
   "gear": [
    "Dumbbells"
@@ -13916,7 +13995,8 @@
    "band-pull-apart",
    "prone-t-raise"
   ],
-  "family": "Rear delt"
+  "family": "Rear delt",
+  "checked": "hand"
  },
  {
   "slug": "reverse-grip-triceps-pushdown",
@@ -13971,7 +14051,8 @@
    "biceps",
    "shoulders",
    "lower back",
-   "forearms"
+   "forearms",
+   "rotator cuff"
   ],
   "equipment": "Barbell",
   "gear": [
@@ -14061,7 +14142,8 @@
   ],
   "secondary": [
    "middle back",
-   "traps"
+   "traps",
+   "rotator cuff"
   ],
   "equipment": "Chest fly machine",
   "what": "Strengthens the back of the shoulders and the upper back on a guided path.",
@@ -14519,7 +14601,9 @@
   "primary": [
    "abdominals"
   ],
-  "secondary": [],
+  "secondary": [
+   "hip flexors"
+  ],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -14552,7 +14636,8 @@
    "flat-bench-leg-raises",
    "hanging-leg-raise"
   ],
-  "family": "Leg raise"
+  "family": "Leg raise",
+  "checked": "hand"
  },
  {
   "slug": "seated-ab-crunch-with-cable",
@@ -14601,7 +14686,7 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "calves"
+   "shins"
   ],
   "secondary": [],
   "equipment": "Resistance band",
@@ -14637,9 +14722,7 @@
   "family": "Shin raise",
   "alternatives": [
    "tibialis-raise",
-   "seated-cable-ankle-dorsiflexion",
-   "calf-raises-with-band",
-   "single-leg-calf-raise"
+   "seated-cable-ankle-dorsiflexion"
   ]
  },
  {
@@ -14726,7 +14809,7 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "calves"
+   "shins"
   ],
   "secondary": [],
   "equipment": "Cable machine",
@@ -14762,9 +14845,7 @@
   "family": "Shin raise",
   "alternatives": [
    "seated-banded-ankle-dorsiflexion",
-   "tibialis-raise",
-   "seated-calf-raise-using-machine",
-   "calves-press-on-leg-machine"
+   "tibialis-raise"
   ]
  },
  {
@@ -14779,7 +14860,8 @@
   "secondary": [
    "biceps",
    "shoulders",
-   "forearms"
+   "forearms",
+   "rotator cuff"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -14860,9 +14942,9 @@
   "hidden": false,
   "alternatives": [
    "calves-press-on-leg-machine",
-   "seated-cable-ankle-dorsiflexion",
    "standing-barbell-calf-raise",
-   "standing-calf-raises"
+   "standing-calf-raises",
+   "calf-raises-with-band"
   ],
   "family": "Seated calf raise"
  },
@@ -15457,7 +15539,11 @@
   "primary": [
    "shoulders"
   ],
-  "secondary": [],
+  "secondary": [
+   "middle back",
+   "traps",
+   "rotator cuff"
+  ],
   "equipment": "Cable machine",
   "gear": [
    "Cable machine"
@@ -15487,7 +15573,8 @@
   },
   "hidden": true,
   "alternatives": [],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "seated-triceps-press-with-dumbbell",
@@ -15757,7 +15844,9 @@
   "primary": [
    "shoulders"
   ],
-  "secondary": [],
+  "secondary": [
+   "rotator cuff"
+  ],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -15778,7 +15867,8 @@
   },
   "hidden": false,
   "alternatives": [],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "side-bend-with-dumbbell",
@@ -15866,7 +15956,7 @@
    "cable-lateral-raise",
    "reverse-machine-fly",
    "upright-barbell-rows",
-   "cable-external-rotation"
+   "front-dumbbell-raise"
   ],
   "family": "Lateral raise"
  },
@@ -16863,7 +16953,7 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "calves"
+   "shins"
   ],
   "secondary": [],
   "equipment": "Smith machine",
@@ -16895,7 +16985,8 @@
   },
   "hidden": true,
   "alternatives": [],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "smith-machine-shoulder-shrugs",
@@ -17959,9 +18050,11 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
+   "hip flexors"
+  ],
+  "secondary": [
    "quadriceps"
   ],
-  "secondary": [],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -17987,7 +18080,8 @@
    "on-your-side-quad-stretch",
    "standing-quad-stretch"
   ],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "standing-inner-biceps-curl-with-dumbbell",
@@ -19185,7 +19279,8 @@
    "lower back"
   ],
   "secondary": [
-   "abdominals"
+   "glutes",
+   "hamstrings"
   ],
   "equipment": "",
   "gear": [],
@@ -19216,7 +19311,8 @@
    "hyperextensions",
    "machine-back-extension"
   ],
-  "family": "Back extension"
+  "family": "Back extension",
+  "checked": "hand"
  },
  {
   "slug": "t-bar-rows",
@@ -19231,7 +19327,8 @@
    "biceps",
    "shoulders",
    "lower back",
-   "forearms"
+   "forearms",
+   "rotator cuff"
   ],
   "equipment": "T-bar row",
   "gear": [
@@ -19486,7 +19583,7 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "calves"
+   "shins"
   ],
   "secondary": [],
   "equipment": "",
@@ -19519,9 +19616,7 @@
   "family": "Shin raise",
   "alternatives": [
    "seated-banded-ankle-dorsiflexion",
-   "seated-cable-ankle-dorsiflexion",
-   "calf-raises-with-band",
-   "single-leg-calf-raise"
+   "seated-cable-ankle-dorsiflexion"
   ]
  },
  {
@@ -20319,7 +20414,7 @@
    "upright-cable-row",
    "front-dumbbell-raise",
    "reverse-machine-fly",
-   "cable-external-rotation"
+   "reverse-flyes"
   ],
   "family": "Upright row"
  },
@@ -20371,7 +20466,7 @@
    "upright-barbell-rows",
    "front-dumbbell-raise",
    "reverse-machine-fly",
-   "cable-external-rotation"
+   "reverse-flyes"
   ],
   "family": "Upright row"
  },
@@ -20740,7 +20835,8 @@
   "secondary": [
    "biceps",
    "middle back",
-   "forearms"
+   "forearms",
+   "rotator cuff"
   ],
   "equipment": "Pull-up bar",
   "gear": [
@@ -21054,7 +21150,8 @@
   "kind": "mobility",
   "type": "isolation",
   "primary": [
-   "hamstrings"
+   "hamstrings",
+   "hip flexors"
   ],
   "secondary": [
    "calves",
@@ -21091,7 +21188,8 @@
    "standing-toe-touches",
    "hamstring-smr"
   ],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "wrist-circles",

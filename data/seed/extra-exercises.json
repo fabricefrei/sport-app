@@ -122,21 +122,21 @@
   },
   {
    "slug": "prone-t-raise", "name": "Prone T raise", "kind": "strength", "type": "isolation",
-   "primary": ["traps"], "secondary": ["shoulders"], "equipment": "",
+   "primary": ["traps"], "secondary": ["shoulders", "rotator cuff"], "equipment": "",
    "what": "Strengthens the upper back between and behind the shoulders.",
    "steps": ["Lie face down on the floor with your arms out to the sides.", "Raise your arms sideways with your thumbs up.", "Lower them slowly."],
    "tips": []
   },
   {
    "slug": "cable-external-rotation", "name": "Cable external rotation", "kind": "strength", "type": "isolation",
-   "primary": ["shoulders"], "secondary": [], "equipment": "Cable machine",
+   "primary": ["rotator cuff"], "secondary": ["shoulders"], "equipment": "Cable machine",
    "what": "Strengthens the small muscles that keep the shoulder joint steady.",
    "steps": ["Stand side-on to the cable with your elbow at your side, bent to 90 degrees.", "Rotate your forearm outward.", "Return slowly."],
    "tips": []
   },
   {
    "slug": "high-row", "name": "High row", "kind": "strength", "type": "compound",
-   "primary": ["middle back"], "secondary": ["shoulders"], "equipment": "Cable machine",
+   "primary": ["middle back"], "secondary": ["shoulders", "rotator cuff"], "equipment": "Cable machine",
    "what": "Strengthens the upper back and the back of the shoulders.",
    "steps": ["Sit or stand at the row machine or the cable and take the handles.", "Pull to chest height.", "Return slowly until your arms are straight."],
    "tips": []
@@ -171,7 +171,7 @@
   },
   {
    "slug": "pigeon-stretch", "name": "Pigeon stretch", "kind": "mobility", "type": "isolation",
-   "primary": ["glutes"], "secondary": ["abductors", "quadriceps"], "equipment": "",
+   "primary": ["glutes"], "secondary": ["abductors", "hip flexors"], "equipment": "",
    "what": "Stretches the buttock of the front leg and the hip of the back leg.",
    "steps": ["Start on your hands and knees. Bring one knee forward behind your hand and lay the lower leg on the floor.", "Slide the other leg straight back and let your hips sink.", "Stay up on your hands, or lean forward for more stretch. Hold, then switch sides."],
    "tips": ["The closer the front foot is to your hip, the easier it is.", "If your knee hurts, do the figure four stretch on your back instead."]
@@ -248,21 +248,21 @@
   },
   {
    "slug": "tibialis-raise", "name": "Tibialis raise", "kind": "strength", "type": "isolation",
-   "primary": ["calves"], "secondary": [], "equipment": "",
+   "primary": ["shins"], "secondary": [], "equipment": "",
    "what": "Strengthens the front of the shins, the counterpart to calf raises, without any equipment.",
    "steps": ["Lean your back and buttocks against a wall, feet hip width apart and about two foot lengths in front of it, legs straight.", "Pull your toes up towards your shins as far as you can. Your heels stay on the floor.", "Pause for a moment, then lower your toes slowly."],
    "tips": ["Feet further from the wall make it harder, closer makes it easier."]
   },
   {
    "slug": "seated-banded-ankle-dorsiflexion", "name": "Seated banded ankle dorsiflexion", "kind": "strength", "type": "isolation",
-   "primary": ["calves"], "secondary": [], "equipment": "Resistance band",
+   "primary": ["shins"], "secondary": [], "equipment": "Resistance band",
    "what": "Strengthens the front of the shins against the pull of a band.",
    "steps": ["Fix a band to something heavy, close to the floor. Sit on the floor facing it, one leg straight, and put the band around the front of that foot.", "Move back until the band is tight with your toes pointing forward.", "Pull your toes towards your shin as far as you can. Only the ankle moves.", "Pause for a moment, then let the foot go forward slowly until you feel a light stretch. Do all repetitions, then switch feet."],
    "tips": ["Rest your calf on a rolled towel so that the heel can move freely."]
   },
   {
    "slug": "seated-cable-ankle-dorsiflexion", "name": "Seated cable ankle dorsiflexion", "kind": "strength", "type": "isolation",
-   "primary": ["calves"], "secondary": [], "equipment": "Cable machine",
+   "primary": ["shins"], "secondary": [], "equipment": "Cable machine",
    "what": "Strengthens the front of the shins against the pull of a cable.",
    "steps": ["Set the pulley to the lowest position and fix an ankle strap or a loop to it. Sit on the floor facing it, one leg straight, and put the strap around the front of that foot.", "Move back until the weight just lifts with your toes pointing forward.", "Pull your toes towards your shin as far as you can. Only the ankle moves.", "Pause for a moment, then let the foot go forward slowly until you feel a light stretch. Do all repetitions, then switch feet."],
    "tips": ["Start with the lightest plate: this muscle is small."]
@@ -304,35 +304,35 @@
   },
   {
    "slug": "reverse-machine-fly", "name": "Reverse machine fly", "kind": "strength", "type": "isolation",
-   "primary": ["shoulders"], "secondary": ["middle back", "traps"], "equipment": "Chest fly machine",
+   "primary": ["shoulders"], "secondary": ["middle back", "traps", "rotator cuff"], "equipment": "Chest fly machine",
    "what": "Strengthens the back of the shoulders and the upper back on a guided path.",
    "steps": ["Sit facing the pad of the fly machine, chest against it, handles at shoulder height.", "Take the handles with almost straight arms.", "Open your arms out and back until they are in line with your shoulders.", "Return slowly."],
    "tips": ["Keep your shoulders away from your ears."]
   },
   {
    "slug": "machine-row", "name": "Machine row", "kind": "strength", "type": "compound",
-   "primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders"], "equipment": "Row machine",
+   "primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders", "rotator cuff"], "equipment": "Row machine",
    "what": "Strengthens the back with your chest on a pad, so the lower back can rest.",
    "steps": ["Set the seat so that the handles are at chest height and your chest rests on the pad.", "Take the handles with straight arms.", "Pull your elbows back until the handles are next to your body.", "Return slowly until your arms are straight."],
    "tips": ["Your chest stays on the pad."]
   },
   {
    "slug": "chest-supported-dumbbell-row", "name": "Chest-supported dumbbell row", "kind": "strength", "type": "compound",
-   "primary": ["middle back", "lats"], "secondary": ["shoulders", "biceps", "traps"], "equipment": "Dumbbells",
+   "primary": ["middle back", "lats"], "secondary": ["shoulders", "biceps", "traps", "rotator cuff"], "equipment": "Dumbbells",
    "what": "Strengthens the back while a sloped bench carries your chest, so the lower back can rest and nothing swings.",
    "steps": ["Set a bench to a slope of about 30 to 45 degrees and lie on it face down, feet on the floor.", "Let a dumbbell hang from each hand with straight arms.", "Pull your elbows back until the dumbbells are next to your ribs.", "Lower slowly until your arms are straight."],
    "tips": ["Your chest stays on the bench. If it lifts, take less weight."]
   },
   {
    "slug": "band-row", "name": "Band row", "kind": "strength", "type": "compound",
-   "primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders"], "equipment": "Resistance band",
+   "primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders", "rotator cuff"], "equipment": "Resistance band",
    "what": "Strengthens the back at home with a band.",
    "steps": ["Sit on the floor with your legs almost straight and put the band around your feet, or fix it in a closed door at chest height.", "Hold one end in each hand, back tall, arms straight.", "Pull your elbows back close to your body.", "Return slowly."],
    "tips": ["Closer to the anchor is easier, further away harder."]
   },
   {
    "slug": "assisted-pull-up", "name": "Assisted pull-up", "kind": "strength", "type": "compound",
-   "primary": ["lats"], "secondary": ["biceps", "middle back"], "equipment": "Pull-up assist station",
+   "primary": ["lats"], "secondary": ["biceps", "middle back", "rotator cuff"], "equipment": "Pull-up assist station",
    "what": "A pull-up with a counterweight that helps: the usual way to your first one without help.",
    "steps": ["Set the counterweight. More weight means more help.", "Take the bar and kneel or stand on the pad.", "Pull yourself up until your chin is above the bar.", "Lower yourself slowly until your arms are straight."],
    "tips": ["When you reach all repetitions, take less help next time."]
@@ -374,7 +374,7 @@
   },
   {
    "slug": "hanging-knee-raise", "name": "Hanging knee raise", "kind": "strength", "type": "isolation",
-   "primary": ["abdominals"], "secondary": ["forearms"], "equipment": "Pull-up bar",
+   "primary": ["abdominals"], "secondary": ["hip flexors", "forearms"], "equipment": "Pull-up bar",
    "what": "Strengthens the belly, the easier step before the hanging leg raise.",
    "steps": ["Hang from a bar with straight arms.", "Pull your knees up towards your chest without swinging.", "Lower your legs slowly."],
    "tips": ["Round your lower back a little at the top, so the belly does the work and not only the hips."]

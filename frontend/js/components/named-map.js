@@ -5,17 +5,18 @@ import { renderMuscleMap } from './muscle-map.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-// Where a line ends in the template (viewBox 400 x 390: front figure around x 100, back figure around x 300).
-const PLACES = {
-  neck: ['Neck', 104, 62], traps: ['Traps', 278, 84], shoulders: ['Shoulders', 132, 87], chest: ['Chest', 118, 90],
-  lats: ['Lats', 282, 127], 'middle back': ['Upper back', 293, 101], 'lower back': ['Lower back', 297, 149],
-  biceps: ['Biceps', 141, 122], triceps: ['Triceps', 260, 122], forearms: ['Forearms', 151, 171],
-  abdominals: ['Abs', 110, 150], obliques: ['Side abs', 121, 152], serratus: ['Serratus', 124, 120], glutes: ['Glutes', 284, 193],
-  abductors: ['Outer hips', 277, 178], adductors: ['Inner thighs', 105, 224], quadriceps: ['Quads', 118, 232],
-  hamstrings: ['Hamstrings', 283, 241], calves: ['Calves', 280, 298],
+const NAMES = {
+  neck: 'Neck', traps: 'Traps', shoulders: 'Shoulders', 'rotator cuff': 'Rotator cuff', chest: 'Chest', lats: 'Lats',
+  'middle back': 'Upper back', 'lower back': 'Lower back', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms',
+  abdominals: 'Abs', obliques: 'Side abs', serratus: 'Serratus', glutes: 'Glutes', abductors: 'Outer hips',
+  adductors: 'Inner thighs', 'hip flexors': 'Hip flexors', quadriceps: 'Quads', hamstrings: 'Hamstrings', calves: 'Calves',
+  shins: 'Shins',
 };
 
-export const muscleName = (muscle) => PLACES[muscle]?.[0] ?? muscle;
+export const muscleName = (muscle) => NAMES[muscle] ?? muscle;
+
+// Where a line ends is written in the drawing, for each body its own (scripts/build_muscle_map.py).
+const placesOf = (container) => JSON.parse(container.querySelector('.muscle-map__svg').dataset.places);
 
 // Labels sit at the height of their muscle; close ones are pushed apart, in order from head to foot.
 const GAP = 27;
@@ -54,30 +55,34 @@ function draw(container, rows) {
 // An exercise: main muscles named strongly, helpers quietly.
 export async function renderNamedMuscles(container, { primary = [], secondary = [] }) {
   await renderMuscleMap(container, { primary, secondary });
-  const rows = [...new Set([...primary, ...secondary])].filter((m) => PLACES[m]).map((m) => {
-    const [label, x, y] = PLACES[m];
-    return { label, x, y, quiet: !primary.includes(m) };
+  const places = placesOf(container);
+  const rows = [...new Set([...primary, ...secondary])].filter((m) => NAMES[m]).map((m) => {
+    const [x, y] = places[m];
+    return { label: NAMES[m], x, y, quiet: !primary.includes(m) };
   });
   draw(container, rows);
 }
 
 // The week's muscle groups (Progress): the closer to the plan, the fuller the colour. A group the plan leaves out
-// has no name; it shows its colour once trained.
+// has no name; it shows its colour once trained. The line points at the first muscle of the group.
 const GROUPS = {
-  Core: [['abdominals', 'obliques', 'lower back'], 110, 150], Neck: [['neck'], 104, 62], Quads: [['quadriceps'], 118, 232],
-  Hamstrings: [['hamstrings'], 283, 241], Glutes: [['glutes'], 284, 193], 'Upper back': [['lats', 'middle back', 'traps'], 282, 122],
-  Chest: [['chest'], 118, 90], Shoulders: [['shoulders'], 132, 87], Arms: [['biceps', 'triceps', 'forearms'], 141, 122],
+  Core: ['abdominals', 'obliques', 'lower back'], Neck: ['neck'], Quads: ['quadriceps'], Hamstrings: ['hamstrings'],
+  Glutes: ['glutes'], 'Upper back': ['lats', 'middle back', 'traps'], Chest: ['chest'], Shoulders: ['shoulders', 'rotator cuff', 'serratus'],
+  Arms: ['biceps', 'triceps', 'forearms'],
 };
 
 export async function renderNamedWeek(container, groups) {
   await renderMuscleMap(container, {});
-  groups.forEach(({ label, share }) => (GROUPS[label]?.[0] ?? []).forEach((muscle) => {
+  groups.forEach(({ label, share }) => (GROUPS[label] ?? []).forEach((muscle) => {
     container.querySelectorAll(`[data-muscle="${muscle}"]`).forEach((region) => {
       if (!(share > 0)) return;
       region.classList.add('is-share');
       region.style.setProperty('--share', `${Math.round(20 + 80 * share ** 2)}%`);
     });
   }));
-  draw(container, groups.filter((g) => g.planned && GROUPS[g.label])
-    .map(({ label }) => ({ label, x: GROUPS[label][1], y: GROUPS[label][2] })));
+  const places = placesOf(container);
+  draw(container, groups.filter((g) => g.planned && GROUPS[g.label]).map(({ label }) => {
+    const [x, y] = places[GROUPS[label][0]];
+    return { label, x, y };
+  }));
 }
