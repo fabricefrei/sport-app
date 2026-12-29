@@ -3,7 +3,7 @@ import { state } from '../state.js';
 import { replaceWith } from '../router.js';
 import { startActive, saveStretches, clearActive, elapsed, getActive, resumeActive } from '../active-session.js';
 import { offerEdit } from '../components/edit-done.js';
-import { refresh } from '../components/hand-sheet.js';
+import { handSheet, refresh, rows } from '../components/hand-sheet.js';
 import { change, changesWaiting, dropSets, isOffline, waiting } from '../outbox.js';
 import { pickExercise, entryFor, planBody } from '../components/exercise-picker.js';
 import { planText, runStretches } from '../components/stretch-run.js';
@@ -130,7 +130,7 @@ export async function init(root, params) {
   if (isGym) resumeRest(root, session.id);
 
   // Stop asks on itself (X5). Stopping then waits a few seconds behind Undo before the server discards anything.
-  askTwice($(root, '[data-action="stop"]'), () => {
+  view.stop = () => {
     clearInterval(timerHandle);
     stopRest();
     const kept = getActive();
@@ -153,7 +153,8 @@ export async function init(root, params) {
       },
     });
     location.hash = '#/today';
-  }, { question: 'Tap again to stop' });
+  };
+  askTwice($(root, '[data-action="stop"]'), view.stop, { question: 'Tap again to stop' });
 
   $(root, '#gym-select').addEventListener('change', async (event) => {
     const gym = gyms.find((g) => g.id === event.target.value);
@@ -175,7 +176,7 @@ export async function init(root, params) {
 
   // With sets still open Finish asks on itself first: one tap too early would end the session for good.
   const finish = $(root, '[data-action="finish"]');
-  askTwice(finish, async () => {
+  view.finish = async () => {
     try {
       // Mobility has no timer worth recording: the server then uses the planned minutes.
       const seconds = isGym ? Math.round((Date.now() - active.startedAt) / 1000) : undefined;
@@ -194,7 +195,8 @@ export async function init(root, params) {
     if (isGym) replaceWith(`#/done/${session.id}`);
     else if (await shareInfo(session.id)) window.dispatchEvent(new HashChangeEvent('hashchange')); // this page, finished: share it or not
     else location.hash = '#/today';
-  }, { question: 'Finish early?', when: () => !finish.classList.contains('is-ready') });
+  };
+  askTwice(finish, view.finish, { question: 'Finish early?', when: () => !finish.classList.contains('is-ready') });
 }
 
 // `#/session/new`: a gym session nobody planned. The clock runs at once; the session itself is made with its first
@@ -275,18 +277,30 @@ function renderMobility(view) {
   };
   const active = getActive()?.id === session.id ? getActive() : null;
   const run = runStretches({ list, session, editable, ticked: active?.ticked, place: active?.place, onRemove: remove,
-    onLeft: (text) => { $(root, '[data-region="timer"]').textContent = text; },
     onChange: ({ ticked, place }) => {
       saveStretches(session.id, { ticked, place });
       showProgress(root, ticked.length, session.exercises.length, 'stretches');
-      // It goes on by itself: Finish waits with the other rare things below, and stands under the tick once it is over.
+      // It goes on by itself: Finish is in the menu while it runs, and stands under the tick once it is over.
       const finish = $(root, '[data-action="finish"]');
       const home = $(root, place?.end ? '.stretch__stage' : '.session__end');
       if (finish.parentElement !== home) home.append(finish);
     } });
-  // No bar of its own: back and the time left lie over the picture.
+  // No bar and nothing below the list, so that the page fits the screen: back and the menu lie over the picture.
   $(list, '.stretch__stage').prepend($(root, '.session__top'));
   $(list, '.stretch__list').append($(root, '[data-action="add"]')); // at the end of the list it adds to
+  $(root, '.session__end').hidden = true;
+  const menu = $(root, '[data-action="menu"]');
+  menu.hidden = false;
+  loadPartial('by-hand').catch(() => {}); // it must be there without a connection
+  menu.addEventListener('click', async () => {
+    const goOn = run.wait();
+    const sheet = await handSheet({ name: session.title, template: 'menu' }, (box) => rows($(box, '[data-region="rows"]'), [
+      ...($(root, '.stretch').dataset.phase === 'end' ? [] : [
+        { icon: 'check', label: 'Finish early', note: 'counts as done', run: () => { sheet.onClose = null; sheet.close(); view.finish(); } }]),
+      { icon: 'x', label: 'Stop session', note: 'nothing is saved', danger: true, run: () => { sheet.onClose = null; sheet.close(); view.stop(); } },
+    ]));
+    sheet.onClose = goOn;
+  });
   view.redraw = () => run.redraw();
 }
 

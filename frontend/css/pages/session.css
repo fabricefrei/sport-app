@@ -16,6 +16,8 @@
 .session__timer { font-family: var(--font-display); font-size: 1.5625rem; font-weight: 700; }
 .session__count { font-size: var(--fs-sm); color: var(--muted); }
 .session__finish { flex: none; }
+.session__menu { border: 0; cursor: pointer; }
+.session__menu[hidden] { display: none; }
 .session__finish.is-ready { animation: finish-ready 0.5s var(--ease-in-window); }
 @keyframes finish-ready { 40% { scale: 1.08; } }
 .session__bar { position: absolute; left: 28px; right: 28px; bottom: 0; height: 3px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
@@ -100,15 +102,16 @@
    readable from the mat. Both take what the screen leaves (--room), and each keeps its place through the whole session.
    The hold has the colour of stretching, getting into position is grey. */
 .stretch {
-  --room: calc(100svh - 326px); --art: clamp(136px, calc(var(--room) * 0.46), 250px); --size: clamp(184px, calc(var(--room) * 0.54), 290px);
+  --room: calc(100svh - 320px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); --art: clamp(112px, calc(var(--room) * 0.46), 250px); --size: clamp(158px, calc(var(--room) * 0.54), 290px);
   display: flex; flex-direction: column; gap: var(--gap-in);
 }
+/* It fits the screen, nothing to scroll: no tab bar here that needs room below. */
+.session:has(.stretch) { padding-bottom: 0; }
+.view:has(.stretch) { padding-bottom: calc(var(--s-4) + env(safe-area-inset-bottom)); }
 .stretch__stage { position: relative; align-items: center; gap: var(--s-3); overflow: hidden; }
 .stretch__stage .session__top { position: absolute; inset: 12px 12px auto; z-index: 2; justify-content: space-between; min-height: 0; padding: 0; overflow: visible; background: none; box-shadow: none; pointer-events: none; }
 .stretch__stage .session__back { background: var(--surface); pointer-events: auto; }
-.stretch__stage .session__status { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--surface); }
-.stretch__stage .session__timer { font: inherit; font-size: var(--fs-md); font-weight: 600; }
-.stretch__stage :is(.session__count, .session__bar) { display: none; } /* the list says how far one is */
+.stretch__stage :is(.session__status, .session__bar) { display: none; } /* time left and place stand below the ring */
 .stretch__art { position: relative; align-self: stretch; height: var(--art); margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) 0; background: var(--soft); overflow: hidden; }
 .stretch__picture { height: 100%; pointer-events: none; }
 .stretch__ground { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -135,8 +138,12 @@
 .stretch[data-phase="ready"] .stretch__number, .stretch.is-paused .stretch__number { color: var(--muted); }
 .stretch__side { font-size: min(1.75rem, var(--size, 100rem) * 0.115); font-weight: 700; min-height: 1.2em; }
 .stretch__set { display: flex; align-items: center; gap: var(--s-3); min-height: 20px; font-size: var(--fs-sm); color: var(--muted); }
-.stretch__holds { display: flex; gap: 6px; }
-.stretch__holds i { width: 22px; height: 6px; border-radius: 3px; background: var(--track); }
+.stretch__holds { display: flex; gap: 6px; flex: 0 1 auto; min-width: 0; }
+.stretch__holds:empty { display: none; }
+.stretch__left { margin-left: calc(-1 * var(--s-2)); }
+:empty + .stretch__left { margin-left: 0; }
+:not(:empty) + .stretch__left::before { content: "· "; }
+.stretch__holds i { width: 22px; min-width: 6px; height: 6px; border-radius: 3px; background: var(--track); }
 .stretch__holds i.is-on { background: var(--mobility); }
 .stretch__holds i.is-now { background: color-mix(in srgb, var(--mobility) 50%, var(--track)); }
 .stretch__controls { width: min(100%, 380px); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
@@ -163,7 +170,6 @@
 .stretch__row.is-done strong { color: var(--muted); }
 .stretch__row.is-now { background: var(--mobility-weak); }
 .stretch__list .session__add { width: 100%; min-height: 56px; justify-content: flex-start; padding: 0 var(--card-pad); border-radius: 0; border-top: 1px solid var(--line); background: none; }
-.session:has(.stretch) .session__stop { order: 1; margin-left: auto; }
 .stretch__steps { display: flex; flex-direction: column; gap: var(--s-2); padding-left: 1.2em; }
 
 /* The end of the list */

@@ -11,6 +11,9 @@
       <span class="session__count" data-region="progress-text"></span>
     </div>
     <button class="btn session__finish" type="button" data-action="finish">Finish</button>
+    <button class="session__back session__menu" type="button" data-action="menu" aria-label="Finish early or stop" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg>
+    </button>
     <span class="session__bar" aria-hidden="true"><span class="session__bar-fill" data-region="progress-bar"></span></span>
   </header>
   <p class="session__offline" data-region="offline" role="status" hidden>
@@ -140,7 +143,7 @@
         <span class="stretch__side" data-field="side"></span>
         <svg class="icon stretch__done" aria-hidden="true"><use href="#i-check"/></svg>
       </button>
-      <p class="stretch__set"><span class="stretch__holds" data-region="holds" aria-hidden="true"></span><span data-field="set"></span></p>
+      <p class="stretch__set"><span class="stretch__holds" data-region="holds" aria-hidden="true"></span><span data-field="set"></span><span class="stretch__left" data-field="left"></span></p>
       <div class="stretch__controls">
         <button class="btn btn--icon stretch__small" type="button" data-action="sound" aria-label="Tone at each change">
           <svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg>
