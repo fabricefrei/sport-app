@@ -14935,6 +14935,54 @@
   "family": ""
  },
  {
+  "slug": "seated-banded-ankle-dorsiflexion",
+  "name": "Seated banded ankle dorsiflexion",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "Resistance band",
+  "what": "Strengthens the front of the shins against the pull of a band.",
+  "steps": [
+   "Fix a band to something heavy, close to the floor. Sit on the floor facing it, one leg straight, and put the band around the front of that foot.",
+   "Move back until the band is tight with your toes pointing forward.",
+   "Pull your toes towards your shin as far as you can. Only the ankle moves.",
+   "Pause for a moment, then let the foot go forward slowly until you feel a light stretch. Do all repetitions, then switch feet."
+  ],
+  "tips": [
+   "Rest your calf on a rolled towel so that the heel can move freely."
+  ],
+  "gear": [
+   "Resistance band"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "each",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    12,
+    20
+   ],
+   "rest": 60
+  },
+  "hidden": false,
+  "family": "Shin raise",
+  "alternatives": [
+   "tibialis-raise",
+   "seated-cable-ankle-dorsiflexion",
+   "calf-raises-with-band",
+   "single-leg-calf-raise"
+  ]
+ },
+ {
   "slug": "seated-biceps",
   "name": "Seated biceps",
   "kind": "mobility",
@@ -15013,6 +15061,54 @@
   "hidden": true,
   "alternatives": [],
   "family": ""
+ },
+ {
+  "slug": "seated-cable-ankle-dorsiflexion",
+  "name": "Seated cable ankle dorsiflexion",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "Cable machine",
+  "what": "Strengthens the front of the shins against the pull of a cable.",
+  "steps": [
+   "Set the pulley to the lowest position and fix an ankle strap or a loop to it. Sit on the floor facing it, one leg straight, and put the strap around the front of that foot.",
+   "Move back until the weight just lifts with your toes pointing forward.",
+   "Pull your toes towards your shin as far as you can. Only the ankle moves.",
+   "Pause for a moment, then let the foot go forward slowly until you feel a light stretch. Do all repetitions, then switch feet."
+  ],
+  "tips": [
+   "Start with the lightest plate: this muscle is small."
+  ],
+  "gear": [
+   "Cable machine"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "each",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    12,
+    20
+   ],
+   "rest": 60
+  },
+  "hidden": false,
+  "family": "Shin raise",
+  "alternatives": [
+   "seated-banded-ankle-dorsiflexion",
+   "tibialis-raise",
+   "seated-calf-raise-using-machine",
+   "calves-press-on-leg-machine"
+  ]
  },
  {
   "slug": "seated-cable-rows",
@@ -15109,9 +15205,9 @@
   "hidden": false,
   "alternatives": [
    "calves-press-on-leg-machine",
+   "seated-cable-ankle-dorsiflexion",
    "standing-barbell-calf-raise",
-   "standing-calf-raises",
-   "calf-raises-with-band"
+   "standing-calf-raises"
   ],
   "family": "Seated calf raise"
  },
@@ -19837,6 +19933,51 @@
    "copenhagen-plank"
   ],
   "family": "Hip adduction"
+ },
+ {
+  "slug": "tibialis-raise",
+  "name": "Tibialis raise",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "",
+  "what": "Strengthens the front of the shins, the counterpart to calf raises, without any equipment.",
+  "steps": [
+   "Lean your back and buttocks against a wall, feet hip width apart and about two foot lengths in front of it, legs straight.",
+   "Pull your toes up towards your shins as far as you can. Your heels stay on the floor.",
+   "Pause for a moment, then lower your toes slowly."
+  ],
+  "tips": [
+   "Feet further from the wall make it harder, closer makes it easier."
+  ],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    15,
+    20
+   ],
+   "rest": 60
+  },
+  "hidden": false,
+  "family": "Shin raise",
+  "alternatives": [
+   "seated-banded-ankle-dorsiflexion",
+   "seated-cable-ankle-dorsiflexion",
+   "calf-raises-with-band",
+   "single-leg-calf-raise"
+  ]
  },
  {
   "slug": "toe-touchers",

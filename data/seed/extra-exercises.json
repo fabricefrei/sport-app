@@ -247,6 +247,27 @@
    "tips": ["On the edge of a step the heel can go lower, which makes it harder."]
   },
   {
+   "slug": "tibialis-raise", "name": "Tibialis raise", "kind": "strength", "type": "isolation",
+   "primary": ["calves"], "secondary": [], "equipment": "",
+   "what": "Strengthens the front of the shins, the counterpart to calf raises, without any equipment.",
+   "steps": ["Lean your back and buttocks against a wall, feet hip width apart and about two foot lengths in front of it, legs straight.", "Pull your toes up towards your shins as far as you can. Your heels stay on the floor.", "Pause for a moment, then lower your toes slowly."],
+   "tips": ["Feet further from the wall make it harder, closer makes it easier."]
+  },
+  {
+   "slug": "seated-banded-ankle-dorsiflexion", "name": "Seated banded ankle dorsiflexion", "kind": "strength", "type": "isolation",
+   "primary": ["calves"], "secondary": [], "equipment": "Resistance band",
+   "what": "Strengthens the front of the shins against the pull of a band.",
+   "steps": ["Fix a band to something heavy, close to the floor. Sit on the floor facing it, one leg straight, and put the band around the front of that foot.", "Move back until the band is tight with your toes pointing forward.", "Pull your toes towards your shin as far as you can. Only the ankle moves.", "Pause for a moment, then let the foot go forward slowly until you feel a light stretch. Do all repetitions, then switch feet."],
+   "tips": ["Rest your calf on a rolled towel so that the heel can move freely."]
+  },
+  {
+   "slug": "seated-cable-ankle-dorsiflexion", "name": "Seated cable ankle dorsiflexion", "kind": "strength", "type": "isolation",
+   "primary": ["calves"], "secondary": [], "equipment": "Cable machine",
+   "what": "Strengthens the front of the shins against the pull of a cable.",
+   "steps": ["Set the pulley to the lowest position and fix an ankle strap or a loop to it. Sit on the floor facing it, one leg straight, and put the strap around the front of that foot.", "Move back until the weight just lifts with your toes pointing forward.", "Pull your toes towards your shin as far as you can. Only the ankle moves.", "Pause for a moment, then let the foot go forward slowly until you feel a light stretch. Do all repetitions, then switch feet."],
+   "tips": ["Start with the lightest plate: this muscle is small."]
+  },
+  {
    "slug": "machine-chest-fly", "name": "Machine chest fly", "kind": "strength", "type": "isolation",
    "primary": ["chest"], "secondary": ["shoulders"], "equipment": "Chest fly machine",
    "what": "Strengthens the chest on a guided path, without the arms getting tired first.",

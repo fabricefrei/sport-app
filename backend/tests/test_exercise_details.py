@@ -139,7 +139,7 @@ def test_the_stretches_are_the_common_ones_and_cover_the_whole_body():
 def test_the_strength_exercises_are_the_common_ones_and_cover_the_whole_body():
     """2026-12-29, the owner: the same rule as for the stretches. What only a sample plan needed was replaced there."""
     shown = [e for e in LIBRARY if e["category"] in ("strength", "hold") and not e["hidden"]]
-    assert len(shown) == 177 and len({e["name"] for e in shown}) == 177
+    assert len(shown) == 180 and len({e["name"] for e in shown}) == 180
     assert {m for e in shown for m in e["primary"]} == {
         "abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings", "lats",
         "lower back", "middle back", "neck", "obliques", "quadriceps", "serratus", "shoulders", "traps", "triceps"}
@@ -161,7 +161,7 @@ def test_no_sample_plan_names_a_hidden_exercise():
 def test_every_strength_exercise_belongs_to_one_movement():
     """The same movement with other equipment is one family: swaps offer it first, the library and Progress group it."""
     shown = [e for e in LIBRARY if e["category"] in ("strength", "hold") and not e["hidden"]]
-    assert all(e["family"] for e in shown) and len({e["family"] for e in shown}) == 48
+    assert all(e["family"] for e in shown) and len({e["family"] for e in shown}) == 49
     assert not [e["slug"] for e in LIBRARY if e["family"] and (e["hidden"] or e["kind"] != "strength")]
     press = {e["slug"] for e in shown if e["family"] == "Chest press"}
     assert press == {"bench-press", "bench-press-dumbbell", "machine-bench-press", "smith-machine-bench-press", "push-ups",
