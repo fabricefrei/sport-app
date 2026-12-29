@@ -9,19 +9,19 @@ import { $, $$, clone, fill, renderList } from '../utils/dom.js';
 const MUSCLES = ['abdominals', 'abductors', 'adductors', 'biceps', 'calves', 'chest', 'forearms', 'glutes', 'hamstrings',
   'lats', 'lower back', 'middle back', 'neck', 'obliques', 'quadriceps', 'serratus', 'shoulders', 'traps', 'triceps'];
 
-// #/exercises lists the library; #/exercises/new and #/exercises/edit/<id> show the form for an own exercise.
+// #/exercises lists the library, #/exercises/muscle/<name> with that filter set; #/exercises/new and #/exercises/edit/<id> show the form for an own exercise.
 // The whole library is small (about 400 rows): load it once and filter on the phone.
 export async function init(root, params) {
   const library = api.searchExercises({ limit: 600 });
   // The list of requests stands above the exercises: a moment's wait, so that it does not push them down later.
-  if (!params[0]) await Promise.race([showRequests(root), new Promise((resolve) => setTimeout(resolve, 600))]);
+  if (!params[0] || params[0] === 'muscle') await Promise.race([showRequests(root), new Promise((resolve) => setTimeout(resolve, 600))]);
   const rows = await library;
   const editing = params[0] === 'edit' ? params[1] : null;
   if (params[0] === 'new' || editing) {
     await showForm(root, rows, editing);
     return;
   }
-  browse(root, rows);
+  browse(root, rows, params[0] === 'muscle' && MUSCLES.includes(params[1]) ? { muscle: params[1] } : {});
 }
 
 // The small pictures come only for the rows about to be seen: there are about 450 of them.
@@ -35,8 +35,8 @@ const pictures = new IntersectionObserver(async (entries) => {
 
 const NO_FILTER = { muscle: '', pattern: '', equipment: '', video: false, own: false };
 
-function browse(root, rows) {
-  const filter = { q: '', category: '', ...NO_FILTER };
+function browse(root, rows, preset) {
+  const filter = { q: '', category: '', ...NO_FILTER, ...preset };
   const kitName = (e) => (e === 'none' ? 'Body weight' : e);
   const nameOf = { muscle: capital, pattern: (p) => PATTERN[p], equipment: kitName, video: () => 'With a video', own: () => 'Yours' };
 

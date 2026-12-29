@@ -27,6 +27,7 @@ const ROUTES = {
   exercise: { title: 'Exercise' },
   exercises: { title: 'Exercise library' },
   sports: { title: 'Sports library' },
+  muscles: { title: 'Muscle guide' },
   done: { title: 'Session done' },
   activities: { title: 'Activities' },
   progress: { title: 'Progress' },
@@ -53,7 +54,7 @@ const AI_ONLY = new Set(['coach']);
 // that shows a back button to wherever you came from and keeps that tab highlighted.
 const WORKOUT_SCREENS = new Set(['session', 'workout', 'done']);
 const TABS = new Set(['today', 'plan', 'progress', 'profile', 'activities', 'gyms', 'settings']);
-const UNDER_ME = new Set(['exercises', 'sports', 'accounts', 'setup']);
+const UNDER_ME = new Set(['exercises', 'sports', 'muscles', 'accounts', 'setup']);
 const trail = [];
 // The four tabs in the order of the tab bar. A section of Me or Progress is a page of its own, one step further in.
 const TAB_ORDER = ['today', 'progress', 'plan', 'profile'];
@@ -132,7 +133,7 @@ const KEPT = new Set(['today', 'plan', 'progress', 'profile']);
 const scrolls = new Map(); // address of a detail screen -> where it was left, for coming back to it
 const kept = new Map(); // route key -> detached <main> of that screen
 // Lists that lead on to other screens: while such a screen lies on them they wait like a tab, so going back is instant.
-const STAYS = new Set(['exercises', 'program', 'sample-plans', 'sample-plan', 'activities']);
+const STAYS = new Set(['exercises', 'muscles', 'program', 'sample-plans', 'sample-plan', 'activities']);
 const waits = (key) => Boolean(key) && (KEPT.has(key.split('/')[0]) || STAYS.has(key.split('/')[0]));
 // Every change of the data counts up; a tab built before the last one would show old numbers first and jump to the new
 // ones. It is built again in the background, and opened before that it waits for its fresh copy like a new screen.

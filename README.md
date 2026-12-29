@@ -40,6 +40,7 @@ It runs on a home NAS with Docker Compose and is reached privately over Tailscal
 | Editing past workouts | "Edit" on every finished workout, with Undo: sport, name, day, length, distance and effort of what you logged; sets, exercises, day and length of a gym session; name, sport, length, distance and effort of a recording, which later imports leave as you corrected it. Progress, the week, later weights, the coach and the calories for Health Connect follow. All activities reaches back as far as something was done. |
 | Planning yourself | Plan › Your program › Write it yourself: an editor for the normal week (gym and stretching workouts from the exercise library or your own exercises, endurance workouts as steps with zone and minutes), saved without any AI and planned for every week of the period like a coach's program. A coach's program can be changed there too; its reasons, goals and days off stay. |
 | Without coach | Settings › Coach › Planning mode: "Without coach" turns all AI off (nothing is sent to any AI, nothing is deleted). You plan with the editor above, and the worker fills every week from your program. AI features sit on top of plain plan data, and AI-only UI is marked and hidden. |
+| Muscle guide | Me › Muscle guide: the 40 muscles right under the skin on a figure (man or woman, as chosen in Settings › Body). Tap one, step through them or pick it from the list: it comes close in red with what it does, where you notice it and a way to the exercises for it. |
 | Sports library | Me › Sports library: about 60 sports in groups with an icon, the German name and roughly the active calories of an hour at your weight (search in English or German). Logging, fixed activities, the plan and the calories for Health Connect recognise a sport by this list (`data/seed/sports.json`). A sport it lacks you add yourself (name, what it counts as, how demanding, icon); only you see it, and what you did of it stays when you change or delete it. |
 | Several users | Separate accounts, profiles, plans and integrations, so a partner can use it too. |
 
@@ -208,13 +209,14 @@ sport-app/
 │   │   ├── stay-awake.js         Keeps the screen on while a session runs
 │   │   ├── phone-widgets.js      What the Android app's home screen widgets show (days, colours, pictures)
 │   │   ├── keyboard.js           Visible screen height and whether the phone keyboard is open
-│   │   ├── components/           Reusable UI: sheet, back, page-motion, segmented, coach-card, tab-bar, tab-scrub, week, week-board (a week on a wide screen), checkins, toast, muscle-map, exercise-visual, exercise-thumb, mini-session, gym-list, stretch-run (the clock of a stretching session), chime, number-pad, rest-timer, swap-sheet, named-map, sport-art (the moving picture on Training; its movements, the words that choose one and the two styles are in sport-art/, sport-art/ink/ and sport-art/flat/), lines, swipe-row, delete-activity, delete-planned, workout-menu, hand-sheet, move-workout, less-time, training-day, days-off, log-activity, train-now, add-to-week, long-press, muscle-zoom, add-activity, plan-job, stepper
+│   │   ├── components/           Reusable UI: sheet, back, page-motion, segmented, coach-card, tab-bar, tab-scrub, week, week-board (a week on a wide screen), checkins, toast, muscle-map, exercise-visual, exercise-thumb, mini-session, gym-list, stretch-run (the clock of a stretching session), chime, number-pad, rest-timer, swap-sheet, named-map, sport-art (the moving picture on Training; its movements, the words that choose one and the two styles are in sport-art/, sport-art/ink/ and sport-art/flat/), lines, swipe-row, delete-activity, delete-planned, workout-menu, hand-sheet, move-workout, less-time, training-day, days-off, log-activity, train-now, add-to-week, long-press, muscle-zoom, muscle-figure (the figure of the muscle guide), add-activity, plan-job, stepper
 │   │   ├── pages/                One module per page, same names as pages/; exports init()
 │   │   └── utils/                DOM helpers, formatting (dates, weights, durations), typed numbers (decimal comma, limits), wide (is the screen a computer's), coach text (light Markdown), icons (the sprite, put in the page once)
 │   └── assets/
 │       ├── fonts/            Inter, Outfit, Figtree, DM Sans, Bricolage Grotesque (SIL Open Font License)
 │       ├── icons/                The app icon (app-icon*: rounded, maskable, as PNG for phones); tabler.svg, a sprite of Tabler icons (MIT, TABLER-LICENSE)
 │       ├── videos/               Prerendered exercise videos (Blender, own work)
+│       ├── muscles/              Figure of the muscle guide: a picture per view and the muscles' outlines (scripts/build_muscle_guide.py)
 │       ├── video-stills/         The first frame of each video as a picture (lists, and until the video plays)
 │       └── svg/muscle-map.svg  Front and back body template, one region per muscle
 │
@@ -380,4 +382,4 @@ Besides the web app in the browser, there is an Android app: a shell that opens 
 
 ## Licence
 
-The code is MIT licensed, see [LICENSE](LICENSE). The Everkinetic texts stay CC BY-SA 4.0, free-exercise-db texts are public domain, and the fonts are under the SIL Open Font License.
+The code is MIT licensed, see [LICENSE](LICENSE). The Everkinetic texts stay CC BY-SA 4.0, the muscle outlines in `frontend/assets/muscles/` are adapted from BodyParts3D (© The Database Center for Life Science, CC BY 4.0), free-exercise-db texts are public domain, and the fonts are under the SIL Open Font License.
