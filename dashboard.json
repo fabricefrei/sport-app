@@ -1,6 +1,6 @@
 {
   "status": "live",
-  "version": "1.0.53",
+  "version": "1.0.55",
   "summary": "Trainingsplaner mit KI-Coach für Kraft, Ausdauer und Dehnen.",
   "description": "Ein Plan für alles, was du trainierst: Kraft, Ausdauer und Dehnen an einem Ort, passend zu deinem Ziel, deinen Tagen und deinem Studio. Auch eigene Fixpunkte wie Tanzen oder Volleyball zählen mit.\n\nDer Coach ist eine KI. Er schreibt ein Programm für mehrere Wochen und passt Gewichte und Einheiten an, wenn du stärker wirst, müde bist oder wenig Zeit hast. Es geht auch ganz ohne Coach: mit fertigen Plänen oder einem selbst geschriebenen Programm.\n\nIm Studio hakst du Satz für Satz ab, viele Übungen zeigen ein Video mit den Muskeln, die arbeiten. Fortschritt siehst du bei Kraft, Ausdauer, Regelmässigkeit und Körpergewicht. Aufzeichnungen von Garmin lassen sich anbinden.\n\nLäuft auf dem eigenen NAS, im Browser und als Android-App. Die Oberfläche ist auf Englisch.",
   "color": "#8138b4",
@@ -13,6 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2026-12-29", "title": "Widget ohne abgeschnittenen Text", "body": "Die Widgets zeigen nur noch so viel Text, wie Platz hat, in ganzen Wörtern und ohne Punkte am Ende." },
     { "date": "2026-12-29", "title": "Übungen ohne Strichzeichnungen", "body": "Übungen zeigen jetzt ihr Video oder, solange es keines gibt, die Muskelkarte. Die alten Strichzeichnungen und die Einstellung dazu sind weg." },
     { "date": "2026-12-29", "title": "Gängige Kraftübungen, nach Bewegung gruppiert", "body": "Die Auswahl zeigt jetzt 180 übliche Kraftübungen für den ganzen Körper. Dieselbe Bewegung mit Hantel, Maschine oder Körpergewicht steht beisammen, und der Tausch schlägt sie zuerst vor." },
     { "date": "2026-12-29", "title": "Fehlende Übungen wünschen", "body": "In der Übungsbibliothek lässt sich eine fehlende Übung mit einem Namen wünschen. Alle Wünsche sammeln sich in einer Liste, die sich kopieren oder als Datei speichern lässt." },
