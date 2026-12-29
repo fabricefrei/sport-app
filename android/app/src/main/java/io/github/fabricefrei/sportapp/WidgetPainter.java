@@ -19,7 +19,6 @@ import android.os.Build;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
-import android.text.TextUtils;
 
 import org.json.JSONObject;
 
@@ -90,6 +89,7 @@ final class WidgetPainter {
         canvas.drawRoundRect(new RectF(0, 0, w, h), corner, corner, ground);
 
         String title = entry.optString("title");
+        float reach = reach(WidgetData.figure(state, entry).replace("Flat", ""));
         String tag = entry.optString("tag");
         int white = Color.WHITE;
         int quiet = 0xDBFFFFFF;
@@ -109,7 +109,7 @@ final class WidgetPainter {
                 bottom -= 62;
             }
             Words meta = new Words(entry.optString("meta"), w - 40, font(false, 400), 14, quiet, 1);
-            Words head = title(title, Math.max(150, w - (PERSON_X + PERSON_R) * artH / ART_H - 28), 28, 2);
+            Words head = title(title, Math.max(150, w - reach * artH / ART_H - 28), 28, 2);
             words.add(meta.at(20, bottom - meta.high));
             words.add(head.at(20, bottom - meta.high - 3 - head.high));
         } else {
@@ -119,7 +119,7 @@ final class WidgetPainter {
             float wide = w - 28;
             if (!narrow) {
                 artH = h;
-                wide = Math.max(120, Math.min(w - (PERSON_X + PERSON_R) * h / ART_H - 30, 215));
+                wide = Math.max(120, Math.min(w - reach * h / ART_H - 30, 215));
             }
             Words small = new Words(tag, wide, font(false, 600), 13, quiet, 1);
             Words meta = new Words(entry.optString(narrow ? "short" : "meta"), wide + (narrow ? 0 : 12), font(false, 400), 14, quiet, 1);
@@ -150,11 +150,23 @@ final class WidgetPainter {
         return made;
     }
 
+    /** How far a movement's picture reaches to the left: the tick, the water and the oar go beyond the person. */
+    private static float reach(String movement) {
+        switch (movement) {
+            case "done":
+            case "swim": return 218f;
+            case "row": return 209f;
+            default: return PERSON_X + PERSON_R;
+        }
+    }
+
     /** A title of two parts ("Long ride · Zone 2") breaks between them, when it has to break. */
     private Words title(String title, float wide, float size, int lines) {
         Words whole = new Words(title, wide, font(true, 0), size, Color.WHITE, lines);
-        return whole.lines > 1 && title.contains(" · ")
-                ? new Words(title.replaceFirst(" · ", "\n"), wide, font(true, 0), size, Color.WHITE, lines) : whole;
+        if (whole.lines < 2 || !whole.text.contains(" · ")) return whole;
+        String parts = whole.text.replaceFirst(" · ", "\n");
+        Words broken = new Words(parts, wide, font(true, 0), size, Color.WHITE, lines);
+        return broken.text.equals(parts) ? broken : whole;
     }
 
     /** Lays a picture into the widget's rounded corners. It runs out softly at the bottom where the widget goes on below. */
@@ -270,27 +282,70 @@ final class WidgetPainter {
         }
     }
 
-    /** A text with its measures: known before it is drawn, so that the picture can make room for it. */
+    /**
+     * A text with its measures: known before it is drawn, so that the picture can make room for it. It says only as much
+     * as there is room for in whole words (FittingText); a single word too long for its line is written smaller.
+     */
     private final class Words {
+        final String text; // what is shown
         final float wide, high;
         final int lines;
         private final StaticLayout layout;
         private float x, y;
 
         Words(String text, float most, Typeface font, float size, int colour, int mostLines) {
-            TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-            paint.setTypeface(font);
             // Follows the phone's text size, as far as the widget has room for it.
-            paint.setTextSize(size * Math.max(0.9f, Math.min(1.15f, context.getResources().getConfiguration().fontScale)));
-            paint.setColor(colour);
-            layout = StaticLayout.Builder.obtain(text, 0, text.length(), paint, Math.max(1, (int) most))
-                    .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false).setLineSpacing(0, mostLines > 1 ? 0.95f : 1f)
-                    .setMaxLines(mostLines).setEllipsize(TextUtils.TruncateAt.END).build();
+            float full = size * Math.max(0.9f, Math.min(1.15f, context.getResources().getConfiguration().fontScale));
+            String shown = text;
+            StaticLayout fitting = null;
+            for (String one : FittingText.shorter(text)) {
+                // Rather two words a little smaller than one alone ("Full" of "Full stretch").
+                if (one.indexOf(' ') < 0 && shown.indexOf(' ') > 0) fitting = smaller(shown, most, font, full, colour, mostLines, 0.8f);
+                if (fitting != null) break;
+                shown = one;
+                StaticLayout tried = lay(one, most, font, full, colour, mostLines);
+                if (fits(tried, mostLines)) fitting = tried;
+                if (fitting != null) break;
+            }
+            if (fitting == null) fitting = smaller(shown, most, font, full, colour, mostLines, 0.4f);
+            if (fitting == null) fitting = lay(shown, most, font, full * 0.4f, colour, mostLines);
+            this.text = shown;
+            layout = fitting;
             lines = Math.min(mostLines, layout.getLineCount());
             float widest = 0;
             for (int i = 0; i < lines; i++) widest = Math.max(widest, layout.getLineWidth(i));
             wide = widest;
             high = text.isEmpty() ? 0 : layout.getHeight();
+        }
+
+        private StaticLayout lay(String text, float most, Typeface font, float size, int colour, int mostLines) {
+            TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+            paint.setTypeface(font);
+            paint.setTextSize(size);
+            paint.setColor(colour);
+            return StaticLayout.Builder.obtain(text, 0, text.length(), paint, Math.max(1, (int) most))
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false).setLineSpacing(0, mostLines > 1 ? 0.95f : 1f)
+                    .build();
+        }
+
+        /** The text in the largest size that fits, not under `least` of the full one; null when none does. */
+        private StaticLayout smaller(String text, float most, Typeface font, float full, int colour, int mostLines, float least) {
+            for (float share = 0.95f; share > least - 0.01f; share -= 0.05f) {
+                StaticLayout tried = lay(text, most, font, full * share, colour, mostLines);
+                if (fits(tried, mostLines)) return tried;
+            }
+            return null;
+        }
+
+        /** Every word whole, and no more lines than there is room for. */
+        private boolean fits(StaticLayout tried, int mostLines) {
+            if (tried.getLineCount() > mostLines) return false;
+            CharSequence all = tried.getText();
+            for (int i = 1; i < tried.getLineCount(); i++) {
+                int at = tried.getLineStart(i);
+                if (Character.isLetterOrDigit(all.charAt(at - 1)) && Character.isLetterOrDigit(all.charAt(at))) return false;
+            }
+            return true;
         }
 
         Words at(float x, float y) {
