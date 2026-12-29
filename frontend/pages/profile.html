@@ -1,36 +1,44 @@
 <section class="page me has-cols">
-  <!-- Me: what the coach plans from, and Settings. The program is on Plan; the coach opens from the sparkle at the top. -->
+  <!-- Me: what the coach plans from, and three pictures that lead to what there is to look up. It fits one screen without
+       scrolling (the owner, 2026-12-29). The program is on Plan; Settings is the gear at the top. -->
   <header class="me__top island-head" data-home>
     <div>
       <h1>Me</h1>
     </div>
+    <a class="head-gear" href="#/settings" aria-label="Settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></a>
     <button class="coach-icon" type="button" data-open-coach data-ai>
       <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Coach</span>
     </button>
   </header>
   <div class="col">
   <section class="card me__plan" data-home>
-    <div class="me__plan-row"><p class="me__plan-goal" data-field="goalLine"></p><a class="btn btn--small" href="#/setup">Edit</a></div>
+    <!-- The goal opens to the user's own words and what the coach made of them. -->
+    <div class="me__goal">
+      <details class="fold me__words" data-wide-open>
+        <summary><span class="me__plan-goal" data-field="goalLine"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="fold__body">
+          <blockquote class="me__quote" data-field="statement"></blockquote>
+          <div class="stack" data-ai data-region="parsed-box" hidden>
+            <span class="field__label">The coach understood</span>
+            <div class="row" data-region="parsed"></div>
+          </div>
+          <div class="stack" data-ai data-region="approach-box" hidden>
+            <span class="field__label">Your week, agreed with the coach <span class="me__agreed" data-field="agreedOn"></span></span>
+            <ul class="me__approach" data-region="approach"></ul>
+          </div>
+          <a class="btn btn--small" href="#/coach/approach" data-ai>New suggestion from the coach</a>
+        </div>
+      </details>
+      <a class="btn btn--small" href="#/setup" aria-label="Edit your goal and days">Edit</a>
+    </div>
     <ul class="me__days" data-region="days" aria-label="Your training days"></ul>
 
-  <!-- Open, never folded: what hurts must be seen without looking for it. -->
+    <!-- Open, never folded: what hurts must be seen without looking for it. At most three lines, changed in a window
+         (components/focus-notes.js). -->
     <div class="me__notes">
-      <div class="me__notes-head"><h2>Focus and complaints</h2><button class="btn btn--small" type="button" data-action="add-note">Add</button></div>
-      <ul class="fold__list" data-region="notes"></ul>
+      <div class="me__notes-head"><h2>Focus and complaints</h2><button class="btn btn--small" type="button" data-action="edit-notes">Edit</button></div>
+      <ul class="me__lines" data-region="notes"></ul>
       <p class="card__meta" data-region="notes-empty" hidden>Like “more legs” or “neck hurts on the bike”.</p>
-      <p class="card__meta" data-field="constraints"></p>
-      <form class="me__note-form" data-region="note-form" hidden>
-        <div class="row" role="group" aria-label="Kind of note">
-          <button class="chip is-selected" type="button" data-kind="focus" aria-pressed="true">Focus</button>
-          <button class="chip" type="button" data-kind="complaint" aria-pressed="false">Complaint</button>
-        </div>
-        <label class="visually-hidden" for="me-note-text">Your note</label>
-        <input class="input" id="me-note-text" maxlength="200" autocomplete="off" placeholder="e.g. More work for legs">
-        <div class="row">
-          <button class="btn btn--primary btn--small" type="submit">Save</button>
-          <button class="btn btn--small" type="button" data-action="cancel-note">Cancel</button>
-        </div>
-      </form>
     </div>
   </section>
 
@@ -38,21 +46,6 @@
 
   <div class="col col--side">
   <section class="card folds starts-section" data-home>
-    <details class="fold">
-      <summary><span class="fold__title">In your words</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body">
-        <blockquote class="me__quote" data-field="statement"></blockquote>
-        <div class="stack" data-ai data-region="parsed-box" hidden>
-          <span class="field__label">The coach understood</span>
-          <div class="row" data-region="parsed"></div>
-        </div>
-        <div class="stack" data-ai data-region="approach-box" hidden>
-          <span class="field__label">Your week, agreed with the coach <span class="me__agreed" data-field="agreedOn"></span></span>
-          <ul class="me__approach" data-region="approach"></ul>
-        </div>
-        <a class="btn btn--small" href="#/coach/approach" data-ai>New suggestion from the coach</a>
-      </div>
-    </details>
     <details class="fold" data-wide-open>
       <summary><span class="fold__title">Sports and classes</span><span class="fold__value" data-field="nSports"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
       <div class="fold__body">
@@ -64,12 +57,11 @@
     <a class="fold-link" href="#/gyms"><span class="fold__title">Gyms</span><span class="fold__value" data-field="gymName"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
   </section>
 
-  <section class="card folds starts-section" data-home>
-    <a class="fold-link" href="#/exercises"><span class="fold__title">Exercise library</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
-    <a class="fold-link" href="#/muscles"><span class="fold__title">Muscle guide</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
-    <a class="fold-link" href="#/sports"><span class="fold__title">Sports library</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
-    <a class="fold-link" href="#/settings"><span class="fold__title">Settings</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
-  </section>
+  <nav class="me__tiles starts-section" data-home aria-label="Look something up">
+    <a class="card me__tile" href="#/exercises"><img data-tile="exercises" alt=""><span>Exercises</span></a>
+    <a class="card me__tile" href="#/muscles"><img data-tile="muscles" alt=""><span>Muscles</span></a>
+    <a class="card me__tile" href="#/sports"><span class="me__tile-art" data-region="sports-art"></span><span>Sports</span></a>
+  </nav>
 
   </div>
 
@@ -150,7 +142,7 @@
   <li><button class="me__day" type="button" aria-pressed="false"><span data-field="letter"></span></button></li>
 </template>
 
-<!-- A sport or a note in one line. -->
+<!-- A sport in one line. -->
 <template id="tpl-me-line">
   <li>
     <span class="fold__title" data-field="title"></span><span class="fold__value" data-field="when"></span>

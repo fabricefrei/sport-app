@@ -127,6 +127,7 @@
   /* The exercise page: as the prerendered videos colour the muscles, in every theme, so picture and map say the same */
   --video-primary: #E0482F;
   --video-secondary: #EFA14E;
+  --video-ground: #E6E7EC; /* the light grey behind the figures */
   /* The muscle guide: the same red as a glaze over the grey drawing, which darkens it; and the ground behind the figure */
   --muscles-glaze: #FF5438;
   --muscles-ground: color-mix(in srgb, var(--muted) 24%, var(--surface));

@@ -55,8 +55,8 @@ document.addEventListener('visibilitychange', () => pictures.forEach(({ seen, te
   if (seen) tell({ do: document.hidden ? 'hide' : 'show' });
 }));
 
-// `own` = always this style, whatever is chosen (the choice itself in Settings).
-export async function sportArt(root, name, own = null) {
+// `own` = always this style, whatever is chosen (the choice itself in Settings); `rests` = a picture that never moves.
+export async function sportArt(root, name, own = null, { rests = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.className = 'sport-art';
   canvas.dataset.picture = name; // tells the router whether a fresh copy of the page shows something new
@@ -66,7 +66,7 @@ export async function sportArt(root, name, own = null) {
   const { inWorker, tell: send } = await stage();
   const id = (lastId += 1);
   const tell = (message, passed) => send({ id, ...message }, passed);
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = rests || matchMedia('(prefers-reduced-motion: reduce)').matches;
   // As sharp as the screen, up to three dots a unit.
   const look = () => ({ ...chosen(own), colours: readColours(canvas), scale: Math.min(3, Math.max(1.5, ((canvas.clientWidth || W) / W) * (window.devicePixelRatio || 1))) });
   const paper = inWorker ? canvas.transferControlToOffscreen() : canvas;

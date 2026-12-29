@@ -19,6 +19,7 @@ def test_every_entry_is_whole_and_known_to_the_library():
 
 @pytest.mark.parametrize("body", ["male", "female"])
 def test_every_muscle_is_drawn(body):
+    assert (FRONTEND / f"assets/muscles/{body}-tile.webp").exists()  # leads there from Me
     drawn = set()
     for view in ("front", "back", "side", "open"):
         assert (FRONTEND / f"assets/muscles/{body}-{view}.webp").exists()

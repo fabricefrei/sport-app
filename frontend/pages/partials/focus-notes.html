@@ -1,0 +1,30 @@
+<!-- "Focus and complaints" (js/components/focus-notes.js), opened from Me. -->
+<template id="tpl-focus-notes">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="focus-notes-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="focus-notes-title">Focus and complaints</h2>
+      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ul class="focus-notes__list" data-region="list"></ul>
+    <p class="card__meta" data-field="constraints" hidden></p>
+    <form class="focus-notes__form">
+      <div class="row" role="group" aria-label="Kind of note">
+        <button class="chip" type="button" data-kind="focus" aria-pressed="false">Focus</button>
+        <button class="chip" type="button" data-kind="complaint" aria-pressed="false">Complaint</button>
+      </div>
+      <label class="visually-hidden" for="focus-note-text">Your note</label>
+      <input class="input" id="focus-note-text" maxlength="200" autocomplete="off" enterkeyhint="done">
+      <button class="btn btn--primary btn--block" type="submit">Add</button>
+    </form>
+  </div>
+</template>
+
+<template id="tpl-focus-note">
+  <li>
+    <span class="focus-notes__text" data-field="text"></span><span class="fold__value" data-field="label"></span>
+    <button class="btn btn--small me__remove" type="button"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </li>
+</template>
