@@ -140,6 +140,62 @@
    "what": "Strengthens the upper back and the back of the shoulders.",
    "steps": ["Sit or stand at the row machine or the cable and take the handles.", "Pull to chest height.", "Return slowly until your arms are straight."],
    "tips": []
+  },
+  {
+   "slug": "cobra-stretch", "name": "Cobra stretch", "kind": "mobility", "type": "isolation",
+   "primary": ["abdominals"], "secondary": ["lower back"], "equipment": "",
+   "what": "Stretches the front of the body and bends the back the other way after much sitting.",
+   "steps": ["Lie on your stomach with your hands on the floor beside your chest.", "Press your hands into the floor and lift your head and chest. Your hips stay on the floor.", "Keep your shoulders low and your elbows a little bent. Hold and breathe calmly."],
+   "tips": ["If you feel it in your lower back, come down a little or rest on your forearms."]
+  },
+  {
+   "slug": "standing-quad-stretch", "name": "Standing quad stretch", "kind": "mobility", "type": "isolation",
+   "primary": ["quadriceps"], "secondary": [], "equipment": "",
+   "what": "Stretches the front of the thigh, without lying down.",
+   "steps": ["Stand next to a wall or a chair and hold on with one hand.", "Bend one knee and take hold of that foot or ankle behind you.", "Pull your heel gently towards your buttock. Keep your knees together and stand tall. Hold, then switch sides."],
+   "tips": ["Tighten your stomach so your lower back does not arch."]
+  },
+  {
+   "slug": "doorway-chest-stretch", "name": "Doorway chest stretch", "kind": "mobility", "type": "isolation",
+   "primary": ["chest"], "secondary": ["shoulders"], "equipment": "",
+   "what": "Opens the chest and the front of the shoulder after much sitting or cycling.",
+   "steps": ["Stand in a doorway and put one forearm on the frame, elbow at shoulder height.", "Take a small step forward and turn your chest slowly away from that arm until you feel the stretch.", "Hold, then switch sides."],
+   "tips": ["Keep your shoulder low. If it hurts in the joint, put your elbow a little lower."]
+  },
+  {
+   "slug": "butterfly-stretch", "name": "Butterfly stretch", "kind": "mobility", "type": "isolation",
+   "primary": ["adductors"], "secondary": [], "equipment": "",
+   "what": "Stretches the inner thighs.",
+   "steps": ["Sit tall on the floor and put the soles of your feet together.", "Hold your feet and let your knees sink towards the floor.", "For more stretch lean forward from the hips with a long back. Hold."],
+   "tips": ["Do not press your knees down. Sitting on a cushion makes it easier to stay tall."]
+  },
+  {
+   "slug": "pigeon-stretch", "name": "Pigeon stretch", "kind": "mobility", "type": "isolation",
+   "primary": ["glutes"], "secondary": ["abductors", "quadriceps"], "equipment": "",
+   "what": "Stretches the buttock of the front leg and the hip of the back leg.",
+   "steps": ["Start on your hands and knees. Bring one knee forward behind your hand and lay the lower leg on the floor.", "Slide the other leg straight back and let your hips sink.", "Stay up on your hands, or lean forward for more stretch. Hold, then switch sides."],
+   "tips": ["The closer the front foot is to your hip, the easier it is.", "If your knee hurts, do the figure four stretch on your back instead."]
+  },
+  {
+   "slug": "downward-dog", "name": "Downward dog", "kind": "mobility", "type": "isolation",
+   "primary": ["hamstrings"], "secondary": ["calves", "shoulders", "lats"], "equipment": "",
+   "what": "Stretches the whole back of the body, from the calves to the shoulders.",
+   "steps": ["Start on your hands and knees, hands under your shoulders, toes tucked under.", "Lift your hips up and back until your body is an upside-down V.", "Push the floor away and let your heels sink towards it. Hold and breathe calmly."],
+   "tips": ["A long back matters more than straight legs: bend your knees if you need to."]
+  },
+  {
+   "slug": "wrist-flexor-stretch", "name": "Forearm stretch", "kind": "mobility", "type": "isolation",
+   "primary": ["forearms"], "secondary": [], "equipment": "",
+   "what": "Stretches the inner forearm, good after gripping, typing or cycling.",
+   "steps": ["Stretch one arm out in front of you, palm facing forward and fingers up.", "With the other hand pull the fingers gently towards you until you feel the inner forearm.", "Hold, then switch sides."],
+   "tips": ["For the outer forearm let the hand hang down and pull it gently towards you."]
+  },
+  {
+   "slug": "standing-it-band-stretch", "name": "Standing outer hip stretch", "kind": "mobility", "type": "isolation",
+   "primary": ["abductors"], "secondary": ["obliques"], "equipment": "",
+   "what": "Stretches the outside of the hip and thigh.",
+   "steps": ["Stand next to a wall or a chair and hold on. Cross the outer leg behind the other one.", "Lift the arm on that side over your head and lean towards the wall until you feel the outside of your hip.", "Hold, then switch sides."],
+   "tips": ["Lean straight to the side, not forward."]
   }
  ]
 }

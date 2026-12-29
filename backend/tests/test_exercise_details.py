@@ -116,3 +116,20 @@ def test_the_exercises_the_owner_missed_are_in_with_his_settings():
         r = rows[name]
         assert (r["category"], r["logging"], r["sides"], r["primary"], r["secondary"], r["equipment"]) == settings, name
         assert r["what"] and r["steps"] and r["alternatives"] and not r["hidden"], name
+
+
+def test_the_stretches_are_the_common_ones_and_cover_the_whole_body():
+    """2026-12-29, the owner: what people usually do, the whole body covered. Rare ones, variants and doubles stay in
+    the file for old plans and logs, but are not offered."""
+    shown = [e for e in LIBRARY if e["category"] == "stretch" and not e["hidden"]]
+    assert len(shown) == 33
+    trained = {m for e in shown for m in e["primary"]}
+    assert trained >= {"neck", "shoulders", "chest", "biceps", "triceps", "forearms", "middle back", "lats", "obliques",
+                       "abdominals", "lower back", "glutes", "abductors", "adductors", "quadriceps", "hamstrings", "calves"}
+    for slug in ("standing-quad-stretch", "doorway-chest-stretch", "butterfly-stretch", "pigeon-stretch", "downward-dog",
+                 "cobra-stretch", "wrist-flexor-stretch", "standing-it-band-stretch"):
+        assert BY_SLUG[slug]["category"] == "stretch" and BY_SLUG[slug]["what"], slug
+    assert BY_SLUG["hug-a-ball"]["hidden"] and BY_SLUG["one-handed-hang"]["hidden"]
+    # never were stretches: abs work, and leg swings for the warm-up
+    assert BY_SLUG["scissor-kick"]["pattern"] == "core" and BY_SLUG["toe-touchers"]["kind"] == "strength"
+    assert BY_SLUG["front-leg-raises"]["category"] == "mobility" and BY_SLUG["side-leg-raises"]["logging"] == "reps"
