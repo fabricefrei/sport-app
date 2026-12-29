@@ -1,0 +1,37 @@
+# Opens every screen of the app in a browser before a pull request is merged (backend/tests/screens/).
+#
+# A broken screen turns the check "Screens" on the pull request red and is named there. The run as a whole still ends
+# well (continue-on-error), because GitHub sends a mail for every run that failed and nobody wants one per attempt.
+name: Screens
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screens:
+    name: Screens
+    runs-on: ubuntu-24.04 # has PostgreSQL 16
+    timeout-minutes: 15
+    continue-on-error: true
+    env:
+      PLAYWRIGHT: 1.63.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - name: Set up the backend
+        working-directory: backend
+        run: python -m venv .venv && .venv/bin/pip install --quiet -e ".[dev]"
+      - name: Set up the browser
+        run: |
+          npm install --silent --prefix "$RUNNER_TEMP/browser" "playwright@$PLAYWRIGHT"
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Open every screen
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node backend/tests/screens/check.mjs
