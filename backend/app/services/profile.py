@@ -2,7 +2,7 @@
 import datetime as dt
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import FocusNote, Gym, GymMissingEquipment, Integration, Metric, OwnActivity, Profile, User
@@ -262,7 +262,7 @@ def _apply_gym(db: Session, user: User, gym: dict[str, Any]) -> None:
     from app.services import gyms  # late: it reads profiles through this module
 
     name = gym["name"].strip()
-    found, new = db.scalar(select(Gym).where(Gym.user_id == user.id, Gym.name.ilike(name))), False
+    found, new = db.scalar(select(Gym).where(Gym.user_id == user.id, func.lower(Gym.name) == name.lower())), False
     if found is None:
         found = Gym(user_id=user.id, name=name, note="", active=False)
         db.add(found)
@@ -272,7 +272,10 @@ def _apply_gym(db: Session, user: User, gym: dict[str, Any]) -> None:
         missing = [e for e in EQUIPMENT if e not in gym["only_equipment"]]
     else:
         missing = list(gym.get("missing_equipment") or [])
-    have = set(db.scalars(select(GymMissingEquipment.item).where(GymMissingEquipment.gym_id == found.id)))
+    have = {m.item: m for m in db.scalars(select(GymMissingEquipment).where(GymMissingEquipment.gym_id == found.id))}
+    for item in gym.get("only_equipment") or []:  # it is there after all
+        if item in have:
+            db.delete(have[item])
     for item in missing:
         if item not in have:
             db.add(GymMissingEquipment(user_id=user.id, gym_id=found.id, item=item))

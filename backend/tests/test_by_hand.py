@@ -366,3 +366,33 @@ def test_nobody_else_can_touch_it(planned, make_user, monday):
     post(planned, f"/sessions/{s}/every-week", 404)
     post(planned, "/plan/train-now", 404, copy_of=s)
     post(planned, "/plan/undo", 409, id=said["undo"])
+
+
+def test_a_plan_put_back_after_its_gym_was_deleted(planned, monday):
+    """The days before the change remember their gym; one deleted since must not stop them from coming back."""
+    setup(planned)
+    for name in ("City Gym", "Home"):
+        planned.post("/api/gyms", json={"name": name})
+    before = plan_of(planned)
+    city, home = planned.get("/api/gyms").json()
+    said = off(planned, day(monday, 1), day(monday, 3))
+    planned.delete(f"/api/gyms/{city['id']}")
+    assert planned.delete(f"/api/plan/days-off/{said['id']}").status_code == 204
+    assert plan_of(planned) == before
+    assert planned.get(f"/api/sessions/{find(planned, 'Legs')['id']}").json()["gym"] == "Home"
+    said = move(planned, "Legs", day(monday, 2))
+    planned.delete(f"/api/gyms/{home['id']}")
+    undo(planned, said)
+    assert plan_of(planned) == before
+
+
+def test_odd_input_is_refused_in_words_and_never_an_error(planned, monday):
+    """An address with a week far away, a time that does not exist, one more of a workout that is no training plan entry."""
+    assert planned.get("/api/plan/week?offset=99999999").status_code == 422
+    assert planned.get("/api/plan/week?offset=-3").status_code == 200
+    late = {"title": "Yoga", "day": "Mon", "minutes": 60, "intensity": "easy", "time": "99:99"}
+    assert planned.post("/api/profile/own-activities", json=late).status_code == 422
+    assert planned.post("/api/profile/own-activities", json=late | {"time": "19:30"}).status_code in (200, 201)
+    post(planned, "/activities/log", title="Football", sport="Football", date=day(monday, 0), minutes=60, intensity="hard")
+    logged = next(s for d in planned.get("/api/plan/week").json()["days"] for s in d["sessions"] if s["title"] == "Football")
+    assert planned.post("/api/plan/train-now", json={"copy_of": logged["id"]}).status_code < 500

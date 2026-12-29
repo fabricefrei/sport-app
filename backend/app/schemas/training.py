@@ -89,7 +89,7 @@ class OwnActivityIn(BaseModel):
     repeat: Literal["weekly", "once"] = "weekly"
     day: Literal["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun",
                  "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-    time: str | None = Field(default=None, pattern=r"^\d\d:\d\d$")
+    time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     minutes: int = Field(ge=5, le=1440)
     intensity: Literal["easy", "moderate", "hard"]
     loads: list[str] = Field(default_factory=list, max_length=12)

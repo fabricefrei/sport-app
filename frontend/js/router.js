@@ -190,8 +190,14 @@ function showView(next) {
   next.id = 'view';
   current.replaceWith(next);
   next.keeper?.attached();
-  if (waits(current.dataset.key) && (current.answers || KEPT.has(current.dataset.key.split('/')[0]))) kept.set(current.dataset.key, current);
+  if (waits(current.dataset.key) && current.answers) kept.set(current.dataset.key, current); // never one that was left half-built
   return current;
+}
+
+// A copy that is not needed any more. One that is in view already (shown half-filled) stays until the next screen takes
+// its place: without a #view in the page nothing could be opened any more.
+function discard(view) {
+  if (view.id !== 'view') view.remove();
 }
 
 function emptyView() {
@@ -429,12 +435,12 @@ async function render(event) {
       ok = true;
     } finally {
       clearTimeout(early);
-      if (id !== renderId) next.remove(); // a newer navigation took over
+      if (id !== renderId) discard(next); // a newer navigation took over
     }
     if (id !== renderId || !ok) return;
     if (shown) await settled(); // not in the middle of the way in
     if (shown) await document.getElementById('view').keeper?.atRest();
-    if (id !== renderId) { next.remove(); return; }
+    if (id !== renderId) { discard(next); return; }
     if (asked && isDown()) showToast('No connection. You see what was loaded before.');
     const inView = document.getElementById('view');
     if (inView !== next && inView.dataset.key === key) {

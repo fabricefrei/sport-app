@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.models import Activity, CoachMessage, Metric, OwnActivity, PlannedSession, SessionResult, SetLog, User
+from app.models import Activity, CoachMessage, OwnActivity, PlannedSession, SessionResult, SetLog, User
 from app.services import clock, fmt, sports
 from app.services import profile as profile_svc
 from app.services.plan import NotFound
@@ -205,11 +205,12 @@ def remove(db: Session, user: User, activity_id: int) -> None:
     if s is not None and a.source == "manual":
         day = clock.local(a.start).date()
         logs = list(db.scalars(select(SetLog).where(SetLog.user_id == user.id, SetLog.session_id == s.id)))
-        slugs = {f"e1rm:{g.exercise_slug}" for g in logs if g.exercise_slug}
-        db.execute(delete(Metric).where(Metric.user_id == user.id, Metric.metric.in_(slugs), Metric.source == "app",
-                                        Metric.measured_on.in_({day} | {clock.local(g.done_at).date() for g in logs})))
+        slugs = {g.exercise_slug for g in logs}
+        days = {day} | {clock.local(g.done_at).date() for g in logs}
         db.execute(delete(SetLog).where(SetLog.user_id == user.id, SetLog.session_id == s.id))
         db.execute(delete(SessionResult).where(SessionResult.user_id == user.id, SessionResult.session_id == s.id))
+        for d in days:  # what another session of that day says stays
+            training._e1rm_of_day(db, user, d, slugs)
     garmin_sync.forget_recording(user, a)
     db.delete(a)
     db.flush()
