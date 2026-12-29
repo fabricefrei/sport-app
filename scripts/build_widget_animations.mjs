@@ -31,9 +31,11 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 
-// One loop as PNG pictures. The measures are those of sport-art/still.js, counted from the right edge.
+// One loop as PNG pictures. The measures are those of sport-art/still.js, counted from the right edge. A story that plays
+// once in the app (`once`) stands still for a good while at its end before it begins anew.
+const STANDS_MS = 12000;
 async function render(name, { scale, fps, wide }) {
-  const pictures = await page.evaluate(async ({ name, scale, fps, wide }) => {
+  const { pictures, last } = await page.evaluate(async ({ name, scale, fps, wide }) => {
     const { ink } = await import('/js/components/sport-art/ink/painter.js');
     const { MOVEMENTS } = await import('/js/components/sport-art/words.js');
     const H = 176; const info = MOVEMENTS[name]; const count = Math.round(info.seconds * fps); const white = '#ffffff';
@@ -45,13 +47,14 @@ async function render(name, { scale, fps, wide }) {
     };
     for (let i = 0; i < count; i += 1) {
       c.setTransform(scale, 0, 0, scale, 0, 0); c.clearRect(0, 0, wide, H);
-      const rounds = info.rest + i / count;
+      const rounds = (info.once ? 0 : info.rest) + i / count;
       ink({ ...s, rounds, phase: rounds % 1 }, 'person');
       out.push(canvas.toDataURL('image/png').split(',')[1]);
     }
-    return out;
+    return { pictures: out, last: info.once ? Math.round(info.rest * count) : null };
   }, { name, scale, fps, wide });
   const folder = path.join(frames, `move_${name.toLowerCase()}-${fps}`); fs.mkdirSync(folder);
+  if (last !== null) fs.writeFileSync(path.join(folder, 'stands.json'), JSON.stringify({ picture: last, ms: STANDS_MS }));
   pictures.forEach((data, i) => fs.writeFileSync(path.join(folder, `${String(i).padStart(4, '0')}.png`), Buffer.from(data, 'base64')));
 }
 

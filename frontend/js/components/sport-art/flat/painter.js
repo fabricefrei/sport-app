@@ -34,7 +34,7 @@ function snowing({ c, W, ground: g, time, way }) {
 // ---- the person
 
 function person(s) {
-  const { c, p, info, k } = s; const J = info.pose(s.phase); const shade = info.shade ?? J.shade ?? 24;
+  const { c, p, info, k } = s; const J = info.pose(s.phase); const shade = info.shade ?? J.shade ?? 24; if (info.turned) c.scale(-1, 1);
   if (shade) { c.fillStyle = p.shadow; c.beginPath(); c.ellipse(1, 1.4, shade, 2.6, 0, 0, TAU); c.fill(); }
   c.translate(0, -(info.raise ?? 0) / k);
   // What the person holds: lines in the gear's colour, a ball in the second one.

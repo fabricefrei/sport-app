@@ -1,6 +1,7 @@
 """The second half of build_widget_animations.mjs: folders of PNG pictures become animated WebP files and the drawables
 that play them. Usage: encode_widget_animations.py <folder with frames> <android res folder> [all | some].
 With "some", what is not among the frames stays as it is."""
+import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -20,9 +21,14 @@ def encode(folder: Path, res: Path) -> str:
     name, fps = folder.name.rsplit("-", 1)
     pictures = [Image.open(file).convert("RGBA") for file in sorted(folder.glob("*.png"))]
     moves = len({picture.tobytes() for picture in pictures}) > 1
+    # How long each picture stands; one of them may stand longer (stands.json).
+    times = [round(1000 / int(fps))] * len(pictures)
+    if (stands := folder / "stands.json").exists():
+        longer = json.loads(stands.read_text())
+        times[longer["picture"]] = longer["ms"]
     # Android refuses an <animated-image> of a single picture: what stands still is a plain drawable of the same name.
     file = res / "drawable-nodpi" / (f"{name}_loop.webp" if moves else f"{name}.webp")
-    more = {"save_all": True, "append_images": pictures[1:], "duration": round(1000 / int(fps)), "loop": 0} if moves else {}
+    more = {"save_all": True, "append_images": pictures[1:], "duration": times, "loop": 0} if moves else {}
     pictures[0].save(file, quality=60, alpha_quality=60, method=4, **more)
     if moves:
         (res / "drawable-v28" / f"{name}.xml").write_text(LOOP.format(name=name))

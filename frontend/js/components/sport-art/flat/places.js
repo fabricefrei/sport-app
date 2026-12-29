@@ -127,11 +127,6 @@ const STILL = {
   garden: { still(s) { // where the hammock hangs
     sky(s); hill(s, 0.1, 26, 17, 2); hill(s, 0.2, 9, 9, 3, 1); trees(s, [[40, 40], [66, 30]], 0.32, 6); ground(s, 0.3); stones(s, [[20, 6], [120, 7], [138, 5]], 0.42, 1.5);
   } },
-  finish: { still(s) { // under the banner of the finishing line
-    const { c, p, g, x } = s; sky(s); hills(s); trees(s, [[34, 48], [64, 36], [96, 42]]); ground(s, 0.34); c.fillStyle = p.land(0.5); for (const d of [-74, 82]) box(c, x + d, g - 142, 5, 142, 2);
-    c.fillStyle = p.near.shirt; box(c, x - 78, g - 150, 169, 20, 4); c.fillStyle = p.pale(); for (let i = 0; i < 20; i += 1) for (const r of [0, 1]) if ((i + r) % 2) c.fillRect(x - 76 + i * 8.2, g - 146 + r * 6, 8.2, 6);
-    c.fillStyle = p.pale(0.8); c.fillRect(x - 74, g + 4, 161, 3);
-  } },
 };
 
 export const PLACES = {

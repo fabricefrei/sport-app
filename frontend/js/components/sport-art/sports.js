@@ -5,6 +5,7 @@ import { FORE, G, SHIN, THIGH, TORSO, UPPER, bend, chainOf, dressed, eased, flow
 import { CRANK, backpack, bike, blade, hammock, hull, pole, waterLines, withPoles } from './gear.js';
 import { facing } from './lifts.js';
 import { MOUNTAIN_SPORTS } from './mountain.js';
+import { TICK, tickInInk } from './tick.js';
 
 // ---- on foot
 
@@ -222,11 +223,6 @@ const unknown = dressed(opening, () => ({ grip: [6, 6] }));
 
 // ---- when the training is done, and when there is none
 
-function cheering(t) {
-  const beat = Math.cos(TAU * 2 * t); const hop = 7 * (0.5 - 0.5 * beat) ** 1.6; const hip = [2.2 * Math.sin(TAU * t), -60 - hop + 2.4 * (0.5 + 0.5 * beat)];
-  const chest = [0, hip[1] - 33]; const wave = Math.sin(TAU * t) * 5;
-  return facing(hip, chest, { stand: 11 + hop * 0.5, air: -hop, hand: (s) => [s * (22 - (1.5 * hop) / 7) + wave, chest[1] - 24 - hop * 0.9 - s * wave * 0.5] });
-}
 const RESTING = {
   legs: [[[6, -25], [23, -45], [42, -38]], [[6, -25], [18, -40], [38, -34]]], arms: [[[-22, -36], [-38, -27], [-46, -40]], [[-22, -36], [-8, -27], [4, -30]]],
   spine: [[6, -25], [-6, -24], [-16, -29], [-23, -36]], head: [-35, -41], up: [-23, -36],
@@ -251,6 +247,6 @@ export const OTHER_SPORTS = {
   skip: { pose: skip, seconds: 2.8, rest: 0.13, trail: [0, 0.8] },
   unknown: { pose: unknown, seconds: 7.8, rest: 0.6, size: 0.94 },
   empty: { pose: inHammock, seconds: 3.6, rest: 0, placeOnly: true }, // only the place, nobody in it
-  done: { pose: cheering, seconds: 4.8, rest: 0.25, trail: [1, 1] },
+  done: { pose: tickInInk, ...TICK, sunless: true },
   rest: { pose: inHammock, seconds: 4.8, rest: 0.25 },
 };

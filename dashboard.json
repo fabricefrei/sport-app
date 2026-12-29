@@ -1,6 +1,6 @@
 {
   "status": "live",
-  "version": "1.0.51",
+  "version": "1.0.53",
   "summary": "Trainingsplaner mit KI-Coach für Kraft, Ausdauer und Dehnen.",
   "description": "Ein Plan für alles, was du trainierst: Kraft, Ausdauer und Dehnen an einem Ort, passend zu deinem Ziel, deinen Tagen und deinem Studio. Auch eigene Fixpunkte wie Tanzen oder Volleyball zählen mit.\n\nDer Coach ist eine KI. Er schreibt ein Programm für mehrere Wochen und passt Gewichte und Einheiten an, wenn du stärker wirst, müde bist oder wenig Zeit hast. Es geht auch ganz ohne Coach: mit fertigen Plänen oder einem selbst geschriebenen Programm.\n\nIm Studio hakst du Satz für Satz ab, viele Übungen zeigen ein Video mit den Muskeln, die arbeiten. Fortschritt siehst du bei Kraft, Ausdauer, Regelmässigkeit und Körpergewicht. Aufzeichnungen von Garmin lassen sich anbinden.\n\nLäuft auf dem eigenen NAS, im Browser und als Android-App. Die Oberfläche ist auf Englisch.",
   "color": "#8138b4",
@@ -13,6 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2026-12-29", "title": "Ein Haken für das erledigte Training", "body": "Ist das Training geschafft, malt die Figur auf der Trainingskarte und im Widget mit einem grossen Pinsel einen Haken in die Landschaft." },
     { "date": "2026-12-29", "title": "Training zeigt nur noch heute", "body": "Ist das Training erledigt oder Ruhetag, sagt die Karte das jetzt wie das Widget, und die nächste Einheit steht darunter." },
     { "date": "2026-12-29", "title": "Bildschirm bleibt im Training an", "body": "Solange eine Kraft- oder Dehneinheit läuft, sperrt sich das Handy nicht mehr von selbst." },
     { "date": "2026-12-29", "title": "Nur noch im Hochformat", "body": "Die App dreht sich nicht mehr mit, wenn du das Handy querhältst." },

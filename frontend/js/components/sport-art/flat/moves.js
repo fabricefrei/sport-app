@@ -8,6 +8,7 @@ import { CRANK, OUT, ball, flown, lazily, momentOf, palm, pole, trip, withPoles 
 import { gliding, nordicSki, stick } from '../mountain.js';
 import { FORE, G, SHIN, THIGH, TORSO, UPPER, bend, dressed, eased, flowing, headOn } from '../score.js';
 import { RUN, box, hiking, opening, riding, rowing, runningWith, skate, stepping, stretching, walk } from '../sports.js';
+import { TICK, tickInColour } from '../tick.js';
 import { climb } from './climb.js';
 import { FLAT_LIFTS, mat, reaching, standing } from './lifts.js';
 import { WHITE } from './palette.js';
@@ -22,12 +23,6 @@ const rugby = dressed(runningWith, (J, t) => {
   const b = Math.sin(TAU * 2 * t); const e = from(J.neck, -4 + 3 * b, UPPER); Object.assign(J.N, { s2: J.neck, e, w: from(e, 112 + 3 * b, FORE) }); const [x, y] = mid(J.N.e, J.N.w, 0.72);
   return { before(c, { p }) { c.fillStyle = p.pop; c.beginPath(); c.ellipse(x + 1, y - 5.6, 8, 4.9, -0.38, 0, TAU); c.fill(); } };
 });
-function cheer(t) { // small jumps, both arms up, one knee after the other
-  const beat = Math.cos(TAU * 2 * t); const h = (0.5 - 0.5 * beat) ** 1.3; const up = 11 * h; const hip = [0, -61 - up + 5 * (0.5 + 0.5 * beat) ** 3]; const lean = 3 - 7 * h; const neck = from(hip, 180 - lean, TORSO); const wave = Math.sin(TAU * 2 * t - 0.7);
-  const leg = (x, side) => { const lift = h * 15 * Math.max(0, side * Math.sin(TAU * t)); return { ...standing(hip, [x - lift * 0.7, G - up - lift]), p: 6 * h + lift * 2.4 }; };
-  const arm = (at) => { const e = from(neck, at + 8 * wave, UPPER); return { e, w: from(e, at + 14 + 16 * wave, FORE) }; };
-  return { hip, neck, head: headOn(neck, lean - 4 * h), lean, face: -10 * h, sway: -wave, N: { ...leg(3, 1), ...arm(148) }, F: { ...leg(-4, -1), ...arm(196) } };
-}
 
 // ---- on wheels and in the snow
 
@@ -233,6 +228,6 @@ export const FLAT = {
   ...ballSports, ...FLAT_LIFTS,
   unknown: { pose: opening, place: 'meadow', seconds: 7.8, rest: 0.6, size: 0.94 },
   empty: { place: 'meadow', seconds: 4, rest: 0 }, // only the place, nobody in it
-  done: { pose: cheer, place: 'finish', seconds: 2.4, rest: 0.25, size: 0.84 },
+  done: { pose: tickInColour, place: 'meadow', ...TICK },
   rest: { ...HANGING, place: 'garden' },
 };
