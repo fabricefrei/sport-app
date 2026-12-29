@@ -1,0 +1,71 @@
+<section class="page muscles has-cols">
+  <header class="page__header">
+    <div>
+      <a class="back-link back-link--phone" href="#/profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Me</span>
+      </a>
+      <h1>Muscle guide</h1>
+    </div>
+  </header>
+
+  <!-- The figure: a tap on a muscle, a row of the list or the arrows bring it close. -->
+  <div class="col">
+  <section class="card muscles__card" data-region="card">
+    <div class="muscles__stage" data-region="stage"></div>
+    <div class="segmented segmented--block muscles__views" role="group" aria-label="Side of the body">
+      <button type="button" data-side="front">Front</button>
+      <button type="button" data-side="side">Side</button>
+      <button type="button" data-side="back">Back</button>
+    </div>
+    <div class="muscles__about">
+      <div class="muscles__head">
+        <button class="btn btn--icon" type="button" data-step="-1" aria-label="Muscle before">
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+        </button>
+        <div aria-live="polite">
+          <h2 data-field="name"></h2>
+          <p class="card__meta" data-field="latin"></p>
+        </div>
+        <button class="btn btn--icon" type="button" data-step="1" aria-label="Next muscle">
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </button>
+      </div>
+      <p data-field="does"></p>
+      <p class="card__meta" data-field="use"></p>
+    </div>
+    <a class="fold-link muscles__link" data-region="link" hidden>
+      <span class="fold__title" data-field="link"></span><span class="fold__value" data-field="count"></span>
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+    </a>
+  </section>
+  </div>
+
+  <div class="col col--side">
+  <section class="card folds" data-region="groups"></section>
+  <p class="card__meta muscles__credit">Only muscles right under the skin are drawn; deeper ones are left out. Outlines, adapted:
+    <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D, © The Database Center for Life Science</a>,
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+  </div>
+</section>
+
+<template id="tpl-muscles-group">
+  <details class="fold">
+    <summary><span class="fold__title" data-field="group"></span><span class="fold__value" data-field="count"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+    <ul class="muscles__list" data-region="list"></ul>
+  </details>
+</template>
+
+<template id="tpl-muscles-row">
+  <li>
+    <button class="muscles__row" type="button">
+      <strong data-field="name"></strong>
+      <span class="list__sub" data-field="latin"></span>
+    </button>
+  </li>
+</template>
+
+<!-- One side of the body: the picture, and over it the outlines of its muscles (assets/muscles/) -->
+<template id="tpl-muscles-layer">
+  <div class="muscles__layer"><img alt="" decoding="async" draggable="false"></div>
+</template>

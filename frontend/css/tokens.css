@@ -127,6 +127,9 @@
   /* The exercise page: as the prerendered videos colour the muscles, in every theme, so picture and map say the same */
   --video-primary: #E0482F;
   --video-secondary: #EFA14E;
+  /* The muscle guide: the same red as a glaze over the grey drawing, which darkens it; and the ground behind the figure */
+  --muscles-glaze: #FF5438;
+  --muscles-ground: color-mix(in srgb, var(--muted) 24%, var(--surface));
   --figure-bg: #EFF1E8;     /* behind an exercise video or its still picture */
   --line-art: #1E1E1E;      /* outline of the theme birds */
   /* Training zones (endurance charts) */

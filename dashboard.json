@@ -13,6 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2026-12-29", "title": "Alle Muskeln zum Antippen", "body": "Unter Me gibt es neu den Muscle guide: 40 Muskeln an einer Figur, jeder mit einem kurzen Text, wofür er da ist, und einem Weg zu den passenden Übungen." },
     { "date": "2026-12-29", "title": "Widget ohne abgeschnittenen Text", "body": "Die Widgets zeigen nur noch so viel Text, wie Platz hat, in ganzen Wörtern und ohne Punkte am Ende." },
     { "date": "2026-12-29", "title": "Übungen ohne Strichzeichnungen", "body": "Übungen zeigen jetzt ihr Video oder, solange es keines gibt, die Muskelkarte. Die alten Strichzeichnungen und die Einstellung dazu sind weg." },
     { "date": "2026-12-29", "title": "Gängige Kraftübungen, nach Bewegung gruppiert", "body": "Die Auswahl zeigt jetzt 180 übliche Kraftübungen für den ganzen Körper. Dieselbe Bewegung mit Hantel, Maschine oder Körpergewicht steht beisammen, und der Tausch schlägt sie zuerst vor." },

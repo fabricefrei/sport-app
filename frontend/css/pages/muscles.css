@@ -1,0 +1,43 @@
+/* Muscle guide: the figure on a ground of its own at the top of the card, its text below, the list folded by region. */
+.muscles { gap: var(--gap-in); }
+.muscles__card { gap: 0; padding: 0; overflow: hidden; scroll-margin-top: calc(var(--s-3) + env(safe-area-inset-top)); }
+.muscles__stage {
+  position: relative; aspect-ratio: 1; overflow: hidden; background: var(--muscles-ground); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.muscles__layer { position: absolute; inset: 0; opacity: 0; pointer-events: none; transform-origin: 0 0; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s; }
+.muscles__layer.is-shown { opacity: 1; pointer-events: auto; }
+.muscles__layer > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.muscles__layer > img { object-fit: contain; }
+/* The colour lies on the drawing like a glaze: the fibres stay visible through it. */
+.muscles__layer > svg { mix-blend-mode: multiply; }
+.muscles__layer path { fill: var(--muscles-glaze); opacity: 0; transition: opacity 0.25s; }
+.muscles__layer path.is-picked { opacity: 1; }
+@media (hover: hover) { .muscles__layer path:not(.is-picked):hover { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .muscles__layer, .muscles__layer path { transition: none; } }
+
+.muscles__views { margin: var(--s-3) var(--card-pad) 0; }
+.muscles__about { display: flex; flex-direction: column; gap: var(--s-1); min-height: 164px; padding: var(--s-3) var(--card-pad) var(--card-pad); text-align: center; }
+.muscles__head { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: var(--s-2); min-height: 52px; }
+.muscles__head h2 { font-size: var(--fs-lg); line-height: 1.2; }
+.muscles__link { border-top: 1px solid var(--line); }
+.muscles__link[hidden] { display: none; }
+
+.muscles__list { list-style: none; padding-bottom: var(--s-2); }
+.muscles__row {
+  display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 52px; padding: var(--s-1) var(--card-pad);
+  border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.muscles__row:active, .muscles__row[aria-current="true"] { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.muscles__credit { padding: var(--s-2) var(--card-pad); }
+
+/* Between phone and computer a square as wide as the page would push the text out of sight. */
+@media (min-width: 560px) and (max-width: 1099px) {
+  .muscles__stage { aspect-ratio: auto; height: min(560px, 58dvh); }
+}
+
+/* A browser on a computer: the frame with its two columns is in layout.css. */
+@media (min-width: 1100px) {
+  .muscles__card { position: sticky; top: var(--s-5); }
+  .muscles__stage { aspect-ratio: auto; height: max(400px, calc(100dvh - 430px)); }
+}
