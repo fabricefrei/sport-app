@@ -3,6 +3,7 @@ import datetime as dt
 
 from sqlalchemy import select
 
+from app.services import clock
 from tests.test_ai_features import use  # noqa: F401  (fixture)
 from tests.test_read_endpoints import demo  # noqa: F401  (fixture)
 from tests.test_write_endpoints import login_other
@@ -11,7 +12,6 @@ from tests.test_write_endpoints import login_other
 def add_pullup_session(slug="gym-bw"):
     from app.db import SessionLocal
     from app.models import PlannedSession, User
-    from app.services import clock
     from app.services.library import load_library
     with SessionLocal() as db:
         load_library(db)
@@ -76,7 +76,7 @@ def test_edit_and_delete(demo):
 def test_rejects_silly_values_and_future_days(demo):
     assert demo.post("/api/body-weight", json={"kg": 7}).status_code == 409
     assert demo.post("/api/body-weight", json={"kg": 0}).status_code == 422
-    future = (dt.date.today() + dt.timedelta(days=5)).isoformat()
+    future = (clock.today() + dt.timedelta(days=5)).isoformat()
     r = demo.post("/api/body-weight", json={"kg": 78, "date": future})
     assert r.status_code == 409 and "future" in r.json()["detail"]
 
@@ -112,7 +112,7 @@ def test_coach_sees_only_the_latest_body_weight(demo):
     from app.db import SessionLocal
     from app.models import User
     from app.services import coach
-    demo.post("/api/body-weight", json={"kg": 80, "date": (dt.date.today() - dt.timedelta(days=20)).isoformat()})
+    demo.post("/api/body-weight", json={"kg": 80, "date": (clock.today() - dt.timedelta(days=20)).isoformat()})
     demo.post("/api/body-weight", json={"kg": 78.5})
     with SessionLocal() as db:
         ctx, _ = build_context(coach.raw_context(db, db.scalar(select(User).where(User.username == "alex"))))

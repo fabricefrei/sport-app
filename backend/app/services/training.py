@@ -115,7 +115,7 @@ def _refresh_result(db: Session, user: User, s: PlannedSession, before: set[str 
     if result is None:
         return
     logs = _logs(db, user, s)
-    day = result.finished_at.date() if result.finished_at else s.date  # as on the finish
+    day = clock.local(result.finished_at).date() if result.finished_at else s.date  # as on the finish
     body = body_weight.on(db, user, day)
     result.volume = sum(body_weight.load(log.exercise_slug, log.weight, body) * (log.reps or 0) for log in logs)
     result.highlights = _highlights(db, user, s, logs)
@@ -133,7 +133,7 @@ def _e1rm_of_day(db: Session, user: User, day: dt.date, slugs: set[str | None]) 
     db.flush()
     same_day = [r.session_id for r in db.scalars(select(SessionResult).where(
         SessionResult.user_id == user.id, SessionResult.finished_at >= clock.at(day, 0) - dt.timedelta(days=1),
-        SessionResult.finished_at < clock.at(day, 0) + dt.timedelta(days=2))) if r.finished_at.date() == day]
+        SessionResult.finished_at < clock.at(day, 0) + dt.timedelta(days=2))) if clock.local(r.finished_at).date() == day]
     logs = list(db.scalars(select(SetLog).where(SetLog.user_id == user.id, SetLog.session_id.in_(same_day),
                                                 SetLog.exercise_slug.in_([x for x in slugs if x]))))
     _record_e1rm(db, user, logs, day, body_weight.on(db, user, day))
@@ -165,7 +165,7 @@ def move_result(db: Session, user: User, s: PlannedSession, start: dt.datetime, 
     result = db.scalar(select(SessionResult).where(SessionResult.user_id == user.id, SessionResult.session_id == s.id))
     if result is None:
         return
-    old_day, moved = (result.finished_at or result.started_at).date(), start - result.started_at
+    old_day, moved = clock.local(result.finished_at or result.started_at).date(), start - result.started_at
     result.started_at, result.finished_at = start, start + dt.timedelta(seconds=seconds)
     result.duration_seconds = seconds
     logs = _logs(db, user, s)
@@ -175,7 +175,7 @@ def move_result(db: Session, user: User, s: PlannedSession, start: dt.datetime, 
     slugs = {g.exercise_slug for g in logs}
     if s.kind == "strength":
         _refresh_result(db, user, s)
-        if old_day != result.finished_at.date():
+        if old_day != clock.local(result.finished_at).date():
             _e1rm_of_day(db, user, old_day, slugs)
 
 

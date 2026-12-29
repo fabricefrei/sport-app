@@ -178,6 +178,7 @@ def test_refilling_a_day_does_not_add_a_session_already_done_there_again(fresh, 
     make(fresh, use, monday)
     tuesday = monday + dt.timedelta(days=1)
     monkeypatch.setattr(clock, "today", lambda: tuesday)
+    monkeypatch.setattr(clock, "now", lambda: clock.at(tuesday, 12))  # ticked off on a Monday it would move there
     run = next(s for s in sessions(fresh) if s["title"] == "VO2max intervals")
     assert fresh.post(f"/api/workouts/{run['id']}/done", json={"minutes": 40}).status_code == 200
     with SessionLocal() as db:
