@@ -59,6 +59,8 @@ def media_of(e: Exercise) -> dict[str, Any]:
         out["video"] = {**{k: f"assets/videos/{e.video[k]}" for k in ("male", "female") if e.video.get(k)},
                         "seconds": e.video.get("seconds"), "sides": e.video.get("sides"),
                         "hold": bool(e.video.get("hold"))}
+        if e.video.get("side"):
+            out["video"]["side"] = e.video["side"]
     return out
 
 

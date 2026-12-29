@@ -36,6 +36,9 @@ function look() {
   keep(runs);
 }
 
+// A stretching session goes on without a touch: each new hold counts as one (components/stretch-run.js).
+export const stayAwake = look;
+
 export function initStayAwake() {
   window.addEventListener('sport:active', look);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });

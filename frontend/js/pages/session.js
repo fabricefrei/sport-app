@@ -1,11 +1,12 @@
 import { api } from '../api.js';
 import { state } from '../state.js';
 import { replaceWith } from '../router.js';
-import { startActive, saveTicked, clearActive, elapsed, getActive, resumeActive } from '../active-session.js';
+import { startActive, saveStretches, clearActive, elapsed, getActive, resumeActive } from '../active-session.js';
 import { offerEdit } from '../components/edit-done.js';
 import { refresh } from '../components/hand-sheet.js';
 import { change, changesWaiting, dropSets, isOffline, waiting } from '../outbox.js';
 import { pickExercise, entryFor, planBody } from '../components/exercise-picker.js';
+import { planText, runStretches } from '../components/stretch-run.js';
 import { renderGymList } from '../components/gym-list.js';
 import { resumeRest, stopRest } from '../components/rest-timer.js';
 import { renderShare, shareInfo } from '../components/share-workout.js';
@@ -14,7 +15,7 @@ import { askTwice } from '../components/ask-twice.js';
 import { birdInto, icon } from '../components/states.js';
 import { buzz } from '../components/press.js';
 import { busy } from '../components/busy.js';
-import { $, $$, fill, renderList } from '../utils/dom.js';
+import { $, fill, renderList } from '../utils/dom.js';
 import { loadPartial } from '../utils/partials.js';
 
 let timerHandle;
@@ -46,8 +47,8 @@ export async function init(root, params) {
   }
   const isGym = session.kind === 'strength';
   fill(root, { title: session.title, summary: session.summary });
-  // The gym session is all sets; what the session is about was on its preview.
-  $(root, '[data-region="summary"]').hidden = isGym || !session.summary;
+  // What the session is about was on its preview: while it runs only what is needed now is in view.
+  $(root, '[data-region="summary"]').hidden = session.status !== 'done' || isGym || !session.summary;
 
   const list = $(root, '[data-region="exercises"]');
   // Changes to the plan while it runs: sent in order with the sets, the server's answer replaces the list.
@@ -72,7 +73,8 @@ export async function init(root, params) {
   $(root, '[data-region="gym"]').hidden = gyms.length < 2;
   if (isGym) loadPartial('number-pad').catch(() => {}); // the pad and the rest capsule must be there without a connection
   if (isGym) await renderGymList(view);
-  else renderMobility(view);
+  else if (session.status === 'done') showStretches(list, session);
+  else { startActive(session); renderMobility(view); }
   watchConnection(root);
 
   const add = $(root, '[data-action="add"]');
@@ -108,17 +110,11 @@ export async function init(root, params) {
       await correctionDone();
       replaceWith(`#/done/${session.id}`);
     });
-    updateProgress(root);
     return;
   }
 
   if (session.status === 'done') {
     // A finished stretching session is shown as it was, without a clock or a Finish button.
-    $$(root, '.exercise-card--mobility').forEach((card) => {
-      card.classList.add('is-done');
-      $(card, '.set__check').disabled = true;
-    });
-    updateProgress(root);
     $(root, '[data-action="stop"]').hidden = true;
     $(root, '[data-action="finish"]').hidden = true;
     $(root, '[data-action="leave"]').hidden = false;
@@ -130,9 +126,7 @@ export async function init(root, params) {
 
   // Gym and stretching both keep running when you leave the screen: the clock, Resume and the ticked stretches.
   const active = startActive(session);
-  if (!isGym) restoreTicked(list, getActive()?.ticked ?? []);
-  updateProgress(root);
-  startTimer(root, active);
+  if (isGym) startTimer(root, active); // stretching shows the time left instead
   if (isGym) resumeRest(root, session.id);
 
   // Stop asks on itself (X5). Stopping then waits a few seconds behind Undo before the server discards anything.
@@ -195,7 +189,7 @@ export async function init(root, params) {
     clearActive();
     buzz(260);
     if (isGym) sessionStorage.setItem('sport-app-just-finished', session.id); // its summary plays once
-    showToast(changesWaiting() ? 'Saved on your phone. Your server gets it once you are online.' : state.aiMode === 'manual' ? 'Session saved. Set next week’s weights in the plan when you like.' : 'Session saved. The coach sets next week’s weights from what you logged.');
+    showToast(changesWaiting() ? 'Saved on your phone. Your server gets it once you are online.' : !isGym ? 'Session saved.' : state.aiMode === 'manual' ? 'Session saved. Set next week’s weights in the plan when you like.' : 'Session saved. The coach sets next week’s weights from what you logged.');
     // The summary takes the place of the running session: back must not lead into a session that is over.
     if (isGym) replaceWith(`#/done/${session.id}`);
     else if (await shareInfo(session.id)) window.dispatchEvent(new HashChangeEvent('hashchange')); // this page, finished: share it or not
@@ -261,64 +255,46 @@ async function setupGymSelect(root, session) {
   return gyms;
 }
 
+// Stretching runs by itself (components/stretch-run.js); here is what happens to the plan and what is remembered.
 function renderMobility(view) {
   const { root, session, list, editable, savePlan } = view;
-  const ticked = () => (getActive()?.id === session.id ? getActive().ticked ?? [] : tickedIndexes(list));
-  // Stretches are ticked by their place in the list: a stretch taken out or put back moves the later ticks along.
-  const shift = (from, by) => {
-    const now = ticked().filter((i) => by > 0 || i !== from).map((i) => (i >= from + (by < 0 ? 1 : 0) ? i + by : i));
-    saveTicked(session.id, now);
-    return now;
+  const remove = async (index) => {
+    const removed = session.exercises[index];
+    const before = run.ticked;
+    session.exercises = session.exercises.filter((_, k) => k !== index);
+    if (!await savePlan()) { run.redraw(); return; }
+    // Stretches are ticked by their place in the list: taking one out moves the later ticks along, Undo moves them back.
+    run.redraw({ ticked: before.filter((k) => k !== index).map((k) => (k > index ? k - 1 : k)), at: Math.min(index, session.exercises.length - 1) });
+    showToast(`${removed.name} removed.`, { action: 'Undo', onAction: async () => {
+      if (!root.isConnected) return;
+      const now = run.ticked;
+      session.exercises = [...session.exercises.slice(0, index), removed, ...session.exercises.slice(index)];
+      if (!await savePlan()) { run.redraw(); return; }
+      run.redraw({ ticked: [...now.map((k) => (k >= index ? k + 1 : k)), ...(before.includes(index) ? [index] : [])], at: index });
+    } });
   };
-  view.redraw = (_openId, keep = ticked()) => {
-    draw();
-    restoreTicked(list, keep);
-    updateProgress(root);
-  };
-  const draw = () => renderList(list, 'tpl-mobility-exercise', session.exercises, (card, ex, index) => {
-    $(card, '[data-region="how"]').href = `#/exercise/${ex.id}`;
-    $(card, '.set__check').addEventListener('click', (event) => {
-      markDone(event.currentTarget, card, !card.classList.contains('is-done'));
-      saveTicked(session.id, tickedIndexes(list));
-    });
-    const remove = $(card, '[data-action="remove"]');
-    remove.hidden = !editable;
-    remove.addEventListener('click', async () => {
-      if (session.exercises.length <= 1) { showToast('A session needs at least one stretch.'); return; }
-      const removed = session.exercises[index];
-      const wasTicked = card.classList.contains('is-done');
-      session.exercises = session.exercises.filter((_, i) => i !== index);
-      if (!await savePlan()) { view.redraw(); return; }
-      view.redraw(null, shift(index, -1));
-      showToast(`${ex.name} removed.`, { action: 'Undo', onAction: async () => {
-        if (!root.isConnected) return;
-        session.exercises = [...session.exercises.slice(0, index), removed, ...session.exercises.slice(index)];
-        if (!await savePlan()) { view.redraw(); return; }
-        const keep = shift(index, 1);
-        if (wasTicked) keep.push(index);
-        saveTicked(session.id, keep);
-        view.redraw(null, keep);
-      } });
-    });
+  const active = getActive()?.id === session.id ? getActive() : null;
+  const run = runStretches({ list, session, editable, ticked: active?.ticked, place: active?.place, onRemove: remove,
+    onLeft: (text) => { $(root, '[data-region="timer"]').textContent = text; },
+    onChange: ({ ticked, place }) => {
+      saveStretches(session.id, { ticked, place });
+      showProgress(root, ticked.length, session.exercises.length, 'stretches');
+    } });
+  view.redraw = () => run.redraw();
+}
+
+// A finished stretching session: what was in it.
+function showStretches(list, session) {
+  const card = document.createElement('li');
+  card.className = 'card folds';
+  const rows = document.createElement('ol');
+  rows.className = 'stretch__rows';
+  renderList(rows, 'tpl-stretch-row', session.exercises.map((x) => ({ name: x.name, plan: planText(x) })), (row, _x, k) => {
+    row.classList.add('is-done');
+    $(row, 'button').addEventListener('click', () => { location.hash = `#/exercise/${session.exercises[k].id}`; });
   });
-  draw();
-}
-
-// Stretches are remembered by their place in the list (the same stretch can be planned twice).
-function tickedIndexes(list) {
-  return $$(list, '.exercise-card--mobility').flatMap((card, i) => (card.classList.contains('is-done') ? [i] : []));
-}
-
-function restoreTicked(list, ticked) {
-  $$(list, '.exercise-card--mobility').forEach((card, i) => {
-    if (ticked.includes(i)) markDone($(card, '.set__check'), card, true);
-  });
-}
-
-function markDone(button, item, done) {
-  item.classList.toggle('is-done', done);
-  button.setAttribute('aria-pressed', String(done));
-  updateProgress(document.getElementById('view'));
+  card.append(rows);
+  list.replaceChildren(card);
 }
 
 function showProgress(root, done, total, unit) {
@@ -329,11 +305,6 @@ function showProgress(root, done, total, unit) {
   const ready = total > 0 && done === total;
   finish.classList.toggle('is-ready', ready);
   if (!finish.dataset.save) finish.classList.toggle('btn--primary', ready);
-}
-
-function updateProgress(root) {
-  const cards = $$(root, '.exercise-card--mobility');
-  if (cards.length) showProgress(root, cards.filter((el) => el.classList.contains('is-done')).length, cards.length, 'stretches');
 }
 
 // The clock runs from when the session was started, so it keeps counting after you leave the page.
