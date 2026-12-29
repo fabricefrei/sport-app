@@ -17,6 +17,7 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -28,6 +29,9 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+
+import androidx.health.connect.client.HealthConnectClient;
+import androidx.health.connect.client.PermissionController;
 
 import org.json.JSONObject;
 
@@ -45,6 +49,7 @@ public class MainActivity extends Activity {
     static final String KEY_SERVER = "server";
     /** A tap on a widget: the screen of the web app stands in the data ("sport:#/preview/12"). */
     static final String ACTION_SCREEN = "io.github.fabricefrei.sportapp.SCREEN";
+    private static final String HEALTH_APP = "com.google.android.apps.healthdata"; // Android 9 to 13
     private static final String KEY_BAR = "barColour";
     private static final String SETUP_PAGE = "file:///android_asset/setup.html";
     private static final int PICK_FILE = 1;
@@ -56,7 +61,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private WebView web;
     private ValueCallback<Uri[]> pendingFiles;
-    private HealthReader health; // null before Android 14
+    private HealthReader health; // null as long as healthStatus() is not "ready"
     private HealthWriter healthWriter; // null when health is
     private String pendingHealth; // the page's call that waits for the permission screen
     private volatile boolean backClosesWindow; // while the keyboard is open, back closes the page's window with it
@@ -84,13 +89,6 @@ public class MainActivity extends Activity {
         settings.setUserAgentString(settings.getUserAgentString() + " SportAppAndroid/" + versionName());
         CookieManager.getInstance().setAcceptCookie(true);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            HealthReader reader = new HealthReader(this);
-            if (reader.available()) {
-                health = reader;
-                healthWriter = new HealthWriter(this, reader);
-            }
-        }
         web.addJavascriptInterface(new Bridge(), "SportShell");
         web.setWebViewClient(new ShellClient());
         web.setWebChromeClient(new ShellChrome());
@@ -276,6 +274,12 @@ public class MainActivity extends Activity {
             backClosesWindow = on;
         }
 
+        /** While a session runs (js/stay-awake.js). Android lets go by itself once the app is out of sight. */
+        @JavascriptInterface
+        public void setStayAwake(boolean on) {
+            forServerPage(() -> stayAwake(on));
+        }
+
         // The home screen widgets (js/phone-widgets.js): what they show, and the pictures of the movements.
 
         @JavascriptInterface
@@ -338,21 +342,41 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean healthAvailable() {
-            return health != null;
+            return "ready".equals(healthStatus());
+        }
+
+        /** "ready"; "missing": the phone needs the Health Connect app or a newer one, see healthInstall; "none". */
+        @JavascriptInterface
+        public String healthStatus() {
+            return MainActivity.this.healthStatus();
+        }
+
+        /** Health Connect in the Play Store (Android 9 to 13; later it is part of Android). */
+        @JavascriptInterface
+        public void healthInstall() {
+            forServerPage(() -> {
+                Uri store = Uri.parse("https://play.google.com/store/apps/details?id=" + HEALTH_APP);
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, store).setPackage("com.android.vending"));
+                } catch (ActivityNotFoundException noStore) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, store));
+                    } catch (ActivityNotFoundException ignored) {
+                        // Nothing on the phone opens it.
+                    }
+                }
+            });
         }
 
         @JavascriptInterface
         public void healthGranted(String call) {
-            forHealth(() -> answer(call, () -> health.granted()));
+            forHealth(() -> answer(call, () -> health.mayRead()));
         }
 
         /** Shows Android's permission screen. After two refusals Android answers no without showing it. */
         @JavascriptInterface
         public void healthAsk(String call) {
-            forHealth(() -> {
-                pendingHealth = call;
-                requestPermissions(HealthReader.PERMISSIONS, ASK_HEALTH);
-            });
+            forHealth(() -> askHealth(call, HealthReader.PERMISSIONS, ASK_HEALTH));
         }
 
         @JavascriptInterface
@@ -369,15 +393,12 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void healthExportGranted(String call) {
-            forHealth(() -> answer(call, () -> healthWriter.granted()));
+            forHealth(() -> answer(call, () -> healthWriter.mayWrite()));
         }
 
         @JavascriptInterface
         public void healthExportAsk(String call) {
-            forHealth(() -> {
-                pendingHealth = call;
-                requestPermissions(HealthWriter.PERMISSIONS, ASK_HEALTH_EXPORT);
-            });
+            forHealth(() -> askHealth(call, HealthWriter.PERMISSIONS, ASK_HEALTH_EXPORT));
         }
 
         @JavascriptInterface
@@ -385,18 +406,32 @@ public class MainActivity extends Activity {
             forHealth(() -> answer(call, () -> healthWriter.write(wanted)));
         }
 
-        /** This app's page in the phone's Health Connect settings. */
+        /** This app's page in the phone's Health Connect settings, or their first page where Android keeps it to itself. */
         @JavascriptInterface
         public void healthSettings() {
             forHealth(() -> {
-                try {
-                    startActivity(new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
-                            .putExtra(Intent.EXTRA_PACKAGE_NAME, getPackageName()));
-                } catch (ActivityNotFoundException | SecurityException ignored) {
-                    // The phone has no such page.
+                Intent[] pages = healthIsPartOfAndroid()
+                        ? new Intent[] {
+                                new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
+                                        .putExtra(Intent.EXTRA_PACKAGE_NAME, getPackageName()),
+                                new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS"),
+                        }
+                        : new Intent[] { new Intent("androidx.health.ACTION_HEALTH_CONNECT_SETTINGS").setPackage(HEALTH_APP) };
+                for (Intent page : pages) {
+                    try {
+                        startActivity(page);
+                        return;
+                    } catch (ActivityNotFoundException | SecurityException ignored) {
+                        // The phone has no such page, or only its own apps may open it.
+                    }
                 }
             });
         }
+    }
+
+    private void stayAwake(boolean on) {
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
     /** Runs what the page asks for, but only for a page of the user's own server. */
@@ -427,8 +462,47 @@ public class MainActivity extends Activity {
         Toast.makeText(getApplicationContext(), R.string.update_failed, Toast.LENGTH_LONG).show();
     }
 
+    private static boolean healthIsPartOfAndroid() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
+    }
+
+    /** Asked anew each time: on Android 13 and older the app for it can be installed while this one is open. */
+    private synchronized String healthStatus() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return "none";
+        int status = HealthConnectClient.getSdkStatus(this);
+        if (status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) return "missing";
+        if (status != HealthConnectClient.SDK_AVAILABLE) return "none";
+        if (health == null) {
+            health = new HealthReader(getApplicationContext());
+            healthWriter = new HealthWriter(getApplicationContext(), health);
+        }
+        return "ready";
+    }
+
     private void forHealth(Runnable call) {
-        if (health != null) forServerPage(call);
+        if ("ready".equals(healthStatus())) forServerPage(call);
+    }
+
+    /** Android's own permission screen, or the one of the Health Connect app. */
+    private void askHealth(String call, String[] permissions, int request) {
+        pendingHealth = call;
+        if (healthIsPartOfAndroid()) {
+            requestPermissions(permissions, request);
+            return;
+        }
+        try {
+            startActivityForResult(PermissionController.createRequestPermissionResultContract()
+                    .createIntent(this, HealthReader.setOf(permissions)), request);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            healthAsked(request);
+        }
+    }
+
+    private void healthAsked(int request) {
+        if ((request != ASK_HEALTH && request != ASK_HEALTH_EXPORT) || pendingHealth == null) return;
+        String call = pendingHealth;
+        pendingHealth = null;
+        answer(call, () -> request == ASK_HEALTH ? health.mayRead() : healthWriter.mayWrite());
     }
 
     private interface HealthCall {
@@ -455,10 +529,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
-        if ((requestCode != ASK_HEALTH && requestCode != ASK_HEALTH_EXPORT) || pendingHealth == null) return;
-        String call = pendingHealth;
-        pendingHealth = null;
-        answer(call, () -> requestCode == ASK_HEALTH ? health.granted() : healthWriter.granted());
+        healthAsked(requestCode);
     }
 
     private class ShellClient extends WebViewClient {
@@ -485,6 +556,7 @@ public class MainActivity extends Activity {
         public void onPageStarted(WebView view, String url, Bitmap favicon) {
             webAppShown = false;
             backClosesWindow = false;
+            stayAwake(false); // the new page asks for it again
         }
 
         @Override
@@ -519,6 +591,10 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == ASK_INSTALL) { // the result code says nothing on some phones
             if (getPackageManager().canRequestPackageInstalls()) installUpdate();
+            return;
+        }
+        if (requestCode == ASK_HEALTH || requestCode == ASK_HEALTH_EXPORT) {
+            healthAsked(requestCode);
             return;
         }
         if (requestCode != PICK_FILE || pendingFiles == null) {

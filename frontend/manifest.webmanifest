@@ -5,6 +5,7 @@
   "start_url": "./#/today",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#F2EDF6",
   "theme_color": "#F2EDF6",
   "icons": [

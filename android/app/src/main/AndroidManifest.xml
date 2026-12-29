@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Google's library for Health Connect asks for Android 8; the app itself runs from 7 on and calls it from 9 on. -->
+    <uses-sdk tools:overrideLibrary="androidx.health.connect.client" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- A newer version of this app itself, after the user said yes. Updater.java -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <!-- Health Connect (Android 14+); the route of a workout is not asked for. HealthReader.java -->
+    <!-- Health Connect (Android 9+); the route of a workout is not asked for. HealthReader.java -->
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
@@ -17,6 +21,11 @@
     <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
 
+    <!-- Before Android 14 Health Connect is an app of its own, and an app only sees others that it names. -->
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
+
     <!-- usesCleartextTraffic: a server address typed as http:// (a home network without TLS) must work too. -->
     <application
         android:allowBackup="false"
@@ -26,11 +35,13 @@
         android:theme="@style/Shell"
         android:usesCleartextTraffic="true">
 
+        <!-- Upright only (the owner, 2026-12-29). From targetSdk 36 on Android 16 ignores this on tablets. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density"
             android:exported="true"
             android:launchMode="singleTask"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -38,16 +49,26 @@
             </intent-filter>
         </activity>
 
-        <!-- Without this page Android refuses every request for health data. -->
+        <!-- Without this page every request for health data is refused: by the Health Connect app before Android 14,
+             by Android itself (the alias) from then on. -->
         <activity
             android:name=".PrivacyActivity"
             android:exported="true"
-            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <activity-alias
+            android:name=".PermissionUsage"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".PrivacyActivity">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <receiver
             android:name=".UpdateReceiver"

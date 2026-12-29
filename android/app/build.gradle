@@ -10,7 +10,7 @@ def buildNumber = (project.findProperty('versionCode') ?: '1').toString().toInte
 
 android {
     namespace 'io.github.fabricefrei.sportapp'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'io.github.fabricefrei.sportapp'
@@ -42,4 +42,11 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    // Health Connect: before Android 14 there is no other way to it (HealthReader.java). It is written for Kotlin's
+    // coroutines, so calling it from Java needs those by name, in the version it brings along itself
+    implementation 'androidx.health.connect:connect-client:1.1.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
 }

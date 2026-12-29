@@ -1,6 +1,6 @@
 # Android app
 
-A small native shell (Java, no libraries) that opens the web app from your own server in a full-screen
+A small native shell (Java; the only library is Google's for Health Connect) that opens the web app from your own server in a full-screen
 WebView. Screens, data and updates come from the server, exactly as in the browser, so a new version of
 the web app reaches the Android app without a new APK; a new APK it fetches itself (see Updates). Nothing about your server is built in: on first
 start the app asks for the address you use in the browser (for example `https://your-server.ts.net:8449`).
@@ -10,12 +10,14 @@ What the shell adds over the browser:
 - Its own icon and full screen without browser bars; the phone's bars take the colour of the chosen theme
   (the web app calls `window.SportShell.setBarColour`, which only exists inside the app).
 - The FIT upload under Activities opens the phone's file picker.
-- Workouts from Health Connect (Android 14 or newer), only after you allow it: Settings › Connections ›
+- Workouts from Health Connect (Android 9 or newer; before 14 with the Health Connect app from the Play Store), only after you allow it: Settings › Connections ›
   Health Connect. The app reads them while it is open and sends new ones to your server. With **Share my
   workouts** on it also writes the workouts logged in the app there, with estimated active calories
   (`HealthWriter.java`).
 - Two home screen widgets, **Today** (today's training with its picture; small, square and large, the large one
   with a start button) and **Quick start** (start today's session, open the coach). See below.
+- The app stays upright when the phone is turned, and the screen stays on while a session runs
+  (`SportShell.setStayAwake`, called by `frontend/js/stay-awake.js`).
 - Links to other sites open in the browser; the back button goes back inside the app.
 - When the server cannot be reached (Tailscale off, NAS down) it says so, with Try again and a way to change
   the address.

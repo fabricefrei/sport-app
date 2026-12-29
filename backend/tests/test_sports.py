@@ -144,7 +144,6 @@ def test_a_recording_of_another_sport_leaves_it_alone(client, user, garmin):  # 
 
 # ---- its calories ------------------------------------------------------------------------------------------------
 def test_a_day_last_week_goes_out_for_that_day(client, user):  # noqa: F811
-    from app.db import SessionLocal
     weigh(user)
     date = clock.today() - dt.timedelta(days=9)
     said = log(client, "Snowboard", date.isoformat(), minutes=420)
@@ -154,12 +153,8 @@ def test_a_day_last_week_goes_out_for_that_day(client, user):  # noqa: F811
     always(client, "other")
     for x in workouts(client):
         client.put(f"/api/integrations/health/export/{x['id']}", json={"share": True})
-    assert {x["state"] for x in workouts(client)} == {"waiting"}  # a day for the watch's recording
-    with SessionLocal() as db:
-        for a in db.scalars(select(Activity)):
-            a.created_at = clock.now() - dt.timedelta(days=2)
-        db.commit()
-    out = {x["title"]: x for x in items(client)}
+    names = {w["name"]: w["title"] for w in workouts(client)}
+    out = {names[x["id"]]: x for x in items(client)}
     assert out["Snowboard"]["kcal"] == 1039 and out["Snowboard"]["type"] == 39 and out["Snowboard"]["byHand"]
     spans = sorted((dt.datetime.fromisoformat(x["start"]), dt.datetime.fromisoformat(x["end"])) for x in out.values())
     assert spans[0][1] <= spans[1][0] and {clock.local(t).date() for span in spans for t in span} == {date}

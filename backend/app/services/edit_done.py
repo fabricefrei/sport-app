@@ -24,7 +24,7 @@ from app.services import clock, garmin_sync, sports, training
 from app.services.activities import LOG_DAYS
 from app.services.plan import NotFound
 
-OURS = ("coach", "coach_tried", "curve_checked", "as_recorded", "by_user")  # written by the app, not by the watch
+OURS = ("coach", "coach_tried", "curve_checked", "stands_for", "share", "as_recorded", "by_user")  # written by the app, not by the watch
 
 
 def _find(db: Session, user: User, activity_id: int) -> tuple[Activity, PlannedSession | None]:
@@ -149,7 +149,7 @@ def _recording(db: Session, user: User, a: Activity, s: PlannedSession | None, c
         a.kind = (sports.chosen(user, mine["sport"], "") or {"kind": a.kind})["kind"]
     if "intensity" in mine:
         metrics["intensity"] = mine["intensity"]
-    metrics |= {k: v for k, v in said.items() if k in OURS[:3]} | ({"as_recorded": recorded, "by_user": mine} if mine else {})
+    metrics |= {k: v for k, v in said.items() if k in OURS[:5]} | ({"as_recorded": recorded, "by_user": mine} if mine else {})
     a.metrics = {k: v for k, v in metrics.items() if v is not None}
     db.flush()
     if _is_own(s):
@@ -166,7 +166,9 @@ def _match_again(db: Session, user: User, a: Activity, s: PlannedSession | None)
         training.open_unless_done(db, s)
         db.flush()
     said = str(a.metrics.get("sport") or "")
-    found = garmin_sync.claim_session(db, user, a.kind, a.start, garmin_sync.sport_for(said), said)
+    metrics = dict(a.metrics)
+    found = garmin_sync.claim_session(db, user, a.kind, a.start, garmin_sync.sport_for(said), said, metrics)
+    a.metrics = metrics
     a.matched_session_id = found.id if found is not None else None
     if _is_own(found):
         _own_session(a, found)  # type: ignore[arg-type]

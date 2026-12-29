@@ -3,7 +3,7 @@ import { sendAll } from '../outbox.js';
 import { forgetCopies } from '../phone-copy.js';
 import { busy } from '../components/busy.js';
 import { exportMessage, exportsHere, exportSupport, exportWorkouts, REFUSED, startExport, stopExport } from '../components/health-export.js';
-import { connectHealth, disconnectHealth, healthConnectedHere, healthMessage, healthSupport, openHealthSettings, syncHealth } from '../components/health-sync.js';
+import { connectHealth, disconnectHealth, healthConnectedHere, healthMessage, healthSupport, installHealth, openHealthSettings, syncHealth } from '../components/health-sync.js';
 import { versionName } from '../app-version.js';
 import { androidVersion, searchUpdate, showUpdate, waitingUpdate } from '../components/app-update.js';
 import { sportArt } from '../components/sport-art.js';
@@ -345,7 +345,8 @@ function manageGarmin(item, onChange) {
 const HEALTH_MISSING = {
   browser: 'This works in the Android app only: open Settings › Connections there.',
   'old-app': 'This version of the Android app cannot do it yet. Install the newest one.',
-  'old-android': 'This needs Android 14 or newer.',
+  'old-android': 'This needs Android 9 or newer.',
+  missing: 'On this phone Health Connect is an app of its own from the Play Store. Install or update it, then come back here.',
 };
 
 async function manageHealth(onChange) {
@@ -360,6 +361,19 @@ async function manageHealth(onChange) {
   const connect = $(sheet, '[data-action="health-connect"]');
   const allow = $(sheet, '[data-action="health-settings"]');
   connect.hidden = support !== 'ready' || here;
+  const install = $(sheet, '[data-action="health-install"]');
+  install.hidden = support !== 'missing';
+  if (support === 'missing') {
+    install.addEventListener('click', installHealth);
+    const again = () => { // back from the Play Store
+      if (!sheet.isConnected) { document.removeEventListener('visibilitychange', again); return; }
+      if (document.visibilityState !== 'visible' || healthSupport() === 'missing') return;
+      document.removeEventListener('visibilitychange', again);
+      close();
+      manageHealth(onChange);
+    };
+    document.addEventListener('visibilitychange', again);
+  }
   allow.hidden = !here;
   $(sheet, '[data-action="health-sync"]').hidden = !here;
   const items = await api.getIntegrations().catch(() => []);
@@ -415,9 +429,9 @@ async function shareSwitch(sheet) {
   const showList = (workouts) => renderList(list, 'tpl-share-workout', workouts, (el, w) => {
     fill(el, { meta: [w.day, w.kcal ? `${w.kcal} kcal` : '', w.note].filter(Boolean).join(' · ') });
     const chip = $(el, '.chip');
-    const chosen = w.state === 'on' || w.state === 'waiting';
-    chip.hidden = w.state === 'recorded'; // counted there already: nothing to choose
-    chip.textContent = w.state === 'on' ? 'Shared' : 'Share';
+    const chosen = w.state === 'on';
+    chip.hidden = !['on', 'off'].includes(w.state); // counted there already, or too short: nothing to choose
+    chip.textContent = chosen && w.kcal ? 'Shared' : 'Share';
     chip.classList.toggle('is-selected', chosen);
     chip.setAttribute('aria-checked', String(chosen));
     chip.setAttribute('aria-label', `Share ${w.title}, ${w.day}`);
@@ -464,7 +478,8 @@ async function shareSwitch(sheet) {
       return;
     }
     try {
-      if (!await startExport()) { say(REFUSED); return; }
+      // Refused twice, Android does not ask again: only its own page can allow it then.
+      if (!await startExport()) { say(REFUSED); $(sheet, '[data-action="health-settings"]').hidden = false; return; }
     } catch (error) { say(error.message); return; }
     show(true);
     await share();

@@ -32,6 +32,7 @@
 .focus__meta { display: inline-flex; align-items: center; gap: var(--s-2); }
 .focus__title { font-size: var(--fs-2xl); line-height: 1.08; text-wrap: balance; }
 .focus__why { color: var(--muted); }
+.focus__why:empty { display: none; }
 .focus__list { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; }
 .focus__line { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-md); }
 .focus__line-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -130,6 +131,8 @@
   .focus__next .fold { margin: 0; }
   .focus__next [data-region="inside"] > summary { display: none; }
   .focus__next .fold__body { padding: var(--s-1) 0; }
+  /* Nothing to list beside it (done today, no plan yet): the button is as wide as its words. */
+  .focus__next:has([data-region="inside"][hidden]) > .focus__start { width: auto; min-width: 200px; margin-right: auto; align-self: flex-start; }
 }
 @media (min-width: 1280px) {
   /* Room for both next to each other: Start on the left, what is inside on the right. */

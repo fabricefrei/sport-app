@@ -1,4 +1,5 @@
-"""What the Android app's home screen widgets show: one entry per day from today on, ready to draw.
+"""What the Android app's home screen widgets show: one entry per day from today on, ready to draw. The card on Training
+(frontend/js/pages/today.js) follows the same order: change both together.
 
 The phone keeps all of them, so the widget turns to the next day by itself, also without a connection. The web app
 fetches them while it is open, the widget itself about every half hour (android/.../WidgetData.java)."""
@@ -20,7 +21,7 @@ WEEK = {"label": "Training", "sub": "See your week", "href": TRAINING, "starts":
 
 
 def view(db: Session, user: User) -> dict[str, Any]:
-    from app.services import coach_ai, planning  # late: they import modules that import this one's
+    from app.services import coach_ai  # late: it imports modules that import this one's
 
     today = clock.today()
     planned = list(db.scalars(
@@ -30,6 +31,7 @@ def view(db: Session, user: User) -> dict[str, Any]:
         .order_by(PlannedSession.date, PlannedSession.id)))
     with_result = set(db.scalars(select(SessionResult.session_id).where(
         SessionResult.user_id == user.id, SessionResult.session_id.in_([s.id for s in planned]))))
+    stored = planned
     planned = [s for s in planned if plan_svc._detail(s, s.id in with_result) or s.content.get("logged")]
     slugs = {x["id"] for s in planned for x in s.content.get("exercises") or []}
     library = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))}
@@ -42,7 +44,7 @@ def view(db: Session, user: User) -> dict[str, Any]:
                     key=lambda s: (s.date, KIND_ORDER.get(s.kind, 3)), default=None)
         still = next((s for s in here if s.status == "planned"), None)
         done = next((s for s in sorted(here, key=lambda s: bool(s.content.get("logged"))) if s.status == "done"), None)
-        own = next(iter(planning.own_on(db, user, day)), None)
+        own = next(iter(plan_svc.own_left(db, user, day, [s for s in stored if s.date == day])), None)
         if still:
             entry = _open(still, library)
         elif own:

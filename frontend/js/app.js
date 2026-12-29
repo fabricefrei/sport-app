@@ -15,6 +15,7 @@ import { askForStart, initAhead } from './ahead.js';
 import { initKeepReady } from './keep-ready.js';
 import { initOfflineNote } from './components/offline-note.js';
 import { initOutbox } from './outbox.js';
+import { initStayAwake } from './stay-awake.js';
 import { initAppVersion } from './app-version.js';
 import { initAppUpdate } from './components/app-update.js';
 import { initPageMotion } from './components/page-motion.js';
@@ -25,6 +26,9 @@ loadTheme();
 const icons = loadIcons();
 initOutbox();
 watchKeyboard();
+initStayAwake();
+// Phones only show the app upright (.turn-back in css/layout.css); the shorter side tells them from tablets and computers.
+document.documentElement.classList.toggle('is-phone', Math.min(screen.width, screen.height) < 500);
 initTabBar();
 initPress();
 initScrollFeel();

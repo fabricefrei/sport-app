@@ -1,6 +1,8 @@
-// Training (redesign 2026-12-21, Today and the week in one page): the week as seven circles (the other weeks to its left and right), the one next session
-// of any kind as a hero card with a moving picture of its sport (the user's own activity on a day without training, or what to do to get a plan), then the next two; what is
-// inside a session and the rest of the week fold open.
+// Training (redesign 2026-12-21, Today and the week in one page): the week as seven circles (the other weeks to its left
+// and right), today as a hero card with a moving picture, then the next two sessions; what is inside a session and the
+// rest of the week fold open. The card is about today only and says the same as the widget (backend services/widget.py,
+// the owner, 2026-12-29: the next session there looked like one still to do today): what is open, else the user's own
+// activity, else what was done, else a rest day.
 import { api } from '../api.js';
 import { getActive, elapsed } from '../active-session.js';
 import { setCoachContext, state } from '../state.js';
@@ -9,11 +11,12 @@ import { openAddToWeek } from '../components/add-to-week.js';
 import { holdForMenu, menuButton } from '../components/workout-menu.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { scene, sportArt } from '../components/sport-art.js';
+import { openLogged } from '../components/logged-workout.js';
 import { birdInto, renderSteps } from '../components/states.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { isOpen, loadWeekTemplates } from '../components/week.js';
 import { weekStrip } from '../components/week-strip.js';
-import { formatDuration, formatDay, KIND_LABEL, setupHint, startLink, targetText } from '../utils/format.js';
+import { formatDuration, formatDay, setupHint, startLink, targetText } from '../utils/format.js';
 import { gymHint } from '../utils/equipment.js';
 import { setIcon } from '../utils/kind-icon.js';
 
@@ -36,24 +39,20 @@ export async function init(root, params = []) {
   const alive = () => document.body.contains(card);
   $(root, '[data-action="add"]').addEventListener('click', () => openAddToWeek());
 
-  // The next thing to do: today's open session (gym before endurance before stretching), else the next one this week.
   const todayAt = Math.max(0, week.days.findIndex((d) => d.today));
-  let next = null;
-  let nextDay = null;
-  for (const day of week.days.slice(todayAt)) {
-    next = day.sessions.filter((s) => s.detail && open(s)).sort(byKind)[0] ?? null;
-    if (next) { nextDay = day; break; }
-  }
-  // One that is running comes before everything: the card's button leads back to it.
+  const today = week.days[todayAt];
+  // One that is running comes before everything, also one of another day: the card's button leads back to it.
   const active = getActive();
   const runningDay = active && week.days.find((d) => d.sessions.some((s) => s.id === active.id));
-  if (runningDay) { nextDay = runningDay; next = runningDay.sessions.find((s) => s.id === active.id); }
-  const doneToday = week.days[todayAt].sessions.filter((s) => s.detail && s.status === 'done').sort(byKind)[0];
-  // No training left today, but a class or a sport of the user's own: the card shows that, with nothing to start.
-  const own = nextDay?.today || runningDay ? null : week.days[todayAt].sessions.find((s) => s.kind === 'other' && !s.detail && open(s));
-  const shown = own ?? next ?? doneToday ?? null;
-  const isWorkout = shown?.detail === 'workout';
-  const detail = !shown?.detail ? null : isWorkout ? await api.getWorkout(shown.id) : await api.getSession(shown.id);
+  const live = runningDay?.sessions.find((s) => s.id === active.id);
+  const next = live ?? today.sessions.filter((s) => s.detail && open(s)).sort(byKind)[0]; // gym before endurance before stretching
+  const own = next ? null : today.sessions.find((s) => s.kind === 'other' && !s.detail && open(s)); // a class or sport of one's own: nothing to start
+  const done = next || own ? null : today.sessions.filter((s) => s.status === 'done' && (s.detail || s.logged))
+    .sort((x, y) => Boolean(x.logged) - Boolean(y.logged) || byKind(x, y))[0]; // one of the plan before something logged on top
+  const shown = next ?? own ?? done ?? null;
+  const shownDay = live ? runningDay : today;
+  const isWorkout = next?.detail === 'workout';
+  const detail = !next ? null : isWorkout ? await api.getWorkout(next.id) : await api.getSession(next.id);
 
   const now = new Date();
   const outOfDate = week.stale && week.canPlan; // without the coach there is nothing to plan again
@@ -66,7 +65,7 @@ export async function init(root, params = []) {
   $(root, '[data-field="weekNote"]').hidden = !outOfDate;
   // The weeks stay where they were pushed to when the page is built again (router.js).
   root.keeper = weekStrip($(root, '[data-region="weeks"]'), $(root, '[data-region="panel"]'), [week, nextWeek], params[0]);
-  showUpNext(root, week, nextWeek, shown);
+  const more = showUpNext(root, week, nextWeek, shown);
 
   const lines = $(root, '[data-region="list"]');
 
@@ -145,6 +144,8 @@ export async function init(root, params = []) {
     say({ tag: failed ? 'Planning did not work' : 'No plan yet', title: failed ? 'The coach could not plan your week' : 'No plan for this week yet',
       summary: failed ? job.message : 'Your goal and your days are saved. Let the coach plan the rest of this week.',
       plan: failed ? 'Try again' : 'Plan my week' });
+  } else if (!shown && more) {
+    say({ tag: 'Today', title: 'Rest day', summary: '' }); // the next session is the first row below
   } else if (!shown) {
     say({ tag: 'This week', title: 'Nothing left this week',
       summary: 'No more sessions are planned for this week. Next week is planned on Sunday evening, or earlier if you ask for it.',
@@ -158,14 +159,25 @@ export async function init(root, params = []) {
     fill(card, { meta: '', title: own.title, summary: [own.note, own.minutes && formatDuration(own.minutes)].filter(Boolean).join(' · ') });
     start.hidden = true;
     planButton.hidden = true;
+  } else if (done) {
+    card.dataset.kind = done.kind;
+    showPicture('done');
+    const tagEl = $(root, '[data-region="next-tag"]');
+    tagEl.className = `tag tag--${done.kind}`;
+    tagEl.textContent = 'Done today';
+    fill(card, { meta: '', title: done.title, summary: '' });
+    planButton.hidden = true;
+    start.hidden = false;
+    start.classList.remove('btn--primary'); // nothing left to do: a look back, not the next step
+    start.textContent = done.detail === 'done' ? 'See summary' : 'Look at it again';
+    start.href = done.detail ? `#/${done.detail}/${done.id}` : '#/today';
+    if (done.logged) start.addEventListener('click', (event) => { event.preventDefault(); openLogged(done, today.iso); });
   } else {
-    const isDone = shown.status === 'done';
     card.dataset.kind = shown.kind;
-    showPicture(isDone ? 'done' : scene({ kind: shown.kind, sport: detail.sport, title: detail.title, exercises: detail.exercises }));
-    const kind = KIND_LABEL[shown.kind] ?? 'Session';
+    showPicture(scene({ kind: shown.kind, sport: detail.sport, title: detail.title, exercises: detail.exercises }));
     const tagEl = $(root, '[data-region="next-tag"]');
     tagEl.className = `tag tag--${shown.kind}`;
-    tagEl.textContent = isDone ? `Done · ${kind}` : nextDay?.today ? 'Today' : nextDay.day;
+    tagEl.textContent = shownDay.today ? 'Today' : shownDay.day;
     const inside = isWorkout ? [detail.steps.length, 'step'] : [detail.exercises.length, shown.kind === 'mobility' ? 'stretch' : 'exercise'];
     fill(card, {
       meta: formatDuration(detail.minutes),
@@ -181,24 +193,17 @@ export async function init(root, params = []) {
       : detail.exercises.map((e) => ({ name: e.name, target: targetText(e) })));
     planButton.hidden = true;
     start.hidden = false;
-    if (isDone) {
-      // Today's session is finished: show it as done instead of offering to start it again.
-      start.textContent = shown.detail === 'done' ? 'See summary' : 'Look at it again';
-      start.href = `#/${shown.detail}/${shown.id}`;
-    } else {
-      const startsHere = shown.detail === 'session' && nextDay?.today;
-      start.textContent = (startsHere ? START : OPEN)[shown.kind] ?? 'Open';
-      start.href = `#/${shown.detail === 'session' && !startsHere ? 'preview' : shown.detail}/${shown.id}`;
-      look.hidden = !startsHere;
-      look.href = `#/preview/${shown.id}`;
-    }
+    const startsHere = shown.detail === 'session' && shownDay.today;
+    start.textContent = (startsHere ? START : OPEN)[shown.kind] ?? 'Open';
+    start.href = `#/${shown.detail === 'session' && !startsHere ? 'preview' : shown.detail}/${shown.id}`;
+    look.hidden = !startsHere;
+    look.href = `#/preview/${shown.id}`;
   }
 
   // The "⋯" and holding the card down open the menu of what it shows, like holding a row does.
   if (shown && !running && !startsLater && active?.id !== shown.id) {
-    const iso = own ? week.days[todayAt].iso : nextDay?.iso;
-    holdForMenu(card, shown, iso, { skip: 'a, button, summary, .fold__body' });
-    menuButton($(root, '[data-action="menu"]'), shown, iso);
+    holdForMenu(card, shown, shownDay.iso, { skip: 'a, button, summary, .fold__body' });
+    menuButton($(root, '[data-action="menu"]'), shown, shownDay.iso);
   }
 
   // A running session (gym or stretching) shows here as Resume, with its running time, instead of a floating bar.
@@ -215,7 +220,7 @@ export async function init(root, params = []) {
   // finished session's summary link).
   const mini = $(root, '[data-region="mini"]');
   const offerMini = (away) => {
-    const on = away && !start.hidden && !/^#\/done\//.test(start.getAttribute('href') ?? '') && !(shown?.status === 'done' && !active);
+    const on = away && !start.hidden && !/^#\/done\//.test(start.getAttribute('href') ?? '') && !(done && !active);
     mini.classList.toggle('is-shown', on);
     mini.tabIndex = on ? 0 : -1;
     mini.setAttribute('aria-hidden', String(!on));
@@ -230,7 +235,7 @@ export async function init(root, params = []) {
 }
 
 // The next two sessions as one-line rows; the rest of the week opens below them. Next week is on Plan: only its first
-// session shows here once this week has nothing left.
+// session shows here once this week has nothing left. Answers whether anything is planned.
 function showUpNext(root, week, nextWeek, shown) {
   const todayAt = Math.max(0, week.days.findIndex((d) => d.today));
   const of = (days) => days.flatMap((d) => d.sessions.filter((s) => isOpen(s) && s.id !== shown?.id).map((s) => ({
@@ -249,4 +254,5 @@ function showUpNext(root, week, nextWeek, shown) {
   $(root, '[data-region="later"]').hidden = rows.length <= 2;
   fill(root, { laterTitle: `${rows.length - 2} more this week` });
   $(root, '[data-region="upnext"]').hidden = !rows.length;
+  return rows.length > 0;
 }
