@@ -13,7 +13,7 @@ const svgText = {};
 
 async function loadTemplate() {
   if (!state.bodyMap) {
-    try { const me = (await api.getMe()).user; setBodyMap(me.bodyMap, me.coachDrawings); } catch { setBodyMap('male'); }
+    try { setBodyMap((await api.getMe()).user.bodyMap); } catch { setBodyMap('male'); }
   }
   const kind = state.bodyMap;
   svgText[kind] ??= fetch(FILES[kind]).then((res) => res.text()).catch((error) => { svgText[kind] = undefined; throw error; });

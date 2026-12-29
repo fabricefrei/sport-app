@@ -19,7 +19,7 @@
   --muscle-base: #D9D9D3; --muscle-primary: #CF3F0E; --muscle-secondary: #F5A98A;
   --heat-1: #F9BDA5; --heat-2: #EE7748; --heat-3: #CF3F0E; --heat-4: #852404;
   --zone-1: #B6C6D7; --zone-2: #679DD4; --zone-3: #226BC0; --zone-4: #E38928; --zone-5: #C8331A; --hr-line: #17171A;
-  --figure-bg: #F1F1EE; --figure-far: #F1F1EE; --figure-floor: #D8D8D2;
+  --figure-bg: #F1F1EE;
 
   --font: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --display-weight: 800;

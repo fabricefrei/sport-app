@@ -115,8 +115,7 @@ def fill_week(db: Session, user: User, today: dt.date | None = None, path: Path 
             e.mistakes, e.easier, e.harder = info["mistakes"], info["easier"], info["harder"]
         if media:
             e.primary_muscles, e.secondary_muscles = media["primary"], media["secondary"]
-            e.instructions, e.rig = media["instructions"], media.get("rig")
-            e.everkinetic_id = media.get("everkinetic", {}).get("id")
+            e.instructions = media["instructions"]
         db.add(e)
     db.flush()
 

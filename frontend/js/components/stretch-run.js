@@ -141,14 +141,13 @@ export function runStretches({ list, session, ticked = [], place = null, editabl
     onLeft(phase === 'end' ? '' : `${Math.ceil(secondsLeft() / 60)} min left`);
   };
   // The stretch's own video: it shows how to get into position, then comes to rest in the stretched position for the hold,
-  // because movement beside the seconds is hard to ignore. A stretch without a video or drawing shows its muscles there:
+  // because movement beside the seconds is hard to ignore. A stretch without a video shows its muscles there:
   // the figure of Training knows one stretch only and would show a wrong one.
   const drawPicture = (own) => {
     const slot = $(el, '[data-region="art"]');
     const shown = renderExerciseVisual(slot, own);
     el.classList.toggle('has-picture', Boolean(shown));
-    el.classList.toggle('has-video', shown?.source === 'video');
-    if (shown?.source === 'video') drawGround(slot);
+    if (shown) drawGround(slot);
     movePicture();
   };
   // The video is square with a grey studio around the person, a little different in each. The room beside it goes on in the

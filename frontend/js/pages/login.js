@@ -36,7 +36,7 @@ export async function init(root) {
     const [settings, sports] = await Promise.all([api.getAiSettings(), api.getSports()]);
     setAiMode(settings.mode);
     setOwnSports(sports.own);
-    state.bodyMap = null; // another account may use the other body map and drawing choice: read them again
+    state.bodyMap = null; // another account may use the other body map: read it again
     navigate('today');
   };
 

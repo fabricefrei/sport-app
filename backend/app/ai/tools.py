@@ -11,7 +11,6 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from .providers.base import ToolDef
-from app.schemas.rig import Rig
 
 
 class _Args(BaseModel):
@@ -535,11 +534,6 @@ class ExplainExerciseArgs(_Args):
     harder: str = Field(min_length=1, max_length=200)
 
 
-class WriteExercisePoseArgs(_Args):
-    exercise: str = Field(min_length=1, max_length=96, description="The exercise id as given")
-    rig: Rig = Field(description="View, the part that stays in place, equipment, and the start and end pose")
-
-
 # ---- registry ------------------------------------------------------------------------------
 def _inline(schema: dict[str, Any]) -> dict[str, Any]:
     """Resolve $ref/$defs and drop titles so small models see a flat, compact schema."""
@@ -667,12 +661,6 @@ _TOOLS = [
         "explain_exercise",
         "Write the explanation of an exercise: what it does, how to do it, common mistakes, an easier and a harder variant.",
         ExplainExerciseArgs,
-    ),
-    Tool(
-        "write_exercise_pose",
-        "Write the two pictures of an exercise for the line figure: the view, the part that stays in place, the "
-        "equipment drawn, and the start and end pose as joint angles in degrees (a joint left out stays straight).",
-        WriteExercisePoseArgs,
     ),
 ]
 

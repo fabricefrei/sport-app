@@ -128,7 +128,7 @@ function byMovement(rows) {
 function movement({ name, ways }) {
   const el = clone('tpl-exercise-movement');
   fill(el, { name, sub: [capital(ways.at(-1).primary[0] ?? ''), `${ways.length} ways`].filter(Boolean).join(' · ') });
-  el.dataset.id = (ways.find((r) => r.video) ?? ways.find((r) => r.drawing) ?? ways[0]).id; // its picture stands for all
+  el.dataset.id = (ways.find((r) => r.video) ?? ways[0]).id; // its picture stands for all
   pictures.observe(el);
   $(el, '[data-region="ways"]').append(...ways.map((r) => row(r, true)));
   return el;

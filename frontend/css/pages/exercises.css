@@ -24,7 +24,7 @@
 .exercises__ways { list-style: none; margin-bottom: var(--s-3); padding: 0 var(--s-3); border-radius: var(--radius-inner); background: var(--surface-2); }
 .exercises__ways > li + li { border-top: 1px solid var(--line); }
 .exercises__ways .exercises__thumb { width: 48px; height: 48px; }
-.exercises__ways .thumb--muscles, :root:not([data-mode="dark"]) .exercises__ways .exercises__thumb { background: var(--surface); } /* at night the drawings keep their light ground */
+.exercises__ways .thumb--muscles, :root:not([data-mode="dark"]) .exercises__ways .exercises__thumb { background: var(--surface); }
 .exercises .list > li:last-child .list__item { border-bottom: 0; }
 
 @media (max-width: 480px) {

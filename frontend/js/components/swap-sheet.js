@@ -72,7 +72,7 @@ export async function openSwap({ exercise, session, enqueue, onSwapped, fixing =
       const q = input.value.trim();
       const rows = q ? (await api.searchExercises({ q }).catch(() => [])).filter((r) => !taken.includes(r.id)).slice(0, 12) : options;
       if (q !== input.value.trim()) return;
-      renderPickRows(search, list, rows, (r, button) => apply(r.name, button, r));
+      renderPickRows(list, rows, (r, button) => apply(r.name, button, r));
       own.hidden = !q || rows.some((r) => r.name.toLowerCase() === q.toLowerCase());
       own.textContent = `Log “${q}”`;
     };

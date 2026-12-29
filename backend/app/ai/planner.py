@@ -94,7 +94,6 @@ def run(
     max_tokens: int = 16000,
     stop_after: frozenset[str] = frozenset(),
     stop_when: Callable[[], bool] | None = None,
-    images: list[bytes] | None = None,
 ) -> PlannerResult:
     """Run one AI task. Tools offered = those with a handler (or `tools` if given).
 
@@ -103,7 +102,6 @@ def run(
     Once a tool named in `stop_after` ran without error, the task ends there: no extra provider call
     just to hear "done" (it would resend the whole conversation and cost tokens for nothing).
     `stop_when` does the same for a task with several calls: asked after each round in which a tool ran.
-    `images` (PNG bytes) go with the request, only to a provider that `sees_images`.
     """
     if user_context.ai_mode != "ai":
         raise ManualModeError("AI is switched off for this user (manual mode)")
@@ -115,7 +113,7 @@ def run(
     context = ("User context (JSON):\n" + json.dumps(user_context.data, ensure_ascii=False, default=str)
                if user_context.data else "")
     system = SystemPrompt(stable, context)
-    messages = [*(history or []), Message("user", text=request, images=list(images or []))]
+    messages = [*(history or []), Message("user", text=request)]
     executions: list[ToolExecution] = []
     invalid_in_a_row = 0
 

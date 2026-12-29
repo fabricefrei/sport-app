@@ -14,8 +14,6 @@
   opacity: 0; pointer-events: none; transition: opacity 0.3s;
 }
 [data-show="muscles"] > .exercise__muscles { opacity: 1; }
-.exercise__stage .ek__credit { transition: opacity 0.3s; }
-.exercise__stage[data-show="muscles"] .ek__credit { opacity: 0; pointer-events: none; } /* the map is ours */
 .exercise__muscles { --muscle-primary: var(--video-primary); --muscle-secondary: var(--video-secondary); }
 .exercise__main { gap: var(--s-2); }
 .exercise__switch { display: flex; align-items: center; gap: var(--s-2); }
@@ -30,7 +28,6 @@
   .exercise__stage::after { /* the picture runs out into the page, the card lies on it */
     content: ""; position: absolute; inset: auto 0 0; height: 72px; background: linear-gradient(transparent, var(--bg)); pointer-events: none;
   }
-  .exercise__stage .ek__credit { bottom: 34px; z-index: 1; }
   .exercise__main { position: relative; z-index: 2; margin-top: -26px; }
 }
 @media (min-width: 821px) { .exercise__stage { width: 100%; max-width: 560px; margin-inline: auto; } }

@@ -126,8 +126,6 @@
   .stretch__map svg { height: calc(var(--art) - 70px); }
 }
 :root[data-mode="dark"] .stretch__art { background: color-mix(in srgb, var(--bg) 55%, var(--surface)); }
-:root:not([data-mode="dark"]) .stretch__art .ek { background: none; }
-.stretch__art .ek__credit { pointer-events: auto; }
 .has-picture .stretch__map { display: none; } /* a video shows the muscles itself */
 .stretch__head { width: min(100%, 380px); display: flex; align-items: center; justify-content: center; position: relative; height: 48px; padding: 0 34px; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; } /* room for two lines: the clock never moves */
 .stretch__head .icon { position: absolute; right: 0; color: var(--muted); }

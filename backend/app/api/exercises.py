@@ -39,7 +39,7 @@ class WishKey(BaseModel):
 # "/media" and "/requests" must come before "/{slug}" or they would be read as a slug.
 @router.get("/media")
 def get_all_media(db: DbDep, user: CurrentUser, ids: str = ""):
-    """`ids`: comma-separated slugs (a session's exercises). Without it: every exercise that has a drawing."""
+    """`ids`: comma-separated slugs (a session's exercises). Without it: every exercise that has a video."""
     return svc.all_media_view(db, [i for i in ids.split(",") if i][:60] or None, user)
 
 

@@ -47,8 +47,7 @@ class ToolResult:
 class Message:
     """One conversation turn.
 
-    user turn: `text` and/or `tool_results` (answers to the previous assistant tool calls), and
-    optionally `images` (PNG bytes, shown before the text; only for a provider with `sees_images`).
+    user turn: `text` and/or `tool_results` (answers to the previous assistant tool calls).
     assistant turn: `text` and/or `tool_calls`. `provider_data` is opaque, adapter-owned data
     (for Anthropic the raw content blocks incl. thinking) that the adapter replays unchanged.
     """
@@ -57,7 +56,6 @@ class Message:
     text: str = ""
     tool_calls: list[ToolCall] = field(default_factory=list)
     tool_results: list[ToolResult] = field(default_factory=list)
-    images: list[bytes] = field(default_factory=list)
     provider_data: Any = None
 
 
@@ -100,7 +98,6 @@ class ProviderResponse:
 class Provider(ABC):
     name: str = "base"
     model: str = ""
-    sees_images: bool = False  # True when a user turn may carry pictures
 
     @abstractmethod
     def complete(

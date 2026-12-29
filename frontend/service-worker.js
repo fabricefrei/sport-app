@@ -12,7 +12,7 @@ const NEXT = '/files.txt?next'; // complete and waiting for the next start
 const OFFLINE = 'sport-app-files-dev'; // without files.txt
 const LIST_WAIT_MS = 1000;
 const UPDATE_WAIT_MS = 3000;
-// Kept from the start. Drawings of exercises come when they are first shown, videos never (they are read in pieces).
+// Kept from the start. The still pictures of exercises come when they are first shown, videos never (they are read in pieces).
 const CODE = /^\/((index\.html|version\.txt)$|js\/|css\/|pages\/|assets\/(fonts|icons|svg)\/)/;
 
 const line = /^([0-9a-f]{64}) [ *]\.(\/.+)$/;

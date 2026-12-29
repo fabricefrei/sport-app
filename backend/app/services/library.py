@@ -10,13 +10,10 @@ from sqlalchemy import null, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import Exercise
-from app.schemas.rig import check_rig
 
 log = logging.getLogger(__name__)
 
 LIBRARY_FILE = Path(__file__).resolve().parents[3] / "data" / "seed" / "exercises.json"
-# Start and end pose per exercise for the coach's drawing, by slug. Written and looked at by hand.
-RIGS_FILE = LIBRARY_FILE.with_name("exercise_rigs.json")
 # Prerendered loop videos (Blender), by video entry with the library slugs each one shows.
 # Written by scripts/import_exercise_videos.py; the files are in frontend/assets/videos/.
 VIDEOS_FILE = LIBRARY_FILE.with_name("exercise_videos.json")
@@ -61,37 +58,15 @@ def load_library(db: Session, path: Path | None = None) -> int:
         if e.muscles_checked != "coach" or r.get("checked"):
             set_muscles(e, r["primary"], r["secondary"], r.get("checked", ""))
         e.instructions = r["steps"]
-        e.everkinetic_id = r["everkinetic"]
         if not e.what:
             e.what = r["what"]
         if not e.how:
             e.how = r["steps"]
         if not e.mistakes and r.get("tips"):
             e.mistakes = []  # tips are hints, not mistakes; kept in the file only
-    load_rigs(have, path.with_name(RIGS_FILE.name))
     load_videos(have, path.with_name(VIDEOS_FILE.name))
     db.commit()
     return len(rows)
-
-
-def load_rigs(exercises: dict[str, Exercise], path: Path) -> int:
-    """Give the exercises their pose data from the file. Every pose is checked first (schemas/rig.py); one that
-    fails is left out and logged, so a bad entry never reaches the drawing code. The file wins over what is
-    stored: its poses were looked at by hand."""
-    if not path.exists():
-        return 0
-    done = 0
-    for slug, data in json.loads(path.read_text(encoding="utf-8")).items():
-        e = exercises.get(slug)
-        if e is None:
-            log.warning("exercise_rigs.json: no exercise %s", slug)
-            continue
-        try:
-            e.rig = check_rig(data)
-            done += 1
-        except ValueError as err:
-            log.warning("exercise_rigs.json: %s left out: %s", slug, str(err).splitlines()[0])
-    return done
 
 
 def load_videos(exercises: dict[str, Exercise], path: Path) -> int:

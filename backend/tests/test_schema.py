@@ -49,7 +49,7 @@ def test_library_loads_and_is_repeatable(migrated):
         count = load_library(db)
         assert count > 400
         bench = db.get(Exercise, "bench-press")
-        assert bench.everkinetic_id and bench.primary_muscles == ["chest"] and bench.equipment == "Barbell"
+        assert bench.source == "everkinetic" and bench.primary_muscles == ["chest"] and bench.equipment == "Barbell"
         assert bench.how and bench.kind == "strength"
         bench.what = "Written by the coach."
         db.commit()

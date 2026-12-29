@@ -16,7 +16,6 @@ export const state = {
   mode: 'auto',
   // 'male' or 'female': which body map the muscle pictures use. Saved with the account; null until read.
   bodyMap: null,
-  coachDrawings: 'missing', // off | missing | all (Settings › Coach drawings), read with the body map
   // Where the coach waits (Settings › Coach, per device): 'top' = a sparkle at the top right of every tab (default),
   // 'button' = a round button at the end of the tab bar. Neither adds coach links inside the pages.
   coachEntry: 'top',
@@ -51,15 +50,10 @@ export function setUser(user) {
   state.user = user;
 }
 
-export function setBodyMap(kind, drawings) {
+export function setBodyMap(kind) {
   state.bodyMap = kind === 'female' ? 'female' : 'male';
   document.documentElement.dataset.body = state.bodyMap; // the picture on Training goes by it
   try { localStorage.setItem(BODY_KEY, state.bodyMap); } catch { /* storage blocked */ }
-  if (drawings !== undefined) setCoachDrawings(drawings);
-}
-
-export function setCoachDrawings(value) {
-  state.coachDrawings = ['off', 'all'].includes(value) ? value : 'missing';
 }
 
 export function setActiveGym(gymId) {

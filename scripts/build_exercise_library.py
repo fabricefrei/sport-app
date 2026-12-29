@@ -5,22 +5,20 @@
     python3 scripts/build_exercise_library.py --muscles-only   # re-apply the muscle corrections only
     python3 scripts/build_exercise_library.py --details-only   # re-apply the details (category, logging, ...) only
 
-Writes data/seed/exercises.json and copies the Everkinetic drawings to frontend/assets/everkinetic/.
+Writes data/seed/exercises.json.
 The muscle lists of common lifts are then corrected from data/seed/muscle-overrides.json (hand-checked:
 Everkinetic allows one main muscle, so a barbell squat came in without the glutes). Last, every entry gets its
 details (category, logging, sides, pattern, level, defaults, alternatives, hidden, family) from rules, corrected by hand
 in data/seed/exercise-details.json. Entries neither set has (balance exercises, a few machines) are written by hand
 in data/seed/extra-exercises.json.
 
-- Everkinetic (https://github.com/everkinetic/data, CC BY-SA 4.0): every exercise that has a start
-  and an end drawing. The drawings are copied unchanged; the app shows the credit next to them.
+- Everkinetic (https://github.com/everkinetic/data, CC BY-SA 4.0): the texts of every exercise that
+  has a start and an end drawing there. The drawings are not used; the Exercise library shows the credit for the texts.
 - free-exercise-db (https://github.com/yuhonas/free-exercise-db, public domain): all stretches, plus
-  a short list of staple core, neck, back and glute exercises Everkinetic lacks. Text only: these
-  have no drawing (the app shows the muscle map and the steps).
+  a short list of staple core, neck, back and glute exercises Everkinetic lacks.
 """
 import json
 import re
-import shutil
 import sys
 from pathlib import Path
 
@@ -130,15 +128,13 @@ def gear(words: list[str], title: str) -> tuple[str, list[str]]:
     return main, items
 
 
-def everkinetic(src: Path, out_dir: Path) -> list[dict]:
+def everkinetic(src: Path) -> list[dict]:
     rows = []
     for e in json.loads((src / "exercises.json").read_text(encoding="utf-8")):
         frames = [src / "dist" / "svg" / f"{e['id_num']}-{phase}.svg" for phase in ("relaxation", "tension")]
         primary = muscles([e.get("primary")])
         if not all(f.exists() for f in frames) or not primary or not e.get("steps"):
             continue
-        for f in frames:
-            shutil.copyfile(f, out_dir / f.name)
         main, items = gear(e.get("equipment") or [], e["title"])
         rows.append({
             "slug": slugify(e["name"]), "name": sentence(e["title"]), "kind": "strength",
@@ -146,7 +142,7 @@ def everkinetic(src: Path, out_dir: Path) -> list[dict]:
             "primary": primary, "secondary": [m for m in muscles(e.get("secondary") or []) if m not in primary],
             "equipment": main, "gear": items, "what": (e.get("primer") or "").strip(),
             "steps": [s.strip() for s in e["steps"] if s.strip()], "tips": [t.strip() for t in e.get("tips") or [] if t.strip()],
-            "everkinetic": e["id_num"], "source": "everkinetic",
+            "source": "everkinetic",
         })
     return rows
 
@@ -170,7 +166,7 @@ def free_exercise_db(src: Path, taken: set[str]) -> list[dict]:
             "type": "compound" if e.get("mechanic") == "compound" else "isolation",
             "primary": primary, "secondary": [m for m in muscles(e["secondaryMuscles"]) if m not in primary],
             "equipment": main, "gear": items, "what": "", "steps": [s.strip() for s in e["instructions"] if s.strip()],
-            "tips": [], "everkinetic": None, "source": "free-exercise-db",
+            "tips": [], "source": "free-exercise-db",
         })
         taken.add(slug)
     missing = sorted(wanted - found)
@@ -186,7 +182,7 @@ def with_extras(rows: list[dict]) -> list[dict]:
     assert not any(r["slug"] in slugs and r["source"] != "app" for r in rows), "an extra entry now has a source"
     for e in extras:
         assert all(m in MUSCLES for m in e["primary"] + e["secondary"]), e["slug"]
-        e |= {"gear": [e["equipment"]] if e["equipment"] else [], "everkinetic": None, "source": "app", "checked": "hand"}
+        e |= {"gear": [e["equipment"]] if e["equipment"] else [], "source": "app", "checked": "hand"}
     return sorted([r for r in rows if r["slug"] not in slugs] + extras, key=lambda r: r["slug"])
 
 
@@ -393,10 +389,7 @@ def main() -> None:
         target.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         return
     ek_src, fe_src = Path(sys.argv[1]), Path(sys.argv[2])
-    out_dir = ROOT / "frontend" / "assets" / "everkinetic"
-    for old in list(out_dir.glob("*.png")) + list(out_dir.glob("*.svg")):
-        old.unlink()
-    rows = everkinetic(ek_src, out_dir)
+    rows = everkinetic(ek_src)
     slugs = [r["slug"] for r in rows]
     assert len(slugs) == len(set(slugs)), "duplicate Everkinetic slugs"
     rows += free_exercise_db(fe_src, set(slugs))
@@ -405,7 +398,7 @@ def main() -> None:
     apply_details(rows)
     target.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     kinds = {k: sum(r["kind"] == k for r in rows) for k in ("strength", "mobility")}
-    print(f"{len(rows)} exercises ({kinds}), {sum(bool(r['everkinetic']) for r in rows)} with drawings -> {target}")
+    print(f"{len(rows)} exercises ({kinds}) -> {target}")
 
 
 if __name__ == "__main__":

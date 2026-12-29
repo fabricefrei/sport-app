@@ -116,7 +116,7 @@
   --page-w: 1240px;
 }
 
-/* Muscle highlighting (muscle map and drawn figure): one colour of its own per bird, unlike the rest of the page, so the
+/* Muscle highlighting (muscle map): one colour of its own per bird, unlike the rest of the page, so the
    trained muscles stand out (owner, 2026-12-22). --muscle-tint is what lighter shares mix with: a
    muscle with only a few sets is clearly told from one with none. */
 :root {
@@ -127,20 +127,8 @@
   /* The exercise page: as the prerendered videos colour the muscles, in every theme, so picture and map say the same */
   --video-primary: #E0482F;
   --video-secondary: #EFA14E;
-  /* Drawn exercise figure */
-  --figure-bg: #EFF1E8;
-  --figure-body: #2B3A33;
-  --figure-far: #EEF2EF;
-  --figure-far-line: #B5C0BA;
-  --figure-line: #2B3A33;
-  --line-art: #1E1E1E;      /* exercise line drawings (matches Everkinetic) */
-  --line-art-paper: #FFFFFF;
-  --figure-skin: #E3E9E5;
-  --figure-muscle: #3D4F46;
-  --figure-equipment: #5D6964;
-  --figure-equipment-weak: #DCE2DF;
-  --figure-floor: #DEE1D4;
-  --figure-trail: #9AA7A0;
+  --figure-bg: #EFF1E8;     /* behind an exercise video or its still picture */
+  --line-art: #1E1E1E;      /* outline of the theme birds */
   /* Training zones (endurance charts) */
   --zone-1: #B6C6D7;
   --zone-2: #679DD4;

@@ -48,13 +48,8 @@ def details_of(e: Exercise) -> dict[str, Any]:
 
 
 def media_of(e: Exercise) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    if e.everkinetic_id:
-        out["everkinetic"] = {"id": e.everkinetic_id}
-    out |= {"name": e.name, "primary": e.primary_muscles, "secondary": e.secondary_muscles,
-            "instructions": e.instructions}
-    if e.rig is not None:
-        out["rig"] = e.rig
+    out: dict[str, Any] = {"name": e.name, "primary": e.primary_muscles, "secondary": e.secondary_muscles,
+                           "instructions": e.instructions}
     if e.video:
         out["video"] = {**{k: f"assets/videos/{e.video[k]}" for k in ("male", "female") if e.video.get(k)},
                         "seconds": e.video.get("seconds"), "sides": e.video.get("sides"),
@@ -69,14 +64,12 @@ def media_view(db: Session, slug: str, user: User | None = None) -> dict[str, An
 
 
 def all_media_view(db: Session, slugs: list[str] | None = None, user: User | None = None) -> dict[str, Any]:
-    """Muscles and pictures by slug: for the given exercises, or (no list) for every exercise with a drawing or
-    a video."""
+    """Muscles and pictures by slug: for the given exercises, or (no list) for every exercise with a video."""
     query = select(Exercise).where(visible(user.id if user else None)).order_by(Exercise.slug)
     if slugs:
         query = query.where(Exercise.slug.in_(slugs))
     else:
-        query = query.where((Exercise.rig.is_not(None)) | (Exercise.everkinetic_id.is_not(None))
-                            | (Exercise.video.is_not(None)))
+        query = query.where(Exercise.video.is_not(None))
     return {e.slug: {k: v for k, v in media_of(e).items() if k != "instructions"} for e in db.scalars(query)}
 
 
@@ -86,7 +79,7 @@ def row_of(e: Exercise) -> dict[str, Any]:
 
     return {"id": e.slug, "name": e.name, "kind": e.kind, "category": e.category, "logging": e.logging,
             "sides": e.sides, "pattern": e.pattern, "level": e.level, "family": e.family,
-            "primary": e.primary_muscles, "equipment": e.equipment, "drawing": bool(e.everkinetic_id or e.rig), "video": bool(e.video),
+            "primary": e.primary_muscles, "equipment": e.equipment, "video": bool(e.video),
             "own": e.owner_id is not None, "load": planning.load_kind(e, {"seconds": e.logging == "seconds"})}
 
 

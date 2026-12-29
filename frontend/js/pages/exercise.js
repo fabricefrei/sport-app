@@ -17,8 +17,7 @@ export async function init(root, params) {
 
   await renderNamedMuscles($(root, '[data-region="muscle-map"]'), media);
 
-  // The exercise's video where it has one, else the start and end drawing, crossfading. The switch below the
-  // stage changes to the muscles; an exercise without a picture shows only those.
+  // The exercise's video. The switch below the stage changes to the muscles; an exercise without a video shows only those.
   const player = renderExerciseVisual($(root, '[data-region="figure"]'), media);
   const stage = $(root, '[data-region="stage"]');
   const toggle = $(root, '[data-action="toggle-figure"]');
@@ -96,11 +95,6 @@ export async function init(root, params) {
 }
 
 function caption(player) {
-  if (player.source === 'video') {
-    const sides = { each: ' Shown on one side: do both.', alternating: ' Sides take turns.' }[player.sides] ?? '';
-    return `${player.hold ? 'The hold' : 'One repetition'}. Red: main muscles, orange: also working.${sides}`;
-  }
-  return player.source === 'everkinetic'
-    ? 'Start and end position.'
-    : 'Start and end position, drawn by the coach.';
+  const sides = { each: ' Shown on one side: do both.', alternating: ' Sides take turns.' }[player.sides] ?? '';
+  return `${player.hold ? 'The hold' : 'One repetition'}. Red: main muscles, orange: also working.${sides}`;
 }

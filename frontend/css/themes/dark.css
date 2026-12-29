@@ -7,10 +7,7 @@
   --soft: color-mix(in srgb, var(--text) 7%, var(--surface));
   --shadow: none;
   --card-shadow: none;
-  /* Line drawings are black on paper: they keep a light ground of their own. */
-  --figure-bg: #E8E9EE;
-  --figure-far: #DDDFE6;
-  --figure-floor: #C9CCD5;
+  --figure-bg: #E8E9EE; /* the videos have a light ground of their own */
 }
 
 :root[data-theme="iris"][data-mode="dark"] {
