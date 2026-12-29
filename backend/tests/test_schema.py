@@ -59,10 +59,11 @@ def test_library_loads_and_is_repeatable(migrated):
         assert db.scalar(select(func.count()).select_from(Exercise).where(Exercise.kind == "mobility")) > 100
         swaps = alternatives(db, bench, missing={"Dumbbells"})
         assert swaps and "dumbbell" not in " ".join(swaps).lower()
-        # the closest first: the same movement with a load, not the bodyweight one that comes first in the alphabet
+        # the closest first: the same movement with other equipment, loaded before the bodyweight one, then what is similar
         options = swap_options(db, db.get(Exercise, "barbell-squat"), missing=set())
-        assert [e.slug for e in options[:2]] == ["hack-squat-machine", "leg-press"]  # equals, both with a video: by name
-        assert "bodyweight-squat" not in [e.slug for e in options[:5]]
-        assert len({e.equipment for e in options[:5]}) == 5  # another machine each time, not five barbell squats
+        assert [e.slug for e in options[:3]] == ["goblet-squat", "squats-using-dumbbells", "smith-machine-squats"]
+        order = [e.slug for e in options]
+        assert order.index("front-squat-with-barbell") < order.index("bodyweight-squat") < order.index("leg-press")
+        assert [e.family for e in options[:6]] == ["Squat"] * 6
         no_hack = swap_options(db, db.get(Exercise, "barbell-squat"), {"Hack squat machine"}, taken=["leg-press"])
         assert not {"hack-squat-machine", "leg-press", "barbell-squat"} & {e.slug for e in no_hack}

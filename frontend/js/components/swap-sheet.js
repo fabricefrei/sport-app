@@ -58,7 +58,7 @@ export async function openSwap({ exercise, session, enqueue, onSwapped, fixing =
     if (m && !renderExerciseVisual(stage, { ...m, name: pick.name })) await renderMuscleMap(stage, m);
     stage.hidden = !m;
     fill(sheet, { pickName: pick.name,
-      pickNote: [(m?.primary ?? pick.primary ?? []).slice(0, 2).map((x, n) => (n ? x : capital(x))).join(' and '), pick.equipment || 'body weight']
+      pickNote: [pick.same ? 'Same movement' : '', (m?.primary ?? pick.primary ?? []).slice(0, 2).map((x, n) => (n ? x : capital(x))).join(' and '), pick.equipment || 'body weight']
         .filter(Boolean).join(' · ') });
   };
 

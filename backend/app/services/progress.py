@@ -139,7 +139,7 @@ def lift_lines(db: Session, user: User) -> list[dict[str, Any]]:
         if len(x["points"]) < 2:
             continue
         change = x.get("change_kg")
-        out.append({"id": x["exercise"], "name": x["name"], "status": x["status"],
+        out.append({"id": x["exercise"], "name": x["name"], "family": x["family"], "status": x["status"],
                     "note": (f"{f'{fmt.signed(change)} kg' if change else 'The same'} since {fmt.day_month(x['since'])}"
                              if change is not None else ""),
                     "points": _points([(r["date"], r["value"]) for r in x["points"]])})

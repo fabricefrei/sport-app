@@ -29,6 +29,9 @@ class Exercise(Timestamps, Base):
     defaults: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
     alternatives: Mapped[list[Any]] = mapped_column(JSONB, default=list, server_default="[]")
     hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    # The movement it is one way of doing ("Chest press": barbell, dumbbells, machine), "" when none. Swaps offer the
+    # same family first, the library and Progress show it together; weights and lines stay with each exercise.
+    family: Mapped[str] = mapped_column(String(48), default="", server_default="")
     # An exercise a user added for themselves (source "own", slug "own-<user id>-<name>"): only that user sees and
     # plans it. NULL for the shared library.
     owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)

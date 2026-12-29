@@ -33,7 +33,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "ab-roller",
@@ -73,11 +74,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-crunch",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+   "mountain-climbers",
+   "plank",
+   "hanging-knee-raise",
+   "dead-bug"
+  ],
+  "family": "Plank"
  },
  {
   "slug": "ab-rollout-on-knees-with-barbell",
@@ -120,13 +122,9 @@
    ],
    "rest": 60
   },
-  "hidden": false,
-  "alternatives": [
-   "cable-crunch",
-   "dead-bug",
-   "machine-ab-crunch",
-   "crunches-with-legs-on-stability-ball"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "ab-rollout-with-barbell",
@@ -169,13 +167,9 @@
    ],
    "rest": 60
   },
-  "hidden": false,
-  "alternatives": [
-   "cable-crunch",
-   "dead-bug",
-   "machine-ab-crunch",
-   "crunches-with-legs-on-stability-ball"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "adductor",
@@ -216,7 +210,8 @@
   "alternatives": [
    "groiners",
    "side-leg-raises"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "adductor-groin",
@@ -250,7 +245,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "air-bike",
@@ -292,11 +288,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-crunch",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+   "crunches",
+   "decline-crunch",
+   "stability-ball-abdominal-crunch",
+   "toe-touchers"
+  ],
+  "family": "Crunch"
  },
  {
   "slug": "all-fours-quad-stretch",
@@ -329,7 +326,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "alternating-biceps-curl-with-dumbbell",
@@ -372,13 +370,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "alternating-hammer-curl-with-dumbbell",
@@ -421,13 +415,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "alternating-incline-curl-with-dumbbell",
@@ -471,8 +461,9 @@
    "biceps-curl-with-machine",
    "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+   "standing-biceps-curl-with-cable"
+  ],
+  "family": "Biceps curl"
  },
  {
   "slug": "ankle-circles",
@@ -509,11 +500,12 @@
   },
   "hidden": false,
   "alternatives": [
+   "knee-circles",
    "calves-smr",
    "anterior-tibialis-smr",
-   "foot-smr",
-   "knee-circles"
-  ]
+   "foot-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "ankle-on-the-knee",
@@ -550,7 +542,8 @@
    "knee-across-the-body",
    "one-knee-to-chest",
    "pigeon-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "anterior-tibialis-smr",
@@ -584,10 +577,11 @@
   "hidden": false,
   "alternatives": [
    "calves-smr",
-   "ankle-circles",
    "foot-smr",
-   "knee-circles"
-  ]
+   "peroneals-smr",
+   "ankle-circles"
+  ],
+  "family": ""
  },
  {
   "slug": "arm-circles",
@@ -629,6 +623,108 @@
    "elbow-circles",
    "shoulder-circles",
    "shoulder-raise"
+  ],
+  "family": ""
+ },
+ {
+  "slug": "arnold-press",
+  "name": "Arnold press",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "equipment": "Dumbbells",
+  "what": "Strengthens the shoulders with a turn of the arms on the way up.",
+  "steps": [
+   "Sit or stand tall with a dumbbell in each hand in front of your shoulders, palms facing you.",
+   "Press up and turn your palms forward on the way.",
+   "Stop when your arms are almost straight.",
+   "Lower slowly and turn your palms back to you."
+  ],
+  "tips": [
+   "Take a little less weight than for the normal shoulder press."
+  ],
+  "gear": [
+   "Dumbbells"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "push_vertical",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Shoulder press",
+  "alternatives": [
+   "machine-shoulder-press",
+   "seated-military-press",
+   "dumbbell-shoulder-press",
+   "standing-military-press"
+  ]
+ },
+ {
+  "slug": "assisted-pull-up",
+  "name": "Assisted pull-up",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "middle back"
+  ],
+  "equipment": "Pull-up assist station",
+  "what": "A pull-up with a counterweight that helps: the usual way to your first one without help.",
+  "steps": [
+   "Set the counterweight. More weight means more help.",
+   "Take the bar and kneel or stand on the pad.",
+   "Pull yourself up until your chin is above the bar.",
+   "Lower yourself slowly until your arms are straight."
+  ],
+  "tips": [
+   "When you reach all repetitions, take less help next time."
+  ],
+  "gear": [
+   "Pull-up assist station"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "pull_vertical",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Pulldown and pull-up",
+  "alternatives": [
+   "chin-up",
+   "narrow-parallel-grip-chin-ups",
+   "pull-ups",
+   "close-grip-front-lat-pulldown"
   ]
  },
  {
@@ -670,12 +766,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "hyperextensions",
-   "machine-back-extension",
-   "supermans"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "back-flys-exercise-band",
@@ -720,13 +813,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "bent-over-lateral-cable-raises",
-   "front-dumbbell-raise",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "ball-wall-circles",
@@ -771,13 +860,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "band-pull-apart",
-   "bent-over-lateral-cable-raises",
-   "front-dumbbell-raise",
-   "smith-machine-upright-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "band-pull-apart",
@@ -820,10 +905,63 @@
   },
   "hidden": false,
   "alternatives": [
-   "bent-over-lateral-cable-raises",
-   "front-dumbbell-raise",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
+   "prone-t-raise",
+   "face-pull",
+   "reverse-flyes",
+   "reverse-machine-fly"
+  ],
+  "family": "Rear delt"
+ },
+ {
+  "slug": "band-row",
+  "name": "Band row",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "middle back",
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "shoulders"
+  ],
+  "equipment": "Resistance band",
+  "what": "Strengthens the back at home with a band.",
+  "steps": [
+   "Sit on the floor with your legs almost straight and put the band around your feet, or fix it in a closed door at chest height.",
+   "Hold one end in each hand, back tall, arms straight.",
+   "Pull your elbows back close to your body.",
+   "Return slowly."
+  ],
+  "tips": [
+   "Closer to the anchor is easier, further away harder."
+  ],
+  "gear": [
+   "Resistance band"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "pull_horizontal",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 75
+  },
+  "hidden": false,
+  "family": "Row",
+  "alternatives": [
+   "inverted-row",
+   "bent-over-two-dumbbell-row",
+   "high-row",
+   "bent-over-barbell-row"
   ]
  },
  {
@@ -865,6 +1003,7 @@
    "rest": 60
   },
   "hidden": false,
+  "family": "Hip abduction",
   "alternatives": [
    "banded-standing-hip-abduction",
    "monster-walk",
@@ -913,6 +1052,7 @@
    "rest": 60
   },
   "hidden": false,
+  "family": "Serratus",
   "alternatives": [
    "serratus-wall-walk"
   ]
@@ -956,6 +1096,7 @@
    "rest": 60
   },
   "hidden": false,
+  "family": "Hip abduction",
   "alternatives": [
    "banded-lateral-walk",
    "monster-walk",
@@ -1003,6 +1144,7 @@
    "rest": 60
   },
   "hidden": false,
+  "family": "Hip abduction",
   "alternatives": [
    "banded-lateral-walk",
    "monster-walk",
@@ -1046,6 +1188,7 @@
    "rest": 75
   },
   "hidden": false,
+  "family": "Triceps pushdown",
   "alternatives": [
    "triceps-pushdown-with-rope-and-cable",
    "triceps-pushdown-with-cable"
@@ -1053,7 +1196,7 @@
  },
  {
   "slug": "barbell-dead-lifts",
-  "name": "Barbell dead lifts",
+  "name": "Barbell deadlift",
   "kind": "strength",
   "type": "isolation",
   "primary": [
@@ -1100,11 +1243,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bridging",
-   "reverse-hyperextension",
    "dumbbell-dead-lifts",
+   "trap-bar-deadlift",
+   "sumo-deadlift",
    "pull-through"
-  ]
+  ],
+  "family": "Deadlift"
  },
  {
   "slug": "barbell-front-raise-pullover",
@@ -1146,13 +1290,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "cable-crossover",
-   "crossover-bands",
-   "decline-dumbbell-flys",
-   "bent-arm-pullover"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "barbell-glute-bridge",
@@ -1194,13 +1334,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bridging",
-   "reverse-hyperextension",
-   "dumbbell-dead-lifts",
-   "pull-through"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "barbell-good-mornings",
@@ -1246,10 +1382,11 @@
   "hidden": false,
   "alternatives": [
    "stiff-legged-dumbbell-deadlift",
-   "hamstring-walkout",
    "single-leg-romanian-deadlift-to-overhead-press",
-   "smith-machine-good-mornings"
-  ]
+   "kettlebell-one-legged-deadlift",
+   "romanian-dead-lift"
+  ],
+  "family": "Romanian deadlift"
  },
  {
   "slug": "barbell-hip-thrust",
@@ -1294,10 +1431,11 @@
   "hidden": false,
   "alternatives": [
    "bridging",
-   "reverse-hyperextension",
+   "single-leg-glute-bridge",
    "dumbbell-dead-lifts",
    "pull-through"
-  ]
+  ],
+  "family": "Hip thrust and bridge"
  },
  {
   "slug": "barbell-lunges",
@@ -1348,10 +1486,11 @@
   "hidden": false,
   "alternatives": [
    "dumbbell-lunges",
-   "dumbbell-step-ups",
-   "split-squat-with-dumbbells",
-   "rear-lunges-with-dumbbell"
-  ]
+   "rear-lunges-with-dumbbell",
+   "walking-lunges",
+   "lateral-lunge"
+  ],
+  "family": "Lunge"
  },
  {
   "slug": "barbell-neck-press",
@@ -1396,13 +1535,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bench-press-dumbbell",
-   "decline-chest-press",
-   "push-ups",
-   "bosu-ball-push-up"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "barbell-shrugs",
@@ -1449,11 +1584,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "prone-t-raise",
    "shoulder-shrugs",
-   "cable-shoulder-shrugs",
-   "smith-machine-shoulder-shrugs"
-  ]
+   "prone-t-raise"
+  ],
+  "family": "Shrug"
  },
  {
   "slug": "barbell-squat",
@@ -1501,11 +1635,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+   "squats-using-dumbbells",
+   "goblet-squat",
+   "smith-machine-squats",
+   "pile-squat-with-dumbbell"
+  ],
+  "family": "Squat"
  },
  {
   "slug": "behind-head-chest-stretch",
@@ -1541,7 +1676,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "bench-dips",
@@ -1586,11 +1722,11 @@
   },
   "hidden": false,
   "alternatives": [
+   "close-triceps-pushup",
    "tricep-dips",
-   "smith-machine-close-grip-bench-press",
-   "close-grip-barbell-bench-press",
-   "tricep-dips-using-body-weight"
-  ]
+   "close-grip-barbell-bench-press"
+  ],
+  "family": "Triceps press and dip"
  },
  {
   "slug": "bench-press",
@@ -1638,10 +1774,11 @@
   "hidden": false,
   "alternatives": [
    "bench-press-dumbbell",
-   "decline-chest-press",
-   "push-ups",
-   "bosu-ball-push-up"
-  ]
+   "machine-bench-press",
+   "smith-machine-bench-press",
+   "push-ups"
+  ],
+  "family": "Chest press"
  },
  {
   "slug": "bench-press-dumbbell",
@@ -1690,11 +1827,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "decline-chest-press",
-   "push-ups",
+   "machine-bench-press",
    "bench-press",
-   "bosu-ball-push-up"
-  ]
+   "smith-machine-bench-press",
+   "push-ups"
+  ],
+  "family": "Chest press"
  },
  {
   "slug": "bent-arm-pullover",
@@ -1738,13 +1876,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "cable-crossover",
-   "crossover-bands",
-   "decline-dumbbell-flys",
-   "barbell-front-raise-pullover"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "bent-knee-hip-raise",
@@ -1780,13 +1914,9 @@
    ],
    "rest": 60
   },
-  "hidden": false,
-  "alternatives": [
-   "cable-crunch",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "bent-over-barbell-row",
@@ -1835,9 +1965,10 @@
   "alternatives": [
    "bent-over-two-dumbbell-row",
    "high-row",
-   "inverted-row",
-   "body-row"
-  ]
+   "machine-row",
+   "t-bar-rows"
+  ],
+  "family": "Row"
  },
  {
   "slug": "bent-over-lateral-cable-raises",
@@ -1883,13 +2014,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "band-pull-apart",
-   "front-dumbbell-raise",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "bent-over-one-arm-triceps-extension-with-dumbbell",
@@ -1927,13 +2054,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "bent-over-rear-deltoid-raise-with-head-on-bench",
@@ -1974,13 +2097,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "band-pull-apart",
-   "bent-over-lateral-cable-raises",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "bent-over-two-arm-triceps-extension-with-dumbbell",
@@ -2018,13 +2137,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "bent-over-two-dumbbell-row",
@@ -2072,10 +2187,11 @@
   "hidden": false,
   "alternatives": [
    "high-row",
-   "inverted-row",
    "bent-over-barbell-row",
-   "body-row"
-  ]
+   "machine-row",
+   "t-bar-rows"
+  ],
+  "family": "Row"
  },
  {
   "slug": "biceps-curl-lunge-with-bowling-motion",
@@ -2121,7 +2237,8 @@
    "rest": 120
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "biceps-curl-on-stability-ball-with-leg-raised",
@@ -2167,11 +2284,12 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "biceps-curl-reverse-with-dumbbells",
-  "name": "Biceps curl reverse with dumbbells",
+  "name": "Reverse curl with dumbbells",
   "kind": "strength",
   "type": "isolation",
   "primary": [
@@ -2209,11 +2327,12 @@
   },
   "hidden": false,
   "alternatives": [
+   "hammer-curls-with-rope-and-cable",
+   "biceps-hammer-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+   "preacher-curl-with-machine"
+  ],
+  "family": "Hammer and reverse curl"
  },
  {
   "slug": "biceps-curl-seated-on-stability-ball-with-dumbbell",
@@ -2255,7 +2374,8 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "biceps-curl-squat-with-dumbbell",
@@ -2299,7 +2419,8 @@
    "rest": 120
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "biceps-curl-v-sit-on-dome-with-dumbbells",
@@ -2343,7 +2464,8 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "biceps-curl-with-deadlift-with-barbell",
@@ -2390,7 +2512,8 @@
    "rest": 120
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "biceps-curl-with-dumbbell",
@@ -2437,8 +2560,9 @@
    "biceps-curl-with-machine",
    "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+   "standing-biceps-curl-with-cable"
+  ],
+  "family": "Biceps curl"
  },
  {
   "slug": "biceps-curl-with-machine",
@@ -2483,8 +2607,9 @@
    "biceps-curl-with-dumbbell",
    "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+   "standing-biceps-curl-with-cable"
+  ],
+  "family": "Biceps curl"
  },
  {
   "slug": "biceps-curl-with-overhead-extension-using-dumbbells-on-stability-ball",
@@ -2530,7 +2655,8 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "biceps-curls-with-barbell",
@@ -2578,8 +2704,9 @@
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
    "preacher-curl-with-machine",
-   "hammer-curls-with-rope-and-cable"
-  ]
+   "standing-biceps-curl-with-cable"
+  ],
+  "family": "Biceps curl"
  },
  {
   "slug": "biceps-hammer-curl-with-dumbbell",
@@ -2622,10 +2749,58 @@
   },
   "hidden": false,
   "alternatives": [
+   "hammer-curls-with-rope-and-cable",
+   "biceps-curl-reverse-with-dumbbells",
    "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
+   "preacher-curl-with-machine"
+  ],
+  "family": "Hammer and reverse curl"
+ },
+ {
+  "slug": "bird-dog",
+  "name": "Bird dog",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "lower back",
+   "glutes"
+  ],
+  "secondary": [
+   "abdominals",
+   "shoulders"
+  ],
+  "equipment": "",
+  "what": "Strengthens the lower back, buttocks and belly while you keep your balance.",
+  "steps": [
+   "Start on your hands and knees, back flat.",
+   "Stretch one arm forward and the opposite leg back until both are level with your body.",
+   "Hold for a moment without letting your hips tilt.",
+   "Come back and switch sides."
+  ],
+  "tips": [
+   "Move slowly. A flat back matters more than a high leg."
+  ],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "alternating",
+  "pattern": "core",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    8,
+    12
+   ],
+   "rest": 45
+  },
+  "hidden": false,
+  "family": "Dead bug and bird dog",
+  "alternatives": [
+   "dead-bug"
   ]
  },
  {
@@ -2664,12 +2839,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "hip-extension-with-bands",
-   "one-legged-cable-kickback",
-   "glute-kickback"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "body-row",
@@ -2714,13 +2886,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bent-over-two-dumbbell-row",
-   "high-row",
-   "inverted-row",
-   "bent-over-barbell-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "bodyweight-squat",
@@ -2763,11 +2931,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells",
-   "squats-with-exercise-bands"
-  ]
+   "squats-using-dumbbells",
+   "barbell-squat",
+   "goblet-squat",
+   "smith-machine-squats"
+  ],
+  "family": "Squat"
  },
  {
   "slug": "bosu-ball-push-up",
@@ -2813,13 +2982,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bench-press-dumbbell",
-   "decline-chest-press",
-   "push-ups",
-   "bench-press"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "brachialis-smr",
@@ -2853,11 +3018,12 @@
    "rest": 0
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "bridging",
-  "name": "Bridging",
+  "name": "Glute bridge",
   "kind": "strength",
   "type": "isolation",
   "primary": [
@@ -2891,10 +3057,61 @@
   },
   "hidden": false,
   "alternatives": [
-   "reverse-hyperextension",
+   "single-leg-glute-bridge",
    "barbell-hip-thrust",
    "dumbbell-dead-lifts",
    "pull-through"
+  ],
+  "family": "Hip thrust and bridge"
+ },
+ {
+  "slug": "bulgarian-split-squat",
+  "name": "Bulgarian split squat",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "adductors"
+  ],
+  "equipment": "",
+  "what": "Strengthens the thigh and the buttock of one leg at a time, with your own weight.",
+  "steps": [
+   "Stand a big step in front of a bench or a chair and put the top of one foot on it behind you.",
+   "Bend the front knee and lower your body straight down.",
+   "Go down until the front thigh is about level with the floor.",
+   "Push yourself up through the heel of the front foot. Do all repetitions, then switch legs."
+  ],
+  "tips": [
+   "Most of your weight is on the front leg. Hold on to something if you wobble."
+  ],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "each",
+  "pattern": "lunge",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Single-leg squat",
+  "alternatives": [
+   "single-leg-squat",
+   "dumbbell-step-ups",
+   "one-leg-squat-with-barbell",
+   "split-squat-with-dumbbells"
   ]
  },
  {
@@ -2934,7 +3151,8 @@
    "rest": 120
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "butterfly-stretch",
@@ -2970,6 +3188,7 @@
    "rest": 0
   },
   "hidden": false,
+  "family": "",
   "alternatives": [
    "the-straddle"
   ]
@@ -3015,11 +3234,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "barbell-front-raise-pullover",
-   "crossover-bands",
-   "decline-dumbbell-flys",
-   "bent-arm-pullover"
-  ]
+   "dumbbell-flys",
+   "machine-chest-fly",
+   "incline-dumbbell-flys",
+   "straight-arm-dumbbell-pullover"
+  ],
+  "family": "Chest fly"
  },
  {
   "slug": "cable-crunch",
@@ -3061,11 +3281,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "dead-bug",
    "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+   "weighted-crunch",
+   "air-bike",
+   "crunches"
+  ],
+  "family": "Crunch"
  },
  {
   "slug": "cable-external-rotation",
@@ -3104,8 +3325,59 @@
    "rest": 60
   },
   "hidden": false,
+  "family": "Shoulder rotation",
   "alternatives": [
    "external-rotation-with-band"
+  ]
+ },
+ {
+  "slug": "cable-lateral-raise",
+  "name": "Cable lateral raise",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "traps"
+  ],
+  "equipment": "Cable machine",
+  "what": "Strengthens the side of the shoulder with an even pull from start to end.",
+  "steps": [
+   "Set the pulley at the bottom and stand sideways to it.",
+   "Take the handle with the hand further away, arm in front of your body.",
+   "Raise your arm to the side up to shoulder height, elbow slightly bent.",
+   "Lower slowly. Do all repetitions, then switch sides."
+  ],
+  "tips": [
+   "Stand still. If you have to swing, take less weight."
+  ],
+  "gear": [
+   "Cable machine"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "each",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 75
+  },
+  "hidden": false,
+  "family": "Lateral raise",
+  "alternatives": [
+   "side-lateral-raise",
+   "reverse-machine-fly",
+   "upright-barbell-rows",
+   "cable-external-rotation"
   ]
  },
  {
@@ -3149,13 +3421,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "prone-t-raise",
-   "shoulder-shrugs",
-   "barbell-shrugs",
-   "smith-machine-shoulder-shrugs"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "calf-raises-with-band",
@@ -3196,11 +3464,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "donkey-calf-raises",
-   "seated-calf-raise-using-machine",
-   "smith-machine-reverse-calf-raises",
-   "rocking-standing-calf-raise-with-barbell"
-  ]
+   "single-leg-calf-raise",
+   "standing-calf-raises",
+   "calves-press-on-leg-machine",
+   "standing-barbell-calf-raise"
+  ],
+  "family": "Calf raise"
  },
  {
   "slug": "calf-stretch-elbows-against-wall",
@@ -3233,7 +3502,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "calf-stretch-hands-against-wall",
@@ -3268,7 +3538,8 @@
   "hidden": false,
   "alternatives": [
    "standing-soleus-and-achilles-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "calves-press-on-leg-machine",
@@ -3279,8 +3550,9 @@
    "calves"
   ],
   "secondary": [],
-  "equipment": "Calf raise machine",
+  "equipment": "Leg press machine",
   "gear": [
+   "Leg press machine",
    "Calf raise machine"
   ],
   "what": "This exercise uses a Leg Press Machine to work your calves.",
@@ -3310,11 +3582,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "donkey-calf-raises",
-   "smith-machine-reverse-calf-raises",
+   "standing-calf-raises",
+   "standing-barbell-calf-raise",
    "calf-raises-with-band",
-   "rocking-standing-calf-raise-with-barbell"
-  ]
+   "single-leg-calf-raise"
+  ],
+  "family": "Calf raise"
  },
  {
   "slug": "calves-smr",
@@ -3349,11 +3622,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "ankle-circles",
    "anterior-tibialis-smr",
    "foot-smr",
-   "knee-circles"
-  ]
+   "peroneals-smr",
+   "ankle-circles"
+  ],
+  "family": ""
  },
  {
   "slug": "cat-stretch",
@@ -3393,9 +3667,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "lower-back-smr",
-   "crossover-reverse-lunge"
-  ]
+   "crossover-reverse-lunge",
+   "lower-back-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "chair-leg-extended-stretch",
@@ -3431,7 +3706,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "chair-lower-back-stretch",
@@ -3466,7 +3742,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "chair-upper-body-stretch",
@@ -3501,7 +3778,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "chest-and-front-of-shoulder-stretch",
@@ -3536,7 +3814,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "chest-dips",
@@ -3582,11 +3861,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bench-press-dumbbell",
-   "decline-chest-press",
+   "decline-barbell-bench-press",
    "push-ups",
-   "bench-press"
-  ]
+   "incline-push-up",
+   "bench-press-dumbbell"
+  ],
+  "family": "Decline chest press and dip"
  },
  {
   "slug": "chest-stretch-on-stability-ball",
@@ -3621,7 +3901,61 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
+ },
+ {
+  "slug": "chest-supported-dumbbell-row",
+  "name": "Chest-supported dumbbell row",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "middle back",
+   "lats"
+  ],
+  "secondary": [
+   "shoulders",
+   "biceps",
+   "traps"
+  ],
+  "equipment": "Dumbbells",
+  "what": "Strengthens the back while a sloped bench carries your chest, so the lower back can rest and nothing swings.",
+  "steps": [
+   "Set a bench to a slope of about 30 to 45 degrees and lie on it face down, feet on the floor.",
+   "Let a dumbbell hang from each hand with straight arms.",
+   "Pull your elbows back until the dumbbells are next to your ribs.",
+   "Lower slowly until your arms are straight."
+  ],
+  "tips": [
+   "Your chest stays on the bench. If it lifts, take less weight."
+  ],
+  "gear": [
+   "Dumbbells"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "pull_horizontal",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Row",
+  "alternatives": [
+   "high-row",
+   "bent-over-barbell-row",
+   "machine-row",
+   "t-bar-rows"
+  ]
  },
  {
   "slug": "child-s-pose",
@@ -3660,7 +3994,8 @@
   "alternatives": [
    "dancer-s-stretch",
    "hug-knees-to-chest"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "chin-to-chest-stretch",
@@ -3696,7 +4031,8 @@
   "hidden": false,
   "alternatives": [
    "side-neck-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "chin-up",
@@ -3742,11 +4078,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "close-grip-front-lat-pulldown",
-   "wide-grip-lat-pulldown",
-   "underhand-pull-down",
-   "v-bar-pull-down"
-  ]
+   "assisted-pull-up",
+   "narrow-parallel-grip-chin-ups",
+   "pull-ups",
+   "close-grip-front-lat-pulldown"
+  ],
+  "family": "Pulldown and pull-up"
  },
  {
   "slug": "close-grip-barbell-bench-press",
@@ -3793,10 +4130,10 @@
   "hidden": false,
   "alternatives": [
    "tricep-dips",
-   "bench-dips",
-   "smith-machine-close-grip-bench-press",
-   "tricep-dips-using-body-weight"
-  ]
+   "close-triceps-pushup",
+   "bench-dips"
+  ],
+  "family": "Triceps press and dip"
  },
  {
   "slug": "close-grip-ez-bar-curl-with-barbell",
@@ -3838,13 +4175,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "close-grip-front-lat-pulldown",
@@ -3890,11 +4223,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "chin-up",
    "wide-grip-lat-pulldown",
    "underhand-pull-down",
-   "v-bar-pull-down"
-  ]
+   "chin-up",
+   "assisted-pull-up"
+  ],
+  "family": "Pulldown and pull-up"
  },
  {
   "slug": "close-grip-standing-biceps-curls-with-barbell",
@@ -3936,13 +4270,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "close-triceps-pushup",
@@ -3983,11 +4313,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "banded-triceps-pushdown",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+   "bench-dips",
+   "tricep-dips",
+   "close-grip-barbell-bench-press",
+   "banded-triceps-pushdown"
+  ],
+  "family": "Triceps press and dip"
  },
  {
   "slug": "cobra-stretch",
@@ -4025,6 +4356,7 @@
    "rest": 0
   },
   "hidden": false,
+  "family": "",
   "alternatives": [
    "overhead-stretch"
   ]
@@ -4074,8 +4406,9 @@
    "biceps-curl-with-machine",
    "preacher-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+   "standing-biceps-curl-with-cable"
+  ],
+  "family": "Biceps curl"
  },
  {
   "slug": "copenhagen-plank",
@@ -4113,6 +4446,7 @@
    "rest": 60
   },
   "hidden": false,
+  "family": "Hip adduction",
   "alternatives": [
    "side-plank"
   ]
@@ -4154,13 +4488,9 @@
    ],
    "rest": 60
   },
-  "hidden": false,
-  "alternatives": [
-   "pallof-press",
-   "side-bend-with-dumbbell",
-   "kettlebell-windmill",
-   "decline-oblique-crunch"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "cross-body-hammer-curl-with-dumbbell",
@@ -4200,13 +4530,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "crossover-bands",
@@ -4251,13 +4577,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "barbell-front-raise-pullover",
-   "cable-crossover",
-   "decline-dumbbell-flys",
-   "bent-arm-pullover"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "crossover-reverse-lunge",
@@ -4300,9 +4622,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "lower-back-smr",
-   "cat-stretch"
-  ]
+   "cat-stretch",
+   "lower-back-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "crunches",
@@ -4342,11 +4665,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-crunch",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+   "air-bike",
+   "decline-crunch",
+   "stability-ball-abdominal-crunch",
+   "toe-touchers"
+  ],
+  "family": "Crunch"
  },
  {
   "slug": "crunches-with-legs-on-stability-ball",
@@ -4385,13 +4709,9 @@
    ],
    "rest": 60
   },
-  "hidden": false,
-  "alternatives": [
-   "cable-crunch",
-   "dead-bug",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "dancer-s-stretch",
@@ -4431,7 +4751,8 @@
   "alternatives": [
    "child-s-pose",
    "hug-knees-to-chest"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "dead-bug",
@@ -4472,11 +4793,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-crunch",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+   "bird-dog",
+   "hanging-knee-raise",
+   "reverse-crunch",
+   "air-bike"
+  ],
+  "family": "Dead bug and bird dog"
  },
  {
   "slug": "decline-barbell-bench-press",
@@ -4523,11 +4845,12 @@
   },
   "hidden": false,
   "alternatives": [
+   "chest-dips",
    "bench-press-dumbbell",
-   "decline-chest-press",
-   "push-ups",
-   "bosu-ball-push-up"
-  ]
+   "machine-bench-press",
+   "smith-machine-bench-press"
+  ],
+  "family": "Decline chest press and dip"
  },
  {
   "slug": "decline-chest-press",
@@ -4567,13 +4890,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bench-press-dumbbell",
-   "push-ups",
-   "bench-press",
-   "bosu-ball-push-up"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "decline-close-grip-bench-to-skull-crusher",
@@ -4615,13 +4934,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "decline-crunch",
@@ -4661,11 +4976,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-crunch",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+   "air-bike",
+   "crunches",
+   "stability-ball-abdominal-crunch",
+   "toe-touchers"
+  ],
+  "family": "Crunch"
  },
  {
   "slug": "decline-dumbbell-bench-press",
@@ -4708,13 +5024,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "decline-chest-press",
-   "push-ups",
-   "bench-press",
-   "bosu-ball-push-up"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "decline-dumbbell-flys",
@@ -4756,13 +5068,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "barbell-front-raise-pullover",
-   "cable-crossover",
-   "crossover-bands",
-   "bent-arm-pullover"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "decline-ez-bar-triceps-extension-with-barbell",
@@ -4799,13 +5107,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "decline-oblique-crunch",
@@ -4846,13 +5150,9 @@
    ],
    "rest": 60
   },
-  "hidden": false,
-  "alternatives": [
-   "pallof-press",
-   "side-bend-with-dumbbell",
-   "kettlebell-windmill",
-   "cross-body-crunch"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "decline-triceps-extension-with-dumbbell",
@@ -4889,13 +5189,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "donkey-calf-raises",
@@ -4933,13 +5229,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "seated-calf-raise-using-machine",
-   "smith-machine-reverse-calf-raises",
-   "calf-raises-with-band",
-   "rocking-standing-calf-raise-with-barbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "doorway-chest-stretch",
@@ -4977,6 +5269,7 @@
    "rest": 0
   },
   "hidden": false,
+  "family": "",
   "alternatives": [
    "standing-biceps-stretch"
   ]
@@ -5019,6 +5312,7 @@
    "rest": 0
   },
   "hidden": false,
+  "family": "",
   "alternatives": [
    "hamstring-stretch",
    "leg-up-hamstring-stretch",
@@ -5066,13 +5360,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "dumbbell-bent-arm-pullover",
@@ -5116,17 +5406,13 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "barbell-front-raise-pullover",
-   "cable-crossover",
-   "crossover-bands",
-   "bent-arm-pullover"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "dumbbell-dead-lifts",
-  "name": "Dumbbell dead lifts",
+  "name": "Dumbbell deadlift",
   "kind": "strength",
   "type": "isolation",
   "primary": [
@@ -5175,11 +5461,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bridging",
-   "reverse-hyperextension",
-   "barbell-hip-thrust",
+   "barbell-dead-lifts",
+   "trap-bar-deadlift",
+   "sumo-deadlift",
    "pull-through"
-  ]
+  ],
+  "family": "Deadlift"
  },
  {
   "slug": "dumbbell-flys",
@@ -5226,11 +5513,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "barbell-front-raise-pullover",
    "cable-crossover",
-   "crossover-bands",
-   "bent-arm-pullover"
-  ]
+   "machine-chest-fly",
+   "incline-dumbbell-flys",
+   "straight-arm-dumbbell-pullover"
+  ],
+  "family": "Chest fly"
  },
  {
   "slug": "dumbbell-incline-bench-press",
@@ -5276,11 +5564,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "decline-chest-press",
-   "push-ups",
-   "bench-press",
-   "bosu-ball-push-up"
-  ]
+   "smith-machine-incline-bench-press",
+   "incline-bench-press",
+   "machine-bench-press",
+   "bench-press-dumbbell"
+  ],
+  "family": "Incline chest press"
  },
  {
   "slug": "dumbbell-lunges",
@@ -5331,10 +5620,11 @@
   "hidden": false,
   "alternatives": [
    "barbell-lunges",
-   "dumbbell-step-ups",
-   "split-squat-with-dumbbells",
-   "rear-lunges-with-dumbbell"
-  ]
+   "rear-lunges-with-dumbbell",
+   "walking-lunges",
+   "lateral-lunge"
+  ],
+  "family": "Lunge"
  },
  {
   "slug": "dumbbell-shoulder-press",
@@ -5380,9 +5670,10 @@
   "alternatives": [
    "machine-shoulder-press",
    "seated-military-press",
-   "incline-shoulder-press-dumbbell",
-   "one-arm-dumbbell-shoulder-press"
-  ]
+   "arnold-press",
+   "standing-military-press"
+  ],
+  "family": "Shoulder press"
  },
  {
   "slug": "dumbbell-step-ups",
@@ -5428,11 +5719,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "barbell-lunges",
-   "dumbbell-lunges",
+   "one-leg-squat-with-barbell",
    "split-squat-with-dumbbells",
-   "rear-lunges-with-dumbbell"
-  ]
+   "single-leg-squat",
+   "bulgarian-split-squat"
+  ],
+  "family": "Single-leg squat"
  },
  {
   "slug": "dumbbell-upright-rows",
@@ -5480,13 +5772,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "band-pull-apart",
-   "bent-over-lateral-cable-raises",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "dynamic-back-stretch",
@@ -5523,7 +5811,8 @@
   "hidden": false,
   "alternatives": [
    "latissimus-dorsi-smr"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "dynamic-chest-stretch",
@@ -5562,7 +5851,8 @@
   "hidden": false,
   "alternatives": [
    "elbows-back"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "elbow-circles",
@@ -5604,7 +5894,8 @@
    "arm-circles",
    "shoulder-circles",
    "shoulder-raise"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "elbows-back",
@@ -5644,7 +5935,8 @@
   "hidden": false,
   "alternatives": [
    "dynamic-chest-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "exercise-ball-pull-in",
@@ -5681,13 +5973,9 @@
    ],
    "rest": 60
   },
-  "hidden": false,
-  "alternatives": [
-   "cable-crunch",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "external-rotation-with-band",
@@ -5728,11 +6016,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bent-over-lateral-cable-raises",
-   "front-dumbbell-raise",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+   "cable-external-rotation",
+   "internal-cable-rotation",
+   "band-pull-apart",
+   "front-dumbbell-raise"
+  ],
+  "family": "Shoulder rotation"
  },
  {
   "slug": "ez-bar-curl-with-barbell",
@@ -5778,8 +6067,9 @@
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
    "preacher-curl-with-machine",
-   "hammer-curls-with-rope-and-cable"
-  ]
+   "standing-biceps-curl-with-cable"
+  ],
+  "family": "Biceps curl"
  },
  {
   "slug": "face-pull",
@@ -5818,10 +6108,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "rear-deltoid-row-dumbbell",
-   "smith-machine-rear-deltoid-row",
-   "rear-deltoid-row-barbell"
-  ]
+   "reverse-flyes",
+   "reverse-machine-fly",
+   "band-pull-apart",
+   "prone-t-raise"
+  ],
+  "family": "Rear delt"
  },
  {
   "slug": "farmer-s-walk",
@@ -5866,7 +6158,8 @@
    "rest": 90
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [],
+  "family": "Carry"
  },
  {
   "slug": "flat-bench-cable-flys",
@@ -5910,13 +6203,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "barbell-front-raise-pullover",
-   "crossover-bands",
-   "decline-dumbbell-flys",
-   "bent-arm-pullover"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "flat-bench-leg-raises",
@@ -5959,11 +6248,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-crunch",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+   "hanging-knee-raise",
+   "reverse-crunch",
+   "scissor-kick",
+   "hanging-leg-raise"
+  ],
+  "family": "Leg raise"
  },
  {
   "slug": "flexor-incline-curls-with-dumbbell",
@@ -6001,13 +6291,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "flutter-kicks",
@@ -6048,8 +6334,9 @@
    ],
    "rest": 60
   },
-  "hidden": false,
-  "alternatives": []
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "foot-smr",
@@ -6083,10 +6370,11 @@
   "hidden": false,
   "alternatives": [
    "calves-smr",
-   "ankle-circles",
    "anterior-tibialis-smr",
-   "knee-circles"
-  ]
+   "peroneals-smr",
+   "ankle-circles"
+  ],
+  "family": ""
  },
  {
   "slug": "forward-lunge-with-biceps-curl-using-dumbbell",
@@ -6135,7 +6423,8 @@
    "rest": 120
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "frog-hops",
@@ -6175,10 +6464,11 @@
   },
   "hidden": false,
   "alternatives": [
-   "quadriceps-smr",
    "iron-crosses-stretch",
-   "sit-squats"
-  ]
+   "sit-squats",
+   "quadriceps-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "front-cable-raises",
@@ -6224,13 +6514,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "band-pull-apart",
-   "front-dumbbell-raise",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "front-dumbbell-raise",
@@ -6270,11 +6556,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "band-pull-apart",
-   "bent-over-lateral-cable-raises",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+   "cable-external-rotation",
+   "reverse-machine-fly",
+   "upright-barbell-rows",
+   "reverse-flyes"
+  ],
+  "family": "Front raise"
  },
  {
   "slug": "front-leg-raises",
@@ -6310,11 +6597,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "hamstring-smr",
    "inchworm",
    "standing-toe-touches",
-   "world-s-greatest-stretch"
-  ]
+   "world-s-greatest-stretch",
+   "hamstring-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "front-squat-to-bench-with-barbells",
@@ -6362,13 +6650,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "front-squat-with-barbell",
@@ -6416,11 +6700,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+   "squats-using-dumbbells",
+   "goblet-squat",
+   "smith-machine-squats",
+   "barbell-squat"
+  ],
+  "family": "Squat"
  },
  {
   "slug": "glute-kickback",
@@ -6460,10 +6745,9 @@
   },
   "hidden": false,
   "alternatives": [
-   "hip-extension-with-bands",
-   "one-legged-cable-kickback",
-   "body-leg-lifts"
-  ]
+   "one-legged-cable-kickback"
+  ],
+  "family": "Glute kickback"
  },
  {
   "slug": "goblet-squat",
@@ -6508,11 +6792,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+   "squats-using-dumbbells",
+   "barbell-squat",
+   "smith-machine-squats",
+   "pile-squat-with-dumbbell"
+  ],
+  "family": "Squat"
  },
  {
   "slug": "groin-and-back-stretch",
@@ -6545,7 +6830,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "groiners",
@@ -6584,7 +6870,8 @@
   "alternatives": [
    "adductor",
    "side-leg-raises"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "hack-squat-machine",
@@ -6632,11 +6919,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bodyweight-squat",
    "leg-press",
-   "squat-to-bench-with-dumbbells",
-   "squats-with-exercise-bands"
-  ]
+   "squats-using-dumbbells",
+   "barbell-squat",
+   "goblet-squat"
+  ],
+  "family": "Leg press"
  },
  {
   "slug": "hack-squat-with-barbell",
@@ -6681,13 +6969,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "hammer-curls-with-rope-and-cable",
@@ -6726,11 +7010,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "biceps-curl-with-dumbbell",
+   "biceps-curl-reverse-with-dumbbells",
+   "biceps-hammer-curl-with-dumbbell",
    "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell"
-  ]
+   "preacher-curl-with-machine"
+  ],
+  "family": "Hammer and reverse curl"
  },
  {
   "slug": "hammer-grip-incline-bench-press",
@@ -6774,13 +7059,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "decline-chest-press",
-   "push-ups",
-   "bench-press",
-   "bosu-ball-push-up"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "hamstring-smr",
@@ -6820,7 +7101,8 @@
    "inchworm",
    "standing-toe-touches",
    "world-s-greatest-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "hamstring-stretch",
@@ -6858,7 +7140,8 @@
    "leg-up-hamstring-stretch",
    "seated-floor-hamstring-stretch",
    "standing-gastrocnemius-calf-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "hamstring-walkout",
@@ -6898,10 +7181,60 @@
    "rest": 90
   },
   "hidden": false,
+  "family": "Leg curl",
   "alternatives": [
    "single-leg-glute-bridge",
    "natural-glute-ham-raise",
    "seated-leg-curl"
+  ]
+ },
+ {
+  "slug": "hanging-knee-raise",
+  "name": "Hanging knee raise",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [
+   "forearms"
+  ],
+  "equipment": "Pull-up bar",
+  "what": "Strengthens the belly, the easier step before the hanging leg raise.",
+  "steps": [
+   "Hang from a bar with straight arms.",
+   "Pull your knees up towards your chest without swinging.",
+   "Lower your legs slowly."
+  ],
+  "tips": [
+   "Round your lower back a little at the top, so the belly does the work and not only the hips."
+  ],
+  "gear": [
+   "Pull-up bar"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "core",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 60
+  },
+  "hidden": false,
+  "family": "Leg raise",
+  "alternatives": [
+   "reverse-crunch",
+   "flat-bench-leg-raises",
+   "scissor-kick",
+   "hanging-leg-raise"
   ]
  },
  {
@@ -6942,11 +7275,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-crunch",
-   "dead-bug",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell"
-  ]
+   "reverse-crunch",
+   "flat-bench-leg-raises",
+   "hanging-knee-raise",
+   "scissor-kick"
+  ],
+  "family": "Leg raise"
  },
  {
   "slug": "heel-to-toe-walk",
@@ -6984,6 +7318,7 @@
    "rest": 30
   },
   "hidden": false,
+  "family": "Balance",
   "alternatives": [
    "one-leg-stand"
   ]
@@ -7028,13 +7363,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "high-row",
@@ -7075,6 +7406,7 @@
    "rest": 90
   },
   "hidden": false,
+  "family": "Row",
   "alternatives": [
    "seated-cable-rows",
    "face-pull",
@@ -7120,8 +7452,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "thigh-adductor"
-  ]
+   "thigh-adductor",
+   "copenhagen-plank"
+  ],
+  "family": "Hip adduction"
  },
  {
   "slug": "hip-circles-prone",
@@ -7160,10 +7494,11 @@
   },
   "hidden": false,
   "alternatives": [
-   "iliotibial-tract-smr",
    "standing-hip-circles",
-   "windmills"
-  ]
+   "windmills",
+   "iliotibial-tract-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "hip-extension-with-bands",
@@ -7203,12 +7538,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "body-leg-lifts",
-   "one-legged-cable-kickback",
-   "glute-kickback"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "hug-a-ball",
@@ -7246,7 +7578,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "hug-knees-to-chest",
@@ -7284,7 +7617,8 @@
   "alternatives": [
    "child-s-pose",
    "dancer-s-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "hyperextensions",
@@ -7328,10 +7662,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "back-extension-stability-ball",
-   "machine-back-extension",
-   "supermans"
-  ]
+   "supermans",
+   "machine-back-extension"
+  ],
+  "family": "Back extension"
  },
  {
   "slug": "hyperextensions-back-extensions",
@@ -7374,7 +7708,8 @@
    "rest": 120
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "iliotibial-tract-smr",
@@ -7413,7 +7748,8 @@
    "hip-circles-prone",
    "standing-hip-circles",
    "windmills"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "inchworm",
@@ -7452,11 +7788,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "hamstring-smr",
    "front-leg-raises",
    "standing-toe-touches",
-   "world-s-greatest-stretch"
-  ]
+   "world-s-greatest-stretch",
+   "hamstring-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "incline-bench-press",
@@ -7505,11 +7842,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bench-press-dumbbell",
-   "decline-chest-press",
-   "push-ups",
-   "bosu-ball-push-up"
-  ]
+   "dumbbell-incline-bench-press",
+   "smith-machine-incline-bench-press",
+   "machine-bench-press",
+   "bench-press-dumbbell"
+  ],
+  "family": "Incline chest press"
  },
  {
   "slug": "incline-bench-press-with-bands",
@@ -7553,13 +7891,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bench-press-dumbbell",
-   "decline-chest-press",
-   "push-ups",
-   "bench-press"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "incline-cable-flys",
@@ -7602,13 +7936,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "barbell-front-raise-pullover",
-   "crossover-bands",
-   "decline-dumbbell-flys",
-   "bent-arm-pullover"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "incline-dumbbell-flys",
@@ -7653,11 +7983,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "barbell-front-raise-pullover",
    "cable-crossover",
-   "crossover-bands",
-   "bent-arm-pullover"
-  ]
+   "machine-chest-fly",
+   "dumbbell-flys",
+   "straight-arm-dumbbell-pullover"
+  ],
+  "family": "Chest fly"
  },
  {
   "slug": "incline-dumbbell-press",
@@ -7701,13 +8032,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "barbell-front-raise-pullover",
-   "cable-crossover",
-   "crossover-bands",
-   "bent-arm-pullover"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "incline-flys-twist",
@@ -7751,13 +8078,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "barbell-front-raise-pullover",
-   "cable-crossover",
-   "crossover-bands",
-   "bent-arm-pullover"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "incline-inner-biceps-curl-with-dumbbell-2",
@@ -7798,12 +8121,58 @@
    ],
    "rest": 75
   },
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
+ },
+ {
+  "slug": "incline-push-up",
+  "name": "Incline push-up",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "chest"
+  ],
+  "secondary": [
+   "triceps",
+   "shoulders",
+   "abdominals"
+  ],
+  "equipment": "",
+  "what": "The easier push-up: your hands are raised, so you push less of your weight.",
+  "steps": [
+   "Put your hands on a bench, a table or a stable step, a little wider than your shoulders.",
+   "Walk your feet back until your body is a straight line from head to heels.",
+   "Lower your chest to the edge.",
+   "Push yourself back up."
+  ],
+  "tips": [
+   "The lower your hands, the harder it gets."
+  ],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "push_horizontal",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
   "hidden": false,
+  "family": "Chest press",
   "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
+   "push-ups",
+   "bench-press-dumbbell",
+   "machine-bench-press",
+   "bench-press"
   ]
  },
  {
@@ -7845,13 +8214,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "incline-shoulder-press-dumbbell",
@@ -7889,13 +8254,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "machine-shoulder-press",
-   "seated-military-press",
-   "dumbbell-shoulder-press",
-   "one-arm-dumbbell-shoulder-press"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "incline-triceps-extension-with-barbell",
@@ -7933,13 +8294,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "incline-triceps-extension-with-cable",
@@ -7979,13 +8336,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "incline-triceps-extensions-with-dumbbell",
@@ -8025,13 +8378,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "intermediate-groin-stretch",
@@ -8063,7 +8412,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "intermediate-hip-flexor-and-quad-stretch",
@@ -8095,7 +8445,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "internal-cable-rotation",
@@ -8140,11 +8491,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "band-pull-apart",
+   "cable-external-rotation",
+   "external-rotation-with-band",
    "front-dumbbell-raise",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+   "reverse-machine-fly"
+  ],
+  "family": "Shoulder rotation"
  },
  {
   "slug": "inverted-row",
@@ -8189,11 +8541,12 @@
   },
   "hidden": false,
   "alternatives": [
+   "band-row",
    "bent-over-two-dumbbell-row",
    "high-row",
-   "bent-over-barbell-row",
-   "body-row"
-  ]
+   "bent-over-barbell-row"
+  ],
+  "family": "Row"
  },
  {
   "slug": "iron-cross-with-dumbbells",
@@ -8237,7 +8590,8 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "iron-crosses-stretch",
@@ -8274,10 +8628,11 @@
   },
   "hidden": false,
   "alternatives": [
-   "quadriceps-smr",
    "frog-hops",
-   "sit-squats"
-  ]
+   "sit-squats",
+   "quadriceps-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "isometric-neck-exercise-front-and-back",
@@ -8314,9 +8669,10 @@
   "hidden": false,
   "alternatives": [
    "isometric-neck-exercise-sides",
-   "static-neck-flexion-extension",
-   "static-neck-side-flexion"
-  ]
+   "lying-face-down-plate-neck-resistance",
+   "lying-face-up-plate-neck-resistance"
+  ],
+  "family": "Neck"
  },
  {
   "slug": "isometric-neck-exercise-sides",
@@ -8353,9 +8709,10 @@
   "hidden": false,
   "alternatives": [
    "isometric-neck-exercise-front-and-back",
-   "static-neck-flexion-extension",
-   "static-neck-side-flexion"
-  ]
+   "lying-face-down-plate-neck-resistance",
+   "lying-face-up-plate-neck-resistance"
+  ],
+  "family": "Neck"
  },
  {
   "slug": "it-band-and-glute-stretch",
@@ -8387,7 +8744,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "jefferson-squats-with-barbell",
@@ -8426,8 +8784,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": []
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "jm-press",
@@ -8469,13 +8828,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "tricep-dips",
-   "bench-dips",
-   "smith-machine-close-grip-bench-press",
-   "tricep-dips-using-body-weight"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "kettlebell-one-legged-deadlift",
@@ -8521,9 +8876,63 @@
   "hidden": false,
   "alternatives": [
    "stiff-legged-dumbbell-deadlift",
-   "hamstring-walkout",
    "romanian-dead-lift",
-   "single-leg-romanian-deadlift-to-overhead-press"
+   "single-leg-romanian-deadlift-to-overhead-press",
+   "barbell-good-mornings"
+  ],
+  "family": "Romanian deadlift"
+ },
+ {
+  "slug": "kettlebell-swing",
+  "name": "Kettlebell swing",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "secondary": [
+   "lower back",
+   "abdominals",
+   "shoulders"
+  ],
+  "equipment": "Kettlebell",
+  "what": "Strengthens buttocks and the back of the thighs with a quick push of the hips.",
+  "steps": [
+   "Stand with your feet a little wider than your hips, the kettlebell a step in front of you.",
+   "Push your hips back, keep your back straight and take the handle with both hands.",
+   "Swing the kettlebell back between your legs, then push your hips forward fast so that it floats up to chest height.",
+   "Let it swing back down between your legs and go straight into the next repetition."
+  ],
+  "tips": [
+   "The power comes from your hips. Your arms only hold on."
+  ],
+  "gear": [
+   "Kettlebell"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "hinge",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    12,
+    15
+   ],
+   "rest": 90
+  },
+  "hidden": false,
+  "family": "Hip swing and pull-through",
+  "alternatives": [
+   "pull-through",
+   "barbell-hip-thrust",
+   "dumbbell-dead-lifts",
+   "barbell-dead-lifts"
   ]
  },
  {
@@ -8566,13 +8975,9 @@
    ],
    "rest": 60
   },
-  "hidden": false,
-  "alternatives": [
-   "pallof-press",
-   "cross-body-crunch",
-   "side-bend-with-dumbbell",
-   "decline-oblique-crunch"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "knee-across-the-body",
@@ -8611,7 +9016,8 @@
    "ankle-on-the-knee",
    "one-knee-to-chest",
    "pigeon-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "knee-circles",
@@ -8650,11 +9056,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "calves-smr",
    "ankle-circles",
+   "calves-smr",
    "anterior-tibialis-smr",
    "foot-smr"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "kneeling-forearm-stretch",
@@ -8686,7 +9093,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "kneeling-hip-flexor",
@@ -8722,7 +9130,8 @@
    "on-your-side-quad-stretch",
    "standing-hip-flexors",
    "standing-quad-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "kneeling-triceps-extension-with-cable",
@@ -8762,13 +9171,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "kneeling-triceps-extension-with-cable-2",
@@ -8808,7 +9213,8 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lateral-dumbbell-raises",
@@ -8852,12 +9258,58 @@
    ],
    "rest": 75
   },
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
+ },
+ {
+  "slug": "lateral-lunge",
+  "name": "Lateral lunge",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes",
+   "adductors"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "",
+  "what": "Strengthens thighs, buttocks and the inner thighs with a step to the side.",
+  "steps": [
+   "Stand tall with your feet together.",
+   "Take a big step to the side, push your hips back and bend that knee. The other leg stays straight.",
+   "Keep both feet flat on the floor and your chest up.",
+   "Push off and come back to the middle, then go to the other side."
+  ],
+  "tips": [
+   "Start with a small step and go deeper as your inner thighs allow it."
+  ],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "alternating",
+  "pattern": "lunge",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
   "hidden": false,
+  "family": "Lunge",
   "alternatives": [
-   "band-pull-apart",
-   "bent-over-lateral-cable-raises",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
+   "lunges",
+   "dumbbell-lunges",
+   "barbell-lunges",
+   "rear-lunges-with-dumbbell"
   ]
  },
  {
@@ -8907,7 +9359,8 @@
    "rest": 120
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "latissimus-dorsi-smr",
@@ -8943,7 +9396,8 @@
   "hidden": false,
   "alternatives": [
    "dynamic-back-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "leg-extensions",
@@ -8983,9 +9437,8 @@
    "rest": 75
   },
   "hidden": false,
-  "alternatives": [
-   "one-arm-snatch-with-barbell"
-  ]
+  "alternatives": [],
+  "family": "Leg extension"
  },
  {
   "slug": "leg-press",
@@ -9031,11 +9484,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bodyweight-squat",
    "hack-squat-machine",
-   "squat-to-bench-with-dumbbells",
-   "squats-with-exercise-bands"
-  ]
+   "squats-using-dumbbells",
+   "barbell-squat",
+   "goblet-squat"
+  ],
+  "family": "Leg press"
  },
  {
   "slug": "leg-up-hamstring-stretch",
@@ -9073,7 +9527,8 @@
    "hamstring-stretch",
    "seated-floor-hamstring-stretch",
    "standing-gastrocnemius-calf-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "looking-at-ceiling",
@@ -9105,7 +9560,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "low-triceps-extension-with-cable",
@@ -9144,13 +9600,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lower-back-curl",
@@ -9185,7 +9637,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lower-back-smr",
@@ -9222,6 +9675,58 @@
   "alternatives": [
    "cat-stretch",
    "crossover-reverse-lunge"
+  ],
+  "family": ""
+ },
+ {
+  "slug": "lunges",
+  "name": "Lunges",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "adductors",
+   "calves"
+  ],
+  "equipment": "",
+  "what": "Strengthens thighs and buttocks one leg at a time, without any equipment.",
+  "steps": [
+   "Stand tall with your feet hip width apart.",
+   "Take a big step forward and lower your body until both knees are bent to about 90 degrees.",
+   "Push off with the front foot and come back to standing.",
+   "Repeat with the other leg."
+  ],
+  "tips": [
+   "Keep your upper body tall and the front knee in line with your toes."
+  ],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "alternating",
+  "pattern": "lunge",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Lunge",
+  "alternatives": [
+   "lateral-lunge",
+   "dumbbell-lunges",
+   "barbell-lunges",
+   "rear-lunges-with-dumbbell"
   ]
  },
  {
@@ -9255,7 +9760,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-bicep-cable-curl",
@@ -9296,13 +9802,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-close-grip-biceps-curls-with-cable",
@@ -9341,13 +9843,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-close-grip-triceps-extension-behind-the-head-with-barbell",
@@ -9386,13 +9884,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-close-grip-triceps-press-to-chin-with-barbell",
@@ -9431,13 +9925,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-crossover",
@@ -9471,7 +9961,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-face-down-plate-neck-resistance",
@@ -9511,9 +10002,11 @@
   },
   "hidden": false,
   "alternatives": [
-   "seated-head-harness-neck-resistance",
-   "lying-face-up-plate-neck-resistance"
-  ]
+   "lying-face-up-plate-neck-resistance",
+   "isometric-neck-exercise-front-and-back",
+   "isometric-neck-exercise-sides"
+  ],
+  "family": "Neck"
  },
  {
   "slug": "lying-face-up-plate-neck-resistance",
@@ -9553,9 +10046,11 @@
   },
   "hidden": false,
   "alternatives": [
-   "seated-head-harness-neck-resistance",
-   "lying-face-down-plate-neck-resistance"
-  ]
+   "lying-face-down-plate-neck-resistance",
+   "isometric-neck-exercise-front-and-back",
+   "isometric-neck-exercise-sides"
+  ],
+  "family": "Neck"
  },
  {
   "slug": "lying-glute",
@@ -9591,7 +10086,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-hamstring",
@@ -9626,7 +10122,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-high-bench-biceps-curl-with-barbell",
@@ -9665,13 +10162,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-incline-curl-with-barbell",
@@ -9712,13 +10205,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-leg-curl-machine",
@@ -9759,8 +10248,11 @@
   "hidden": false,
   "alternatives": [
    "seated-leg-curl",
-   "standing-leg-curls"
-  ]
+   "standing-leg-curls",
+   "hamstring-walkout",
+   "natural-glute-ham-raise"
+  ],
+  "family": "Leg curl"
  },
  {
   "slug": "lying-leg-curls",
@@ -9799,7 +10291,8 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-one-arm-rear-lateral-raise",
@@ -9842,13 +10335,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "band-pull-apart",
-   "bent-over-lateral-cable-raises",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-prone-quadriceps",
@@ -9882,7 +10371,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-rear-lateral-raise",
@@ -9923,13 +10413,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "band-pull-apart",
-   "bent-over-lateral-cable-raises",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-squat",
@@ -9972,13 +10458,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "squat-to-bench-with-dumbbells",
-   "squats-with-exercise-bands"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-supine-biceps-curl-with-dumbbell",
@@ -10019,13 +10501,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-triceps-extension-across-face-with-dumbbell",
@@ -10066,13 +10544,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-triceps-extension-with-cable",
@@ -10113,13 +10587,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "lying-triceps-extension-with-dumbbells",
@@ -10160,15 +10630,16 @@
   },
   "hidden": false,
   "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
+   "lying-triceps-press-with-barbell",
+   "overhead-triceps-extension-with-cable",
+   "seated-triceps-press-with-dumbbell",
    "triceps-extensions-using-machine"
-  ]
+  ],
+  "family": "Triceps extension"
  },
  {
   "slug": "lying-triceps-press-with-barbell",
-  "name": "Lying triceps press with barbell",
+  "name": "Skull crusher with barbell",
   "kind": "strength",
   "type": "isolation",
   "primary": [
@@ -10208,11 +10679,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
+   "lying-triceps-extension-with-dumbbells",
+   "overhead-triceps-extension-with-cable",
+   "seated-triceps-press-with-dumbbell",
    "triceps-extensions-using-machine"
-  ]
+  ],
+  "family": "Triceps extension"
  },
  {
   "slug": "lying-two-arm-triceps-extension-with-dumbbell",
@@ -10250,13 +10722,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "machine-ab-crunch",
@@ -10297,11 +10765,12 @@
    "rest": 60
   },
   "hidden": false,
+  "family": "Crunch",
   "alternatives": [
    "cable-crunch",
-   "dead-bug",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
+   "weighted-crunch",
+   "air-bike",
+   "crunches"
   ]
  },
  {
@@ -10346,8 +10815,8 @@
    "rest": 120
   },
   "hidden": false,
+  "family": "Back extension",
   "alternatives": [
-   "back-extension-stability-ball",
    "hyperextensions",
    "supermans"
   ]
@@ -10395,9 +10864,112 @@
   "hidden": false,
   "alternatives": [
    "bench-press-dumbbell",
-   "push-ups",
    "bench-press",
-   "bosu-ball-push-up"
+   "smith-machine-bench-press",
+   "push-ups"
+  ],
+  "family": "Chest press"
+ },
+ {
+  "slug": "machine-chest-fly",
+  "name": "Machine chest fly",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "equipment": "Chest fly machine",
+  "what": "Strengthens the chest on a guided path, without the arms getting tired first.",
+  "steps": [
+   "Set the seat so that the handles are at chest height.",
+   "Sit with your back on the pad and take the handles, elbows slightly bent.",
+   "Bring the handles together in front of your chest.",
+   "Go back slowly until you feel a light stretch in your chest."
+  ],
+  "tips": [
+   "Keep your shoulders down and the bend in your elbows the same."
+  ],
+  "gear": [
+   "Chest fly machine"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 75
+  },
+  "hidden": false,
+  "family": "Chest fly",
+  "alternatives": [
+   "cable-crossover",
+   "dumbbell-flys",
+   "incline-dumbbell-flys",
+   "straight-arm-dumbbell-pullover"
+  ]
+ },
+ {
+  "slug": "machine-row",
+  "name": "Machine row",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "middle back",
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "shoulders"
+  ],
+  "equipment": "Row machine",
+  "what": "Strengthens the back with your chest on a pad, so the lower back can rest.",
+  "steps": [
+   "Set the seat so that the handles are at chest height and your chest rests on the pad.",
+   "Take the handles with straight arms.",
+   "Pull your elbows back until the handles are next to your body.",
+   "Return slowly until your arms are straight."
+  ],
+  "tips": [
+   "Your chest stays on the pad."
+  ],
+  "gear": [
+   "Row machine"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "pull_horizontal",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Row",
+  "alternatives": [
+   "bent-over-two-dumbbell-row",
+   "high-row",
+   "bent-over-barbell-row",
+   "t-bar-rows"
   ]
  },
  {
@@ -10442,11 +11014,12 @@
    "rest": 120
   },
   "hidden": false,
+  "family": "Shoulder press",
   "alternatives": [
    "dumbbell-shoulder-press",
    "seated-military-press",
-   "incline-shoulder-press-dumbbell",
-   "one-arm-dumbbell-shoulder-press"
+   "arnold-press",
+   "standing-military-press"
   ]
  },
  {
@@ -10490,7 +11063,8 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "middle-back-stretch",
@@ -10526,7 +11100,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "monster-walk",
@@ -10565,11 +11140,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "thigh-abductor",
    "banded-lateral-walk",
    "banded-standing-hip-abduction",
-   "banded-squat-side-tap"
-  ]
+   "banded-squat-side-tap",
+   "thigh-abductor"
+  ],
+  "family": "Hip abduction"
  },
  {
   "slug": "mountain-climbers",
@@ -10608,11 +11184,15 @@
    "rest": 60
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [
+   "ab-roller",
+   "plank"
+  ],
+  "family": "Plank"
  },
  {
   "slug": "narrow-parallel-grip-chin-ups",
-  "name": "Narrow parallel grip chin-ups",
+  "name": "Neutral-grip pull-up",
   "kind": "strength",
   "type": "isolation",
   "primary": [
@@ -10656,11 +11236,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "close-grip-front-lat-pulldown",
-   "wide-grip-lat-pulldown",
+   "assisted-pull-up",
    "chin-up",
-   "underhand-pull-down"
-  ]
+   "pull-ups",
+   "close-grip-front-lat-pulldown"
+  ],
+  "family": "Pulldown and pull-up"
  },
  {
   "slug": "narrow-stance-hack-squats",
@@ -10706,13 +11287,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "leg-press",
-   "squat-to-bench-with-dumbbells",
-   "squats-with-exercise-bands"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "narrow-stance-leg-press",
@@ -10755,13 +11332,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "squat-to-bench-with-dumbbells",
-   "squats-with-exercise-bands"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "narrow-stance-squat-with-barbell",
@@ -10808,17 +11381,13 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "natural-glute-ham-raise",
-  "name": "Natural glute ham raise",
+  "name": "Nordic hamstring curl",
   "kind": "strength",
   "type": "compound",
   "primary": [
@@ -10856,11 +11425,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "stiff-legged-dumbbell-deadlift",
-   "romanian-dead-lift",
-   "single-leg-romanian-deadlift-to-overhead-press",
-   "smith-machine-good-mornings"
-  ]
+   "hamstring-walkout",
+   "lying-leg-curl-machine",
+   "seated-leg-curl",
+   "standing-leg-curls"
+  ],
+  "family": "Leg curl"
  },
  {
   "slug": "neck-smr",
@@ -10892,7 +11462,8 @@
    "rest": 0
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "old-school-reverse-extensions",
@@ -10930,13 +11501,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "on-your-back-quad-stretch",
@@ -10970,7 +11537,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "on-your-side-quad-stretch",
@@ -11006,7 +11574,8 @@
    "kneeling-hip-flexor",
    "standing-hip-flexors",
    "standing-quad-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "one-arm-against-wall",
@@ -11041,7 +11610,8 @@
   "alternatives": [
    "child-s-pose",
    "standing-lateral-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "one-arm-barbell-floor-press",
@@ -11082,13 +11652,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bench-press-dumbbell",
-   "decline-chest-press",
-   "push-ups",
-   "bosu-ball-push-up"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-arm-bench-press",
@@ -11135,13 +11701,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "decline-chest-press",
-   "push-ups",
-   "bench-press",
-   "bosu-ball-push-up"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-arm-bicep-concentration-on-stability-ball-with-dumbbell",
@@ -11184,7 +11746,8 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-arm-biceps-curl-with-olympic-bar-or-barbell",
@@ -11226,13 +11789,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-arm-dumbbell-row",
@@ -11282,10 +11841,11 @@
   "hidden": false,
   "alternatives": [
    "high-row",
-   "inverted-row",
    "bent-over-barbell-row",
-   "body-row"
-  ]
+   "machine-row",
+   "t-bar-rows"
+  ],
+  "family": "Row"
  },
  {
   "slug": "one-arm-dumbbell-shoulder-press",
@@ -11327,13 +11887,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "machine-shoulder-press",
-   "seated-military-press",
-   "dumbbell-shoulder-press",
-   "incline-shoulder-press-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-arm-flat-bench-flys",
@@ -11372,13 +11928,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "barbell-front-raise-pullover",
-   "cable-crossover",
-   "crossover-bands",
-   "bent-arm-pullover"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-arm-low-pulley-triceps-extension-with-cable",
@@ -11418,13 +11970,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-arm-preacher-curl-with-dumbbell",
@@ -11468,13 +12016,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-arm-side-deadlift-with-barbell",
@@ -11519,10 +12063,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "trap-bar-deadlift"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-arm-snatch-with-barbell",
@@ -11568,10 +12111,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "leg-extensions"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-arm-tricep-extension-with-cable",
@@ -11611,13 +12153,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-arm-triceps-extension-with-dumbbell",
@@ -11655,13 +12193,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-arm-upright-row",
@@ -11704,13 +12238,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "band-pull-apart",
-   "bent-over-lateral-cable-raises",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-armed-biased-push-up",
@@ -11756,7 +12286,8 @@
    "rest": 120
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-half-locust",
@@ -11794,7 +12325,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-handed-hang",
@@ -11827,7 +12359,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "one-knee-to-chest",
@@ -11868,11 +12401,12 @@
    "ankle-on-the-knee",
    "knee-across-the-body",
    "pigeon-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "one-leg-squat-with-barbell",
-  "name": "One leg squat with barbell",
+  "name": "Bulgarian split squat with barbell",
   "kind": "strength",
   "type": "compound",
   "primary": [
@@ -11907,8 +12441,8 @@
   "category": "strength",
   "logging": "weight_reps",
   "sides": "each",
-  "pattern": "squat",
-  "level": "advanced",
+  "pattern": "lunge",
+  "level": "intermediate",
   "defaults": {
    "sets": 3,
    "reps": [
@@ -11919,11 +12453,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+   "dumbbell-step-ups",
+   "split-squat-with-dumbbells",
+   "single-leg-squat",
+   "bulgarian-split-squat"
+  ],
+  "family": "Single-leg squat"
  },
  {
   "slug": "one-leg-stand",
@@ -11963,6 +12498,7 @@
    "rest": 15
   },
   "hidden": false,
+  "family": "Balance",
   "alternatives": [
    "heel-to-toe-walk"
   ]
@@ -12007,10 +12543,9 @@
   },
   "hidden": false,
   "alternatives": [
-   "hip-extension-with-bands",
-   "body-leg-lifts",
    "glute-kickback"
-  ]
+  ],
+  "family": "Glute kickback"
  },
  {
   "slug": "overhead-curl-with-cable",
@@ -12051,13 +12586,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "overhead-lat",
@@ -12092,7 +12623,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "overhead-squat-with-barbell",
@@ -12137,13 +12669,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "overhead-stretch",
@@ -12182,7 +12710,8 @@
   "hidden": false,
   "alternatives": [
    "cobra-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "overhead-triceps",
@@ -12217,7 +12746,56 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
+ },
+ {
+  "slug": "overhead-triceps-extension-with-cable",
+  "name": "Overhead triceps extension with cable",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "triceps"
+  ],
+  "secondary": [],
+  "equipment": "Cable machine",
+  "what": "Strengthens the back of the upper arms in a stretched position.",
+  "steps": [
+   "Fix a rope to the pulley, stand with your back to it and hold the rope behind your head.",
+   "Step forward, elbows next to your ears and pointing forward.",
+   "Straighten your arms.",
+   "Bend them slowly until your hands are behind your head again."
+  ],
+  "tips": [
+   "Only your forearms move."
+  ],
+  "gear": [
+   "Cable machine"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 75
+  },
+  "hidden": false,
+  "family": "Triceps extension",
+  "alternatives": [
+   "lying-triceps-extension-with-dumbbells",
+   "lying-triceps-press-with-barbell",
+   "seated-triceps-press-with-dumbbell",
+   "triceps-extensions-using-machine"
+  ]
  },
  {
   "slug": "pallof-press",
@@ -12263,11 +12841,11 @@
   },
   "hidden": false,
   "alternatives": [
-   "cross-body-crunch",
-   "side-bend-with-dumbbell",
-   "kettlebell-windmill",
-   "decline-oblique-crunch"
-  ]
+   "standing-cable-wood-chop",
+   "russian-twist",
+   "side-bend-with-dumbbell"
+  ],
+  "family": "Rotation and anti-rotation"
  },
  {
   "slug": "pallof-press-with-rotation",
@@ -12314,13 +12892,9 @@
    ],
    "rest": 60
   },
-  "hidden": false,
-  "alternatives": [
-   "cross-body-crunch",
-   "side-bend-with-dumbbell",
-   "kettlebell-windmill",
-   "pallof-press"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "pelvic-tilt-into-bridge",
@@ -12356,7 +12930,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "peroneals-smr",
@@ -12391,11 +12966,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "ankle-circles",
    "anterior-tibialis-smr",
    "calves-smr",
-   "foot-smr"
-  ]
+   "foot-smr",
+   "ankle-circles"
+  ],
+  "family": ""
  },
  {
   "slug": "peroneals-stretch",
@@ -12427,7 +13003,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "pigeon-stretch",
@@ -12467,6 +13044,7 @@
    "rest": 0
   },
   "hidden": false,
+  "family": "",
   "alternatives": [
    "ankle-on-the-knee",
    "knee-across-the-body",
@@ -12474,8 +13052,56 @@
   ]
  },
  {
+  "slug": "pike-push-up",
+  "name": "Pike push-up",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps",
+   "chest"
+  ],
+  "equipment": "",
+  "what": "Strengthens the shoulders with your own weight, without any equipment.",
+  "steps": [
+   "Start in a push-up position and walk your feet towards your hands until your hips are high in the air.",
+   "Bend your elbows and lower the top of your head towards the floor between your hands.",
+   "Push yourself back up, hips stay high."
+  ],
+  "tips": [
+   "Too hard? Put your hands on a bench. Harder: put your feet on it."
+  ],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "push_vertical",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Shoulder press",
+  "alternatives": [
+   "dumbbell-shoulder-press",
+   "machine-shoulder-press",
+   "seated-military-press",
+   "arnold-press"
+  ]
+ },
+ {
   "slug": "pile-squat-with-dumbbell",
-  "name": "Pile squat with dumbbell",
+  "name": "Plié squat with dumbbell",
   "kind": "strength",
   "type": "compound",
   "primary": [
@@ -12519,11 +13145,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squats-with-exercise-bands"
-  ]
+   "barbell-squat",
+   "goblet-squat",
+   "smith-machine-squats",
+   "squats-using-dumbbells"
+  ],
+  "family": "Squat"
  },
  {
   "slug": "piriformis-smr",
@@ -12557,7 +13184,8 @@
    "rest": 0
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "plank",
@@ -12590,9 +13218,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "stationary-abdominal-draw-in",
-   "stomach-vacuum"
-  ]
+   "mountain-climbers",
+   "ab-roller"
+  ],
+  "family": "Plank"
  },
  {
   "slug": "posterior-tibialis-stretch",
@@ -12624,7 +13253,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "preacher-curl-with-barbell",
@@ -12672,8 +13302,9 @@
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
    "preacher-curl-with-machine",
-   "hammer-curls-with-rope-and-cable"
-  ]
+   "standing-biceps-curl-with-cable"
+  ],
+  "family": "Biceps curl"
  },
  {
   "slug": "preacher-curl-with-cable",
@@ -12715,13 +13346,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "preacher-curl-with-machine",
@@ -12765,8 +13392,9 @@
    "biceps-curl-with-dumbbell",
    "biceps-curl-with-machine",
    "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+   "standing-biceps-curl-with-cable"
+  ],
+  "family": "Biceps curl"
  },
  {
   "slug": "preacher-hammer-curl-with-dumbbell",
@@ -12805,13 +13433,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "prone-incline-biceps-curl-with-dumbbell",
@@ -12852,13 +13476,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "prone-t-raise",
@@ -12897,14 +13517,15 @@
    "rest": 60
   },
   "hidden": false,
+  "family": "Rear delt",
   "alternatives": [
    "band-pull-apart",
-   "lying-rear-lateral-raise"
+   "reverse-flyes"
   ]
  },
  {
   "slug": "pull-through",
-  "name": "Pull through",
+  "name": "Cable pull-through",
   "kind": "strength",
   "type": "compound",
   "primary": [
@@ -12941,11 +13562,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bridging",
-   "reverse-hyperextension",
+   "kettlebell-swing",
    "barbell-hip-thrust",
-   "dumbbell-dead-lifts"
-  ]
+   "dumbbell-dead-lifts",
+   "barbell-dead-lifts"
+  ],
+  "family": "Hip swing and pull-through"
  },
  {
   "slug": "pull-ups",
@@ -12993,11 +13615,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "close-grip-front-lat-pulldown",
-   "wide-grip-lat-pulldown",
+   "assisted-pull-up",
    "chin-up",
-   "underhand-pull-down"
-  ]
+   "narrow-parallel-grip-chin-ups",
+   "close-grip-front-lat-pulldown"
+  ],
+  "family": "Pulldown and pull-up"
  },
  {
   "slug": "pullover-stability-ball-weight",
@@ -13042,13 +13665,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "band-pull-apart",
-   "bent-over-lateral-cable-raises",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "push-ups",
@@ -13095,11 +13714,12 @@
   },
   "hidden": false,
   "alternatives": [
+   "incline-push-up",
    "bench-press-dumbbell",
-   "decline-chest-press",
-   "bench-press",
-   "bosu-ball-push-up"
-  ]
+   "machine-bench-press",
+   "bench-press"
+  ],
+  "family": "Chest press"
  },
  {
   "slug": "push-ups-with-feet-on-exercise-ball",
@@ -13143,13 +13763,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bench-press-dumbbell",
-   "decline-chest-press",
-   "push-ups",
-   "bench-press"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "pyramid",
@@ -13185,7 +13801,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "quad-stretch",
@@ -13217,7 +13834,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "quadriceps-smr",
@@ -13255,11 +13873,12 @@
    "frog-hops",
    "iron-crosses-stretch",
    "sit-squats"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "quick-alternating-biceps-curls-with-band",
-  "name": "Quick alternating biceps curls with band",
+  "name": "Biceps curl with band",
   "kind": "strength",
   "type": "isolation",
   "primary": [
@@ -13302,7 +13921,8 @@
    "biceps-curl-with-machine",
    "preacher-curl-with-machine",
    "biceps-curls-with-barbell"
-  ]
+  ],
+  "family": "Biceps curl"
  },
  {
   "slug": "rear-deltoid-row-barbell",
@@ -13344,12 +13964,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "face-pull",
-   "rear-deltoid-row-dumbbell",
-   "smith-machine-rear-deltoid-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "rear-deltoid-row-dumbbell",
@@ -13395,12 +14012,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "face-pull",
-   "smith-machine-rear-deltoid-row",
-   "rear-deltoid-row-barbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "rear-leg-raises",
@@ -13432,7 +14046,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "rear-lunges-with-barbell",
@@ -13478,13 +14093,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "dumbbell-lunges",
-   "dumbbell-step-ups",
-   "split-squat-with-dumbbells",
-   "rear-lunges-with-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "rear-lunges-with-dumbbell",
@@ -13534,9 +14145,10 @@
   "alternatives": [
    "barbell-lunges",
    "dumbbell-lunges",
-   "dumbbell-step-ups",
-   "split-squat-with-dumbbells"
-  ]
+   "walking-lunges",
+   "lateral-lunge"
+  ],
+  "family": "Lunge"
  },
  {
   "slug": "reverse-crunch",
@@ -13575,11 +14187,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-crunch",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+   "hanging-knee-raise",
+   "flat-bench-leg-raises",
+   "scissor-kick",
+   "hanging-leg-raise"
+  ],
+  "family": "Leg raise"
  },
  {
   "slug": "reverse-flyes",
@@ -13621,11 +14234,12 @@
   },
   "hidden": false,
   "alternatives": [
+   "face-pull",
+   "reverse-machine-fly",
    "band-pull-apart",
-   "bent-over-lateral-cable-raises",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+   "prone-t-raise"
+  ],
+  "family": "Rear delt"
  },
  {
   "slug": "reverse-grip-triceps-pushdown",
@@ -13664,13 +14278,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "reverse-grips-bent-over-barbell-rows",
@@ -13718,13 +14328,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bent-over-two-dumbbell-row",
-   "high-row",
-   "inverted-row",
-   "body-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "reverse-hyperextension",
@@ -13766,14 +14372,61 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bridging",
-   "barbell-hip-thrust",
-   "dumbbell-dead-lifts",
-   "pull-through"
+  "hidden": true,
+  "alternatives": [],
+  "checked": "hand",
+  "family": ""
+ },
+ {
+  "slug": "reverse-machine-fly",
+  "name": "Reverse machine fly",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "shoulders"
   ],
-  "checked": "hand"
+  "secondary": [
+   "middle back",
+   "traps"
+  ],
+  "equipment": "Chest fly machine",
+  "what": "Strengthens the back of the shoulders and the upper back on a guided path.",
+  "steps": [
+   "Sit facing the pad of the fly machine, chest against it, handles at shoulder height.",
+   "Take the handles with almost straight arms.",
+   "Open your arms out and back until they are in line with your shoulders.",
+   "Return slowly."
+  ],
+  "tips": [
+   "Keep your shoulders away from your ears."
+  ],
+  "gear": [
+   "Chest fly machine"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 75
+  },
+  "hidden": false,
+  "family": "Rear delt",
+  "alternatives": [
+   "face-pull",
+   "reverse-flyes",
+   "band-pull-apart",
+   "prone-t-raise"
+  ]
  },
  {
   "slug": "reverse-plate-curls-with-weight",
@@ -13813,13 +14466,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "reverse-triceps-bench-press-with-barbell",
@@ -13859,12 +14508,53 @@
    ],
    "rest": 75
   },
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
+ },
+ {
+  "slug": "reverse-wrist-curl",
+  "name": "Reverse wrist curl",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "forearms"
+  ],
+  "secondary": [],
+  "equipment": "Dumbbells",
+  "what": "Strengthens the outer forearms, the counterpart to the wrist curl.",
+  "steps": [
+   "Sit down and rest your forearms on your thighs, palms down, hands over your knees.",
+   "Hold a light dumbbell in each hand and let the wrists bend down.",
+   "Raise the backs of your hands as far as you can.",
+   "Lower slowly."
+  ],
+  "tips": [
+   "You need clearly less weight than for the wrist curl."
+  ],
+  "gear": [
+   "Dumbbells"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 75
+  },
   "hidden": false,
+  "family": "Wrist curl",
   "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
+   "wrist-curl"
   ]
  },
  {
@@ -13901,7 +14591,8 @@
    "rest": 0
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "rocking-standing-calf-raise-with-barbell",
@@ -13940,17 +14631,13 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "donkey-calf-raises",
-   "seated-calf-raise-using-machine",
-   "smith-machine-reverse-calf-raises",
-   "calf-raises-with-band"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "romanian-dead-lift",
-  "name": "Romanian dead lift",
+  "name": "Romanian deadlift",
   "kind": "strength",
   "type": "isolation",
   "primary": [
@@ -13995,10 +14682,11 @@
   "hidden": false,
   "alternatives": [
    "stiff-legged-dumbbell-deadlift",
-   "hamstring-walkout",
    "single-leg-romanian-deadlift-to-overhead-press",
-   "smith-machine-good-mornings"
-  ]
+   "kettlebell-one-legged-deadlift",
+   "barbell-good-mornings"
+  ],
+  "family": "Romanian deadlift"
  },
  {
   "slug": "round-the-world-shoulder-stretch",
@@ -14034,7 +14722,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "runner-s-stretch",
@@ -14069,7 +14758,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "russian-twist",
@@ -14111,10 +14801,10 @@
   "hidden": false,
   "alternatives": [
    "pallof-press",
-   "side-bend-with-dumbbell",
-   "kettlebell-windmill",
-   "cross-body-crunch"
-  ]
+   "standing-cable-wood-chop",
+   "side-bend-with-dumbbell"
+  ],
+  "family": "Rotation and anti-rotation"
  },
  {
   "slug": "scapular-pull-up",
@@ -14154,8 +14844,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": []
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "scissor-kick",
@@ -14194,11 +14885,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-crunch",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+   "hanging-knee-raise",
+   "reverse-crunch",
+   "flat-bench-leg-raises",
+   "hanging-leg-raise"
+  ],
+  "family": "Leg raise"
  },
  {
   "slug": "seated-ab-crunch-with-cable",
@@ -14238,12 +14930,56 @@
    ],
    "rest": 60
   },
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
+ },
+ {
+  "slug": "seated-banded-ankle-dorsiflexion",
+  "name": "Seated banded ankle dorsiflexion",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "Resistance band",
+  "what": "Strengthens the front of the shins against the pull of a band.",
+  "steps": [
+   "Fix a band to something heavy, close to the floor. Sit on the floor facing it, one leg straight, and put the band around the front of that foot.",
+   "Move back until the band is tight with your toes pointing forward.",
+   "Pull your toes towards your shin as far as you can. Only the ankle moves.",
+   "Pause for a moment, then let the foot go forward slowly until you feel a light stretch. Do all repetitions, then switch feet."
+  ],
+  "tips": [
+   "Rest your calf on a rolled towel so that the heel can move freely."
+  ],
+  "gear": [
+   "Resistance band"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "each",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    12,
+    20
+   ],
+   "rest": 60
+  },
   "hidden": false,
+  "family": "Shin raise",
   "alternatives": [
-   "dead-bug",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
+   "tibialis-raise",
+   "seated-cable-ankle-dorsiflexion",
+   "calf-raises-with-band",
+   "single-leg-calf-raise"
   ]
  },
  {
@@ -14280,7 +15016,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-biceps-curl-with-dumbbell",
@@ -14321,12 +15058,56 @@
    ],
    "rest": 75
   },
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
+ },
+ {
+  "slug": "seated-cable-ankle-dorsiflexion",
+  "name": "Seated cable ankle dorsiflexion",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "Cable machine",
+  "what": "Strengthens the front of the shins against the pull of a cable.",
+  "steps": [
+   "Set the pulley to the lowest position and fix an ankle strap or a loop to it. Sit on the floor facing it, one leg straight, and put the strap around the front of that foot.",
+   "Move back until the weight just lifts with your toes pointing forward.",
+   "Pull your toes towards your shin as far as you can. Only the ankle moves.",
+   "Pause for a moment, then let the foot go forward slowly until you feel a light stretch. Do all repetitions, then switch feet."
+  ],
+  "tips": [
+   "Start with the lightest plate: this muscle is small."
+  ],
+  "gear": [
+   "Cable machine"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "each",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    12,
+    20
+   ],
+   "rest": 60
+  },
   "hidden": false,
+  "family": "Shin raise",
   "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
+   "seated-banded-ankle-dorsiflexion",
+   "tibialis-raise",
+   "seated-calf-raise-using-machine",
+   "calves-press-on-leg-machine"
   ]
  },
  {
@@ -14377,10 +15158,11 @@
   "hidden": false,
   "alternatives": [
    "bent-over-two-dumbbell-row",
-   "inverted-row",
    "bent-over-barbell-row",
-   "body-row"
-  ]
+   "machine-row",
+   "t-bar-rows"
+  ],
+  "family": "Row"
  },
  {
   "slug": "seated-calf-raise-using-machine",
@@ -14422,11 +15204,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "donkey-calf-raises",
-   "smith-machine-reverse-calf-raises",
-   "calf-raises-with-band",
-   "rocking-standing-calf-raise-with-barbell"
-  ]
+   "calves-press-on-leg-machine",
+   "seated-cable-ankle-dorsiflexion",
+   "standing-barbell-calf-raise",
+   "standing-calf-raises"
+  ],
+  "family": "Seated calf raise"
  },
  {
   "slug": "seated-calf-raise-with-barbell",
@@ -14463,13 +15246,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "donkey-calf-raises",
-   "seated-calf-raise-using-machine",
-   "smith-machine-reverse-calf-raises",
-   "calf-raises-with-band"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-calf-stretch",
@@ -14506,7 +15285,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-close-grip-concentration-curls-with-barbell",
@@ -14547,13 +15327,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-floor-hamstring-stretch",
@@ -14592,7 +15368,8 @@
    "hamstring-stretch",
    "leg-up-hamstring-stretch",
    "standing-gastrocnemius-calf-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "seated-front-deltoid",
@@ -14627,7 +15404,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-glute",
@@ -14662,7 +15440,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-hamstring",
@@ -14697,7 +15476,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-hamstring-and-calf-stretch",
@@ -14731,7 +15511,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-head-harness-neck-resistance",
@@ -14769,11 +15550,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "lying-face-down-plate-neck-resistance",
-   "lying-face-up-plate-neck-resistance"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-leg-curl",
@@ -14814,8 +15593,11 @@
   "hidden": false,
   "alternatives": [
    "lying-leg-curl-machine",
-   "standing-leg-curls"
-  ]
+   "standing-leg-curls",
+   "hamstring-walkout",
+   "natural-glute-ham-raise"
+  ],
+  "family": "Leg curl"
  },
  {
   "slug": "seated-military-press",
@@ -14865,9 +15647,10 @@
   "alternatives": [
    "dumbbell-shoulder-press",
    "machine-shoulder-press",
-   "incline-shoulder-press-dumbbell",
-   "one-arm-dumbbell-shoulder-press"
-  ]
+   "arnold-press",
+   "standing-military-press"
+  ],
+  "family": "Shoulder press"
  },
  {
   "slug": "seated-one-arm-triceps-extension-with-dumbbell",
@@ -14906,13 +15689,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-one-leg-calf-raise-with-dumbbell",
@@ -14951,13 +15730,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "donkey-calf-raises",
-   "seated-calf-raise-using-machine",
-   "smith-machine-reverse-calf-raises",
-   "calf-raises-with-band"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-overhead-stretch",
@@ -14991,7 +15766,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-overhead-triceps-extension-with-barbell",
@@ -15029,13 +15805,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-rear-lateral-cable-raise",
@@ -15074,17 +15846,13 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "band-pull-apart",
-   "front-dumbbell-raise",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "seated-triceps-press-with-dumbbell",
-  "name": "Seated triceps press with dumbbell",
+  "name": "Overhead triceps extension with dumbbell",
   "kind": "strength",
   "type": "isolation",
   "primary": [
@@ -15121,11 +15889,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
+   "lying-triceps-press-with-barbell",
+   "overhead-triceps-extension-with-cable",
+   "lying-triceps-extension-with-dumbbells",
    "triceps-extensions-using-machine"
-  ]
+  ],
+  "family": "Triceps extension"
  },
  {
   "slug": "seated-two-arm-triceps-extension-with-dumbbell",
@@ -15164,13 +15933,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "serratus-wall-walk",
@@ -15214,6 +15979,7 @@
    "rest": 60
   },
   "hidden": false,
+  "family": "Serratus",
   "alternatives": [
    "banded-serratus-punch"
   ]
@@ -15257,7 +16023,8 @@
    "arm-circles",
    "elbow-circles",
    "shoulder-raise"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "shoulder-raise",
@@ -15297,7 +16064,8 @@
    "arm-circles",
    "elbow-circles",
    "shoulder-circles"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "shoulder-shrugs",
@@ -15343,11 +16111,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "prone-t-raise",
    "barbell-shrugs",
-   "cable-shoulder-shrugs",
-   "smith-machine-shoulder-shrugs"
-  ]
+   "prone-t-raise"
+  ],
+  "family": "Shrug"
  },
  {
   "slug": "shoulder-stretch",
@@ -15378,7 +16145,8 @@
    "rest": 0
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "side-bend-with-dumbbell",
@@ -15422,10 +16190,10 @@
   "hidden": false,
   "alternatives": [
    "pallof-press",
-   "cross-body-crunch",
-   "kettlebell-windmill",
-   "decline-oblique-crunch"
-  ]
+   "standing-cable-wood-chop",
+   "russian-twist"
+  ],
+  "family": "Side bend"
  },
  {
   "slug": "side-lateral-raise",
@@ -15465,11 +16233,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "band-pull-apart",
-   "bent-over-lateral-cable-raises",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+   "cable-lateral-raise",
+   "reverse-machine-fly",
+   "upright-barbell-rows",
+   "cable-external-rotation"
+  ],
+  "family": "Lateral raise"
  },
  {
   "slug": "side-leg-raises",
@@ -15508,7 +16277,8 @@
   "alternatives": [
    "adductor",
    "groiners"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "side-lying-floor-stretch",
@@ -15540,7 +16310,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "side-lying-groin-stretch",
@@ -15575,7 +16346,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "side-neck-stretch",
@@ -15609,7 +16381,8 @@
   "hidden": false,
   "alternatives": [
    "chin-to-chest-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "side-plank",
@@ -15647,7 +16420,10 @@
    "rest": 45
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [
+   "side-plank-with-banded-hip-abduction"
+  ],
+  "family": "Side plank"
  },
  {
   "slug": "side-plank-with-banded-hip-abduction",
@@ -15685,6 +16461,7 @@
    "rest": 45
   },
   "hidden": false,
+  "family": "Side plank",
   "alternatives": [
    "side-plank",
    "copenhagen-plank"
@@ -15732,13 +16509,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "side-wrist-pull",
@@ -15773,7 +16546,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "single-arm-supinated-triceps-extension-with-dumbbell",
@@ -15812,13 +16586,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "single-arm-triceps-extension-with-dumbbell",
@@ -15859,12 +16629,53 @@
    ],
    "rest": 75
   },
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
+ },
+ {
+  "slug": "single-leg-calf-raise",
+  "name": "Single-leg calf raise",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "",
+  "what": "Strengthens the calves one at a time, without any equipment.",
+  "steps": [
+   "Stand on one leg next to a wall and put your fingertips on it.",
+   "Push up onto the ball of your foot as high as you can.",
+   "Pause for a moment, then lower slowly. Do all repetitions, then switch legs."
+  ],
+  "tips": [
+   "On the edge of a step the heel can go lower, which makes it harder."
+  ],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "each",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 75
+  },
   "hidden": false,
+  "family": "Calf raise",
   "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
+   "calf-raises-with-band",
+   "standing-calf-raises",
+   "calves-press-on-leg-machine",
+   "standing-barbell-calf-raise"
   ]
  },
  {
@@ -15906,11 +16717,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "reverse-hyperextension",
+   "bridging",
    "barbell-hip-thrust",
    "dumbbell-dead-lifts",
    "pull-through"
-  ]
+  ],
+  "family": "Hip thrust and bridge"
  },
  {
   "slug": "single-leg-romanian-deadlift-to-overhead-press",
@@ -15951,6 +16763,7 @@
    "rest": 90
   },
   "hidden": false,
+  "family": "Romanian deadlift",
   "alternatives": [
    "kettlebell-one-legged-deadlift",
    "stiff-legged-dumbbell-deadlift"
@@ -15993,6 +16806,7 @@
    "rest": 90
   },
   "hidden": false,
+  "family": "Single-leg squat",
   "alternatives": [
    "split-squat-with-dumbbells",
    "dumbbell-step-ups",
@@ -16043,13 +16857,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "sit-squats",
@@ -16092,10 +16902,11 @@
   },
   "hidden": false,
   "alternatives": [
-   "quadriceps-smr",
    "frog-hops",
-   "iron-crosses-stretch"
-  ]
+   "iron-crosses-stretch",
+   "quadriceps-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "smith-machine-bench-press",
@@ -16144,10 +16955,11 @@
   "hidden": false,
   "alternatives": [
    "bench-press-dumbbell",
-   "decline-chest-press",
-   "push-ups",
-   "bench-press"
-  ]
+   "machine-bench-press",
+   "bench-press",
+   "push-ups"
+  ],
+  "family": "Chest press"
  },
  {
   "slug": "smith-machine-close-grip-bench-press",
@@ -16188,13 +17000,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "tricep-dips",
-   "bench-dips",
-   "close-grip-barbell-bench-press",
-   "tricep-dips-using-body-weight"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "smith-machine-dead-lifts",
@@ -16241,13 +17049,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bridging",
-   "reverse-hyperextension",
-   "barbell-hip-thrust",
-   "dumbbell-dead-lifts"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "smith-machine-good-mornings",
@@ -16290,13 +17094,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "stiff-legged-dumbbell-deadlift",
-   "hamstring-walkout",
-   "romanian-dead-lift",
-   "single-leg-romanian-deadlift-to-overhead-press"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "smith-machine-hack-squat",
@@ -16343,13 +17143,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "smith-machine-incline-bench-press",
@@ -16397,11 +17193,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bench-press-dumbbell",
-   "decline-chest-press",
-   "push-ups",
-   "bench-press"
-  ]
+   "dumbbell-incline-bench-press",
+   "incline-bench-press",
+   "machine-bench-press",
+   "bench-press-dumbbell"
+  ],
+  "family": "Incline chest press"
  },
  {
   "slug": "smith-machine-rear-deltoid-row",
@@ -16449,12 +17246,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "face-pull",
-   "rear-deltoid-row-dumbbell",
-   "rear-deltoid-row-barbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "smith-machine-reverse-calf-raises",
@@ -16493,13 +17287,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "donkey-calf-raises",
-   "seated-calf-raise-using-machine",
-   "calf-raises-with-band",
-   "rocking-standing-calf-raise-with-barbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "smith-machine-shoulder-shrugs",
@@ -16541,13 +17331,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "prone-t-raise",
-   "shoulder-shrugs",
-   "barbell-shrugs",
-   "cable-shoulder-shrugs"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "smith-machine-squats",
@@ -16596,11 +17382,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+   "squats-using-dumbbells",
+   "barbell-squat",
+   "goblet-squat",
+   "pile-squat-with-dumbbell"
+  ],
+  "family": "Squat"
  },
  {
   "slug": "smith-machine-upright-row",
@@ -16645,13 +17432,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "band-pull-apart",
-   "bent-over-lateral-cable-raises",
-   "front-dumbbell-raise",
-   "ball-wall-circles"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "spanish-squat-hold",
@@ -16689,9 +17472,10 @@
    "rest": 60
   },
   "hidden": false,
+  "family": "Squat hold",
   "alternatives": [
-   "bodyweight-squat",
-   "squats-with-exercise-bands"
+   "wall-sit",
+   "bodyweight-squat"
   ]
  },
  {
@@ -16738,13 +17522,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "spider-curl-with-barbell",
@@ -16785,13 +17565,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "spinal-stretch",
@@ -16830,11 +17606,12 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "split-squat-with-dumbbells",
-  "name": "Split squat with dumbbells",
+  "name": "Bulgarian split squat with dumbbells",
   "kind": "strength",
   "type": "compound",
   "primary": [
@@ -16876,11 +17653,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "barbell-lunges",
-   "dumbbell-lunges",
+   "one-leg-squat-with-barbell",
    "dumbbell-step-ups",
-   "rear-lunges-with-dumbbell"
-  ]
+   "single-leg-squat",
+   "bulgarian-split-squat"
+  ],
+  "family": "Single-leg squat"
  },
  {
   "slug": "split-squats",
@@ -16918,7 +17696,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "squat-to-bench-with-barbell",
@@ -16966,13 +17745,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "squat-to-bench-with-dumbbells",
@@ -17020,13 +17795,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squats-with-exercise-bands"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "squats-using-dumbbells",
@@ -17075,11 +17846,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squats-with-exercise-bands"
-  ]
+   "barbell-squat",
+   "goblet-squat",
+   "smith-machine-squats",
+   "pile-squat-with-dumbbell"
+  ],
+  "family": "Squat"
  },
  {
   "slug": "squats-with-exercise-bands",
@@ -17124,13 +17896,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "stability-ball-abdominal-crunch",
@@ -17171,11 +17939,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-crunch",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+   "air-bike",
+   "crunches",
+   "decline-crunch",
+   "toe-touchers"
+  ],
+  "family": "Crunch"
  },
  {
   "slug": "standing-barbell-calf-raise",
@@ -17215,11 +17984,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "donkey-calf-raises",
-   "seated-calf-raise-using-machine",
-   "smith-machine-reverse-calf-raises",
-   "calf-raises-with-band"
-  ]
+   "standing-calf-raises",
+   "calves-press-on-leg-machine",
+   "calf-raises-with-band",
+   "single-leg-calf-raise"
+  ],
+  "family": "Calf raise"
  },
  {
   "slug": "standing-biceps-curl-with-cable",
@@ -17268,7 +18038,8 @@
    "biceps-curl-with-machine",
    "preacher-curl-with-machine",
    "biceps-curls-with-barbell"
-  ]
+  ],
+  "family": "Biceps curl"
  },
  {
   "slug": "standing-biceps-stretch",
@@ -17305,7 +18076,8 @@
   "hidden": false,
   "alternatives": [
    "doorway-chest-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "standing-cable-wood-chop",
@@ -17353,11 +18125,11 @@
   },
   "hidden": false,
   "alternatives": [
-   "cross-body-crunch",
-   "side-bend-with-dumbbell",
-   "kettlebell-windmill",
-   "pallof-press"
-  ]
+   "pallof-press",
+   "russian-twist",
+   "side-bend-with-dumbbell"
+  ],
+  "family": "Rotation and anti-rotation"
  },
  {
   "slug": "standing-calf-raises",
@@ -17398,11 +18170,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "donkey-calf-raises",
-   "smith-machine-reverse-calf-raises",
+   "calves-press-on-leg-machine",
+   "standing-barbell-calf-raise",
    "calf-raises-with-band",
-   "rocking-standing-calf-raise-with-barbell"
-  ]
+   "single-leg-calf-raise"
+  ],
+  "family": "Calf raise"
  },
  {
   "slug": "standing-calf-raises-using-machine",
@@ -17441,7 +18214,8 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "standing-elevated-quad-stretch",
@@ -17474,7 +18248,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "standing-gastrocnemius-calf-stretch",
@@ -17515,7 +18290,8 @@
    "leg-up-hamstring-stretch",
    "seated-floor-hamstring-stretch"
   ],
-  "checked": "hand"
+  "checked": "hand",
+  "family": ""
  },
  {
   "slug": "standing-hamstring-and-calf-stretch",
@@ -17548,7 +18324,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "standing-hip-circles",
@@ -17588,10 +18365,11 @@
   },
   "hidden": false,
   "alternatives": [
-   "iliotibial-tract-smr",
    "hip-circles-prone",
-   "windmills"
-  ]
+   "windmills",
+   "iliotibial-tract-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "standing-hip-flexors",
@@ -17627,7 +18405,8 @@
    "kneeling-hip-flexor",
    "on-your-side-quad-stretch",
    "standing-quad-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "standing-inner-biceps-curl-with-dumbbell",
@@ -17668,13 +18447,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "standing-it-band-stretch",
@@ -17712,6 +18487,7 @@
    "rest": 0
   },
   "hidden": false,
+  "family": "",
   "alternatives": [
    "ankle-on-the-knee",
    "pigeon-stretch"
@@ -17753,7 +18529,8 @@
   },
   "hidden": false,
   "alternatives": [],
-  "checked": "hand"
+  "checked": "hand",
+  "family": ""
  },
  {
   "slug": "standing-leg-curls",
@@ -17794,8 +18571,11 @@
   "hidden": false,
   "alternatives": [
    "lying-leg-curl-machine",
-   "seated-leg-curl"
-  ]
+   "seated-leg-curl",
+   "hamstring-walkout",
+   "natural-glute-ham-raise"
+  ],
+  "family": "Leg curl"
  },
  {
   "slug": "standing-military-press",
@@ -17844,8 +18624,9 @@
    "dumbbell-shoulder-press",
    "machine-shoulder-press",
    "seated-military-press",
-   "incline-shoulder-press-dumbbell"
-  ]
+   "arnold-press"
+  ],
+  "family": "Shoulder press"
  },
  {
   "slug": "standing-one-arm-biceps-curl-with-cable",
@@ -17888,13 +18669,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "standing-one-arm-curl-over-incline-bench-with-dumbbell",
@@ -17938,13 +18715,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "standing-overhead-triceps-extension-with-barbell",
@@ -17983,13 +18756,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "standing-pelvic-tilt",
@@ -18027,7 +18796,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "standing-quad-stretch",
@@ -18063,6 +18833,7 @@
    "rest": 0
   },
   "hidden": false,
+  "family": "",
   "alternatives": [
    "kneeling-hip-flexor",
    "on-your-side-quad-stretch",
@@ -18101,7 +18872,8 @@
   "hidden": false,
   "alternatives": [
    "calf-stretch-hands-against-wall"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "standing-toe-touches",
@@ -18139,11 +18911,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "hamstring-smr",
    "front-leg-raises",
    "inchworm",
-   "world-s-greatest-stretch"
-  ]
+   "world-s-greatest-stretch",
+   "hamstring-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "standing-triceps-extension-2",
@@ -18182,13 +18955,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "standing-triceps-extension-with-towel",
@@ -18225,13 +18994,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "static-neck-flexion-extension",
@@ -18266,12 +19031,9 @@
    "seconds": 20,
    "rest": 30
   },
-  "hidden": false,
-  "alternatives": [
-   "isometric-neck-exercise-front-and-back",
-   "isometric-neck-exercise-sides",
-   "static-neck-side-flexion"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "static-neck-side-flexion",
@@ -18306,12 +19068,9 @@
    "seconds": 20,
    "rest": 30
   },
-  "hidden": false,
-  "alternatives": [
-   "isometric-neck-exercise-front-and-back",
-   "isometric-neck-exercise-sides",
-   "static-neck-flexion-extension"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "stationary-abdominal-draw-in",
@@ -18347,11 +19106,9 @@
    "seconds": 30,
    "rest": 45
   },
-  "hidden": false,
-  "alternatives": [
-   "plank",
-   "stomach-vacuum"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "step-up-single-leg-balance-with-biceps-curl-using-dumbbells",
@@ -18400,7 +19157,8 @@
    "rest": 120
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "step-ups-with-barbell",
@@ -18446,13 +19204,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "dumbbell-lunges",
-   "dumbbell-step-ups",
-   "split-squat-with-dumbbells",
-   "rear-lunges-with-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "step-ups-with-dumbbells",
@@ -18498,13 +19252,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "barbell-lunges",
-   "dumbbell-lunges",
-   "dumbbell-step-ups",
-   "split-squat-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "stiff-legged-dumbbell-deadlift",
@@ -18551,11 +19301,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "hamstring-walkout",
    "romanian-dead-lift",
    "single-leg-romanian-deadlift-to-overhead-press",
-   "smith-machine-good-mornings"
-  ]
+   "kettlebell-one-legged-deadlift",
+   "barbell-good-mornings"
+  ],
+  "family": "Romanian deadlift"
  },
  {
   "slug": "stomach-vacuum",
@@ -18589,11 +19340,9 @@
    "seconds": 30,
    "rest": 45
   },
-  "hidden": false,
-  "alternatives": [
-   "plank",
-   "stationary-abdominal-draw-in"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "stork-stance-biceps-curl-with-dumbbells",
@@ -18639,7 +19388,8 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "straight-arm-dumbbell-pullover",
@@ -18685,11 +19435,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "barbell-front-raise-pullover",
+   "straight-arm-pulldown",
+   "machine-chest-fly",
    "cable-crossover",
-   "crossover-bands",
-   "bent-arm-pullover"
-  ]
+   "dumbbell-flys"
+  ],
+  "family": "Pullover"
  },
  {
   "slug": "straight-arm-pulldown",
@@ -18729,7 +19480,10 @@
    "rest": 75
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [
+   "straight-arm-dumbbell-pullover"
+  ],
+  "family": "Pullover"
  },
  {
   "slug": "straight-arm-push-down",
@@ -18770,7 +19524,63 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
+ },
+ {
+  "slug": "sumo-deadlift",
+  "name": "Sumo deadlift",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "glutes",
+   "quadriceps",
+   "adductors"
+  ],
+  "secondary": [
+   "hamstrings",
+   "lower back",
+   "traps",
+   "forearms"
+  ],
+  "equipment": "Barbell",
+  "what": "A deadlift with a wide stance: more work for the inner thighs and buttocks, a more upright back.",
+  "steps": [
+   "Stand with your feet well outside shoulder width, toes turned out, the bar over the middle of your feet.",
+   "Bend your knees and hips and grip the bar between your legs with straight arms.",
+   "Tighten your belly, keep your back straight and push the floor away until you stand tall.",
+   "Lower the bar the same way, close to your legs."
+  ],
+  "tips": [
+   "Your knees point the same way as your toes the whole time."
+  ],
+  "gear": [
+   "Barbell"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "hinge",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Deadlift",
+  "alternatives": [
+   "dumbbell-dead-lifts",
+   "trap-bar-deadlift",
+   "barbell-dead-lifts",
+   "pull-through"
+  ]
  },
  {
   "slug": "superman",
@@ -18810,7 +19620,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "supermans",
@@ -18850,10 +19661,10 @@
   },
   "hidden": false,
   "alternatives": [
-   "back-extension-stability-ball",
    "hyperextensions",
    "machine-back-extension"
-  ]
+  ],
+  "family": "Back extension"
  },
  {
   "slug": "t-bar-rows",
@@ -18906,9 +19717,10 @@
   "alternatives": [
    "bent-over-two-dumbbell-row",
    "high-row",
-   "inverted-row",
-   "bent-over-barbell-row"
-  ]
+   "bent-over-barbell-row",
+   "machine-row"
+  ],
+  "family": "Row"
  },
  {
   "slug": "tate-press",
@@ -18946,13 +19758,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "tate-press-with-dumbbell",
@@ -18991,7 +19799,8 @@
    "rest": 75
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "the-straddle",
@@ -19031,7 +19840,8 @@
    "hamstring-stretch",
    "leg-up-hamstring-stretch",
    "seated-floor-hamstring-stretch"
-  ]
+  ],
+  "family": ""
  },
  {
   "slug": "thigh-abductor",
@@ -19077,7 +19887,8 @@
    "banded-standing-hip-abduction",
    "banded-squat-side-tap",
    "monster-walk"
-  ]
+  ],
+  "family": "Hip abduction"
  },
  {
   "slug": "thigh-adductor",
@@ -19118,7 +19929,54 @@
   },
   "hidden": false,
   "alternatives": [
-   "hip-adduction"
+   "hip-adduction",
+   "copenhagen-plank"
+  ],
+  "family": "Hip adduction"
+ },
+ {
+  "slug": "tibialis-raise",
+  "name": "Tibialis raise",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "",
+  "what": "Strengthens the front of the shins, the counterpart to calf raises, without any equipment.",
+  "steps": [
+   "Lean your back and buttocks against a wall, feet hip width apart and about two foot lengths in front of it, legs straight.",
+   "Pull your toes up towards your shins as far as you can. Your heels stay on the floor.",
+   "Pause for a moment, then lower your toes slowly."
+  ],
+  "tips": [
+   "Feet further from the wall make it harder, closer makes it easier."
+  ],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    15,
+    20
+   ],
+   "rest": 60
+  },
+  "hidden": false,
+  "family": "Shin raise",
+  "alternatives": [
+   "seated-banded-ankle-dorsiflexion",
+   "seated-cable-ankle-dorsiflexion",
+   "calf-raises-with-band",
+   "single-leg-calf-raise"
   ]
  },
  {
@@ -19159,11 +20017,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "cable-crunch",
-   "machine-ab-crunch",
-   "ab-rollout-on-knees-with-barbell",
-   "crunches-with-legs-on-stability-ball"
-  ]
+   "air-bike",
+   "crunches",
+   "decline-crunch",
+   "stability-ball-abdominal-crunch"
+  ],
+  "family": "Crunch"
  },
  {
   "slug": "torso-rotation",
@@ -19202,7 +20061,8 @@
    "rest": 0
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "trap-bar-deadlift",
@@ -19249,8 +20109,11 @@
   },
   "hidden": false,
   "alternatives": [
-   "one-arm-side-deadlift-with-barbell"
-  ]
+   "dumbbell-dead-lifts",
+   "barbell-dead-lifts",
+   "sumo-deadlift"
+  ],
+  "family": "Deadlift"
  },
  {
   "slug": "tricep-dips",
@@ -19291,11 +20154,11 @@
   },
   "hidden": false,
   "alternatives": [
-   "bench-dips",
-   "smith-machine-close-grip-bench-press",
    "close-grip-barbell-bench-press",
-   "tricep-dips-using-body-weight"
-  ]
+   "close-triceps-pushup",
+   "bench-dips"
+  ],
+  "family": "Triceps press and dip"
  },
  {
   "slug": "tricep-dips-using-body-weight",
@@ -19334,13 +20197,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "tricep-dips",
-   "bench-dips",
-   "smith-machine-close-grip-bench-press",
-   "close-grip-barbell-bench-press"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "tricep-side-stretch",
@@ -19373,7 +20232,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "triceps-extensions-using-machine",
@@ -19412,11 +20272,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+   "triceps-pushdown-with-cable",
+   "triceps-kickback-with-dumbbell",
+   "triceps-pushdown-with-rope-and-cable",
+   "banded-triceps-pushdown"
+  ],
+  "family": "Triceps pushdown"
  },
  {
   "slug": "triceps-kickback-with-dumbbell",
@@ -19458,11 +20319,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "low-triceps-extension-with-cable",
-   "triceps-extensions-using-machine"
-  ]
+   "triceps-extensions-using-machine",
+   "triceps-pushdown-with-cable",
+   "triceps-pushdown-with-rope-and-cable",
+   "banded-triceps-pushdown"
+  ],
+  "family": "Triceps pushdown"
  },
  {
   "slug": "triceps-pushdown-with-cable",
@@ -19504,11 +20366,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
    "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+   "triceps-kickback-with-dumbbell",
+   "triceps-pushdown-with-rope-and-cable",
+   "banded-triceps-pushdown"
+  ],
+  "family": "Triceps pushdown"
  },
  {
   "slug": "triceps-pushdown-with-rope-and-cable",
@@ -19550,11 +20413,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
    "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+   "triceps-kickback-with-dumbbell",
+   "triceps-pushdown-with-cable",
+   "banded-triceps-pushdown"
+  ],
+  "family": "Triceps pushdown"
  },
  {
   "slug": "triceps-pushdown-with-v-bar-and-cable",
@@ -19596,13 +20460,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "banded-triceps-pushdown",
-   "close-triceps-pushup",
-   "triceps-extensions-using-machine",
-   "bent-over-one-arm-triceps-extension-with-dumbbell"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "triceps-stretch",
@@ -19635,7 +20495,8 @@
    "rest": 0
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "two-arm-preacher-curl-with-dumbbell",
@@ -19678,13 +20539,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "underhand-pull-down",
@@ -19726,11 +20583,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "chin-up",
    "close-grip-front-lat-pulldown",
    "wide-grip-lat-pulldown",
-   "v-bar-pull-down"
-  ]
+   "chin-up",
+   "assisted-pull-up"
+  ],
+  "family": "Pulldown and pull-up"
  },
  {
   "slug": "underhand-pull-downs",
@@ -19771,7 +20629,8 @@
    "rest": 120
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "upper-back-leg-grab",
@@ -19806,7 +20665,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "upper-back-stretch",
@@ -19837,7 +20697,8 @@
    "rest": 0
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "upright-band-rows",
@@ -19879,13 +20740,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "bent-over-lateral-cable-raises",
-   "front-dumbbell-raise",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "upright-barbell-rows",
@@ -19933,11 +20790,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "band-pull-apart",
-   "bent-over-lateral-cable-raises",
+   "upright-cable-row",
    "front-dumbbell-raise",
-   "ball-wall-circles"
-  ]
+   "reverse-machine-fly",
+   "cable-external-rotation"
+  ],
+  "family": "Upright row"
  },
  {
   "slug": "upright-cable-row",
@@ -19985,11 +20843,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "band-pull-apart",
+   "upright-barbell-rows",
    "front-dumbbell-raise",
-   "ball-wall-circles",
-   "smith-machine-upright-row"
-  ]
+   "reverse-machine-fly",
+   "cable-external-rotation"
+  ],
+  "family": "Upright row"
  },
  {
   "slug": "upward-stretch",
@@ -20024,7 +20883,8 @@
    "rest": 0
   },
   "hidden": true,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "v-bar-pull-down",
@@ -20066,13 +20926,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "chin-up",
-   "close-grip-front-lat-pulldown",
-   "wide-grip-lat-pulldown",
-   "underhand-pull-down"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "walking-lunges",
@@ -20123,9 +20979,53 @@
   "hidden": false,
   "alternatives": [
    "dumbbell-lunges",
-   "dumbbell-step-ups",
-   "split-squat-with-dumbbells",
-   "rear-lunges-with-dumbbell"
+   "rear-lunges-with-dumbbell",
+   "barbell-lunges",
+   "lateral-lunge"
+  ],
+  "family": "Lunge"
+ },
+ {
+  "slug": "wall-sit",
+  "name": "Wall sit",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "equipment": "",
+  "what": "Strengthens the thighs while you hold still, without any equipment.",
+  "steps": [
+   "Lean your back against a wall and walk your feet forward.",
+   "Slide down until your thighs are about level with the floor and your knees are above your ankles.",
+   "Hold, breathe calmly and keep your whole back on the wall.",
+   "Slide back up to finish."
+  ],
+  "tips": [
+   "Too hard? Stay a little higher."
+  ],
+  "gear": [],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "hold",
+  "logging": "seconds",
+  "sides": "both",
+  "pattern": "squat",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "seconds": 30,
+   "rest": 45
+  },
+  "hidden": false,
+  "family": "Squat hold",
+  "alternatives": [
+   "spanish-squat-hold"
   ]
  },
  {
@@ -20169,12 +21069,57 @@
    ],
    "rest": 60
   },
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
+ },
+ {
+  "slug": "weighted-crunch",
+  "name": "Weighted crunch",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [
+   "obliques"
+  ],
+  "equipment": "Weight plate",
+  "what": "The crunch with added weight, once many repetitions without it are easy.",
+  "steps": [
+   "Lie on your back, knees bent, feet on the floor, and hold a weight plate against your chest.",
+   "Round your upper body up until your shoulder blades leave the floor.",
+   "Pause for a moment, then lower slowly."
+  ],
+  "tips": [
+   "Your lower back stays on the floor. Start with a light plate, and pull with your belly and not with your neck."
+  ],
+  "gear": [
+   "Weight plate"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "core",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 60
+  },
   "hidden": false,
+  "family": "Crunch",
   "alternatives": [
-   "pallof-press",
-   "cross-body-crunch",
-   "kettlebell-windmill",
-   "decline-oblique-crunch"
+   "cable-crunch",
+   "machine-ab-crunch",
+   "air-bike",
+   "crunches"
   ]
  },
  {
@@ -20214,13 +21159,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "wide-grip-bench-press",
@@ -20267,13 +21208,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bench-press-dumbbell",
-   "decline-chest-press",
-   "push-ups",
-   "bosu-ball-push-up"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "wide-grip-chin-up",
@@ -20319,13 +21256,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "close-grip-front-lat-pulldown",
-   "wide-grip-lat-pulldown",
-   "chin-up",
-   "underhand-pull-down"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "wide-grip-decline-barbell-pullover",
@@ -20366,13 +21299,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "cable-crossover",
-   "crossover-bands",
-   "decline-dumbbell-flys",
-   "barbell-front-raise-pullover"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "wide-grip-decline-bench-press",
@@ -20416,13 +21345,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bench-press-dumbbell",
-   "decline-chest-press",
-   "push-ups",
-   "bosu-ball-push-up"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "wide-grip-lat-pulldown",
@@ -20468,11 +21393,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "chin-up",
    "close-grip-front-lat-pulldown",
    "underhand-pull-down",
-   "v-bar-pull-down"
-  ]
+   "chin-up",
+   "assisted-pull-up"
+  ],
+  "family": "Pulldown and pull-up"
  },
  {
   "slug": "wide-grip-standing-biceps-curl-with-barbell",
@@ -20515,13 +21441,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-dumbbell",
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "wide-stance-squat-with-barbell",
@@ -20567,13 +21489,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "windmills",
@@ -20614,10 +21532,11 @@
   },
   "hidden": false,
   "alternatives": [
-   "iliotibial-tract-smr",
    "hip-circles-prone",
-   "standing-hip-circles"
-  ]
+   "standing-hip-circles",
+   "iliotibial-tract-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "world-s-greatest-stretch",
@@ -20658,11 +21577,12 @@
   },
   "hidden": false,
   "alternatives": [
-   "hamstring-smr",
    "front-leg-raises",
    "inchworm",
-   "standing-toe-touches"
-  ]
+   "standing-toe-touches",
+   "hamstring-smr"
+  ],
+  "family": ""
  },
  {
   "slug": "wrist-circles",
@@ -20698,7 +21618,53 @@
    "rest": 0
   },
   "hidden": false,
-  "alternatives": []
+  "alternatives": [],
+  "family": ""
+ },
+ {
+  "slug": "wrist-curl",
+  "name": "Wrist curl",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "forearms"
+  ],
+  "secondary": [],
+  "equipment": "Dumbbells",
+  "what": "Strengthens the inner forearms and your grip.",
+  "steps": [
+   "Sit down and rest your forearms on your thighs, palms up, hands over your knees.",
+   "Hold a dumbbell in each hand and let the wrists bend down.",
+   "Curl your hands up as far as you can.",
+   "Lower slowly."
+  ],
+  "tips": [
+   "Your forearms stay on your thighs."
+  ],
+  "gear": [
+   "Dumbbells"
+  ],
+  "everkinetic": null,
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "weight_reps",
+  "sides": "both",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    10,
+    15
+   ],
+   "rest": 75
+  },
+  "hidden": false,
+  "family": "Wrist curl",
+  "alternatives": [
+   "reverse-wrist-curl"
+  ]
  },
  {
   "slug": "wrist-flexor-stretch",
@@ -20734,6 +21700,7 @@
    "rest": 0
   },
   "hidden": false,
+  "family": "",
   "alternatives": []
  },
  {
@@ -20781,13 +21748,9 @@
    ],
    "rest": 120
   },
-  "hidden": false,
-  "alternatives": [
-   "bodyweight-squat",
-   "hack-squat-machine",
-   "leg-press",
-   "squat-to-bench-with-dumbbells"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "zottman-curl-with-dumbbells",
@@ -20828,13 +21791,9 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  },
  {
   "slug": "zottman-preacher-curl-with-dumbbells",
@@ -20875,12 +21834,8 @@
    ],
    "rest": 75
   },
-  "hidden": false,
-  "alternatives": [
-   "biceps-curl-with-machine",
-   "preacher-curl-with-machine",
-   "biceps-curls-with-barbell",
-   "hammer-curls-with-rope-and-cable"
-  ]
+  "hidden": true,
+  "alternatives": [],
+  "family": ""
  }
 ]

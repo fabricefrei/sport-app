@@ -8,7 +8,7 @@
 Writes data/seed/exercises.json and copies the Everkinetic drawings to frontend/assets/everkinetic/.
 The muscle lists of common lifts are then corrected from data/seed/muscle-overrides.json (hand-checked:
 Everkinetic allows one main muscle, so a barbell squat came in without the glutes). Last, every entry gets its
-details (category, logging, sides, pattern, level, defaults, alternatives, hidden) from rules, corrected by hand
+details (category, logging, sides, pattern, level, defaults, alternatives, hidden, family) from rules, corrected by hand
 in data/seed/exercise-details.json. Entries neither set has (balance exercises, a few machines) are written by hand
 in data/seed/extra-exercises.json.
 
@@ -315,23 +315,24 @@ def _defaults(category: str, logging: str, pattern: str) -> dict:
 
 def _alternatives(r: dict, rows: list[dict], limit: int = 4) -> list[str]:
     """Other entries for the same job: same kind and category, same main muscle and (for strength) the same
-    movement pattern; one per piece of equipment first, entries with a video first."""
+    movement pattern. The same family comes first, then one per piece of equipment, entries with a video first."""
     main = (r["primary"] or [None])[0]
     pool = [o for o in rows if o is not r and not o.get("hidden") and o["kind"] == r["kind"]
-            and o["category"] == r["category"] and (o["primary"] or [None])[0] == main
-            and (r["kind"] != "strength" or o["pattern"] == r["pattern"])]
-    pool.sort(key=lambda o: (not o.get("video"), o["level"] != "beginner", o["slug"]))
-    out, seen = [], {r["equipment"]}
-    for o in pool:  # different equipment first, so a taken machine has a real alternative
-        if o["equipment"] not in seen:
-            seen.add(o["equipment"])
-            out.append(o["slug"])
+            and (_related(o, r) or o["category"] == r["category"] and (o["primary"] or [None])[0] == main
+                 and (r["kind"] != "strength" or o["pattern"] == r["pattern"]))]
+    pool.sort(key=lambda o: (not _related(o, r), o["logging"] != r["logging"], not o.get("video"),
+                             o["level"] != "beginner", o["slug"]))
+    seen, again = {r["equipment"]}, set()  # different equipment first, so a taken machine has a real alternative
     for o in pool:
-        if len(out) >= limit:
-            break
-        if o["slug"] not in out:
-            out.append(o["slug"])
-    return out[:limit]
+        if o["equipment"] in seen:
+            again.add(o["slug"])
+        seen.add(o["equipment"])
+    pool.sort(key=lambda o: (not _related(o, r), o["logging"] != r["logging"], o["slug"] in again))
+    return [o["slug"] for o in pool[:limit]]
+
+
+def _related(a: dict, b: dict) -> bool:
+    return bool(a["family"]) and a["family"] == b["family"]
 
 
 def apply_details(rows: list[dict]) -> int:
@@ -342,6 +343,11 @@ def apply_details(rows: list[dict]) -> int:
     for name in ("hidden", "names", "exercises"):
         unknown = sorted(set(fixes[name]) - set(by_slug))
         assert not unknown, f"exercise-details.json {name}: no exercise {unknown}"
+    family = {}
+    for name, slugs in fixes["families"].items():
+        for slug in slugs:
+            assert slug in by_slug and slug not in family and slug not in fixes["hidden"], f"family {name}: {slug}"
+            family[slug] = name
     videos_file = ROOT / "data" / "seed" / "exercise_videos.json"
     with_video = {s for v in json.loads(videos_file.read_text(encoding="utf-8"))["videos"].values() for s in v["slugs"]} \
         if videos_file.exists() else set()
@@ -360,6 +366,7 @@ def apply_details(rows: list[dict]) -> int:
         r["level"] = fix.get("level") or _level(r, r["pattern"])
         r["defaults"] = fix.get("defaults") or _defaults(r["category"], r["logging"], r["pattern"])
         r["hidden"] = r["slug"] in fixes["hidden"]
+        r["family"] = family.get(r["slug"], "")
         r["video"] = r["slug"] in with_video  # build-time only, for ordering the alternatives
         assert r["category"] in CATEGORIES and r["logging"] in LOGGING and r["sides"] in SIDES, r["slug"]
         assert r["pattern"] in PATTERNS and r["level"] in LEVELS, r["slug"]

@@ -3,6 +3,7 @@ scripts/build_exercise_library.py): category, logging, sides, pattern, level, de
 The library load stores them, search filters by them, hidden entries are never offered, and an exercise logged in
 seconds is never planned or shown with kilograms."""
 import json
+import re
 from types import SimpleNamespace
 
 from app.services.library import LIBRARY_FILE
@@ -133,3 +134,36 @@ def test_the_stretches_are_the_common_ones_and_cover_the_whole_body():
     # never were stretches: abs work, and leg swings for the warm-up
     assert BY_SLUG["scissor-kick"]["pattern"] == "core" and BY_SLUG["toe-touchers"]["kind"] == "strength"
     assert BY_SLUG["front-leg-raises"]["category"] == "mobility" and BY_SLUG["side-leg-raises"]["logging"] == "reps"
+
+
+def test_the_strength_exercises_are_the_common_ones_and_cover_the_whole_body():
+    """2026-12-29, the owner: the same rule as for the stretches. What only a sample plan needed was replaced there."""
+    shown = [e for e in LIBRARY if e["category"] in ("strength", "hold") and not e["hidden"]]
+    assert len(shown) == 180 and len({e["name"] for e in shown}) == 180
+    assert {m for e in shown for m in e["primary"]} == {
+        "abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings", "lats",
+        "lower back", "middle back", "neck", "obliques", "quadriceps", "serratus", "shoulders", "traps", "triceps"}
+    # at home, without any equipment, there is something for legs, chest, shoulders, buttocks and belly
+    bare = {e["primary"][0] for e in shown if not e["equipment"]}
+    assert bare >= {"quadriceps", "calves", "chest", "shoulders", "glutes", "abdominals"}
+    for slug in ("bulgarian-split-squat", "machine-chest-fly", "machine-row", "kettlebell-swing", "bird-dog", "wrist-curl"):
+        assert BY_SLUG[slug]["what"] and BY_SLUG[slug]["steps"] and BY_SLUG[slug]["alternatives"], slug
+    # less counterweight is progress: kilograms would count the wrong way round, so it has none
+    assert BY_SLUG["assisted-pull-up"]["logging"] == "reps" and "machine" not in BY_SLUG["assisted-pull-up"]["equipment"]
+
+
+def test_no_sample_plan_names_a_hidden_exercise():
+    text = (LIBRARY_FILE.parent / "sample_plans.json").read_text(encoding="utf-8")
+    words = set(re.findall(r"[a-z0-9-]+", text))
+    assert not {e["slug"] for e in LIBRARY if e["hidden"]} & words
+
+
+def test_every_strength_exercise_belongs_to_one_movement():
+    """The same movement with other equipment is one family: swaps offer it first, the library and Progress group it."""
+    shown = [e for e in LIBRARY if e["category"] in ("strength", "hold") and not e["hidden"]]
+    assert all(e["family"] for e in shown) and len({e["family"] for e in shown}) == 49
+    assert not [e["slug"] for e in LIBRARY if e["family"] and (e["hidden"] or e["kind"] != "strength")]
+    press = {e["slug"] for e in shown if e["family"] == "Chest press"}
+    assert press == {"bench-press", "bench-press-dumbbell", "machine-bench-press", "smith-machine-bench-press", "push-ups",
+                     "incline-push-up"}
+    assert set(BY_SLUG["machine-bench-press"]["alternatives"]) <= press

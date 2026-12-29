@@ -47,7 +47,8 @@ Equipment = Literal[
     "Smith machine", "Leg press machine", "Hack squat machine", "Leg extension machine", "Leg curl machine",
     "Calf raise machine", "Chest press machine", "Biceps curl machine", "Preacher curl machine", "Triceps machine",
     "Dip machine", "Hyperextension bench", "Reverse hyperextension machine", "Hip abductor machine",
-    "Hip adductor machine", "Shoulder press machine", "Ab crunch machine", "Back extension machine"]
+    "Hip adductor machine", "Shoulder press machine", "Ab crunch machine", "Back extension machine",
+    "Chest fly machine", "Row machine", "Pull-up assist station"]
 EQUIPMENT: tuple[str, ...] = Equipment.__args__  # every item the library's exercises need
 
 

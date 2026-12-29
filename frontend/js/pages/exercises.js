@@ -4,7 +4,7 @@ import { renderThumb } from '../components/exercise-thumb.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { CATEGORY, LEVEL, PATTERN, capital } from '../utils/exercise-info.js';
-import { $, $$, fill, renderList } from '../utils/dom.js';
+import { $, $$, clone, fill, renderList } from '../utils/dom.js';
 
 const MUSCLES = ['abdominals', 'abductors', 'adductors', 'biceps', 'calves', 'chest', 'forearms', 'glutes', 'hamstrings',
   'lats', 'lower back', 'middle back', 'neck', 'obliques', 'quadriceps', 'serratus', 'shoulders', 'traps', 'triceps'];
@@ -92,16 +92,8 @@ function browse(root, rows) {
       && words.every((w) => r.name.toLowerCase().includes(w)));
     // your own first, then exercises with a video: they show how it's done
     shown.sort((a, b) => Number(b.own) - Number(a.own) || Number(b.video) - Number(a.video) || a.name.localeCompare(b.name));
-    renderList($(root, '[data-region="list"]'), 'tpl-exercise-row', shown.map((r) => ({
-      ...r,
-      sub: [CATEGORY[r.category], capital(r.primary[0] ?? ''), r.equipment || 'Body weight',
-        r.level !== 'beginner' ? LEVEL[r.level] : ''].filter(Boolean).join(' · '),
-    })), (el, r) => {
-      $(el, 'a').href = `#/exercise/${encodeURIComponent(r.id)}`;
-      el.dataset.id = r.id;
-      pictures.observe(el);
-      $(el, '[data-region="own"]').hidden = !r.own;
-    });
+    const list = words.length ? shown : byMovement(shown);
+    $(root, '[data-region="list"]').replaceChildren(...list.map((r) => (r.ways ? movement(r) : row(r))));
     fill(root, { count: `${shown.length} of ${rows.length} exercises` });
     $(root, '[data-region="empty"]').hidden = shown.length > 0;
     const request = $(root, '[data-action="request"]');
@@ -121,6 +113,38 @@ function browse(root, rows) {
   render();
 }
 
+// The same movement done in several ways (barbell, dumbbells, machine) is one row that opens in place. A search lists
+// every exercise by itself, and so does a filter that leaves only one way.
+function byMovement(rows) {
+  const families = {};
+  rows.forEach((r) => { if (r.family) (families[r.family] ??= []).push(r); });
+  const out = rows.filter((r) => !(families[r.family]?.length > 1));
+  Object.entries(families).forEach(([name, ways]) => { if (ways.length > 1) out.push({ name, ways }); });
+  const own = (r) => Number(Boolean(r.own));
+  const video = (r) => Number(r.ways ? r.ways.some((x) => x.video) : r.video);
+  return out.sort((a, b) => own(b) - own(a) || video(b) - video(a) || a.name.localeCompare(b.name));
+}
+
+function movement({ name, ways }) {
+  const el = clone('tpl-exercise-movement');
+  fill(el, { name, sub: [capital(ways.at(-1).primary[0] ?? ''), `${ways.length} ways`].filter(Boolean).join(' · ') });
+  el.dataset.id = (ways.find((r) => r.video) ?? ways.find((r) => r.drawing) ?? ways[0]).id; // its picture stands for all
+  pictures.observe(el);
+  $(el, '[data-region="ways"]').append(...ways.map((r) => row(r, true)));
+  return el;
+}
+
+function row(r, inMovement = false) {
+  const el = clone('tpl-exercise-row');
+  fill(el, { name: r.name, sub: [...(inMovement ? [] : [CATEGORY[r.category], capital(r.primary[0] ?? '')]),
+    r.equipment || 'Body weight', r.level !== 'beginner' ? LEVEL[r.level] : ''].filter(Boolean).join(' · ') });
+  $(el, 'a').href = `#/exercise/${encodeURIComponent(r.id)}`;
+  $(el, '[data-region="own"]').hidden = !r.own;
+  el.dataset.id = r.id;
+  pictures.observe(el);
+  return el;
+}
+
 function press(chip, on) {
   chip.classList.toggle('is-selected', on);
   chip.setAttribute('aria-pressed', String(on));
@@ -136,6 +160,7 @@ async function showForm(root, rows, editing) {
     field('secondary').append(new Option(capital(m), m));
   });
   Object.entries(PATTERN).forEach(([key, label]) => field('pattern').append(new Option(label, key)));
+  [...new Set(rows.map((r) => r.family).filter(Boolean))].sort().forEach((name) => field('family').append(new Option(name)));
   $(root, '[data-region="equipment-list"]').append(
     ...[...new Set(rows.map((r) => r.equipment).filter(Boolean))].sort().map((e) => new Option(e)));
 
@@ -150,7 +175,7 @@ async function showForm(root, rows, editing) {
     // a hold or a stretch is timed; strength has a movement pattern, stretches have none
     if (value === 'hold' || value === 'stretch') field('logging').value = 'seconds';
     else if (field('logging').value === 'seconds' && value === 'strength') field('logging').value = 'weight_reps';
-    $(root, '[data-region="form-pattern"]').hidden = value === 'stretch' || value === 'mobility';
+    $$(root, '[data-region="form-pattern"], [data-region="form-family"]').forEach((el) => { el.hidden = value === 'stretch' || value === 'mobility'; });
   };
   chips.forEach((c) => c.addEventListener('click', () => pickCategory(c.dataset.value)));
 
@@ -162,6 +187,7 @@ async function showForm(root, rows, editing) {
     field('logging').value = e.logging;
     field('sides').value = e.sides;
     field('pattern').value = e.pattern;
+    field('family').value = e.family;
     field('primary').value = e.primary[0] ?? '';
     field('secondary').value = e.secondary[0] ?? '';
     field('equipment').value = e.equipment;
@@ -181,6 +207,7 @@ async function showForm(root, rows, editing) {
     const body = {
       name: field('name').value.trim(), category, logging: field('logging').value, sides: field('sides').value,
       pattern: category === 'stretch' || category === 'mobility' ? '' : field('pattern').value,
+      family: category === 'stretch' || category === 'mobility' ? '' : field('family').value,
       equipment: field('equipment').value.trim(), primary: [primary],
       secondary: secondary && secondary !== primary ? [secondary] : [],
       how: field('how').value.split('\n').map((line) => line.trim()).filter(Boolean).slice(0, 10),

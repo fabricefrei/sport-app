@@ -57,6 +57,7 @@ def load_library(db: Session, path: Path | None = None) -> int:
         e.category, e.logging, e.sides = r.get("category", "strength"), r.get("logging", "weight_reps"), r.get("sides", "both")
         e.pattern, e.level, e.defaults = r.get("pattern", ""), r.get("level", "beginner"), r.get("defaults") or {}
         e.alternatives, e.hidden = r.get("alternatives") or [], bool(r.get("hidden"))
+        e.family = r.get("family", "")
         if e.muscles_checked != "coach" or r.get("checked"):
             set_muscles(e, r["primary"], r["secondary"], r.get("checked", ""))
         e.instructions = r["steps"]
@@ -119,10 +120,14 @@ def load_videos(exercises: dict[str, Exercise], path: Path) -> int:
     return len(wanted)
 
 
+def same_family(a: Exercise, b: Exercise) -> bool:
+    return bool(a.family) and a.family == b.family
+
+
 def swap_options(db: Session, exercise: Exercise, missing: set[str], user_id: int | None = None,
                  taken: Collection[str] = (), limit: int = 12) -> list[Exercise]:
-    """What can stand in for an exercise with equipment the gym has, the closest first: the same movement, then loaded
-    the same way (for a barbell squat a hack squat comes before a bodyweight squat). Among equals each kind of
+    """What can stand in for an exercise with equipment the gym has, the closest first: the same family (a chest press
+    for a chest press), then the same movement pattern, each loaded the same way first. Among equals each kind of
     equipment comes once before any comes twice (the exercise's own is probably taken), then what is not harder to
     learn, the entry's own alternatives, and one with a video."""
     main = (exercise.primary_muscles or [None])[0]
@@ -130,6 +135,8 @@ def swap_options(db: Session, exercise: Exercise, missing: set[str], user_id: in
     fits = Exercise.slug.in_(linked)
     if main is not None:
         fits = or_(fits, Exercise.primary_muscles[0].astext == main)
+    if exercise.family:
+        fits = or_(fits, Exercise.family == exercise.family)
     rows = db.scalars(select(Exercise).where(
         fits, Exercise.kind == exercise.kind, Exercise.hidden.is_(False), Exercise.slug.not_in([exercise.slug, *taken]),
         Exercise.equipment.not_in(missing), or_(Exercise.owner_id.is_(None), Exercise.owner_id == user_id)))
@@ -137,8 +144,8 @@ def swap_options(db: Session, exercise: Exercise, missing: set[str], user_id: in
     def harder(e: Exercise) -> int:
         return max(0, LEVELS.get(e.level, 0) - LEVELS.get(exercise.level, 0))
 
-    def job(e: Exercise) -> tuple[bool, bool]:
-        return e.pattern != exercise.pattern or harder(e) > 1, e.logging != exercise.logging
+    def job(e: Exercise) -> tuple[bool, bool, bool]:
+        return not same_family(e, exercise), e.pattern != exercise.pattern or harder(e) > 1, e.logging != exercise.logging
 
     def rank(e: Exercise) -> tuple[Any, ...]:
         return *job(e), harder(e), e.slug not in linked, not e.video, e.name

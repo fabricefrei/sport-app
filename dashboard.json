@@ -13,6 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2026-12-29", "title": "Gängige Kraftübungen, nach Bewegung gruppiert", "body": "Die Auswahl zeigt jetzt 180 übliche Kraftübungen für den ganzen Körper. Dieselbe Bewegung mit Hantel, Maschine oder Körpergewicht steht beisammen, und der Tausch schlägt sie zuerst vor." },
     { "date": "2026-12-29", "title": "Fehlende Übungen wünschen", "body": "In der Übungsbibliothek lässt sich eine fehlende Übung mit einem Namen wünschen. Alle Wünsche sammeln sich in einer Liste, die sich kopieren oder als Datei speichern lässt." },
     { "date": "2026-12-29", "title": "Mehr Platz beim Dehnen",
       "body": "Der Balken oben ist weg, und alles passt ohne Scrollen auf den Bildschirm. Früher aufhören oder abbrechen geht über die drei Punkte auf dem Bild." },

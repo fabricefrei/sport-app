@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Exercise, GymMissingEquipment, Metric, PlannedSession, SetLog, User
 from app.services import fmt
-from app.services.library import MUSCLES, set_muscles, swap_options
+from app.services.library import MUSCLES, same_family, set_muscles, swap_options
 from app.services.plan import NotFound, find_session
 from app.services.training import Conflict
 
@@ -44,7 +44,7 @@ def exercise_view(db: Session, user: User, slug: str) -> dict[str, Any]:
 def details_of(e: Exercise) -> dict[str, Any]:
     """What the entry says besides its texts: category, how it is logged, sides, pattern, level, defaults."""
     return {"category": e.category, "logging": e.logging, "sides": e.sides, "pattern": e.pattern, "level": e.level,
-            "defaults": e.defaults or {}, "primary": e.primary_muscles, "secondary": e.secondary_muscles}
+            "family": e.family, "defaults": e.defaults or {}, "primary": e.primary_muscles, "secondary": e.secondary_muscles}
 
 
 def media_of(e: Exercise) -> dict[str, Any]:
@@ -85,8 +85,8 @@ def row_of(e: Exercise) -> dict[str, Any]:
     from app.services import planning  # late: it imports this module's neighbours
 
     return {"id": e.slug, "name": e.name, "kind": e.kind, "category": e.category, "logging": e.logging,
-            "sides": e.sides, "pattern": e.pattern, "level": e.level, "primary": e.primary_muscles,
-            "equipment": e.equipment, "drawing": bool(e.everkinetic_id or e.rig), "video": bool(e.video),
+            "sides": e.sides, "pattern": e.pattern, "level": e.level, "family": e.family,
+            "primary": e.primary_muscles, "equipment": e.equipment, "drawing": bool(e.everkinetic_id or e.rig), "video": bool(e.video),
             "own": e.owner_id is not None, "load": planning.load_kind(e, {"seconds": e.logging == "seconds"})}
 
 
@@ -97,7 +97,8 @@ def swaps(db: Session, user: User, session_slug: str, slug: str) -> list[dict[st
     missing = set(db.scalars(select(GymMissingEquipment.item).where(
         GymMissingEquipment.user_id == user.id, GymMissingEquipment.gym_id == s.gym_id)))
     taken = [x["id"] for x in s.content.get("exercises", [])]
-    return [row_of(e) for e in swap_options(db, get_exercise(db, slug, user), missing, user.id, taken)]
+    planned = get_exercise(db, slug, user)
+    return [{**row_of(e), "same": same_family(e, planned)} for e in swap_options(db, planned, missing, user.id, taken)]
 
 
 def search(db: Session, q: str = "", muscle: str = "", kind: str = "", limit: int = 40, category: str = "",
@@ -144,6 +145,7 @@ def _apply(e: Exercise, data: Any) -> None:
     e.sides, e.equipment = data.sides, data.equipment.strip()
     e.pattern = "" if e.kind == "mobility" else (data.pattern or ("core" if data.primary[0] in ("abdominals", "obliques")
                                                                   else "isolation"))
+    e.family = data.family if e.kind == "strength" else ""
     e.what, e.how, e.instructions = data.what.strip(), [h.strip() for h in data.how if h.strip()], []
     d = dict(DEFAULTS[data.category])
     if e.logging == "seconds" and "seconds" not in d:

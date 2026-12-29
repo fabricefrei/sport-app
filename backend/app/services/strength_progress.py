@@ -157,13 +157,14 @@ def lifts(db: Session, user: User, weeks: int = WEEKS, limit: int = 20, recent: 
     since = clock.today() - dt.timedelta(weeks=weeks)
     _, in_program = program_lifts(db, user)
     by_slug = points(db, user, since)
-    names = {e.slug: e.name for e in db.scalars(select(Exercise).where(Exercise.slug.in_(set(by_slug))))} if by_slug else {}
+    known = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(set(by_slug))))} if by_slug else {}
     order = [s for s in in_program if s in by_slug] + sorted(
         (s for s in by_slug if s not in in_program), key=lambda s: -len(by_slug[s]))
     out = []
     for slug in order[:limit]:
         rows = by_slug[slug]
-        out.append({"exercise": slug, "name": names.get(slug, slug), "in_program": slug in in_program,
+        out.append({"exercise": slug, "name": known[slug].name if slug in known else slug,
+                    "family": known[slug].family if slug in known else "", "in_program": slug in in_program,
                     **trend(rows), "points": rows[-recent:]})
     return out
 

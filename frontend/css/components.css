@@ -734,6 +734,10 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
   border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer;
 }
 .lines__row.is-selected { background: color-mix(in srgb, var(--line-colour, var(--accent)) 8%, transparent); }
+/* Several ways of one movement stand together under its name. */
+.lines__group { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--card-pad) var(--s-1); border-top: 1px solid var(--line); }
+.lines__group + .is-grouped .lines__row { border-top: 0; }
+.is-grouped .lines__row { padding-left: calc(var(--card-pad) + var(--s-3)); min-height: 52px; }
 .lines__row-text { display: flex; flex-direction: column; min-width: 0; }
 .lines__row-text strong { font-weight: 600; }
 .lines__row-value { min-width: 58px; text-align: right; font-weight: 650; white-space: nowrap; }

@@ -138,19 +138,25 @@ async function showLifts(root, lifts) {
   $(root, '[data-region="lifts-fold"]').hidden = !lifts.length;
   if (!lifts.length) return;
   const same = (x) => !x.note || x.note.startsWith('The same');
-  const changed = lifts.filter((x) => !same(x));
-  const stronger = changed.filter((x) => x.note.startsWith('+')).length;
+  // The ways of one movement stand together under its name, where the first of them would. Each keeps its own line:
+  // the kilograms of a machine and of a barbell say nothing about each other.
+  const ways = (x) => (x.family ? lifts.filter((y) => y.family === x.family) : [x]);
+  const movements = lifts.filter((x) => ways(x)[0] === x).map(ways);
+  const changed = movements.filter((group) => !group.every(same)).flat();
+  const unchanged = movements.filter((group) => group.every(same)).flat();
+  const stronger = lifts.filter((x) => !same(x)).filter((x) => x.note.startsWith('+')).length;
   fill(root, { liftsNote: stronger ? `${stronger} of ${lifts.length} stronger` : String(lifts.length) });
   const list = $(root, '[data-region="lift-lines"]');
-  await renderLines(list, [...changed, ...lifts.filter(same)].map((x) => ({
-    title: x.name, value: `${number(x.points.at(-1).value)} kg`, note: same(x) ? 'Same' : x.note.replace(/ since.*/, ''),
+  await renderLines(list, [...changed, ...unchanged].map((x) => ({
+    group: ways(x).length > 1 ? x.family : '', title: x.name, value: `${number(x.points.at(-1).value)} kg`, note: same(x) ? 'Same' : x.note.replace(/ since.*/, ''),
     points: x.points.map((pt) => ({ ...pt, text: `${number(pt.value)} kg` })),
   })));
-  const rest = $$(list, '.lines__rows > li').slice(changed.length);
-  if (!changed.length || rest.length < 2) return;
+  if (!changed.length || unchanged.length < 2) return;
+  const all = [...$(list, '.lines__rows').children];
+  const rest = all.slice(all.indexOf($$(list, '.lines__row')[changed.length - 1].closest('li')) + 1);
   rest.forEach((el) => { el.hidden = true; });
   const more = clone('tpl-lifts-same');
-  fill(more, { text: `${rest.length} unchanged` });
+  fill(more, { text: `${unchanged.length} unchanged` });
   $(more, 'button').addEventListener('click', () => { rest.forEach((el) => { el.hidden = false; }); more.remove(); });
   $(list, '.lines__rows').append(more);
 }

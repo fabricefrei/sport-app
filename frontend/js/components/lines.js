@@ -75,7 +75,8 @@ function scale(svg, points, pts, w) {
   svg.prepend(g);
 }
 
-// items: { title, value (text now), note, points: [{ label, value, text }], lowerBetter }
+// items: { title, value (text now), note, points: [{ label, value, text }], lowerBetter, group }. Items of one `group`
+// stand one after the other and get its name above their rows; every line keeps its own scale.
 export async function renderLines(container, items) {
   await loadPartial('lines');
   const card = clone('tpl-lines');
@@ -125,10 +126,17 @@ export async function renderLines(container, items) {
   const rows = $(card, '[data-region="rows"]');
   rows.hidden = items.length < 2;
   if (items.length > 1) {
+    const heads = [];
     renderList(rows, 'tpl-lines-row', items, (row, item, i) => {
       $(row, '[data-region="spark"]').append(spark(item.points.map((p) => p.value), { w: 64, h: 30, area: false, lowerBetter: item.lowerBetter }));
       $(row, 'button').addEventListener('click', () => { shown = i; show(); });
+      row.classList.toggle('is-grouped', Boolean(item.group));
+      if (!item.group || item.group === items[i - 1]?.group) return;
+      const head = clone('tpl-lines-group');
+      fill(head, { group: item.group, count: `${items.filter((x) => x.group === item.group).length} ways` });
+      heads.push([head, row]);
     });
+    heads.forEach(([head, row]) => row.before(head));
   }
   show();
   container.replaceChildren(card);
