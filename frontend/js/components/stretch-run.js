@@ -110,12 +110,12 @@ export function runStretches({ list, session, ticked = [], place = null, editabl
     if (phase === 'ready') startHold(onTime);
     else finishHold(onTime);
   };
-  const pause = () => {
+  const pause = (leaving = false) => {
     if (!until) return;
     left = Math.max(0, until - Date.now());
     until = null;
     say();
-    draw();
+    if (!leaving) draw(); // its templates may be gone with the page
   };
   const play = () => {
     if (until || !left) return;
@@ -233,6 +233,7 @@ export function runStretches({ list, session, ticked = [], place = null, editabl
     fill(el, {
       nextLabel: over ? (open ? 'Left out' : 'Stretches') : next < 0 ? 'Last stretch' : 'Next',
       nextName: over ? (open ? `${open} of ${session.exercises.length}` : `${session.exercises.length} done`) : next < 0 ? '' : session.exercises[next].name,
+      nextPlace: next < 0 ? '' : `${next + 1} of ${session.exercises.length}`,
     });
     renderList($(el, '[data-region="rows"]'), 'tpl-stretch-row', session.exercises.map((x) => ({ name: x.name, plan: planText(x) })), (row, x, k) => {
       const isNow = !over && k === i;
@@ -287,7 +288,7 @@ export function runStretches({ list, session, ticked = [], place = null, editabl
   el.addEventListener('pointerdown', wakeSound, { passive: true }); // the first tap anywhere allows the tones
 
   // Leaving the screen stops the clock; coming back shows where it was, waiting for Play.
-  const whenLeft = () => { if (!el.isConnected || !/^#\/session\//.test(location.hash)) { pause(); stop(); } };
+  const whenLeft = () => { if (!el.isConnected || !/^#\/session\//.test(location.hash)) { stop(); pause(true); } };
   const stop = () => {
     clearInterval(timer);
     clearTimeout(rest);
