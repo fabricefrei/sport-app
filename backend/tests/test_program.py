@@ -219,3 +219,18 @@ def test_the_migration_removes_copies_made_before_the_fix(fresh, use, monday, mo
         assert db.scalar(text("SELECT count(*) FROM planned_sessions")) == before - 1
         assert db.get(PlannedSession, done.id) is not None
         assert db.scalar(select(PlannedSession).where(PlannedSession.slug == run["id"] + "-copy")) is None
+
+
+def test_a_program_with_shorter_holds_from_before_still_fills_its_weeks(fresh, use, monday):
+    """A hold takes 5 s at least since 2026-12-25; a program written before may ask for less."""
+    from copy import deepcopy
+
+    from app.db import SessionLocal
+    make(fresh, use, monday)
+    with SessionLocal() as db:
+        p = programs.active(db, user_of(db))
+        data = deepcopy(p.data)
+        next(w for w in data["workouts"] if w["kind"] == "strength")["exercises"].append(
+            {"exercise": "plank", "sets": 3, "hold_seconds": 3, "why": "Core"})
+        args = programs.week_args(data, monday)
+    assert [x.hold_seconds for d in args.days for s in d.sessions for x in s.exercises or [] if x.exercise == "plank"][-1] == 5

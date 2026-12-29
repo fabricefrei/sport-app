@@ -136,25 +136,20 @@ function headline(w, done) {
 function toBlocks(steps) {
   const blocks = [];
   for (let i = 0; i < steps.length; i += 1) {
-    const s = steps[i];
-    // the same intervals the step list groups: hard parts named "Interval …" with recoveries between
-    if (s.kind === 'work' && (s.label ?? '').startsWith('Interval') && steps[i + 1]?.kind === 'recover' && steps[i + 2]?.kind === 'work') {
-      let end = i;
-      while (steps[end + 1]?.kind === 'recover' && steps[end + 2]?.kind === 'work') end += 2;
-      blocks.push({ type: 'intervals', work: { ...s }, rest: { ...steps[i + 1] }, reps: (end - i) / 2 + 1 });
-      i = end;
-      continue;
-    }
-    blocks.push({ type: 'step', step: { ...s } });
+    const reps = equalIntervals(steps, i);
+    if (reps < 2) { blocks.push({ type: 'step', step: { ...steps[i] } }); continue; }
+    blocks.push({ type: 'intervals', work: { ...steps[i] }, rest: { ...steps[i + 1] }, reps });
+    i += 2 * (reps - 1);
   }
   return blocks;
 }
 
 function toSteps(blocks) {
+  let interval = 0;
   return blocks.flatMap((b) => {
-    if (b.type === 'step') return [b.step];
+    if (b.type === 'step') return [isInterval(b.step) ? { ...b.step, label: `Interval ${interval += 1}` } : b.step];
     return Array.from({ length: b.reps }, (_, n) => [
-      { ...b.work, label: `Interval ${n + 1}` },
+      { ...b.work, label: `Interval ${interval += 1}` },
       ...(n < b.reps - 1 ? [b.rest] : []),
     ]).flat();
   }).map(({ kind, label, minutes, zone, target }) => ({ kind, label: label ?? '', minutes, zone, target: target ?? '' }));
@@ -222,16 +217,28 @@ function setupEdit(root, w, refresh) {
   });
 }
 
+const isInterval = (s) => s?.kind === 'work' && (s.label ?? '').startsWith('Interval');
+
+// How many equal intervals start at this step: same length and zone, with the same pause between them. A pyramid
+// (2, 3, 4 min) is not equal: every step of it stands for itself.
+function equalIntervals(steps, i) {
+  const same = (a, b) => a.minutes === b.minutes && a.zone === b.zone;
+  let reps = isInterval(steps[i]) ? 1 : 0;
+  for (let k = i + 1; reps && steps[k]?.kind === 'recover' && isInterval(steps[k + 1])
+    && same(steps[k + 1], steps[i]) && same(steps[k], steps[i + 1]); k += 2) reps += 1;
+  return reps;
+}
+
 function groupSteps(steps) {
   const out = [];
   for (let i = 0; i < steps.length; i += 1) {
     const s = steps[i];
-    if (s.kind === 'work' && steps[i + 1]?.kind === 'recover' && (s.label ?? '').startsWith('Interval')) {
-      const reps = steps.filter((x) => x.kind === 'work').length;
+    const reps = equalIntervals(steps, i);
+    if (reps > 1) {
       const rec = steps[i + 1];
       out.push({ ...s, label: `${reps} × ${s.minutes} min hard`, time: `${reps * s.minutes + (reps - 1) * rec.minutes} min`,
-        target: `${s.target}. Between: ${rec.minutes} min ${rec.target.toLowerCase()}`, zoneLabel: `Z${s.zone}` });
-      i = steps.lastIndexOf(steps.filter((x) => x.kind === 'work').at(-1));
+        target: `${s.target ? `${s.target}. ` : ''}Between: ${rec.minutes} min ${(rec.target ?? '').toLowerCase()}`.trim(), zoneLabel: `Z${s.zone}` });
+      i += 2 * (reps - 1);
       continue;
     }
     out.push({ ...s, time: `${s.minutes} min`, zoneLabel: `Z${s.zone}` });

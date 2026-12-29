@@ -13,6 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2026-12-29", "title": "Keine leere Seite mehr beim schnellen Tippen", "body": "Wer bei langsamer Verbindung weitertippte, bevor eine Seite fertig geladen war, sah manchmal gar nichts mehr. Das passiert nicht mehr. Dazu sind rund ein Dutzend kleinere Fehler behoben, zum Beispiel kommen Aufzeichnungen, die erst nach Tagen bei Garmin landen, jetzt auch an." },
     { "date": "2026-12-29", "title": "Me passt auf einen Bildschirm", "body": "Übungen, Muskeln und Sportarten stehen als drei Bilder nebeneinander, die Einstellungen sind das Zahnrad oben, und dein Ziel klappt zu deinen eigenen Worten auf." },
     { "date": "2026-12-29", "title": "Alle Muskeln zum Antippen", "body": "Unter Me gibt es neu den Muscle guide: 40 Muskeln an einer Figur, jeder mit einem kurzen Text, wofür er da ist, und einem Weg zu den passenden Übungen." },
     { "date": "2026-12-29", "title": "Widget ohne abgeschnittenen Text", "body": "Die Widgets zeigen nur noch so viel Text, wie Platz hat, in ganzen Wörtern und ohne Punkte am Ende." },

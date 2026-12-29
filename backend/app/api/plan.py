@@ -1,4 +1,6 @@
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Response
+from typing import Annotated
+
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Response
 
 import datetime as dt
 
@@ -12,7 +14,7 @@ router = APIRouter(tags=["plan"])
 
 
 @router.get("/plan/week")
-def get_week(db: DbDep, user: CurrentUser, offset: int = 0):
+def get_week(db: DbDep, user: CurrentUser, offset: Annotated[int, Query(ge=-520, le=520)] = 0):
     return svc.week_view(db, user, offset)
 
 

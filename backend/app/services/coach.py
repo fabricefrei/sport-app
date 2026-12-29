@@ -117,9 +117,10 @@ def activity_row(db: Session, user: User, a: Activity) -> dict[str, Any]:
 
 def raw_context(db: Session, user: User) -> dict[str, Any]:
     """Everything a planning call may use, before the allow-list in ai/context.py filters it."""
-    from app.models import GymMissingEquipment  # local: keeps the import list short
+    from app.services.planning import _missing_equipment  # late: planning imports this module
 
     today = clock.today()
+    _, missing = _missing_equipment(db, user)
     p = get_profile(db, user)
     items = [i["label"] for i in (p.items if p else []) if isinstance(i, dict) and "label" in i]
     avail = p.availability if p else {}
@@ -145,8 +146,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
         "priorities": items,
         "about": {k: v for k, v in ((p.about or {}) if p else {}).items() if isinstance(v, str) and v},
         "constraints": [c for c in (p.constraints if p else []) if isinstance(c, str)],
-        "equipment_missing": [m.item for m in db.scalars(select(GymMissingEquipment).where(
-            GymMissingEquipment.user_id == user.id))],
+        "equipment_missing": sorted(missing),  # at the gym the user trains at, as in the plans
         "availability": [{"day": d, "on": bool(avail[d].get("on")),
                           **({"max_minutes": m} if (m := int(avail[d].get("minutes") or 0)) else {})}
                          for d in fmt.WEEKDAYS if d in avail],

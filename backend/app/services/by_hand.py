@@ -437,7 +437,7 @@ def train_now(db: Session, user: User, copy: str | None, title: str, exercises: 
 
 
 def _free_slug(db: Session, user: User, day: dt.date, kind: str) -> str:
-    base, n = f"{day:%y%m%d}-{planning.SHORT[kind]}", 1
+    base, n = f"{day:%y%m%d}-{planning.SHORT.get(kind, kind)}", 1
     taken = set(db.scalars(select(PlannedSession.slug).where(PlannedSession.user_id == user.id)))
     while f"{base}-{n}" in taken:
         n += 1

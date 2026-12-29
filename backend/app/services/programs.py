@@ -140,7 +140,8 @@ def week_args(data: dict[str, Any], week_start: dt.date, n: int = 1) -> Any:
     for i, name in enumerate(DAYS):
         sessions = [{k: v for k, v in w.items() if k != "day" and v is not None} for w in workouts if w["day"] == name]
         for w in sessions:  # a program's reps per set are a plan's sets without weights
-            w["exercises"] = [{k: v for k, v in x.items() if k != "reps_per_set" and v is not None}
+            # (and a hold of a program from before 2026-12-25 may be shorter than the 5 s a plan takes today)
+            w["exercises"] = [{k: max(5, v) if k == "hold_seconds" else v for k, v in x.items() if k != "reps_per_set" and v is not None}
                               | ({"per_set": [{"reps": r} for r in x["reps_per_set"]]} if x.get("reps_per_set") else {})
                               for x in w.get("exercises") or []] or None
             if w["exercises"] is None:

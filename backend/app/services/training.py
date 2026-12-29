@@ -4,7 +4,7 @@ import re
 from types import SimpleNamespace
 from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import Activity, Exercise, Gym, GymMissingEquipment, Metric, PlannedSession, PlanWeek, SessionResult, SetLog, User
@@ -24,10 +24,13 @@ def planned_exercise(s: PlannedSession, slug: str) -> dict[str, Any]:
     raise NotFound(slug)
 
 
-def _library_match(db: Session, name: str) -> Exercise | None:
-    """'Hack squat (machine)' finds the library's 'Hack squat'; anything else stays a free name."""
+def _library_match(db: Session, user: User, name: str) -> Exercise | None:
+    """'Hack squat (machine)' finds the library's 'Hack squat'; anything else stays a free name. Never another user's own
+    exercise; the user's own one comes first, then what the library offers."""
     plain = re.sub(r"\s*\(.*?\)\s*", " ", name).strip().lower()
-    return db.scalar(select(Exercise).where(Exercise.name.ilike(plain)))
+    return db.scalar(select(Exercise).where(
+        func.lower(Exercise.name) == plain, or_(Exercise.owner_id.is_(None), Exercise.owner_id == user.id))
+        .order_by(Exercise.hidden, Exercise.owner_id.is_(None), Exercise.slug).limit(1))
 
 
 def _swap_for(s: PlannedSession, planned: str) -> dict[str, Any] | None:
@@ -183,7 +186,7 @@ def swap(db: Session, user: User, slug: str, exercise: str, name: str, missing: 
     """Later sets of this exercise are logged as `name`. With `missing`, the gym loses that equipment."""
     s = find_session(db, user, slug)
     x = planned_exercise(s, exercise)
-    match = _library_match(db, name)
+    match = _library_match(db, user, name)
     swaps = dict(s.content.get("swaps", {}))
     swaps[exercise] = {"name": name, "slug": match.slug if match else None}
     if match is not None and match.slug == exercise:
@@ -362,7 +365,8 @@ def finish(db: Session, user: User, slug: str, duration_seconds: int | None, fee
         done_on(db, s, clock.local(result.started_at).date())
     _record_activity(db, user, s, result.started_at, seconds, {
         **({"sets": len(logs), "volume_kg": round(result.volume)} if logs else {}), "duration_s": seconds})
-    _record_e1rm(db, user, logs, now.date(), body)
+    db.flush()
+    _e1rm_of_day(db, user, now.date(), {g.exercise_slug for g in logs})  # another session of that day counts too
     db.commit()
     if s.kind == "strength":
         from app.services import programs
