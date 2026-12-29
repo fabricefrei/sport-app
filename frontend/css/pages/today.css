@@ -32,6 +32,7 @@
 .focus__meta { display: inline-flex; align-items: center; gap: var(--s-2); }
 .focus__title { font-size: var(--fs-2xl); line-height: 1.08; text-wrap: balance; }
 .focus__why { color: var(--muted); }
+.focus__why:empty { display: none; }
 .focus__list { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; }
 .focus__line { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-md); }
 .focus__line-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
