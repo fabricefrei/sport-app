@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from app.services import clock
+
 CONTRACT = Path(__file__).parent / "contract"
 GETS = {k.split(" ", 1)[1]: v for k, v in json.loads((CONTRACT / "index.json").read_text()).items()
         if k.startswith("GET ")}
@@ -108,7 +110,7 @@ def test_other_user_cannot_read_a_session(demo):
 
 
 def test_plan_week_is_the_real_current_week(demo):
-    today = dt.date.today()
+    today = clock.today()
     week = demo.get("/api/plan/week").json()
     monday = today - dt.timedelta(days=today.weekday())
     assert [d["date"] for d in week["days"]] == [str((monday + dt.timedelta(days=i)).day) for i in range(7)]
@@ -161,8 +163,6 @@ def test_ai_providers_never_return_keys(demo, monkeypatch):
 
 
 def test_today_marks_the_real_day(demo, monkeypatch):
-    from app.services import clock
-
     monday = clock.monday(clock.today())
     monkeypatch.setattr(clock, "today", lambda: monday + dt.timedelta(days=2))
     days = demo.get("/api/plan/week").json()["days"]

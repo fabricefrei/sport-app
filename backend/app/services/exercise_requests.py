@@ -67,7 +67,7 @@ def _collect(db: Session) -> list[dict[str, Any]]:
         slug = log.exercise_slug if log.exercise_slug in own else log.planned_exercise_slug
         use = uses.setdefault(slug, {"times": 0, "last": None})
         use["times"] += 1
-        use["last"] = max(filter(None, [use["last"], log.done_at.date() if log.done_at else None]), default=None)
+        use["last"] = max(filter(None, [use["last"], clock.local(log.done_at).date() if log.done_at else None]), default=None)
     for slug, e in own.items():
         if e.hidden and slug not in uses:
             continue
@@ -78,7 +78,7 @@ def _collect(db: Session) -> list[dict[str, Any]]:
 
     for log in db.scalars(select(SetLog).where(SetLog.exercise_name.is_not(None), SetLog.exercise_slug.is_(None))
                           .order_by(SetLog.id)):
-        count(entry(log.exercise_name, "swap", log.user_id), 1, log.done_at.date() if log.done_at else None)
+        count(entry(log.exercise_name, "swap", log.user_id), 1, clock.local(log.done_at).date() if log.done_at else None)
 
     rows = []
     for key, row in out.items():

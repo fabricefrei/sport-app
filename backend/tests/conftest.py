@@ -58,6 +58,22 @@ def migrated(database_url):
     return database_url
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _one_clock():
+    """Rows are stamped by the app's clock (services/clock.py), not by the database's: a test that sets the clock would
+    otherwise compare two times that have nothing to do with each other and pass on some weekdays only."""
+    from sqlalchemy import ColumnDefault
+
+    from app.models import Base
+    from app.services import clock
+    for table in Base.metadata.tables.values():
+        for c in table.columns:
+            if c.name in ("created_at", "updated_at") and c.server_default is not None:
+                ColumnDefault(lambda: clock.now())._set_parent_with_dispatch(c)
+                if c.onupdate is not None:
+                    ColumnDefault(lambda: clock.now(), for_update=True)._set_parent_with_dispatch(c)
+
+
 @pytest.fixture
 def client(migrated):
     from fastapi.testclient import TestClient

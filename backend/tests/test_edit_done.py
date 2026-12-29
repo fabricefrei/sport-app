@@ -131,6 +131,26 @@ def test_a_gym_session_gets_another_day_and_length(demo):  # noqa: F811
     assert the(Metric, Metric.metric == f"e1rm:{body[0]['id']}", Metric.measured_on > r.finished_at.date(), Metric.source == "app") is None
 
 
+def test_a_session_finished_just_after_midnight_keeps_its_day_when_corrected(demo, monkeypatch):  # noqa: F811
+    """The day is the one of the user's time zone, also for a time that comes back from the database in UTC."""
+    from app.db import SessionLocal
+    now = clock.at(clock.today(), 0, 30)
+    monkeypatch.setattr(clock, "now", lambda: now)
+    body, activity = gym(demo)
+    first = body[0]["id"]
+
+    def maxes():
+        with SessionLocal() as db:
+            return [(m.measured_on, m.value) for m in db.scalars(select(Metric).where(
+                Metric.metric == f"e1rm:{first}", Metric.source == "app").order_by(Metric.measured_on))]
+    assert maxes() == [(clock.today(), pytest.approx(70))]
+    for n in (1, 2):
+        demo.post("/api/sessions/gym-full/sets", json={"exercise": first, "set": n, "weight": 66, "reps": 5})
+    assert maxes() == [(clock.today(), pytest.approx(77))]
+    edit(demo, activity, date=day(3))  # it began the evening before: two days earlier now
+    assert maxes() == [(clock.today() - dt.timedelta(days=2), pytest.approx(77))]
+
+
 def test_exercises_of_a_finished_session_are_added_swapped_and_taken_out(demo):  # noqa: F811
     body, _ = gym(demo)
     first = body[0]["id"]

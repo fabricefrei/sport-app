@@ -27,9 +27,12 @@ STATUS = {"Connected": "connected", "Running": "running", "Not connected": "off"
 
 
 def pin_today(monkeypatch) -> dt.date:
-    """Make "today" the Saturday of the current week: the fixture's open gym session is on that day."""
-    real = clock.today()
-    day = clock.monday(real) + dt.timedelta(days=5)
+    """Make it noon on the Saturday of the current week: the fixture's open gym session is on that day. The clock is set,
+    not only the day: with the two apart a test passes on some weekdays only."""
+    real = clock.now
+    day = clock.monday(clock.today()) + dt.timedelta(days=5)
+    ahead = clock.at(day, 12) - real()
+    monkeypatch.setattr(clock, "now", lambda: real() + ahead)  # it goes on running: what is logged later is later
     monkeypatch.setattr(clock, "today", lambda: day)
     return day
 
