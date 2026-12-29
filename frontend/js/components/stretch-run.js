@@ -39,8 +39,8 @@ export const planText = (ex) => {
 };
 
 // list: where it is drawn. place: where it was left ({ i, h, left } or { end }), null at the start. ticked: the stretches done, by
-// their place in the list. onChange({ ticked, place }) after each step, onRemove(index).
-export function runStretches({ list, session, ticked = [], place = null, editable, onChange, onRemove }) {
+// their place in the list. onChange({ ticked, place }) after each step, onLeft(text) the time left, onRemove(index).
+export function runStretches({ list, session, ticked = [], place = null, editable, onChange, onLeft, onRemove }) {
   const el = clone('tpl-stretch-run');
   list.replaceChildren(el);
   const done = new Set(ticked);
@@ -138,7 +138,7 @@ export function runStretches({ list, session, ticked = [], place = null, editabl
     // Getting ready fills it, the hold empties it.
     const share = phase === 'end' || counted ? 1 : phase === 'ready' ? 1 - left / total : left / total;
     $(el, '.stretch__ring-now').style.strokeDashoffset = String(RING * (1 - Math.min(1, Math.max(0, share))));
-    $(el, '[data-field="left"]').textContent = `${Math.ceil(secondsLeft() / 60)} min left`;
+    onLeft(phase === 'end' ? '' : `${Math.ceil(secondsLeft() / 60)} min left`);
   };
   // The stretch's own video: it shows how to get into position, then comes to rest in the stretched position for the hold,
   // because movement beside the seconds is hard to ignore. A stretch without a video or drawing shows its muscles there:
