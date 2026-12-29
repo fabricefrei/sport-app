@@ -5,6 +5,7 @@ import { muscleName, renderNamedMuscles } from '../components/named-map.js';
 import { renderLines } from '../components/lines.js';
 import { renderExerciseVisual } from '../components/exercise-visual.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
+import { MUSCLE_DOES } from '../utils/muscles-list.js';
 import { CATEGORY, LEVEL, LOGGING, PATTERN, SIDES, doseText } from '../utils/exercise-info.js';
 
 export async function init(root, params) {
@@ -14,6 +15,8 @@ export async function init(root, params) {
   // The helping muscles are orange in the video and named under Muscles.
   const primary = media.primary.map((m, i) => (i ? muscleName(m).toLowerCase() : muscleName(m))).join(', ');
   fill(root, { name: media.name, primary });
+  // Beside the muscles stands what each main one does, beside the movement only their names.
+  renderList($(root, '[data-region="does"]'), 'tpl-muscle-does', media.primary.map((m) => ({ name: muscleName(m), does: MUSCLE_DOES[m] ?? '' })));
 
   await renderNamedMuscles($(root, '[data-region="muscle-map"]'), media);
 
@@ -23,6 +26,7 @@ export async function init(root, params) {
   const toggle = $(root, '[data-action="toggle-figure"]');
   const show = (what) => {
     stage.dataset.show = what;
+    root.firstElementChild.classList.toggle('shows-muscles', what === 'muscles');
     toggle.hidden = what === 'muscles';
     $$(root, '[data-show]').forEach((b) => {
       if (b === stage) return;

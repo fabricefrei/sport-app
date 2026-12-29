@@ -24,6 +24,7 @@
     <div>
       <h1 class="exercise__name" data-field="name"></h1>
       <p class="card__meta"><strong class="exercise__primary" data-field="primary"></strong></p>
+      <dl class="exercise__does" data-region="does"></dl>
     </div>
     <div class="row" data-region="own-actions" hidden>
       <a class="btn btn--small" data-region="edit-own">Change</a>
@@ -88,6 +89,10 @@
 
 <template id="tpl-alternative">
   <li><a class="list__item exercise__alt"><span class="list__main"><span data-field="name"></span><span class="list__sub" data-field="sub"></span></span></a></li>
+</template>
+
+<template id="tpl-muscle-does">
+  <div><dt data-field="name"></dt><dd data-field="does"></dd></div>
 </template>
 
 <template id="tpl-text-item">

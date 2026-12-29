@@ -57,3 +57,26 @@ export const MUSCLE_GROUPS = [
   ] },
 ];
 export const GUIDE_MUSCLES = MUSCLE_GROUPS.flatMap(({ muscles }) => muscles);
+
+// What each muscle of the library does, in one line (the exercise page): the library is coarser than the guide.
+export const MUSCLE_DOES = {
+  neck: 'Holds, tilts and turns the head.',
+  traps: 'Lift the shoulders.',
+  shoulders: 'Lift the arms to every side.',
+  chest: 'Pushes the arms forwards and pulls them together.',
+  lats: 'Pull the arms down and back.',
+  'middle back': 'Pulls the shoulder blades together.',
+  'lower back': 'Straightens the back and holds it upright.',
+  biceps: 'Bends the elbow and turns the palm up.',
+  triceps: 'Straightens the elbow.',
+  forearms: 'Close the hand and move the wrist.',
+  abdominals: 'Bend the trunk forwards and keep it firm.',
+  obliques: 'Turn the trunk and bend it to the side.',
+  serratus: 'Holds the shoulder blade on the ribs and pushes it forwards.',
+  glutes: 'Straighten the hip and push you up.',
+  abductors: 'Move the leg out to the side and keep the hips level.',
+  adductors: 'Pull the legs together.',
+  quadriceps: 'Straighten the knee.',
+  hamstrings: 'Bend the knee and straighten the hip.',
+  calves: 'Push you up onto the toes.',
+};
