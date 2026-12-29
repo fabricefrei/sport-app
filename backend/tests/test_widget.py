@@ -50,6 +50,19 @@ def test_own_activity_on_a_day_without_training(planned, monday):  # noqa: F811
     assert wed["look"]["title"] == "Football" and wed["kind"] == "other" and wed["quick"]["starts"] is False
 
 
+def test_own_activity_logged_today_is_done(planned, monday):  # noqa: F811
+    """The same as the card on Training, which reads the week."""
+    body = {"title": "Football", "minutes": 90, "day": "Mon", "time": "18:30", "intensity": "hard"}
+    assert planned.post("/api/profile/own-activities", json=body).status_code in (200, 201)
+    assert days(planned)[0]["state"] == "own"
+    r = planned.post("/api/activities/log", json={"title": "Football", "minutes": 80, "date": monday.isoformat(), "intensity": "hard"})
+    assert r.status_code in (200, 201), r.text
+    today = days(planned)[0]
+    assert (today["state"], today["title"]) == ("done", "Football")
+    week = planned.get("/api/plan/week").json()["days"][0]["sessions"]
+    assert [(s["title"], s["status"]) for s in week] == [("Football", "done")]
+
+
 def test_nothing_planned(fresh):  # noqa: F811
     today = days(fresh)[0]
     assert (today["state"], today["title"]) == ("empty", "Nothing planned")

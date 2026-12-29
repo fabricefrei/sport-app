@@ -13,6 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2026-12-29", "title": "Training zeigt nur noch heute", "body": "Ist das Training erledigt oder Ruhetag, sagt die Karte das jetzt wie das Widget, und die nächste Einheit steht darunter." },
     { "date": "2026-12-29", "title": "Bildschirm bleibt im Training an", "body": "Solange eine Kraft- oder Dehneinheit läuft, sperrt sich das Handy nicht mehr von selbst." },
     { "date": "2026-12-29", "title": "Nur noch im Hochformat", "body": "Die App dreht sich nicht mehr mit, wenn du das Handy querhältst." },
     { "date": "2026-12-28", "title": "Kalorien bleiben in Health Connect", "body": "Training und Kalorien verschwinden dort je für sich und erst, wenn eine andere App dasselbe wirklich eingetragen hat." },

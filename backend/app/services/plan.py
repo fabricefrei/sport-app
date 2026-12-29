@@ -59,11 +59,7 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
         entry["sessions"] = [_session_item(s, today, s.id in with_result) | ({"fit": fits[s.id]} if s.id in fits else {}) | logged.get(s.id, {})
                              | ({"movedTo": fmt.wd(m.date)} if (m := _moved_to(s, sessions)) else {})
                              for s in sessions if s.date == day]
-        stored = [s.title.lower() for s in sessions if s.date == day]
-        done = [sports.known(s.sport, s.title) for s in sessions if s.date == day and s.id in logged]
-        for a in planning.own_on(db, user, day):  # fixed points: shown in every week, never stored or moved
-            if any(t.startswith(a["title"].lower()) for t in stored) or any(sports.alike(sports.find(a["title"]), d) for d in done):
-                continue
+        for a in own_left(db, user, day, [s for s in sessions if s.date == day]):
             entry["sessions"].append({
                 "id": f"own-{a['id']}", "kind": "other", "title": a["title"], "minutes": a["minutes"], "fixed": True,
                 "status": "done" if day < today else "today" if day == today else "planned",
@@ -151,6 +147,18 @@ def _logged(db: Session, user: User, sessions: list[PlannedSession]) -> dict[int
     return {i: {"logged": True, "intensity": s.content.get("intensity", "")}
             | ({"activityId": a.id, "minutes": a.minutes, "distanceKm": a.distance_km, "recorded": a.source != "manual"} if (a := of.get(i)) else {})
             for i, s in ids.items()}
+
+
+def own_left(db: Session, user: User, day: dt.date, sessions: list[PlannedSession]) -> list[dict[str, Any]]:
+    """The user's fixed activities of a day (shown in every week, never stored or moved) without those that `sessions`,
+    everything stored on that day, already holds: planned under that name, or logged as the same sport."""
+    from app.services import planning  # late: it imports this module
+
+    stored = [s.title.lower() for s in sessions]
+    done = [sports.known(s.sport, s.title) for s in sessions if s.content.get("logged")]
+    return [a for a in planning.own_on(db, user, day)
+            if not any(t.startswith(a["title"].lower()) for t in stored)
+            and not any(sports.alike(sports.find(a["title"]), d) for d in done)]
 
 
 def _weeks_behind(db: Session, user: User, today: dt.date) -> int:
