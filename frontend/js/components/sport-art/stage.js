@@ -21,15 +21,19 @@ let frame = 0;
 let drawnAt = 0;
 
 // time = seconds since the first stroke, rounds = how often the movement was done; what is behind the point is where in it.
-// until = the round in which it comes to rest.
+// until = the round in which it comes to rest. A movement that is `once` is a story: it begins at 0 and stays at its rest;
+// what lies behind that only leads back to the beginning.
 function clockOf({ style, name, still, info }) {
   const key = `${style} ${name} ${still}`;
-  if (!clocks.has(key)) clocks.set(key, { info, time: still ? SETTLED : 0, rounds: info.rest, until: info.rest + turns(info) });
+  if (!clocks.has(key)) clocks.set(key, { info, time: still ? SETTLED : 0, rounds: info.once && !still ? 0 : info.rest, until: info.rest + (info.once ? 0 : turns(info)) });
   return clocks.get(key);
 }
 const turns = (info) => Math.max(1, Math.floor(PLAYS / info.seconds));
 const resting = (clock) => clock.rounds >= clock.until;
-function playAgain(clock) { clock.until = Math.ceil(clock.rounds - clock.info.rest) + clock.info.rest + turns(clock.info); clock.last = undefined; }
+function playAgain(clock) {
+  const { info, rounds } = clock; clock.last = undefined;
+  if (info.once) { clock.rounds = Math.ceil(rounds); clock.until = clock.rounds + info.rest; } else clock.until = Math.ceil(rounds - info.rest) + info.rest + turns(info);
+}
 function advance(clock, now) {
   const dt = Math.min(0.05, Math.max(0, (now - (clock.last ?? now)) / 1000)); clock.last = now;
   const slow = Math.max(0.1, Math.min(1, ((clock.until - clock.rounds) * clock.info.seconds) / SLOWS)); // it runs out softly
@@ -81,6 +85,7 @@ const ORDERS = {
       picture.canvas.width = Math.round(W * scale); picture.canvas.height = Math.round(H * scale);
     }
     draw(picture);
+    run(); // another style begins with its first stroke
   },
   show({ id, ...look }) {
     const picture = pictures.get(id);

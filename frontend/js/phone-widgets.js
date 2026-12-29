@@ -8,7 +8,7 @@ import { state } from './state.js';
 import { mix } from './components/sport-art/drawing.js';
 import { scene } from './components/sport-art/words.js';
 
-const ART_VERSION = 4; // one more when the pictures are drawn differently: the phone gets them anew
+const ART_VERSION = 5; // one more when the pictures are drawn differently: the phone gets them anew
 const MOVES = ['ink']; // styles whose person moves in the widget: the APK has the moving figures, the landscape comes from here
 // Pictures the phone always has, each with the kind whose colours it takes when no day shows it; 'unknown' also stands in
 // for a picture the phone does not have yet.

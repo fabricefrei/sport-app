@@ -1,6 +1,7 @@
 What is new in the Android app itself, newest first: one line per change, starting with "- ". An update shows the lines
 the installed app does not have yet (Updater.java), so add a line with every change under android/ and never edit old ones.
 
+- When today's training is done, the figure in the Today widget paints a tick.
 - The screen stays on while a gym or stretching session runs.
 - The app stays upright when you turn the phone.
 - The workout and its calories leave Health Connect each on its own, only when another app has written the same there.
