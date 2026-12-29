@@ -225,7 +225,8 @@ export const groups = [
         { kind: 'mobility', title: 'Easy Sunday stretch', minutes: 20, summary: 'You are tired.', exercises: [{ exercise: 'cat-stretch', sets: 2, hold_seconds: 30, why: 'Loosens the back.' }] }] }] });
       await app.tap('#view .coach-icon');
     } }),
-    then('Apply it', (app) => app.tap('.coach-card [data-action="apply"]'), { '.coach-card .is-settled [data-action="undo"]': 1 }),
+    // The page behind asks once more for what it showed (sameAnswers), also for the workouts this change has just replaced: 404 is right.
+    then('Apply it', (app) => app.tap('.coach-card [data-action="apply"]'), { '.coach-card .is-settled [data-action="undo"]': 1 }, { answers: [404] }),
     step('It is in the week', 'today/sun', { '#view .timeline__session:has-text("Easy Sunday stretch")': 1 }),
     step('A change of the profile', 'today', { '.coach-card .change-card__list li': 1 }, { do: async (app) => {
       await app.tool('update_profile', { goal: 'Ride a 200 km event in June' });
