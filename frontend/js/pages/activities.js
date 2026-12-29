@@ -60,6 +60,7 @@ export async function init(root) {
   more.addEventListener('click', async () => {
     try {
       const older = await busy(more, () => api.getActivityWeeks(weeks.length));
+      if (!root.isConnected) return; // left meanwhile
       more.hidden = older.length < 2;
       if (!older.length) showToast('That is all there is.');
       weeks = [...weeks, ...older];

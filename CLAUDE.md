@@ -199,7 +199,11 @@ The full tree is in the README. Keep it accurate when you add or move folders.
 - Database address: in Docker, compose sets `POSTGRES_HOST=db` and `config.Settings.db_url` builds the address from the `POSTGRES_*` values (password from `.env`); `DATABASE_URL` is only read outside Docker. The container starts with `python -m app.cli wait-db`, which waits for the database and prints what to check if it never answers.
 - Garmin check (read only, saves nothing): `docker exec <worker container> python -m app.jobs.worker --check` prints what Garmin answers for the token exchange and every import call.
 - Worker, one pass by hand: `docker compose exec worker python -m app.jobs.worker --once`.
-- Not set up yet: frontend smoke tests (Playwright), lint (ruff, ESLint, Prettier). Document each here when it exists.
+- Screen check (2026-12-29, the owner's yes after an exercise list stayed empty for a day): `node backend/tests/screens/check.mjs [part of a group's name]`, about a minute, starts the app itself (`serve.py`: throwaway database, test week, always the Saturday of this week). It opens every screen, window and list as a user would and reports empty lists, pages that did not load, errors in the code, refused requests, missing pictures and pages wider than the screen. The steps are in `backend/tests/screens/screens.mjs`; `ALL=1 OUT=<folder>` keeps a picture of each.
+  - On GitHub it runs for every pull request (`.github/workflows/screens.yml`). A broken screen turns the check "Screens" on the pull request red; the run itself ends well on purpose, because the owner gets a mail for every failed run. So look at the check, not at the run, and never merge while "Screens" is red or still running.
+  - A new screen, window or list gets a step there in the same pull request (`see`: what must be there and how many); the check itself refuses a screen or window that no step opens. A step changes only when the app changed on purpose, never to get green.
+  - It knows no look and no feel: changed pages are still looked at (see Desktop), and answers of the AI, Garmin and the Android app are not in it.
+- Not set up yet: lint (ruff, ESLint, Prettier). Document it here when it exists.
 
 ## Working style
 

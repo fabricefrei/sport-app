@@ -137,7 +137,7 @@ During a workout no tab in the bottom bar is highlighted.
 | Web server | Caddy | Serves the static frontend and proxies the API and MCP server from one origin. |
 | Deployment | Docker Compose on OpenMediaVault (Intel N100, 16 GB RAM) | Four small containers; well within the hardware. |
 | Remote access | Tailscale (`tailscale serve` for HTTPS) | Private access from phone and laptop. HTTPS is needed for the app to install as a PWA. |
-| Tests | pytest (backend), Playwright (frontend smoke tests) | |
+| Tests | pytest (backend), Playwright (opens every screen, on GitHub for each pull request) | |
 | Linting | ruff (Python), Prettier and ESLint (JavaScript) | |
 
 ## Folder structure
@@ -249,7 +249,8 @@ sport-app/
 │   │   │   └── server.py         MCP server at /mcp: the coach chat's tools for an AI app, behind an access key
 │   │   └── jobs/
 │   │       └── worker.py         Background loop: Garmin import for every connected user
-│   └── tests/                    pytest; contract/ holds the response shapes, fixtures/ a realistic test week
+│   └── tests/                    pytest; contract/ holds the response shapes, fixtures/ a realistic test week,
+│                                 screens/ the check that opens every screen in a browser (screens.mjs lists the steps)
 │
 ├── data/
 │   └── seed/                     Exercise library seed (texts from Everkinetic and free-exercise-db) and stretching routines, sample plans, sports
@@ -346,6 +347,7 @@ Backend (Python 3.13, PostgreSQL; tests start their own throwaway PostgreSQL 16)
 cd backend
 uv venv && uv pip install -e ".[dev]"
 .venv/bin/pytest -q                                   # tests
+node tests/screens/check.mjs                          # opens every screen in a browser (needs Playwright, see the file)
 DATABASE_URL=postgresql+psycopg://... .venv/bin/alembic upgrade head   # migrations
 .venv/bin/python -m app.cli create-user alex --name "Alex"             # prompts for password
 .venv/bin/uvicorn app.main:app --reload               # API on :8000
