@@ -23,6 +23,21 @@ export function mix(a, b, share) {
   return `#${x.map((v, i) => Math.round(v * share + y[i] * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
 }
 
+// How far two colours stand apart, 1 to 21, as WCAG counts it.
+const light = (hex) => parts(hex).reduce((sum, v, i) => { const u = v / 255; return sum + [0.2126, 0.7152, 0.0722][i] * (u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4); }, 0);
+const apart = (a, b) => { const [x, y] = [light(a), light(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+// The colour, only as much deeper as it takes to stand `ratio` apart from a light ground. It keeps its hue and how
+// colourful it is (mixed with black, coral and pink turned to mud), but never glaring: coral became the red of an error.
+export function clearOn(ground, colour, ratio) {
+  const rgb = parts(colour).map((v) => v / 255); const [high, low] = [Math.max(...rgb), Math.min(...rgb)];
+  const middle = (high + low) / 2; const wide = Math.min(middle, 1 - middle) || 1; // lightness and the room for colour in it, as in HSL
+  if (apart(colour, ground) >= ratio) return colour;
+  const calm = Math.min(1, (0.78 * wide) / ((high - low) / 2 || 1));
+  const at = (l) => `#${rgb.map((v) => Math.round((l + ((v - middle) / wide) * calm * Math.min(l, 1 - l)) * 255).toString(16).padStart(2, '0')).join('')}`;
+  let l = middle; while (l > 0.02 && apart(at(l), ground) < ratio) l -= 0.01;
+  return at(l);
+}
+
 // ---- lines as lists of points
 
 // A soft curve through all points (Catmull-Rom), `steps` points for each piece.

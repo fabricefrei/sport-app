@@ -28,31 +28,32 @@
   --radius-inner: 14px;
 }
 
-/* Training's card, and the pictures in Settings: sky (hero), hills behind (partner), land in front, person, words. */
+/* Training's card, and the pictures in Settings: sky (hero), hills behind (partner), land in front, person, words. By day
+   pale, but full enough to stand out from the grey page (owner, 2026-12-29: before, its top was as light as the page). */
 :root[data-theme="flock"] :is(.focus__next, .settings__picture) {
-  --hero-from: #FAF9F6; --hero-to: #DDDCD8; --partner: #E3B65B; --art-land: #74767F; --art-near: #74767F; --art-person: #1D1C1B;
-  --text: #1D1C1B; --muted: #55534F; --line: color-mix(in srgb, var(--text) 16%, transparent);
-  --hero-tag: #FFFFFF; --hero-tag-text: #17171A; --hero-btn: color-mix(in srgb, #FFFFFF 70%, transparent);
+  --hero-from: #CFCDC6; --hero-to: #B4B2AB; --partner: #E3B65B; --art-land: #5B5D66; --art-near: #5B5D66; --art-person: #1D1C1B;
+  --text: #1D1C1B; --muted: #3F3D3A; --line: color-mix(in srgb, var(--text) 16%, transparent);
+  --hero-tag: #FFFFFF; --hero-tag-text: #17171A; --hero-btn: #FFFFFF;
 }
 :root[data-theme="flock"] .focus__next[data-kind="strength"] {
-  --hero-from: #FFE6D9; --hero-to: #FFC3B8; --partner: #FF8E79; --art-land: #D93A78; --art-near: #D93A78; --art-person: #3B0A1E;
-  --text: #33071A; --muted: #74283F;
+  --hero-from: #FFCBBD; --hero-to: #FF9F96; --partner: #FF8E79; --art-land: #B81F5C; --art-near: #B81F5C; --art-person: #3B0A1E;
+  --text: #33071A; --muted: #5C1830;
 }
 :root[data-theme="flock"] :is(.focus__next[data-kind="endurance"], .settings__picture) {
-  --hero-from: #DDF1FA; --hero-to: #A9D9EE; --partner: #F39A45; --art-land: #0A6C9E; --art-near: #0A6C9E; --art-person: #06263B;
-  --text: #04233A; --muted: #21506B;
+  --hero-from: #B4DDF1; --hero-to: #7DC1E3; --partner: #F39A45; --art-land: #075A85; --art-near: #075A85; --art-person: #06263B;
+  --text: #04233A; --muted: #0F3D57;
 }
 :root[data-theme="flock"] .focus__next[data-kind="mobility"] {
-  --hero-from: #F3E6FB; --hero-to: #DCC3F3; --partner: #35BDB6; --art-land: #7E35B2; --art-near: #7E35B2; --art-person: #270A3E;
-  --text: #260A3C; --muted: #573575;
+  --hero-from: #DDC1F5; --hero-to: #C095E8; --partner: #35BDB6; --art-land: #6A2499; --art-near: #6A2499; --art-person: #270A3E;
+  --text: #260A3C; --muted: #43215F;
 }
 :root[data-theme="flock"] .focus__next[data-kind="other"] {
-  --hero-from: #F0F5D8; --hero-to: #D0E09B; --partner: #F0B92E; --art-land: #4F7D16; --art-near: #4F7D16; --art-person: #8E1B20;
-  --text: #1B2B04; --muted: #44581D;
+  --hero-from: #D3E49A; --hero-to: #B0CA62; --partner: #F0B92E; --art-land: #41690F; --art-near: #41690F; --art-person: #8E1B20;
+  --text: #1B2B04; --muted: #33460F;
 }
 :root[data-theme="flock"][data-mode="dark"] :is(.focus__next, .settings__picture) {
   --hero-from: #35343A; --hero-to: #232227; --partner: #B88A35; --art-land: #9C9EA8; --art-near: #9C9EA8; --art-person: #FFFFFF;
-  --text: #F7F6F3; --muted: #C3C1BC; --hero-btn: color-mix(in srgb, #FFFFFF 16%, transparent);
+  --text: #F7F6F3; --muted: #C3C1BC; --hero-btn: color-mix(in srgb, #FFFFFF 20%, transparent);
 }
 :root[data-theme="flock"][data-mode="dark"] .focus__next[data-kind="strength"] {
   --hero-from: #5E1C33; --hero-to: #43101F; --partner: #E0654F; --art-land: #E8508C; --art-near: #E8508C; --art-person: #FFF1EC;

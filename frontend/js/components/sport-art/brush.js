@@ -101,10 +101,10 @@ function paintGear(s, draw, colour, t) {
 // a movement that is `turned` looks to the left.
 export function paintPerson(s, { bare } = {}) {
   const { dark, accent, from, paper } = s.colours; const J = s.info.pose(frac(s.phase));
-  const gear = dark ? mix(accent, '#ffffff', 0.7) : mix(accent, paper, 0.6);
+  const gear = dark ? mix(accent, '#ffffff', 0.7) : mix(accent, paper, 0.85);
   s.c.save(); if (s.info.turned) { s.c.translate(2 * s.x, 0); s.c.scale(-1, 1); }
   if (!bare) paintGear(s, J.behind, gear, s.time);
-  paintBody(s, J, bodyNow(s, J), s.time, { ink: dark ? '#F4F0FA' : mix(accent, '#0d0a14', 0.2), wash: dark ? mix(accent, from, 0.6) : mix(accent, paper, 0.4) });
+  paintBody(s, J, bodyNow(s, J), s.time, { ink: dark ? '#F4F0FA' : mix(accent, '#0d0a14', 0.2), wash: dark ? mix(accent, from, 0.6) : mix(accent, paper, 0.62) });
   if (!bare) paintGear(s, J.before, gear, s.time);
   s.c.restore();
 }

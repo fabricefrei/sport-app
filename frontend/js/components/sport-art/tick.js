@@ -3,7 +3,7 @@
 // (`once`, stage.js). Written looking to the right like every movement; `turned` in the lists of movements mirrors it, so
 // the person stands on the right of the tick and it reads the right way round.
 import { coarse } from './brush.js';
-import { clamp, curve, ease, even, frac, mid, mix, noise, soften } from './drawing.js';
+import { clamp, clearOn, curve, ease, even, frac, mid, noise, soften } from './drawing.js';
 import { G, armTo, bend, moved } from './score.js';
 
 // Seconds: the person comes first; the tick; everything has come to rest; the old tick is gone and it could begin anew.
@@ -76,9 +76,9 @@ const signing = (stroke, colourOf) => (phase) => {
 const inkWidth = (u) => (u < CORNER ? 3.4 + 3.6 * Math.sin((u / CORNER) * 1.9) : 6.8 - 3.6 * ((u - CORNER) / (1 - CORNER)) ** 1.2);
 export const tickInInk = signing(
   (c, share, colour) => coarse({ c, x: 0, ground: 0, k: 1 }, TICK_LINE, inkWidth, colour, share, { wet: 0.52, dry: 1.25, hairs: 15, seed: 8, soft: 1, steps: 60 }),
-  ({ colours: { dark, partner, accent } }) => (dark ? partner : mix(partner, accent, 0.92)),
+  ({ colours: { dark, partner, paper } }) => (dark ? partner : clearOn(paper, partner, 3.2)), // it says that the day is done
 );
 // One even stroke in the flat landscape.
 export const tickInColour = signing((c, share, colour) => {
   c.strokeStyle = colour; c.lineWidth = 12; c.beginPath(); WAY.slice(0, Math.round(share * POINTS) + 1).forEach((q) => c.lineTo(...q)); c.stroke();
-}, ({ p }) => p.pop);
+}, ({ p }) => (p.dark ? p.pop : clearOn(p.paper, p.pop, 3.2)));

@@ -9,6 +9,8 @@
   --card-shadow: none;
   --figure-bg: #E8E9EE; /* the videos have a light ground of their own */
 }
+/* The quiet button on Training's card is lighter than the card: a dark one looked like a hole in it. */
+:root[data-mode="dark"] .focus__next { --hero-btn: color-mix(in srgb, #FFFFFF 20%, transparent); }
 
 :root[data-theme="iris"][data-mode="dark"] {
   --bg: #13101E; --surface: #221E32; --surface-2: #312D44; --text: #F0EFF8; --muted: #AEABC0; --line: #3B374F;
