@@ -83,6 +83,6 @@ export function ink(s, only) {
   };
   const place = placeOf(s.name);
   if (only === 'person') { if (place === 'slope') onSlope(s, () => paintPerson(s)); else paintPerson(s); return; }
-  sun(s, place === 'rock' ? -78 : -44); // beside the person, never behind the head like a halo; the rock is on the right
+  if (!s.info.sunless) sun(s, place === 'rock' ? -78 : -44); // beside the person, never behind the head like a halo; the rock is on the right
   PAINT[place](s, v);
 }
