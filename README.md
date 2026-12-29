@@ -137,7 +137,7 @@ During a workout no tab in the bottom bar is highlighted.
 | Web server | Caddy | Serves the static frontend and proxies the API and MCP server from one origin. |
 | Deployment | Docker Compose on OpenMediaVault (Intel N100, 16 GB RAM) | Four small containers; well within the hardware. |
 | Remote access | Tailscale (`tailscale serve` for HTTPS) | Private access from phone and laptop. HTTPS is needed for the app to install as a PWA. |
-| Tests | pytest (backend), Playwright (frontend smoke tests) | |
+| Tests | pytest (backend), Playwright (opens every screen, on GitHub for each pull request) | |
 | Linting | ruff (Python), Prettier and ESLint (JavaScript) | |
 
 ## Folder structure
@@ -249,7 +249,8 @@ sport-app/
 │   │   │   └── server.py         MCP server at /mcp: the coach chat's tools for an AI app, behind an access key
 │   │   └── jobs/
 │   │       └── worker.py         Background loop: Garmin import for every connected user
-│   └── tests/                    pytest; contract/ holds the response shapes, fixtures/ a realistic test week
+│   └── tests/                    pytest; contract/ holds the response shapes, fixtures/ a realistic test week,
+│                                 screens/ the check that opens every screen in a browser (screens.mjs lists the steps)
 │
 ├── data/
 │   └── seed/                     Exercise library seed (texts from Everkinetic and free-exercise-db) and stretching routines, sample plans, sports
@@ -312,7 +313,7 @@ The other way works too, with its own switch in the same window (**Share my work
 | FIT file upload | Fallback import | Manual, always works. |
 | python-garminconnect (unofficial) | Pushing planned workouts | Postponed (owner's decision, 2026-12-12: gym workouts don't suit the watch, endurance is done freely). Would need Garmin login tokens on the NAS and can break when Garmin changes its login. |
 
-What the import does (`services/garmin_sync.py`): the first run reaches back `GARMIN_HISTORY_DAYS` (90), later runs start two days before the last one. For each new activity it stores Garmin's JSON and the original recording (ZIP with the FIT file) under `garmin-data/<user id>/activities/`, then saves one activity row with summary numbers only: duration, distance, average and max heart rate and power, normalized power, TSS (when an FTP is known), TRIMP heart-rate load, time in heart-rate zones (Garmin's zones) and power zones, aerobic decoupling (HR drift), work intervals, efficiency factor, elevation gain, plus Garmin's own training load and training effect. Activities are matched to a planned session of the same kind on the same day. Daily VO2max (general and cycling), sleep duration and score, HRV and resting heart rate go into `metrics`; their raw JSON is kept under `daily/`. The coach gets recent workouts as summary numbers and the VO2max trend; sleep, HRV and resting heart rate stay on the NAS (listed under "never sent"). Errors show on the Connections card; a refused key asks for a new one. To see what Garmin answers for each call the import makes (read only, nothing is saved, the key is never printed), run `docker exec <worker container> python -m app.jobs.worker --check`; the worker log (`docker logs <worker container>`) also shows Garmin's error text.
+What the import does (`services/garmin_sync.py`): the first run reaches back `GARMIN_HISTORY_DAYS` (90), later runs start 14 days before the last one, so a recording that reaches Garmin days late (a watch without its phone on a trip) still comes in. For each new activity it stores Garmin's JSON and the original recording (ZIP with the FIT file) under `garmin-data/<user id>/activities/`, then saves one activity row with summary numbers only: duration, distance, average and max heart rate and power, normalized power, TSS (when an FTP is known), TRIMP heart-rate load, time in heart-rate zones (Garmin's zones) and power zones, aerobic decoupling (HR drift), work intervals, efficiency factor, elevation gain, plus Garmin's own training load and training effect. Activities are matched to a planned session of the same kind on the same day. Daily VO2max (general and cycling), sleep duration and score, HRV and resting heart rate go into `metrics`; their raw JSON is kept under `daily/`. The coach gets recent workouts as summary numbers and the VO2max trend; sleep, HRV and resting heart rate stay on the NAS (listed under "never sent"). Errors show on the Connections card; a refused key asks for a new one. To see what Garmin answers for each call the import makes (read only, nothing is saved, the key is never printed), run `docker exec <worker container> python -m app.jobs.worker --check`; the worker log (`docker logs <worker container>`) also shows Garmin's error text.
 
 ## Assumptions not yet confirmed
 
@@ -346,6 +347,7 @@ Backend (Python 3.13, PostgreSQL; tests start their own throwaway PostgreSQL 16)
 cd backend
 uv venv && uv pip install -e ".[dev]"
 .venv/bin/pytest -q                                   # tests
+node tests/screens/check.mjs                          # opens every screen in a browser (needs Playwright, see the file)
 DATABASE_URL=postgresql+psycopg://... .venv/bin/alembic upgrade head   # migrations
 .venv/bin/python -m app.cli create-user alex --name "Alex"             # prompts for password
 .venv/bin/uvicorn app.main:app --reload               # API on :8000

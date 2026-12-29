@@ -138,3 +138,25 @@ def test_requests_are_collected_and_exported_without_names(demo):
         db.add(Exercise(slug="zercher-carry", name="Zercher carry"))
         db.commit()
     assert "zercher carry" not in [x["key"] for x in demo.get("/api/exercises/requests").json()["items"]]
+
+
+def test_a_name_typed_in_a_swap_takes_no_strangers_exercise(demo):
+    """Only the library and the user's own ones are recognised, and % and _ are letters like any other."""
+    from sqlalchemy import select
+
+    from app.db import SessionLocal
+    from app.models import SetLog
+
+    def logged_as(name):
+        assert demo.post("/api/sessions/gym-full/swap", json={"exercise": "squat", "name": name}).status_code == 200
+        demo.post("/api/sessions/gym-full/sets", json={"exercise": "squat", "set": 1, "weight": 30, "reps": 10})
+        with SessionLocal() as db:
+            return db.scalar(select(SetLog.exercise_slug).where(SetLog.planned_exercise_slug == "squat")
+                             .order_by(SetLog.done_at.desc(), SetLog.id.desc()))
+    assert logged_as("%") is None and logged_as("_____") is None
+    login_other(demo)
+    demo.post("/api/exercises", json=BAND_ROW)
+    demo.post("/api/auth/login", json={"username": "alex", "password": "secret-pw"})
+    assert logged_as(BAND_ROW["name"]) is None
+    mine = demo.post("/api/exercises", json=BAND_ROW).json()["id"]
+    assert logged_as(BAND_ROW["name"].upper()) == mine

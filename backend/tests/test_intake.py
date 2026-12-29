@@ -74,3 +74,21 @@ def test_the_equipment_list_covers_the_library():
     lib = json.loads((ROOT / "data/seed/exercises.json").read_text())
     lib = lib if isinstance(lib, list) else lib["exercises"]
     assert {e["equipment"] for e in lib if e.get("equipment")} <= set(EQUIPMENT)
+
+
+def test_equipment_that_is_there_after_all_and_only_the_gym_trained_at_counts(fresh, use):
+    """A gym described again is as described the last time, and the coach hears what is missing where the user trains."""
+    setup(fresh)
+    for kit in (["Dumbbells"], ["Dumbbells", "Bench"]):
+        use([[call("update_profile", {"gym": {"name": "Home", "only_equipment": kit}})], "Please check."])
+        fresh.post("/api/coach/messages", json={"text": "What I have at home"})
+        assert fresh.post("/api/coach/proposal/confirm").json()["ok"]
+        gyms = fresh.get("/api/gyms").json()
+        assert [g["name"] for g in gyms] == ["Home"] and set(gyms[0]["missing"]) == set(EQUIPMENT) - set(kit)
+    city = next(g for g in fresh.post("/api/gyms", json={"name": "City"}).json() if g["name"] == "City")
+    fresh.put(f"/api/gyms/{city['id']}", json={"missing": ["Sled"]})
+    fresh.put(f"/api/gyms/{city['id']}/active")
+    fake = use(["Fine."])
+    fresh.post("/api/coach/messages", json={"text": "Hello"})
+    context = json.loads(fake.calls[0]["system"].context.split("\n", 1)[1])
+    assert context["equipment_missing"] == ["Sled"]

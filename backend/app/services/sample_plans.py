@@ -145,7 +145,7 @@ def workouts(db: Session, p: dict[str, Any], variant: str, days: list[str], spor
     lo, hi = v["per_week"]
     days = sorted(set(days), key=DAYS.index)
     if not lo <= len(days) <= hi:
-        raise ToolRejected(f"{p['id']}: choose {_range(v['per_week'])} days, not {len(days)}.")
+        raise ToolRejected(f"{p['id']}: choose {_range(v['per_week'])} {'day' if v['per_week'] == [1, 1] else 'days'}, not {len(days)}.")
     sports = p.get("sports") or []
     if sports and sport and sport not in sports:
         raise ToolRejected(f"{p['id']} is for {', '.join(sports)}, not {sport}.")

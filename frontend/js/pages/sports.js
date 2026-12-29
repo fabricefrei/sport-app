@@ -60,7 +60,7 @@ export async function init(root) {
   const changed = (view) => {
     ({ kcal, kg, own } = view);
     setOwnSports(own);
-    render();
+    if (root.isConnected) render(); // else left meanwhile
   };
 
   function openSport(sport) {

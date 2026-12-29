@@ -656,7 +656,11 @@ def restore(db: Session, user: User, snap: dict[str, Any]) -> None:
 def put_back(db: Session, user: User, week: PlanWeek | None, rows: list[dict[str, Any]]) -> None:
     """Sessions from a snapshot (UNDO_FIELDS and `date`) are in the plan again, under their old id where it is free."""
     taken = set(db.scalars(select(PlannedSession.slug).where(PlannedSession.user_id == user.id)))
+    places = set(db.scalars(select(Gym.id).where(Gym.user_id == user.id)))
     for r in rows:
+        if r["gym_id"] is not None and r["gym_id"] not in places:  # that gym was deleted since: where the user trains now
+            gym, _ = _missing_equipment(db, user)
+            r["gym_id"] = gym.id if gym else None
         slug, n = r["slug"], 1
         while r["slug"] in taken:
             n += 1

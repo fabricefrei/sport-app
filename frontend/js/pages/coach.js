@@ -198,7 +198,11 @@ export async function init(root, params = []) {
   };
 
   // A proposal (profile, week, approach or program) as a card with Apply inside the coach's bubble.
+  // Apply always means the newest one (the server asks for no other), so a card before it folds away.
   const attach = (el, message) => {
+    if (message.approach || message.program || message.proposal || message.changes?.length) {
+      $$(thread, '.change-card:not(.is-settled, .start-card)').forEach((card) => settle(card, 'See the newer suggestion below', 'x'));
+    }
     if (message.approach) el.append(approachCard(message.approach));
     if (message.program) el.append(programCard(message.program));
     if (message.proposal) {
