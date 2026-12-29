@@ -1,10 +1,12 @@
-<section class="page done">
+<section class="page done has-cols">
   <header class="done__head">
     <svg class="done__tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path pathLength="1" d="M15 27l8 8 15-17"/></svg>
     <h1 data-field="title"></h1>
     <p class="done__line"><span data-field="duration"></span> · <span data-field="sets"></span> sets · <span data-field="volume"></span></p>
   </header>
 
+  <!-- The order on a phone is set in css/pages/done.css (`order`). -->
+  <div class="col">
   <section class="card done__muscles" aria-label="Muscles worked">
     <div class="done__map muscle-map" data-region="map"></div>
     <div class="intensity-scale" aria-hidden="true">
@@ -14,6 +16,25 @@
     </div>
   </section>
 
+  <section class="card folds done__folds">
+    <details class="fold" data-region="ups-card" data-wide-open>
+      <summary><span class="fold__title" data-field="upCount"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body" data-region="ups"></div>
+    </details>
+    <details class="fold done__coach" data-ai data-wide-open hidden>
+      <summary><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span class="fold__title" data-field="noteStart"></span><span class="fold__title done__coach-name">Coach’s note</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body"><p data-field="coachNote"></p></div>
+    </details>
+    <details class="fold" data-wide-open>
+      <summary><span class="fold__title">Every set</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <ul class="done__list" data-region="workout"></ul>
+      </div>
+    </details>
+  </section>
+  </div>
+
+  <div class="col col--side">
   <div class="card done__feel">
     <span class="card__meta">How hard was it?</span>
     <div class="row" role="group" aria-label="How hard did it feel" data-region="feel">
@@ -26,26 +47,10 @@
 
   <div class="share-place" data-region="share"></div>
 
-  <section class="card folds">
-    <details class="fold" data-region="ups-card">
-      <summary><span class="fold__title" data-field="upCount"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body" data-region="ups"></div>
-    </details>
-    <details class="fold done__coach" data-ai hidden>
-      <summary><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span class="fold__title" data-field="noteStart"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body"><p data-field="coachNote"></p></div>
-    </details>
-    <details class="fold">
-      <summary><span class="fold__title">Every set</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body">
-        <ul class="done__list" data-region="workout"></ul>
-      </div>
-    </details>
-  </section>
-
-  <a class="btn btn--primary btn--block" href="#/today">Done</a>
-  <a class="btn btn--block" href="#/plan" data-region="fix">Edit workout</a>
-  <button class="btn btn--danger btn--block" type="button" data-action="delete" hidden>Delete session and its sets</button>
+  <a class="btn btn--primary btn--block done__after" href="#/today">Done</a>
+  <a class="btn btn--block done__after" href="#/plan" data-region="fix">Edit workout</a>
+  <button class="btn btn--danger btn--block done__after" type="button" data-action="delete" hidden>Delete session and its sets</button>
+  </div>
 </section>
 
 <template id="tpl-done-exercise">

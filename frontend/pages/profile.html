@@ -1,4 +1,4 @@
-<section class="page me">
+<section class="page me has-cols">
   <!-- Me: what the coach plans from, and Settings. The program is on Plan; the coach opens from the sparkle at the top. -->
   <header class="me__top island-head" data-home>
     <div>
@@ -8,6 +8,7 @@
       <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Coach</span>
     </button>
   </header>
+  <div class="col">
   <section class="card me__plan" data-home>
     <div class="me__plan-row"><p class="me__plan-goal" data-field="goalLine"></p><a class="btn btn--small" href="#/setup">Edit</a></div>
     <ul class="me__days" data-region="days" aria-label="Your training days"></ul>
@@ -33,6 +34,9 @@
     </div>
   </section>
 
+  </div>
+
+  <div class="col col--side">
   <section class="card folds starts-section" data-home>
     <details class="fold">
       <summary><span class="fold__title">In your words</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
@@ -49,7 +53,7 @@
         <a class="btn btn--small" href="#/coach/approach" data-ai>New suggestion from the coach</a>
       </div>
     </details>
-    <details class="fold">
+    <details class="fold" data-wide-open>
       <summary><span class="fold__title">Sports and classes</span><span class="fold__value" data-field="nSports"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
       <div class="fold__body">
         <ul class="fold__list" data-region="own"></ul>
@@ -65,6 +69,8 @@
     <a class="fold-link" href="#/sports"><span class="fold__title">Sports library</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
     <a class="fold-link" href="#/settings"><span class="fold__title">Settings</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
   </section>
+
+  </div>
 
   <!-- What the coach sees: opened from Settings › Coach. -->
   <header class="page__header me__detail-head" data-coach-view hidden>

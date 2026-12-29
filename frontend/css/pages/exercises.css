@@ -26,3 +26,13 @@
 .exercises__form[hidden], .exercises [hidden] { display: none; }
 /* Some 450 rows: those out of sight are neither laid out nor drawn. */
 .exercises [data-region="list"] > li { content-visibility: auto; contain-intrinsic-size: auto 72px; }
+
+/* A browser on a computer: the frame with its two columns is in layout.css. */
+@media (min-width: 1100px) {
+  .exercises__browse { flex-direction: row; align-items: center; }
+  .exercises__search { flex: 1; }
+  .exercises__chips { margin: 0; padding: 0; }
+  .exercises [data-region="list"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); }
+  .exercises [data-region="list"] > li:nth-child(2) { border-top: 0; }
+  .exercises__form { max-width: 760px; }
+}

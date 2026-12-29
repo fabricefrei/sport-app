@@ -19,9 +19,10 @@ export async function init(root) {
       button.classList.toggle('is-selected', button.dataset.kind === kind);
       button.setAttribute('aria-pressed', String(button.dataset.kind === kind));
     });
-    renderList($(root, '[data-region="plans"]'), 'tpl-splan-row', plans.filter((p) => p.kind === kind),
-      (row, plan) => { row.href = `#/sample-plan/${plan.id}`; });
+    $$(root, '[data-plans]').forEach((list) => list.parentElement.classList.toggle('is-chosen', list.dataset.plans === kind));
   };
+  $$(root, '[data-plans]').forEach((list) => renderList(list, 'tpl-splan-row', plans.filter((p) => p.kind === list.dataset.plans),
+    (row, plan) => { row.href = `#/sample-plan/${plan.id}`; }));
   $$(root, '[data-kind]').forEach((button) => button.addEventListener('click', () => { kind = button.dataset.kind; show(); }));
   show();
 }

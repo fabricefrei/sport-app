@@ -7,6 +7,7 @@ import { openSheet } from '../components/sheet.js';
 import { bindStepper } from '../components/stepper.js';
 import { showToast } from '../components/toast.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
+import { openFolds } from '../utils/wide.js';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -42,11 +43,15 @@ export async function init(root, [planId]) {
   renderList($(root, '[data-region="facts"]'), 'tpl-splan-fact', plan.facts);
   let variant = plan.variants[0];
 
-  const showDays = (stage) => renderList($(root, '[data-region="days"]'), 'tpl-splan-day', stage.days, (el, day) => {
-    renderList($(el, '[data-region="items"]'), 'tpl-splan-item', day.items, (li, item) => {
-      if (item.exercise) $(li, 'a').href = `#/exercise/${item.exercise}`;
+  const showDays = (stage) => {
+    const days = $(root, '[data-region="days"]');
+    renderList(days, 'tpl-splan-day', stage.days, (el, day) => {
+      renderList($(el, '[data-region="items"]'), 'tpl-splan-item', day.items, (li, item) => {
+        if (item.exercise) $(li, 'a').href = `#/exercise/${item.exercise}`;
+      });
     });
-  });
+    openFolds(days);
+  };
   const showVariant = () => {
     const many = variant.stages.length > 3; // a row of chips that slides sideways
     $(root, `[data-region="${many ? 'stages' : 'many-stages'}"]`).hidden = true;

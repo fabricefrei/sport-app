@@ -87,3 +87,59 @@
 .focus__next .fold__body { padding-bottom: var(--s-2); }
 .next-row .fold__day { width: 42px; flex: none; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
 .next-row + .next-row, .fold > summary + div > .next-row:first-child { border-top: 1px solid var(--line); }
+
+/* A mouse cannot push the weeks sideways: two arrows. */
+.week-strip__arrows { display: none; }
+@media (min-width: 821px) {
+  .focus__week { position: relative; }
+  .week-strip__head { min-height: 32px; align-items: center; padding-right: 76px; }
+  .week-strip__week.is-now .week-strip__head { justify-content: flex-start; }
+  .week-strip__arrows { position: absolute; z-index: 1; top: var(--s-3); right: var(--s-3); display: flex; gap: var(--s-1); }
+  .week-strip__arrows button {
+    display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    background: none; color: var(--muted);
+  }
+  .week-strip__arrows button:hover:not(:disabled) { background: var(--soft); color: var(--text); }
+  .week-strip__arrows button:disabled { opacity: 0.35; cursor: default; }
+}
+
+/* A browser on a computer: the frame with its two columns is in layout.css. */
+@media (min-width: 1100px) {
+  .focus { margin: 0; }
+  /* The training of the day is the page; the week stands beside it, all of it, in one card. */
+  .focus__next { grid-row: 2; }
+  .focus.has-cols > .focus__next { grid-column: 1; }
+  .focus.has-cols > .focus__side { gap: 0; grid-row: 2; padding: var(--s-2) 0; border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+  .focus > .starts-section { display: none; } /* the week beside it says what comes next */
+  .focus__week { padding: var(--s-3) var(--card-pad) var(--s-2); }
+  .focus__day { padding: 0 var(--card-pad); }
+  .focus__day .timeline__days, .focus__day { list-style: none; gap: 0; }
+  .focus__day .timeline__day { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: start; gap: 0; border-top: 1px solid var(--line); }
+  .focus__day .timeline__date { padding-top: 15px; }
+  .focus__day .timeline__sessions { background: none; border-radius: 0; }
+  .focus__day .timeline__sessions > li + li { border-top: 0; }
+  .focus__day .timeline__session { min-height: 50px; padding: var(--s-2) 0; }
+  .focus__day .timeline__sessions > .timeline__moved { padding: 14px 0; }
+  .focus__day .kind { width: 30px; height: 30px; border-radius: 10px; }
+  .focus__day .kind .icon { width: 17px; height: 17px; }
+  .focus__day .timeline__session strong { font-weight: 600; }
+  .focus__day .status::before { display: none; }
+
+  /* Below the picture: what it is, Start and what is inside. */
+  .focus__next { padding: var(--s-5); --card-pad: var(--s-5); }
+  .focus__next > .focus__art { aspect-ratio: 724 / 330; }
+  .focus__next .fold { margin: 0; }
+  .focus__next [data-region="inside"] > summary { display: none; }
+  .focus__next .fold__body { padding: var(--s-1) 0; }
+  /* Nothing to list beside it (done today, no plan yet): the button is as wide as its words. */
+  .focus__next:has([data-region="inside"][hidden]) > .focus__start { width: auto; min-width: 200px; margin-right: auto; align-self: flex-start; }
+}
+@media (min-width: 1280px) {
+  /* Room for both next to each other: Start on the left, what is inside on the right. */
+  .focus__next { gap: var(--s-3) var(--s-6); }
+  .focus__next:has([data-region="inside"]:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; }
+  .focus__next:has([data-region="inside"]:not([hidden])) > :not([data-region="inside"]):not(.focus__art, .row--between) { grid-column: 1; }
+  .focus__next > :is(.focus__art, .row--between:not(.has-art > *)) { grid-column: 1 / -1; }
+  .focus__next > [data-region="inside"] { grid-column: 2; grid-row: 2 / span 3; }
+  .focus__start { align-self: start; }
+}

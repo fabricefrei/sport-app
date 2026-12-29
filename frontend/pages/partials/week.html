@@ -46,3 +46,21 @@
     <ul class="timeline__sessions" data-region="sessions"></ul>
   </li>
 </template>
+
+<!-- A week on a wide screen (components/week-board.js): a column per day, a tile per workout. -->
+<template id="tpl-wk-column">
+  <li class="board__day">
+    <span class="board__date"><strong data-field="day"></strong> <span data-field="date"></span></span>
+    <ul class="board__items" data-region="items"></ul>
+  </li>
+</template>
+
+<template id="tpl-wk-tile">
+  <li>
+    <a class="board__tile">
+      <span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
+      <strong data-field="title"></strong>
+      <span class="card__meta" data-field="time"></span>
+    </a>
+  </li>
+</template>

@@ -78,3 +78,12 @@
 .workout__scale small { position: absolute; left: 0; top: -4px; font-size: 11px; }
 .workout__scale span { position: absolute; left: 0; right: 0; top: var(--at); display: flex; align-items: center; gap: 8px; height: 0; }
 .workout__scale span::after { content: ""; flex: 1; border-top: 1px dashed color-mix(in srgb, var(--text) 20%, transparent); }
+
+/* On a phone what to do comes between the curve and the rows, the rest after them. */
+.workout__folds { order: 1; }
+.workout__after { order: 2; }
+/* A browser on a computer: the frame with its two columns is in layout.css. */
+@media (min-width: 1100px) {
+  .workout__chart { --chart-h: 160px; }
+  .workout__chart.has-scale { --chart-h: 260px; }
+}

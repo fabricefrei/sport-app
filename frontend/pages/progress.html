@@ -1,6 +1,6 @@
 <!-- Progress (lean since 2026-12-22): the program's goals first, then four equal tiles (strength, endurance, consistency,
      body), the weekly check folded and All activities. Each tile opens its own screen (#/progress/<section>) with the cards behind it. -->
-<section class="page goals">
+<section class="page goals has-cols">
   <header class="page__header goals__head island-head" data-home>
     <div>
       <h1>Progress</h1>
@@ -19,6 +19,7 @@
     </div>
   </header>
 
+  <div class="col">
   <!-- The program's goals with where you stand now: the answer first. -->
   <section class="hero" data-region="pgoals-card" data-home hidden>
     <ul class="pgoals" data-region="pgoals"></ul>
@@ -52,14 +53,6 @@
       <span class="goals__tile-note" data-field="bodyNote"></span>
     </a>
   </nav>
-  <section class="card folds starts-section" data-home>
-    <details class="fold" data-ai>
-      <summary><span class="fold__title">Weekly check</span><span class="fold__value" data-field="reviewNote"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body"><ul class="goals__review" data-region="review"></ul></div>
-    </details>
-    <a class="fold-link" href="#/activities"><span class="fold__title">All activities</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
-  </section>
-
   <!-- The week's sets against the plan. -->
   <section class="card goals__week" data-sec="strength">
     <div data-region="week-map"></div>
@@ -67,31 +60,9 @@
     <p class="card__meta" data-field="focusNote" data-region="focus-note"></p>
   </section>
 
-  <section class="card folds goals__lines--strength" data-sec="strength">
-    <details class="fold" data-region="lifts-fold">
-      <summary><span class="fold__title">Your lifts</span><span class="fold__value" data-field="liftsNote"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body goals__lines"><div data-region="lift-lines"></div></div>
-    </details>
-    <p class="card__meta" data-region="lifts-empty" hidden>Your lifts show here after two sessions with the same exercise.</p>
-  </section>
-
   <section class="card goals__lines goals__lines--endurance" data-sec="endurance">
     <div data-region="endurance-lines"></div>
     <p class="card__meta" data-region="trends-empty" hidden>Shows with VO2max or FTP from Garmin, or once two recorded workouts of the same kind exist.</p>
-  </section>
-
-  <section class="card folds" data-region="eweeks" data-sec="endurance">
-    <details class="fold">
-      <summary><span class="fold__title">Easy and hard minutes</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-      <div class="fold__body">
-        <ul class="eweeks__list" data-region="eweek-list"></ul>
-        <div class="eweeks__legend" aria-hidden="true">
-          <span class="eweeks__key eweeks__key--easy">Easy (Z1–2)</span>
-          <span class="eweeks__key eweeks__key--moderate">Moderate (Z3)</span>
-          <span class="eweeks__key eweeks__key--hard">Hard (Z4–5)</span>
-        </div>
-      </div>
-    </details>
   </section>
 
   <!-- One capsule per week (the owner did not want a calendar grid): filled as far as the plan was done. -->
@@ -106,13 +77,46 @@
     <p class="card__meta" data-region="bw-empty" hidden>Your body weight, optional: for pull-ups, dips and push-ups.</p>
     <button class="btn bw__open" type="button" data-action="bw-open">Add or edit</button>
   </section>
+  </div>
+
+  <!-- What goes with it: below on a phone, the narrow column on a wide screen. -->
+  <div class="col col--side">
+  <section class="card folds starts-section" data-home>
+    <details class="fold" data-ai data-wide-open>
+      <summary><span class="fold__title">Weekly check</span><span class="fold__value" data-field="reviewNote"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body"><ul class="goals__review" data-region="review"></ul></div>
+    </details>
+    <a class="fold-link" href="#/activities"><span class="fold__title">All activities</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+  </section>
+
+  <section class="card folds goals__lines--strength" data-sec="strength">
+    <details class="fold" data-region="lifts-fold" data-wide-open>
+      <summary><span class="fold__title">Your lifts</span><span class="fold__value" data-field="liftsNote"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body goals__lines"><div data-region="lift-lines"></div></div>
+    </details>
+    <p class="card__meta" data-region="lifts-empty" hidden>Your lifts show here after two sessions with the same exercise.</p>
+  </section>
+
+  <section class="card folds" data-region="eweeks" data-sec="endurance">
+    <details class="fold" data-wide-open>
+      <summary><span class="fold__title">Easy and hard minutes</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <ul class="eweeks__list" data-region="eweek-list"></ul>
+        <div class="eweeks__legend" aria-hidden="true">
+          <span class="eweeks__key eweeks__key--easy">Easy (Z1–2)</span>
+          <span class="eweeks__key eweeks__key--moderate">Moderate (Z3)</span>
+          <span class="eweeks__key eweeks__key--hard">Hard (Z4–5)</span>
+        </div>
+      </div>
+    </details>
+  </section>
 
   <section class="card" data-sec="consistency">
     <div class="section-title"><h2>Past workouts</h2><a class="btn btn--small" href="#/activities">See all</a></div>
     <ul class="goals__past" data-region="past"></ul>
     <p class="card__meta" data-region="past-empty" hidden>Nothing finished yet. See all to upload a recording.</p>
   </section>
-
+  </div>
 </section>
 
 <template id="tpl-ring">

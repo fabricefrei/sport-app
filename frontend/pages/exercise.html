@@ -1,4 +1,4 @@
-<section class="page exercise">
+<section class="page exercise has-cols">
   <a class="exercise__back" href="#/exercises" data-back aria-label="Back">
     <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
     <span class="visually-hidden" data-back-label>Exercise library</span>
@@ -10,6 +10,7 @@
     <div class="exercise__muscles"><div data-region="muscle-map"></div></div>
   </div>
 
+  <div class="col">
   <section class="card exercise__main">
     <div class="exercise__switch" data-region="switch">
       <div class="segmented segmented--block" role="group" aria-label="Show">
@@ -32,7 +33,7 @@
   </section>
 
   <section class="card folds">
-    <details class="fold" data-region="how-fold">
+    <details class="fold" data-region="how-fold" data-wide-open>
       <summary><span class="fold__title">How it’s done</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
       <div class="fold__body">
         <p data-field="what" data-region="what"></p>
@@ -40,7 +41,7 @@
         <p class="card__meta" data-region="figure-caption" hidden></p>
       </div>
     </details>
-    <details class="fold" data-region="history">
+    <details class="fold" data-region="history" data-wide-open>
       <summary><span class="fold__title">Your progress</span><span class="fold__value" data-field="trend"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
       <div class="fold__body">
         <div data-region="chart"></div>
@@ -82,6 +83,7 @@
       </div>
     </details>
   </section>
+  </div>
 </section>
 
 <template id="tpl-alternative">

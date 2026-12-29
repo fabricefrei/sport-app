@@ -1,5 +1,5 @@
 <!-- One sample plan: what it is and Start on top, the example week, then the reasons folded. -->
-<section class="page splan">
+<section class="page splan has-cols">
   <header class="page__header">
     <div>
       <a class="back-link back-link--phone" href="#/sample-plans" data-back>
@@ -9,6 +9,7 @@
     </div>
   </header>
 
+  <div class="col">
   <section class="hero">
     <h1 class="hero__title" data-field="name"></h1>
     <p data-field="who"></p>
@@ -21,15 +22,18 @@
   <div class="splan__weeks" role="group" aria-label="Weeks" data-region="many-stages" hidden></div>
 
   <section class="card folds" data-region="days"></section>
+  </div>
 
+  <div class="col col--side">
   <section class="card folds" data-region="texts"></section>
+  </div>
 </section>
 
 <template id="tpl-splan-fact"><div><dt data-field="label"></dt><dd data-field="value"></dd></div></template>
 <template id="tpl-splan-choice"><button type="button" data-field="name"></button></template>
 
 <template id="tpl-splan-day">
-  <details class="fold">
+  <details class="fold" data-wide-open>
     <summary>
       <span class="fold__title" data-field="title"></span><span class="fold__value" data-field="value"></span>
       <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>

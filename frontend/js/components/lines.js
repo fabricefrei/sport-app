@@ -3,6 +3,7 @@
 // as rows, a tap brings one up. Up always means better (`lowerBetter` turns a pace around).
 import { $, $$, clone, fill, renderList } from '../utils/dom.js';
 import { loadPartial } from '../utils/partials.js';
+import { wide } from '../utils/wide.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -81,11 +82,14 @@ export async function renderLines(container, items) {
   const svg = $(card, '[data-region="chart"]');
   // Only the big number's own fields: the rows below carry the same names.
   const fillTop = (data) => ['.lines__head', '.lines__ends'].forEach((part) => fill($(card, part), data));
-  const [W, H] = [320, 156];
+  // Drawn at the size it is shown at, so its words keep theirs; on a phone 320 is close enough.
+  let W = wide.matches ? Math.max(320, container.clientWidth || 680) : 320;
+  const H = wide.matches ? 280 : 156;
   let shown = 0;
 
   const show = () => {
     const item = items[shown];
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const last = item.points.length - 1;
     const rest = () => fillTop( { value: item.value, when: item.note });
     fillTop( { title: item.title, from: item.points[0].label, to: last ? item.points[last].label : '' });
@@ -128,4 +132,12 @@ export async function renderLines(container, items) {
   }
   show();
   container.replaceChildren(card);
+  if (wide.matches) {
+    new ResizeObserver(() => {
+      const width = Math.round(svg.clientWidth);
+      if (width < 200 || Math.abs(width - W) < 8) return;
+      W = width;
+      show();
+    }).observe(svg);
+  }
 }

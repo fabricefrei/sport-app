@@ -8,9 +8,11 @@ import { openAddToWeek } from '../components/add-to-week.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { renderSteps } from '../components/states.js';
 import { loadWeekTemplates, renderCircles, weekDays } from '../components/week.js';
+import { renderBoard } from '../components/week-board.js';
 import { unfold } from '../components/unfold.js';
 import { $, clone, fill } from '../utils/dom.js';
 import { gymHint } from '../utils/equipment.js';
+import { wide } from '../utils/wide.js';
 import { formatDay, setupHint, startLink, weeksAfter } from '../utils/format.js';
 
 const FURTHEST = 26; // a program block is planned up front; the list reaches as far as weeks are planned
@@ -139,18 +141,28 @@ function weekRow(w) {
     head.setAttribute('aria-expanded', String(on));
     el.classList.toggle('is-open', on);
   };
-  head.dataset.keep = `week-${o}`; // stays open when the page is refreshed (router.js)
-  head.addEventListener('click', () => toggle());
-  renderCircles($(el, '[data-region="circles"]'), w, () => toggle(true));
-  weekDays($(el, '[data-region="days"]'), w);
+  if (wide.matches) { // everything of the week is in view: nothing to open
+    el.classList.add('has-board');
+    head.disabled = true;
+    head.removeAttribute('aria-expanded');
+    const board = $(el, '[data-region="circles"]');
+    board.className = 'board';
+    renderBoard(board, w);
+  } else {
+    head.dataset.keep = `week-${o}`; // stays open when the page is refreshed (router.js)
+    head.addEventListener('click', () => toggle());
+    renderCircles($(el, '[data-region="circles"]'), w, () => toggle(true));
+    weekDays($(el, '[data-region="days"]'), w);
+  }
   const planThis = $(el, '[data-action="plan-this"]');
   if (o === 1 && !w.planned && w.canPlan) {
     planThis.hidden = false;
     planThis.textContent = 'Plan next week now';
     planThis.dataset.target = 'next';
     planThis.addEventListener('click', () => planWeek(planThis));
+    if (wide.matches) body.hidden = false;
   }
-  return { el, offset: o, toggle };
+  return { el, offset: o, toggle: wide.matches ? () => {} : toggle };
 }
 
 // The planning box: says what state this week is in, and offers the one fitting action.

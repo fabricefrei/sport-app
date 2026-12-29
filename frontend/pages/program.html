@@ -17,7 +17,7 @@
     <a class="btn" href="#/program-edit">Write it yourself</a>
   </section>
 
-  <div class="stack" data-region="content" hidden>
+  <div class="stack has-cols" data-region="content" hidden>
     <div class="program__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-region="bar"><span data-region="bar-fill"></span></div>
 
     <section class="card stack program__ended" data-region="ended" hidden>
@@ -26,20 +26,23 @@
       <a class="btn btn--primary" data-region="ended-link" data-ai href="#/coach"></a>
     </section>
 
+    <div class="col">
     <section class="card folds" data-region="days"></section>
+    </div>
 
+    <div class="col col--side">
     <section class="card folds">
       <details class="fold" data-region="later-box" hidden>
         <summary><span class="fold__title">Later weeks</span><span class="fold__value" data-field="laterFrom"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
         <div class="fold__body program__later" data-region="later"></div>
       </details>
-      <details class="fold">
+      <details class="fold" data-wide-open>
         <summary><span class="fold__title">Goals</span><span class="fold__value" data-field="nGoals"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
         <div class="fold__body">
           <ul class="program__goals" data-region="goals"></ul>
         </div>
       </details>
-      <details class="fold">
+      <details class="fold" data-wide-open>
         <summary><span class="fold__title">Why this program</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
         <div class="fold__body">
           <p data-field="summary"></p>
@@ -68,6 +71,7 @@
       <a class="btn" data-region="change" data-ai href="#/coach">Change with coach</a>
       <a class="btn" href="#/program-edit">Edit</a>
     </div>
+    </div>
   </div>
 </section>
 
@@ -76,7 +80,7 @@
 </template>
 
 <template id="tpl-program-workout">
-  <details class="program__workout fold">
+  <details class="program__workout fold" data-wide-open>
     <summary>
       <span class="prow__day" data-field="day"></span><span class="fold__title" data-field="title"></span>
       <span class="fold__value" data-field="minutes"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>

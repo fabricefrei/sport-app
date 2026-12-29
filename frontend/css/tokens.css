@@ -111,6 +111,9 @@
   --shadow-window: 0 18px 50px color-mix(in srgb, #000 24%, transparent);
 
   --sidebar-w: 232px;
+  /* A browser on a computer: the narrow column next to the main one, and how wide both get together */
+  --side-w: 380px;
+  --page-w: 1240px;
 }
 
 /* Muscle highlighting (muscle map and drawn figure): one colour of its own per bird, unlike the rest of the page, so the
