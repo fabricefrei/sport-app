@@ -17,12 +17,12 @@ export function startActive(session, startedAt = Date.now()) {
   return active;
 }
 
-// Stretches have no server log: which ones are ticked is kept with the running session, so leaving
-// for "How it's done" and coming back finds them still ticked.
-export function saveTicked(id, ticked) {
+// Stretches have no server log: which ones are done (`ticked`, by their place in the list) and where the clock stands
+// (`place`) are kept with the running session, so coming back goes on from there.
+export function saveStretches(id, { ticked, place }) {
   const current = getActive();
   if (current?.id !== id) return;
-  localStorage.setItem(KEY, JSON.stringify({ ...current, ticked }));
+  localStorage.setItem(KEY, JSON.stringify({ ...current, ticked, place }));
 }
 
 // Undo after Stop: the same running session again, with its start time and ticked stretches.

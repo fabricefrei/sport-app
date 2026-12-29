@@ -104,6 +104,8 @@ def load_videos(exercises: dict[str, Exercise], path: Path) -> int:
                 log.warning("exercise_videos.json: %s has no file", vid)
                 continue
             video |= {"seconds": row.get("seconds"), "sides": row.get("sides"), "hold": bool(row.get("hold"))}
+            if row.get("side") in ("left", "right"):  # the side a one-sided video works; the app mirrors it for the other
+                video["side"] = row["side"]
             for slug in row.get("slugs", []):
                 if slug not in exercises:
                     log.warning("exercise_videos.json: no exercise %s", slug)
