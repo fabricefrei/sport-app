@@ -67,7 +67,7 @@ export async function pickExercise({ isGym, taken, session, current = null }) {
       if (mine !== asked) return; // a newer search is on its way
       const rows = found.filter((r) => !taken.has(r.id) && (isGym || r.kind === 'mobility')).slice(0, 12);
       intro.hidden = rows.length > 0;
-      renderPickRows(options, rows, (r) => { picked = r; close(); });
+      renderPickRows(sheet, options, rows, (r) => { picked = r; close(); });
     };
 
     const any = () => api.searchExercises({ kind });
