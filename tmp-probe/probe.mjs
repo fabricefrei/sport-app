@@ -53,3 +53,4 @@ log('dropped', await ask('backupDrop', name.replace('.zip', ''))); log(files());
 log('6 pull', adb('pull', `/sdcard/Download/Sport App/${name.replace('.zip', '.backup')}`, '/tmp/copy.backup').trim());
 const crash = adb('logcat', '-d', '-b', 'crash'); log('crashes', crash.includes('fabricefrei') ? crash.slice(0, 2500) : 'none');
 log('ALL DONE'); process.exit(0);
+// second run: the restore
