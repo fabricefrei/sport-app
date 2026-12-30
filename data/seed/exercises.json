@@ -6107,11 +6107,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "abdominals"
-  ],
-  "secondary": [
+   "abdominals",
    "hip flexors"
   ],
+  "secondary": [],
   "equipment": "",
   "gear": [],
   "what": "This is an exercise for lower abdominal strengthening.",
@@ -7072,10 +7071,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "abdominals"
+   "abdominals",
+   "hip flexors"
   ],
   "secondary": [
-   "hip flexors",
    "forearms"
   ],
   "equipment": "Pull-up bar",
@@ -7121,10 +7120,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "abdominals"
+   "abdominals",
+   "hip flexors"
   ],
   "secondary": [
-   "hip flexors",
    "forearms"
   ],
   "equipment": "Pull-up bar",
@@ -14599,11 +14598,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "abdominals"
-  ],
-  "secondary": [
+   "abdominals",
    "hip flexors"
   ],
+  "secondary": [],
   "equipment": "",
   "gear": [],
   "what": "",

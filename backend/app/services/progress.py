@@ -19,6 +19,12 @@ MUSCLE_GROUPS = {
     "chest": "Chest", "shoulders": "Shoulders", "serratus": "Shoulders",
     "rotator cuff": "Shoulders", "biceps": "Arms", "triceps": "Arms", "forearms": "Arms",
 }
+# Counted and shown once trained, never with a target (the owner, 2026-12-30): planning, the short week and the training
+# base know only the groups above, so a plan does not grow by these.
+COUNTED_ONLY = {
+    "calves": "Calves", "adductors": "Inner thighs", "abductors": "Outer hips", "hip flexors": "Hip flexors",
+    "shins": "Shins",
+}
 SERIES_WEEKS = 26  # how far back the lines on Progress reach
 GOAL_SPECS = [  # metric, id, label, unit, suffix of the change
     ("ftp", "ftp", "FTP", "W", " W"),
@@ -33,6 +39,8 @@ def series(db: Session, user: User, metric: str) -> list[Metric]:
 
 
 def sets_per_group(db: Session, user: User, start: dt.date, days: int = 7) -> dict[str, int]:
+    """Logged sets per muscle group (main muscles only), those without a target too."""
+    group_of = MUSCLE_GROUPS | COUNTED_ONLY
     lo, hi = clock.at(start, 0), clock.at(start + dt.timedelta(days=days), 0)
     logs = list(db.scalars(select(SetLog).where(SetLog.user_id == user.id, SetLog.done_at >= lo,
                                                 SetLog.done_at < hi)))
@@ -40,7 +48,7 @@ def sets_per_group(db: Session, user: User, start: dt.date, days: int = 7) -> di
         Exercise.slug.in_({log.exercise_slug or log.planned_exercise_slug for log in logs})))}
     counts: dict[str, int] = {}
     for log in logs:
-        for group in {MUSCLE_GROUPS[m.lower()] for m in muscles.get(log.exercise_slug or log.planned_exercise_slug, []) if m.lower() in MUSCLE_GROUPS}:
+        for group in {group_of[m.lower()] for m in muscles.get(log.exercise_slug or log.planned_exercise_slug, []) if m.lower() in group_of}:
             counts[group] = counts.get(group, 0) + 1
     return counts
 
@@ -77,7 +85,8 @@ def headroom(planned: int) -> int:
 def week_targets(db: Session, user: User, monday: dt.date | None = None) -> list[dict[str, Any]]:
     """Sets per muscle group this week against the target. With a plan for the week the target is that plan (the
     program the coach wrote for this user's goal): the box starts at the planned sets. Groups the plan leaves out
-    have no box and are listed only once trained. Without a plan the general keep / focus ranges stand in."""
+    have no box and are listed only once trained. Without a plan the general keep / focus ranges stand in. The muscles
+    of COUNTED_ONLY follow at the end once trained, with neither a target nor `planned`."""
     from app.services.planning import GROUPS  # late: planning imports this module
 
     monday = monday or clock.monday(clock.today())
@@ -85,19 +94,20 @@ def week_targets(db: Session, user: User, monday: dt.date | None = None) -> list
     p = get_profile(db, user)
     focus = {t["label"] for t in (p.muscle_targets if p else []) if isinstance(t, dict) and t.get("focus")}
     planned = planned_sets_per_group(db, user, monday)
+    extra = [{"label": g, "sets": done[g], "min": 0, "max": 0} for g in COUNTED_ONLY.values() if done.get(g)]
     out: list[dict[str, Any]] = []
     if planned is None:
         for t in _rule_targets(db, user):
             out.append({"label": t["label"], "sets": done.get(t["label"], 0), "min": t.get("min", 0),
                         "max": t.get("max", 0), **({"focus": True} if t.get("focus") else {})})
-        return out
+        return out + extra
     for g in GROUPS:
         n, did = planned.get(g, 0), done.get(g, 0)
         if not n and not did:
             continue
         out.append({"label": g, "sets": did, "planned": n, "min": n, "max": n + headroom(n) if n else 0,
                     **({"focus": True} if g in focus else {})})
-    return out
+    return out + extra
 
 
 def _adherence(db: Session, user: User) -> tuple[int, int]:

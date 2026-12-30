@@ -16,7 +16,7 @@ from app.services.approach import to_context as approach_context
 from app.services.programs import active as active_program
 from app.services.programs import to_context as program_context
 from app.services.profile import active_focus_notes, get_profile, own_activities
-from app.services.progress import sets_per_group, week_targets
+from app.services.progress import COUNTED_ONLY, sets_per_group, week_targets
 from app.services.progress import summary as progress_summary
 from app.services.strength_progress import index as strength_index
 
@@ -164,7 +164,8 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
         "weekly_sets": sets_per_group(db, user, clock.monday(today)),
         "weekly_set_targets": [{"group": t["label"], "done": t["sets"], "min": t["min"], "max": t["max"],
                                 **({"planned": t["planned"]} if "planned" in t else {}),
-                                **({"focus": True} if t.get("focus") else {})} for t in week_targets(db, user)],
+                                **({"focus": True} if t.get("focus") else {})} for t in week_targets(db, user)
+                               if t["label"] not in COUNTED_ONLY.values()],  # these are in weekly_sets only
         "training_base": {**base, **({"app_suggests": hint} if hint else {})},
         "recent_sessions": recent_sessions(db, user, 14),
         "recent_activities": recent_activities(db, user, 14),
