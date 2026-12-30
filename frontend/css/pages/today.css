@@ -29,6 +29,10 @@
 
 .focus__next { box-shadow: var(--card-shadow); gap: var(--s-2); }
 .focus__next .tag { background: var(--hero-tag, var(--surface)); color: var(--hero-tag-text, var(--text)); }
+/* Without fixed days: the week in place of the next training. */
+.focus__sum { gap: var(--s-4); }
+.focus__sum h2 { font-size: var(--fs-lg); }
+.focus__next[hidden], .focus__sum[hidden], .focus__start[hidden] { display: none; }
 .focus__meta { display: inline-flex; align-items: center; gap: var(--s-2); }
 .focus__title { font-size: var(--fs-2xl); line-height: 1.08; text-wrap: balance; }
 .focus__why { color: var(--muted); }
@@ -110,7 +114,11 @@
   .focus__next { grid-row: 2; }
   .focus.has-cols > .focus__next { grid-column: 1; }
   .focus.has-cols > .focus__side { gap: 0; grid-row: 2; padding: var(--s-2) 0; border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
-  .focus > .starts-section { display: none; } /* the week beside it says what comes next */
+  .focus:not(.is-free) > .starts-section { display: none; } /* the week beside it says what comes next */
+  .focus.has-cols > .focus__sum { grid-column: 1; grid-row: 2; }
+  .focus.is-free.has-cols { grid-template-rows: auto auto 1fr; }
+  .focus.is-free.has-cols > .focus__side { grid-row: 2 / span 2; }
+  .focus.is-free.has-cols > .starts-section { grid-column: 1; }
   .focus__week { padding: var(--s-3) var(--card-pad) var(--s-2); }
   .focus__day { padding: 0 var(--card-pad); }
   .focus__day .timeline__days, .focus__day { list-style: none; gap: 0; }

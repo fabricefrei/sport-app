@@ -317,6 +317,7 @@ export const api = {
   // The plan changed by hand, without the coach. Each answers { message, undo }; undoChange takes the last one back.
   // { id, to: 'YYYY-MM-DD' in the same week, every: true for every week of the program }
   movePlanned: (move) => post('/plan/move', move),
+  setAmounts: (rough) => put('/plan/amounts', rough), // { week: its Monday, amounts: [{ kind, title, n }] }
   // { day: 'Thu', on, workouts: [{ kind, title, to: 'Fri' or null to leave it out }] }
   setTrainingDay: (change) => post('/plan/training-day', change),
   // What was changed in this session goes into the program; exercise: only the swap of that one.

@@ -10,7 +10,7 @@ import { sportArt } from '../components/sport-art.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
-import { setAiMode, setAiProvider, setBodyMap, setCoachEntry, setMode, setPicture, setTheme, state } from '../state.js';
+import { setAiMode, setAnyDay, setAiProvider, setBodyMap, setCoachEntry, setMode, setPicture, setTheme, state } from '../state.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 import { wide } from '../utils/wide.js';
 
@@ -248,6 +248,28 @@ async function setupAccount(root) {
     }
   }));
   showMap();
+
+  // Any day: the week is a list worked through at one's own pace (components/week-list.js).
+  const dayButtons = $$(root, '[data-training-days]');
+  const showDays = () => dayButtons.forEach((b) => {
+    const mine = (b.dataset.trainingDays === 'any') === state.anyDay;
+    b.classList.toggle('is-selected', mine);
+    b.setAttribute('aria-checked', String(mine));
+  });
+  dayButtons.forEach((b) => b.addEventListener('click', async () => {
+    const before = state.anyDay;
+    setAnyDay(b.dataset.trainingDays === 'any');
+    showDays();
+    try {
+      await api.updateMyAccount({ trainingDays: b.dataset.trainingDays });
+    } catch (error) {
+      setAnyDay(before);
+      showDays();
+      showToast(error.message || 'Could not save. Try again.');
+    }
+  }));
+  setAnyDay(me.trainingDays === 'any');
+  showDays();
 
   // The coach's few sentences after a workout cost tokens, so they are off until you want them.
   const noteButtons = $$(root, '[data-coach-note]');

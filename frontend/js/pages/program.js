@@ -1,5 +1,6 @@
 // Your program: the multi-week plan agreed with the coach. Every week is filled from it.
 import { api } from '../api.js';
+import { state } from '../state.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { openFolds } from '../utils/wide.js';
 import { formatDuration } from '../utils/format.js';
@@ -48,7 +49,7 @@ export async function init(root) {
   renderList($(root, '[data-region="later"]'), 'tpl-program-stage',
     program.later.map((stage) => ({ ...stage, from: `From week ${stage.week}` })), (el, stage) => {
       renderList($(el, '[data-region="workouts"]'), 'tpl-program-later',
-        stage.workouts.map((w) => ({ title: w.title, meta: `${w.day} · ${formatDuration(w.minutes)}` })));
+        stage.workouts.map((w) => ({ title: w.title, meta: state.anyDay ? formatDuration(w.minutes) : `${w.day} · ${formatDuration(w.minutes)}` })));
     });
 
   fill(root, { swiss: program.recommendation.value });

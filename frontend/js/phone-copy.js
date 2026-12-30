@@ -79,8 +79,9 @@ export async function recall(path) {
   return found && say(found, found.day === today ? found.text : JSON.stringify(asOfToday(JSON.parse(found.text), offset)));
 }
 
-const countOf = (days) => {
-  const counted = days.flatMap((d) => d.sessions).filter((s) => s.status !== 'skipped');
+// open: without fixed days, the workouts still to do
+const countOf = (days, open = []) => {
+  const counted = [...days.flatMap((d) => d.sessions), ...open].filter((s) => s.status !== 'skipped');
   return { done: counted.filter((s) => s.status === 'done').length, total: counted.length };
 };
 
@@ -102,7 +103,8 @@ export function asOfToday(week, offset, now = new Date()) {
   });
   const since = Math.max(0, week.offset - offset); // weeks that have passed since the answer
   return {
-    ...week, days, offset, count: countOf(days),
+    ...week, days, offset, count: countOf(days, week.open),
+    ...(week.open ? { open: week.open.map((s) => ({ ...s, date: !offset && s.date < today ? today : s.date })) } : {}),
     ahead: Math.max(0, (week.ahead ?? 0) - since), behind: (week.behind ?? 0) + since,
     job: week.job?.status === 'running' ? null : week.job, // it has ended long ago
   };
@@ -133,12 +135,15 @@ export async function changeCopy(path, fn, empty = null) {
   else await putCopy(path, data);
   return data;
 }
-// fn(days: date -> { sessions }) changes the days of all weeks kept here in place.
+// fn(days: date -> { sessions }) changes the days of all weeks kept here in place. Without fixed days what is still open is
+// one more entry per week, `open-<Monday>`.
 export async function changeWeeks(fn) {
   const found = await use('readonly', (store) => store.getAll(IDBKeyRange.bound(weekKey(''), weekKey('~')))) ?? [];
   const weeks = found.map((entry) => ({ entry, week: JSON.parse(entry.text) }));
-  fn(new Map(weeks.flatMap(({ week }) => week.days.map((day, i) => [isoDay(plusDays(fromIso(week.weekStart), i)), day]))));
-  await putAll(weeks.map(({ entry, week }) => ({ ...entry, text: JSON.stringify({ ...week, count: countOf(week.days) }) })));
+  const lists = weeks.filter(({ week }) => week.open).map(({ week }) => [`open-${week.weekStart}`, { sessions: week.open, week }]);
+  fn(new Map([...weeks.flatMap(({ week }) => week.days.map((day, i) => [isoDay(plusDays(fromIso(week.weekStart), i)), day])), ...lists]));
+  lists.forEach(([, list]) => { list.week.open = list.sessions; });
+  await putAll(weeks.map(({ entry, week }) => ({ ...entry, text: JSON.stringify({ ...week, count: countOf(week.days, week.open) }) })));
 }
 
 // ---- when things changed, and whose copy it is --------------------------------------------------------

@@ -13,6 +13,8 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2026-12-30", "title": "Trainieren ohne feste Wochentage", "body": "Unter Settings, Coach, Training days gibt es neu «Any day»: Du legst grob fest, wie oft jede Einheit in der Woche vorkommt, und arbeitest die Liste in deinem Tempo ab. Nichts gilt als verpasst, bevor die Woche vorbei ist." },
+    { "date": "2026-12-30", "title": "Aufzeichnungen zählen auch an einem anderen Tag", "body": "Eine Fahrt oder ein Lauf hakt jetzt die offene Einheit derselben Woche ab, auch wenn du sie an einem anderen Tag gemacht hast als geplant." },
     { "date": "2026-12-30", "title": "Auch Waden zählen in der Wochenkarte", "body": "Waden, Innenschenkel, äussere Hüfte, Hüftbeuger und Schienbeine leuchten unter Progress auf, sobald du sie trainiert hast. Kreise zum Füllen haben nur die Muskelgruppen mit einem Wochenziel, dein Plan wird also nicht länger." },
     { "date": "2026-12-29", "title": "Neue Muskelkarte", "body": "Die Karte zeigt jetzt dieselbe Figur wie der Muscle guide, als Mann oder Frau. Rotatorenmanschette, Hüftbeuger und Schienbeine leuchten neu auch auf, zum Beispiel beim Rudern, Beinheben und Fussheben." },
     { "date": "2026-12-29", "title": "Mehr Kontrast auf der Trainingskarte", "body": "Im Farbthema Flock ist die Karte am Tag kräftiger gefärbt und hebt sich besser von der Seite ab. In den anderen Themen sind Haken und Landschaft deutlicher." },

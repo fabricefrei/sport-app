@@ -4,6 +4,7 @@ import { leaving } from './delete-activity.js';
 import { showOwnDay } from './delete-planned.js';
 import { openLogged } from './logged-workout.js';
 import { showToast } from './toast.js';
+import { openBlock, toDo } from './week-list.js';
 import { holdForMenu } from './workout-menu.js';
 import { $, clone, fill, renderList } from '../utils/dom.js';
 import { formatDuration, KIND_LABEL } from '../utils/format.js';
@@ -14,6 +15,7 @@ export const loadWeekTemplates = () => loadPartial('week');
 
 const STATUS = { done: ['Done', 'status--done'], today: ['Today', 'status--today'], skipped: ['Moved', 'status--skipped'], planned: ['', ''] };
 
+export const workoutsOf = (n) => `${n} workout${n === 1 ? '' : 's'}`;
 export const isOpen = (s) => !s.movedTo && (s.status === 'today' || s.status === 'planned');
 
 // Sessions as rows: icon in the kind's colour, title, length and notes, status; each opens its screen (a session to do opens
@@ -74,18 +76,40 @@ export const notesOf = (d) => [...(d.off ? ['Day off'] : []), ...d.sessions.filt
 export const onDay = (d) => d.sessions.filter((s) => !s.movedTo && !leaving.has(s.activityId));
 
 // The week's days that hold something, moved sessions and days off as a note. Rest days are the empty circles above.
+// Without fixed days only what was done has one; the other weeks then list what is or was still to do (this week's
+// list stands on the page itself).
 export function weekDays(container, week, { brief = false } = {}) {
+  if (isList(week)) { container.replaceChildren(openBlock(week)); return; }
   container.replaceChildren(...week.days.filter((d) => onDay(d).length || notesOf(d).length).map((d) => {
     const real = onDay(d);
     const notes = notesOf(d);
     return dayBlock(d, real, { notes, brief });
   }));
-  if (!container.childElementCount) addNote(container, week.planned ? 'Nothing on this week.' : 'Nothing planned');
+  if (week.anyDay && week.offset < 0 && week.open.length) container.append(openBlock(week));
+  if (!container.childElementCount) addNote(container, week.planned ? (week.anyDay ? 'Nothing done yet' : 'Nothing on this week.') : 'Nothing planned');
+}
+
+// A week to come without fixed days: its workouts stand on no day.
+export const isList = (week) => Boolean(week.anyDay && week.offset > 0 && week.planned);
+
+// Such a week in the same row: an icon per workout, without the letters of the days.
+function renderOpenCircles(list, week, onTap) {
+  renderList(list, 'tpl-wk-circle', toDo(week).slice(0, 7), (el, s, i) => {
+    const circle = $(el, '.timeline__circle');
+    setIcon(circle, s);
+    circle.classList.add(`timeline__circle--${s.kind}`, 'is-planned');
+    if (i === 6 && toDo(week).length > 7) circle.dataset.more = `+${toDo(week).length - 7}`;
+    $(el, '.timeline__circle-day').textContent = '';
+    $(el, 'button').setAttribute('aria-label', s.title);
+    if (onTap) $(el, 'button').addEventListener('click', () => onTap(i));
+    else $(el, 'button').tabIndex = -1;
+  });
 }
 
 // Seven circles: each with the icon of the day's main session. Filled in its colour when done, only the icon
 // coloured while planned, faded when the day passed without it, empty for a rest day. onTap(i) runs when a day is tapped.
 export function renderCircles(list, week, onTap) {
+  if (isList(week)) { renderOpenCircles(list, week, onTap); return; }
   const todayAt = week.days.findIndex((d) => d.today);
   const pastWeek = todayAt < 0 && week.offset < 0;
   renderList(list, 'tpl-wk-circle', week.days.map((d) => ({ ...d, letter: d.day.charAt(0) })), (el, d, i) => {

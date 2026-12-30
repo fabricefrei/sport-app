@@ -2,13 +2,14 @@
 // that opens day by day, earlier weeks folded at its end, and the program as one line with its bars (opens Your program). #/plan/<offset> opens that week's row. The coach plans a week that has none, or plans again
 // after the goal or days changed; with a program every week comes from it.
 import { api } from '../api.js';
-import { setCoachContext, state } from '../state.js';
+import { setAnyDay, setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
 import { openAddToWeek } from '../components/add-to-week.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { renderSteps } from '../components/states.js';
-import { loadWeekTemplates, renderCircles, weekDays } from '../components/week.js';
-import { renderBoard } from '../components/week-board.js';
+import { isList, loadWeekTemplates, renderCircles, weekDays, workoutsOf } from '../components/week.js';
+import { amountsButton, renderOpen, toDo } from '../components/week-list.js';
+import { renderBoard, renderTiles } from '../components/week-board.js';
 import { unfold } from '../components/unfold.js';
 import { $, clone, fill } from '../utils/dom.js';
 import { gymHint } from '../utils/equipment.js';
@@ -24,6 +25,7 @@ export async function init(root, params = [], { first = false } = {}) {
   setCoachContext(root, 'Plan');
   const wanted = Number.parseInt(params[0], 10) || 0;
   const [week, programData] = await Promise.all([api.getWeek(0), api.getProgram().catch(() => ({ program: null })), loadWeekTemplates()]);
+  setAnyDay(week.anyDay);
   const program = programData.program;
   const newest = Math.min(FURTHEST, Math.max(1, week.ahead ?? 0)); // next week always (planned on Sunday), else as far as planned
   const manual = state.aiMode === 'manual';
@@ -36,6 +38,10 @@ export async function init(root, params = [], { first = false } = {}) {
   const places = Array.from({ length: newest }, () => clone('tpl-week-wait'));
   $(root, '[data-region="this-week"]').replaceChildren(rows[0].el);
   $(root, '[data-region="weeks"]').replaceChildren(...places);
+  const openCard = $(root, '[data-region="open"]');
+  const still = week.anyDay && week.planned ? toDo(week) : [];
+  openCard.hidden = !still.length || wide.matches; // on a wide screen they are tiles of the week
+  if (!openCard.hidden) renderOpen(openCard, still);
   const ahead = Promise.all(places.map(async (place, i) => {
     const w = await api.getWeek(i + 1).catch(() => null);
     if (!w) { place.remove(); return; }
@@ -130,8 +136,8 @@ function weekRow(w) {
   const o = w.offset;
   const programWeek = programWeekOf(w);
   const count = !w.planned && !hasLogged(w) ? (o === 1 ? 'Planned on Sunday evening' : 'Nothing planned')
-    : o > 0 ? '' : `${w.count.done} of ${w.count.total}`;
-  const last = programWeek && programWeek === w.block.weeks && o >= 0 ? 'last of the program' : o === 1 && w.count.total ? w.label : '';
+    : o > 0 ? (isList(w) ? workoutsOf(w.count.total) : '') : `${w.count.done} of ${w.count.total}`;
+  const last = programWeek && programWeek === w.block.weeks && o >= 0 ? 'last of the program' : o === 1 && w.count.total && !isList(w) ? w.label : '';
   fill(el, { title: weekTitle(w), meta: [count, last].filter(Boolean).join(' · ') });
   if (o === 0) el.classList.add('is-now');
   const head = $(el, '.plan__week-head');
@@ -148,12 +154,17 @@ function weekRow(w) {
     const board = $(el, '[data-region="circles"]');
     board.className = 'board';
     renderBoard(board, w);
+    const still = $(el, '[data-region="still-open"]');
+    still.hidden = !w.open?.length || isList(w);
+    if (!still.hidden) { fill(still, { openName: o < 0 ? 'Not done' : 'Still open' }); renderTiles($(still, '[data-region="open-tiles"]'), w); }
   } else {
     head.dataset.keep = `week-${o}`; // stays open when the page is refreshed (router.js)
     head.addEventListener('click', () => toggle());
     renderCircles($(el, '[data-region="circles"]'), w, () => toggle(true));
     weekDays($(el, '[data-region="days"]'), w);
   }
+  amountsButton($(el, '[data-action="amounts"]'), w);
+  if (wide.matches && w.amounts?.length) { body.hidden = false; $(el, '[data-region="days"]').hidden = true; }
   const planThis = $(el, '[data-action="plan-this"]');
   if (o === 1 && !w.planned && w.canPlan) {
     planThis.hidden = false;

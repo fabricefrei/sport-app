@@ -29,14 +29,15 @@ function weekIsOver(iso) {
 // on: the open window (the workout's menu) that shows the question instead of its rows.
 export async function askDelete(item, { leave = null, on = null } = {}) {
   const manual = state.aiMode === 'manual';
-  const { root, close } = await handSheet({ name: `Delete “${item.title}”?`, when: formatDay(item.date), template: 'delete', on });
+  const noDay = state.anyDay && !item.own; // it stands on no day, so without the coach there is nothing to move it to
+  const { root, close } = await handSheet({ name: `Delete “${item.title}”?`, when: noDay ? '' : formatDay(item.date), template: 'delete', on });
   fill(root, {
     only: item.own ? 'Only on this day.' : 'Nothing else changes.',
     rework: manual ? 'What matters most moves to the days left.' : 'The coach suggests how. You decide before anything changes.',
   });
   if (item.own && !manual) fill(root, { rework: 'It goes now. The coach suggests the rest.' });
   const rework = $(root, '[data-action="rework"]');
-  rework.hidden = weekIsOver(item.date) || (item.own && manual); // without the coach nothing is lost with an own activity
+  rework.hidden = weekIsOver(item.date) || (item.own && manual) || (noDay && manual); // without the coach nothing is lost with an own activity
   $(root, '[data-action="only"]').addEventListener('click', () => { close(); remove(item, { leave }); });
   rework.addEventListener('click', async () => {
     close();
@@ -44,7 +45,7 @@ export async function askDelete(item, { leave = null, on = null } = {}) {
     if (item.own && !await remove(item, { leave, quiet: true })) return;
     if (!item.own) await leave?.();
     await settled();
-    const what = `“${item.title}” on ${formatDay(item.date)}`;
+    const what = `“${item.title}”${noDay ? '' : ` on ${formatDay(item.date)}`}`;
     openCoach(['send', `${item.own ? `I deleted ${what}. Please` : `Please delete ${what} and`} adapt the rest of that week so that the training still makes sense.`]);
   });
 }

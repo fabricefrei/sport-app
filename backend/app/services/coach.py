@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.context import build_context
 from app.models import Activity, AiCall, Metric, PlannedSession, SessionResult, User
-from app.services import ai_usage, body_weight, clock, endurance, endurance_progress, fmt, garmin_sync, sports, training_base
+from app.services import ai_usage, any_day, body_weight, clock, endurance, endurance_progress, fmt, garmin_sync, sports, training_base
 from app.services.ai_settings import LABELS, effective_settings
 from app.services.approach import to_context as approach_context
 from app.services.programs import active as active_program
@@ -45,7 +45,7 @@ PURPOSES = {"checkin": "Re-plan after check-in", "plan_week": "Weekly planning",
             "exercise_pose": "Draw an exercise",  # past calls only: the coach drew exercises until 2026-12-19
             "mcp": "Request from your AI app (MCP)"}
 GROUPS = [  # group title, context keys in it
-    ("Goal and week", ["today", "goal", "goal_written", "priorities", "constraints", "equipment_missing", "availability",
+    ("Goal and week", ["today", "goal", "goal_written", "priorities", "constraints", "equipment_missing", "availability", "training_days",
                        "own_activities", "approach", "program"]),
     ("Focus and check-ins", ["focus_notes"]),
     ("Training summaries", ["weekly_sets", "weekly_set_targets", "training_base", "recent_sessions", "recent_activities", "endurance_trends",
@@ -119,6 +119,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
     """Everything a planning call may use, before the allow-list in ai/context.py filters it."""
     from app.services.planning import _missing_equipment  # late: planning imports this module
 
+    any_day.roll(db, user)
     today = clock.today()
     _, missing = _missing_equipment(db, user)
     p = get_profile(db, user)
@@ -150,6 +151,7 @@ def raw_context(db: Session, user: User) -> dict[str, Any]:
         "availability": [{"day": d, "on": bool(avail[d].get("on")),
                           **({"max_minutes": m} if (m := int(avail[d].get("minutes") or 0)) else {})}
                          for d in fmt.WEEKDAYS if d in avail],
+        "training_days": "any" if any_day.on(user) else "",
         "days_off": [{k: e[k] for k in ("from", "to", "allow")} for e in ((p.days_off or []) if p else [])
                      if e["to"] >= clock.monday(today).isoformat()],
         "focus_notes": [{"kind": n.kind, "text": n.text, "since": n.since.isoformat()}

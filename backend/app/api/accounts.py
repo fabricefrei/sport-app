@@ -47,7 +47,7 @@ def update_me(body: AccountUpdateIn, db: DbDep, user: CurrentUser):
     """Your own account: user name, the name the app shows, the body map and whether the coach
     writes a note after a workout."""
     try:
-        svc.update(db, user, body.username, body.display_name, body.body_map, body.coach_note)
+        svc.update(db, user, body.username, body.display_name, body.body_map, body.coach_note, body.training_days)
     except svc.AccountError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     return AuthOut(user=UserOut.model_validate(user))

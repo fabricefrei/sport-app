@@ -57,6 +57,17 @@
     <button class="btn btn--primary btn--block focus__start" type="button" data-action="plan" hidden>Plan my week</button>
   </article>
 
+  <!-- Without fixed days (components/week-list.js) the week takes the place of that card: what is done of each kind, below
+       it everything still open. -->
+  <article class="hero focus__sum" data-region="sum" hidden>
+    <div class="row row--between">
+      <h2>This week</h2>
+      <button class="btn btn--small" type="button" data-action="amounts" hidden>Change</button>
+    </div>
+    <ul class="sums" data-region="sums"></ul>
+    <a class="btn btn--primary btn--block focus__start" data-region="resume" hidden></a>
+  </article>
+
   <!-- P1 (2026-12-21): once the hero card's Start has scrolled away, a slim bar above the tab bar offers it again,
        within thumb reach, like a music mini-player. Phones only; js/pages/today.js shows it. -->
   <a class="focus__mini" data-region="mini" href="#/today" tabindex="-1" aria-hidden="true">
@@ -69,6 +80,10 @@
     <details class="fold" data-region="later" hidden>
       <summary><span class="fold__title" data-field="laterTitle"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
       <div data-region="later-list"></div>
+    </details>
+    <details class="fold" data-region="left" hidden>
+      <summary><span class="fold__title">Left from last week</span><span class="fold__value" data-field="nLeft"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div data-region="left-list"></div>
     </details>
   </section>
 </section>

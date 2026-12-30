@@ -5,8 +5,8 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Response
 import datetime as dt
 
 from app.api.deps import CurrentUser, DbDep
-from app.schemas.training import DaysOffIn, DeletePlannedIn, EveryWeekIn, MoveIn, OwnProgramIn, FeelIn, FinishIn, KeptSessionIn, PlanIn, SessionEditIn, SessionGymIn, SetIn, SwapIn, TrainingDayIn, TrainNowIn, UndoIn, WorkoutDoneIn, WorkoutEditIn
-from app.services import by_hand, clock, coach_ai, delete_planned, exercises, planning, programs
+from app.schemas.training import AmountsIn, DaysOffIn, DeletePlannedIn, EveryWeekIn, MoveIn, OwnProgramIn, FeelIn, FinishIn, KeptSessionIn, PlanIn, SessionEditIn, SessionGymIn, SetIn, SwapIn, TrainingDayIn, TrainNowIn, UndoIn, WorkoutDoneIn, WorkoutEditIn
+from app.services import any_day, by_hand, clock, coach_ai, delete_planned, exercises, planning, programs
 from app.services import plan as svc
 from app.services import training, widget
 
@@ -53,6 +53,12 @@ def set_training_day(body: TrainingDayIn, db: DbDep, user: CurrentUser):
 def undo_change(body: UndoIn, db: DbDep, user: CurrentUser):
     """Take back the last change made by /plan/move, /plan/training-day or /sessions/{id}/every-week."""
     by_hand.undo(db, user, body.id)
+
+
+@router.put("/plan/amounts")
+def set_amounts(body: AmountsIn, db: DbDep, user: CurrentUser):
+    """Training without fixed days: how often each workout comes in that one week; the program stays."""
+    return any_day.set_amounts(db, user, body.week, body.amounts)
 
 
 @router.get("/plan/days-off")

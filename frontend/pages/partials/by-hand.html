@@ -96,6 +96,24 @@
   </section>
 </template>
 
+<!-- Without fixed days: how often each workout comes in one week (components/week-list.js) -->
+<template id="tpl-hand-amounts">
+  <ul class="hand-amounts" data-region="rows"></ul>
+  <p class="card__meta">Only this week. Your program stays.</p>
+  <div class="hand-foot"><p class="hand-amounts__sum" data-field="sum" aria-live="polite"></p><button class="btn btn--primary btn--block" type="button" data-action="save">Save</button></div>
+</template>
+<template id="tpl-hand-amount">
+  <li>
+    <span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
+    <span class="hand-amounts__text"><strong data-field="title"></strong><small data-field="time"></small></span>
+    <span class="stepper">
+      <button class="stepper__btn" type="button" data-step="-1">−</button>
+      <output class="stepper__value"></output>
+      <button class="stepper__btn" type="button" data-step="1">+</button>
+    </span>
+  </li>
+</template>
+
 <!-- Days off: holiday, trip, ill -->
 <template id="tpl-hand-days-off">
   <ul class="hand-list" data-region="marked" hidden></ul>

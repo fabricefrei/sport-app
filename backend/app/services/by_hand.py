@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.planner import ToolRejected
 from app.models import Exercise, OwnActivity, PlannedSession, PlanWeek, Profile, Program, User
-from app.services import clock, fmt, planning, programs, short_week, training
+from app.services import any_day, clock, fmt, planning, programs, short_week, training
 from app.services import profile as profile_svc
 from app.services.plan import NotFound, _detail, find_session
 from app.services.training import Conflict
@@ -73,6 +73,8 @@ def undo(db: Session, user: User, change_id: str) -> None:
         programs.fill_block(db, user, p, keep_edited=True)
     for snap in was["weeks"]:
         planning.restore(db, user, snap)
+    if was.get("amounts"):
+        any_day.undo_amounts(db, user, was["amounts"])
     db.commit()
 
 
@@ -409,28 +411,34 @@ def drop_days_off(db: Session, user: User, entry_id: str) -> None:
 KEPT_KEYS = ("exercises", "steps", "notes")
 
 
+def copy_of(db: Session, user: User, like: PlannedSession, day: dt.date) -> PlannedSession:
+    """The same workout once more on top of the plan. No commit."""
+    content = {k: deepcopy(like.content[k]) for k in KEPT_KEYS if k in (like.content or {})}
+    s = PlannedSession(user_id=user.id, slug=_free_slug(db, user, day, like.kind), status="planned", date=day,
+                       content={**content, "extra": True}, week_id=None, kind=like.kind, sport=like.sport, title=like.title,
+                       minutes=like.minutes, gym_id=like.gym_id, summary="")
+    db.add(s)
+    training._put_on(db, s, day)
+    db.flush()
+    return s
+
+
 def train_now(db: Session, user: User, copy: str | None, title: str, exercises: list[Any]) -> dict[str, Any]:
     """A session today that the plan does not have: a copy of a planned one, or a gym session from these exercises (the
     app starts it empty and sends the first one; until then nothing of it is here).
     Returns {"id", "detail"}: which screen opens it."""
     today = clock.today()
     if copy:
-        like = find_session(db, user, copy)
-        content = {k: deepcopy(like.content[k]) for k in KEPT_KEYS if k in (like.content or {})}
-        fields: dict[str, Any] = {"kind": like.kind, "sport": like.sport, "title": like.title, "minutes": like.minutes,
-                                  "gym_id": like.gym_id, "summary": ""}
+        s = copy_of(db, user, find_session(db, user, copy), today)
     else:
         gym, _ = planning._missing_equipment(db, user)
         # its length follows its exercises (training.edit_session), and Stop takes it away (training.stop)
-        content = {"exercises": [], "grows": True}
-        fields = {"kind": "strength", "sport": "", "title": title.strip() or "Gym session",
-                  "minutes": 10, "gym_id": gym.id if gym else None, "summary": ""}
-    s = PlannedSession(user_id=user.id, slug=_free_slug(db, user, today, fields["kind"]), status="planned", date=today,
-                       content={**content, "extra": True}, week_id=None, **fields)
-    db.add(s)
-    training._put_on(db, s, today)
-    db.flush()
-    if not copy:
+        s = PlannedSession(user_id=user.id, slug=_free_slug(db, user, today, "strength"), status="planned", date=today,
+                           content={"exercises": [], "grows": True, "extra": True}, week_id=None, kind="strength", sport="",
+                           title=title.strip() or "Gym session", minutes=10, gym_id=gym.id if gym else None, summary="")
+        db.add(s)
+        training._put_on(db, s, today)
+        db.flush()
         training.edit_session(db, user, s.slug, exercises)
     db.commit()
     return {"id": s.slug, "detail": _detail(s, False)}

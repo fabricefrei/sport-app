@@ -17,10 +17,10 @@ export async function openTrainNow(on = null) {
   try {
     [week, next] = await Promise.all([api.getWeek(), api.getWeek(1).catch(() => null)]);
   } catch (error) { showToast(error.message || 'Could not load your week.'); return; }
-  const open = week.days.flatMap((d) => d.sessions.filter((s) => s.detail && isOpen(s)).map((s) => ({ ...s, day: d })));
+  const open = week.open?.filter((s) => s.detail) ?? week.days.flatMap((d) => d.sessions.filter((s) => s.detail && isOpen(s)).map((s) => ({ ...s, day: d })));
   // The program's other workouts as next week has them, with its weights.
   const titles = new Set(open.map((s) => s.title));
-  const more = (next?.block && !next.block.past ? next.days : []).flatMap((d) => d.sessions)
+  const more = (next?.block && !next.block.past ? [...next.days, { sessions: next.open ?? [] }] : []).flatMap((d) => d.sessions)
     .filter((s) => s.detail && isOpen(s) && !titles.has(s.title) && titles.add(s.title));
 
   const go = async (row, job) => {
@@ -36,7 +36,7 @@ export async function openTrainNow(on = null) {
     }
   };
   const bring = (s) => (row) => go(row, async () => {
-    if (!s.day.today) {
+    if (s.day && !s.day.today) {
       const { undo } = await api.movePlanned({ id: s.id, to: week.days.find((d) => d.today).iso, every: false });
       setTimeout(() => showToast(`${s.title} moved from ${s.day.day} to today.`, { action: 'Undo', onAction: async () => {
         try { await api.undoChange(undo); } catch (error) { showToast(error.message); }
@@ -46,7 +46,7 @@ export async function openTrainNow(on = null) {
     return screen(s);
   });
   const sheet = await handSheet({ name: 'Train now', template: 'train', on }, (root) => {
-    rows($(root, '[data-region="open"]'), open.map((s) => ({ workout: s, label: s.title, note: s.day.today ? 'today' : s.day.day, run: bring(s) })));
+    rows($(root, '[data-region="open"]'), open.map((s) => ({ workout: s, label: s.title, note: !s.day ? formatDuration(s.minutes) : s.day.today ? 'today' : s.day.day, run: bring(s) })));
     rows($(root, '[data-region="program"]'), more.map((s) => ({ workout: s, label: s.title, note: formatDuration(s.minutes),
       run: (row) => go(row, async () => screen(await api.trainNow({ copy_of: s.id }))) })));
     $(root, '[data-region="open-title"]').hidden = !open.length;

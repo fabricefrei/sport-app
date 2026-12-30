@@ -32,7 +32,7 @@ async function fill() {
   const weeks = [await have('/plan/week', PLAN_MS), await have('/plan/week?offset=1', PLAN_MS)];
   const exercises = new Set();
   const swaps = [];
-  for (const item of weeks.flatMap((week) => week?.days.flatMap((day) => day.sessions) ?? [])) {
+  for (const item of weeks.flatMap((week) => [...week?.open ?? [], ...week?.days.flatMap((day) => day.sessions) ?? []])) {
     if (item.detail === 'workout') await have(`/workouts/${seg(item.id)}`, PLAN_MS);
     if (item.detail !== 'session' && item.detail !== 'done') continue;
     const session = await have(`/sessions/${seg(item.id)}`, PLAN_MS);

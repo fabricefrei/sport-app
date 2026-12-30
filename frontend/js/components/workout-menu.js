@@ -2,6 +2,7 @@
 // everything else the coach. Opened by the "⋯" on Training and on the workout's page, and by holding its row or card
 // down. An own activity can only be deleted on a day: it is a fixed point.
 import { getActive } from '../active-session.js';
+import { state } from '../state.js';
 import { isoDay } from '../phone-copy.js';
 import { openCoach } from './coach-card.js';
 import { askDelete, canDelete } from './delete-planned.js';
@@ -36,17 +37,17 @@ export async function openMenu(item, { leave = null, before = null } = {}) {
   const isToday = item.date === today;
   const toDo = item.date >= today;
   const list = [
-    daysLeft(item).length && { icon: 'calendar', label: 'Move', note: 'another day', run: () => openMove(item, on) },
+    !state.anyDay && daysLeft(item).length && { icon: 'calendar', label: 'Move', note: 'another day', run: () => openMove(item, on) },
     toDo && { icon: 'clock-hour-4', label: 'Less time', note: item.minutes ? `now ${formatDuration(item.minutes)}` : '', run: () => openLessTime(item, { on }) },
-    toDo && item.kind !== 'mobility' && { icon: 'minus', label: isToday ? 'Lighter today' : 'Lighter',
+    toDo && item.kind !== 'mobility' && { icon: 'minus', label: isToday && !state.anyDay ? 'Lighter today' : 'Lighter',
       note: item.kind === 'strength' ? 'fewer sets' : 'a third less', run: () => openLessTime(item, { on, lighter: true }) },
   ].filter(Boolean);
   if (!list.length) { askDelete(item, { leave }); return; } // a week that is over
   let on = null;
-  on = await handSheet({ name: item.title, when: formatDay(item.date), template: 'menu' }, (root) => rows($(root, '[data-region="rows"]'), [
+  on = await handSheet({ name: item.title, when: state.anyDay ? '' : formatDay(item.date), template: 'menu' }, (root) => rows($(root, '[data-region="rows"]'), [
     ...list,
     { icon: 'sparkles', label: 'Ask the coach', note: 'sore, pain, more', ai: true,
-      run: () => { on.close(); openCoach(['ask', `“${item.title}” on ${formatDay(item.date)}: `]); } },
+      run: () => { on.close(); openCoach(['ask', `“${item.title}”${state.anyDay ? '' : ` on ${formatDay(item.date)}`}: `]); } },
     { icon: 'x', label: 'Delete', danger: true, run: () => askDelete(item, { leave, on }) },
   ]));
 }

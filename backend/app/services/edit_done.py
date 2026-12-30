@@ -167,7 +167,7 @@ def _match_again(db: Session, user: User, a: Activity, s: PlannedSession | None)
         db.flush()
     said = str(a.metrics.get("sport") or "")
     metrics = dict(a.metrics)
-    found = garmin_sync.claim_session(db, user, a.kind, a.start, garmin_sync.sport_for(said), said, metrics)
+    found = garmin_sync.claim_session(db, user, a.kind, a.start, garmin_sync.sport_for(said), said, metrics, a.minutes)
     a.metrics = metrics
     a.matched_session_id = found.id if found is not None else None
     if _is_own(found):

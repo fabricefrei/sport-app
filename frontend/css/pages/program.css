@@ -18,6 +18,8 @@
 
 /* The normal week: one row per workout; the day stands once when it has more than one. */
 .prow__day { width: 34px; flex: none; font-size: var(--fs-sm); font-weight: 700; color: var(--muted); }
+[data-days="any"] .prow__day { display: none; } /* the order counts, no day */
+[data-days="any"] .is-same-day > summary::before { left: var(--card-pad); }
 .program .folds > .is-same-day { border-top: 0; }
 .is-same-day > summary { position: relative; }
 .is-same-day > summary::before { content: ""; position: absolute; top: 0; right: 0; left: calc(var(--card-pad) + 34px + var(--s-3)); border-top: 1px solid var(--line); }

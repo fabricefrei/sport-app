@@ -178,6 +178,7 @@
 /* AI mode switches: elements marked data-ai only exist with AI on, data-manual only in manual mode. */
 .is-manual [data-ai] { display: none !important; }
 body:not(.is-manual) [data-manual] { display: none !important; }
+:root:not([data-days="any"]) [data-any-day] { display: none; }
 
 /* Back to Me, only where the tab bar hides these screens */
 .back-link--phone { display: none; }
