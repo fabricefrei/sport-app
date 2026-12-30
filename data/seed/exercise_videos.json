@@ -118,7 +118,7 @@
    ],
    "name": "Isometric neck exercise - sides",
    "male": "nacken_seitlich-male.mp4",
-   "seconds": 4.67,
+   "seconds": 5.5,
    "female": "nacken_seitlich-female.mp4",
    "sides": "each",
    "hold": true
@@ -130,7 +130,7 @@
    ],
    "name": "Static neck flexion and extension",
    "male": "nacken_vor_zurueck-male.mp4",
-   "seconds": 9.33,
+   "seconds": 11.0,
    "female": "nacken_vor_zurueck-female.mp4",
    "sides": null,
    "hold": true
