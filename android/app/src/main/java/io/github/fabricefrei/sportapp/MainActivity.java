@@ -2,6 +2,7 @@ package io.github.fabricefrei.sportapp;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
@@ -33,8 +34,10 @@ import android.widget.Toast;
 import androidx.health.connect.client.HealthConnectClient;
 import androidx.health.connect.client.PermissionController;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -56,6 +59,8 @@ public class MainActivity extends Activity {
     private static final int ASK_HEALTH = 2;
     private static final int ASK_HEALTH_EXPORT = 3;
     private static final int ASK_INSTALL = 4;
+    private static final int SAVE_COPY = 5;
+    private static final String KEY_COPY = "copyToSave";
 
     private SharedPreferences prefs;
     private FrameLayout root;
@@ -65,6 +70,7 @@ public class MainActivity extends Activity {
     private HealthWriter healthWriter; // null when health is
     private String pendingHealth; // the page's call that waits for the permission screen
     private volatile boolean backClosesWindow; // while the keyboard is open, back closes the page's window with it
+    private String copyToSave; // the backup that waits for the place the user chooses
     private boolean webAppShown; // a page of the server has loaded, not the setup page or an error
     private final ExecutorService background = Executors.newSingleThreadExecutor();
 
@@ -72,6 +78,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (savedInstanceState != null) copyToSave = savedInstanceState.getString(KEY_COPY);
 
         root = new FrameLayout(this);
         web = new PageView();
@@ -339,12 +346,6 @@ public class MainActivity extends Activity {
 
         // Copies of the server's backups (js/components/phone-backup.js), answered like the calls of Health Connect below.
 
-        /** False before Android 10. */
-        @JavascriptInterface
-        public boolean backupWorks() {
-            return BackupKeeper.works();
-        }
-
         @JavascriptInterface
         public void backupList(String call) {
             forServerPage(() -> answer(call, () -> new BackupKeeper(getApplicationContext()).list()));
@@ -358,6 +359,19 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void backupDrop(String call, String name) {
             forServerPage(() -> answer(call, () -> new BackupKeeper(getApplicationContext()).drop(name)));
+        }
+
+        /** For the setup page, where there is no server: the newest copy, or "". */
+        @JavascriptInterface
+        public String backupNewest() {
+            JSONArray names = new BackupKeeper(getApplicationContext()).list();
+            return names.length() == 0 ? "" : names.optString(names.length() - 1);
+        }
+
+        /** Android's own window asks where to, then the copy goes there; a toast says how it went. */
+        @JavascriptInterface
+        public void backupSave(String name) {
+            runOnUiThread(() -> saveCopy(name));
         }
 
         // Health Connect (js/components/health-sync.js). Each call is answered later through
@@ -528,6 +542,35 @@ public class MainActivity extends Activity {
         answer(call, () -> request == ASK_HEALTH ? health.mayRead() : healthWriter.mayWrite());
     }
 
+    private void saveCopy(String name) {
+        if (isDestroyed() || !new BackupKeeper(this).has(name)) return;
+        copyToSave = name;
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/zip").putExtra(Intent.EXTRA_TITLE, name + ".zip"), SAVE_COPY);
+        } catch (ActivityNotFoundException e) {
+            copyToSave = null;
+            Toast.makeText(this, R.string.copy_failed, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void copyPlaced(Uri place) {
+        String name = copyToSave;
+        copyToSave = null;
+        if (place == null || name == null) return;
+        Context app = getApplicationContext();
+        background.execute(() -> {
+            int said = R.string.copy_saved;
+            try {
+                new BackupKeeper(app).save(app, name, place);
+            } catch (IOException | RuntimeException e) {
+                said = R.string.copy_failed;
+            }
+            int text = said;
+            runOnUiThread(() -> Toast.makeText(app, text, Toast.LENGTH_LONG).show());
+        });
+    }
+
     private interface HealthCall {
         Object run() throws Exception;
     }
@@ -616,6 +659,10 @@ public class MainActivity extends Activity {
             if (getPackageManager().canRequestPackageInstalls()) installUpdate();
             return;
         }
+        if (requestCode == SAVE_COPY) {
+            copyPlaced(resultCode == RESULT_OK && data != null ? data.getData() : null);
+            return;
+        }
         if (requestCode == ASK_HEALTH || requestCode == ASK_HEALTH_EXPORT) {
             healthAsked(requestCode);
             return;
@@ -652,6 +699,7 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         web.saveState(outState);
+        outState.putString(KEY_COPY, copyToSave);
     }
 
     @Override

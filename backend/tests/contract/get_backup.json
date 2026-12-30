@@ -5,5 +5,8 @@
   "oldest": "2026-12-19T03:05:00+01:00",
   "late": false,
   "error": null,
-  "password": false
+  "kept": [
+    { "name": "sport-2026-12-19-0305.zip", "at": "2026-12-19T03:05:00+01:00", "before": null },
+    { "name": "sport-2026-12-18-1200-before-update.zip", "at": "2026-12-18T12:00:00+01:00", "before": "update" }
+  ]
 }

@@ -2,36 +2,38 @@
 
 The worker writes one every night, and the api one before an update changes the tables. A backup is a ZIP with one CSV
 per table, `manifest.json` (the version of the tables, rows per table) and the few small files the import needs; the
-original Garmin recordings, the Garmin keys, the logins and the .env are not in it. The Android app fetches it encrypted
-with a password the first account chose (js/components/phone-backup.js). `app.cli restore` puts one back.
+original Garmin recordings, the Garmin keys, the logins and the .env are not in it. The Android app keeps
+copies in its own storage (js/components/phone-backup.js). Settings › Backup puts one back, and so does `app.cli restore`.
 
 CSV through COPY, not pg_dump: the image has no PostgreSQL tools, and it can be read and put back with any version.
 """
 import csv
 import datetime as dt
-import hashlib
 import io
 import json
 import logging
 import os
 import re
 import tempfile
+import threading
 import zipfile
+import zlib
 from pathlib import Path
 from typing import Any
 
-from cryptography.exceptions import InvalidTag
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+import psycopg
 from psycopg import sql
 from sqlalchemy import Connection, inspect, text
+from sqlalchemy.exc import DBAPIError, OperationalError
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.db import get_engine
+from app.db import SessionLocal, get_engine
 from app.models import User
 from app.services import clock
 from app.services.exercises import is_admin
 from app.services.garmin_sync import data_dir
+from app.services.library import load_library
 from app.services.training import Conflict
 
 log = logging.getLogger(__name__)
@@ -40,7 +42,7 @@ NIGHT_HOUR = 3
 KEEP_DAYS, KEEP_WEEKS, KEEP_MONTHS = 7, 4, 12
 KEEP_BEFORE = 3  # of those made before an update or before another backup was put back
 STALE = dt.timedelta(days=3)
-MIN_PASSWORD = 8
+MOST_BYTES = 500 * 1024 * 1024  # of a file that is imported; a year of training is about one
 
 NAME = re.compile(r"sport-(\d{4}-\d\d-\d\d)-(\d{4})(-before-(?:update|restore))?\.zip")
 MANIFEST = "manifest.json"
@@ -51,8 +53,8 @@ NO_ROWS = {"auth_sessions", "jobs"}
 USER_FILES = ("removed.json", "removed-times.json", "hr-zones.json")  # of the import, per user
 BACKEND = Path(__file__).resolve().parents[2]
 
-MAGIC = b"SPORTBK1"  # then 16 bytes salt, 12 bytes nonce, AES-256-GCM
-SCRYPT = {"n": 2**16, "r": 8, "p": 1, "maxmem": 128 * 1024 * 1024, "dklen": 32}
+
+_putting_back = threading.Lock()
 
 
 class BackupError(ValueError):
@@ -142,7 +144,11 @@ def check(path: Path | io.BytesIO) -> dict[str, Any]:
                     found = sum(1 for _ in csv.reader(io.TextIOWrapper(raw, "utf-8", newline=""))) - 1
                 if found != expected:
                     raise BackupError(f"The backup is not whole: {table} has {found} of {expected} rows.")
-    except (zipfile.BadZipFile, KeyError, EOFError, json.JSONDecodeError) as exc:
+            if not manifest["rows"].get("users"):
+                raise BackupError("There is no account in this backup, so nobody could sign in after it.")
+    except BackupError:
+        raise
+    except (zipfile.BadZipFile, zlib.error, csv.Error, KeyError, EOFError, ValueError, TypeError, AttributeError, NotImplementedError, RuntimeError) as exc:
         raise BackupError("This file is no backup of the app, or it is damaged.") from exc
     return manifest
 
@@ -231,7 +237,9 @@ def view(db: Session, user: User) -> dict[str, Any]:
         "oldest": have[-1][0].isoformat() if have else None,
         "late": clock.now() - have[0][0] > STALE if have else failed is not None,
         "error": failed["error"] if failed else None,
-        "password": password() is not None,
+        # What can be put back, also what was there before an update or before another one was put back
+        "kept": [{"name": path.name, "at": made.isoformat(), "before": why.removeprefix("-before-") or None}
+                 for made, why, path in every()] if is_admin(db, user) else [],
     }
 
 
@@ -253,64 +261,68 @@ def make_now(db: Session, user: User) -> dict[str, Any]:
 # ---- the copy for the phone
 
 
-def _password_file() -> Path:
-    return data_dir() / "backup-password"  # like the Garmin keys: a file on the volume, never in the database
-
-
-def password() -> str | None:
-    try:
-        return _password_file().read_text("utf-8") or None
-    except OSError:
-        return None
-
-
-def set_password(db: Session, user: User, value: str) -> dict[str, Any]:
-    _only_admin(db, user)
-    if len(value) < MIN_PASSWORD:
-        raise BackupError(f"Use a password with at least {MIN_PASSWORD} characters.")
-    path = _password_file()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.unlink(missing_ok=True)
-    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as file:
-        file.write(value)
-    return view(db, user)
-
-
 def copy_of(db: Session, user: User, name: str) -> bytes:
-    """One of the nightly backups, encrypted."""
+    """One of the nightly backups."""
     _only_admin(db, user)
-    secret = password()
-    if secret is None:
-        raise Conflict("Choose a password for the copies first.")
     path = next((p for _, p in usual() if p.name == name), None)
     if path is None:
         raise Conflict("This backup is not there any more.")
-    return encrypt(path.read_bytes(), secret)
-
-
-def encrypt(data: bytes, secret: str) -> bytes:
-    salt, nonce = os.urandom(16), os.urandom(12)
-    return MAGIC + salt + nonce + AESGCM(_key(secret, salt)).encrypt(nonce, data, MAGIC)
-
-
-def is_encrypted(data: bytes) -> bool:
-    return data.startswith(MAGIC)
-
-
-def decrypt(data: bytes, secret: str) -> bytes:
-    at = len(MAGIC)
-    salt, nonce, rest = data[at:at + 16], data[at + 16:at + 28], data[at + 28:]
-    try:
-        return AESGCM(_key(secret, salt)).decrypt(nonce, rest, MAGIC)
-    except (InvalidTag, ValueError) as exc:
-        raise BackupError("The password is wrong, or the file is damaged.") from exc
-
-
-def _key(secret: str, salt: bytes) -> bytes:
-    return hashlib.scrypt(secret.encode(), salt=salt, **SCRYPT)
+    return path.read_bytes()
 
 
 # ---- putting one back
+
+
+def about(data: bytes) -> dict[str, Any]:
+    """What is in a file, before anything is replaced with it."""
+    manifest = check(io.BytesIO(data))
+    rows = manifest["rows"]
+    return {"at": manifest["made"], "accounts": rows["users"], "activities": rows.get("activities", 0), "sets": rows.get("set_logs", 0)}
+
+
+def look_into(db: Session, user: User, data: bytes) -> dict[str, Any]:
+    _only_admin(db, user)
+    try:
+        return about(data)
+    except BackupError as exc:
+        raise Conflict(str(exc)) from exc
+
+
+def put_back(db: Session, user: User, data: bytes | None = None, name: str = "") -> dict[str, Any]:
+    """From Settings › Backup: a file, or one that lies here by its name. Everybody has to sign in again afterwards."""
+    _only_admin(db, user)
+    if data is None:
+        path = next((p for _, _, p in every() if p.name == name), None)
+        if path is None:
+            raise Conflict("This backup is not there any more.")
+        data = path.read_bytes()
+    db.close()  # this request has read who is asking, and would stand in its own way
+    try:
+        replace(data)
+    except BackupError as exc:
+        raise Conflict(f"Nothing changed. {exc}") from exc
+    except Exception as exc:  # before_restore: a full disk, for example
+        log.exception("Putting a backup back failed")
+        raise Conflict("Nothing changed. What is there now could not be backed up first.") from exc
+    return {"message": "The backup is back. Sign in again."}
+
+
+def replace(data: bytes) -> Path | None:
+    """Keeps what is there now as a backup, then puts this one back. Returns the one it kept."""
+    if not _putting_back.acquire(blocking=False):
+        raise BackupError("Another backup is being put back right now.")
+    try:
+        check(io.BytesIO(data))
+        kept = before_restore()
+        restore(data)
+        try:
+            with SessionLocal() as db:  # as at every start: the exercises of this version
+                load_library(db)
+        except Exception:  # the backup is back by now, and the next start loads them
+            log.exception("The exercise library was not loaded after a backup was put back")
+        return kept
+    finally:
+        _putting_back.release()
 
 
 def _alembic():
@@ -323,13 +335,27 @@ def _alembic():
 def restore(data: bytes) -> dict[str, Any]:
     """Replaces everything in the database with the backup, all or nothing: the tables as they were then, the rows, and
     then the changes to the tables since. Returns the manifest. The caller makes a backup of what is there now."""
-    from alembic import command
     from alembic.script import ScriptDirectory
 
     manifest = check(io.BytesIO(data))
     config = _alembic()
     if manifest["revision"] not in {s.revision for s in ScriptDirectory.from_config(config).walk_revisions()}:
         raise BackupError("This backup was made by a newer version of the app. Update the app first.")
+    try:
+        _replace_all(data, manifest, config)
+    except OperationalError as exc:
+        raise BackupError("The app is busy right now. Try again in a minute.") from exc
+    except (DBAPIError, psycopg.Error, KeyError) as exc:
+        log.exception("Putting a backup back failed")
+        raise BackupError("This file does not fit the app.") from exc
+    finally:
+        get_engine().dispose()
+    return manifest
+
+
+def _replace_all(data: bytes, manifest: dict[str, Any], config: Any) -> None:
+    from alembic import command
+
     with zipfile.ZipFile(io.BytesIO(data)) as file:
         with get_engine().begin() as conn:
             conn.execute(text("set local lock_timeout = '30s'"))
@@ -338,26 +364,30 @@ def restore(data: bytes) -> dict[str, Any]:
             config.attributes["connection"] = conn
             command.upgrade(config, manifest["revision"])
             conn.execute(text("set local session_replication_role = replica"))  # rows come table by table, not in order
-            for table in _tables(conn):  # what the migrations put in themselves is in the backup as well
+            tables = _tables(conn)
+            for table in tables:  # what the migrations put in themselves is in the backup as well
                 conn.execute(text(f'delete from "{table}"'))
             for table in manifest["rows"]:
                 if table not in NO_ROWS:
-                    _fill(conn, file, table)
+                    _fill(conn, file, table, tables[table])
             conn.execute(text("set local session_replication_role = origin"))
             command.upgrade(config, "head")
         for name in file.namelist():
             if m := re.fullmatch(r"files/(\d+)/([a-z-]+\.json)", name):
                 if m[2] in USER_FILES:
                     target = data_dir() / m[1] / m[2]
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes(file.read(name))
-    get_engine().dispose()
-    return manifest
+                    try:
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        target.write_bytes(file.read(name))
+                    except OSError:  # the rows are in by now; these only spare the import some work
+                        log.exception("Could not put %s back", name)
 
 
-def _fill(conn: Connection, file: zipfile.ZipFile, table: str) -> None:
+def _fill(conn: Connection, file: zipfile.ZipFile, table: str, known: list[str]) -> None:
     with file.open(f"tables/{table}.csv") as raw:
         columns = next(csv.reader([raw.readline().decode()]))
+        if unknown := set(columns) - set(known):  # the file can come from anywhere, and names go into the SQL below
+            raise KeyError(f"{table}: {unknown}")
         cursor = conn.connection.cursor()
         copy = sql.SQL("COPY {} ({}) FROM STDIN WITH (FORMAT csv)").format(_name(table), _names(columns))
         with cursor.copy(copy) as data:

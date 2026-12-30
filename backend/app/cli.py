@@ -167,8 +167,6 @@ def restore(args: argparse.Namespace) -> int:
         return 1
     try:
         data = path.read_bytes()
-        if svc.is_encrypted(data):
-            data = svc.decrypt(data, args.password or getpass.getpass("Password of the backup: "))
         manifest = svc.check(io.BytesIO(data))
         rows = manifest["rows"]
         print(f"Backup of {manifest['made'][:16].replace('T', ' ')}: {rows.get('users', 0)} accounts, "
@@ -178,9 +176,8 @@ def restore(args: argparse.Namespace) -> int:
             if answer.strip().lower() != "yes":
                 print("Nothing changed.")
                 return 1
-        if (now := svc.before_restore()) is not None:
+        if (now := svc.replace(data)) is not None:
             print(f"What was there until now is kept as {now.name}")
-        svc.restore(data)
     except svc.BackupError as exc:
         print(f"Nothing changed. {exc}", file=sys.stderr)
         return 1
@@ -215,7 +212,6 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("backups", help="List the backups").set_defaults(func=list_backups)
     rs = sub.add_parser("restore", help="Replace everything in the app with a backup")
     rs.add_argument("backup", help="A file (also one from the phone), or a name from `backups`")
-    rs.add_argument("--password", help="Of a file from the phone (asked for if omitted)")
     rs.add_argument("--yes", action="store_true", help="Do not ask")
     rs.set_defaults(func=restore)
     args = parser.parse_args(argv)

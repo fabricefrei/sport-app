@@ -39,7 +39,7 @@ async function readableDetail(res) {
 }
 
 // `sport:changed` on window: something was saved, so tabs built before show old numbers (js/router.js).
-const CHANGES_NOTHING = new Set(['/backup', '/backup/password', '/coach/messages', '/ai/providers/test', '/integrations/health/wanted']);
+const CHANGES_NOTHING = new Set(['/backup', '/coach/messages', '/ai/providers/test', '/integrations/health/wanted']);
 export const sayChanged = () => window.dispatchEvent(new Event('sport:changed'));
 
 async function request(method, path, body, signal) {
@@ -438,11 +438,16 @@ export const api = {
   setActiveGym: (gymId) => put(`/gyms/${id(gymId)}/active`),
   markEquipmentMissing: (gymId, item) => post(`/gyms/${id(gymId)}/missing`, { item }),
   readdEquipment: (gymId, item) => del(`/gyms/${id(gymId)}/missing/${id(item)}`),
-  // { admin, last: { name, at, kB } | null, count, oldest, late, error, password }; both changes answer the same. The files
+  // { admin, last: { name, at, kB } | null, count, oldest, late, error, kept: [{ name, at, before }] }; making one
+  // answers the same. `before` says what a kept one was made before (update, restore), null for the nightly ones. The files
   // themselves are loaded by the Android app or the browser (components/phone-backup.js).
   getBackup: () => get('/backup'),
   makeBackup: () => post('/backup'),
-  setBackupPassword: (password) => put('/backup/password', { password }),
+  // Both replace everything in the app, for every account, and sign everybody out. looking only says what is in a file:
+  // { at, accounts, activities, sets }
+  lookIntoBackup: (file) => upload('/backup/import?look=true', file),
+  importBackup: (file) => upload('/backup/import', file),
+  putBackupBack: (name) => post(`/backup/files/${id(name)}/restore`),
   getIntegrations: () => get('/integrations'),
   // Garmin personal API key: checked with Garmin, kept on the server. Returns the integrations.
   connectGarmin: (apiKey) => put('/integrations/garmin', { apiKey }),

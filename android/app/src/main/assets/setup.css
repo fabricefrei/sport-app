@@ -31,6 +31,8 @@ input {
   color: var(--ink);
 }
 .hint { color: var(--danger); margin: 0; }
+#copy { margin-top: 2.5rem; }
+#copy button { width: 100%; }
 button {
   font: inherit;
   font-weight: 600;
