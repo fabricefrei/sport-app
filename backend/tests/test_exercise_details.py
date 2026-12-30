@@ -141,9 +141,9 @@ def test_the_strength_exercises_are_the_common_ones_and_cover_the_whole_body():
     shown = [e for e in LIBRARY if e["category"] in ("strength", "hold") and not e["hidden"]]
     assert len(shown) == 180 and len({e["name"] for e in shown}) == 180
     assert {m for e in shown for m in e["primary"]} == {
-        "abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings", "lats",
-        "lower back", "middle back", "neck", "obliques", "quadriceps", "rotator cuff", "serratus", "shins", "shoulders", "traps",
-        "triceps"}
+        "abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
+        "hip flexors", "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "rotator cuff",
+        "serratus", "shins", "shoulders", "traps", "triceps"}
     # at home, without any equipment, there is something for legs, chest, shoulders, buttocks and belly
     bare = {e["primary"][0] for e in shown if not e["equipment"]}
     assert bare >= {"quadriceps", "calves", "chest", "shoulders", "glutes", "abdominals"}

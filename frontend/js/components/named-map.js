@@ -69,6 +69,8 @@ const GROUPS = {
   Core: ['abdominals', 'obliques', 'lower back'], Neck: ['neck'], Quads: ['quadriceps'], Hamstrings: ['hamstrings'],
   Glutes: ['glutes'], 'Upper back': ['lats', 'middle back', 'traps'], Chest: ['chest'], Shoulders: ['shoulders', 'rotator cuff', 'serratus'],
   Arms: ['biceps', 'triceps', 'forearms'],
+  // counted without a target (COUNTED_ONLY in services/progress.py)
+  Calves: ['calves'], 'Inner thighs': ['adductors'], 'Outer hips': ['abductors'], 'Hip flexors': ['hip flexors'], Shins: ['shins'],
 };
 
 export async function renderNamedWeek(container, groups) {

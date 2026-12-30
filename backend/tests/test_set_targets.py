@@ -1,6 +1,8 @@
 """Progress › Sets this week: the target is the week's own plan, the lower back counts as core, and the coach
 sees the same numbers as the user."""
 import datetime as dt
+import re
+from pathlib import Path
 
 from sqlalchemy import select
 
@@ -64,3 +66,40 @@ def test_back_extensions_count_as_core(demo):
                           done_at=clock.at(monday, 10)))
         db.commit()
         assert progress.sets_per_group(db, user, monday)["Core"] == before + 3
+
+
+def test_every_muscle_counts_but_the_small_ones_get_no_target(demo):
+    """The owner, 2026-12-30: calf raises were logged and the calves stayed grey. The plan must not grow by them."""
+    from app.db import SessionLocal
+    from app.services import coach, planning
+    from app.services.library import MUSCLES, load_library
+
+    # every muscle of the library belongs to a group, here and on the map of the phone
+    groups = progress.MUSCLE_GROUPS | progress.COUNTED_ONLY
+    assert set(MUSCLES) <= set(groups) and not set(planning.GROUPS) & set(progress.COUNTED_ONLY.values())
+    script = (Path(__file__).resolve().parents[2] / "frontend/js/components/named-map.js").read_text(encoding="utf-8")
+    table = re.search(r"const GROUPS = \{(.*?)\n\};", script, re.S).group(1)
+    drawn = {m: a or b for a, b, muscles in re.findall(r"(?:'([^']+)'|(\w+)): \[([^\]]*)\]", table)
+             for m in re.findall(r"'([^']+)'", muscles)}
+    assert drawn == {m: groups[m] for m in MUSCLES}
+
+    with SessionLocal() as db:
+        user = _user(db)
+        load_library(db)
+        monday = clock.monday(clock.today())
+        calf = db.scalars(select(Exercise).where(Exercise.kind == "strength")).all()
+        calf = next(e for e in calf if e.primary_muscles == ["calves"])
+        before = progress.week_targets(db, user, monday)
+        assert "Calves" not in {t["label"] for t in before}
+        session = db.scalar(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.kind == "strength"))
+        assert not planning._sets_by_group(db, [{"kind": "strength", "content": {"exercises": [{"id": calf.slug, "sets": 3}]}}])
+        for i in range(3):
+            db.add(SetLog(user_id=user.id, session_id=session.id, exercise_slug=calf.slug, planned_exercise_slug=calf.slug,
+                          set_number=i + 1, reps=12, weight=40, done_at=clock.at(monday, 10)))
+        db.commit()
+        assert progress.week_targets(db, user, monday) == [*before, {"label": "Calves", "sets": 3, "min": 0, "max": 0}]
+        context = coach.raw_context(db, user)
+        assert context["weekly_sets"]["Calves"] == 3
+        assert "Calves" not in {t["group"] for t in context["weekly_set_targets"]}
+    shown = demo.get("/api/progress/goals").json()["muscles"]
+    assert shown[-1] == {"label": "Calves", "sets": 3, "min": 0, "max": 0}

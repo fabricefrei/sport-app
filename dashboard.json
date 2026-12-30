@@ -13,6 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2026-12-30", "title": "Auch Waden zählen in der Wochenkarte", "body": "Waden, Innenschenkel, äussere Hüfte, Hüftbeuger und Schienbeine leuchten unter Progress auf, sobald du sie trainiert hast, mit der Zahl der Sätze. Ein Wochenziel haben sie nicht, dein Plan wird also nicht länger." },
     { "date": "2026-12-29", "title": "Neue Muskelkarte", "body": "Die Karte zeigt jetzt dieselbe Figur wie der Muscle guide, als Mann oder Frau. Rotatorenmanschette, Hüftbeuger und Schienbeine leuchten neu auch auf, zum Beispiel beim Rudern, Beinheben und Fussheben." },
     { "date": "2026-12-29", "title": "Mehr Kontrast auf der Trainingskarte", "body": "Im Farbthema Flock ist die Karte am Tag kräftiger gefärbt und hebt sich besser von der Seite ab. In den anderen Themen sind Haken und Landschaft deutlicher." },
     { "date": "2026-12-29", "title": "Keine leere Seite mehr beim schnellen Tippen", "body": "Wer bei langsamer Verbindung weitertippte, bevor eine Seite fertig geladen war, sah manchmal gar nichts mehr. Das passiert nicht mehr. Dazu sind rund ein Dutzend kleinere Fehler behoben, zum Beispiel kommen Aufzeichnungen, die erst nach Tagen bei Garmin landen, jetzt auch an." },

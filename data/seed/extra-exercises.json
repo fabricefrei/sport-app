@@ -374,7 +374,7 @@
   },
   {
    "slug": "hanging-knee-raise", "name": "Hanging knee raise", "kind": "strength", "type": "isolation",
-   "primary": ["abdominals"], "secondary": ["hip flexors", "forearms"], "equipment": "Pull-up bar",
+   "primary": ["abdominals", "hip flexors"], "secondary": ["forearms"], "equipment": "Pull-up bar",
    "what": "Strengthens the belly, the easier step before the hanging leg raise.",
    "steps": ["Hang from a bar with straight arms.", "Pull your knees up towards your chest without swinging.", "Lower your legs slowly."],
    "tips": ["Round your lower back a little at the top, so the belly does the work and not only the hips."]
