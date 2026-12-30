@@ -4685,7 +4685,10 @@
   "primary": [
    "abdominals"
   ],
-  "secondary": [],
+  "secondary": [
+   "obliques",
+   "quadriceps"
+  ],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -4720,7 +4723,8 @@
    "reverse-crunch",
    "air-bike"
   ],
-  "family": "Dead bug and bird dog"
+  "family": "Dead bug and bird dog",
+  "checked": "hand"
  },
  {
   "slug": "decline-barbell-bench-press",
@@ -7504,10 +7508,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "lower back"
+   "lower back",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
    "hamstrings"
   ],
   "equipment": "Hyperextension bench",
@@ -7550,10 +7554,10 @@
   "kind": "strength",
   "type": "isolation",
   "primary": [
-   "lower back"
+   "lower back",
+   "glutes"
   ],
   "secondary": [
-   "glutes",
    "hamstrings"
   ],
   "equipment": "",
@@ -8507,7 +8511,9 @@
   "primary": [
    "neck"
   ],
-  "secondary": [],
+  "secondary": [
+   "traps"
+  ],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -8536,7 +8542,8 @@
    "lying-face-down-plate-neck-resistance",
    "lying-face-up-plate-neck-resistance"
   ],
-  "family": "Neck"
+  "family": "Neck",
+  "checked": "hand"
  },
  {
   "slug": "isometric-neck-exercise-sides",
@@ -8546,7 +8553,9 @@
   "primary": [
    "neck"
   ],
-  "secondary": [],
+  "secondary": [
+   "traps"
+  ],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -8575,7 +8584,8 @@
    "lying-face-down-plate-neck-resistance",
    "lying-face-up-plate-neck-resistance"
   ],
-  "family": "Neck"
+  "family": "Neck",
+  "checked": "hand"
  },
  {
   "slug": "it-band-and-glute-stretch",
@@ -12592,7 +12602,8 @@
    "abdominals"
   ],
   "secondary": [
-   "shoulders"
+   "shoulders",
+   "chest"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -13916,7 +13927,9 @@
   "primary": [
    "abdominals"
   ],
-  "secondary": [],
+  "secondary": [
+   "obliques"
+  ],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -13949,7 +13962,8 @@
    "scissor-kick",
    "hanging-leg-raise"
   ],
-  "family": "Leg raise"
+  "family": "Leg raise",
+  "checked": "hand"
  },
  {
   "slug": "reverse-flyes",
@@ -16116,7 +16130,8 @@
   ],
   "secondary": [
    "abdominals",
-   "abductors"
+   "abductors",
+   "shoulders"
   ],
   "equipment": "",
   "gear": [],
@@ -18673,7 +18688,9 @@
   "primary": [
    "neck"
   ],
-  "secondary": [],
+  "secondary": [
+   "traps"
+  ],
   "equipment": "",
   "gear": [],
   "what": "An exercise to either build or warm-up front and back neck strength.",
@@ -18699,7 +18716,8 @@
   },
   "hidden": true,
   "alternatives": [],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "static-neck-side-flexion",
@@ -18709,7 +18727,9 @@
   "primary": [
    "neck"
   ],
-  "secondary": [],
+  "secondary": [
+   "traps"
+  ],
   "equipment": "",
   "gear": [],
   "what": "An exercise either build or warm up neck side flexors.",
@@ -18735,7 +18755,8 @@
   },
   "hidden": true,
   "alternatives": [],
-  "family": ""
+  "family": "",
+  "checked": "hand"
  },
  {
   "slug": "stationary-abdominal-draw-in",

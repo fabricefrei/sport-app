@@ -12,7 +12,7 @@
  "reverse-hyper": {"primary": ["glutes"], "secondary": ["hamstrings", "lower back"]},
  "hip-thrust": {"primary": ["glutes"], "secondary": ["hamstrings", "quadriceps", "adductors"]},
  "bridge": {"primary": ["glutes"], "secondary": ["hamstrings"]},
- "back-extension": {"primary": ["lower back"], "secondary": ["glutes", "hamstrings"]},
+ "back-extension": {"primary": ["lower back", "glutes"], "secondary": ["hamstrings"]},
  "bench": {"primary": ["chest"], "secondary": ["triceps", "shoulders"]},
  "incline-bench": {"primary": ["chest", "shoulders"], "secondary": ["triceps"]},
  "close-grip-bench": {"primary": ["triceps", "chest"], "secondary": ["shoulders"]},
@@ -31,7 +31,7 @@
  "oblique": {"primary": ["obliques", "abdominals"], "secondary": []},
  "anti-rotation": {"primary": ["obliques", "abdominals"], "secondary": ["shoulders"]},
  "windmill": {"primary": ["obliques"], "secondary": ["glutes", "hamstrings", "shoulders"]},
- "side-plank": {"primary": ["obliques"], "secondary": ["abdominals", "abductors"]},
+ "side-plank": {"primary": ["obliques"], "secondary": ["abdominals", "abductors", "shoulders"]},
  "side-stretch": {"primary": ["obliques"], "secondary": ["abdominals", "lats"]},
  "heel-on-step": {"primary": ["hamstrings"], "secondary": ["calves"]},
  "rear-delt": {"primary": ["shoulders"], "secondary": ["middle back", "traps", "rotator cuff"]},
@@ -50,6 +50,9 @@
  "ankle": {"primary": ["calves", "shins"], "secondary": []},
  "leg-curl": {"primary": ["hamstrings"], "secondary": ["calves"]},
  "crunch": {"primary": ["abdominals"], "secondary": ["obliques"]},
+ "dead-bug": {"primary": ["abdominals"], "secondary": ["obliques", "quadriceps"]},
+ "neck": {"primary": ["neck"], "secondary": ["traps"]},
+ "pallof-press": {"primary": ["obliques", "abdominals"], "secondary": ["shoulders", "chest"]},
  "exercises": {
   "barbell-squat": "squat",
   "narrow-stance-squat-with-barbell": "squat",
@@ -154,7 +157,7 @@
   "weighted-ball-side-bend": "oblique",
   "torso-rotation": "oblique",
   "standing-cable-wood-chop": "anti-rotation",
-  "pallof-press": "anti-rotation",
+  "pallof-press": "pallof-press",
   "pallof-press-with-rotation": "anti-rotation",
   "kettlebell-windmill": "windmill",
   "side-plank": "side-plank",
@@ -190,6 +193,12 @@
   "ankle-circles": "ankle",
   "bridging": "bridge",
   "seated-leg-curl": "leg-curl",
-  "cable-crunch": "crunch"
+  "cable-crunch": "crunch",
+  "reverse-crunch": "crunch",
+  "dead-bug": "dead-bug",
+  "isometric-neck-exercise-sides": "neck",
+  "isometric-neck-exercise-front-and-back": "neck",
+  "static-neck-side-flexion": "neck",
+  "static-neck-flexion-extension": "neck"
  }
 }
