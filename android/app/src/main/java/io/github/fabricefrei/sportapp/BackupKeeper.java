@@ -20,6 +20,10 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Copies of the server's backups in Downloads/Sport App, encrypted by the server (js/components/phone-backup.js says which
@@ -32,6 +36,8 @@ final class BackupKeeper {
     private static final String FOLDER = Environment.DIRECTORY_DOWNLOADS + "/Sport App/";
     private static final String NAME = "sport-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}";
     private static final String END = ".backup";
+    // An app installed anew does not see the files from before; where one of the same name lies, Android adds " (1)".
+    private static final Pattern FILE = Pattern.compile("(" + NAME + ")( \\([0-9]+\\))?\\.backup");
     private static final byte[] MAGIC = "SPORTBK1".getBytes(StandardCharsets.US_ASCII);
     private static final long MOST_BYTES = 500L * 1024 * 1024;
 
@@ -47,14 +53,14 @@ final class BackupKeeper {
 
     /** The names of the copies here, without their ending. One the user deleted or moved is not in it. */
     JSONArray list() {
-        JSONArray names = new JSONArray();
-        try (Cursor rows = find(null)) {
+        Set<String> names = new TreeSet<>();
+        try (Cursor rows = all()) {
             while (rows != null && rows.moveToNext()) {
-                String name = rows.getString(1);
-                if (name.matches(NAME + "\\.backup")) names.put(name.substring(0, name.length() - END.length()));
+                Matcher file = FILE.matcher(rows.getString(1));
+                if (file.matches()) names.add(file.group(1));
             }
         }
-        return names;
+        return new JSONArray(names);
     }
 
     /** Loads one from the server the page came from. It gets its name only once it is here whole. */
@@ -85,8 +91,10 @@ final class BackupKeeper {
 
     JSONArray drop(String name) {
         checkName(name);
-        try (Cursor rows = find(name + END)) {
+        try (Cursor rows = all()) {
             while (rows != null && rows.moveToNext()) {
+                Matcher found = FILE.matcher(rows.getString(1));
+                if (!found.matches() || !name.equals(found.group(1))) continue;
                 Uri file = ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, rows.getLong(0));
                 context.getContentResolver().delete(file, null, null);
             }
@@ -98,11 +106,10 @@ final class BackupKeeper {
         if (name == null || !name.matches(NAME)) throw new IllegalArgumentException("not a backup");
     }
 
-    private Cursor find(String name) {
-        String where = MediaStore.Downloads.RELATIVE_PATH + "=?" + (name == null ? "" : " AND " + MediaStore.Downloads.DISPLAY_NAME + "=?");
+    private Cursor all() {
         return context.getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
-                new String[] { MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME }, where,
-                name == null ? new String[] { FOLDER } : new String[] { FOLDER, name }, null);
+                new String[] { MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME },
+                MediaStore.Downloads.RELATIVE_PATH + "=?", new String[] { FOLDER }, null);
     }
 
     private static void download(String address, OutputStream out) throws IOException {
