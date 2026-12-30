@@ -54,6 +54,9 @@
  "neck": {"primary": ["neck"], "secondary": ["traps"]},
  "pallof-press": {"primary": ["obliques", "abdominals"], "secondary": ["shoulders", "chest"]},
  "plank": {"primary": ["abdominals"], "secondary": ["obliques", "shoulders", "glutes"]},
+ "cable-row": {"primary": ["middle back", "lats"], "secondary": ["traps", "biceps", "shoulders", "rotator cuff"]},
+ "wide-pulldown": {"primary": ["lats"], "secondary": ["middle back", "biceps", "forearms"]},
+ "lateral-raise": {"primary": ["shoulders"], "secondary": ["traps"]},
  "exercises": {
   "barbell-squat": "squat",
   "narrow-stance-squat-with-barbell": "squat",
@@ -128,7 +131,7 @@
   "reverse-grips-bent-over-barbell-rows": "row",
   "t-bar-rows": "row",
   "one-arm-dumbbell-row": "supported-row",
-  "seated-cable-rows": "supported-row",
+  "seated-cable-rows": "cable-row",
   "body-row": "body-row",
   "inverted-row": "body-row",
   "pull-ups": "pull-up",
@@ -201,6 +204,8 @@
   "isometric-neck-exercise-front-and-back": "neck",
   "static-neck-side-flexion": "neck",
   "static-neck-flexion-extension": "neck",
-  "plank": "plank"
+  "plank": "plank",
+  "wide-grip-lat-pulldown": "wide-pulldown",
+  "side-lateral-raise": "lateral-raise"
  }
 }
