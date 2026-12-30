@@ -53,6 +53,7 @@
  "dead-bug": {"primary": ["abdominals"], "secondary": ["obliques", "quadriceps"]},
  "neck": {"primary": ["neck"], "secondary": ["traps"]},
  "pallof-press": {"primary": ["obliques", "abdominals"], "secondary": ["shoulders", "chest"]},
+ "plank": {"primary": ["abdominals"], "secondary": ["obliques", "shoulders", "glutes"]},
  "exercises": {
   "barbell-squat": "squat",
   "narrow-stance-squat-with-barbell": "squat",
@@ -199,6 +200,7 @@
   "isometric-neck-exercise-sides": "neck",
   "isometric-neck-exercise-front-and-back": "neck",
   "static-neck-side-flexion": "neck",
-  "static-neck-flexion-extension": "neck"
+  "static-neck-flexion-extension": "neck",
+  "plank": "plank"
  }
 }

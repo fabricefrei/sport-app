@@ -53,16 +53,18 @@ def test_after_a_program_the_coach_checks_each_unchecked_exercise_once(fresh, us
     from app.models import AiCall, Exercise
     from app.services import muscle_check
     from tests.ai.conftest import call
-    from tests.test_planning import good, prog, setup
+    from tests.test_planning import ex, good, gym, prog, setup
     from tests.test_program import user_of
 
     _reset_coach_checks()
     try:
-        program = prog(good(monday))
+        plan = good(monday)
+        plan["days"][0]["sessions"] = [gym(exercises=[ex("barbell-squat", 3, 6), ex("bench-press"), ex("crunches", reps=15)])]
+        program = prog(plan)
         slugs = list(dict.fromkeys(x["exercise"] for w in program["workouts"] for x in w.get("exercises") or []))
         with SessionLocal() as db:
             todo = [s for s in slugs if db.get(Exercise, s).muscles_checked == ""]
-        assert "plank" in todo and "barbell-squat" not in todo  # hand-checked lists are never asked about
+        assert "crunches" in todo and "barbell-squat" not in todo  # hand-checked lists are never asked about
         answer = [{"exercise": s, "primary": ["abdominals"], "secondary": ["obliques", "shoulders"]} for s in todo]
         setup(fresh)
         fake = use([[call("propose_program", program)],
@@ -72,17 +74,17 @@ def test_after_a_program_the_coach_checks_each_unchecked_exercise_once(fresh, us
         assert fresh.get("/api/plan/job").json()["status"] == "done"
         assert len(fake.calls) == 3 and [t.name for t in fake.calls[1]["tools"]] == ["check_exercise_muscles"]
         request = fake.calls[1]["messages"][0].text
-        assert '"plank"' in request and '"barbell-squat"' not in request and "Health first" not in request  # no profile
-        media = fresh.get("/api/exercises/plank/media").json()
+        assert '"crunches"' in request and '"barbell-squat"' not in request and "Health first" not in request  # no profile
+        media = fresh.get("/api/exercises/crunches/media").json()
         assert media["primary"] == ["abdominals"] and media["secondary"] == ["obliques", "shoulders"]
         with SessionLocal() as db:
             user = user_of(db)
-            assert db.get(Exercise, "plank").muscles_checked == "coach"
+            assert db.get(Exercise, "crunches").muscles_checked == "coach"
             assert "muscle_check" in {c.purpose for c in db.query(AiCall).filter(AiCall.user_id == user.id)}
             assert muscle_check.check_program(db, user) == 0 and len(fake.calls) == 3  # once per exercise
             from app.services.library import load_library
             load_library(db)  # a restart keeps the coach's lists
-            assert db.get(Exercise, "plank").secondary_muscles == ["obliques", "shoulders"]
+            assert db.get(Exercise, "crunches").secondary_muscles == ["obliques", "shoulders"]
     finally:
         _reset_coach_checks()
 
