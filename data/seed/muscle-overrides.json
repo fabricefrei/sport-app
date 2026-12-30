@@ -48,6 +48,8 @@
  "superman": {"primary": ["lower back"], "secondary": ["glutes", "hamstrings"]},
  "shin": {"primary": ["shins"], "secondary": []},
  "ankle": {"primary": ["calves", "shins"], "secondary": []},
+ "leg-curl": {"primary": ["hamstrings"], "secondary": ["calves"]},
+ "crunch": {"primary": ["abdominals"], "secondary": ["obliques"]},
  "exercises": {
   "barbell-squat": "squat",
   "narrow-stance-squat-with-barbell": "squat",
@@ -140,6 +142,7 @@
   "shoulder-shrugs": "shrug",
   "standing-military-press": "overhead-press",
   "seated-military-press": "overhead-press",
+  "dumbbell-shoulder-press": "overhead-press",
   "leg-press": "leg-press",
   "hip-adduction": "adduction",
   "thigh-adductor": "adduction",
@@ -185,6 +188,8 @@
   "peroneals-stretch": "shin",
   "smith-machine-reverse-calf-raises": "shin",
   "ankle-circles": "ankle",
-  "bridging": "bridge"
+  "bridging": "bridge",
+  "seated-leg-curl": "leg-curl",
+  "cable-crunch": "crunch"
  }
 }
