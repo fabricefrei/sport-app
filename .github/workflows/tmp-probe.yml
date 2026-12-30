@@ -1,0 +1,67 @@
+# Temporary, removed before the merge. A failed try is no failed run (GitHub mails those).
+name: Temporary probe
+on:
+  push:
+    branches: [claude/project-thread-fx0gf2]
+    paths: ['tmp-probe/**']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    name: api ${{ matrix.api }}
+    strategy: { fail-fast: false, matrix: { api: [35, 33] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Build and server
+        id: build
+        continue-on-error: true
+        run: |
+          set +e; cp -r tmp-probe /tmp/probe; pip install -q pillow; mkdir -p /tmp/files
+          docker run -d -p 5544:5432 -e POSTGRES_USER=sport -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine > /dev/null
+          (cd backend && pip install -q -e ".[dev]") &
+          cp -r android /tmp/android; cd /tmp/android
+          sed -i 's/web = new .*View(.*);/&\n        WebView.setWebContentsDebuggingEnabled(true);/' app/src/main/java/io/github/fabricefrei/sportapp/MainActivity.java
+          gradle assembleRelease -PversionCode=9999 --no-daemon -q 2>&1 | grep -E "error|rror:|wrong|>|\^" | head -60
+          cp app/build/outputs/apk/release/app-release.apk /tmp/app.apk || exit 1
+          wait; cd $GITHUB_WORKSPACE/backend; export DATABASE_URL=postgresql+psycopg://sport@127.0.0.1:5544/sport GARMIN_DATA_DIR=/tmp/files
+          alembic upgrade head > /dev/null 2>&1; python -m app.cli create-user alex --name Alex --password testtest1; python -m tests.fixtures.training_week alex
+          SERVE_FRONTEND_DIR=../frontend nohup uvicorn app.main:app --port 8000 > /tmp/uv.log 2>&1 &
+          sleep 4; curl -s localhost:8000/api/health
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: timeout 600 node /tmp/probe/probe.mjs || true
+      - name: The phone's copy into an empty server
+        if: always()
+        continue-on-error: true
+        run: |
+          cd backend; export GARMIN_DATA_DIR=/tmp/files2; mkdir -p $GARMIN_DATA_DIR
+          C=$(docker ps -q | head -1); docker exec $C createdb -U sport new
+          count() { docker exec $C psql -U sport -d $1 -Atc "select (select count(*) from users),(select count(*) from activities),(select count(*) from set_logs),(select count(*) from planned_sessions)"; }
+          export DATABASE_URL=postgresql+psycopg://sport@127.0.0.1:5544/new
+          python -m app.cli restore /tmp/copy.backup --yes
+          echo "RESTORED $(count new) FROM $(count sport)"
+          cat /tmp/uv.log | grep -E " 5[0-9][0-9] |Traceback|Error" | head
