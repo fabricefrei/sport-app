@@ -108,10 +108,11 @@ function showTiles(root, g, p, bw) {
   renderList($(root, '[data-region="review"]'), 'tpl-goal-point', points.map((text) => ({ text })));
 }
 
-// The week's sets against the plan: the body map with names, fuller the closer to it, and the rings with the numbers.
+// The week's sets against the plan: the body map with names, fuller the closer to it, and a ring for every group with a
+// target. What was trained without one is only coloured on the map (the owner, 2026-12-30: a ring is there to be filled).
 async function showMuscles(root, muscles) {
   const goal = (m) => m.planned ?? m.min;
-  const done = (m) => goal(m) > 0 && m.sets >= goal(m);
+  const done = (m) => m.sets >= goal(m);
   fill(root, {
     focusNote: !muscles.length ? 'Comes with your first plan.' : !muscles.some((m) => m.sets) ? 'No gym sets logged this week yet.' : '',
   });
@@ -122,13 +123,14 @@ async function showMuscles(root, muscles) {
     await renderNamedWeek($(root, '[data-region="week-map"]'), muscles.map((m) => ({
       label: m.label, planned: goal(m) > 0, share: goal(m) ? Math.min(1, m.sets / goal(m)) : m.sets ? 1 : 0 })));
   }
-  renderList($(root, '[data-region="muscles"]'), 'tpl-ring', muscles.map((m) => ({
-    label: m.label, count: m.sets, of: !goal(m) || done(m) ? `${m.sets} sets` : `${m.sets} of ${goal(m)}`,
+  const tracked = muscles.filter((m) => goal(m) > 0);
+  renderList($(root, '[data-region="muscles"]'), 'tpl-ring', tracked.map((m) => ({
+    label: m.label, count: m.sets, of: done(m) ? `${m.sets} sets` : `${m.sets} of ${goal(m)}`,
   })), (el, _, i) => {
-    const m = muscles[i];
+    const m = tracked[i];
     el.classList.toggle('is-done', done(m));
-    el.classList.toggle('is-empty', !m.sets || !goal(m));
-    el.style.setProperty('--done', goal(m) ? Math.min(100, (m.sets / goal(m)) * 100) : 0);
+    el.classList.toggle('is-empty', !m.sets);
+    el.style.setProperty('--done', Math.min(100, (m.sets / goal(m)) * 100));
   });
 }
 
