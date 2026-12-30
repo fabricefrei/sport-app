@@ -12984,7 +12984,11 @@
   "primary": [
    "abdominals"
   ],
-  "secondary": [],
+  "secondary": [
+   "obliques",
+   "shoulders",
+   "glutes"
+  ],
   "equipment": "",
   "gear": [],
   "what": "",
@@ -13009,7 +13013,8 @@
    "mountain-climbers",
    "ab-roller"
   ],
-  "family": "Plank"
+  "family": "Plank",
+  "checked": "hand"
  },
  {
   "slug": "posterior-tibialis-stretch",
