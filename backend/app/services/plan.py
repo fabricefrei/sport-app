@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Activity, Exercise, Gym, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User
-from app.services import clock, fmt, sports
+from app.services import any_day, clock, fmt, sports
 
 
 class NotFound(Exception):
@@ -40,7 +40,10 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
 
     today = clock.today()
     start = clock.monday(today) + dt.timedelta(weeks=offset)
+    any_day.roll(db, user)
     sessions = week_sessions(db, user, start)
+    # Without fixed days the workouts still to do stand on no day: they come as one list, `open`.
+    free = [s for s in sorted(sessions, key=any_day.in_order) if any_day.is_free(user, s)]
     plan = db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == start))
     with_result = set(db.scalars(select(SessionResult.session_id).where(
         SessionResult.user_id == user.id, SessionResult.session_id.in_([s.id for s in sessions]))))
@@ -58,7 +61,7 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
             entry["off"] = off[day]  # marked as a day off: "nothing" or "stretch"
         entry["sessions"] = [_session_item(s, today, s.id in with_result) | ({"fit": fits[s.id]} if s.id in fits else {}) | logged.get(s.id, {})
                              | ({"movedTo": fmt.wd(m.date)} if (m := _moved_to(s, sessions)) else {})
-                             for s in sessions if s.date == day]
+                             for s in sessions if s.date == day and s not in free and not (any_day.on(user) and s.status == "skipped")]
         for a in own_left(db, user, day, [s for s in sessions if s.date == day]):
             entry["sessions"].append({
                 "id": f"own-{a['id']}", "kind": "other", "title": a["title"], "minutes": a["minutes"], "fixed": True,
@@ -72,8 +75,11 @@ def week_view(db: Session, user: User, offset: int = 0) -> dict[str, Any]:
     ends = start + dt.timedelta(days=6)
     # One count for every screen (Today's ring, Plan's week): everything planned, stretching and own activities
     # included; a moved session counts once, on the day it moved to.
-    counted = [s for d in days for s in d["sessions"] if s["status"] != "skipped"]
+    counted = [s for d in days for s in d["sessions"] if s["status"] != "skipped"] + [{"status": s.status} for s in free]
     return {
+        **({"anyDay": True, "open": [_session_item(s, today) | {"status": "planned", "date": s.date.isoformat()} for s in free],
+            # the rough plan the user can change for this week (any_day.set_amounts)
+            "amounts": any_day.amounts(db, user, start) if offset >= 0 else []} if any_day.on(user) else {}),
         "count": {"done": sum(s["status"] == "done" for s in counted), "total": len(counted)},
         "label": fmt.week_range(start), "offset": offset, "weekStart": start.isoformat(), "split": plan.split if plan else "",
         "splitWhy": plan.split_reason if plan else "", "days": days,
@@ -196,7 +202,9 @@ def _session_item(s: PlannedSession, today: dt.date, has_result: bool = False) -
     return item
 
 
-def _day_line(s: PlannedSession) -> str:
+def _day_line(s: PlannedSession, user: User) -> str:
+    if any_day.on(user):
+        return fmt.long_date(s.date) if s.status == "done" else ""
     from app.services.planning import planned_on  # late: it imports this module
 
     line = fmt.long_date(s.date)
@@ -238,7 +246,7 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
                 entry.setdefault("last", "")
         exercises.append(entry)
         entry.pop("found_in", None)  # programs.refresh_weights
-    out: dict[str, Any] = {"id": s.slug, "kind": s.kind, "title": s.title, "day": _day_line(s),
+    out: dict[str, Any] = {"id": s.slug, "kind": s.kind, "title": s.title, "day": _day_line(s, user),
                            "date": s.date.isoformat(), "minutes": s.minutes, "status": s.status}
     if s.gym_id is not None:
         gym = db.scalar(select(Gym).where(Gym.id == s.gym_id, Gym.user_id == user.id))
@@ -373,7 +381,7 @@ def workout_view(db: Session, user: User, slug: str) -> dict[str, Any]:
         raise NotFound(slug)
     c = s.content
     out: dict[str, Any] = {
-        "id": s.slug, "sport": s.sport.capitalize(), "title": s.title, "day": _day_line(s),
+        "id": s.slug, "sport": s.sport.capitalize(), "title": s.title, "day": _day_line(s, user),
         "date": s.date.isoformat(),
         "status": s.status, "minutes": s.minutes, "device": c.get("device", ""),
         "deviceStatus": c.get("deviceStatus", ""), "summary": s.summary, "steps": c["steps"],

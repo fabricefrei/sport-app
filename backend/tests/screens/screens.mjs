@@ -24,6 +24,8 @@ export const NOT_OPENED = {
   'tpl-hand-share': 'only in the Android app, which writes to Health Connect',
 };
 
+const anyDay = (request, url) => request.put(`${url}/api/accounts/me`, { data: { trainingDays: 'any' } });
+
 // Every screen with a filled week, seen on a phone and on a computer.
 const SCREENS = [
   step('Training', 'today', { '#view .focus__title': 1, '#view .timeline__circles li': 7, '#view .focus__art canvas': 1 }),
@@ -94,6 +96,33 @@ export const groups = [
     then('No coach anywhere', async (app) => {
       if (await app.page.locator('[data-ai]').filter({ visible: true }).count()) throw new Error('Something of the coach is in view');
     }),
+  ] },
+
+  { name: 'without fixed days', before: anyDay, steps: [
+    step('The week as a list', 'today', { '#view .sums__row': 4, '#view .sums__dots .is-done': 4, '#view [data-region="upnext-list"] .open-row': 3 }),
+    then('How often each workout comes', (app) => app.tap('#view [data-action="amounts"]'), { '.sheet .hand-amounts > li': 6, '.sheet [data-action="save"]': 1 }),
+    then('One more, one less', async (app) => {
+      await app.tap('.sheet .hand-amounts > li:has-text("Easy ride") [data-step="1"]');
+      await app.tap('.sheet .hand-amounts > li:has-text("Post-ride") [data-step="-1"]');
+      await app.tap('.sheet [data-action="save"]');
+    }, { '#view .open-row:has-text("Easy ride")': 1, '#toast .toast__action': 1 }),
+    then('Undo', undo, { '#view .open-row:has-text("Post-ride")': 1 }),
+    then('Train now', async (app) => { await app.tap('#view [data-action="add"]'); await app.tap(row('Train now')); }, { '.sheet [data-region="open"] .hand-row': 3 }),
+    then('An open workout', async (app) => { await app.tap(CLOSE); await app.tap('#view .open-row:has-text("Long ride")'); }, { '#view [data-region="bars"] rect': 3 }),
+    then('Its menu has no Move', async (app) => {
+      await app.tap('#view [data-action="menu"]');
+      if (await app.page.locator(row('Move')).count()) throw new Error('A workout without a day can be moved to one');
+    }, { [row('Less time')]: 1 }),
+    step('Plan', 'plan', { '#view [data-region="open"] .open-row': 3, '#view [data-region="weeks"] .timeline__circles li': 7 }, { mayBeEmpty: ['items'] }),
+    step('Plan, next week open', 'plan/1', { '#view .open-list .open-row': 7, '#view [data-region="weeks"] [data-action="amounts"]': 1 }, { mayBeEmpty: ['items'] }),
+    step('Your program', 'program', { '#view .program__workout': 6 }),
+    step('Settings, coach', 'settings/coach', { '#view [data-training-days="any"].is-selected': 1 }),
+    then('Back to fixed days', (app) => app.tap('#view [data-training-days="fixed"]'), { '#view [data-training-days="fixed"].is-selected': 1 }),
+    step('Training with fixed days', 'today', { '#view .focus__art canvas': 1 }),
+  ] },
+  { name: 'without fixed days on a computer', size: 'computer', before: anyDay, steps: [
+    step('Training', 'today', { '#view .sums__row': 4, '#view [data-region="upnext-list"] .open-row': 3, '#view .timeline__session': 5 }),
+    step('Plan', 'plan', { '#view .board__day': 7, '#view .plan__open .board__tile': 3 }, { mayBeEmpty: ['items'] }),
   ] },
 
   { name: 'gym session', steps: [

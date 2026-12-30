@@ -18,7 +18,7 @@ from app.ai.planner import ToolRejected
 from app.models import (
     Exercise, Gym, GymMissingEquipment, Job, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User,
 )
-from app.services import body_weight, clock, delete_planned, fmt
+from app.services import any_day, body_weight, clock, delete_planned, fmt
 from app.services import coach_ai
 from app.services import profile as profile_svc
 from app.services.library import alternatives, muscle_text
@@ -160,7 +160,7 @@ def catalogue(db: Session, missing: set[str], user_id: int | None = None) -> str
 def _session_brief(s: PlannedSession) -> dict[str, Any]:
     out: dict[str, Any] = {"date": s.date.isoformat(), "kind": s.kind, "title": s.title, "minutes": s.minutes,
                            "status": s.status}
-    if planned_on(s) != s.date:
+    if planned_on(s) != s.date and "rolled_from" not in (s.content or {}):
         out["planned_for"] = planned_on(s).isoformat()  # moved by the user, or done earlier or later than planned
     if s.sport:
         out["sport"] = s.sport
@@ -593,7 +593,7 @@ def save_plan(db: Session, user: User, args: Any, rows: list[dict[str, Any]], to
             if "planned_on" in (s.content or {}) and s.status == "planned" and not (keep_edited and s.content.get("edited")) \
                     and not _started(db, s) and (r := _row_for(s, rows)):
                 s.title, s.minutes, s.summary, s.gym_id = r["title"], r["minutes"], r["summary"], r["gym_id"]
-                s.content = {**r["content"], "planned_on": s.content["planned_on"]}
+                s.content = {**r["content"], **{k: s.content[k] for k in ("planned_on", "rolled_from") if k in s.content}}
         db.flush()
     week = db.scalar(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.week_start == args.week_start))
     if refill:
@@ -650,11 +650,14 @@ def restore(db: Session, user: User, snap: dict[str, Any]) -> None:
     elif week is not None and snap["week"]:
         week.split, week.split_reason = snap["week"]["split"], snap["week"]["split_reason"]
     rows = [{**r, "date": dt.date.fromisoformat(r["date"])} for r in snap["sessions"]]
+    if any_day.on(user) and week_start == clock.monday(today):  # what is still open stands on today
+        rows = [{**r, "date": today, "content": any_day.rolled(r["content"], r["date"])} if r["date"] < today else r for r in rows]
     put_back(db, user, week, without_kept([r for r in rows if r["date"] in days], kept, refill=True))
 
 
-def put_back(db: Session, user: User, week: PlanWeek | None, rows: list[dict[str, Any]]) -> None:
+def put_back(db: Session, user: User, week: PlanWeek | None, rows: list[dict[str, Any]]) -> list[PlannedSession]:
     """Sessions from a snapshot (UNDO_FIELDS and `date`) are in the plan again, under their old id where it is free."""
+    back = []
     taken = set(db.scalars(select(PlannedSession.slug).where(PlannedSession.user_id == user.id)))
     places = set(db.scalars(select(Gym.id).where(Gym.user_id == user.id)))
     for r in rows:
@@ -666,7 +669,9 @@ def put_back(db: Session, user: User, week: PlanWeek | None, rows: list[dict[str
             n += 1
             r["slug"] = f"{slug}-{n}"
         taken.add(r["slug"])
-        db.add(PlannedSession(user_id=user.id, week_id=week.id if week else None, status="planned", **r))
+        back.append(PlannedSession(user_id=user.id, week_id=week.id if week else None, status="planned", **r))
+        db.add(back[-1])
+    return back
 
 
 # ---- the AI call ----------------------------------------------------------------------------------

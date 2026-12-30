@@ -11,6 +11,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.models import User, UserSettings
+from app.services import any_day
 from app.services.auth import hash_password
 
 USERNAME_RE = re.compile(r"[a-z0-9][a-z0-9._-]{1,31}")
@@ -54,9 +55,9 @@ def create(db: Session, username: str, password: str, display_name: str = "") ->
 
 
 def update(db: Session, user: User, username: str | None = None, display_name: str | None = None,
-           body_map: str | None = None, coach_note: bool | None = None) -> User:
-    """Change your own user name, display name, body map (male | female) and/or whether the coach
-    writes a note after a workout."""
+           body_map: str | None = None, coach_note: bool | None = None, training_days: str | None = None) -> User:
+    """Change your own user name, display name, body map (male | female), whether the coach writes a note after a
+    workout and/or whether workouts have fixed days (fixed | any)."""
     if username is not None:
         name = normalize(username)
         if not USERNAME_RE.fullmatch(name):
@@ -75,6 +76,8 @@ def update(db: Session, user: User, username: str | None = None, display_name: s
         user.body_map = body_map
     if coach_note is not None:
         user.coach_note = coach_note
+    if training_days is not None:
+        any_day.set_mode(db, user, training_days)
     db.commit()
     return user
 

@@ -19,6 +19,8 @@ class User(Timestamps, Base):
     body_map: Mapped[str] = mapped_column(String(8), default="male", server_default="male")
     # The coach writes a few sentences after a workout (Settings › Coach). Off saves those tokens; it still sets weights.
     coach_note: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # "fixed": every workout has its weekday; "any": the week is a list, done in any order (services/any_day.py)
+    training_days: Mapped[str] = mapped_column(String(8), default="fixed", server_default="fixed")
     # Sports the user added to the list of data/seed/sports.json (services/sports.py): [{key, name, kind, icon, effort, hidden}]
     sports: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
 

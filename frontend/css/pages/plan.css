@@ -49,6 +49,10 @@
 .plan__week-body .kind .icon { width: 16px; height: 16px; }
 .plan__week-body .btn { align-self: flex-start; }
 
+/* Without fixed days a week to come is a list. */
+.plan__week-body .open-row { padding-inline: var(--s-1); }
+.plan__week-body .open-list > .timeline__date { padding: 0 var(--s-1); }
+
 /* The program in one line: name, week n of N, one bar per week. */
 .plan__slim { display: flex; flex-direction: column; gap: var(--s-2); color: var(--text); text-decoration: none; }
 .plan__slim:hover { color: var(--text); }
@@ -74,4 +78,6 @@
   .has-board .plan__week-chev { display: none; }
   .has-board .plan__week-body { margin-top: var(--s-3); padding-top: 0; border-top: 0; }
   .plan__now .board__tile { min-height: 124px; }
+  .plan__open { margin-top: var(--s-3); }
+  .plan__open > span { display: block; padding: 0 var(--s-2) var(--s-2); }
 }

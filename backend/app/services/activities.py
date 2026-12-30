@@ -6,7 +6,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models import Activity, CoachMessage, OwnActivity, PlannedSession, SessionResult, SetLog, User
-from app.services import clock, fmt, sports
+from app.services import any_day, clock, fmt, sports
 from app.services import profile as profile_svc
 from app.services.plan import NotFound
 
@@ -156,10 +156,10 @@ def _begin(day: dt.date, time: str | None, minutes: int) -> dt.datetime:
 
 
 def log(db: Session, user: User, body: Any) -> dict[str, Any]:
-    """What was trained without a watch, also on a past day. An open session of that day it fits is done with it; anything
+    """What was trained without a watch, also on a past day. An open session of that day or that week it fits is done with it; anything
     else is a workout of its own in that week, done, and counts like the others (owner, 2026-12-26): a session with the
     marks `extra` (on top of the program) and `logged`."""
-    from app.services import training  # late: it imports this module's neighbours
+    from app.services import garmin_sync, training  # late: they import this module's neighbours
 
     today = clock.today()
     if not today - dt.timedelta(days=LOG_DAYS) <= body.date <= today:
@@ -171,8 +171,10 @@ def log(db: Session, user: User, body: Any) -> dict[str, Any]:
         PlannedSession.user_id == user.id, PlannedSession.date == body.date, PlannedSession.kind == kind,
         PlannedSession.status == "planned").order_by(PlannedSession.id))
         if kind == "mobility" or s.sport == sport), None)
+    if planned is None or any_day.on(user):  # not on its day: one still open that week
+        planned = garmin_sync.open_in_week(db, user, kind, body.date, sport, body.minutes)
     if planned is not None:
-        training.workout_done(db, user, planned.slug, body.minutes, body.distanceKm, None, None)
+        training.workout_done(db, user, planned.slug, body.minutes, body.distanceKm, None, None, day=body.date)
         a = training._app_activity(db, user, planned)
         if a is not None:
             return {"id": a.id, "session": planned.slug, "message": f"Counts as “{planned.title}” in your plan."}

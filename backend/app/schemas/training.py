@@ -227,6 +227,18 @@ class DaysOffIn(BaseModel):
     dry: bool = False
 
 
+class AmountIn(BaseModel):
+    kind: Literal["strength", "mobility", "endurance"]
+    title: str = Field(min_length=1, max_length=160)
+    n: int = Field(ge=0, le=7)
+
+
+class AmountsIn(BaseModel):
+    """The rough plan of one week (PUT /api/plan/amounts): its Monday, and the workouts whose number changes."""
+    week: dt.date
+    amounts: list[AmountIn] = Field(min_length=1, max_length=40)
+
+
 class UndoIn(BaseModel):
     id: str = Field(min_length=1, max_length=40)
 

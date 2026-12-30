@@ -84,8 +84,7 @@ def _delete_session(db: Session, user: User, slug: str, rework: bool) -> dict[st
     if planning._started(db, s):
         raise training.Conflict("This session has started. Stop it first, then delete it.")
     week, title = _week(db, user, s.date), s.title
-    entry: dict[str, Any] = {"slug": s.slug, "session": {k: getattr(s, k) for k in planning.UNDO_FIELDS}
-                             | {"date": s.date.isoformat()}}
+    entry = _entry(s)
     days = planning.window(week.week_start, clock.today())
     said = ""
     if rework and days:
@@ -99,6 +98,35 @@ def _delete_session(db: Session, user: User, slug: str, rework: bool) -> dict[st
             f"{title} deleted." + (" The rest of the week fits as it is." if rework else "")}
 
 
+def _entry(s: PlannedSession) -> dict[str, Any]:
+    from app.services import planning
+
+    return {"slug": s.slug, "session": {k: getattr(s, k) for k in planning.UNDO_FIELDS} | {"date": s.date.isoformat()}}
+
+
+def take_out(db: Session, user: User, s: PlannedSession) -> None:
+    """Out of its week and remembered there, without a commit (any_day.set_amounts). The caller knows it is still open."""
+    week = _week(db, user, s.date)
+    _remember(week, [e for e in week.deleted if e["slug"] != s.slug] + [_entry(s)])
+    db.delete(s)
+    db.flush()
+
+
+def put_in(db: Session, user: User, slug: str) -> PlannedSession:
+    """`take_out` or a deletion taken back: only this workout, also when the rest of the week was adapted. No commit."""
+    from app.services import planning
+
+    week, entry = _find(db, user, slug)
+    s = planning.put_back(db, user, week, [_row(entry)])[0]
+    _remember(week, [e for e in week.deleted if e is not entry])
+    db.flush()
+    return s
+
+
+def _row(entry: dict[str, Any]) -> dict[str, Any]:
+    return entry["session"] | {"date": dt.date.fromisoformat(entry["session"]["date"])}
+
+
 def _rework(db: Session, user: User, lost: PlannedSession, days: list[dt.date]) -> str:
     """Fit the lost workout into the rest of its week. Returns what changed in words, "" when nothing had to."""
     from app.services import short_week
@@ -110,17 +138,20 @@ def _rework(db: Session, user: User, lost: PlannedSession, days: list[dt.date]) 
     return ", ".join(said) + "." if said else ""
 
 
-def _restore_session(db: Session, user: User, slug: str) -> None:
-    from app.services import planning
-
+def _find(db: Session, user: User, slug: str) -> tuple[PlanWeek, dict[str, Any]]:
     for week in db.scalars(select(PlanWeek).where(PlanWeek.user_id == user.id, PlanWeek.deleted != [])
                            .order_by(PlanWeek.week_start.desc())):
         entry = next((e for e in week.deleted if e["slug"] == slug), None)
         if entry is not None:
-            break
-    else:
-        raise NotFound(slug)
-    row = entry["session"] | {"date": dt.date.fromisoformat(entry["session"]["date"])}
+            return week, entry
+    raise NotFound(slug)
+
+
+def _restore_session(db: Session, user: User, slug: str) -> None:
+    from app.services import planning
+
+    week, entry = _find(db, user, slug)
+    row = _row(entry)
     if entry.get("undo"):
         planning.restore(db, user, entry["undo"])
     if not entry.get("undo") or row["date"] < clock.today():  # a snapshot holds only the days from today on
@@ -135,6 +166,8 @@ def without_deleted(rows: list[dict[str, Any]], week: PlanWeek | None) -> list[d
     out = list(rows)
     for e in (week.deleted or []) if week else []:
         x = e["session"]
+        if (x["content"] or {}).get("extra"):  # it was never one of the program's
+            continue
         day = (x["content"] or {}).get("planned_on") or x["date"]  # one moved by hand before it was deleted
         hit = next((r for r in out if (r["date"].isoformat(), r["kind"], r["title"].strip().lower())
                     == (day, x["kind"], x["title"].strip().lower())), None)

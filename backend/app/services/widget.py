@@ -1,5 +1,6 @@
 """What the Android app's home screen widgets show: one entry per day from today on, ready to draw. The card on Training
-(frontend/js/pages/today.js) follows the same order: change both together.
+(frontend/js/pages/today.js) follows the same order: change both together. Without fixed days (any_day.py) that card is the
+week's list; the widget then shows what was done today, else an own activity of the day, else the list's first workout.
 
 The phone keeps all of them, so the widget turns to the next day by itself, also without a connection. The web app
 fetches them while it is open, the widget itself about every half hour (android/.../WidgetData.java)."""
@@ -10,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Exercise, PlannedSession, SessionResult, User
-from app.services import clock, fmt, sports
+from app.services import any_day, clock, fmt, sports
 from app.services import plan as plan_svc
 
 DAYS = 14
@@ -23,6 +24,7 @@ WEEK = {"label": "Training", "sub": "See your week", "href": TRAINING, "starts":
 def view(db: Session, user: User) -> dict[str, Any]:
     from app.services import coach_ai  # late: it imports modules that import this one's
 
+    any_day.roll(db, user)
     today = clock.today()
     planned = list(db.scalars(
         select(PlannedSession)
@@ -45,7 +47,14 @@ def view(db: Session, user: User) -> dict[str, Any]:
         still = next((s for s in here if s.status == "planned"), None)
         done = next((s for s in sorted(here, key=lambda s: bool(s.content.get("logged"))) if s.status == "done"), None)
         own = next(iter(plan_svc.own_left(db, user, day, [s for s in stored if s.date == day])), None)
-        if still:
+        if any_day.on(user):
+            nxt = min((s for s in planned if s.status == "planned" and clock.monday(day) <= s.date < clock.monday(day) + dt.timedelta(days=7)),
+                      key=any_day.in_order, default=None)
+            entry = (_done(done, None, day, done.id in with_result) if done else _own(own) if own
+                     else _open(nxt, library, "Next") if nxt else _rest(after, day, in_order=True))
+            if nxt and (done or own):  # the quick start always has something to start
+                entry |= {"quick": _open(nxt, library)["quick"]} | ({"meta": f"Next: {nxt.title}"} if done else {})
+        elif still:
             entry = _open(still, library)
         elif own:
             entry = _own(own)
@@ -67,7 +76,7 @@ def _entry(state: str, tag: str, title: str, *, kind: str = "rest", meta: str = 
             "button": button, "quick": quick or WEEK, "picture": picture, "look": look}
 
 
-def _open(s: PlannedSession, library: dict[str, Exercise]) -> dict[str, Any]:
+def _open(s: PlannedSession, library: dict[str, Exercise], tag: str = "Today") -> dict[str, Any]:
     time = _time(s.minutes)
     exercises = [{"name": library[x["id"]].name if x["id"] in library else x.get("name", x["id"]),
                   "pattern": (library[x["id"]].pattern if x["id"] in library else "") or ""}
@@ -83,7 +92,7 @@ def _open(s: PlannedSession, library: dict[str, Exercise]) -> dict[str, Any]:
         what = f"{n} {'stretch' if stretch else 'exercise'}{'' if n == 1 else 'es' if stretch else 's'}"
         button, quick = "Start stretching" if stretch else "Start session", "Start"
         href, start = f"#/preview/{s.slug}", f"#/session/{s.slug}"
-    return _entry("open", "Today", s.title, kind=s.kind, meta=" · ".join(x for x in (time, what) if x), short=time, href=href,
+    return _entry("open", tag, s.title, kind=s.kind, meta=" · ".join(x for x in (time, what) if x), short=time, href=href,
                   button={"label": button, "href": start},
                   quick={"label": quick, "sub": s.title, "href": start, "starts": True},
                   picture="|".join([s.kind, look["sport"], s.title, *(x["pattern"] or x["name"] for x in exercises[:1])]),
@@ -104,11 +113,15 @@ def _done(s: PlannedSession, after: PlannedSession | None, day: dt.date, has_res
                   picture="done")
 
 
-def _rest(after: PlannedSession | None, day: dt.date) -> dict[str, Any]:
+def _rest(after: PlannedSession | None, day: dt.date, in_order: bool = False) -> dict[str, Any]:
+    """`in_order`: without fixed days, everything of this week is done."""
     if after is None:
         return _entry("empty", "Sport", "Nothing planned", meta="Open the app to plan",
                       button={"label": "Open Sport", "href": TRAINING}, picture="unknown")
     screen = "workout" if after.kind in ("endurance", "other") else "preview"
+    if in_order:
+        return _entry("rest", "This week", "All done", meta=f"Next week: {after.title}", short="Next week",
+                      button={"label": "See next week", "href": "#/plan/1"}, picture="rest")
     return _entry("rest", "Today", "Rest day", meta=_next(after, day), short=_next(after, day, title=False),
                   button={"label": "See next session", "href": f"#/{screen}/{after.slug}"}, picture="rest")
 

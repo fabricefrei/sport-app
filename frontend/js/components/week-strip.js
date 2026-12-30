@@ -2,7 +2,8 @@
 // before and after, one week at a time; the rest of the page stays. The browser scrolls (css/pages/today.css), this
 // module only fills the weeks near the one in view and shows the day that is open below. "Today" leads back.
 import { api } from '../api.js';
-import { addNote, dayBlock, notesOf, onDay, renderCircles, weekDays } from './week.js';
+import { addNote, dayBlock, isList, notesOf, onDay, renderCircles, weekDays, workoutsOf } from './week.js';
+import { openBlock } from './week-list.js';
 import { unfold } from './unfold.js';
 import { $, clone, fill } from '../utils/dom.js';
 import { wide } from '../utils/wide.js';
@@ -39,11 +40,14 @@ function emptyWeek(thisMonday, offset) {
 function headOf(week, failed) {
   const { offset, block, count, label } = week;
   const inProgram = block && !block.past ? `Week ${block.week} of ${block.weeks}` : '';
+  if (offset === 0 && week.anyDay && count.total) return { name: inProgram || 'This week', about: count.done < count.total ? `${count.total - count.done} still to do` : 'All done' };
   if (offset === 0) return { name: inProgram || 'This week', about: count.total ? `${count.done} of ${count.total} done` : 'Nothing planned yet' };
   const name = inProgram || { '-1': 'Last week', 1: 'Next week' }[offset] || label;
-  const about = [name === label ? '' : label, failed ? 'No connection' : offset < 0 && count?.total ? `${count.done} of ${count.total}` : ''];
+  const about = [name === label ? '' : label, failed ? 'No connection' : offset < 0 && count?.total ? `${count.done} of ${count.total}` : '', week.anyDay && offset > 0 && count?.total ? workoutsOf(count.total) : ''];
   return { name, about: about.filter(Boolean).join(' · ') };
 }
+
+const listOf = (week) => Object.assign(document.createElement('ol'), { className: 'timeline__days card folds' }).appendChild(openBlock(week)).parentElement;
 
 // strip: the list the weeks go into; panel: where an opened day shows; given: this week and next week (or null);
 // openDay: the day of this week that is open from the start ("wed"). Returns the page's keeper (router.js).
@@ -74,9 +78,12 @@ export function weekStrip(strip, panel, given, openDay) {
     el.classList.toggle('is-waiting', Boolean(week.waiting));
     el.setAttribute('aria-label', week.label);
     el.replaceChildren(inside);
-    mark(el);
+    mark(el, offset - first);
   };
-  const mark = (el) => el.querySelectorAll('.timeline__circle-btn').forEach((b, i) => b.setAttribute('aria-pressed', String(i === open)));
+  const mark = (el, i) => {
+    const list = weeks.has(i + first) && isList(weeks.get(i + first).week); // its circles are workouts, not days
+    el.querySelectorAll('.timeline__circle-btn').forEach((b, day) => b.setAttribute('aria-pressed', String(!list && day === open)));
+  };
 
   // The open weekday of the week in view. Moving on to another week keeps the weekday, so nothing folds away.
   const showDay = () => {
@@ -90,12 +97,13 @@ export function weekStrip(strip, panel, given, openDay) {
       unfold(panel, true, () => panel.replaceChildren(days));
       return;
     }
+    if (open >= 0 && isList(week)) { unfold(panel, true, () => panel.replaceChildren(listOf(week))); return; }
     if (open < 0) { unfold(panel, false, () => panel.replaceChildren()); return; }
     const day = week.days[open];
     const real = onDay(day);
     const notes = notesOf(day);
     if (week.waiting) notes.push(failed ? 'No connection' : 'Loading …');
-    else if (!real.length && !notes.length) notes.push(week.planned ? 'Rest day' : 'Nothing planned');
+    else if (!real.length && !notes.length) notes.push(!week.planned ? 'Nothing planned' : !week.anyDay ? 'Rest day' : day.iso < isoOf(new Date()) ? 'Nothing done' : 'Nothing yet');
     const block = dayBlock(day, real, { notes, label: day.today ? `Today, ${day.day} ${day.date}` : `${day.day} ${at ? `${day.date} ${monthOf(plusDays(day.iso, 0))}` : day.date}` });
     unfold(panel, true, () => panel.replaceChildren(block));
   };

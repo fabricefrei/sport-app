@@ -35,6 +35,8 @@
 
   <!-- This week is what the page is for: the one gradient card (without a program that is "No program yet" above). -->
   <section class="card plan__now" data-region="this-week"></section>
+  <!-- Without fixed days: what is still open this week (components/week-list.js). -->
+  <section class="card folds" data-region="open" hidden></section>
   <section class="card plan__all">
     <div data-region="weeks"></div>
     <details class="fold" data-region="earlier-box">
@@ -64,9 +66,14 @@
       <svg class="icon plan__week-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
     </button>
     <ol class="timeline__circles" data-region="circles" aria-label="Days of the week"></ol>
+    <div class="plan__open" data-region="still-open" hidden>
+      <span class="timeline__date" data-field="openName"></span>
+      <ol class="board" data-region="open-tiles"></ol>
+    </div>
     <div class="plan__week-body" data-region="body" hidden>
       <ol class="timeline__days" data-region="days"></ol>
       <button class="btn btn--primary" type="button" data-action="plan-this" data-ai hidden></button>
+      <button class="btn btn--small" type="button" data-action="amounts" hidden>Change</button>
     </div>
   </section>
 </template>

@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.planner import ToolRejected
 from app.models import CoachMessage, Exercise, PlannedSession, PlanWeek, Program, User
-from app.services import body_weight, clock, fmt, recommendation
+from app.services import any_day, body_weight, clock, fmt, recommendation
 from app.services.library import swap_options
 from app.services import profile as profile_svc
 
@@ -364,6 +364,7 @@ def save(db: Session, user: User, args: Any, today: dt.date | None = None, chang
         for m in _applied_changes(db, user, today):
             m.payload = {k: v for k, v in m.payload.items() if k != "undo"} | {"replaced": True}
         delete_planned.forget(db, user, today)
+        any_day.drop_rolled(db, user)
     db.commit()
     fill_block(db, user, p, today)
     return p
@@ -397,7 +398,7 @@ def fill_block(db: Session, user: User, p: Program, today: dt.date | None = None
 
 
 def refresh_weights(db: Session, user: User, today: dt.date | None = None, corrected: str | None = None) -> int:
-    """Bring the weights of the planned gym sessions after today up to date: the coach's latest target for an
+    """Bring the weights of the planned gym sessions after today (without fixed days: also those open now) up to date: the coach's latest target for an
     exercise, else (for one still marked 'find your weight') the last logged weight. Sessions the user changed
     themselves keep their numbers. A weight taken from a log remembers the session it was found in (`found_in`): when
     that one is `corrected` afterwards, it is read again. Returns how many sessions changed."""
@@ -410,7 +411,8 @@ def refresh_weights(db: Session, user: User, today: dt.date | None = None, corre
     slug_of = {i: slug for i, slug in db.execute(select(PlannedSession.id, PlannedSession.slug).where(
         PlannedSession.id.in_({x["session"] for x in lifts.values()})))}
     changed = 0
-    for s in db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.date > today,
+    since = today if any_day.on(user) else today + dt.timedelta(days=1)
+    for s in db.scalars(select(PlannedSession).where(PlannedSession.user_id == user.id, PlannedSession.date >= since,
                                                      PlannedSession.status == "planned", PlannedSession.kind == "strength")):
         if s.content.get("edited") or planning._started(db, s):
             continue

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Activity, Exercise, Gym, GymMissingEquipment, Metric, PlannedSession, PlanWeek, SessionResult, SetLog, User
 from app.ai.planner import ToolRejected
-from app.services import body_weight, clock, fmt, strength_progress
+from app.services import any_day, body_weight, clock, fmt, strength_progress
 from app.services.plan import NotFound, find_session, result_view
 
 
@@ -416,9 +416,10 @@ def _record_e1rm(db: Session, user: User, logs: list[SetLog], day: dt.date, body
 
 
 def workout_done(db: Session, user: User, slug: str, minutes: int | None, distance_km: float | None,
-                 avg_hr: int | None, feel: str | None, done_seconds_ago: int = 0) -> None:
+                 avg_hr: int | None, feel: str | None, done_seconds_ago: int = 0, day: dt.date | None = None) -> None:
     """An endurance or stretching session done without a recording: marked done by hand, with what the user
-    knows about it. `done_seconds_ago`: ticked off without a connection, and it gets through only now."""
+    knows about it. `done_seconds_ago`: ticked off without a connection, and it gets through only now.
+    `day`: the day it was done on when the user said one (activities.log)."""
     s = find_session(db, user, slug)
     if s.kind == "strength":
         raise Conflict("A gym session is finished from its own screen, with the sets you logged.")
@@ -427,7 +428,9 @@ def workout_done(db: Session, user: User, slug: str, minutes: int | None, distan
     seconds = (minutes or s.minutes) * 60
     now = clock.now() - dt.timedelta(seconds=done_seconds_ago)
     today = clock.local(now).date()
-    start = now - dt.timedelta(seconds=seconds) if s.date >= today else clock.at(s.date, 18)
+    if day is None:  # ticked off later: it was done as planned; before its day, or without fixed days: today
+        day = today if any_day.on(user) else min(s.date, today)
+    start = now - dt.timedelta(seconds=seconds) if day == today else clock.at(day, 18)
     metrics: dict[str, Any] = {"duration_s": seconds, "by_hand": True}
     if avg_hr:
         metrics["avg_hr"] = avg_hr
@@ -435,7 +438,7 @@ def workout_done(db: Session, user: User, slug: str, minutes: int | None, distan
         metrics["feel"] = feel
     _record_activity(db, user, s, start, seconds, metrics, distance_km)
     if s.status != "done":
-        done_on(db, s, min(s.date, today))  # ticked off later: it was done as planned; before its day: today
+        done_on(db, s, day)
     db.commit()
 
 

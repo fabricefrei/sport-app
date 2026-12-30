@@ -2,10 +2,10 @@
 // and right), today as a hero card with a moving picture, then the next two sessions; what is inside a session and the
 // rest of the week fold open. The card is about today only and says the same as the widget (backend services/widget.py,
 // the owner, 2026-12-29: the next session there looked like one still to do today): what is open, else the user's own
-// activity, else what was done, else a rest day.
+// activity, else what was done, else a rest day. Without fixed days (state.anyDay) the week as a list takes its place.
 import { api } from '../api.js';
 import { getActive, elapsed } from '../active-session.js';
-import { setCoachContext, state } from '../state.js';
+import { setAnyDay, setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
 import { openAddToWeek } from '../components/add-to-week.js';
 import { holdForMenu, menuButton } from '../components/workout-menu.js';
@@ -16,6 +16,7 @@ import { birdInto, renderSteps } from '../components/states.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { isOpen, loadWeekTemplates } from '../components/week.js';
 import { weekStrip } from '../components/week-strip.js';
+import { amountsButton, renderOpen, renderSums, toDo } from '../components/week-list.js';
 import { formatDuration, formatDay, setupHint, startLink, targetText } from '../utils/format.js';
 import { gymHint } from '../utils/equipment.js';
 import { setIcon } from '../utils/kind-icon.js';
@@ -31,7 +32,9 @@ const byKind = (x, y) => (KIND_ORDER[x.kind] ?? 3) - (KIND_ORDER[y.kind] ?? 3);
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
 export async function init(root, params = []) {
-  const [week, nextWeek] = await Promise.all([api.getWeek(), api.getWeek(1).catch(() => null), loadWeekTemplates()]);
+  const [week, nextWeek, lastWeek] = await Promise.all([api.getWeek(), api.getWeek(1).catch(() => null),
+    state.anyDay ? api.getWeek(-1).catch(() => null) : null, loadWeekTemplates()]);
+  setAnyDay(week.anyDay);
   const card = $(root, '.focus__next');
   const start = $(root, '[data-region="start"]');
   const look = $(root, '[data-region="look"]');
@@ -52,7 +55,7 @@ export async function init(root, params = []) {
   const shown = next ?? own ?? done ?? null;
   const shownDay = live ? runningDay : today;
   const isWorkout = next?.detail === 'workout';
-  const detail = !next ? null : isWorkout ? await api.getWorkout(next.id) : await api.getSession(next.id);
+  const detail = !next || (week.anyDay && week.planned) ? null : isWorkout ? await api.getWorkout(next.id) : await api.getSession(next.id);
 
   const now = new Date();
   const outOfDate = week.stale && week.canPlan; // without the coach there is nothing to plan again
@@ -65,6 +68,11 @@ export async function init(root, params = []) {
   $(root, '[data-field="weekNote"]').hidden = !outOfDate;
   // The weeks stay where they were pushed to when the page is built again (router.js).
   root.keeper = weekStrip($(root, '[data-region="weeks"]'), $(root, '[data-region="panel"]'), [week, nextWeek], params[0]);
+  if (week.anyDay && week.planned && week.job?.status !== 'running') {
+    showOpenWeek(root, week, lastWeek, active);
+    setCoachContext(root, 'Training');
+    return;
+  }
   const more = showUpNext(root, week, nextWeek, shown);
 
   const lines = $(root, '[data-region="list"]');
@@ -208,12 +216,8 @@ export async function init(root, params = []) {
 
   // A running session (gym or stretching) shows here as Resume, with its running time, instead of a floating bar.
   if (active) {
-    start.hidden = false;
     look.hidden = true;
-    start.href = `#/session/${active.id}`;
-    const tickResume = () => { start.textContent = `Resume session · ${elapsed(active)}`; };
-    tickResume();
-    const h = setInterval(() => { if (!document.body.contains(start)) clearInterval(h); else tickResume(); }, 1000);
+    showResume(start, active);
   }
 
   // P1: the Start of the hero card comes back above the tab bar once it has scrolled out of sight (not for a
@@ -232,6 +236,31 @@ export async function init(root, params = []) {
     .observe(start);
 
   setCoachContext(root, 'Training');
+}
+
+// Without fixed days: how the week stands, everything that is open, and folded what last week left.
+function showOpenWeek(root, week, lastWeek, active) {
+  root.querySelector('.focus').classList.add('is-free');
+  $(root, '.focus__next').hidden = true;
+  $(root, '[data-region="sum"]').hidden = false;
+  renderSums($(root, '[data-region="sums"]'), week);
+  amountsButton($(root, '[data-action="amounts"]'), week);
+  const open = toDo(week);
+  const left = lastWeek?.open ?? [];
+  renderOpen($(root, '[data-region="upnext-list"]'), open);
+  renderOpen($(root, '[data-region="left-list"]'), left);
+  fill(root, { nLeft: String(left.length) });
+  $(root, '[data-region="left"]').hidden = !left.length;
+  $(root, '[data-region="upnext"]').hidden = !(open.length + left.length);
+  if (active) showResume($(root, '[data-region="resume"]'), active);
+}
+
+function showResume(link, active) {
+  link.hidden = false;
+  link.href = `#/session/${active.id}`;
+  const tick = () => { link.textContent = `Resume session · ${elapsed(active)}`; };
+  tick();
+  const h = setInterval(() => { if (!document.body.contains(link)) clearInterval(h); else tick(); }, 1000);
 }
 
 // The next two sessions as one-line rows; the rest of the week opens below them. Next week is on Plan: only its first

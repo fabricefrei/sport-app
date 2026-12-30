@@ -16,6 +16,9 @@ export const state = {
   mode: 'auto',
   // 'male' or 'female': which body map the muscle pictures use. Saved with the account; null until read.
   bodyMap: null,
+  // Training without fixed days (Settings › Coach): the week is a list, no workout shows a weekday. Saved with the
+  // account; as last read until then.
+  anyDay: false,
   // Where the coach waits (Settings › Coach, per device): 'top' = a sparkle at the top right of every tab (default),
   // 'button' = a round button at the end of the tab bar. Neither adds coach links inside the pages.
   coachEntry: 'top',
@@ -56,6 +59,12 @@ export function setBodyMap(kind) {
   try { localStorage.setItem(BODY_KEY, state.bodyMap); } catch { /* storage blocked */ }
 }
 
+export function setAnyDay(on) {
+  state.anyDay = Boolean(on);
+  document.documentElement.dataset.days = state.anyDay ? 'any' : 'fixed';
+  try { localStorage.setItem(DAYS_KEY, document.documentElement.dataset.days); } catch { /* storage blocked */ }
+}
+
 export function setActiveGym(gymId) {
   state.activeGymId = gymId;
 }
@@ -77,6 +86,7 @@ export const COACH_ENTRIES = ['top', 'button'];
 const PICTURE_KEY = 'sport-app-picture';
 export const PICTURES = ['ink', 'flat'];
 const BODY_KEY = 'sport-app-body'; // as last read, so the first picture after a start has the right body
+const DAYS_KEY = 'sport-app-days';
 const MODE_KEY = 'sport-app-mode';
 const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
 
@@ -84,6 +94,7 @@ export function loadTheme() {
   try {
     const saved = localStorage.getItem(THEME_KEY);
     if (THEMES.includes(saved)) state.theme = saved;
+    setAnyDay(localStorage.getItem(DAYS_KEY) === 'any');
     const mode = localStorage.getItem(MODE_KEY);
     if (MODES.includes(mode)) state.mode = mode;
     const entry = localStorage.getItem(COACH_ENTRY_KEY);

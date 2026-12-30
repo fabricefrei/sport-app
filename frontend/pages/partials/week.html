@@ -47,6 +47,25 @@
   </li>
 </template>
 
+<!-- Without fixed days (components/week-list.js): how much of a kind is done, an open workout as a row, and such rows below
+     the days of a week. -->
+<template id="tpl-wk-sum">
+  <li class="sums__row">
+    <span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span>
+    <strong data-field="name"></strong>
+    <span class="sums__dots" aria-hidden="true"></span>
+    <span class="sums__count" data-field="count"></span>
+  </li>
+</template>
+
+<template id="tpl-wk-open">
+  <a class="fold-link open-row"><span class="kind" aria-hidden="true"><svg class="icon"><use href=""/></svg></span><span class="fold__title" data-field="title"></span><span class="fold__value" data-field="time"></span></a>
+</template>
+
+<template id="tpl-wk-list">
+  <li class="open-list"><span class="timeline__date" data-field="name"></span><div data-region="rows"></div></li>
+</template>
+
 <!-- A week on a wide screen (components/week-board.js): a column per day, a tile per workout. -->
 <template id="tpl-wk-column">
   <li class="board__day">

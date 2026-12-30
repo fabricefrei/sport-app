@@ -22,7 +22,7 @@ from app.ai.tools import tool_defs
 from app.config import get_settings
 from app.models import Activity, AiCall, Checkin, CoachMessage, Exercise, PlannedSession, SessionResult, User
 from app.services import activities as activities_svc
-from app.services import body_weight, clock, fmt
+from app.services import any_day, body_weight, clock, fmt
 from app.services import coach as coach_svc
 from app.services import profile as profile_svc
 from app.services.ai_settings import effective_settings
@@ -334,6 +334,7 @@ def _week_plan(db: Session, user: User, start: dt.date | None) -> dict[str, Any]
     from app.services import planning
     from app.services.plan import week_sessions
 
+    any_day.roll(db, user)
     start = start or clock.monday(clock.today())
     days = [start + dt.timedelta(days=i) for i in range(7)]
     return {"week_start": start.isoformat(),
@@ -388,7 +389,7 @@ def chat_tools(db: Session, user: User, pending_before: dict[str, CoachMessage |
         return ctx
 
     def get_profile(_: Any) -> dict[str, Any]:
-        keys = ("goal", "priorities", "constraints", "availability", "focus_notes", "own_activities", "equipment_missing",
+        keys = ("goal", "priorities", "constraints", "availability", "training_days", "focus_notes", "own_activities", "equipment_missing",
                 "body_weight", "about")
         return {k: v for k, v in raw().items() if k in keys}
 
