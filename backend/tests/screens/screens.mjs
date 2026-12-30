@@ -61,7 +61,7 @@ const SCREENS = [
   step('Settings, coach', 'settings/coach', { '#view .fold, #view .fold-link': 1 }),
   step('Settings, look', 'settings/look', { '#view [data-region="mode"] button': 3 }),
   step('Settings, connections', 'settings/connections', { '#view [data-region="integrations"] > li': 3 }),
-  step('Settings, backup', 'settings/backup', { '#view [data-region="backup-password"]': 1, '#view [data-action="backup-now"]': 1 }),
+  step('Settings, backup', 'settings/backup', { '#view [data-region="backup-import"]': 1, '#view [data-action="backup-now"]': 1 }),
   step('Settings, account', 'settings/account', { '#view [data-region="account-form"]': 1 }),
   step('Accounts', 'accounts', { '#view [data-region="accounts"] > li': 2 }),
   step('Coach', 'coach', { '.coach-card textarea': 1, '.coach-card [data-action="earlier"]': 1 }, { mayBeEmpty: ['thread'] }),
@@ -240,12 +240,8 @@ export const groups = [
     step('Garmin', 'settings/connections', { '.sheet #garmin-key': 1 }, { do: (app) => app.tap('#view [data-region="integrations"] > li:has-text("Garmin") [data-action="manage"]') }),
     step('Health Connect', 'settings/connections', { '.sheet [data-region="health-missing"]': 1 }, { mayBeEmpty: ['share-list'], do: (app) => app.tap('#view [data-region="integrations"] > li:has-text("Health") [data-action="manage"]') }),
     step('Access for AI apps', 'settings/connections', { '.sheet #mcp-url': 1 }, { mayBeEmpty: ['mcp-keys'], do: (app) => app.tap('#view [data-region="integrations"] > li:has-text("AI") [data-action="manage"]') }),
-    step('Back up now', 'settings/backup', { '#view [data-field="backupServer"]:has-text("Today")': 1 }, { do: (app) => app.tap('#view [data-action="backup-now"]') }),
-    then('A password for the copies', async (app) => {
-      await app.tap('#view [data-region="backup-password"] summary');
-      await app.type('#backup-password', 'long enough');
-      await app.tap('#view [data-region="backup-password"] [type="submit"]');
-    }, { '#view [data-field="backupPassword"]:has-text("Set")': 1, '#view a[data-action="backup-save"][href$=".zip"]': 1 }),
+    step('Back up now', 'settings/backup', { '#view [data-field="backupServer"]:has-text("Today")': 1, '#view a[data-action="backup-save"][href$=".zip"]': 1 }, { do: (app) => app.tap('#view [data-action="backup-now"]') }),
+    then('What can be put back', (app) => app.tap('#view [data-region="backup-server"] summary'), { '#view [data-region="backup-kept"] li': 1 }),
     step('Earlier messages of the coach', 'coach', { '.coach-card .bubble': 2 }, { do: (app) => app.tap('.coach-card [data-action="earlier"]') }),
     step('Window of an update', 'today', { '.sheet .app-update__news li': 1 }, { do: (app) => app.page.evaluate(async () => (await import('/js/components/app-update.js')).showUpdate({ version: '9.9.9', news: ['Something new.'] })) }),
     step('Dark', 'settings/look', { 'html[data-mode="dark"] #view .segmented': 1 }, { do: (app) => app.tap('#view [data-region="mode"] button:has-text("Dark")') }),

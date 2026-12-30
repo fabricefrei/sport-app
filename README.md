@@ -81,7 +81,7 @@ Approved on 2026-12-12 after design rounds on a clickable prototype. Mobile firs
 | Me | What the coach plans from: your goal in one line and the training days to tap on or off (Edit opens Setup), then rows that open in place: your own words with what the coach understood, sports and classes, focus notes and complaints (typed in directly or told to the coach). Gyms (add, remove, equipment), the exercise library, the sports library and Settings lead on. |
 | Log in / Sign up | Two tabs on the start screen. A wrong password says so and creates nothing. Sign-up works only while the app has no account (the first start); after that a signed-in person adds others under Settings › Account › Other accounts. |
 | Accounts | Under Settings › Account: who can log in. Add a person (name, user name, password), or delete another account with all its data after typing your own password. |
-| Settings | A short menu under Me. Backup: when the last backup was made, the copies on this phone and their password (see [Backups](#backups)). Coach: planning mode, training days (fixed, or any day), the coach's note after a workout (off by default, it costs tokens; next weights are set either way), where the coach waits (icon at the top or round button), AI provider and model, What the coach sees (every call, model, cost, what is sent and never sent). Look: light or dark, theme and body figure. Connections: Garmin, Health Connect, MCP keys and your devices. Account: name, user name, password (no email, the app sends no mail), other accounts, and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
+| Settings | A short menu under Me. Backup: when the last backup was made, the copies on this phone (see [Backups](#backups)). Coach: planning mode, training days (fixed, or any day), the coach's note after a workout (off by default, it costs tokens; next weights are set either way), where the coach waits (icon at the top or round button), AI provider and model, What the coach sees (every call, model, cost, what is sent and never sent). Look: light or dark, theme and body figure. Connections: Garmin, Health Connect, MCP keys and your devices. Account: name, user name, password (no email, the app sends no mail), other accounts, and "Start over with an empty app" (deletes the training data after asking for the password; sign-in, AI settings and the Garmin key stay). |
 
 During a workout no tab in the bottom bar is highlighted.
 
@@ -383,20 +383,24 @@ An update is then `docker compose up -d` (or Up in a compose GUI). The app on th
 
 The worker writes a backup of everything (all accounts) every night from three o'clock on, and the api writes one before an update changes the database. Kept are the last 7 days, 4 weeks and 12 months. The files lie in the `garmin-data` volume under `backups/`; `BACKUP_DIR` names another folder. Each is a ZIP with one CSV file per table, readable without the app. Not in it: `.env`, the Garmin keys (paste them again) and the original Garmin recordings (their numbers and curves are in it). Settings › Backup says when the last one was made and warns when they stop.
 
-**A copy outside the server.** Choose a password in Settings › Backup (first account only, because a backup holds everybody's data). From then on the Android app (Android 10 or newer) fetches the newest backup whenever it is opened and there is a new one, into the phone's Downloads, folder `Sport App`, and keeps the last 7 days and 12 months. In a browser there is "Save a copy". Copies are encrypted (AES-256) with that password: keep it somewhere other than the server, without it nobody can open them.
+**A copy outside the server.** The Android app fetches the newest backup by itself whenever it is opened and there is a new one, and keeps the last 7 days and 12 months inside the app (first account only, because a backup holds everybody's data). No other app can read them there; they go when you remove the app.
 
-**Putting one back** replaces everything in the app, for every account, and first keeps what was there as a backup of its own:
+**Export** in Settings › Backup saves one as a file: in a browser the newest, in the Android app any of its copies, also without a connection. When the server is gone for good, the app's "Server not reachable" page exports the newest one. The file is not locked: whoever has it can read it.
+
+**Import** in Settings › Backup puts an exported file back, and "Put back" under "On the server" one that lies there. Both replace everything in the app, for every account, and keep what was there as a backup first, so an import can be taken back too. Afterwards everybody signs in again. On a new server: start the app, sign up with any name (the first account may import), then import the file; from then on the accounts from the backup count.
+
+The same on the server, when nobody can sign in:
 
 ```bash
 docker compose exec api python -m app.cli backups                       # lists them
 docker compose exec api python -m app.cli restore sport-2026-12-30-0301.zip
 
-# A copy from the phone, for example on a new server after its first start (asks for the password)
-docker compose exec -T api sh -c 'cat > /tmp/copy' < sport-2026-12-30-0301.backup
+# An exported file
+docker compose exec -T api sh -c 'cat > /tmp/copy' < sport-2026-12-30-0301.zip
 docker compose exec api python -m app.cli restore /tmp/copy
 ```
 
-Then restart the app and sign in again. A backup from an older version is brought up to date by itself; one from a newer version needs the app updated first.
+A backup from an older version is brought up to date by itself; one from a newer version needs the app updated first.
 
 ### Android app
 

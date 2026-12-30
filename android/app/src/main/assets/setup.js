@@ -22,3 +22,12 @@ document.getElementById('form').addEventListener('submit', (event) => {
   document.getElementById('hint').hidden = !!ok;
 });
 document.getElementById('retry').addEventListener('click', () => shell && shell.retry());
+
+// The server is gone for good: the newest backup kept in the app (BackupKeeper.java) goes out as a file for a new one.
+const copy = shell && shell.backupNewest ? shell.backupNewest() : '';
+if (copy) {
+  const [, year, month, day] = copy.split('-');
+  document.getElementById('copy-text').textContent = `The app has a copy of all your data from ${Number(day)}.${Number(month)}.${year}.`;
+  document.getElementById('copy').hidden = false;
+  document.getElementById('copy-save').addEventListener('click', () => shell.backupSave(copy));
+}

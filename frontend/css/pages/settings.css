@@ -58,6 +58,9 @@
 
 .settings__copy-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 54px; padding: var(--s-2) var(--card-pad); }
 .settings__copy-row[hidden] { display: none; }
+.settings__copies li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 48px; }
+.settings__copies .btn { position: relative; }
+.settings__copies .btn::after { content: ''; position: absolute; inset: -6px 0; }
 .settings__copy-buttons { flex-wrap: wrap; justify-content: flex-start; padding-block: var(--s-3); }
 .settings__late { padding: var(--s-3) var(--card-pad); background: var(--warn-weak); color: var(--warn); }
 .settings__copy { display: flex; gap: var(--s-2); }
