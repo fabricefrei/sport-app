@@ -91,7 +91,7 @@ def test_an_exercise_logged_in_seconds_is_planned_as_a_hold(client, tmp_path):
 
 def test_the_exercises_the_owner_missed_are_in_with_his_settings():
     """Named by the owner on 2026-12-25: category, logging, sides, main muscle, helpers, equipment (the serratus is
-    its own muscle since then)."""
+    its own muscle since then, the rotator cuff since 2026-12-29)."""
     band = "Resistance band"
     wanted = {
         "Banded lateral walk": ("strength", "reps", "each", ["abductors"], ["glutes"], band),
@@ -108,9 +108,9 @@ def test_the_exercises_the_owner_missed_are_in_with_his_settings():
         "Serratus wall walk": ("strength", "reps", "alternating", ["serratus"],
                                ["shoulders", "middle back", "traps"], band),
         "Banded triceps pushdown": ("strength", "reps", "both", ["triceps"], [], band),
-        "Prone T raise": ("strength", "reps", "both", ["traps"], ["shoulders"], ""),
-        "Cable external rotation": ("strength", "weight_reps", "each", ["shoulders"], [], "Cable machine"),
-        "High row": ("strength", "weight_reps", "both", ["middle back"], ["shoulders"], "Cable machine"),
+        "Prone T raise": ("strength", "reps", "both", ["traps"], ["shoulders", "rotator cuff"], ""),
+        "Cable external rotation": ("strength", "weight_reps", "each", ["rotator cuff"], ["shoulders"], "Cable machine"),
+        "High row": ("strength", "weight_reps", "both", ["middle back"], ["shoulders", "rotator cuff"], "Cable machine"),
     }
     rows = {r["name"]: r for r in json.loads(LIBRARY_FILE.read_text(encoding="utf-8"))}
     for name, settings in wanted.items():
@@ -126,7 +126,7 @@ def test_the_stretches_are_the_common_ones_and_cover_the_whole_body():
     assert len(shown) == 33
     trained = {m for e in shown for m in e["primary"]}
     assert trained >= {"neck", "shoulders", "chest", "biceps", "triceps", "forearms", "middle back", "lats", "obliques",
-                       "abdominals", "lower back", "glutes", "abductors", "adductors", "quadriceps", "hamstrings", "calves"}
+                       "abdominals", "lower back", "glutes", "abductors", "adductors", "hip flexors", "quadriceps", "hamstrings", "calves"}
     for slug in ("standing-quad-stretch", "doorway-chest-stretch", "butterfly-stretch", "pigeon-stretch", "downward-dog",
                  "cobra-stretch", "wrist-flexor-stretch", "standing-it-band-stretch"):
         assert BY_SLUG[slug]["category"] == "stretch" and BY_SLUG[slug]["what"], slug
@@ -142,7 +142,8 @@ def test_the_strength_exercises_are_the_common_ones_and_cover_the_whole_body():
     assert len(shown) == 180 and len({e["name"] for e in shown}) == 180
     assert {m for e in shown for m in e["primary"]} == {
         "abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings", "lats",
-        "lower back", "middle back", "neck", "obliques", "quadriceps", "serratus", "shoulders", "traps", "triceps"}
+        "lower back", "middle back", "neck", "obliques", "quadriceps", "rotator cuff", "serratus", "shins", "shoulders", "traps",
+        "triceps"}
     # at home, without any equipment, there is something for legs, chest, shoulders, buttocks and belly
     bare = {e["primary"][0] for e in shown if not e["equipment"]}
     assert bare >= {"quadriceps", "calves", "chest", "shoulders", "glutes", "abdominals"}

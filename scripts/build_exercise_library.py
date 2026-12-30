@@ -27,8 +27,8 @@ OVERRIDES = ROOT / "data" / "seed" / "muscle-overrides.json"
 DETAILS = ROOT / "data" / "seed" / "exercise-details.json"
 EXTRAS = ROOT / "data" / "seed" / "extra-exercises.json"
 MUSCLES = {"abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
-           "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "serratus", "shoulders", "traps",
-           "triceps"}
+           "hip flexors", "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "rotator cuff", "serratus",
+           "shins", "shoulders", "traps", "triceps"}
 MUSCLE_FIX = {
     "gluts": ["glutes"], "hamstring": ["hamstrings"], "trapezius": ["traps"], "forearm": ["forearms"],
     "forerm": ["forearms"], "bicpes": ["biceps"], "should": ["shoulders"], "core": ["abdominals"],

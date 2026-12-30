@@ -19,8 +19,8 @@ LIBRARY_FILE = Path(__file__).resolve().parents[3] / "data" / "seed" / "exercise
 VIDEOS_FILE = LIBRARY_FILE.with_name("exercise_videos.json")
 # The muscle names of the library and the body map (frontend/assets/svg/muscle-map.svg).
 MUSCLES = ("abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
-           "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "serratus", "shoulders", "traps",
-           "triceps")
+           "hip flexors", "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "rotator cuff", "serratus",
+           "shins", "shoulders", "traps", "triceps")
 LEVELS = {"beginner": 0, "intermediate": 1, "advanced": 2}
 
 
