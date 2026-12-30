@@ -408,4 +408,4 @@ Besides the web app in the browser, there is an Android app: a shell that opens 
 
 ## Licence
 
-The code is MIT licensed, see [LICENSE](LICENSE). The Everkinetic texts stay CC BY-SA 4.0, the muscle outlines in `frontend/assets/muscles/` and `frontend/assets/svg/` are adapted from BodyParts3D (© The Database Center for Life Science, CC BY 4.0), free-exercise-db texts are public domain, and the fonts are under the SIL Open Font License.
+The code is MIT licensed, see [LICENSE](LICENSE). The Everkinetic texts stay CC BY-SA 4.0, the muscle outlines in `frontend/assets/muscles/`, `frontend/assets/svg/` and on the figures of the newer exercise videos are adapted from BodyParts3D (© The Database Center for Life Science, CC BY 4.0), free-exercise-db texts are public domain, and the fonts are under the SIL Open Font License.
