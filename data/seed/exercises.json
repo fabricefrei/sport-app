@@ -14880,9 +14880,9 @@
    "lats"
   ],
   "secondary": [
+   "traps",
    "biceps",
    "shoulders",
-   "forearms",
    "rotator cuff"
   ],
   "equipment": "Cable machine",
@@ -15949,7 +15949,9 @@
   "primary": [
    "shoulders"
   ],
-  "secondary": [],
+  "secondary": [
+   "traps"
+  ],
   "equipment": "Dumbbells",
   "gear": [
    "Dumbbells"
@@ -15983,7 +15985,8 @@
    "upright-barbell-rows",
    "front-dumbbell-raise"
   ],
-  "family": "Lateral raise"
+  "family": "Lateral raise",
+  "checked": "hand"
  },
  {
   "slug": "side-leg-raises",
@@ -21000,9 +21003,9 @@
    "lats"
   ],
   "secondary": [
-   "biceps",
    "middle back",
-   "shoulders"
+   "biceps",
+   "forearms"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -21039,7 +21042,8 @@
    "chin-up",
    "assisted-pull-up"
   ],
-  "family": "Pulldown and pull-up"
+  "family": "Pulldown and pull-up",
+  "checked": "hand"
  },
  {
   "slug": "wide-grip-standing-biceps-curl-with-barbell",
