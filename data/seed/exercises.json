@@ -3200,7 +3200,9 @@
   "primary": [
    "abdominals"
   ],
-  "secondary": [],
+  "secondary": [
+   "obliques"
+  ],
   "equipment": "Cable machine",
   "gear": [
    "Cable machine"
@@ -3236,7 +3238,8 @@
    "air-bike",
    "crunches"
   ],
-  "family": "Crunch"
+  "family": "Crunch",
+  "checked": "hand"
  },
  {
   "slug": "cable-external-rotation",
@@ -5536,7 +5539,8 @@
    "shoulders"
   ],
   "secondary": [
-   "triceps"
+   "triceps",
+   "traps"
   ],
   "equipment": "Dumbbells",
   "gear": [
@@ -5573,7 +5577,8 @@
    "arnold-press",
    "standing-military-press"
   ],
-  "family": "Shoulder press"
+  "family": "Shoulder press",
+  "checked": "hand"
  },
  {
   "slug": "dumbbell-step-ups",
@@ -15288,7 +15293,9 @@
   "primary": [
    "hamstrings"
   ],
-  "secondary": [],
+  "secondary": [
+   "calves"
+  ],
   "equipment": "Leg curl machine",
   "gear": [
    "Leg curl machine"
@@ -15322,7 +15329,8 @@
    "hamstring-walkout",
    "natural-glute-ham-raise"
   ],
-  "family": "Leg curl"
+  "family": "Leg curl",
+  "checked": "hand"
  },
  {
   "slug": "seated-military-press",
