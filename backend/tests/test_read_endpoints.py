@@ -55,14 +55,16 @@ def check(actual, node, path="$"):
 
 
 @pytest.fixture
-def demo(client, make_user, monkeypatch):
+def demo(client, make_user, monkeypatch, tmp_path):
     """A logged-in user with the test week (tests/fixtures), plus a second user with nothing. Today is the
     week's Saturday, the day of its open gym session, whatever the real weekday is."""
+    from app.config import get_settings
     from app.db import SessionLocal
     from app.models import User
     from tests.fixtures.training_week import fill_week, pin_today
     from sqlalchemy import select
 
+    monkeypatch.setattr(get_settings(), "garmin_data_dir", str(tmp_path))
     pin_today(monkeypatch)
     username, password = make_user()
     with SessionLocal() as db:
@@ -74,13 +76,15 @@ def demo(client, make_user, monkeypatch):
 
 @pytest.mark.parametrize("path", sorted(GETS))
 def test_get_matches_contract(demo, path):
+    if path == "/api/backup":
+        assert demo.post(path).status_code == 200  # the worker made one
     r = demo.get(path)
     assert r.status_code == 200, r.text
     check(r.json(), schema([json.loads((CONTRACT / GETS[path]).read_text())]))
 
 
 def test_every_contract_get_is_covered():
-    assert len(GETS) == 32
+    assert len(GETS) == 33
 
 
 @pytest.mark.parametrize("path", sorted(GETS))

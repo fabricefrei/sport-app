@@ -15,6 +15,13 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
+    # A backup is put back on one connection, in one transaction with its data (services/backup.py).
+    given = context.config.attributes.get("connection")
+    if given is not None:
+        context.configure(connection=given, target_metadata=target_metadata)
+        with context.begin_transaction():
+            context.run_migrations()
+        return
     engine = create_engine(url)
     with engine.connect() as conn:
         context.configure(connection=conn, target_metadata=target_metadata)

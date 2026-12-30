@@ -1,5 +1,6 @@
 """Background worker, every GARMIN_SYNC_MINUTES: imports Garmin data for every connected user, and has the
-coach plan the week for users whose week has no plan yet (this week; next week from Sunday afternoon).
+coach plan the week for users whose week has no plan yet (this week; next week from Sunday afternoon). Once a night it
+writes a backup (services/backup.py).
 
 Run with `python -m app.jobs.worker` (the `worker` service in docker-compose.yml). `--once` runs one pass.
 `--check` tests each saved Garmin key against Garmin (read only, saves nothing) and prints what answered:
@@ -20,12 +21,17 @@ from app.config import get_settings
 from app.db import SessionLocal, get_engine
 from app.integrations import garmin_api
 from app.models import Integration, User
-from app.services import coach_ai, garmin_sync, importance, muscle_check, planning
+from app.services import backup, coach_ai, garmin_sync, importance, muscle_check, planning
 
 log = logging.getLogger("worker")
 
 
 def run_once() -> None:
+    try:
+        if made := backup.nightly():  # first: what comes after changes things
+            log.info("Backup written: %s", made.name)
+    except Exception as exc:  # Settings › Backup says so; the next pass tries again
+        log.warning("Backup failed: %s", exc)
     with SessionLocal() as db:
         users = list(db.scalars(select(User).join(Integration, Integration.user_id == User.id).where(
             Integration.kind == "garmin", Integration.status.in_(("connected", "error")))))

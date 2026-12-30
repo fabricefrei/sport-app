@@ -9,6 +9,7 @@ import logging
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 
 from tests.testbed import BACKEND, free_port, stamp_by_app_clock, throwaway_database
@@ -17,10 +18,10 @@ PASSWORD = "only-for-the-test"
 
 
 def main() -> None:
-    with throwaway_database() as url:
+    with throwaway_database() as url, tempfile.TemporaryDirectory(prefix="sportapp-files-") as files:
         # No key and no saved Garmin folder: nothing in this check may reach out.
         os.environ.update(DATABASE_URL=url, POSTGRES_HOST="", ANTHROPIC_API_KEY="", OPENAI_COMPATIBLE_API_KEY="",
-                          SERVE_FRONTEND_DIR=str(BACKEND.parent / "frontend"), GARMIN_DATA_DIR=str(BACKEND / ".no-garmin"))
+                          SERVE_FRONTEND_DIR=str(BACKEND.parent / "frontend"), GARMIN_DATA_DIR=files)
         subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND, check=True, stdout=sys.stderr)
         _serve()
 
@@ -30,13 +31,14 @@ def _serve() -> None:
 
     from app import cli
     from app.main import create_app
-    from app.services import clock
+    from app.services import backup, clock
     from tests.fixtures import training_week
 
     real = clock.now
     ahead = clock.at(clock.monday(real().date()) + dt.timedelta(days=5), 12) - real()
     clock.now = lambda: real() + ahead
     stamp_by_app_clock()
+    backup.is_admin = lambda db, user: True  # each group has a user of its own, and Settings › Backup is for the first one
 
     os.environ.pop("APP_USER", None)
     log, sys.stdout = sys.stdout, sys.stderr  # what the commands say does not belong to the answer

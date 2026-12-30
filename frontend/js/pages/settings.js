@@ -4,6 +4,7 @@ import { forgetCopies } from '../phone-copy.js';
 import { busy } from '../components/busy.js';
 import { exportMessage, exportsHere, exportSupport, exportWorkouts, REFUSED, startExport, stopExport } from '../components/health-export.js';
 import { connectHealth, disconnectHealth, healthConnectedHere, healthMessage, healthSupport, installHealth, openHealthSettings, syncHealth } from '../components/health-sync.js';
+import { showBackup } from '../components/phone-backup.js';
 import { versionName } from '../app-version.js';
 import { androidVersion, searchUpdate, showUpdate, waitingUpdate } from '../components/app-update.js';
 import { sportArt } from '../components/sport-art.js';
@@ -20,7 +21,7 @@ const toBackend = (key) => (key === 'self-hosted' ? 'openai_compatible' : key);
 const fromBackend = (name) => (name === 'openai_compatible' ? 'self-hosted' : name);
 
 // Settings is a short menu; each group opens on its own (#/settings/<group>), like the screens under Me.
-const GROUPS = { coach: 'Coach', look: 'Look', connections: 'Connections', account: 'Account' };
+const GROUPS = { coach: 'Coach', look: 'Look', connections: 'Connections', backup: 'Backup', account: 'Account' };
 
 export async function init(root, params = []) {
   // On a wide screen the menu stays next to the group that is open, the first one to begin with.
@@ -181,6 +182,7 @@ export async function init(root, params = []) {
   });
 
   setupAccount(root);
+  if (group === 'backup') showBackup(root);
 
   $(root, '[data-action="sign-out"]').addEventListener('click', async (event) => {
     event.preventDefault();

@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     garmin_sync_minutes: int = 30  # worker interval
     garmin_history_days: int = 90  # how far back the first import reaches
 
+    # Where the app keeps its own backups (services/backup.py). Empty: the folder `backups` next to the Garmin data.
+    backup_dir: str = ""
 
     @property
     def db_url(self) -> URL | str:

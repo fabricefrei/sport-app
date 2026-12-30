@@ -3,7 +3,7 @@
 // app's own storage (IndexedDB), and it is deleted on signing out or when someone else signs in.
 // js/api.js writes and reads it; screens do not notice. A week's answer says which day is today, so a copy from another
 // day is put right (`asOfToday`).
-const NOT_KEPT = /^\/(plan\/job|mcp\/|accounts|auth\/signup|integrations\/|health|exercises\/requests|exercises\?(?!limit=600$))/;
+const NOT_KEPT = /^\/(backup|plan\/job|mcp\/|accounts|auth\/signup|integrations\/|health|exercises\/requests|exercises\?(?!limit=600$))/;
 const KEEP_DAYS = 45;
 const CHANGED = 'sport-app-changed-at'; // when something was last saved: older copies may show the state before
 const OWNER = 'sport-app-copy-owner';

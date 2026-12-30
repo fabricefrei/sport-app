@@ -14,6 +14,9 @@ What the shell adds over the browser:
   Health Connect. The app reads them while it is open and sends new ones to your server. With **Share my
   workouts** on it also writes the workouts logged in the app there, with estimated active calories
   (`HealthWriter.java`).
+- Copies of the server's backups in the phone's Downloads, folder `Sport App` (`BackupKeeper.java`, Android 10 or newer),
+  locked with the password from Settings › Backup. They stay when the app is removed. How one is put back is in the
+  [README](../README.md#backups).
 - Two home screen widgets, **Today** (today's training with its picture; small, square and large, the large one
   with a start button) and **Quick start** (start today's session, open the coach). See below.
 - The app stays upright when the phone is turned, and the screen stays on while a session runs

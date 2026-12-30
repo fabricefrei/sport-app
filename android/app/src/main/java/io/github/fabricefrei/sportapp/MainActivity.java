@@ -337,6 +337,29 @@ public class MainActivity extends Activity {
             forServerPage(MainActivity.this::installUpdate);
         }
 
+        // Copies of the server's backups (js/components/phone-backup.js), answered like the calls of Health Connect below.
+
+        /** False before Android 10. */
+        @JavascriptInterface
+        public boolean backupWorks() {
+            return BackupKeeper.works();
+        }
+
+        @JavascriptInterface
+        public void backupList(String call) {
+            forServerPage(() -> answer(call, () -> new BackupKeeper(getApplicationContext()).list()));
+        }
+
+        @JavascriptInterface
+        public void backupLoad(String call, String name) {
+            forServerPage(() -> answer(call, () -> new BackupKeeper(getApplicationContext()).load(server(), name)));
+        }
+
+        @JavascriptInterface
+        public void backupDrop(String call, String name) {
+            forServerPage(() -> answer(call, () -> new BackupKeeper(getApplicationContext()).drop(name)));
+        }
+
         // Health Connect (js/components/health-sync.js). Each call is answered later through
         // window.sportHealthReply(call, { value } or { error }).
 
