@@ -19,7 +19,7 @@ MUSCLE_GROUPS = {
     "chest": "Chest", "shoulders": "Shoulders", "serratus": "Shoulders",
     "rotator cuff": "Shoulders", "biceps": "Arms", "triceps": "Arms", "forearms": "Arms",
 }
-# Counted and shown once trained, never with a target (the owner, 2026-12-30): planning, the short week and the training
+# Counted, and coloured on the map once trained, never with a target (the owner, 2026-12-30): planning, the short week and the training
 # base know only the groups above, so a plan does not grow by these.
 COUNTED_ONLY = {
     "calves": "Calves", "adductors": "Inner thighs", "abductors": "Outer hips", "hip flexors": "Hip flexors",
