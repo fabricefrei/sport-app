@@ -1,5 +1,6 @@
 import argparse
 import getpass
+import io
 import sys
 
 from sqlalchemy import select
@@ -131,6 +132,62 @@ def wait_db(args: argparse.Namespace) -> int:
     return 1
 
 
+def backup(args: argparse.Namespace) -> int:
+    from app.services import backup as svc
+
+    try:
+        made = svc.before_update() if args.before_update else svc.make()
+    except Exception as exc:
+        print(f"BACKUP FAILED: {exc}", file=sys.stderr)
+        return 0 if args.before_update else 1  # an update goes on: before this there was no backup at all
+    if made:
+        print(f"Backup written: {made}")
+    return 0
+
+
+def list_backups(args: argparse.Namespace) -> int:
+    from app.services import backup as svc
+
+    for made, why, path in svc.every():
+        print(f"{path.name}\t{made:%d.%m.%Y %H:%M}\t{path.stat().st_size // 1000} kB{why.replace('-', ' ')}")
+    return 0
+
+
+def restore(args: argparse.Namespace) -> int:
+    """Puts a backup back: a file, or the name of one that `backups` lists. Everything in the app is replaced."""
+    from pathlib import Path
+
+    from app.services import backup as svc
+
+    path = Path(args.backup)
+    if not path.is_file():
+        path = svc.folder() / Path(args.backup).name
+    if not path.is_file():
+        print(f"There is no file {args.backup}, and no backup of that name. `backups` lists them.", file=sys.stderr)
+        return 1
+    try:
+        data = path.read_bytes()
+        if svc.is_encrypted(data):
+            data = svc.decrypt(data, args.password or getpass.getpass("Password of the backup: "))
+        manifest = svc.check(io.BytesIO(data))
+        rows = manifest["rows"]
+        print(f"Backup of {manifest['made'][:16].replace('T', ' ')}: {rows.get('users', 0)} accounts, "
+              f"{rows.get('activities', 0)} activities, {rows.get('set_logs', 0)} logged sets.")
+        if not args.yes:
+            answer = input("Everything in the app now is replaced by it, for every account. Type yes to go on: ")
+            if answer.strip().lower() != "yes":
+                print("Nothing changed.")
+                return 1
+        if (now := svc.before_restore()) is not None:
+            print(f"What was there until now is kept as {now.name}")
+        svc.restore(data)
+    except svc.BackupError as exc:
+        print(f"Nothing changed. {exc}", file=sys.stderr)
+        return 1
+    print("The backup is back. Restart the app now (Restart in the compose plugin) and sign in again.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -152,6 +209,15 @@ def main(argv: list[str] | None = None) -> int:
     du.add_argument("username", type=str.lower)
     du.add_argument("--yes", action="store_true", help="Do not ask")
     du.set_defaults(func=delete_user)
+    bk = sub.add_parser("backup", help="Write a backup now")
+    bk.add_argument("--before-update", action="store_true", help="Only when this version changes the tables (the api's start)")
+    bk.set_defaults(func=backup)
+    sub.add_parser("backups", help="List the backups").set_defaults(func=list_backups)
+    rs = sub.add_parser("restore", help="Replace everything in the app with a backup")
+    rs.add_argument("backup", help="A file (also one from the phone), or a name from `backups`")
+    rs.add_argument("--password", help="Of a file from the phone (asked for if omitted)")
+    rs.add_argument("--yes", action="store_true", help="Do not ask")
+    rs.set_defaults(func=restore)
     args = parser.parse_args(argv)
     return args.func(args)
 

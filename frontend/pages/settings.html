@@ -16,6 +16,7 @@
       <li><a href="#/settings/coach"><span class="menu-card__text"><span>Coach</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
       <li><a href="#/settings/look"><span class="menu-card__text"><span>Look</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
       <li><a href="#/settings/connections"><span class="menu-card__text"><span>Connections</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+      <li><a href="#/settings/backup"><span class="menu-card__text"><span>Backup</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
       <li><a href="#/settings/account"><span class="menu-card__text"><span>Account</span></span><svg class="menu-card__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
     </ul>
   </nav>
@@ -222,6 +223,41 @@
     <div class="section-title"><h2>Your devices</h2></div>
     <ul class="list" data-region="devices"></ul>
     <p class="card__meta" data-region="devices-empty" hidden>Your watch and bike computer show here after the first Garmin import.</p>
+  </section>
+
+  <section class="card folds" data-group="backup" data-region="backup">
+    <p class="settings__late" data-region="backup-late" role="status" hidden></p>
+    <div class="settings__copy-row">
+      <span class="integration__name">On the server</span>
+      <span class="fold__value" data-field="backupServer"></span>
+    </div>
+    <div class="settings__copy-row" data-region="backup-phone" hidden>
+      <span class="integration__name">On this phone</span>
+      <span class="fold__value" data-field="backupPhone"></span>
+    </div>
+    <p class="settings__copy-row card__meta" data-region="backup-other" hidden>A backup is made every night and holds your data too. The first account looks after it.</p>
+    <details class="fold" data-region="backup-password" hidden>
+      <summary><span class="fold__title">Password for the copies</span><span class="fold__value" data-field="backupPassword"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <form class="fold__body">
+        <p class="card__meta">A copy outside the server holds everything of every account, so it is locked. Keep the password somewhere else than on the server: without it nobody can open a copy. Copies made earlier keep the password they had.</p>
+        <div class="field">
+          <label class="field__label" for="backup-password">New password</label>
+          <input class="input" id="backup-password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="8" maxlength="256" required>
+          <span class="field__hint">At least 8 characters.</span>
+        </div>
+        <button class="btn" type="submit">Save password</button>
+      </form>
+    </details>
+    <details class="fold" data-region="backup-help" hidden>
+      <summary><span class="fold__title">Putting a backup back</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+      <div class="fold__body">
+        <p class="card__meta">With one command on the server, also from a copy on the phone. It replaces everything in the app. <a href="https://github.com/fabricefrei/sport-app#backups" target="_blank" rel="noopener">How it is done</a></p>
+      </div>
+    </details>
+    <div class="settings__copy-row settings__copy-buttons" data-region="backup-buttons" hidden>
+      <button class="btn" type="button" data-action="backup-now">Back up now</button>
+      <a class="btn" data-action="backup-save" download hidden>Save a copy</a>
+    </div>
   </section>
 
   <section class="card" data-group="account">

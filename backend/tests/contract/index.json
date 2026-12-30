@@ -1,6 +1,7 @@
 {
   "GET /api/profile": "get_profile.json",
   "GET /api/profile/availability": "get_profile_availability.json",
+  "GET /api/backup": "get_backup.json",
   "GET /api/plan/week": "get_plan_week.json",
   "GET /api/plan/week?offset=1": "get_plan_week_offset_1.json",
   "GET /api/plan/days-off": "get_plan_days-off.json",

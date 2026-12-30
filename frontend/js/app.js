@@ -9,6 +9,7 @@ import { initPress } from './components/press.js';
 import { initScrollFeel } from './components/scroll-feel.js';
 import { initHealthExport } from './components/health-export.js';
 import { initHealthSync } from './components/health-sync.js';
+import { initPhoneBackup } from './components/phone-backup.js';
 import { initPhoneWidgets } from './phone-widgets.js';
 import { initSegmented } from './components/segmented.js';
 import { askForStart, initAhead } from './ahead.js';
@@ -70,6 +71,7 @@ api.getSports().then(({ own }) => {
 initKeepReady();
 initHealthSync();
 initHealthExport();
+initPhoneBackup();
 initPhoneWidgets();
 initAppUpdate();
 setTimeout(() => { warmCoach(); warmScreens(); }, 1500); // the coach's card and other screens then open without waiting for their files

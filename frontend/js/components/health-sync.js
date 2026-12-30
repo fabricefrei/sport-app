@@ -19,7 +19,7 @@ window.sportHealthReply = (id, reply) => {
   if (!call) return;
   waiting.delete(id);
   clearTimeout(call.timer);
-  if ('error' in reply) call.reject(new Error(reply.error || 'Health Connect did not answer.'));
+  if ('error' in reply) call.reject(new Error(reply.error || 'The phone did not answer.'));
   else call.resolve(reply.value);
 };
 
@@ -27,7 +27,7 @@ export function askPhone(method, ...args) {
   return new Promise((resolve, reject) => {
     calls += 1;
     const id = String(calls);
-    const timer = setTimeout(() => window.sportHealthReply(id, { error: 'Health Connect did not answer.' }), ANSWER_MS);
+    const timer = setTimeout(() => window.sportHealthReply(id, { error: 'The phone did not answer.' }), ANSWER_MS);
     waiting.set(id, { resolve, reject, timer });
     window.SportShell[method](id, ...args);
   });
