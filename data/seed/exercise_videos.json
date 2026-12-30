@@ -246,17 +246,6 @@
    "sides": null,
    "hold": false
   },
-  "schienbeinheben_multipresse": {
-   "slugs": [
-    "smith-machine-reverse-calf-raises"
-   ],
-   "name": "Smith machine reverse calf raises",
-   "male": "schienbeinheben_multipresse-male.mp4",
-   "seconds": 3.0,
-   "female": "schienbeinheben_multipresse-female.mp4",
-   "sides": null,
-   "hold": false
-  },
   "rueckenstrecker": {
    "slugs": [
     "hyperextensions",
