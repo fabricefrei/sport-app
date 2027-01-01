@@ -1899,6 +1899,7 @@
   "secondary": [
    "biceps",
    "shoulders",
+   "traps",
    "lower back",
    "forearms",
    "rotator cuff"
@@ -2125,6 +2126,7 @@
   "secondary": [
    "biceps",
    "shoulders",
+   "traps",
    "lower back",
    "forearms",
    "rotator cuff"
@@ -2985,7 +2987,8 @@
    "glutes"
   ],
   "secondary": [
-   "hamstrings"
+   "hamstrings",
+   "abdominals"
   ],
   "equipment": "",
   "gear": [],
@@ -3077,7 +3080,8 @@
    "glutes"
   ],
   "secondary": [
-   "hamstrings"
+   "hamstrings",
+   "abdominals"
   ],
   "equipment": "",
   "gear": [],
@@ -4124,9 +4128,9 @@
    "lats"
   ],
   "secondary": [
-   "biceps",
    "middle back",
-   "shoulders"
+   "biceps",
+   "forearms"
   ],
   "equipment": "Cable machine",
   "gear": [
@@ -4163,7 +4167,8 @@
    "chin-up",
    "assisted-pull-up"
   ],
-  "family": "Pulldown and pull-up"
+  "family": "Pulldown and pull-up",
+  "checked": "hand"
  },
  {
   "slug": "close-grip-standing-biceps-curls-with-barbell",
@@ -10057,7 +10062,9 @@
   "primary": [
    "hamstrings"
   ],
-  "secondary": [],
+  "secondary": [
+   "calves"
+  ],
   "equipment": "Leg curl machine",
   "gear": [
    "Leg curl machine"
@@ -10091,7 +10098,8 @@
    "hamstring-walkout",
    "natural-glute-ham-raise"
   ],
-  "family": "Leg curl"
+  "family": "Leg curl",
+  "checked": "hand"
  },
  {
   "slug": "lying-leg-curls",
@@ -10815,7 +10823,8 @@
    "shoulders"
   ],
   "secondary": [
-   "triceps"
+   "triceps",
+   "traps"
   ],
   "equipment": "Shoulder press machine",
   "what": "Strengthens the shoulders and the back of the upper arms on a guided path.",
@@ -11622,6 +11631,7 @@
   "secondary": [
    "biceps",
    "shoulders",
+   "traps",
    "forearms",
    "rotator cuff"
   ],
@@ -14073,6 +14083,7 @@
   "secondary": [
    "biceps",
    "shoulders",
+   "traps",
    "lower back",
    "forearms",
    "rotator cuff"
@@ -16425,7 +16436,8 @@
    "glutes"
   ],
   "secondary": [
-   "hamstrings"
+   "hamstrings",
+   "abdominals"
   ],
   "equipment": "",
   "gear": [],
@@ -19361,6 +19373,7 @@
   "secondary": [
    "biceps",
    "shoulders",
+   "traps",
    "lower back",
    "forearms",
    "rotator cuff"
