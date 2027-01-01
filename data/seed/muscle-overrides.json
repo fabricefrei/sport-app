@@ -11,14 +11,14 @@
  "good-morning": {"primary": ["hamstrings", "lower back"], "secondary": ["glutes", "adductors"]},
  "reverse-hyper": {"primary": ["glutes"], "secondary": ["hamstrings", "lower back"]},
  "hip-thrust": {"primary": ["glutes"], "secondary": ["hamstrings", "quadriceps", "adductors"]},
- "bridge": {"primary": ["glutes"], "secondary": ["hamstrings"]},
+ "bridge": {"primary": ["glutes"], "secondary": ["hamstrings", "abdominals"]},
  "back-extension": {"primary": ["lower back", "glutes"], "secondary": ["hamstrings"]},
  "bench": {"primary": ["chest"], "secondary": ["triceps", "shoulders"]},
  "incline-bench": {"primary": ["chest", "shoulders"], "secondary": ["triceps"]},
  "close-grip-bench": {"primary": ["triceps", "chest"], "secondary": ["shoulders"]},
  "push-up": {"primary": ["chest"], "secondary": ["triceps", "shoulders", "serratus", "abdominals"]},
- "row": {"primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders", "lower back", "forearms", "rotator cuff"]},
- "supported-row": {"primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders", "forearms", "rotator cuff"]},
+ "row": {"primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders", "traps", "lower back", "forearms", "rotator cuff"]},
+ "supported-row": {"primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders", "traps", "forearms", "rotator cuff"]},
  "body-row": {"primary": ["middle back", "lats"], "secondary": ["biceps", "shoulders", "abdominals", "rotator cuff"]},
  "pull-up": {"primary": ["lats"], "secondary": ["biceps", "middle back", "forearms", "rotator cuff"]},
  "chin-up": {"primary": ["lats", "biceps"], "secondary": ["middle back", "forearms", "rotator cuff"]},
@@ -55,7 +55,7 @@
  "pallof-press": {"primary": ["obliques", "abdominals"], "secondary": ["shoulders", "chest"]},
  "plank": {"primary": ["abdominals"], "secondary": ["obliques", "shoulders", "glutes"]},
  "cable-row": {"primary": ["middle back", "lats"], "secondary": ["traps", "biceps", "shoulders", "rotator cuff"]},
- "wide-pulldown": {"primary": ["lats"], "secondary": ["middle back", "biceps", "forearms"]},
+ "pulldown": {"primary": ["lats"], "secondary": ["middle back", "biceps", "forearms"]},
  "lateral-raise": {"primary": ["shoulders"], "secondary": ["traps"]},
  "exercises": {
   "barbell-squat": "squat",
@@ -205,7 +205,10 @@
   "static-neck-side-flexion": "neck",
   "static-neck-flexion-extension": "neck",
   "plank": "plank",
-  "wide-grip-lat-pulldown": "wide-pulldown",
-  "side-lateral-raise": "lateral-raise"
+  "wide-grip-lat-pulldown": "pulldown",
+  "side-lateral-raise": "lateral-raise",
+  "close-grip-front-lat-pulldown": "pulldown",
+  "lying-leg-curl-machine": "leg-curl",
+  "machine-shoulder-press": "overhead-press"
  }
 }
