@@ -139,7 +139,7 @@ def test_the_stretches_are_the_common_ones_and_cover_the_whole_body():
 def test_the_strength_exercises_are_the_common_ones_and_cover_the_whole_body():
     """2026-12-29, the owner: the same rule as for the stretches. What only a sample plan needed was replaced there."""
     shown = [e for e in LIBRARY if e["category"] in ("strength", "hold") and not e["hidden"]]
-    assert len(shown) == 180 and len({e["name"] for e in shown}) == 180
+    assert len(shown) == 196 and len({e["name"] for e in shown}) == 196
     assert {m for e in shown for m in e["primary"]} == {
         "abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
         "hip flexors", "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "rotator cuff",
@@ -151,6 +151,44 @@ def test_the_strength_exercises_are_the_common_ones_and_cover_the_whole_body():
         assert BY_SLUG[slug]["what"] and BY_SLUG[slug]["steps"] and BY_SLUG[slug]["alternatives"], slug
     # less counterweight is progress: kilograms would count the wrong way round, so it has none
     assert BY_SLUG["assisted-pull-up"]["logging"] == "reps" and "machine" not in BY_SLUG["assisted-pull-up"]["equipment"]
+
+
+def test_body_weight_exercises_have_an_easier_and_a_harder_version():
+    """2027-01-02, the owner approved the ladders: these steps were missing. Each stands in the movement of its neighbours."""
+    steps = [("incline-push-up", "push-ups", "feet-elevated-push-up"), ("pike-push-up", "feet-elevated-pike-push-up"),
+             ("assisted-dip", "chest-dips"), ("negative-pull-up", "chin-up", "pull-ups"),
+             ("inverted-row-knees-bent", "inverted-row", "inverted-row-feet-elevated"), ("reverse-lunge", "lunges"),
+             ("step-up", "bulgarian-split-squat", "single-leg-squat"),
+             ("bridging", "single-leg-glute-bridge", "single-leg-hip-thrust"),
+             ("stability-ball-leg-curl", "hamstring-walkout", "nordic-curl-lowering-only", "natural-glute-ham-raise"),
+             ("bodyweight-calf-raise", "single-leg-calf-raise"), ("copenhagen-plank-knee-on-bench", "copenhagen-plank"),
+             ("plank", "hollow-hold"), ("side-plank-on-knees", "side-plank"),
+             ("supermans", "back-extension-stability-ball", "hyperextensions")]
+    for ladder in steps:
+        rows = [BY_SLUG[s] for s in ladder]
+        assert len({r["family"] for r in rows}) == 1 and not any(r["hidden"] for r in rows), ladder
+        assert all(r["logging"] in ("reps", "seconds") and r["steps"] for r in rows), ladder
+        assert len({r["primary"][0] for r in rows}) == 1, ladder
+    # the source described the lat pulldown machine, not the exercise done on the floor
+    assert "pulldown" not in " ".join(BY_SLUG["natural-glute-ham-raise"]["steps"])
+
+
+def test_a_corrected_text_reaches_an_exercise_loaded_before(client, tmp_path):
+    from sqlalchemy import select
+
+    from app.models import Exercise
+
+    slugs = ["natural-glute-ham-raise", "plank"]
+    db = _load(tmp_path, slugs)
+    nordic, plank = (db.scalar(select(Exercise).where(Exercise.slug == s)) for s in slugs)
+    nordic.instructions, nordic.how = ["Old text."], ["Old text."]
+    plank.how = ["Written later."]
+    db.commit()
+    db.close()
+    db = _load(tmp_path, slugs)
+    nordic, plank = (db.scalar(select(Exercise).where(Exercise.slug == s)) for s in slugs)
+    assert nordic.how == BY_SLUG["natural-glute-ham-raise"]["steps"] and plank.how == ["Written later."]
+    db.close()
 
 
 def test_no_sample_plan_names_a_hidden_exercise():
@@ -166,5 +204,5 @@ def test_every_strength_exercise_belongs_to_one_movement():
     assert not [e["slug"] for e in LIBRARY if e["family"] and (e["hidden"] or e["kind"] != "strength")]
     press = {e["slug"] for e in shown if e["family"] == "Chest press"}
     assert press == {"bench-press", "bench-press-dumbbell", "machine-bench-press", "smith-machine-bench-press", "push-ups",
-                     "incline-push-up"}
+                     "incline-push-up", "feet-elevated-push-up"}
     assert set(BY_SLUG["machine-bench-press"]["alternatives"]) <= press
