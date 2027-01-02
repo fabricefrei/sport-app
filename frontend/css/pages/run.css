@@ -1,0 +1,64 @@
+/* A running endurance workout (js/pages/run.js): the time in a ring as the largest thing on the page. It takes what the
+   screen leaves, nothing to scroll; no tab bar here that needs room below. */
+.view:has(.run) { padding-bottom: calc(var(--s-4) + env(safe-area-inset-bottom)); }
+.run { padding-bottom: 0; }
+.run__stage {
+  --colour: var(--zone-1);
+  --size: clamp(190px, min(100vw - 72px, 100svh - 400px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 330px);
+  min-height: calc(100svh - 2 * var(--s-4) - var(--s-2) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  align-items: center; justify-content: space-between; gap: var(--s-3);
+}
+.run__stage[data-zone="2"] { --colour: var(--zone-2); }
+.run__stage[data-zone="3"] { --colour: var(--zone-3); }
+.run__stage[data-zone="4"] { --colour: var(--zone-4); }
+.run__stage[data-zone="5"] { --colour: var(--zone-5); }
+
+.run__top { align-self: stretch; display: flex; justify-content: space-between; }
+.run__back, .run__menu { display: flex; align-items: center; justify-content: center; height: 44px; border: 0; border-radius: 999px; background: var(--soft); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.run__back { width: 44px; }
+.run__menu { gap: var(--s-2); padding: 0 12px; }
+.run__menu > :empty { display: none; }
+
+/* The whole workout: as wide as long, as high as hard; what is over turns pale from the left. */
+.run__steps { align-self: stretch; display: flex; align-items: flex-end; gap: 2px; height: 48px; }
+.run__step { position: relative; flex: var(--minutes) 1 0; min-width: 2px; height: 34%; border-radius: 4px; overflow: hidden; background: var(--zone-1); }
+.run__step--2 { height: 50%; background: var(--zone-2); }
+.run__step--3 { height: 66%; background: var(--zone-3); }
+.run__step--4 { height: 84%; background: var(--zone-4); }
+.run__step--5 { height: 100%; background: var(--zone-5); }
+.run__step::after { content: ""; position: absolute; inset: 0; transform: scaleX(var(--gone, 0)); transform-origin: left; background: color-mix(in srgb, var(--surface) 68%, transparent); }
+
+.run__place { font-size: var(--fs-lg); line-height: 1.2; text-align: center; text-wrap: balance; }
+.run__clock {
+  position: relative; flex: none; width: var(--size); height: var(--size); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.run__ring { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke: var(--track); stroke-width: 6; }
+.run__ring-now { stroke: var(--colour); stroke-dasharray: 289.03; stroke-linecap: round; }
+.run__ring-now.is-empty { display: none; }
+.run__what { font-size: calc(var(--size) * 0.088); font-weight: 650; }
+.run__number { margin: 0.1em 0; font-family: var(--font-display); font-size: calc(var(--size) * 0.3); font-weight: 700; letter-spacing: -0.02em; }
+.run__number.is-long { font-size: calc(var(--size) * 0.25); }
+.run__zone { font-size: max(var(--fs-md), var(--size) * 0.06); }
+.run__aim { margin-top: 6px; color: var(--muted); min-height: 1em; }
+.run__next { color: var(--muted); font-size: var(--fs-lg); min-height: 1.5em; }
+.run__next strong { color: var(--text); font-weight: 650; }
+.run__controls { width: min(100%, 300px); display: flex; align-items: center; justify-content: space-between; }
+.run__controls .btn { width: 64px; height: 64px; min-height: 0; padding: 0; }
+.run__controls .run__main { width: 88px; height: 88px; }
+.run__main .icon { width: 38px; height: 38px; }
+.run__tick, .run__save { display: none; }
+
+.run__stage:is([data-state="pause"], [data-state="wait"]) .run__number { color: var(--muted); }
+.run__stage[data-state="over"] { --colour: var(--accent); }
+.run__stage[data-state="over"] :is(.run__controls, .run__number, .run__what, .run__zone, .run__aim) { display: none; }
+.run__stage[data-state="over"] .run__tick { display: block; width: 45%; height: 45%; color: var(--accent); }
+.run__stage[data-state="over"] .run__save { display: inline-flex; }
+
+.run__switches { display: grid; }
+.run__switches .switch-row { min-height: 56px; }
+.run__switches .switch-row + .switch-row { border-top: 1px solid var(--line); }
+
+@media (min-width: 821px) { /* not across the whole page */
+  .run__stage { width: min(100%, 520px); min-height: 0; margin: 0 auto; gap: var(--s-4); }
+}

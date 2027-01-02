@@ -146,6 +146,14 @@ def _lap_marks(laps: list[dict], samples: list[dict]) -> list[dict]:
     return out if len(out) > 1 else []
 
 
+def _when(samples: list[dict]) -> dict:
+    """When the recording began and its pauses (place in the curve's seconds, length): what tells the time of day of a
+    place in the curve, for the intervals the phone timed (services/endurance.py)."""
+    pauses = [{"at_s": i + 1, "s": round(gap) - 1} for i, (a, b) in enumerate(zip(samples, samples[1:], strict=False))
+              if (gap := (b["t"] - a["t"]).total_seconds()) > MAX_GAP_S]
+    return {"started_at": samples[0]["t"].isoformat(), **({"pauses": pauses} if pauses else {})}
+
+
 def _elevation_gain(records: list[dict]) -> int | None:
     alts = [r["altitude"] for r in records if r.get("altitude") is not None]
     if not alts:
@@ -230,6 +238,7 @@ def summarize(fit: FitFile, *, hr_zones: list[int] | None = None, ftp: float | N
     curve = _curve(samples)
     if curve:
         out["curve"] = curve
+        out.update(_when(samples))
     marks = _lap_marks(fit.laps, samples)
     if marks:
         out["laps"] = marks
@@ -277,6 +286,10 @@ def cut(metrics: dict, seconds: int, distance_km: float | None, ftp: float | Non
     out = {**{k: v for k, v in metrics.items() if k not in measured}, **fresh,
            "curve": {"step_s": step, **{k: v[:seconds // step] for k, v in lines.items()}}}
     laps = [lap for lap in metrics.get("laps") or [] if lap["at_s"] + lap["duration_s"] <= seconds + step]
+    for key in ("started_at", "pauses"):  # not those of the curve read again
+        out.pop(key, None)
+        if key in metrics:
+            out[key] = metrics[key]
     if metrics.get("laps"):
         out["laps"] = laps
     if metrics.get("intervals"):

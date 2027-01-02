@@ -2,7 +2,7 @@
 
 Works on the stored 10-s curve of a recording (`metrics["curve"]`, integrations/workout_metrics.py) and the
 planned steps. The hard parts of the plan (zone 4 and up) are looked for first in the laps the user made with
-the lap button (or the rest laps of a device workout), then in the data itself: the best windows of the
+the lap button (or the rest laps of a device workout), then where the clock on the phone ran them, then in the data itself: the best windows of the
 planned length in power (a ride with a power meter), else heart rate, else speed. Every interval found gets
 its numbers and whether it reached the planned zone (power against FTP on a ride, else the heart-rate zones).
 
@@ -11,6 +11,7 @@ Only these summary numbers ever reach the coach; the curve stays in the app.
 
 from __future__ import annotations
 
+import datetime as dt
 from statistics import median
 from typing import Any
 
@@ -75,6 +76,30 @@ def _from_laps(laps: list[dict[str, Any]], minutes: float, count: int, signal: l
             windows.append((a, b))
     windows.sort(key=lambda w: _mean(signal[w[0]:w[1]]) or 0, reverse=True)
     return sorted(windows[:count])
+
+
+def phone_laps(metrics: dict[str, Any]) -> list[dict[str, Any]]:
+    """The hard parts the phone's clock ran (`phone_intervals`: time of day and length) as laps of this recording, in its
+    own seconds: a pause of the watch is not in them."""
+    if not metrics.get("started_at"):
+        return []
+    start = dt.datetime.fromisoformat(metrics["started_at"])
+
+    def place(at: dt.datetime) -> int:
+        seconds = (at - start).total_seconds()
+        for p in metrics.get("pauses") or []:
+            if seconds <= p["at_s"]:
+                break
+            seconds = max(p["at_s"], seconds - p["s"])
+        return max(0, round(seconds))
+
+    out = []
+    for i in metrics.get("phone_intervals") or []:
+        at = dt.datetime.fromisoformat(i["at"])
+        a, b = place(at), place(at + dt.timedelta(seconds=i["s"]))
+        if b > a:
+            out.append({"at_s": a, "duration_s": b - a})
+    return out
 
 
 def _detect(signal: list[Any], minutes: float, count: int, step: int, kind: str,
@@ -148,18 +173,24 @@ def analyse(metrics: dict[str, Any], steps: list[dict[str, Any]], *, sport: str,
     kind, signal = _signal(curve, sport)
     floors = metrics.get("hr_zone_floors")
     laps = metrics.get("laps") or []
+    phone = phone_laps(metrics)
+    if phone and not any(lap.get("manual") or lap.get("rest") for lap in laps):
+        laps = []  # the watch counted kilometres: they only look like intervals by chance
+    length = max((len(line) for name, line in curve.items() if name != "step_s"), default=0) * step
+    phone = [lap for lap in phone if lap["at_s"] + lap["duration_s"] <= length + step]
     out: dict[str, Any] = {"signal": kind}
     intervals: list[dict[str, Any]] = []
     taken: list[tuple[int, int]] = []
     sources = set()
     for g in _groups(steps):
         windows = _from_laps(laps, g["minutes"], g["count"], signal, step, taken) if laps else []
+        source = "laps"
+        if not windows and phone:
+            windows, source = _from_laps(phone, g["minutes"], g["count"], signal, step, taken), "phone"
+        if not windows and signal:
+            windows, source = _detect(signal, g["minutes"], g["count"], step, kind, taken), "detected"
         if windows:
-            sources.add("laps")
-        else:
-            windows = _detect(signal, g["minutes"], g["count"], step, kind, taken) if signal else []
-            if windows:
-                sources.add("detected")
+            sources.add(source)
         taken += windows
         for a, b in windows:
             intervals.append({"planned_min": g["minutes"], "zone_planned": g["zone"],
@@ -172,6 +203,5 @@ def analyse(metrics: dict[str, Any], steps: list[dict[str, Any]], *, sport: str,
         for n, i in enumerate(intervals, 1):
             i["n"] = n
         out["intervals"] = intervals
-        out["source"] = "laps" if sources == {"laps"} else "detected" if sources == {"detected"} else \
-            "laps and detected" if sources else ""
+        out["source"] = " and ".join(s for s in ("laps", "phone", "detected") if s in sources)
     return out

@@ -8,6 +8,7 @@ import { showBackup } from '../components/phone-backup.js';
 import { versionName } from '../app-version.js';
 import { androidVersion, searchUpdate, showUpdate, waitingUpdate } from '../components/app-update.js';
 import { sportArt } from '../components/sport-art.js';
+import { openMaxHr } from '../components/max-hr.js';
 import { openSheet } from '../components/sheet.js';
 import { showToast } from '../components/toast.js';
 import { askTwice } from '../components/ask-twice.js';
@@ -250,6 +251,18 @@ async function setupAccount(root) {
     }
   }));
   showMap();
+
+  // Where the heart-rate zones come from. Garmin's own are set there, not here.
+  const maxHr = $(root, '[data-action="max-hr"]');
+  let heart = { zones: [], max: null, from: '' };
+  const showHeart = async () => {
+    try { heart = await api.getHeartRate(); } catch { maxHr.hidden = true; return; }
+    const text = { garmin: 'zones from Garmin', you: `${heart.max} bpm`, age: `about ${heart.max} bpm`, '': 'not set' }[heart.from];
+    fill(maxHr, { maxHr: text });
+    maxHr.disabled = heart.from === 'garmin';
+  };
+  maxHr.addEventListener('click', async () => { if (await openMaxHr(heart)) showHeart(); });
+  await showHeart();
 
   // Any day: the week is a list worked through at one's own pace (components/week-list.js).
   const dayButtons = $$(root, '[data-training-days]');

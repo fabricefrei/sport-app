@@ -1,12 +1,16 @@
 import { api } from '../api.js';
+import { getActive, screenOf } from '../active-session.js';
+import { startRun } from '../endurance-run.js';
 import { change, takeBackDone } from '../outbox.js';
 import { isoDay } from '../phone-copy.js';
 import { busy } from '../components/busy.js';
+import { wakeSound } from '../components/chime.js';
 import { offerDelete } from '../components/delete-activity.js';
 import { leavePage, offerDeletePlanned } from '../components/delete-planned.js';
 import { offerEdit } from '../components/edit-done.js';
 import { offerEveryWeek } from '../components/hand-sheet.js';
 import { openLessTime } from '../components/less-time.js';
+import { askMaxHr } from '../components/max-hr.js';
 import { renderShare, shareInfo } from '../components/share-workout.js';
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
@@ -81,7 +85,13 @@ export async function init(root, params) {
         showToast(error.message);
       }
     });
+  } else if (getActive()?.id === w.id) {
+    const resume = $(root, '[data-action="start"]');
+    resume.textContent = 'Resume';
+    resume.hidden = false;
+    resume.addEventListener('click', () => { location.hash = screenOf(getActive() ?? { id: w.id, run: true }); });
   } else {
+    setupStart(root, w);
     setupEdit(root, w, refresh);
     offerDeletePlanned(root, w);
     $(root, '[data-region="planned-actions"]').hidden = false;
@@ -118,6 +128,20 @@ export async function init(root, params) {
       }
     });
   }
+}
+
+// Runs it on the phone's own clock (js/endurance-run.js).
+function setupStart(root, w) {
+  const start = $(root, '[data-action="start"]');
+  start.hidden = !w.steps.length;
+  start.addEventListener('click', async () => {
+    const other = getActive();
+    if (other) { showToast(`“${other.title}” is running. Finish or stop it first.`); return; }
+    wakeSound(); // a browser allows tones only after a tap
+    if (!await askMaxHr()) return;
+    startRun(w);
+    location.hash = screenOf(getActive());
+  });
 }
 
 // The one sentence of this page: what the hard part is, or how it went.

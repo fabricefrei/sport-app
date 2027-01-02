@@ -357,7 +357,7 @@ def _actual(db: Session, user: User, a: Activity, steps: list[dict[str, Any]]) -
     drops = [r["hr_drop_60s"] for r in rows if r.get("hr_drop_60s") is not None]
     if rows:
         source = analysis.get("source", "")
-        note = ("Intervals from your laps." if source == "laps" else
+        note = ("Intervals from your laps." if source == "laps" else "Intervals as your phone timed them." if source == "phone" else
                 "Intervals found in your " + {"power": "power", "hr": "heart rate", "speed": "speed"}.get(
                     analysis.get("signal", ""), "data") + " (no matching laps)." if source else "")
         if drops:

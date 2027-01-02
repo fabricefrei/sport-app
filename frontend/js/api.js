@@ -403,6 +403,8 @@ export const api = {
   getProgressGoals: () => get('/progress/goals'),
   // Body weight, optional: { latest: { kg, date, label, change } | null, entries: [{ id, date, label, kg, source }] }
   // newest first, one entry per day. Every write returns that same shape.
+  getHeartRate: () => get('/heart-rate'), // { zones: floors of zone 1-5 or [], max, from: garmin | you | age | '' }
+  saveHeartRate: (what) => put('/heart-rate', what), // { max } or { age }
   getBodyWeight: () => get('/body-weight'),
   addBodyWeight: (entry, signal) => post('/body-weight', entry, signal), // { kg, date? } (today when no date)
   updateBodyWeight: (entryId, entry) => put(`/body-weight/${id(entryId)}`, entry),

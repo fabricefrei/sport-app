@@ -4,6 +4,10 @@ const KEY = 'stretchSound';
 const TONES = { // [frequency, start in s, length in s, how loud]: a short soft one when a hold begins, a bell when its time is up
   start: [[659, 0, 0.4, 0.3]],
   change: [[1047, 0, 1.6, 0.6], [2093, 0, 0.9, 0.2], [1047, 0.45, 2, 0.6], [2093, 0.45, 1.1, 0.2]],
+  // An endurance workout (endurance-run.js): up means hard, down means easy, so that it says it without a look
+  tick: [[880, 0, 0.14, 0.35]],
+  hard: [[784, 0, 0.22, 0.5], [988, 0.2, 0.22, 0.5], [1319, 0.4, 0.9, 0.6]],
+  easy: [[784, 0, 0.25, 0.5], [523, 0.24, 0.9, 0.5]],
   end: [[784, 0, 1.2, 0.5], [988, 0.3, 1.2, 0.5], [1175, 0.6, 1.4, 0.5], [1568, 0.9, 2.6, 0.6]],
 };
 let audio = null;

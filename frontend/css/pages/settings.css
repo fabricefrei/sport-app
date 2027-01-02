@@ -12,6 +12,11 @@
 
 .settings__version { text-align: center; }
 .settings__version:empty { display: none; }
+.settings__row { display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.settings__row > .card__meta { margin-left: auto; }
+.settings__row > .icon { flex: none; color: var(--muted); }
+.settings__row:disabled { cursor: default; }
+.settings__row:disabled > .icon { display: none; }
 .settings__line { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3) var(--card-pad); }
 
 .settings__design { display: flex; flex-direction: column; gap: var(--s-4); }

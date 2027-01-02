@@ -1,6 +1,6 @@
 {
   "status": "live",
-  "version": "1.0.60",
+  "version": "1.0.63",
   "summary": "Trainingsplaner mit KI-Coach für Kraft, Ausdauer und Dehnen.",
   "description": "Ein Plan für alles, was du trainierst: Kraft, Ausdauer und Dehnen an einem Ort, passend zu deinem Ziel, deinen Tagen und deinem Studio. Auch eigene Fixpunkte wie Tanzen oder Volleyball zählen mit.\n\nDer Coach ist eine KI. Er schreibt ein Programm für mehrere Wochen und passt Gewichte und Einheiten an, wenn du stärker wirst, müde bist oder wenig Zeit hast. Es geht auch ganz ohne Coach: mit fertigen Plänen oder einem selbst geschriebenen Programm.\n\nIm Studio hakst du Satz für Satz ab, viele Übungen zeigen ein Video mit den Muskeln, die arbeiten. Fortschritt siehst du bei Kraft, Ausdauer, Regelmässigkeit und Körpergewicht. Aufzeichnungen von Garmin lassen sich anbinden.\n\nLäuft auf dem eigenen NAS, im Browser und als Android-App. Die Oberfläche ist auf Englisch.",
   "color": "#8138b4",
@@ -13,6 +13,7 @@
     { "file": "docs/dashboard/kraft.webp", "title": "Trainierte Muskeln dieser Woche" }
   ],
   "news": [
+    { "date": "2027-01-02", "title": "Intervalle am Handy", "body": "Läufe und Fahrten startest du jetzt auf ihrer Seite: Ein grosser Ring zählt jeden Abschnitt herunter, Töne, Vibration und eine Stimme sagen den Wechsel an, und am Ende ist die Einheit mit den echten Minuten abgehakt. Ohne Zonen von Garmin gibst du deinen Maximalpuls ein oder lässt ihn vom Alter schätzen." },
     { "date": "2027-01-01", "title": "21 weitere Übungsvideos im neuen Look", "body": "Zum Beispiel Ausfallschritte, Split-Kniebeuge, Hackenschmidt, Klimmzug im Untergriff, Schrägbankdrücken, Military Press, Rudern mit Langhantel und Kurzhanteln, Schulterheben und Beckenheben zeigen jetzt die gezeichneten Muskeln." },
     { "date": "2026-12-30", "title": "Neun weitere Übungsvideos und ruhigere Bewegungen", "body": "Bizepscurl, Bankdrücken, Seitheben, Beinpresse, Trizepsdrücken am Kabel, Goblet-Kniebeuge, Liegestütz, Hip Thrust und Unterarmstütz zeigen jetzt die gezeichneten Muskeln. Kniebeuge, Kreuzheben, Latzug, Rudern und Crunch am Kabelzug laufen gleichmässiger." },
     { "date": "2026-12-30", "title": "Neun weitere Übungsvideos im neuen Look", "body": "Dead Bug, Reverse Crunch, Seitstütz, beide Nackenübungen, Pallof Press, Wadenheben stehend und sitzend und der Rückenstrecker zeigen jetzt auch die gezeichneten Muskeln. Bei den Nackenübungen sind neu die Halsmuskeln rot statt des Trapezmuskels." },

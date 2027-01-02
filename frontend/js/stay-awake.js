@@ -1,6 +1,7 @@
 // The phone does not lock itself while a session runs (gym or stretching), on whichever screen of the app (the owner,
 // 2026-12-29). A session somebody forgot to finish must not empty the battery: without a touch for REST_MS the phone may
-// lock as usual, the next touch keeps it awake again.
+// lock as usual, the next touch keeps it awake again. The clock of an endurance workout keeps it awake to the end, because
+// nobody touches the phone on the way; paused or over it counts as the others.
 // The Android app does it itself (SportShell.setStayAwake); a browser has the Screen Wake Lock API (HTTPS only), whose lock
 // ends each time the page is out of sight.
 import { getActive } from './active-session.js';
@@ -31,8 +32,9 @@ function keep(on) {
 
 function look() {
   clearTimeout(timer);
-  const runs = Boolean(getActive());
-  if (runs) timer = setTimeout(() => keep(false), REST_MS);
+  const active = getActive();
+  const runs = Boolean(active);
+  if (runs && !active.run?.end) timer = setTimeout(() => keep(false), REST_MS);
   keep(runs);
 }
 

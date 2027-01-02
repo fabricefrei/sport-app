@@ -165,7 +165,8 @@ def edit_workout(slug: str, body: WorkoutEditIn, db: DbDep, user: CurrentUser):
 @router.post("/workouts/{slug}/done")
 def workout_done(slug: str, body: WorkoutDoneIn, db: DbDep, user: CurrentUser):
     """Mark an endurance or stretching session as done by hand (no watch recording)."""
-    training.workout_done(db, user, slug, body.minutes, body.distanceKm, body.avgHr, body.feel, body.doneSecondsAgo)
+    training.workout_done(db, user, slug, body.minutes, body.distanceKm, body.avgHr, body.feel, body.doneSecondsAgo,
+                          intervals=[{"at": i.at, "s": i.seconds} for i in body.intervals])
     return {"ok": True, "status": "done"}
 
 

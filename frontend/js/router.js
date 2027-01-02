@@ -24,6 +24,7 @@ const ROUTES = {
   preview: { title: 'Session' },
   session: { title: 'Session' },
   workout: { title: 'Workout' },
+  run: { title: 'Workout' },
   exercise: { title: 'Exercise' },
   exercises: { title: 'Exercise library' },
   sports: { title: 'Sports library' },
@@ -52,7 +53,8 @@ const AI_ONLY = new Set(['coach']);
 
 // Top-level destinations. Opening one starts a new trail; every other screen is a detail screen
 // that shows a back button to wherever you came from and keeps that tab highlighted.
-const WORKOUT_SCREENS = new Set(['session', 'workout', 'done']);
+const WORKOUT_SCREENS = new Set(['session', 'workout', 'run', 'done']);
+const RUNS = new Set(['session', 'run']); // a clock runs there: no tab bar, and nothing is built in the background
 const TABS = new Set(['today', 'plan', 'progress', 'profile', 'activities', 'gyms', 'settings']);
 const UNDER_ME = new Set(['exercises', 'sports', 'muscles', 'accounts', 'setup']);
 const trail = [];
@@ -258,7 +260,7 @@ let shownKey = ''; // the screen in view, once it is built
 
 // A screen built from the copy on the phone is built again once the server says something else, and so is the one in view
 // when the connection is back. Never one with something unsaved or open, and where things are changed only untouched.
-const HOLDS_WORK = new Set(['session', 'program-edit', 'setup', 'login']);
+const HOLDS_WORK = new Set(['session', 'run', 'program-edit', 'setup', 'login']);
 const IS_CHANGED = new Set(['preview', 'workout', 'gyms', 'settings', 'accounts', 'sample-plan', 'exercises', 'sports']);
 let touched = false;
 function mayBeReplaced() {
@@ -346,7 +348,7 @@ async function render(event) {
     shown = true;
     openCoachOnce();
     shell.classList.toggle('is-detail', !TABS.has(name));
-    shell.classList.toggle('is-workout', name === 'session');
+    shell.classList.toggle('is-workout', RUNS.has(name));
     updateMiniSession(name);
     const inView = document.getElementById('view');
     inView.classList.remove('is-behind');
@@ -377,7 +379,7 @@ async function render(event) {
     settled().then(() => {
       if (!still()) return;
       inView.keeper?.still();
-      if (tended && name !== 'session') tendTabs();
+      if (tended && !RUNS.has(name)) tendTabs();
       if (KEPT.has(name)) askForLinks(document.getElementById('view'), still);
       else if (trail.length > 1) askForBehind(trail.at(-2).hash, still);
     });
@@ -553,7 +555,7 @@ function noteChange() {
   clearTimeout(changed);
   changed = setTimeout(() => {
     // Not while training: every set is a change, and the phone has better things to do.
-    if (tended && shownKey && !shownKey.startsWith('session')) tendTabs();
+    if (tended && shownKey && !RUNS.has(shownKey.split('/')[0])) tendTabs();
   }, REBUILD_AFTER_MS);
 }
 
