@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.models import Activity, Exercise, Gym, GymMissingEquipment, Metric, PlannedSession, PlanWeek, SessionResult, SetLog, User
 from app.ai.planner import ToolRejected
 from app.services import any_day, body_weight, clock, fmt, strength_progress
+from app.services.library import uses
 from app.services.plan import NotFound, find_session, result_view
 
 
@@ -229,7 +230,8 @@ def set_gym(db: Session, user: User, slug: str, gym_id: str) -> dict[str, Any]:
     library = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_([x["id"] for x in entries])))}
     s.gym_id = gym.id
     s.content = {**s.content, "exercises": [
-        {**x, "swaps": planning.alternatives(db, library[x["id"]], missing)} if x["id"] in library else x for x in entries]}
+        {**x, "swaps": planning.alternatives(db, library[x["id"]], missing),
+         **({"equipment": uses(library[x["id"]], missing) or x["equipment"]} if x.get("equipment") else {})} if x["id"] in library else x for x in entries]}
     db.commit()
     return session_view(db, user, slug)
 

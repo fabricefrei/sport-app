@@ -21,7 +21,7 @@ from app.models import (
 from app.services import any_day, body_weight, clock, delete_planned, fmt
 from app.services import coach_ai
 from app.services import profile as profile_svc
-from app.services.library import alternatives, muscle_text
+from app.services.library import alternatives, lacking, muscle_text, uses
 from app.services.progress import MUSCLE_GROUPS
 
 log = logging.getLogger(__name__)
@@ -143,11 +143,12 @@ def catalogue(db: Session, missing: set[str], user_id: int | None = None) -> str
     own = (Exercise.owner_id == user_id) if user_id is not None else Exercise.owner_id.is_(None)
     for e in db.scalars(select(Exercise).where(Exercise.source != "sample", Exercise.hidden.is_(False),
                                                Exercise.owner_id.is_(None) | own).order_by(Exercise.slug)):
-        if e.equipment in missing:
+        if lacking(e, missing):
             continue
         muscle = (e.primary_muscles or ["other"])[0].lower()
         slug = f"{e.slug}*" if e.video else e.slug
-        groups.setdefault((e.kind, muscle), []).append(f"{slug} ({e.equipment.lower()})" if e.equipment else slug)
+        item = uses(e, missing) if e.equipment else ""
+        groups.setdefault((e.kind, muscle), []).append(f"{slug} ({item.lower()})" if item else slug)
     out = []
     for kind, title in (("strength", "STRENGTH, by main muscle: id (equipment; none = bodyweight); * = has a video"),
                         ("mobility", "MOBILITY AND STRETCHING, by main muscle")):
@@ -249,8 +250,8 @@ def hold_seconds(e: Exercise, seconds: int | None, reps: int | None) -> int | No
 def exercise_entry(db: Session, e: Exercise, x: Any, lifts: dict[str, dict[str, Any]], missing: set[str],
                    gym_name: str = "the gym") -> dict[str, Any]:
     """One planned exercise in the shape the session screen reads. Raises ToolRejected with the reason."""
-    if e.equipment and e.equipment in missing:
-        raise ToolRejected(f"{e.slug} needs {e.equipment.lower()}, which {gym_name} lacks.")
+    if item := lacking(e, missing):
+        raise ToolRejected(f"{e.slug} needs {item.lower()}, which {gym_name} lacks.")
     if e.kind == "mobility" or x.hold_seconds or e.logging == "seconds":
         seconds = hold_seconds(e, x.hold_seconds, x.reps)
         return {"id": e.slug, "sets": x.sets, "hold": hold_text(x.sets, seconds, x.reps),
@@ -268,7 +269,7 @@ def exercise_entry(db: Session, e: Exercise, x: Any, lifts: dict[str, dict[str, 
             first = e.equipment not in ASSISTED  # no history: the user finds the weight on the day
     entry = {"id": e.slug, "muscles": muscle_text(e.primary_muscles, e.secondary_muscles), "sets": x.sets,
              "reps": x.reps, "weight": weight, "rest": 120 if len(e.primary_muscles + e.secondary_muscles) > 2 else 75,
-             "equipment": e.equipment, "why": x.why.strip(), "swaps": alternatives(db, e, missing)}
+             "equipment": uses(e, missing), "why": x.why.strip(), "swaps": alternatives(db, e, missing)}
     per = getattr(x, "per_set", None)
     if per:  # explicit weights per set only where there is a weight to start from (else found on the day)
         heaviest = max((st.weight_kg for st in per if st.weight_kg is not None), default=None)

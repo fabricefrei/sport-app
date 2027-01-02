@@ -139,7 +139,7 @@ def test_the_stretches_are_the_common_ones_and_cover_the_whole_body():
 def test_the_strength_exercises_are_the_common_ones_and_cover_the_whole_body():
     """2026-12-29, the owner: the same rule as for the stretches. What only a sample plan needed was replaced there."""
     shown = [e for e in LIBRARY if e["category"] in ("strength", "hold") and not e["hidden"]]
-    assert len(shown) == 196 and len({e["name"] for e in shown}) == 196
+    assert len(shown) == 206 and len({e["name"] for e in shown}) == 206
     assert {m for e in shown for m in e["primary"]} == {
         "abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
         "hip flexors", "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "rotator cuff",
@@ -204,5 +204,5 @@ def test_every_strength_exercise_belongs_to_one_movement():
     assert not [e["slug"] for e in LIBRARY if e["family"] and (e["hidden"] or e["kind"] != "strength")]
     press = {e["slug"] for e in shown if e["family"] == "Chest press"}
     assert press == {"bench-press", "bench-press-dumbbell", "machine-bench-press", "smith-machine-bench-press", "push-ups",
-                     "incline-push-up", "feet-elevated-push-up"}
+                     "incline-push-up", "feet-elevated-push-up", "band-chest-press", "floor-press"}
     assert set(BY_SLUG["machine-bench-press"]["alternatives"]) <= press

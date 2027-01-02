@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Exercise, GymMissingEquipment, Metric, PlannedSession, SetLog, User
 from app.services import fmt
-from app.services.library import MUSCLES, same_family, set_muscles, swap_options
+from app.services.library import MUSCLES, needs, needs_text, same_family, set_muscles, swap_options
 from app.services.plan import NotFound, find_session
 from app.services.training import Conflict
 
@@ -33,7 +33,7 @@ def exercise_view(db: Session, user: User, slug: str) -> dict[str, Any]:
                                                                   Exercise.hidden.is_(False)))}
     return {
         "id": e.slug, "name": e.name, "muscles": e.muscles, "what": e.what, "how": e.how or e.instructions, "mistakes": e.mistakes,
-        "easier": e.easier, "harder": e.harder, "kind": e.kind, "equipment": e.equipment,
+        "easier": e.easier, "harder": e.harder, "kind": e.kind, "equipment": e.equipment, "needs": needs_text(e),
         **details_of(e), "own": e.owner_id is not None,
         "alternatives": [{"id": a.slug, "name": a.name, "equipment": a.equipment, "video": bool(a.video)}
                          for slug in e.alternatives or [] if (a := alts.get(slug))],
@@ -79,7 +79,7 @@ def row_of(e: Exercise) -> dict[str, Any]:
 
     return {"id": e.slug, "name": e.name, "kind": e.kind, "category": e.category, "logging": e.logging,
             "sides": e.sides, "pattern": e.pattern, "level": e.level, "family": e.family,
-            "primary": e.primary_muscles, "equipment": e.equipment, "video": bool(e.video),
+            "primary": e.primary_muscles, "equipment": e.equipment, "kit": sorted({i for group in needs(e) for i in group}), "video": bool(e.video),
             "own": e.owner_id is not None, "load": planning.load_kind(e, {"seconds": e.logging == "seconds"})}
 
 
@@ -112,7 +112,8 @@ def search(db: Session, q: str = "", muscle: str = "", kind: str = "", limit: in
     if pattern:
         query = query.where(Exercise.pattern == pattern)
     if equipment:
-        query = query.where(Exercise.equipment == ("" if equipment == "none" else equipment))
+        query = query.where(Exercise.equipment == "" if equipment == "none" else
+                            or_(Exercise.equipment == equipment, Exercise.needs.contains([[equipment]])))
     if video:
         query = query.where(Exercise.video.is_not(None))
     return [row_of(e) for e in db.scalars(query.limit(limit))]

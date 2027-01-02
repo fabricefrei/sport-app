@@ -46,7 +46,7 @@ export async function init(root, params) {
 
   fill(root, {
     category: CATEGORY[details.category] ?? '', pattern: PATTERN[details.pattern] ?? '—',
-    equipmentText: details.equipment || 'None (body weight)', logging: LOGGING[details.logging] ?? '',
+    equipmentText: details.needs || 'None (body weight)', logging: LOGGING[details.logging] ?? '',
     sides: SIDES[details.sides] ?? '', level: LEVEL[details.level] ?? '', dose: doseText(details.defaults, details.sides) || '—',
   });
   renderList($(root, '[data-region="alternatives"]'), 'tpl-alternative', details.alternatives.map((a) => ({

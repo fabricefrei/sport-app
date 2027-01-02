@@ -176,7 +176,7 @@ export async function init(root, params) {
     session.gym = fresh.gym;
     // what to do instead depends on the gym; the sets and weights in view stay as they are
     session.exercises.forEach((x) => { x.swaps = fresh.exercises.find((f) => f.id === x.id)?.swaps ?? x.swaps; });
-    const lacks = session.exercises.filter((x) => gym.missing.includes(x.equipment)).map((x) => x.name);
+    const lacks = fresh.exercises.filter((x) => x.lacks).map((x) => x.name);
     showToast(lacks.length ? `Not possible at ${gym.name}: ${lacks.join(', ')}. Swap ${lacks.length > 1 ? 'them' : 'it'}.` : `Training at ${gym.name} today.`);
   });
 

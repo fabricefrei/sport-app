@@ -1,14 +1,14 @@
 // What a gym can have, in the order the Gyms page lists it. The names are the server's (`EQUIPMENT` in
 // backend/app/ai/tools.py): what the library's exercises need. tests/test_gyms.py compares both.
 export const EQUIPMENT_GROUPS = [
-  ['Free weights', ['Barbell', 'Dumbbells', 'Kettlebell', 'Weight plate', 'Trap bar', 'Bench']],
+  ['Free weights', ['Barbell', 'Dumbbells', 'Kettlebell', 'Weight plate', 'Trap bar', 'Bench', 'Squat rack']],
   ['Bars and cables', ['Pull-up bar', 'Dip bars', 'Cable machine', 'Smith machine', 'T-bar row', 'Hyperextension bench']],
   ['Machines for the legs', ['Leg press machine', 'Hack squat machine', 'Leg extension machine', 'Leg curl machine',
     'Calf raise machine', 'Hip abductor machine', 'Hip adductor machine']],
   ['Machines for the upper body', ['Chest press machine', 'Chest fly machine', 'Shoulder press machine', 'Row machine',
     'Pull-up assist station', 'Biceps curl machine', 'Preacher curl machine', 'Triceps machine', 'Dip machine',
-    'Ab crunch machine', 'Back extension machine', 'Reverse hyperextension machine']],
-  ['Small things', ['Resistance band', 'Exercise ball', 'Medicine ball', 'Bosu ball', 'Foam roller']],
+    'Ab crunch machine', 'Back extension machine']],
+  ['Small things', ['Resistance band', 'Exercise ball', 'Foam roller', 'Ab wheel']],
 ];
 export const EQUIPMENT = EQUIPMENT_GROUPS.flatMap(([, items]) => items);
 
