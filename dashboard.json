@@ -1,6 +1,6 @@
 {
   "status": "live",
-  "version": "1.0.63",
+  "version": "1.0.65",
   "summary": "Trainingsplaner mit KI-Coach für Kraft, Ausdauer und Dehnen.",
   "description": "Ein Plan für alles, was du trainierst: Kraft, Ausdauer und Dehnen an einem Ort, passend zu deinem Ziel, deinen Tagen und deinem Studio. Auch eigene Fixpunkte wie Tanzen oder Volleyball zählen mit.\n\nDer Coach ist eine KI. Er schreibt ein Programm für mehrere Wochen und passt Gewichte und Einheiten an, wenn du stärker wirst, müde bist oder wenig Zeit hast. Es geht auch ganz ohne Coach: mit fertigen Plänen oder einem selbst geschriebenen Programm.\n\nIm Studio hakst du Satz für Satz ab, viele Übungen zeigen ein Video mit den Muskeln, die arbeiten. Fortschritt siehst du bei Kraft, Ausdauer, Regelmässigkeit und Körpergewicht. Aufzeichnungen von Garmin lassen sich anbinden.\n\nLäuft auf dem eigenen NAS, im Browser und als Android-App. Die Oberfläche ist auf Englisch.",
   "color": "#8138b4",
