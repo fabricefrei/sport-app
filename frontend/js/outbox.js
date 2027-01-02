@@ -250,7 +250,7 @@ async function swapHere({ session, exercise, name, row }) {
   const over = (await readCopy(`/sessions/${encodeURIComponent(session)}`))?.status === 'done';
   await changeCopy(logOf(session), (log) => ({
     ...log, sets: over ? log.sets.map((s) => (s.exercise === exercise ? { ...s, done: row?.id ?? null } : s)) : log.sets, swaps: { ...log.swaps, [exercise]: name },
-    swapped: { ...log.swapped, [exercise]: { id: row?.id ?? null, name, load: row ? row.load ?? 'free' : 'free', seconds, weight: null } },
+    swapped: { ...log.swapped, [exercise]: { id: row?.id ?? null, name, load: row ? row.load ?? 'free' : 'free', seconds, sides: row?.sides, weight: null } },
   }), { sets: [], swaps: {}, swapped: {} });
   return {};
 }

@@ -246,6 +246,11 @@ def hold_seconds(e: Exercise, seconds: int | None, reps: int | None) -> int | No
     return (e.defaults or {}).get("seconds") or 30
 
 
+def hold_rest(e: Exercise) -> int:
+    """Seconds of rest after a set held for time: the timer in the session waits that long before the next one."""
+    return int((e.defaults or {}).get("rest") or 0)
+
+
 def exercise_entry(db: Session, e: Exercise, x: Any, lifts: dict[str, dict[str, Any]], missing: set[str],
                    gym_name: str = "the gym") -> dict[str, Any]:
     """One planned exercise in the shape the session screen reads. Raises ToolRejected with the reason."""

@@ -95,6 +95,7 @@
     </div>
     <div class="exercise-card__extras" data-region="more" hidden>
       <p class="card__meta" data-field="why" data-ai></p>
+      <div data-region="hold-switches" hidden></div>
       <div class="row">
         <button class="btn btn--small" type="button" data-action="add-set">Add set</button>
         <button class="btn btn--small" type="button" data-action="remove-set">Remove last set</button>
@@ -119,10 +120,44 @@
       <button class="set__field" type="button" data-pad-field data-field-of="weight"><strong></strong><span></span></button>
       <button class="set__field" type="button" data-pad-field data-field-of="reps"><strong></strong><span></span></button>
     </span>
+    <button class="set__play" type="button" aria-label="Start the timer" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-player-play"/></svg>
+    </button>
     <button class="set__check" type="button">
       <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
     </button>
   </li>
+</template>
+
+<!-- The timer of an exercise held for time (components/hold-timer.js), in the place of its current set -->
+<template id="tpl-hold">
+  <div class="hold">
+    <button class="stretch__clock hold__clock" type="button" data-action="press">
+      <svg class="stretch__ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46"/>
+        <circle class="stretch__ring-now" cx="50" cy="50" r="46"/>
+      </svg>
+      <span class="stretch__phase" data-field="phase"></span>
+      <span class="stretch__number" data-region="number"></span>
+      <span class="stretch__side" data-field="below"></span>
+    </button>
+    <div class="hold__controls">
+      <button class="btn" type="button" data-by="-15" aria-label="15 seconds less">−15</button>
+      <button class="btn hold__go" type="button" data-action="press" data-field="go"></button>
+      <button class="btn" type="button" data-by="15" aria-label="15 seconds more">+15</button>
+      <button class="btn btn--icon" type="button" data-action="close" aria-label="Close the timer">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <p class="visually-hidden" role="status" data-region="said"></p>
+  </div>
+</template>
+
+<template id="tpl-hold-switch">
+  <button class="switch-row" type="button" role="switch">
+    <span class="switch-row__text"><span data-field="label"></span><small data-field="note"></small></span>
+    <span class="switch" aria-hidden="true"></span>
+  </button>
 </template>
 
 <!-- The other exercises: one card, a row each with its muscles and a dot per set -->

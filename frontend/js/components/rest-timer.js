@@ -1,4 +1,4 @@
-// The rest between sets (2E2, 2026-12-22): ticking a set starts two minutes in a capsule at the bottom, with 15 s
+// The rest between sets (2E2, 2026-12-22): ticking a set starts two minutes (after a hold its own, shorter rest) in a capsule at the bottom, with 15 s
 // less or more and an X. When it is over the phone buzzes three times. It counts from the clock, so it stays right
 // when the page was in the background; it is only shown on the session screen.
 import { buzz } from './press.js';
@@ -55,8 +55,8 @@ async function show(root) {
   paint();
 }
 
-export function startRest(root, session) {
-  rest = { until: Date.now() + REST_MS, total: REST_MS, session };
+export function startRest(root, session, ms = REST_MS) {
+  rest = { until: Date.now() + ms, total: ms, session };
   if (bar?.isConnected) paint();
   else show(root);
 }

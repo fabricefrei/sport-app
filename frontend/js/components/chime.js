@@ -8,6 +8,7 @@ const TONES = { // [frequency, start in s, length in s, how loud]: a short soft 
   tick: [[880, 0, 0.14, 0.35]],
   hard: [[784, 0, 0.22, 0.5], [988, 0.2, 0.22, 0.5], [1319, 0.4, 0.9, 0.6]],
   easy: [[784, 0, 0.25, 0.5], [523, 0.24, 0.9, 0.5]],
+  half: [[659, 0, 0.3, 0.16]], // half of a hold is over (hold-timer.js)
   end: [[784, 0, 1.2, 0.5], [988, 0.3, 1.2, 0.5], [1175, 0.6, 1.4, 0.5], [1568, 0.9, 2.6, 0.6]],
 };
 let audio = null;

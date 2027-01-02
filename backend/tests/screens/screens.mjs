@@ -150,6 +150,16 @@ export const groups = [
     then('Its day and length', async (app) => { await app.tap(CLOSE); await app.tap('#view .session__when'); }, { '.sheet [data-part="date"]': 1, '.sheet [data-part="minutes"]': 1 }),
   ] },
 
+  { name: 'hold with its timer', steps: [
+    step('Add a hold', 'session/gym-full', { '#view .exercise-card__name:has-text("Side plank")': 1, '#view .set.is-current .set__play': 1 }, { do: async (app) => { await app.tap('#view [data-action="add"]'); await app.type('.sheet [data-input="q"]', 'side plank'); await app.tap('.sheet .pick-list__row:has-text("Side plank")'); } }),
+    then('Play', (app) => app.tap('#view .set.is-current .set__play'), { '#view .hold[data-phase="ready"] [data-region="number"]': 1 }),
+    then('Start now', (app) => app.tap('#view .hold__go'), { '#view .hold[data-phase="hold"] .hold__go:has-text("Stop")': 1 }),
+    then('Stopped too soon', (app) => app.tap('#view .hold__go'), { '#view .set.is-current .set__play': 1 }),
+    then('Its switches', (app) => app.tap('#view [data-action="more"]'), { '#view [data-region="hold-switches"] .switch-row': 3 }),
+    then('In a superset', async (app) => { await app.tap('#view [data-action="superset"]'); await app.tap('.sheet .pick-list__row'); }, { '#view .superset-turns__tabs button': 2, '#view [data-region="hold-switches"] .switch-row': 2 }),
+    then('Play in a superset', async (app) => { await app.tap('#view .superset-turns__tabs button:has-text("Side plank")'); await app.tap('#view .set.is-current .set__play'); }, { '#view .is-superset .hold[data-phase="ready"]': 1 }),
+  ] },
+
   { name: 'empty gym session', empty: true, steps: [
     step('Add on Training', 'today', { '.sheet .hand-row': 4 }, { do: (app) => app.tap('#view .head-add') }),
     then('Train now', (app) => app.tap(row('Train now')), { [row('Empty gym session')]: 1 }),
