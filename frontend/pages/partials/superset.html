@@ -1,0 +1,44 @@
+<!-- Supersets (js/components/superset.js): the line above exercises that are done in turns, wherever they are listed,
+     and the window that finds a partner. -->
+<template id="tpl-superset-head">
+  <li class="superset-head">
+    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-link"/></svg>
+    <strong>Superset</strong>
+    <span data-field="rounds"></span>
+  </li>
+</template>
+
+<!-- The same where it can be changed: it folds open -->
+<template id="tpl-superset-edit">
+  <li class="superset-head superset-head--edit">
+    <details>
+      <summary>
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-link"/></svg>
+        <strong>Superset</strong>
+        <span data-field="rounds"></span>
+        <svg class="icon superset-head__chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+      </summary>
+      <div class="superset-head__tools">
+        <div class="stepper" data-region="rounds">
+          <button class="stepper__btn" type="button" data-step="-1">−</button>
+          <output class="stepper__value"></output>
+          <button class="stepper__btn" type="button" data-step="1">+</button>
+        </div>
+        <button class="btn btn--small" type="button" data-action="third">Add a third</button>
+        <button class="btn btn--small" type="button" data-action="split">Split</button>
+      </div>
+    </details>
+  </li>
+</template>
+
+<template id="tpl-hand-superset">
+  <section class="superset-pick" data-region="fits">
+    <h3>Goes well with it</h3>
+    <ul class="pick-list" data-region="fits-list"></ul>
+  </section>
+  <section class="superset-pick" data-region="others">
+    <h3>Also in this workout</h3>
+    <ul class="pick-list" data-region="others-list"></ul>
+  </section>
+  <button class="btn btn--block" type="button" data-action="library">From the library</button>
+</template>

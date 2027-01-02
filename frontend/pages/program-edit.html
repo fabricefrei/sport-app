@@ -96,6 +96,7 @@
   <li class="program-edit__item">
     <div class="program-edit__line">
       <a class="program-edit__name" data-field="name"></a>
+      <button class="btn btn--ghost btn--small" type="button" data-action="superset" title="Make a superset" aria-label="Make a superset"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-link"/></svg></button>
       <button class="btn btn--ghost btn--small" type="button" data-action="remove" aria-label="Remove exercise">✕</button>
     </div>
     <div class="program-edit__numbers">
@@ -104,7 +105,7 @@
         <output class="stepper__value"></output>
         <button class="stepper__btn" type="button" data-step="1">+</button>
       </div>
-      <span class="card__meta">×</span>
+      <span class="card__meta" data-region="times">×</span>
       <div class="stepper" data-region="amount">
         <button class="stepper__btn" type="button" data-step="-1">−</button>
         <output class="stepper__value"></output>

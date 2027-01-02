@@ -275,6 +275,7 @@ def place(db: Session, user: User, rows: list[Row], lost: list[Row], free: list[
                 continue
             i = min(hosts, key=lambda i: (added.get(i, 0), week[i]["date"]))
             sets = min(int(x.get("sets") or 1), CARRIED_SETS)
+            x = {k: v for k, v in x.items() if k != "superset"}  # its partner does not come along
             entry = {**x, "sets": sets}
             if "hold" in x:
                 entry["hold"] = planning.hold_text(sets, x.get("seconds"), x.get("reps"))

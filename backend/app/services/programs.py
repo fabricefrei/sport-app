@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.planner import ToolRejected
 from app.models import CoachMessage, Exercise, PlannedSession, PlanWeek, Program, User
-from app.services import any_day, body_weight, clock, fmt, recommendation
+from app.services import any_day, body_weight, clock, fmt, recommendation, supersets
 from app.services.library import lacking, swap_options
 from app.services import profile as profile_svc
 
@@ -256,7 +256,8 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
                     sets = max(2, x.sets - 1) if first_week and x.sets >= 3 else x.sets
                     reps = x.reps if x.hold_seconds else (t.get("reps") or x.reps)
                     item = SimpleNamespace(exercise=e.slug, sets=sets, reps=reps, hold_seconds=x.hold_seconds,
-                                           weight_kg=t.get("weight"), why=t.get("why") or x.why, per_set=None)
+                                           weight_kg=t.get("weight"), why=t.get("why") or x.why, per_set=None,
+                                           superset=x.superset)
                     if x.hold_seconds:
                         pass
                     elif t.get("per_set"):  # the coach's next sets, one by one
@@ -273,7 +274,7 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
                         entries.append(planning.exercise_entry(db, e, item, lifts, missing))
                     if replaces:  # the program's own exercise comes back with the equipment (`gyms.fit`)
                         entries[-1] |= {"replaces": replaces, "lacked": lacked}
-                row["content"] = {"exercises": entries}
+                row["content"] = {"exercises": supersets.tidy(entries, s.kind)}
                 if not entries:
                     continue
             rule = rules.get(d.date)
@@ -704,7 +705,8 @@ def view(db: Session, user: User) -> dict[str, Any]:
         dose = (f"{x['sets']} × {x['hold_seconds']} s" if x.get("hold_seconds") else
                 f"{x['sets']} sets: {', '.join(str(r) for r in x['reps_per_set'])}" if x.get("reps_per_set") else
                 f"{x['sets']} × {x.get('reps')}")
-        return {"id": x["exercise"], "name": e.name if e else x["exercise"], "dose": dose, "weight": t, "why": x["why"]}
+        return {"id": x["exercise"], "name": e.name if e else x["exercise"], "dose": dose, "weight": t, "why": x["why"],
+                **({"sets": x["sets"]} | supersets.mark(x) if x.get("superset") else {})}
 
     def workout(w: dict[str, Any]) -> dict[str, Any]:
         out = {"kind": w["kind"], "title": w["title"], "minutes": w["minutes"], "summary": w.get("summary", "")}
@@ -779,7 +781,7 @@ def draft_view(db: Session, user: User) -> dict[str, Any]:
             e = lib.get(x["exercise"])
             out["exercises"].append({"id": x["exercise"], "name": e.name if e else x["exercise"],
                                      "logging": e.logging if e else "weight_reps", "sets": x["sets"],
-                                     "reps": x.get("reps"), "seconds": x.get("hold_seconds")})
+                                     "reps": x.get("reps"), "seconds": x.get("hold_seconds"), **supersets.mark(x)})
         for st in w.get("steps") or []:
             out["steps"].append({"kind": st.get("kind", "work"), "minutes": st["minutes"], "zone": st["zone"]})
         workouts.append(out)
@@ -934,7 +936,9 @@ def save_own(db: Session, user: User, body: Any, today: dt.date | None = None) -
                 timed = e is not None and e.logging == "seconds"
                 item["exercises"].append({"exercise": x.id, "sets": x.sets, "why": "-",
                                           **({"hold_seconds": max(5, x.seconds or (e.defaults or {}).get("seconds") or 30)}
-                                             if timed else {"reps": x.reps or 10})})
+                                             if timed else {"reps": x.reps or 10}),
+                                          "superset": x.superset})
+            item["exercises"] = supersets.tidy(item["exercises"], w.kind)
             if not w.exercises:
                 problems.append(f"{item['title']} ({w.day}): add at least one exercise.")
         workouts.append(item)

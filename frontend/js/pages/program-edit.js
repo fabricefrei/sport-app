@@ -3,9 +3,11 @@
 import { api } from '../api.js';
 import { openSheet } from '../components/sheet.js';
 import { bindStepper } from '../components/stepper.js';
+import { findPartner, joinRows, loadSupersets, madeText } from '../components/superset.js';
 import { showToast } from '../components/toast.js';
 import { CATEGORY, capital } from '../utils/exercise-info.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
+import { blockOf, join, minutesSaved, setRounds, split, tidy } from '../utils/supersets.js';
 
 const DAYS = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'],
   ['sat', 'Saturday'], ['sun', 'Sunday']];
@@ -17,7 +19,7 @@ const MINUTES = { strength: 45, mobility: 15, endurance: 45 };
 const FITS = { strength: ['strength', 'hold'], mobility: ['stretch', 'mobility'] };
 
 export async function init(root) {
-  const [{ program }, library] = await Promise.all([api.getProgramDraft(), api.searchExercises({ limit: 600 })]);
+  const [{ program }, library] = await Promise.all([api.getProgramDraft(), api.searchExercises({ limit: 600 }), loadSupersets()]);
   const plan = program
     ? { name: program.name, weeks: program.weeks, goals: program.goals, workouts: program.workouts }
     : { name: '', weeks: 6, goals: [], workouts: [] };
@@ -104,6 +106,10 @@ export async function init(root) {
       add.addEventListener('click', () => pick(w));
       renderList(items, 'tpl-exercise', w.exercises, (row, x, i) => {
         const timed = x.logging === 'seconds';
+        $(row, '[data-region="sets"]').hidden = $(row, '[data-region="times"]').hidden = Boolean(x.superset); // its rounds stand above
+        const superset = $(row, '[data-action="superset"]');
+        superset.hidden = w.kind !== 'strength' || Boolean(x.superset);
+        superset.addEventListener('click', () => pair(w, x.id));
         const link = $(row, '[data-field="name"]');
         link.href = `#/exercise/${encodeURIComponent(x.id)}`;
         bindStepper($(row, '[data-region="sets"]'), { value: x.sets, min: 1, max: 10, label: 'sets',
@@ -114,13 +120,33 @@ export async function init(root) {
           : { value: x.reps ?? 10, min: 1, max: 100, label: 'reps', format: (r) => `${r} reps`,
             onChange: (reps) => { x.reps = reps; } });
         if (timed) x.seconds ??= 30; else x.reps ??= 10;
-        $(row, '[data-action="remove"]').addEventListener('click', () => { w.exercises.splice(i, 1); draw(); });
+        $(row, '[data-action="remove"]').addEventListener('click', () => { w.exercises = tidy(w.exercises.filter((o) => o !== x)); draw(); });
+      });
+      joinRows([...items.children], w.exercises, {
+        // the same objects stay: the rows' own steppers write into them
+        onRounds: (block, n) => setRounds(w.exercises, block[0].id, n).forEach((now, k) => { w.exercises[k].sets = now.sets; }),
+        onThird: (block) => pair(w, block[0].id),
+        onSplit: (block) => regroup(w, split(w.exercises, block[0].id), () => 'Single exercises again.'),
       });
     }
     return el;
   };
 
-  const pick = (w) => {
+  // A superset made, made larger or split, and with it how long the workout takes.
+  const regroup = (w, next, said) => {
+    const before = { exercises: w.exercises, minutes: w.minutes };
+    const saved = minutesSaved(w.exercises, next);
+    Object.assign(w, { exercises: next, minutes: Math.max(5, w.minutes - saved) });
+    draw();
+    showToast(said(saved), { action: 'Undo', onAction: () => { Object.assign(w, before); if (root.isConnected) draw(); } });
+  };
+
+  const pair = (w, id) => findPartner({ block: blockOf(w.exercises, id), free: w.exercises.filter((x) => !x.superset && x.id !== id),
+    muscles: (x) => library.find((r) => r.id === x) ?? {},
+    onPick: (x) => regroup(w, join(w.exercises, id, x), madeText),
+    onLibrary: () => pick(w, (x) => regroup(w, join(w.exercises, id, x), madeText)) });
+
+  const pick = (w, onPick = (x) => { w.exercises.push(x); draw(); }) => {
     const { root: sheet, close } = openSheet('tpl-pick-sheet', { tall: true });
     const fits = library.filter((r) => FITS[w.kind].includes(r.category) && !w.exercises.some((x) => x.id === r.id));
     const show = (q) => {
@@ -132,10 +158,9 @@ export async function init(root) {
         ...r, sub: [CATEGORY[r.category], capital(r.primary[0] ?? ''), r.equipment || 'Body weight',
           r.own ? 'yours' : '', r.video ? 'video' : ''].filter(Boolean).join(' · '),
       })), (button, r) => button.querySelector('button').addEventListener('click', () => {
-        w.exercises.push({ id: r.id, name: r.name, logging: r.logging, sets: r.category === 'stretch' ? 2 : 3,
-          ...(r.logging === 'seconds' ? { seconds: 30 } : { reps: 10 }) });
         close();
-        draw();
+        onPick({ id: r.id, name: r.name, logging: r.logging, sets: r.category === 'stretch' ? 2 : 3,
+          ...(r.logging === 'seconds' ? { seconds: 30 } : { reps: 10 }) });
       }));
     };
     const q = $(sheet, '[data-region="pick-q"]');
@@ -150,7 +175,7 @@ export async function init(root) {
         day: w.day, kind: w.kind, title: w.title.trim(), minutes: w.minutes,
         ...(w.kind === 'endurance'
           ? { sport: w.sport || 'other', steps: w.steps }
-          : { exercises: w.exercises.map((x) => ({ id: x.id, sets: x.sets,
+          : { exercises: w.exercises.map((x) => ({ id: x.id, sets: x.sets, superset: x.superset ?? null,
             ...(x.logging === 'seconds' ? { seconds: x.seconds } : { reps: x.reps }) })) }),
       })),
     };

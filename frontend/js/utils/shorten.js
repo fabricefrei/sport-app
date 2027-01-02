@@ -4,7 +4,10 @@
 //   exercise: key, normal, extra; backend services/importance.py). One the coach has not rated goes by a plain rule:
 //   small ones (isolation, core, holds) give way first, the big lifts stay longest. Among equals, from the end.
 // - Endurance: the hard part stays, the easy minutes around it get fewer. Only when that is not enough, intervals go.
+// - A superset (js/utils/supersets.js) gets fewer rounds: its exercises lose their sets together.
 // Every function returns { parts, minutes }: what is left of each exercise (sets, 0 = left out) or step (minutes).
+import { blocksOf } from './supersets.js';
+
 const SMALL = ['isolation', 'core', 'carry'];
 const REST_S = { reps: 110, hold: 30 }; // between two sets, with changing the weight
 const LEAST_EXERCISES = 2;
@@ -23,6 +26,10 @@ const setCost = (x) => (x.seconds || x.hold
 
 function gym(exercises, minutes) {
   const costs = exercises.map(setCost);
+  // in turns: one rest for all of them, and a moment to change over
+  blocksOf(exercises).forEach((block) => block.forEach((i) => {
+    if (block.length > 1) costs[i] -= ((1 - 1 / block.length) * (exercises[i].seconds || exercises[i].hold ? REST_S.hold : REST_S.reps - 20)) / 60;
+  }));
   const scale = minutes / sum(exercises.map((x, i) => setsOf(x) * costs[i])); // the session's own time decides
   return (sets) => sum(sets.map((n, i) => n * costs[i])) * scale;
 }
@@ -32,10 +39,12 @@ export function shortenExercises(exercises, minutes, goal) {
   const sets = exercises.map(setsOf);
   const fits = () => time(sets) <= goal * 1.05;
   const last = exercises.map((_, i) => i).reverse();
+  const blocks = blocksOf(exercises);
+  const mates = (i) => blocks.find((block) => block.includes(i));
   const order = [...last].sort((a, b) => rank(exercises[a]) - rank(exercises[b]) || isSmall(exercises[b]) - isSmall(exercises[a]));
   const ranked = (n) => order.filter((i) => rank(exercises[i]) === n);
   const stay = Math.max(0, 3 - ranked(2).length); // three stay as long as they can: the key ones, then the big lifts
-  const cutTo = (n) => order.forEach((i) => { while (!fits() && sets[i] > n) sets[i] -= 1; });
+  const cutTo = (n) => order.forEach((i) => { while (!fits() && sets[i] > n) { const left = sets[i] - 1; mates(i).forEach((k) => { sets[k] = Math.min(sets[k], left); }); } });
   const leaveOut = (which) => which.forEach((i) => { if (!fits() && sets.filter(Boolean).length > LEAST_EXERCISES) sets[i] = 0; });
   cutTo(3);
   cutTo(2);

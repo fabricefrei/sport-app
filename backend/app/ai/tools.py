@@ -10,6 +10,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from app.services import supersets
+
 from .providers.base import ToolDef
 
 
@@ -147,6 +149,10 @@ def _per_set_fits(self: Any) -> Any:
     return self
 
 
+SUPERSET = ("Strength only: 2 or 3 exercises next to each other with the same number (1, 2, ...) are a superset, done in "
+            "turns with a rest only after each round. Same number of sets in each. Leave it out for the rest.")
+
+
 class PlannedExercise(_Args):
     exercise: str = Field(min_length=1, max_length=96, description="Exercise id from the library, exactly as listed")
     sets: int = Field(ge=1, le=10)
@@ -156,6 +162,7 @@ class PlannedExercise(_Args):
         default=None, ge=0, le=MAX_WEIGHT_KG,
         description="Only for an exercise with logged history; null for bodyweight and for a first time")
     per_set: list[SetTarget] | None = Field(default=None, min_length=1, max_length=10, description=PER_SET)
+    superset: int | None = Field(default=None, ge=1, le=7, description=SUPERSET)
     why: str = Field(min_length=1, max_length=300, description="One short sentence: what it does for this user")
 
     @model_validator(mode="after")
@@ -201,6 +208,15 @@ def _content_check(self: Any) -> Any:
         raise ValueError("an endurance session takes 'steps', not 'exercises'")
     if self.kind == "endurance" and not self.sport:
         raise ValueError("an endurance session needs 'sport'")
+    return _superset_check(self)
+
+
+def _superset_check(self: Any) -> Any:
+    marks = [x.superset for x in self.exercises or []]
+    if any(marks) and getattr(self, "kind", "strength") != "strength":
+        raise ValueError("'superset' is for strength sessions only")
+    if wrong := supersets.problem(marks):
+        raise ValueError(wrong)
     return self
 
 
@@ -322,6 +338,7 @@ class ProgramExercise(_Args):
     reps_per_set: list[int] | None = Field(
         default=None, min_length=1, max_length=10,
         description="Only when the reps differ per set (e.g. [5, 8, 8] for a top set and back-offs): one number per set")
+    superset: int | None = Field(default=None, ge=1, le=7, description=SUPERSET)
     why: str = Field(min_length=1, max_length=200, description="One short sentence: what it does for this user")
 
     @model_validator(mode="after")
@@ -481,7 +498,7 @@ class AdjustTodayArgs(_Args):
     def _one_content(self) -> "AdjustTodayArgs":
         if bool(self.exercises) == bool(self.steps):
             raise ValueError("give either 'exercises' (gym, stretching) or 'steps' (endurance)")
-        return self
+        return _superset_check(self)
 
 
 class SearchExercisesArgs(_Args):
