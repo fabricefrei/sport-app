@@ -74,8 +74,8 @@
   "alternatives": [
    "mountain-climbers",
    "plank",
-   "hanging-knee-raise",
-   "dead-bug"
+   "hollow-hold",
+   "hanging-knee-raise"
   ],
   "family": "Plank"
  },
@@ -668,6 +668,56 @@
   ]
  },
  {
+  "slug": "assisted-dip",
+  "name": "Assisted dip",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "chest"
+  ],
+  "secondary": [
+   "triceps",
+   "shoulders"
+  ],
+  "equipment": "Pull-up assist station",
+  "what": "A dip with a counterweight that helps: the way to your first one without help.",
+  "steps": [
+   "Set the counterweight. More weight means more help.",
+   "Take the handles, kneel or stand on the pad and straighten your arms.",
+   "Lean forward a little and lower yourself until your upper arms are about level with the floor.",
+   "Push yourself back up until your arms are straight."
+  ],
+  "tips": [
+   "When you reach all repetitions, take less help next time."
+  ],
+  "gear": [
+   "Pull-up assist station"
+  ],
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "push_horizontal",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Decline chest press and dip",
+  "alternatives": [
+   "chest-dips",
+   "decline-barbell-bench-press",
+   "push-ups",
+   "incline-push-up"
+  ]
+ },
+ {
   "slug": "assisted-pull-up",
   "name": "Assisted pull-up",
   "kind": "strength",
@@ -713,9 +763,9 @@
   "family": "Pulldown and pull-up",
   "alternatives": [
    "chin-up",
+   "negative-pull-up",
    "narrow-parallel-grip-chin-ups",
-   "pull-ups",
-   "close-grip-front-lat-pulldown"
+   "pull-ups"
   ]
  },
  {
@@ -727,7 +777,7 @@
    "lower back"
   ],
   "secondary": [
-   "abdominals",
+   "glutes",
    "hamstrings"
   ],
   "equipment": "Exercise ball",
@@ -736,10 +786,10 @@
   ],
   "what": "This exercise provides flexibility as it strengthens the muscles of the back and core.",
   "steps": [
-   "Lie prone (on your stomach) on a Stability Ball with your toes firmly planted on the floor for balance.",
-   "With your hands across your chest or at your ears, raise your chest off the ball so you are hyperextending your spine.",
-   "Slowly return your chest to the ball.",
-   "Repeat."
+   "Lie with your belly and hips on the ball, toes on the floor, legs hip width apart.",
+   "Put your hands on your chest or beside your head and let your upper body hang over the ball.",
+   "Lift your chest until your body is a straight line. Do not bend further back.",
+   "Lower yourself slowly."
   ],
   "tips": [],
   "source": "everkinetic",
@@ -751,14 +801,19 @@
   "defaults": {
    "sets": 3,
    "reps": [
-    6,
-    10
+    8,
+    12
    ],
-   "rest": 120
+   "rest": 90
   },
-  "hidden": true,
-  "alternatives": [],
-  "family": ""
+  "hidden": false,
+  "alternatives": [
+   "hyperextensions",
+   "supermans",
+   "machine-back-extension"
+  ],
+  "family": "Back extension",
+  "checked": "hand"
  },
  {
   "slug": "back-flys-exercise-band",
@@ -948,9 +1003,9 @@
   "family": "Row",
   "alternatives": [
    "inverted-row",
-   "bent-over-two-dumbbell-row",
-   "high-row",
-   "bent-over-barbell-row"
+   "inverted-row-knees-bent",
+   "inverted-row-feet-elevated",
+   "bent-over-two-dumbbell-row"
   ]
  },
  {
@@ -1411,8 +1466,8 @@
   "alternatives": [
    "bridging",
    "single-leg-glute-bridge",
-   "dumbbell-dead-lifts",
-   "pull-through"
+   "single-leg-hip-thrust",
+   "dumbbell-dead-lifts"
   ],
   "family": "Hip thrust and bridge"
  },
@@ -2851,6 +2906,50 @@
   "family": ""
  },
  {
+  "slug": "bodyweight-calf-raise",
+  "name": "Bodyweight calf raise",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "equipment": "",
+  "what": "Strengthens the calves with both legs at once, without any equipment.",
+  "steps": [
+   "Stand next to a wall, feet hip width apart, and put your fingertips on it.",
+   "Push up onto the balls of your feet as high as you can.",
+   "Pause for a moment, then lower slowly."
+  ],
+  "tips": [
+   "On the edge of a step the heels can go lower, which makes it harder."
+  ],
+  "gear": [],
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "isolation",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    12,
+    20
+   ],
+   "rest": 75
+  },
+  "hidden": false,
+  "family": "Calf raise",
+  "alternatives": [
+   "calf-raises-with-band",
+   "single-leg-calf-raise",
+   "standing-calf-raises",
+   "calves-press-on-leg-machine"
+  ]
+ },
+ {
   "slug": "bodyweight-squat",
   "name": "Bodyweight squat",
   "kind": "strength",
@@ -3015,9 +3114,9 @@
   "hidden": false,
   "alternatives": [
    "single-leg-glute-bridge",
+   "single-leg-hip-thrust",
    "barbell-hip-thrust",
-   "dumbbell-dead-lifts",
-   "pull-through"
+   "dumbbell-dead-lifts"
   ],
   "family": "Hip thrust and bridge",
   "checked": "hand"
@@ -3066,9 +3165,9 @@
   "family": "Single-leg squat",
   "alternatives": [
    "single-leg-squat",
+   "step-up",
    "dumbbell-step-ups",
-   "one-leg-squat-with-barbell",
-   "split-squat-with-dumbbells"
+   "one-leg-squat-with-barbell"
   ]
  },
  {
@@ -3419,10 +3518,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "bodyweight-calf-raise",
    "single-leg-calf-raise",
    "standing-calf-raises",
-   "calves-press-on-leg-machine",
-   "standing-barbell-calf-raise"
+   "calves-press-on-leg-machine"
   ],
   "family": "Calf raise"
  },
@@ -3536,8 +3635,8 @@
   "alternatives": [
    "standing-calf-raises",
    "standing-barbell-calf-raise",
-   "calf-raises-with-band",
-   "single-leg-calf-raise"
+   "bodyweight-calf-raise",
+   "calf-raises-with-band"
   ],
   "family": "Calf raise"
  },
@@ -3806,10 +3905,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "assisted-dip",
    "decline-barbell-bench-press",
    "push-ups",
-   "incline-push-up",
-   "bench-press-dumbbell"
+   "incline-push-up"
   ],
   "family": "Decline chest press and dip"
  },
@@ -4021,9 +4120,9 @@
   "hidden": false,
   "alternatives": [
    "assisted-pull-up",
+   "negative-pull-up",
    "narrow-parallel-grip-chin-ups",
-   "pull-ups",
-   "close-grip-front-lat-pulldown"
+   "pull-ups"
   ],
   "family": "Pulldown and pull-up"
  },
@@ -4383,7 +4482,52 @@
   "hidden": false,
   "family": "Hip adduction",
   "alternatives": [
+   "copenhagen-plank-knee-on-bench",
    "side-plank"
+  ]
+ },
+ {
+  "slug": "copenhagen-plank-knee-on-bench",
+  "name": "Copenhagen plank, knee on bench",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "adductors"
+  ],
+  "secondary": [
+   "obliques"
+  ],
+  "equipment": "Bench",
+  "what": "The easier Copenhagen plank: the bench holds your knee instead of your foot, so the lever is shorter.",
+  "steps": [
+   "Lie on your side next to the bench, forearm on the floor under your shoulder.",
+   "Bend your upper leg and put the inside of the knee and the shin on the bench.",
+   "Press the knee into the bench and lift your hips until your body is straight. The lower leg hangs free under the bench.",
+   "Hold, breathe calmly, then switch sides."
+  ],
+  "tips": [
+   "If it hurts in the groin, stop."
+  ],
+  "gear": [
+   "Bench"
+  ],
+  "source": "app",
+  "checked": "hand",
+  "category": "hold",
+  "logging": "seconds",
+  "sides": "each",
+  "pattern": "core",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "seconds": 20,
+   "rest": 60
+  },
+  "hidden": false,
+  "family": "Hip adduction",
+  "alternatives": [
+   "copenhagen-plank",
+   "side-plank-on-knees"
   ]
  },
  {
@@ -4775,10 +4919,10 @@
   },
   "hidden": false,
   "alternatives": [
+   "assisted-dip",
    "chest-dips",
    "bench-press-dumbbell",
-   "machine-bench-press",
-   "smith-machine-bench-press"
+   "machine-bench-press"
   ],
   "family": "Decline chest press and dip"
  },
@@ -5635,7 +5779,7 @@
    "one-leg-squat-with-barbell",
    "split-squat-with-dumbbells",
    "single-leg-squat",
-   "bulgarian-split-squat"
+   "step-up"
   ],
   "family": "Single-leg squat"
  },
@@ -6069,6 +6213,104 @@
   "hidden": false,
   "alternatives": [],
   "family": "Carry"
+ },
+ {
+  "slug": "feet-elevated-pike-push-up",
+  "name": "Feet-elevated pike push-up",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps",
+   "chest"
+  ],
+  "equipment": "",
+  "what": "The harder pike push-up: almost a handstand push-up, with your feet raised.",
+  "steps": [
+   "Put your feet on a bench or a chair and your hands on the floor, shoulder width apart.",
+   "Walk your hands towards the bench until your hips are high above your shoulders.",
+   "Bend your elbows and lower the top of your head towards the floor, a little in front of your hands.",
+   "Push yourself back up. Your hips stay high."
+  ],
+  "tips": [
+   "Move up to it only when the pike push-up on the floor is easy for you."
+  ],
+  "gear": [],
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "push_vertical",
+  "level": "advanced",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    6,
+    10
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Shoulder press",
+  "alternatives": [
+   "pike-push-up",
+   "dumbbell-shoulder-press",
+   "machine-shoulder-press",
+   "seated-military-press"
+  ]
+ },
+ {
+  "slug": "feet-elevated-push-up",
+  "name": "Feet-elevated push-up",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "chest"
+  ],
+  "secondary": [
+   "triceps",
+   "shoulders",
+   "serratus",
+   "abdominals"
+  ],
+  "equipment": "",
+  "what": "The harder push-up: with your feet raised you push more of your weight.",
+  "steps": [
+   "Put your hands on the floor a little wider than your shoulders and your feet on a bench, a chair or a step.",
+   "Make your body a straight line from head to heels and tighten your belly.",
+   "Lower your chest until it is just above the floor.",
+   "Push yourself back up without letting your hips sag."
+  ],
+  "tips": [
+   "The higher your feet, the harder it gets. Start with a low step."
+  ],
+  "gear": [],
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "push_horizontal",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    8,
+    12
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Chest press",
+  "alternatives": [
+   "push-ups",
+   "incline-push-up",
+   "bench-press-dumbbell",
+   "machine-bench-press"
+  ]
  },
  {
   "slug": "flat-bench-cable-flys",
@@ -7344,7 +7586,8 @@
   "hidden": false,
   "alternatives": [
    "thigh-adductor",
-   "copenhagen-plank"
+   "copenhagen-plank",
+   "copenhagen-plank-knee-on-bench"
   ],
   "family": "Hip adduction"
  },
@@ -7430,6 +7673,49 @@
   "hidden": true,
   "alternatives": [],
   "family": ""
+ },
+ {
+  "slug": "hollow-hold",
+  "name": "Hollow hold",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [
+   "hip flexors",
+   "obliques"
+  ],
+  "equipment": "",
+  "what": "Strengthens the whole front of the trunk while you hold still.",
+  "steps": [
+   "Lie on your back and press your lower back onto the floor.",
+   "Lift your shoulders and your straight legs a little off the floor, arms stretched out past your head.",
+   "Hold and keep breathing. Your lower back stays on the floor the whole time."
+  ],
+  "tips": [
+   "Too hard? Bend your knees or keep your arms beside your body."
+  ],
+  "gear": [],
+  "source": "app",
+  "checked": "hand",
+  "category": "hold",
+  "logging": "seconds",
+  "sides": "both",
+  "pattern": "core",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "seconds": 20,
+   "rest": 45
+  },
+  "hidden": false,
+  "family": "Plank",
+  "alternatives": [
+   "plank",
+   "mountain-climbers",
+   "ab-roller"
+  ]
  },
  {
   "slug": "hug-a-ball",
@@ -7548,6 +7834,7 @@
   },
   "hidden": false,
   "alternatives": [
+   "back-extension-stability-ball",
    "supermans",
    "machine-back-extension"
   ],
@@ -8045,9 +8332,9 @@
   "family": "Chest press",
   "alternatives": [
    "push-ups",
+   "feet-elevated-push-up",
    "bench-press-dumbbell",
-   "machine-bench-press",
-   "bench-press"
+   "machine-bench-press"
   ]
  },
  {
@@ -8415,11 +8702,113 @@
   "hidden": false,
   "alternatives": [
    "band-row",
-   "bent-over-two-dumbbell-row",
-   "high-row",
-   "bent-over-barbell-row"
+   "inverted-row-knees-bent",
+   "inverted-row-feet-elevated",
+   "bent-over-two-dumbbell-row"
   ],
   "family": "Row"
+ },
+ {
+  "slug": "inverted-row-feet-elevated",
+  "name": "Inverted row, feet elevated",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "middle back",
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "shoulders",
+   "abdominals",
+   "rotator cuff"
+  ],
+  "equipment": "",
+  "what": "The harder inverted row: with your feet raised you pull more of your weight.",
+  "steps": [
+   "Set a bar in a rack or a Smith machine at about hip height and put a bench in front of it.",
+   "Hang under the bar with straight arms, hands a little wider than your shoulders, and put your heels on the bench.",
+   "Make your body a straight line and pull your chest to the bar.",
+   "Lower yourself slowly until your arms are straight. Your hips do not sag."
+  ],
+  "tips": [
+   "Move up to it when the inverted row with your heels on the floor is easy for you."
+  ],
+  "gear": [],
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "pull_horizontal",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    8,
+    12
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Row",
+  "alternatives": [
+   "band-row",
+   "inverted-row",
+   "inverted-row-knees-bent",
+   "bent-over-two-dumbbell-row"
+  ]
+ },
+ {
+  "slug": "inverted-row-knees-bent",
+  "name": "Inverted row, knees bent",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "middle back",
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "shoulders",
+   "abdominals",
+   "rotator cuff"
+  ],
+  "equipment": "",
+  "what": "The easier inverted row: your bent legs carry part of your weight.",
+  "steps": [
+   "Set a bar in a rack or a Smith machine at about hip height and hang under it with straight arms, hands a little wider than your shoulders.",
+   "Bend your knees and put your whole feet on the floor. Your body is a straight line from knees to head.",
+   "Pull your chest to the bar and squeeze your shoulder blades together.",
+   "Lower yourself slowly until your arms are straight."
+  ],
+  "tips": [
+   "The higher the bar, the easier it gets."
+  ],
+  "gear": [],
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "pull_horizontal",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    8,
+    12
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Row",
+  "alternatives": [
+   "band-row",
+   "inverted-row",
+   "inverted-row-feet-elevated",
+   "bent-over-two-dumbbell-row"
+  ]
  },
  {
   "slug": "iron-cross-with-dumbbells",
@@ -9174,9 +9563,9 @@
   "family": "Lunge",
   "alternatives": [
    "lunges",
+   "reverse-lunge",
    "dumbbell-lunges",
-   "barbell-lunges",
-   "rear-lunges-with-dumbbell"
+   "barbell-lunges"
   ]
  },
  {
@@ -9581,9 +9970,9 @@
   "family": "Lunge",
   "alternatives": [
    "lateral-lunge",
+   "reverse-lunge",
    "dumbbell-lunges",
-   "barbell-lunges",
-   "rear-lunges-with-dumbbell"
+   "barbell-lunges"
   ]
  },
  {
@@ -10096,7 +10485,7 @@
    "seated-leg-curl",
    "standing-leg-curls",
    "hamstring-walkout",
-   "natural-glute-ham-raise"
+   "stability-ball-leg-curl"
   ],
   "family": "Leg curl",
   "checked": "hand"
@@ -10661,6 +11050,7 @@
   "hidden": false,
   "family": "Back extension",
   "alternatives": [
+   "back-extension-stability-ball",
    "hyperextensions",
    "supermans"
   ]
@@ -11024,7 +11414,9 @@
   "hidden": false,
   "alternatives": [
    "ab-roller",
-   "plank"
+   "plank",
+   "hollow-hold",
+   "hanging-knee-raise"
   ],
   "family": "Plank",
   "checked": "hand"
@@ -11077,8 +11469,8 @@
   "alternatives": [
    "assisted-pull-up",
    "chin-up",
-   "pull-ups",
-   "close-grip-front-lat-pulldown"
+   "negative-pull-up",
+   "pull-ups"
   ],
   "family": "Pulldown and pull-up"
  },
@@ -11236,14 +11628,16 @@
   ],
   "equipment": "",
   "gear": [],
-  "what": "",
+  "what": "Strengthens the back of the thighs more than almost any other exercise without a machine.",
   "steps": [
-   "Using the leg pad of a lat pulldown machine or a preacher bench, position yourself so that your ankles are under the pads, knees on the seat, and you are facing away from the machine. You should be upright and maintaining good posture.",
-   "This will be your starting position. Lower yourself under control until your knees are almost completely straight.",
-   "Remaining in control, raise yourself back up to the starting position.",
-   "If you are unable to complete a rep, use a band, a partner, or push off of a box to aid in completing a repetition."
+   "Kneel on something soft and have your ankles held: by a partner, a strap or a heavy piece of furniture.",
+   "Make your body a straight line from knees to head.",
+   "Lean forward slowly and brake with the back of your thighs for as long as you can.",
+   "Touch the floor lightly with your hands and pull yourself back up with the back of your thighs."
   ],
-  "tips": [],
+  "tips": [
+   "Too hard? Do only the way down and push yourself back up with your hands."
+  ],
   "source": "free-exercise-db",
   "category": "strength",
   "logging": "reps",
@@ -11253,17 +11647,17 @@
   "defaults": {
    "sets": 3,
    "reps": [
-    6,
-    10
+    3,
+    6
    ],
    "rest": 120
   },
   "hidden": false,
   "alternatives": [
+   "stability-ball-leg-curl",
    "hamstring-walkout",
-   "lying-leg-curl-machine",
-   "seated-leg-curl",
-   "standing-leg-curls"
+   "nordic-curl-lowering-only",
+   "lying-leg-curl-machine"
   ],
   "family": "Leg curl"
  },
@@ -11298,6 +11692,107 @@
   "hidden": false,
   "alternatives": [],
   "family": ""
+ },
+ {
+  "slug": "negative-pull-up",
+  "name": "Negative pull-up",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "middle back",
+   "forearms",
+   "rotator cuff"
+  ],
+  "equipment": "Pull-up bar",
+  "what": "Only the way down of a pull-up: builds the strength for your first whole one.",
+  "steps": [
+   "Put a box or a chair under the bar and take the bar a little wider than your shoulders, palms facing away.",
+   "Step or jump up until your chin is above the bar and take your feet off the box.",
+   "Lower yourself as slowly as you can, about 3 to 5 seconds, until your arms are straight.",
+   "Put your feet back on the box and go up again with your legs."
+  ],
+  "tips": [
+   "Stop the set when you can no longer slow the way down."
+  ],
+  "gear": [
+   "Pull-up bar"
+  ],
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "pull_vertical",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    3,
+    6
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Pulldown and pull-up",
+  "alternatives": [
+   "assisted-pull-up",
+   "chin-up",
+   "narrow-parallel-grip-chin-ups",
+   "pull-ups"
+  ]
+ },
+ {
+  "slug": "nordic-curl-lowering-only",
+  "name": "Nordic curl, lowering only",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "calves",
+   "glutes",
+   "lower back"
+  ],
+  "equipment": "",
+  "what": "Only the way down of the Nordic curl: builds the strength for the whole one.",
+  "steps": [
+   "Kneel on something soft and have your ankles held: by a partner, a strap or a heavy piece of furniture.",
+   "Make your body a straight line from knees to head.",
+   "Lean forward as slowly as you can and brake with the back of your thighs.",
+   "When you can no longer hold it, catch yourself with your hands and push yourself back up with them."
+  ],
+  "tips": [
+   "Start with few repetitions: this one can make you very sore."
+  ],
+  "gear": [],
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "hinge",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    3,
+    6
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Leg curl",
+  "alternatives": [
+   "stability-ball-leg-curl",
+   "hamstring-walkout",
+   "natural-glute-ham-raise",
+   "lying-leg-curl-machine"
+  ]
  },
  {
   "slug": "old-school-reverse-extensions",
@@ -12269,7 +12764,7 @@
    "dumbbell-step-ups",
    "split-squat-with-dumbbells",
    "single-leg-squat",
-   "bulgarian-split-squat"
+   "step-up"
   ],
   "family": "Single-leg squat"
  },
@@ -12894,10 +13389,10 @@
   "hidden": false,
   "family": "Shoulder press",
   "alternatives": [
+   "feet-elevated-pike-push-up",
    "dumbbell-shoulder-press",
    "machine-shoulder-press",
-   "seated-military-press",
-   "arnold-press"
+   "seated-military-press"
   ]
  },
  {
@@ -13020,6 +13515,7 @@
   },
   "hidden": false,
   "alternatives": [
+   "hollow-hold",
    "mountain-climbers",
    "ab-roller"
   ],
@@ -13413,8 +13909,8 @@
   "alternatives": [
    "assisted-pull-up",
    "chin-up",
-   "narrow-parallel-grip-chin-ups",
-   "close-grip-front-lat-pulldown"
+   "negative-pull-up",
+   "narrow-parallel-grip-chin-ups"
   ],
   "family": "Pulldown and pull-up"
  },
@@ -13509,9 +14005,9 @@
   "hidden": false,
   "alternatives": [
    "incline-push-up",
+   "feet-elevated-push-up",
    "bench-press-dumbbell",
-   "machine-bench-press",
-   "bench-press"
+   "machine-bench-press"
   ],
   "family": "Chest press"
  },
@@ -14165,6 +14661,56 @@
   "alternatives": [],
   "checked": "hand",
   "family": ""
+ },
+ {
+  "slug": "reverse-lunge",
+  "name": "Reverse lunge",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "adductors",
+   "calves"
+  ],
+  "equipment": "",
+  "what": "The easier lunge to control: you step back instead of forward, without any equipment.",
+  "steps": [
+   "Stand upright, feet hip width apart.",
+   "Take a big step back and put down the ball of your foot.",
+   "Bend both knees until the back one is just above the floor.",
+   "Push yourself up through the heel of the front foot, back to standing. Switch legs each time."
+  ],
+  "tips": [
+   "Hold on to a wall or a chair if you wobble."
+  ],
+  "gear": [],
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "alternating",
+  "pattern": "lunge",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    8,
+    12
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Lunge",
+  "alternatives": [
+   "lateral-lunge",
+   "lunges",
+   "dumbbell-lunges",
+   "barbell-lunges"
+  ]
  },
  {
   "slug": "reverse-machine-fly",
@@ -15357,7 +15903,7 @@
    "lying-leg-curl-machine",
    "standing-leg-curls",
    "hamstring-walkout",
-   "natural-glute-ham-raise"
+   "stability-ball-leg-curl"
   ],
   "family": "Leg curl",
   "checked": "hand"
@@ -16176,9 +16722,52 @@
   },
   "hidden": false,
   "alternatives": [
-   "side-plank-with-banded-hip-abduction"
+   "side-plank-with-banded-hip-abduction",
+   "side-plank-on-knees"
   ],
   "family": "Side plank"
+ },
+ {
+  "slug": "side-plank-on-knees",
+  "name": "Side plank on knees",
+  "kind": "strength",
+  "type": "isolation",
+  "primary": [
+   "obliques"
+  ],
+  "secondary": [
+   "abdominals",
+   "abductors",
+   "shoulders"
+  ],
+  "equipment": "",
+  "what": "The easier side plank: you rest on your knee instead of your feet.",
+  "steps": [
+   "Lie on your side with your knees bent and your forearm on the floor under your shoulder.",
+   "Lift your hips until your body is a straight line from head to knees.",
+   "Hold, breathe calmly and do not let your hips sink.",
+   "Switch sides."
+  ],
+  "tips": [],
+  "gear": [],
+  "source": "app",
+  "checked": "hand",
+  "category": "hold",
+  "logging": "seconds",
+  "sides": "each",
+  "pattern": "core",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "seconds": 20,
+   "rest": 45
+  },
+  "hidden": false,
+  "family": "Side plank",
+  "alternatives": [
+   "side-plank-with-banded-hip-abduction",
+   "side-plank"
+  ]
  },
  {
   "slug": "side-plank-with-banded-hip-abduction",
@@ -16422,9 +17011,9 @@
   "family": "Calf raise",
   "alternatives": [
    "calf-raises-with-band",
+   "bodyweight-calf-raise",
    "standing-calf-raises",
-   "calves-press-on-leg-machine",
-   "standing-barbell-calf-raise"
+   "calves-press-on-leg-machine"
   ]
  },
  {
@@ -16467,11 +17056,59 @@
   "hidden": false,
   "alternatives": [
    "bridging",
+   "single-leg-hip-thrust",
    "barbell-hip-thrust",
-   "dumbbell-dead-lifts",
-   "pull-through"
+   "dumbbell-dead-lifts"
   ],
   "family": "Hip thrust and bridge"
+ },
+ {
+  "slug": "single-leg-hip-thrust",
+  "name": "Single-leg hip thrust",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "quadriceps"
+  ],
+  "equipment": "",
+  "what": "Strengthens one buttock at a time over a longer way than the bridge on the floor.",
+  "steps": [
+   "Sit on the floor with your shoulder blades against the long side of a bench or a sofa that cannot slide.",
+   "Put one foot on the floor so that the shin is upright at the top, and lift the other leg.",
+   "Push through the heel until your hips are level with your shoulders and your knee.",
+   "Lower your hips slowly. Do all repetitions, then switch legs."
+  ],
+  "tips": [
+   "Keep your chin towards your chest and your hips level."
+  ],
+  "gear": [],
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "each",
+  "pattern": "hinge",
+  "level": "intermediate",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    8,
+    12
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Hip thrust and bridge",
+  "alternatives": [
+   "bridging",
+   "single-leg-glute-bridge",
+   "barbell-hip-thrust",
+   "dumbbell-dead-lifts"
+  ]
  },
  {
   "slug": "single-leg-romanian-deadlift-to-overhead-press",
@@ -17386,7 +18023,7 @@
    "one-leg-squat-with-barbell",
    "dumbbell-step-ups",
    "single-leg-squat",
-   "bulgarian-split-squat"
+   "step-up"
   ],
   "family": "Single-leg squat"
  },
@@ -17671,6 +18308,56 @@
   "family": "Crunch"
  },
  {
+  "slug": "stability-ball-leg-curl",
+  "name": "Stability ball leg curl",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes",
+   "calves"
+  ],
+  "equipment": "Exercise ball",
+  "what": "Strengthens the back of the thighs at home, without a machine.",
+  "steps": [
+   "Lie on your back, put your heels and calves on the ball and your arms on the floor beside you.",
+   "Lift your hips until your body is a straight line from shoulders to heels.",
+   "Bend your knees and roll the ball towards your buttocks with your heels.",
+   "Roll it slowly back out. Your hips stay up."
+  ],
+  "tips": [
+   "Too easy? Do it with one leg and hold the other one in the air."
+  ],
+  "gear": [
+   "Exercise ball"
+  ],
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "both",
+  "pattern": "hinge",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    8,
+    12
+   ],
+   "rest": 90
+  },
+  "hidden": false,
+  "family": "Leg curl",
+  "alternatives": [
+   "hamstring-walkout",
+   "natural-glute-ham-raise",
+   "nordic-curl-lowering-only",
+   "lying-leg-curl-machine"
+  ]
+ },
+ {
   "slug": "standing-barbell-calf-raise",
   "name": "Standing barbell calf raise",
   "kind": "strength",
@@ -17709,8 +18396,8 @@
   "alternatives": [
    "standing-calf-raises",
    "calves-press-on-leg-machine",
-   "calf-raises-with-band",
-   "single-leg-calf-raise"
+   "bodyweight-calf-raise",
+   "calf-raises-with-band"
   ],
   "family": "Calf raise"
  },
@@ -17891,8 +18578,8 @@
   "alternatives": [
    "calves-press-on-leg-machine",
    "standing-barbell-calf-raise",
-   "calf-raises-with-band",
-   "single-leg-calf-raise"
+   "bodyweight-calf-raise",
+   "calf-raises-with-band"
   ],
   "family": "Calf raise"
  },
@@ -18285,7 +18972,7 @@
    "lying-leg-curl-machine",
    "seated-leg-curl",
    "hamstring-walkout",
-   "natural-glute-ham-raise"
+   "stability-ball-leg-curl"
   ],
   "family": "Leg curl"
  },
@@ -18814,6 +19501,56 @@
   "hidden": true,
   "alternatives": [],
   "family": ""
+ },
+ {
+  "slug": "step-up",
+  "name": "Step-up",
+  "kind": "strength",
+  "type": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "adductors",
+   "hamstrings",
+   "calves"
+  ],
+  "equipment": "",
+  "what": "Strengthens the thigh and the buttock of one leg at a time, like climbing stairs.",
+  "steps": [
+   "Stand in front of a bench, a stable chair or a step and put one whole foot on it.",
+   "Lean forward a little and push yourself up with the upper leg until it is straight.",
+   "Step down slowly with the same leg still on top.",
+   "Do all repetitions, then switch legs."
+  ],
+  "tips": [
+   "Do not push off with the lower foot. The higher the step, the harder it gets."
+  ],
+  "gear": [],
+  "source": "app",
+  "checked": "hand",
+  "category": "strength",
+  "logging": "reps",
+  "sides": "each",
+  "pattern": "lunge",
+  "level": "beginner",
+  "defaults": {
+   "sets": 3,
+   "reps": [
+    8,
+    12
+   ],
+   "rest": 120
+  },
+  "hidden": false,
+  "family": "Single-leg squat",
+  "alternatives": [
+   "single-leg-squat",
+   "bulgarian-split-squat",
+   "dumbbell-step-ups",
+   "one-leg-squat-with-barbell"
+  ]
  },
  {
   "slug": "step-up-single-leg-balance-with-biceps-curl-using-dumbbells",
@@ -19355,6 +20092,7 @@
   },
   "hidden": false,
   "alternatives": [
+   "back-extension-stability-ball",
    "hyperextensions",
    "machine-back-extension"
   ],
@@ -19621,7 +20359,8 @@
   "hidden": false,
   "alternatives": [
    "hip-adduction",
-   "copenhagen-plank"
+   "copenhagen-plank",
+   "copenhagen-plank-knee-on-bench"
   ],
   "family": "Hip adduction"
  },

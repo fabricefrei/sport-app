@@ -28,7 +28,8 @@ BODYWEIGHT_SHARE = {
     "bench-dips": 0.5, "inverted-row": 0.5,
     "push-ups": 0.65, "close-triceps-pushup": 0.65, "bosu-ball-push-up": 0.65, "one-armed-biased-push-up": 0.65,
     "push-ups-with-feet-on-exercise-ball": 0.7,
-    "incline-push-up": 0.5, "pike-push-up": 0.65,
+    "incline-push-up": 0.5, "pike-push-up": 0.65, "feet-elevated-push-up": 0.7, "feet-elevated-pike-push-up": 0.7,
+    "inverted-row-knees-bent": 0.4, "inverted-row-feet-elevated": 0.6,
 }
 
 
