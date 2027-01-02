@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { state } from '../state.js';
 import { replaceWith } from '../router.js';
-import { startActive, saveStretches, clearActive, elapsed, getActive, resumeActive } from '../active-session.js';
+import { startActive, saveStretches, clearActive, elapsed, getActive, resumeActive, screenOf } from '../active-session.js';
 import { offerEdit } from '../components/edit-done.js';
 import { handSheet, refresh, rows } from '../components/hand-sheet.js';
 import { change, changesWaiting, dropSets, isOffline, waiting } from '../outbox.js';
@@ -33,6 +33,12 @@ async function correctionDone() {
 window.addEventListener('hashchange', () => { if (correcting && !/^#\/(session|exercise)\//.test(location.hash)) correctionDone(); });
 
 export async function init(root, params) {
+  const other = getActive();
+  if (other?.run) { // only one thing runs at a time, and its clock would be lost
+    showToast(`“${other.title}” is running. Finish or stop it first.`);
+    replaceWith(screenOf(other));
+    return;
+  }
   if (params[0] === 'new') { await beginEmpty(root); return; }
   const session = await api.getSession(params[0]).catch((error) => {
     // A new plan took its place: nothing to resume any more.

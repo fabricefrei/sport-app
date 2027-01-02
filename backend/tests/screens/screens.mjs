@@ -173,6 +173,18 @@ export const groups = [
     then('Finish early', (app) => app.tap(row('Finish early')), { '#view .focus__title': 1 }),
   ] },
 
+  { name: 'endurance workout on the phone', steps: [
+    step('Max heart rate before the first start', 'workout/ride-long', { '.sheet #max-hr': 1, '.sheet [data-action="later"]': 1 }, { do: (app) => app.tap('#view [data-action="start"]') }),
+    then('Estimated from the age', async (app) => { await app.tap('.sheet [data-action="swap"]'); await app.type('#max-hr-age', '40'); }, { '.sheet [data-region="guess"]:has-text("180")': 1 }),
+    then('Start', (app) => app.tap('.sheet [data-action="save"]'), { '#view .run__step': 5, '#view .run__number:has-text(":")': 1, '#view .run__aim:has-text("bpm")': 1, '#view [data-action="toggle"]': 1 }),
+    then('Pause', (app) => app.tap('#view [data-action="toggle"]'), { '#view .run__what:has-text("Paused")': 1 }),
+    then('Menu', (app) => app.tap('#view [data-action="menu"]'), { '.sheet .switch-row': 1, '.sheet .hand-row': 2 }),
+    step('Resume from another tab', 'plan', { '#view .run__number': 1 }, { do: (app) => app.tap('.mini-session') }),
+    then('To the end', async (app) => { for (let n = 0; n < 5; n += 1) await app.tap('#view [data-action="skip"]'); }, { '#view .run__tick': 1, '#view [data-action="save"]': 1 }),
+    then('Save it', (app) => app.tap('#view [data-action="save"]'), { '#view [data-action="undo-done"]': 1, '#view .big3 > *': 1 }),
+    step('Max heart rate in the settings', 'settings/look', { '.sheet #max-hr-age': 1 }, { do: (app) => app.tap('#view [data-action="max-hr"]') }),
+  ] },
+
   { name: 'workout before its start', steps: [
     step('Open an exercise', 'preview/gym-full', { '#view .preview__set': 3, '#view [data-action="swap"]': 1 }, { do: (app) => app.tap('#view .exercise-card summary .exercise-card__name') }),
     then('Swap it', (app) => app.tap('#view [data-action="swap"]'), SWAPS),

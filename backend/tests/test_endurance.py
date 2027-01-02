@@ -247,3 +247,49 @@ def test_the_coach_can_change_the_next_session_of_that_sport(client, user, garmi
     assert nxt.content["notes"][0] == "Coach: All four were easy."
     assert run.content["steps"] == [{"label": "Run", "minutes": 30, "zone": 2}]  # another sport stays
     assert "next_session_of_this_sport" in sent
+
+
+# ---- the clock on the phone (frontend/js/interval-clock.js) -----------------------------------------
+def timed(*starts, seconds=240):
+    return [{"at": (T0 + dt.timedelta(seconds=s)).isoformat(), "s": seconds} for s in starts]
+
+
+def test_the_phone_says_where_the_intervals_were():
+    m = interval_ride(laps=False) | {"phone_intervals": timed(840, 1260, 1680, 2100)}
+    out = endurance.analyse(m, PLAN_4X4, sport="ride", ftp=255)
+    assert out["source"] == "phone" and [r["start_min"] for r in out["intervals"]] == [14.0, 21.0, 28.0, 35.0]
+    # Kilometres the watch counted by itself say nothing, the lap button says more than the phone.
+    auto = m | {"laps": [{"at_s": a, "duration_s": 250, "manual": False} for a in (0, 250, 500, 750)]}
+    assert endurance.analyse(auto, PLAN_4X4, sport="ride", ftp=255)["source"] == "phone"
+    button = interval_ride() | {"phone_intervals": timed(0, 300, 600, 900)}
+    assert endurance.analyse(button, PLAN_4X4, sport="ride", ftp=255)["source"] == "laps"
+
+
+def test_the_phones_times_know_the_pauses_of_the_watch():
+    records = [{"timestamp": T0 + dt.timedelta(seconds=s), "heart_rate": 140} for s in range(1800) if not 600 <= s < 900]
+    m = summarize(FitFile(records=records, laps=[]), hr_zones=FLOORS)
+    assert m["pauses"] == [{"at_s": 600, "s": 300}]
+    laps = endurance.phone_laps(m | {"phone_intervals": timed(300, 1000) + timed(500, seconds=300)})
+    assert laps == [{"at_s": 300, "duration_s": 240}, {"at_s": 700, "duration_s": 240}, {"at_s": 500, "duration_s": 100}]
+    assert endurance.phone_laps({"phone_intervals": timed(300)}) == []  # an older recording
+
+
+def test_the_phones_times_go_over_to_the_recording(client, user):  # noqa: F811
+    from app.db import SessionLocal
+    from app.models import Activity, PlannedSession, User
+    from app.services import training
+    when = {"at": START + dt.timedelta(minutes=10), "s": 240}
+    with SessionLocal() as db:
+        me = db.get(User, user)
+        s = PlannedSession(user_id=me.id, slug="ride-x", date=clock.local(START).date(), kind="endurance", title="Intervals", sport="ride",
+                           minutes=40, content={"steps": [{"kind": "work", "label": "Interval 1", "minutes": 4, "zone": 5}]})
+        db.add(s)
+        db.commit()
+        training.workout_done(db, me, "ride-x", 40, None, 150, None, day=s.date, intervals=[when])
+        garmin_sync.import_activity(db, me, FakeGarmin(), item(), hr_zones=FLOORS, ftp=None)
+        db.commit()
+        [act] = db.scalars(select(Activity).where(Activity.user_id == me.id))
+        assert act.source == "garmin" and act.metrics["phone_intervals"] == [{"at": when["at"].isoformat(), "s": 240}]
+        act.metrics = {k: v for k, v in act.metrics.items() if k != "phone_intervals"}
+        training.workout_done(db, me, "ride-x", 40, None, None, None, intervals=[when])  # the watch was faster
+        assert len(act.metrics["phone_intervals"]) == 1

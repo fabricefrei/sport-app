@@ -3,7 +3,7 @@
 // and the pictures of the movements in the style chosen for Training. The phone keeps all of it, so the widgets are right without a connection too.
 // In a browser, or in an APK from before the widgets, nothing here runs.
 import { api } from './api.js';
-import { getActive } from './active-session.js';
+import { getActive, screenOf } from './active-session.js';
 import { state } from './state.js';
 import { mix } from './components/sport-art/drawing.js';
 import { scene } from './components/sport-art/words.js';
@@ -116,12 +116,12 @@ function handOver({ gaveUp = false } = {}) {
 function running(movements, file) {
   const active = getActive();
   if (!active || !plan.days.length) return null;
-  const href = `#/session/${active.id}`;
-  const day = plan.days.find((d) => d.quick.href === href);
+  const href = screenOf(active);
+  const day = plan.days.find((d) => d.quick.href?.split('/').at(-1) === active.id);
   const since = new Date(active.startedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   return {
     state: 'live', kind: day?.kind ?? 'strength', tag: 'In progress', title: active.title, meta: `Since ${since}`, short: `Since ${since}`, href,
-    button: { label: 'Resume session', href },
+    button: { label: active.run ? 'Resume workout' : 'Resume session', href },
     quick: { label: 'Resume', sub: active.title, href, starts: true },
     picture: movements[day?.picture] ?? file(scene({ kind: 'strength', title: active.title })),
     until: active.startedAt + RUNS_AT_MOST_MS,

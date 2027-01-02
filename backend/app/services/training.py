@@ -416,15 +416,21 @@ def _record_e1rm(db: Session, user: User, logs: list[SetLog], day: dt.date, body
 
 
 def workout_done(db: Session, user: User, slug: str, minutes: int | None, distance_km: float | None,
-                 avg_hr: int | None, feel: str | None, done_seconds_ago: int = 0, day: dt.date | None = None) -> None:
+                 avg_hr: int | None, feel: str | None, done_seconds_ago: int = 0, day: dt.date | None = None,
+                 intervals: list[dict[str, Any]] | None = None) -> None:
     """An endurance or stretching session done without a recording: marked done by hand, with what the user
     knows about it. `done_seconds_ago`: ticked off without a connection, and it gets through only now.
-    `day`: the day it was done on when the user said one (activities.log)."""
+    `day`: the day it was done on when the user said one (activities.log). `intervals`: the hard parts as the phone's
+    clock ran them ({at, s}); they stay with the recording of the workout for its analysis (endurance.phone_laps)."""
     s = find_session(db, user, slug)
     if s.kind == "strength":
         raise Conflict("A gym session is finished from its own screen, with the sets you logged.")
-    if _recorded(db, user, s):
-        return  # the watch was faster than the phone: its recording says more
+    timed = [{"at": i["at"].astimezone(dt.UTC).isoformat(), "s": i["s"]} for i in intervals or []]
+    if recording := _recording_of(db, user, s):  # the watch was faster than the phone: its recording says more
+        if timed:
+            recording.metrics = {**(recording.metrics or {}), "phone_intervals": timed}
+            db.commit()
+        return
     seconds = (minutes or s.minutes) * 60
     now = clock.now() - dt.timedelta(seconds=done_seconds_ago)
     today = clock.local(now).date()
@@ -436,15 +442,21 @@ def workout_done(db: Session, user: User, slug: str, minutes: int | None, distan
         metrics["avg_hr"] = avg_hr
     if feel:
         metrics["feel"] = feel
+    if timed:
+        metrics["phone_intervals"] = timed
     _record_activity(db, user, s, start, seconds, metrics, distance_km)
     if s.status != "done":
         done_on(db, s, day)
     db.commit()
 
 
+def _recording_of(db: Session, user: User, s: PlannedSession) -> Activity | None:
+    return db.scalar(select(Activity).where(Activity.user_id == user.id, Activity.matched_session_id == s.id,
+                                            Activity.source != "manual").limit(1))
+
+
 def _recorded(db: Session, user: User, s: PlannedSession) -> bool:
-    return db.scalar(select(Activity.id).where(Activity.user_id == user.id, Activity.matched_session_id == s.id,
-                                               Activity.source != "manual").limit(1)) is not None
+    return _recording_of(db, user, s) is not None
 
 
 def workout_undo(db: Session, user: User, slug: str) -> None:

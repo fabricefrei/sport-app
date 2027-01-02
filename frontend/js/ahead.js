@@ -18,7 +18,8 @@ const NEEDS = {
   preview: session,
   session: ([id]) => id !== 'new' && Promise.all([session([id]), api.getGyms()]),
   done: ([id]) => Promise.all([session([id]), api.getSessionResult(id), api.getMe(), share()]),
-  workout: ([id]) => Promise.all([api.getWorkout(id), share()]),
+  workout: ([id]) => Promise.all([api.getWorkout(id), share(), api.getHeartRate()]),
+  run: () => api.getHeartRate(),
   exercise: ([id]) => Promise.all([api.getExerciseMedia(id), api.getExercise(id)]),
   exercises: ([what]) => (what && what !== 'muscle' ? null : Promise.all([api.searchExercises({ limit: 600 }), api.getExerciseRequests()])),
   sports: () => api.getSports(),
@@ -29,7 +30,7 @@ const NEEDS = {
   'sample-plan': ([id]) => api.getSamplePlan(id),
   activities: () => Promise.all([api.getActivityWeeks(), api.getIntegrations()]),
   gyms: () => api.getGyms(),
-  settings: () => Promise.all([api.getIntegrations(), api.getAiProviders(), api.getAiSettings(), api.getAvailability(), api.getMe()]),
+  settings: () => Promise.all([api.getIntegrations(), api.getAiProviders(), api.getAiSettings(), api.getAvailability(), api.getMe(), api.getHeartRate()]),
   setup: () => Promise.all([api.getProfile(), api.getAvailability(), api.getGyms()]),
   progress: ([section]) => (section ? progress() : null),
 };

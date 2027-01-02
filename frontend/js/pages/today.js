@@ -4,7 +4,7 @@
 // the owner, 2026-12-29: the next session there looked like one still to do today): what is open, else the user's own
 // activity, else what was done, else a rest day. Without fixed days (state.anyDay) the week as a list takes its place.
 import { api } from '../api.js';
-import { getActive, elapsed } from '../active-session.js';
+import { getActive, elapsed, screenOf } from '../active-session.js';
 import { setAnyDay, setCoachContext, state } from '../state.js';
 import { showToast } from '../components/toast.js';
 import { openAddToWeek } from '../components/add-to-week.js';
@@ -257,7 +257,7 @@ function showOpenWeek(root, week, lastWeek, active) {
 
 function showResume(link, active) {
   link.hidden = false;
-  link.href = `#/session/${active.id}`;
+  link.href = screenOf(active);
   const tick = () => { link.textContent = `Resume session · ${elapsed(active)}`; };
   tick();
   const h = setInterval(() => { if (!document.body.contains(link)) clearInterval(h); else tick(); }, 1000);

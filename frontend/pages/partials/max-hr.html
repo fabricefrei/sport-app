@@ -1,0 +1,29 @@
+<!-- The max heart rate, or the age it is estimated from (js/components/max-hr.js) -->
+<template id="tpl-max-hr">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="max-hr-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <div>
+        <h2 id="max-hr-title">Max heart rate</h2>
+        <p class="card__meta">Says at which pulse each zone begins.</p>
+      </div>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <form class="stack" novalidate>
+      <div class="field" data-region="max">
+        <label class="field__label" for="max-hr">Beats per minute</label>
+        <input class="input" id="max-hr" type="text" inputmode="numeric" maxlength="4" autocomplete="off">
+      </div>
+      <div class="field" data-region="age" hidden>
+        <label class="field__label" for="max-hr-age">Your age</label>
+        <input class="input" id="max-hr-age" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
+        <p class="card__meta" data-region="guess" aria-live="polite"></p>
+      </div>
+      <button class="btn btn--block" type="button" data-action="swap"></button>
+      <button class="btn btn--primary btn--block" type="submit" data-action="save">Save</button>
+      <button class="btn btn--ghost btn--block" type="button" data-action="later" hidden>Not now</button>
+    </form>
+  </div>
+</template>

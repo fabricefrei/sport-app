@@ -9,7 +9,7 @@ import { api } from '../api.js';
 import { showToast } from '../components/toast.js';
 import { waitForPlan } from '../components/plan-job.js';
 import { cardWaits } from '../components/coach-card.js';
-import { getActive, elapsed } from '../active-session.js';
+import { getActive, elapsed, screenOf } from '../active-session.js';
 import { buzz } from '../components/press.js';
 import { $, $$, clone, fill, renderList } from '../utils/dom.js';
 import { coachContextOf } from '../state.js';
@@ -439,7 +439,7 @@ function showResume(root) {
   const pill = $(root, '[data-region="resume"]');
   if (!active) return;
   pill.hidden = false;
-  pill.href = `#/session/${active.id}`;
+  pill.href = screenOf(active);
   pill.setAttribute('aria-label', `Resume ${active.title}`);
   const out = $(pill, '[data-field="resumeTime"]');
   const show = () => { out.textContent = elapsed(active); };

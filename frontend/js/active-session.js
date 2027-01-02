@@ -25,6 +25,17 @@ export function saveStretches(id, { ticked, place }) {
   localStorage.setItem(KEY, JSON.stringify({ ...current, ticked, place }));
 }
 
+// An endurance workout on the phone's own clock: where it stands (js/endurance-run.js).
+export function saveRun(run) {
+  const current = getActive();
+  if (!current) return;
+  localStorage.setItem(KEY, JSON.stringify({ ...current, run }));
+  say();
+}
+
+// The screen it runs on.
+export const screenOf = (active) => `#/${active.run ? 'run' : 'session'}/${active.id}`;
+
 // Undo after Stop: the same running session again, with its start time and ticked stretches.
 export function resumeActive(active) {
   localStorage.setItem(KEY, JSON.stringify(active));

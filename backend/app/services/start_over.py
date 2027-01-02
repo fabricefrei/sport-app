@@ -20,4 +20,5 @@ def clear_user_data(db: Session, user: User) -> None:
     for row in db.scalars(select(Integration).where(Integration.user_id == user.id)):
         row.data = {k: v for k, v in (row.data or {}).items() if k != "synced_until"}
     user.sports = []
+    user.max_hr, user.max_hr_by_age = None, False
     db.commit()

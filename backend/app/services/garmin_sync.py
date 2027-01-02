@@ -22,7 +22,7 @@ from app.integrations import fit as fitlib
 from app.integrations import garmin_api
 from app.integrations.workout_metrics import summarize
 from app.models import Activity, Integration, Metric, PlannedSession, SetLog, User
-from app.services import any_day, clock, sports
+from app.services import any_day, clock, heart_rate, sports
 
 log = logging.getLogger(__name__)
 
@@ -202,6 +202,11 @@ def hr_zone_floors(zones_json: Any) -> list[int] | None:
 
 
 def saved_hr_zones(user: User) -> list[int] | None:
+    """The zone floors recordings are measured against: Garmin's, else from the max heart rate the user knows."""
+    return garmin_hr_zones(user) or heart_rate.known(user)
+
+
+def garmin_hr_zones(user: User) -> list[int] | None:
     """The heart-rate zone floors from the last Garmin import, if any."""
     try:
         floors = json.loads((user_dir(user.id) / "hr-zones.json").read_text())
@@ -318,6 +323,8 @@ def claim_session(db: Session, user: User, kind: str, start: dt.datetime, sport:
     from app.services import health_export, training  # late: they import this module
 
     def replace(old: Activity, planned_sport: str) -> None:
+        if metrics is not None and old.metrics.get("phone_intervals"):
+            metrics["phone_intervals"] = old.metrics["phone_intervals"]
         if metrics is not None and "stands_for" not in metrics:
             metrics.update(health_export.stand_in(db, user, old, planned_sport))
         db.delete(old)

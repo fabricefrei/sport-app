@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, false, func, text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, false, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -21,6 +21,10 @@ class User(Timestamps, Base):
     coach_note: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     # "fixed": every workout has its weekday; "any": the week is a list, done in any order (services/any_day.py)
     training_days: Mapped[str] = mapped_column(String(8), default="fixed", server_default="fixed")
+    # The highest heart rate, typed in or estimated from the age; the zones come from it while Garmin gives none
+    # (services/heart_rate.py)
+    max_hr: Mapped[int | None] = mapped_column(Integer)
+    max_hr_by_age: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     # Sports the user added to the list of data/seed/sports.json (services/sports.py): [{key, name, kind, icon, effort, hidden}]
     sports: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default=text("'[]'::jsonb"))
 

@@ -72,12 +72,25 @@ class PlanIn(BaseModel):
     note: str = Field(default="", max_length=500)  # anything the coach should know for this plan
 
 
+class PhoneIntervalIn(BaseModel):
+    """A hard part as the clock on the phone ran it."""
+    at: dt.datetime
+    seconds: int = Field(ge=1, le=7200)
+
+
 class WorkoutDoneIn(BaseModel):
     minutes: int | None = Field(default=None, ge=1, le=1440)
     distanceKm: float | None = Field(default=None, ge=0, le=1000)
     avgHr: int | None = Field(default=None, ge=30, le=250)
     feel: Feel | None = None
     doneSecondsAgo: int = Field(default=0, ge=0, le=LATEST_SECONDS)  # ticked off without a connection, as on the finish
+    intervals: list[PhoneIntervalIn] = Field(default_factory=list, max_length=60)
+
+
+class HeartRateIn(BaseModel):
+    """The max heart rate, or the age it is estimated from (used once, never stored); neither takes it out."""
+    max: int | None = Field(default=None, ge=120, le=230)
+    age: int | None = Field(default=None, ge=10, le=100)
 
 
 class AvailabilityIn(BaseModel):
