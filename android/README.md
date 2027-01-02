@@ -22,6 +22,13 @@ What the shell adds over the browser:
   with a start button) and **Quick start** (start today's session, open the coach). See below.
 - The app stays upright when the phone is turned, and the screen stays on while a session runs
   (`SportShell.setStayAwake`, called by `frontend/js/stay-awake.js`).
+- A running endurance workout goes on while the phone is locked or another app is in front (`RunService.java`): tones, buzzes
+  and the phone's own voice. If the app was open when the phone was locked, the workout itself stands over the lock screen, in
+  black and without a way into the rest of the app (`RunCover.java`); otherwise a notification shows the time left, which
+  interval it is and the heart rate (`RunNotice.java`). For the voice the phone needs a text-to-speech engine with English.
+- A Bluetooth heart rate strap, or a watch that sends its heart rate (`HeartStrap.java`): chosen once in a running workout
+  under "⋯" › Heart rate strap, then it connects by itself. The app asks for "nearby devices", on Android 11 and older for the
+  location, because Android asks that there for every Bluetooth search; it is never read.
 - Links to other sites open in the browser; the back button goes back inside the app.
 - When the server cannot be reached (Tailscale off, NAS down) it says so, with Try again and a way to change
   the address.

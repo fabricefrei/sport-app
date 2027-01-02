@@ -21,7 +21,7 @@ const SAYS = {
 
 export async function openStrap() {
   await loadPartial('strap');
-  const shell = window.SportShell;
+  const shell = window.SportShell; // without the app (the screen check) the window only shows what it was told
   const draw = () => {
     const { state, name, bpm, found } = now;
     const mine = $(root, '[data-region="mine"]');
@@ -34,13 +34,13 @@ export async function openStrap() {
     list.hidden = !rest.length;
     list.replaceChildren(...rest.map((x) => {
       const row = fill(clone('tpl-strap-row'), { name: x.name });
-      row.addEventListener('click', () => shell.strapUse(x.id));
+      row.addEventListener('click', () => shell?.strapUse(x.id));
       return row;
     }));
   };
-  const { root } = openSheet('tpl-strap', { onClose: () => { window.removeEventListener('sport:strap', draw); shell.strapSearch(false); } });
+  const { root } = openSheet('tpl-strap', { onClose: () => { window.removeEventListener('sport:strap', draw); shell?.strapSearch(false); } });
   window.addEventListener('sport:strap', draw);
-  $(root, '[data-action="forget"]').addEventListener('click', () => shell.strapForget());
+  $(root, '[data-action="forget"]').addEventListener('click', () => shell?.strapForget());
   draw();
-  shell.strapSearch(true);
+  shell?.strapSearch(true);
 }
