@@ -81,6 +81,7 @@ def test_a_swap_says_how_the_new_exercise_is_logged(demo):
         db.add(Exercise(slug="air-squat", name="Air squat", kind="strength", equipment="Bodyweight", logging="reps",
                         primary_muscles=["quadriceps"], secondary_muscles=[], muscles=["Quadriceps"]))
         db.add(Exercise(slug="wall-sit", name="Wall sit", kind="strength", equipment="Bodyweight", logging="seconds",
+                        sides="each", defaults={"sets": 3, "seconds": 30, "rest": 50},
                         primary_muscles=["quadriceps"], secondary_muscles=[], muscles=["Quadriceps"]))
         db.commit()
     for planned, name in (("squat", "Air squat"), ("rdl", "Wall sit"), ("row", "Something at the park")):
@@ -88,6 +89,7 @@ def test_a_swap_says_how_the_new_exercise_is_logged(demo):
     got = r.json()["swapped"]
     assert (got["squat"]["id"], got["squat"]["load"], got["squat"]["seconds"]) == ("air-squat", "none", None)
     assert got["rdl"]["load"] == "none" and got["rdl"]["seconds"] >= 5
+    assert (got["rdl"]["sides"], got["rdl"]["rest"]) == ("each", 50)  # for the timer of a hold
     assert (got["row"]["id"], got["row"]["load"]) == (None, "free")
 
     demo.post("/api/sessions/gym-full/sets", json=set_body("squat", 1, 0, 12))
@@ -96,6 +98,19 @@ def test_a_swap_says_how_the_new_exercise_is_logged(demo):
     assert [(x["exercise"], x["done"]) for x in log["sets"]] == [("squat", "air-squat"), ("rdl", "wall-sit")]
     done = demo.post("/api/sessions/gym-full/finish", json={"durationSeconds": 600}).json()
     assert {h["title"] for h in done["highlights"]} == {"Air squat × 12", "Wall sit 40 s"}
+
+
+def test_a_planned_hold_says_its_sides_and_rest_for_the_timer(demo):
+    from app.db import SessionLocal
+    from app.models import Exercise
+    with SessionLocal() as db:
+        db.add(Exercise(slug="wall-sit", name="Wall sit", kind="strength", equipment="Bodyweight", logging="seconds",
+                        sides="both", defaults={"sets": 3, "seconds": 30, "rest": 50},
+                        primary_muscles=["quadriceps"], secondary_muscles=[], muscles=["Quadriceps"]))
+        db.commit()
+    r = demo.put("/api/sessions/gym-full/plan", json={"exercises": [{"id": "wall-sit", "sets": 2, "seconds": 40}]})
+    x = r.json()["exercises"][0]
+    assert (x["hold"], x["seconds"], x["sides"], x["rest"]) == ("2 × 40 s", 40, "both", 50)
 
 
 def test_finish_creates_result_from_logged_sets(demo):

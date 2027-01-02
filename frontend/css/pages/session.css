@@ -100,6 +100,27 @@
 .set.is-current.is-done .set__check { background: var(--accent-weak); color: var(--accent-strong); }
 .set.is-current .set__check .icon { width: 28px; height: 28px; stroke-width: 2.4; }
 
+/* A hold: Play next to its seconds, the tick beside it for who counts without the timer */
+.set__play { display: grid; place-items: center; width: 60px; height: 60px; flex: none; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); cursor: pointer; transition: scale 0.45s cubic-bezier(0.34, 1.45, 0.5, 1); }
+.set__play[hidden] { display: none; }
+.set__play:active { scale: 0.88; transition-duration: 0.08s; }
+.set__play .icon { width: 28px; height: 28px; stroke-width: 2.2; }
+.set.is-current.has-play .set__check { width: 44px; height: 44px; background: var(--surface-2); color: var(--muted); }
+.set.is-current.has-play .set__check .icon { width: 22px; height: 22px; stroke-width: 1.8; }
+/* Its timer (components/hold-timer.js) stands where the set was; the ring is the one of stretching, in the colour of strength. */
+.set.is-timed { display: block; margin: 0; }
+.set.is-timed > :not(.hold) { display: none; }
+.hold { --size: 208px; display: flex; flex-direction: column; align-items: center; gap: var(--s-3); padding: var(--s-2) 0 var(--s-3); scroll-margin: 90px 0 20px; }
+.hold .stretch__ring-now { stroke: var(--muted); }
+.hold:is([data-phase="hold"], [data-phase="past"]) .stretch__ring-now { stroke: var(--strength); }
+.hold:is([data-phase="ready"], [data-phase="rest"]) .stretch__number { color: var(--muted); }
+.hold[data-phase="past"] .stretch__number { color: var(--strength); }
+.hold .stretch__side { font-size: 1.25rem; }
+.hold__controls { display: flex; justify-content: center; gap: var(--s-2); width: 100%; }
+.hold__controls .btn { min-height: 50px; }
+.hold__controls .btn--icon { width: 50px; }
+.hold__go { flex: 1; max-width: 200px; }
+
 /* The other exercises */
 .session__others { padding: var(--s-1) 0; }
 .session__others ul { list-style: none; }

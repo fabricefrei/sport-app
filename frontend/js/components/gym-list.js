@@ -9,6 +9,7 @@ import { api } from '../api.js';
 import { saveSet, withWaiting } from '../outbox.js';
 import { entryFor, pickExercise } from './exercise-picker.js';
 import { closePad, openPad } from './number-pad.js';
+import { holdSwitches, holdTimer } from './hold-timer.js';
 import { startRest, stopRest } from './rest-timer.js';
 import { openSwap } from './swap-sheet.js';
 import { muscleThumb } from './muscle-zoom.js';
@@ -28,6 +29,8 @@ const MOVE_ON_MS = 650; // the last tick stays in view for a moment before the n
 
 const isAdded = (ex) => ex.load === 'added' || (!ex.load && ex.bodyweight);
 const isTimed = (ex) => Boolean(ex.hold && ex.seconds);
+// The rest after a hold is its own (the library's), with time to get into position again even where that says none.
+const restOf = (ex) => Math.max(10, ex.rest ?? 45);
 const hasWeight = (ex) => !ex.hold && ex.load !== 'none';
 // A lift with kg cannot be logged without them; on top of the body, or for something typed by name, they are optional.
 const needsWeight = (ex) => hasWeight(ex) && !isAdded(ex) && ex.load !== 'free';
@@ -41,6 +44,8 @@ const loadText = (ex) => (weight) => {
   return weight != null ? formatWeight(weight) : ex.load === 'free' ? '' : 'find your weight';
 };
 
+const targetOf = (ex) => (ex.hold ? `${ex.hold}${ex.sides === 'each' && !/per side/.test(ex.hold) ? ' each side' : ''}` : setsText(ex, loadText(ex)));
+
 function setLine(ex, set) {
   const amount = `${set.reps ?? '–'}${isTimed(ex) ? ' s' : ''}`;
   if (!hasWeight(ex) && !set.weight) return isTimed(ex) ? amount : `${amount} reps`;
@@ -49,14 +54,14 @@ function setLine(ex, set) {
   return `${set.weight != null ? formatWeight(set.weight) : '– kg'} × ${amount}`;
 }
 
-// The exercise as it is really done: after a swap with the name, kg or seconds of the other one (`by` comes from the
+// The exercise as it is really done: after a swap with the name, kg or seconds, sides and rest of the other one (`by` comes from the
 // server's log), never with the weights planned for the first.
 export function swappedTo(ex, by) {
   if (!by) return ex;
-  const { hold, seconds, per_set: _, why, last, first, targets, ...rest } = ex;
+  const { hold, seconds, sides, rest: _r, per_set: _, why, last, first, targets, ...rest } = ex;
   const sets = ex.sets ?? targets?.length ?? 1;
   const done = { ...rest, name: by.name, sets, why, load: by.load, bodyweight: false, weight: by.weight };
-  if (by.seconds) return { ...done, seconds: by.seconds, hold: `${sets} × ${by.seconds} s` };
+  if (by.seconds) return { ...done, seconds: by.seconds, sides: by.sides, rest: by.rest, hold: `${sets} × ${by.seconds} s` };
   const reps = hold ? 10 : ex.reps;
   return { ...done, reps, targets: Array.from({ length: sets }, (_x, i) => ({ reps: (!hold && targets?.[i]?.reps) || reps, weight: by.weight })) };
 }
@@ -181,8 +186,28 @@ export async function renderGymList(view) {
     });
   };
 
+  // The timer of a hold stands where its set is. Once a set was held it is ticked like any other, with the seconds held.
+  const timer = holdTimer({
+    onDone: (id, i, seconds) => {
+      const ex = doing(exercise(id));
+      rowsOf(id)[i].reps = seconds;
+      tick(ex, i, { timed: true });
+    },
+    onOver: (text) => { draw(); if (text) showToast(text); },
+    onAway: (ms) => startRest(root, session.id, ms),
+  });
+  const planOf = (ex, i) => ({ id: ex.id, set: i, seconds: rowsOf(ex.id)[i].reps || ex.seconds, sides: ex.sides === 'each' ? 2 : 1, rest: restOf(ex) });
+  const startHold = (ex, i) => {
+    closePad();
+    stopRest();
+    timer.start(planOf(ex, i));
+    draw();
+    timer.el.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+  };
+
   const open = (id, { move = false, set = nextSet(id) } = {}) => {
     closePad();
+    timer.stop();
     const turn = turnTo(id);
     if (!turn) more = false;
     openId = id;
@@ -202,8 +227,9 @@ export async function renderGymList(view) {
     $(card.el, '[data-region="turn"]').animate([{ opacity: 0, transform: `translateX(${turn * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: EASE });
   };
 
-  const tick = async (ex, i) => {
+  const tick = async (ex, i, { timed = false } = {}) => {
     closePad();
+    timer.stop();
     const s = rowsOf(ex.id)[i];
     if (!s.done && !s.weight && needsWeight(ex)) {
       // No weight yet: ask for it instead of writing down 0 kg; its tick ticks the set too.
@@ -226,7 +252,9 @@ export async function renderGymList(view) {
       // in the middle of a round the partner comes without a rest
       const goesOn = next?.set === i && ids.indexOf(next.id) > ids.indexOf(ex.id);
       if (allDone || !s.done || goesOn) stopRest();
-      else startRest(root, session.id);
+      else if (ids.length > 1) startRest(root, session.id); // after a round, the same rest as for any superset
+      else if (timed && at !== null && timer.goOn(planOf(ex, at))) stopRest(); // the rest is in the ring
+      else startRest(root, session.id, isTimed(ex) ? restOf(ex) * 1000 : undefined);
     }
     if (next && next.id !== ex.id) open(next.id, { set: next.set });
     else draw({ popped: s.done ? i : null });
@@ -282,13 +310,20 @@ export async function renderGymList(view) {
     const last = parseLast(ex.last);
     renderList($(card, '[data-region="sets"]'), 'tpl-set', rowsOf(ex.id), (row, s, i) => {
       const large = i === at;
+      const timed = large && timer.isAt(ex.id, i);
       row.classList.toggle('is-current', large);
       row.classList.toggle('is-done', s.done);
-      fill(row, { num: String(i + 1), text: setLine(ex, s), lastSet: !s.done && last[i] ? `last ${last[i]}` : '' });
+      fill(row, { num: String(i + 1), text: setLine(ex, s), lastSet: !s.done && last[i] ? `last ${last[i]}` : s.done && isTimed(ex) && s.reps !== ex.seconds ? `planned ${ex.seconds} s` : '' });
       const line = $(row, '.set__line');
       line.hidden = large;
       line.setAttribute('aria-label', `Set ${i + 1}: ${setLine(ex, s)}${s.done ? ', done' : ''}`);
-      line.addEventListener('click', () => { closePad(); at = i; draw(); });
+      line.addEventListener('click', () => {
+        if (timer.run && timer.run.phase !== 'rest') return; // an arm on the screen must not end a hold
+        closePad();
+        timer.stop();
+        at = i;
+        draw();
+      });
       $(row, '.set__fields').hidden = !large;
       const button = $(row, '.set__check');
       button.hidden = !large && !s.done;
@@ -297,6 +332,11 @@ export async function renderGymList(view) {
       button.classList.toggle('is-popped', i === popped);
       button.addEventListener('click', () => tick(ex, i));
       if (!large) return;
+      if (timed) { row.classList.add('is-timed'); row.append(timer.el); return; }
+      const play = $(row, '.set__play');
+      play.hidden = !isTimed(ex) || s.done || Boolean(fixing);
+      row.classList.toggle('has-play', !play.hidden);
+      play.addEventListener('click', () => startHold(ex, i));
       const weight = $(row, '[data-field-of="weight"]');
       const reps = $(row, '[data-field-of="reps"]');
       weight.hidden = !hasWeight(ex);
@@ -315,7 +355,7 @@ export async function renderGymList(view) {
     const ex = doing(planned);
     const el = clone('tpl-gym-open');
     const index = session.exercises.findIndex((x) => x.id === ex.id);
-    fill(el, { name: ex.name, target: ex.hold ?? setsText(ex, loadText(ex)), why: ex.why ?? '',
+    fill(el, { name: ex.name, target: targetOf(ex), why: ex.why ?? '',
       swappedLabel: swaps[ex.id] ? `Instead of ${planned.name}` : '' });
     $(el, '[data-field="swappedLabel"]').hidden = !swaps[ex.id];
     const block = blockFor(ex.id);
@@ -337,6 +377,9 @@ export async function renderGymList(view) {
     });
     showMore();
     $(el, '[data-field="why"]').hidden = !ex.why;
+    const switches = $(el, '[data-region="hold-switches"]');
+    switches.hidden = !isTimed(ex) || Boolean(fixing);
+    if (!switches.hidden) switches.replaceChildren(...holdSwitches({ alone: block.length < 2 }));
     $(el, '[data-action="swap"]').addEventListener('click', () => openSwap({ exercise: planned, session, enqueue, fixing,
       onSwapped: () => { sets.delete(ex.id); return view.redraw(ex.id); } })); // the weights planned for the first one do not count
 
@@ -437,6 +480,7 @@ export async function renderGymList(view) {
   const regroup = async (next, said) => {
     const before = session.exercises;
     const apply = async (list) => {
+      timer.stop();
       session.exercises = list;
       // sets that are not done yet follow the plan again
       list.forEach((x) => { const rows = rowsOf(x.id); if (!rows.some((s) => s.done) && rows.length !== (x.targets?.length || x.sets || 1)) sets.delete(x.id); });
@@ -475,7 +519,7 @@ export async function renderGymList(view) {
     if (!others.length) return null;
     const box = clone('tpl-gym-others');
     renderList($(box, '[data-region="rows"]'), 'tpl-gym-row', others.map(doing).map((ex) => ({
-      name: ex.name, target: ex.superset ? roundText(ex) : ex.hold ?? setsText(ex, loadText(ex)),
+      name: ex.name, target: ex.superset ? roundText(ex) : targetOf(ex),
     })), (row, item, i) => {
       const ex = others[i];
       const done = rowsOf(ex.id).filter((s) => s.done).length;
@@ -518,6 +562,8 @@ export async function renderGymList(view) {
       openId = nextTurn(first)?.id ?? first;
     } else openId = wanted;
     at = fixing ? at : nextSet(openId);
+    if (timer.run && timer.isAt(openId, timer.run.set) && rowsOf(openId)[timer.run.set]?.done === false) at = timer.run.set;
+    else timer.stop();
     draw({ fresh: true });
   };
   await view.redraw();

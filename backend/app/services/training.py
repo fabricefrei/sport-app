@@ -71,6 +71,7 @@ def _swapped_view(db: Session, user: User, s: PlannedSession) -> dict[str, Any]:
         seconds = planning.hold_seconds(e, None, None) if e else None
         load = "free" if e is None else planning.load_kind(e, {"seconds": seconds})
         out[planned] = {"id": e.slug if e else None, "name": v["name"], "load": load, "seconds": seconds,
+                        **({"sides": e.sides, "rest": planning.hold_rest(e)} if seconds else {}),
                         "weight": (lifts.get(v["slug"]) or {}).get("top") or None}
     return out
 
