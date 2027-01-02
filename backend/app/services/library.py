@@ -57,11 +57,11 @@ def load_library(db: Session, path: Path | None = None) -> int:
         e.family = r.get("family", "")
         if e.muscles_checked != "coach" or r.get("checked"):
             set_muscles(e, r["primary"], r["secondary"], r.get("checked", ""))
+        if not e.how or e.how == e.instructions:  # empty or from an older file: nobody wrote it by hand
+            e.how = r["steps"]
         e.instructions = r["steps"]
         if not e.what:
             e.what = r["what"]
-        if not e.how:
-            e.how = r["steps"]
         if not e.mistakes and r.get("tips"):
             e.mistakes = []  # tips are hints, not mistakes; kept in the file only
     load_videos(have, path.with_name(VIDEOS_FILE.name))

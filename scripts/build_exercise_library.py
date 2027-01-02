@@ -355,6 +355,7 @@ def apply_details(rows: list[dict]) -> int:
             r["equipment"] = fix["equipment"]
             r["gear"] = [fix["equipment"], *[g for g in r["gear"] if g != fix["equipment"]]] if fix["equipment"] else r["gear"]
         r["name"] = fixes["names"].get(r["slug"], r["name"])
+        r |= {k: fix[k] for k in ("what", "steps", "tips") if k in fix}  # the source described another exercise
         r["category"] = fix.get("category") or _category(r)
         r["logging"] = fix.get("logging") or _logging(r, r["category"])
         r["sides"] = fix.get("sides") or _sides(r, r["category"])
