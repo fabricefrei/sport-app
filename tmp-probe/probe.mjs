@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 const PKG = 'io.github.fabricefrei.sportapp'; const SEED = 'io.github.fabricefrei.seed'; const HC = 'com.google.android.apps.healthdata';
 const adb = (...a) => { try { return execFileSync('adb', a, { encoding: 'utf8', timeout: 90000, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { return `error ${e.stdout ?? ''}${e.stderr ?? ''}`; } };
 const sh = (c) => adb('shell', c); const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const log = console.log;
+const direct = process.argv[2] === 'direct'; // the image's WebView is too old for the web app: the phone's part alone
 const api = Number(sh('getprop ro.build.version.sdk'));
 let ws; let id = 0; const open = new Map();
 const send = (method, params = {}) => new Promise((r) => { id += 1; const n = id; open.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); setTimeout(() => r({ timeout: true }), 20000); });
@@ -46,6 +47,8 @@ await js("setTimeout(()=>{location.hash='#/workout/ride-long';setTimeout(()=>loc
 sh('logcat -c');
 await click('[data-action=start]'); await wait(5000); shot('1-permission'); log('asks', JSON.stringify(texts()).slice(0, 300));
 if (api >= 33) log('allow', await tapText(/^allow$/i));
+if (direct) { const c = await import(`${process.env.GITHUB_WORKSPACE}/frontend/js/interval-clock.js`); const run = { ...c.begin(steps, Date.now()), rev: 1 };
+  await js(`SportShell.runSet(${JSON.stringify(JSON.stringify({ id: 'ride-long', title: 'Long ride', run, sound: true, voice: true, large: false, floors: [94, 112, 131, 150, 168] }))}); return 1`); }
 await js("SportShell.fakeStrap(true); return 1"); await wait(6000);
 log('run', await run(), 'service', service()); shot('2-page'); said('sounds at the start');
 log('sdk packages', sh('getprop ro.build.version.release').trim());
@@ -71,10 +74,11 @@ await tapText(/pause/i) && shot('10-after-pause'); log('log', JSON.stringify(sai
 await js("SportShell.fakeStrap(false); return 1"); await tapText(/go on/i); await wait(9000); shot('11-without-strap');
 sh('dumpsys notification --noredact > /sdcard/n.txt'); log('flags', sh('grep -E "pkg=io.github.fabricefrei" -A12 /sdcard/n.txt | grep -E "flags|template|promot" | head -8').trim().replace(/\s+/g, ' '));
 // unlock, back to the app, to the end
-sh('input keyevent 82'); await wait(1500); sh('input swipe 300 1500 300 300 200'); await wait(1500); sh('input text 1234'); sh('input keyevent 66'); await wait(3000); shot('12-shade-before'); sh('cmd statusbar expand-notifications'); await wait(3000); shot('13-shade'); sh('cmd statusbar collapse'); await wait(1000);
+sh('input keyevent 82'); await wait(1500); sh('input swipe 300 1500 300 300 200'); await wait(1500); sh('input text 1234'); sh('input keyevent 66'); await wait(3000); shot('12-shade-before'); sh('cmd statusbar expand-notifications'); await wait(3000); shot('13-shade'); log('tap pause', await tapText(/^pause$/i)); shot('13b-shade-paused'); said('paused in the shade'); log('tap go on', await tapText(/^go on$/i)); said('went on in the shade'); sh('cmd statusbar collapse'); await wait(1000);
 await start(); log('page has', await run()); shot('14-page');
 for (let k = 0; k < 4; k += 1) { const r = await run(); if (/"over":\d/.test(r)) break; await click('[data-action=skip]'); await wait(1500); }
 await wait(3000); said('the end'); log('page has', await run(), 'service', service() || 'gone'); shot('15-over'); log('pulse', await js("return SportShell.runPulse('ride-long')"));
+if (direct) { await js('SportShell.runClear(); return 1'); await wait(2000); }
 await click('[data-action=save]'); await wait(5000); shot('16-saved'); log('after save', await run(), 'native', await js("return SportShell.runPulse('ride-long')"), 'notices', sh('dumpsys notification | grep -c "pkg=io.github.fabricefrei.sportapp"').trim());
 log('server', await js("const w=await (await fetch('/api/workouts/ride-long')).json(); return JSON.stringify([w.status,w.actual?.stats])"));
 // Stop takes the notification away; the process killed on the way goes on

@@ -58,6 +58,8 @@ final class RunSounds {
     private Object focus; // while the music is quieter
     private long holdUntil;
     private Runnable words; // what is about to be said
+    private String late; // what was to be said before the voice was ready, as at the very start
+    private long lateAt;
 
     RunSounds(Context context) {
         this.context = context;
@@ -67,6 +69,9 @@ final class RunSounds {
             int known = voice.setLanguage(Locale.US);
             speaks = known != TextToSpeech.LANG_MISSING_DATA && known != TextToSpeech.LANG_NOT_SUPPORTED;
             voice.setAudioAttributes(SPOKEN);
+            String first = late;
+            late = null;
+            if (first != null && SystemClock.uptimeMillis() - lateAt < 5000) handler.post(() -> speak(first));
             voice.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override
                 public void onStart(String id) { }
@@ -108,19 +113,29 @@ final class RunSounds {
     void say(String text, long afterMs, boolean wanted) {
         if (words != null) handler.removeCallbacks(words);
         words = null;
+        late = null;
         if (!wanted) return;
         words = () -> {
             words = null;
-            if (!speaks) return;
-            hold(8000); // until it is said, see onDone
-            voice.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), "run");
+            speak(text);
         };
         handler.postDelayed(words, afterMs);
+    }
+
+    private void speak(String text) {
+        if (!speaks) {
+            late = text;
+            lateAt = SystemClock.uptimeMillis();
+            return;
+        }
+        hold(8000); // until it is said, see onDone
+        voice.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), "run");
     }
 
     void hush() {
         if (words != null) handler.removeCallbacks(words);
         words = null;
+        late = null;
         if (speaks) voice.stop();
     }
 

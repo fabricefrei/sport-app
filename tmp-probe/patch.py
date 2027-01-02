@@ -14,4 +14,5 @@ edit('HeartStrap.java', '    private void hear(int heard) {', """    private boo
 
     private void hear(int heard) {""")
 edit('RunSounds.java', '    void signal(String name, boolean sound) {', '    void signal(String name, boolean sound) {\n        android.util.Log.i("SPORTRUN", name);')
-edit('RunSounds.java', '        words = () -> {\n            words = null;', '        words = () -> {\n            words = null;\n            android.util.Log.i("SPORTRUN", "says " + speaks + ": " + text);')
+
+edit('RunSounds.java', '    private void speak(String text) {', '    private void speak(String text) {\n        android.util.Log.i("SPORTRUN", "says " + speaks + ": " + text);')
