@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The running workout in its notification, three tiles side by side (RunNotice.java), before Android 17. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <LinearLayout style="@style/RunTile">
+        <TextView
+            android:id="@+id/run_what"
+            style="@style/RunLabel" />
+        <Chronometer
+            android:id="@+id/run_clock"
+            style="@style/RunValue" />
+        <TextView
+            android:id="@+id/run_stands"
+            style="@style/RunValue" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/RunTile">
+        <TextView
+            android:id="@+id/run_part"
+            style="@style/RunLabel" />
+        <TextView
+            android:id="@+id/run_count"
+            style="@style/RunValue" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/RunTile">
+        <TextView
+            android:id="@+id/run_third"
+            style="@style/RunLabel" />
+        <TextView
+            android:id="@+id/run_value"
+            style="@style/RunValue" />
+    </LinearLayout>
+</LinearLayout>

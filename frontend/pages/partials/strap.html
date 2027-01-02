@@ -1,0 +1,24 @@
+<!-- The heart rate strap: which one (js/components/strap.js) -->
+<template id="tpl-strap">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="strap-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__header">
+      <h2 id="strap-title">Heart rate strap</h2>
+      <button class="btn btn--icon" type="button" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="stack">
+      <div class="hand-rows" data-region="mine" hidden>
+        <div class="hand-row"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><strong data-field="name"></strong><small data-field="bpm" aria-live="polite"></small></div>
+        <button class="hand-row" type="button" data-action="forget"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><strong>Forget this strap</strong></button>
+      </div>
+      <div class="hand-rows" data-region="found" hidden></div>
+      <p class="card__meta" data-region="says" role="status"></p>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-strap-row">
+  <button class="hand-row" type="button"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><strong data-field="name"></strong><small>use this</small></button>
+</template>

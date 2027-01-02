@@ -179,6 +179,9 @@ export const groups = [
     then('Start', (app) => app.tap('.sheet [data-action="save"]'), { '#view .run__step': 5, '#view .run__number:has-text(":")': 1, '#view .run__aim:has-text("bpm")': 1, '#view [data-action="toggle"]': 1 }),
     then('Pause', (app) => app.tap('#view [data-action="toggle"]'), { '#view .run__what:has-text("Paused")': 1 }),
     then('Menu', (app) => app.tap('#view [data-action="menu"]'), { '.sheet .switch-row': 1, '.sheet .hand-row': 2 }),
+    // What the Android app sends from a strap, without the app
+    then('Heart rate of a strap', async (app) => { await app.tap('.sheet [data-close]'); await app.page.evaluate(() => window.sportStrap({ state: 'on', name: 'Strap', bpm: 121, found: [{ id: 'b', name: 'Watch' }] })); }, { '#view .run__scale i': 5, '#view .run__beats strong:has-text("121")': 1 }),
+    then('Window with the straps', async (app) => { await app.tap('#view [data-action="menu"]'); await app.tap('.sheet [data-action="strap"]'); }, { '.sheet [data-region="mine"] .hand-row': 2, '.sheet [data-region="found"] .hand-row': 1 }),
     step('Resume from another tab', 'plan', { '#view .run__number': 1 }, { do: (app) => app.tap('.mini-session') }),
     then('To the end', async (app) => { for (let n = 0; n < 5; n += 1) await app.tap('#view [data-action="skip"]'); }, { '#view .run__tick': 1, '#view [data-action="save"]': 1 }),
     then('Save it', (app) => app.tap('#view [data-action="save"]'), { '#view [data-action="undo-done"]': 1, '#view .big3 > *': 1 }),

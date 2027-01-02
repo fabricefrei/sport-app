@@ -1,6 +1,7 @@
 What is new in the Android app itself, newest first: one line per change, starting with "- ". An update shows the lines
 the installed app does not have yet (Updater.java), so add a line with every change under android/ and never edit old ones.
 
+- Running workouts on a locked phone: a run or ride goes on with its tones, buzzes and a voice, and the lock screen shows the time left. A Bluetooth heart rate strap shows your pulse and its zone.
 - Backups are simpler: the copy of your data now lies in the app itself and needs no password. It goes when you remove the app, and you can export it as a file, also when the server is gone.
 - Backups: a copy of all your training data, locked with your password, comes to this phone by itself (Downloads, Sport App). Choose the password in Settings, Backup.
 - The widgets show only as much text as they have room for, in whole words.

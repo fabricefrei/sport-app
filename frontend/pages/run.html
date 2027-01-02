@@ -26,6 +26,22 @@
       <span class="run__aim" data-field="aim"></span>
       <svg class="icon run__tick" aria-hidden="true"><use href="#i-check"/></svg>
     </button>
+    <div class="run__pulse" data-region="pulse" hidden>
+      <p class="run__beats"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><strong data-field="bpm"></strong></p>
+      <p class="run__strap" data-field="strap"></p>
+      <div class="run__scale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></div>
+    </div>
+    <div class="run__large" data-region="large" hidden>
+      <div class="run__gauge">
+        <svg viewBox="0 0 100 100" aria-hidden="true" data-region="arcs"><circle class="run__needle" r="4.6"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+        <strong data-field="bpm"></strong>
+        <span data-field="largeAim"></span>
+      </div>
+      <button class="run__line" type="button" data-action="line" aria-label="Pause or go on">
+        <span data-field="what"></span><strong data-region="lineTime"></strong><span class="run__track"><i></i></span>
+      </button>
+    </div>
     <p class="run__next"><span data-field="nextLabel"></span> <strong data-field="next"></strong></p>
     <div class="run__controls">
       <button class="btn btn--icon" type="button" data-action="back" aria-label="Back">
@@ -54,6 +70,9 @@
     </div>
     <div class="run__switches" data-region="switches"></div>
     <div class="hand-rows">
+      <button class="hand-row" type="button" data-action="strap" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><strong>Heart rate strap</strong><small data-field="strap"></small>
+      </button>
       <button class="hand-row" type="button" data-action="finish">
         <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><strong>Finish early</strong><small>counts as done</small>
       </button>
