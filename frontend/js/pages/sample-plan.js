@@ -5,6 +5,7 @@ import { navigate } from '../router.js';
 import { busy } from '../components/busy.js';
 import { openSheet } from '../components/sheet.js';
 import { bindStepper } from '../components/stepper.js';
+import { joinRows, loadSupersets } from '../components/superset.js';
 import { showToast } from '../components/toast.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
 import { openFolds } from '../utils/wide.js';
@@ -38,7 +39,7 @@ function textLine(line) {
 }
 
 export async function init(root, [planId]) {
-  const plan = await api.getSamplePlan(planId);
+  const [plan] = await Promise.all([api.getSamplePlan(planId), loadSupersets()]);
   fill(root, { name: plan.name, who: plan.who });
   renderList($(root, '[data-region="facts"]'), 'tpl-splan-fact', plan.facts);
   let variant = plan.variants[0];
@@ -46,9 +47,11 @@ export async function init(root, [planId]) {
   const showDays = (stage) => {
     const days = $(root, '[data-region="days"]');
     renderList(days, 'tpl-splan-day', stage.days, (el, day) => {
-      renderList($(el, '[data-region="items"]'), 'tpl-splan-item', day.items, (li, item) => {
+      const items = $(el, '[data-region="items"]');
+      renderList(items, 'tpl-splan-item', day.items, (li, item) => {
         if (item.exercise) $(li, 'a').href = `#/exercise/${item.exercise}`;
       });
+      joinRows([...items.children], day.items);
     });
     openFolds(days);
   };

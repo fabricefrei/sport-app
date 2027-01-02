@@ -22,7 +22,7 @@ from app.ai.tools import tool_defs
 from app.config import get_settings
 from app.models import Activity, AiCall, Checkin, CoachMessage, Exercise, PlannedSession, SessionResult, User
 from app.services import activities as activities_svc
-from app.services import any_day, body_weight, clock, fmt
+from app.services import any_day, body_weight, clock, fmt, supersets
 from app.services import coach as coach_svc
 from app.services import profile as profile_svc
 from app.services.ai_settings import effective_settings
@@ -244,8 +244,8 @@ def submit_checkin(db: Session, user: User, option: str, note: str | None) -> di
                          else weight} for st in pe.per_set])
                 else:
                     entry.pop("per_set", None)
-            entries.append(entry)
-        outcome.update(args=args, content=entries, minutes=args.minutes)
+            entries.append({**entry, "superset": pe.superset})
+        outcome.update(args=args, content=supersets.tidy(entries, s.kind), minutes=args.minutes)
         return {"saved": True}
 
     names = _names(db, list(base))
@@ -258,7 +258,8 @@ def submit_checkin(db: Session, user: User, option: str, note: str | None) -> di
         today["exercises"] = [
             {"exercise": x["id"], "name": names.get(x["id"], x["id"]), "sets": x.get("sets"),
              **({"hold_seconds": x["seconds"]} if x.get("seconds") else {"reps": x.get("reps")}),
-             **({"weight_kg": x["weight"]} if x.get("weight") is not None else {}), **planning.per_set_out(x)}
+             **({"weight_kg": x["weight"]} if x.get("weight") is not None else {}), **planning.per_set_out(x),
+             **supersets.mark(x)}
             for x in original["exercises"]]
     request = json.dumps({"checkin": option, "note": note or "", "today": today}, ensure_ascii=False)
     _run(db, user, "checkin", request, {"adjust_today": adjust}, system=planner.load_prompt("checkin"),
@@ -740,7 +741,7 @@ def _next_weights(db: Session, user: User, slug: str) -> None:
         if mine and x["id"] not in swaps:
             done[x["id"]] = {"exercise": x["id"], "name": names.get(x["id"], x["id"]),
                              "planned": {"sets": x.get("sets"), "reps": x.get("reps"), "weight_kg": x.get("weight"),
-                                         **planning.per_set_out(x)},
+                                         **planning.per_set_out(x), **supersets.mark(x)},
                              "logged": [{"weight_kg": g.weight, "reps": g.reps} for g in sorted(mine, key=lambda g: g.set_number)],
                              **({"body_weight_share": body_weight.share(x["id"])} if body_weight.share(x["id"]) else {})}
     if not done:

@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.planner import ToolRejected
 from app.models import Exercise, OwnActivity, PlannedSession, PlanWeek, Profile, Program, User
-from app.services import any_day, clock, fmt, planning, programs, short_week, training
+from app.services import any_day, clock, fmt, planning, programs, short_week, supersets, training
 from app.services import profile as profile_svc
 from app.services.plan import NotFound, _detail, find_session
 from app.services.training import Conflict
@@ -182,7 +182,7 @@ def _merged(db: Session, user: User, p: Program, w: dict[str, Any], s: PlannedSe
         new = swapped({"id": only, "sets": was["sets"], "reps": was.get("reps")}) if was else None
         if new is None or any(i["exercise"] == new["exercise"] for i in w["exercises"]):
             raise Conflict("Your program cannot take this swap over, so it stays in this session.")
-        return [new if i is was else i for i in w["exercises"]]
+        return [new | supersets.mark(was) if i is was else i for i in w["exercises"]]
     out = []
     for x in s.content.get("exercises", []):
         have = {o["exercise"] for o in out}
@@ -194,7 +194,10 @@ def _merged(db: Session, user: User, p: Program, w: dict[str, Any], s: PlannedSe
             out.append(items[x["id"]] if same else _program_item(x | {"id": items[x["id"]]["exercise"]}, items[x["id"]]["why"]))
         elif x["id"] not in planned:
             out.append(_program_item(x, x.get("why", "")[:200]))
-    return out
+    # which ones are done in turns is the session's, also where nothing else changed
+    marks = {((s.content.get("swaps") or {}).get(x["id"]) or {}).get("slug") or items.get(x["id"], {}).get("exercise") or x["id"]:
+             x.get("superset") for x in s.content.get("exercises", [])}
+    return supersets.tidy([x | {"superset": marks.get(x["exercise"])} for x in out], s.kind)
 
 
 def can_repeat(db: Session, user: User, s: PlannedSession) -> bool:
@@ -220,6 +223,8 @@ def every_week(db: Session, user: User, slug: str, only: str | None = None) -> d
                "minutes": max(5, s.minutes)}
     else:
         new = {"exercises": _merged(db, user, p, w, s, only)}
+        if [supersets.mark(x) for x in new["exercises"]] != [supersets.mark(x) for x in w["exercises"]]:
+            new["minutes"] = max(5, s.minutes)  # exercises done in turns take less time
     if new.get("exercises") == []:
         raise Conflict("Nothing would be left of this workout.")
     was = planning.planned_on(s)

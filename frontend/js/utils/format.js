@@ -34,6 +34,17 @@ export function targetText(x) {
   return setsText(x, (w) => (w != null ? `${added ? '+' : ''}${formatWeight(w)}` : added ? 'bodyweight' : 'find your weight'));
 }
 
+// The same inside a superset, where the number of rounds stands above: "22.5 kg × 10", "30 s", "10 reps".
+export function roundText(x) {
+  if (x.hold) return x.seconds ? `${x.seconds} s` : x.reps ? `${x.reps} reps` : x.hold;
+  const sets = x.targets?.length ? x.targets : [{ reps: x.reps, weight: x.weight }];
+  if (sets.some((s) => s.reps !== sets[0].reps || (s.weight ?? null) !== (sets[0].weight ?? null))) return targetText(x);
+  const { reps, weight } = sets[0];
+  const added = x.load === 'added' || (!x.load && x.bodyweight);
+  if (weight) return `${added ? '+' : ''}${formatWeight(weight)} × ${reps}`;
+  return `${reps} reps${x.load === 'none' || x.load === 'free' ? '' : added ? ' · bodyweight' : ' · find your weight'}`;
+}
+
 export function escapeHtml(text) {
   return String(text)
     .replaceAll('&', '&amp;')
