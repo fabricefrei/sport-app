@@ -62,7 +62,7 @@ sh('input keyevent 26'); await wait(3000); shot('4-cover-hard');
 const h = Number(sh('dumpsys window displays | grep -oE "app=[0-9]+x[0-9]+" | head -1').match(/x(\d+)/)?.[1] ?? size[1]);
 const barBottom = Number(sh('dumpsys window | grep -oE "navigationBars.*frame=\\[[0-9,]+\\]\\[[0-9,]+\\]" | head -1').match(/\[(\d+),(\d+)\]\[/)?.[2] ?? size[1]);
 log('bottom', h, barBottom);
-const tapCover = async (up) => { sh(`input tap ${size[0] / 2} ${barBottom - up * dp}`); await wait(2000); };
+const tapCover = async (up) => { sh(`input tap ${size[0] / 2} ${Math.min(h, barBottom) - up * dp}`); await wait(2000); };
 await tapCover(84); shot('5-cover-paused'); said('after pause'); await wait(3000); await tapCover(84); said('after go on');
 sh('input tap 200 500'); await wait(800); // on the page below there is the clock: must do nothing
 shot('6-cover-after-stray-tap');

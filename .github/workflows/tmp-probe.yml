@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     name: api ${{ matrix.api }}
-    strategy: { fail-fast: false, matrix: { api: ['37.0', '30'] } }
+    strategy: { fail-fast: false, matrix: { api: ['37.0', '35', '30'] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -52,6 +52,7 @@ jobs:
           profile: pixel_4
           cores: 4
           ram-size: 4096M
+          disk-size: 8192M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: timeout 600 node /tmp/probe/probe.mjs ${{ matrix.api == '30' && 'direct' || '' }} || true
