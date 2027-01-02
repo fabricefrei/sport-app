@@ -52,7 +52,7 @@
         <p class="card__meta" data-region="last-line">Last time: <span data-field="last"></span></p>
 
         <div class="preview__fields">
-          <div class="preview__field">
+          <div class="preview__field" data-region="sets-field">
             <span class="field__label">Sets</span>
             <div class="stepper" data-region="sets">
               <button class="stepper__btn" type="button" data-step="-1">−</button>
@@ -76,7 +76,7 @@
             <span>Set</span><span data-region="kg-head">kg</span><span>Reps</span>
           </div>
           <ol class="preview__set-list" data-region="set-rows"></ol>
-          <div class="preview__set-actions">
+          <div class="preview__set-actions" data-region="set-actions">
             <button class="btn preview__set-btn" type="button" data-action="add-set">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               <span>Add set</span>
@@ -88,6 +88,7 @@
         <div class="exercise-card__actions">
           <a class="btn btn--small" href="#/plan" data-region="how">How it’s done</a>
           <button class="btn btn--small" type="button" data-action="swap">Swap</button>
+          <button class="btn btn--small" type="button" data-action="superset"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-link"/></svg>Superset</button>
           <button class="btn btn--small btn--danger" type="button" data-action="remove">Remove</button>
         </div>
       </div>

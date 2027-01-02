@@ -18,7 +18,7 @@ from app.ai.planner import ToolRejected
 from app.models import (
     Exercise, Gym, GymMissingEquipment, Job, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User,
 )
-from app.services import any_day, body_weight, clock, delete_planned, fmt
+from app.services import any_day, body_weight, clock, delete_planned, fmt, supersets
 from app.services import coach_ai
 from app.services import profile as profile_svc
 from app.services.library import alternatives, muscle_text
@@ -167,7 +167,7 @@ def _session_brief(s: PlannedSession) -> dict[str, Any]:
     if s.content.get("exercises"):
         out["exercises"] = [{"exercise": x["id"], "sets": x.get("sets"),
                              **({"hold_seconds": x["seconds"]} if x.get("seconds") else {"reps": x.get("reps")}),
-                             **({} if "hold" in x else {"weight_kg": x.get("weight")}), **per_set_out(x)}
+                             **({} if "hold" in x else {"weight_kg": x.get("weight")}), **per_set_out(x), **supersets.mark(x)}
                             for x in s.content["exercises"]]
     if s.content.get("steps"):
         out["steps"] = [{"kind": x.get("kind") or "work", "label": x.get("label") or "", "zone": x.get("zone"),
@@ -249,6 +249,10 @@ def hold_seconds(e: Exercise, seconds: int | None, reps: int | None) -> int | No
 def exercise_entry(db: Session, e: Exercise, x: Any, lifts: dict[str, dict[str, Any]], missing: set[str],
                    gym_name: str = "the gym") -> dict[str, Any]:
     """One planned exercise in the shape the session screen reads. Raises ToolRejected with the reason."""
+    return _entry(db, e, x, lifts, missing, gym_name) | supersets.mark({"superset": getattr(x, "superset", None)})
+
+
+def _entry(db: Session, e: Exercise, x: Any, lifts: dict[str, dict[str, Any]], missing: set[str], gym_name: str) -> dict[str, Any]:
     if e.equipment and e.equipment in missing:
         raise ToolRejected(f"{e.slug} needs {e.equipment.lower()}, which {gym_name} lacks.")
     if e.kind == "mobility" or x.hold_seconds or e.logging == "seconds":
@@ -362,7 +366,9 @@ def check_plan(db: Session, user: User, args: Any, today: dt.date, must_list: li
                     entries.append(exercise_entry(db, e, x, lifts, missing, gym.name if gym else "the gym"))
                 except ToolRejected as err:
                     problems.append(str(err))
-            row["content"] = {"exercises": entries}
+            if odd := supersets.uneven(s.exercises):
+                problems.append(f"{s.title}: the superset of {' and '.join(odd)} needs the same number of sets in each.")
+            row["content"] = {"exercises": supersets.tidy(entries, s.kind)}
             out.append(row)
     problems += week_rules(db, user, args.week_start, out, listed, limits, today)
     if not problems and must_list and not out:
@@ -492,7 +498,7 @@ def preview(db: Session, user: User, args: Any, rows: list[dict[str, Any]]) -> l
 
 def _dose(content: dict[str, Any]) -> list[Any]:
     """What is actually trained in a session, to see whether a change keeps it as it is."""
-    return [(x["id"], x.get("seconds"), [(st["reps"], st["weight"]) for st in set_list(x)]) for x in content.get("exercises", [])
+    return [(x["id"], x.get("seconds"), [(st["reps"], st["weight"]) for st in set_list(x)], x.get("superset")) for x in content.get("exercises", [])
             ] + [(st.get("zone"), st.get("minutes")) for st in content.get("steps", [])]
 
 

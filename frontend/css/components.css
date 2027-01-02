@@ -869,3 +869,22 @@ textarea.input { padding: var(--s-3); height: auto; min-height: 96px; resize: ve
 
 /* A day marked as a day off in a week's circles */
 .timeline__circle.is-off { color: var(--muted); }
+
+/* Supersets (js/components/superset.js): exercises done in turns. A line in the colour of strength at the left edge joins
+   the rows, and a line of text above them says so. */
+.superset-head { display: flex; align-items: center; gap: var(--s-2); color: var(--muted); font-size: var(--fs-sm); }
+.superset-head :is(strong, .icon--sm) { color: var(--strength); font-weight: 650; }
+.superset-head--edit > details { flex: 1; min-width: 0; }
+.superset-head summary { display: flex; align-items: center; gap: var(--s-2); min-height: var(--tap); list-style: none; cursor: pointer; }
+.superset-head summary::-webkit-details-marker { display: none; }
+.superset-head__chev { margin-left: auto; transition: rotate 0.2s; }
+.superset-head details[open] .superset-head__chev { rotate: 180deg; }
+.superset-head__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); padding-bottom: var(--s-3); }
+.superset-head__tools .stepper { margin-right: auto; }
+li.superset-head, .in-superset { position: relative; }
+li.superset-head::before, .in-superset::before { content: ""; position: absolute; left: var(--joined-at, 0px); top: 0; bottom: calc(-1 * var(--joined-gap, 0px)); width: 4px; background: var(--strength); pointer-events: none; }
+li.superset-head::before { top: 10px; border-radius: 0 4px 0 0; }
+.in-superset.is-last::before { bottom: 10px; border-radius: 0 0 4px 0; }
+.superset-pick h3 { color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }
+.superset-pick[hidden] { display: none; }
+.superset-pick .pick-list { min-height: 0; }

@@ -14,6 +14,7 @@ Strength
 - Training each major muscle group regularly, about twice a week, matters far more than the details; failure training, machines vs free weights and complex periodisation change little for healthy adults. Consistency wins (ACSM 2026).
 - Keeping strength costs little: a low weekly volume holds it for months as long as the load stays heavy (Spiering 2021). Building a muscle group takes more weekly hard sets, spread over the week (Schoenfeld 2017). Put what the user wants to improve first in the session.
 - Volume and effort trade off: a user who trains close to failure needs fewer sets and shorter sessions for the same effect. Fit the session to the time and style the user prefers.
+- Supersets (two, at most three exercises in turns, the rest only after each round) make a session clearly shorter with about the same gains in strength and muscle, but feel harder (Zhang 2025). Use them when time is short or the user likes them: pair exercises that do not disturb each other (push with pull, upper body with legs, a lift with core work), close together in the gym. Two exercises for the same muscles cost reps. Leave heavy basic lifts, and people new to the gym, on single sets.
 - Balance opposing groups over the week (push and pull, knee-dominant and hip-dominant leg work) unless the user's goal says otherwise.
 - Endurance and strength in one week: keep the hardest strength and the hardest endurance work apart where possible, on different days or with hours between them.
 
@@ -57,6 +58,7 @@ Sources
 - ACSM position stand: resistance training prescription for muscle function, hypertrophy and physical performance in healthy adults, 2026 (Med Sci Sports Exerc).
 - ACSM position stand: quantity and quality of exercise (Garber et al., Med Sci Sports Exerc 2011), flexibility section.
 - Spiering et al. 2021, Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time (J Strength Cond Res).
+- Zhang et al. 2025, superset versus traditional resistance training: systematic review and meta-analysis, 19 studies (Sports Med).
 - Schoenfeld, Ogborn, Krieger 2017, dose-response of weekly sets and muscle growth (J Sports Sci).
 - Milanović, Sporiš, Weston 2015, HIIT and continuous endurance training for VO2max improvements, meta-analysis (Sports Med).
 - Seiler 2010 (Int J Sports Physiol Perform); Stöggl and Sperlich 2014 (Front Physiol); Rosenblat et al. 2019 (J Strength Cond Res).

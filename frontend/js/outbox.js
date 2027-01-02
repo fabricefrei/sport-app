@@ -88,7 +88,8 @@ export function dropSets(session) {
 
 // ---- changes -------------------------------------------------------------------------------------------
 const secondsSince = (at) => Math.max(0, Math.round((Date.now() - at) / 1000));
-const planOf = (list) => JSON.stringify(list.map((x) => [x.id ?? x.label, x.targets?.length ?? x.sets, x.targets?.map((t) => t.reps) ?? x.reps, x.seconds, x.minutes, x.zone]));
+const planOf = (list) => JSON.stringify(list.map((x) => [x.id ?? x.label, x.targets?.length ?? x.sets, x.targets?.map((t) => t.reps) ?? x.reps, x.seconds, x.minutes, x.zone,
+  ...(x.superset ? [x.superset] : [])]));
 
 // send: gives it to the server and returns the answer. here: writes it into the copy on the phone and returns what the
 // server would have answered. key: a later change with the same key takes the place of the one that waits.

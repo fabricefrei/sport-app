@@ -38,6 +38,13 @@
 .preview__set-btn { gap: var(--s-1); }
 .preview__set-btn svg { width: 16px; height: 16px; }
 
+
+/* A superset: its rows hang together, the line above them folds open */
+.preview .superset-head { padding: 0 var(--card-pad); }
+.preview .superset-head:not(:first-child) { border-top: 1px solid var(--line); }
+.preview .in-superset + .in-superset { border-top: 0; }
+.preview .in-superset .exercise-card__name { white-space: normal; line-height: 1.25; }
+
 /* Start stays in reach at the bottom of the screen, above the tab bar on phones. */
 .preview__start {
   position: sticky; bottom: var(--s-4); z-index: 4;

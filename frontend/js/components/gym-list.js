@@ -2,17 +2,22 @@
 // and its sets as lines; only the current set is large, with its weight, reps and a big tick. Tapping a number opens
 // the app's number pad. The other exercises wait below as rows of one card, each with its muscles and a dot per set.
 // Ticking the last set of an exercise brings the next one. What stays on screen stays the same element, and what changes
-// its size or place moves there (settle), so nothing below jumps. Used by pages/session.js, also to correct a finished one.
+// its size or place moves there (settle), so nothing below jumps.
+// A superset is one card with a switch on top (the owner's pick of three, 2027-01-02): the exercise whose turn it is has
+// its sets below, a tick brings the partner at once, and the rest starts only when the round is over. Used by pages/session.js, also to correct a finished one.
 import { api } from '../api.js';
 import { saveSet, withWaiting } from '../outbox.js';
-import { perSet } from './exercise-picker.js';
+import { entryFor, pickExercise } from './exercise-picker.js';
 import { closePad, openPad } from './number-pad.js';
 import { startRest, stopRest } from './rest-timer.js';
 import { openSwap } from './swap-sheet.js';
 import { muscleThumb } from './muscle-zoom.js';
+import { renderMuscleMap } from './muscle-map.js';
+import { findPartner, joinRows, loadSupersets } from './superset.js';
 import { showToast } from './toast.js';
 import { $, $$, clone, fill, renderList } from '../utils/dom.js';
-import { formatWeight, setsText } from '../utils/format.js';
+import { formatWeight, roundText, setsText } from '../utils/format.js';
+import { MOST, blockOf, blocksOf, inOrder, join, marksAs, setRounds, split, tidy, withSets } from '../utils/supersets.js';
 
 const MAX_KG = 1000;
 const MAX_REPS = 200;
@@ -56,14 +61,10 @@ export function swappedTo(ex, by) {
   return { ...done, reps, targets: Array.from({ length: sets }, (_x, i) => ({ reps: (!hold && targets?.[i]?.reps) || reps, weight: by.weight })) };
 }
 
-// A planned exercise with n sets: added sets copy the last one, removed ones go from the end.
-const withSets = (ex, n) => (perSet(ex)
-  ? { ...ex, sets: n, targets: n > ex.targets.length ? [...ex.targets, { ...ex.targets[ex.targets.length - 1] }] : ex.targets.slice(0, n) }
-  : { ...ex, sets: n });
-
 // view: { root, session, list, editable, fixing, savePlan, enqueue, onProgress(done, total) }
 export async function renderGymList(view) {
   const { root, session, list, editable, fixing, savePlan, enqueue, onProgress } = view;
+  await loadSupersets();
   let media = {};
   let swaps = {}; // planned id -> what is done instead: { id, name, load, seconds, weight }
   const sets = new Map(); // exercise id -> [{ weight, reps, done }], what the screen shows and logs
@@ -75,6 +76,11 @@ export async function renderGymList(view) {
   const complete = (id) => rowsOf(id).length > 0 && rowsOf(id).every((s) => s.done);
   const nextSet = (id) => { const i = rowsOf(id).findIndex((s) => !s.done); return i < 0 ? null : i; };
   const exercise = (id) => session.exercises.find((x) => x.id === id);
+  // What is done in turns with an exercise, itself included, and its next set round by round: { id, set }, or nothing.
+  const blockFor = (id) => blockOf(session.exercises, id);
+  const turns = (id) => inOrder(blockFor(id), (x) => rowsOf(x).length);
+  const nextTurn = (id) => turns(id).find((t) => !rowsOf(t.id)[t.set].done);
+  const blockDone = (id) => blockFor(id).every((x) => complete(x.id));
   // Sets added while correcting are only in the log: before the plan is sent it has to hold them too.
   view.fitToLog = () => {
     session.exercises = session.exercises.map((x) => {
@@ -175,13 +181,25 @@ export async function renderGymList(view) {
     });
   };
 
-  const open = (id, { move = false } = {}) => {
+  const open = (id, { move = false, set = nextSet(id) } = {}) => {
     closePad();
+    const turn = turnTo(id);
+    if (!turn) more = false;
     openId = id;
-    at = fixing ? null : nextSet(id);
-    more = false;
+    at = fixing ? null : set;
     draw();
+    if (turn) slideIn(turn);
     if (move) window.scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
+  };
+
+  // Within a superset the other exercise comes in from its side of the switch: 1, -1, or 0 for another card.
+  const turnTo = (id) => {
+    const ids = blockFor(openId).map((x) => x.id);
+    return ids.includes(id) ? Math.sign(ids.indexOf(id) - ids.indexOf(openId)) : 0;
+  };
+  const slideIn = (turn) => {
+    if (still.matches || !card) return;
+    $(card.el, '[data-region="turn"]').animate([{ opacity: 0, transform: `translateX(${turn * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: EASE });
   };
 
   const tick = async (ex, i) => {
@@ -199,19 +217,24 @@ export async function renderGymList(view) {
       return;
     }
     s.done = !s.done;
-    const last = s.done && complete(ex.id);
+    const last = s.done && blockDone(ex.id);
     const allDone = session.exercises.every((x) => complete(x.id));
+    const ids = blockFor(ex.id).map((x) => x.id);
+    const next = s.done && !fixing ? nextTurn(ex.id) : null;
     if (!fixing) {
-      at = s.done ? nextSet(ex.id) : i;
-      if (allDone || !s.done) stopRest();
+      at = s.done ? next?.set ?? null : i;
+      // in the middle of a round the partner comes without a rest
+      const goesOn = next?.set === i && ids.indexOf(next.id) > ids.indexOf(ex.id);
+      if (allDone || !s.done || goesOn) stopRest();
       else startRest(root, session.id);
     }
-    draw({ popped: s.done ? i : null });
+    if (next && next.id !== ex.id) open(next.id, { set: next.set });
+    else draw({ popped: s.done ? i : null });
     if (last && !allDone && !fixing) {
       const order = session.exercises;
-      const from = order.findIndex((x) => x.id === ex.id);
-      const next = [...order.slice(from + 1), ...order].find((x) => !complete(x.id));
-      setTimeout(() => { if (root.isConnected && openId === ex.id && complete(ex.id)) open(next.id, { move: true }); }, MOVE_ON_MS);
+      const from = order.findIndex((x) => x.id === ids.at(-1));
+      const after = nextTurn([...order.slice(from + 1), ...order].find((x) => !complete(x.id)).id);
+      setTimeout(() => { if (root.isConnected && openId === ex.id && blockDone(ex.id)) open(after.id, { move: true, set: after.set }); }, MOVE_ON_MS);
     }
     try {
       if (s.done) await save(ex, i);
@@ -221,6 +244,7 @@ export async function renderGymList(view) {
       }
     } catch {
       s.done = !s.done;
+      if (ids.includes(openId)) { openId = ex.id; at = fixing ? at : i; }
       draw();
       showToast('Could not save that set. Try again.');
     }
@@ -294,6 +318,8 @@ export async function renderGymList(view) {
     fill(el, { name: ex.name, target: ex.hold ?? setsText(ex, loadText(ex)), why: ex.why ?? '',
       swappedLabel: swaps[ex.id] ? `Instead of ${planned.name}` : '' });
     $(el, '[data-field="swappedLabel"]').hidden = !swaps[ex.id];
+    const block = blockFor(ex.id);
+    if (block.length > 1) drawSwitch(el, block, ex.id);
     const how = $(el, '[data-region="how"]');
     how.href = `#/exercise/${swaps[ex.id]?.id ?? ex.id}`;
     how.hidden = Boolean(swaps[ex.id]) && !swaps[ex.id].id; // typed by name: there is no page for it
@@ -319,10 +345,18 @@ export async function renderGymList(view) {
     const remove = $(el, '[data-action="remove"]');
     addSet.hidden = !editable && !fixing;
     removeSet.hidden = !editable;
+    if (block.length > 1) { addSet.textContent = fixing ? 'Add set' : 'Add round'; removeSet.textContent = 'Remove last round'; }
+    const together = $(el, '[data-action="superset"]');
+    together.hidden = !editable || block.length >= MOST;
+    $(together, 'span').textContent = block.length > 1 ? 'Add a third' : 'Superset';
+    together.addEventListener('click', () => pair(block));
+    const apart = $(el, '[data-action="split"]');
+    apart.hidden = !editable || block.length < 2;
+    apart.addEventListener('click', () => regroup(split(session.exercises, ex.id), 'Single exercises again.'));
     remove.hidden = !editable && !fixing;
     const changeSets = async (n) => {
-      session.exercises = session.exercises.map((x) => (x.id === ex.id ? withSets(x, n) : x));
-      if (n < rowsOf(ex.id).length) sets.set(ex.id, rowsOf(ex.id).slice(0, n));
+      session.exercises = setRounds(session.exercises, ex.id, n);
+      block.forEach((x) => { if (n < rowsOf(x.id).length) sets.set(x.id, rowsOf(x.id).slice(0, n)); });
       await savePlan();
       await view.redraw();
     };
@@ -337,17 +371,19 @@ export async function renderGymList(view) {
     remove.addEventListener('click', async () => {
       const logged = fixing ? rowsOf(ex.id).flatMap((s, i) => (s.done ? [{ ...s, set: i + 1 }] : [])) : [];
       const write = (s, value) => { const saving = saveSet(session.id, ex.id, s.set, value); return enqueue(() => saving); };
-      session.exercises = session.exercises.filter((x) => x.id !== ex.id);
+      const before = session.exercises;
+      const putBack = () => marksAs([...session.exercises.slice(0, index), planned, ...session.exercises.slice(index)], before);
+      session.exercises = tidy(before.filter((x) => x.id !== ex.id));
       let ok = true;
       try { for (const s of logged) await write(s, null); } catch { ok = false; showToast('Could not remove it. Try again.'); }
       if (ok) ok = await savePlan();
-      else session.exercises = [...session.exercises.slice(0, index), planned, ...session.exercises.slice(index)];
+      else session.exercises = before;
       if (ok) sets.delete(ex.id);
       await view.redraw();
       if (!ok) return;
       showToast(`${ex.name} removed.`, { action: 'Undo', onAction: async () => {
         if (!root.isConnected || exercise(ex.id)) return;
-        session.exercises = [...session.exercises.slice(0, index), planned, ...session.exercises.slice(index)];
+        session.exercises = putBack();
         if (await savePlan()) for (const s of logged) await write(s, { weight: s.weight || 0, reps: s.reps || 0 }).catch(() => showToast('Could not save that set.'));
         await view.redraw(ex.id);
       } });
@@ -361,10 +397,66 @@ export async function renderGymList(view) {
       if (show === first.hidden) { if (show || !el.isConnected) first.hidden = !show; else foldAway(first); }
       drawSets(el, ex, popped);
       addSet.disabled = rows.length >= 10;
-      removeSet.disabled = rows.length <= 1 || rows.at(-1).done;
+      removeSet.disabled = rows.length <= 1 || block.some((x) => rowsOf(x.id).length >= rows.length && rowsOf(x.id).at(-1).done);
+      if (block.length > 1) fill(el, sayTurn(block, ex.id));
       remove.disabled = (!fixing && rows.some((s) => s.done)) || session.exercises.length <= 1;
     };
     return { id: ex.id, el, refresh };
+  };
+
+  // ---- supersets -------------------------------------------------------------------------------------------------
+  // The switch on top of the card: every exercise with its muscles, the one below it is white. It takes the place of the
+  // picture and the name.
+  const drawSwitch = (el, block, id) => {
+    el.classList.add('is-superset');
+    $(el, '[data-region="superset"]').hidden = false;
+    $(el, '[data-field="then"]').hidden = false;
+    const tabs = $(el, '[data-region="tabs"]');
+    tabs.style.setProperty('--n', String(block.length));
+    renderList(tabs, 'tpl-gym-turn', block.map(doing), (tab, x) => {
+      const on = x.id === id;
+      tab.classList.toggle('is-selected', on);
+      tab.setAttribute('aria-pressed', String(on));
+      renderMuscleMap($(tab, '[data-region="turn-map"]'), muscles(x));
+      tab.addEventListener('click', () => { if (!on) open(x.id); });
+    });
+  };
+
+  // "Round 2 of 3", and what comes after the set that is large now.
+  const sayTurn = (block, id) => {
+    const rounds = Math.max(...block.map((x) => rowsOf(x.id).length));
+    const all = turns(id);
+    const now = all.findIndex((t) => t.id === id && t.set === at);
+    const next = now >= 0 && !rowsOf(id)[at].done ? all.find((t, n) => n !== now && !rowsOf(t.id)[t.set].done) : null;
+    const straight = next && next.set === at && all.indexOf(next) > now;
+    return { round: at === null ? `${rounds} rounds` : `Round ${at + 1} of ${rounds}`,
+      then: next ? `${straight ? 'Then straight on' : 'Then 2 min rest'}: ${doing(exercise(next.id)).name}` : '' };
+  };
+
+  // Exercises joined or split while the session runs: what is ticked stays.
+  const regroup = async (next, said) => {
+    const before = session.exercises;
+    const apply = async (list) => {
+      session.exercises = list;
+      // sets that are not done yet follow the plan again
+      list.forEach((x) => { const rows = rowsOf(x.id); if (!rows.some((s) => s.done) && rows.length !== (x.targets?.length || x.sets || 1)) sets.delete(x.id); });
+      const ok = await savePlan();
+      await view.redraw();
+      return ok;
+    };
+    if (await apply(next)) showToast(said, { action: 'Undo', onAction: () => { if (root.isConnected) apply(before); } });
+  };
+
+  const pair = (block) => {
+    const { id } = block[0];
+    const made = (x) => regroup(join(session.exercises, id, x), 'Superset made.');
+    findPartner({ block: block.map(doing), muscles: (x) => media[swaps[x]?.id ?? x] ?? {},
+      free: session.exercises.filter((x) => !x.superset && x.id !== id && !rowsOf(x.id).some((s) => s.done)),
+      onPick: made,
+      onLibrary: async () => {
+        const row = await pickExercise({ isGym: true, session, taken: new Set(session.exercises.map((x) => x.id)) });
+        if (row && root.isConnected) made(entryFor(row));
+      } });
   };
 
   // A line that is not needed any more closes, with the gap above it, instead of vanishing.
@@ -377,11 +469,13 @@ export async function renderGymList(view) {
 
   // The others in the order of the plan, finished ones last.
   const buildOthers = () => {
-    const others = session.exercises.filter((x) => x.id !== openId).sort((a, b) => Number(complete(a.id)) - Number(complete(b.id)));
+    const others = blocksOf(session.exercises).map((block) => block.map((i) => session.exercises[i]))
+      .filter((block) => !block.some((x) => x.id === openId))
+      .sort((a, b) => Number(blockDone(a[0].id)) - Number(blockDone(b[0].id))).flat();
     if (!others.length) return null;
     const box = clone('tpl-gym-others');
     renderList($(box, '[data-region="rows"]'), 'tpl-gym-row', others.map(doing).map((ex) => ({
-      name: ex.name, target: ex.hold ?? setsText(ex, loadText(ex)),
+      name: ex.name, target: ex.superset ? roundText(ex) : ex.hold ?? setsText(ex, loadText(ex)),
     })), (row, item, i) => {
       const ex = others[i];
       const done = rowsOf(ex.id).filter((s) => s.done).length;
@@ -395,8 +489,9 @@ export async function renderGymList(view) {
       })));
       const button = $(row, '.session__row');
       button.setAttribute('aria-label', `${item.name}, ${done} of ${rowsOf(ex.id).length} sets done`);
-      button.addEventListener('click', () => open(ex.id, { move: true }));
+      button.addEventListener('click', () => { const turn = nextTurn(ex.id) ?? { id: ex.id }; open(turn.id, { move: true, set: turn.set }); });
     });
+    joinRows([...$(box, '[data-region="rows"]').children], others);
     return box;
   };
 
@@ -418,7 +513,10 @@ export async function renderGymList(view) {
   view.redraw = async (id = null) => {
     await load();
     const wanted = id && exercise(id) ? id : exercise(openId) ? openId : null;
-    openId = wanted ?? (session.exercises.find((x) => !complete(x.id)) ?? session.exercises[0])?.id ?? null;
+    if (!wanted) {
+      const first = (session.exercises.find((x) => !complete(x.id)) ?? session.exercises[0])?.id ?? null;
+      openId = nextTurn(first)?.id ?? first;
+    } else openId = wanted;
     at = fixing ? at : nextSet(openId);
     draw({ fresh: true });
   };

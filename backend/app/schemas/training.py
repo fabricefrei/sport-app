@@ -127,6 +127,7 @@ class PlannedExerciseIn(BaseModel):
     seconds: int | None = Field(default=None, ge=5, le=600)  # a hold (plank, stretch)
     weight: float | None = Field(default=None, ge=0, le=500)  # null: no weight (bodyweight, or find it on the day)
     per_set: list[PlannedSetIn] | None = Field(default=None, min_length=1, max_length=10)  # each set on its own
+    superset: int | None = Field(default=None, ge=1, le=20)  # neighbours with the same number are done in turns
     # only for an exercise put back right after it was removed (Undo): the note it had, instead of "Added by you."
     why: str | None = Field(default=None, max_length=600)
 
@@ -164,6 +165,7 @@ class OwnProgramExercise(BaseModel):
     sets: int = Field(ge=1, le=10)
     reps: int | None = Field(default=None, ge=1, le=100)
     seconds: int | None = Field(default=None, ge=1, le=600)  # under 5 s is raised to 5 (a hold the coach planned short)
+    superset: int | None = Field(default=None, ge=1, le=20)
 
 
 class OwnProgramStep(BaseModel):

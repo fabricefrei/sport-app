@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.planner import ToolRejected
 from app.models import Exercise, User
-from app.services import clock, fmt, recommendation
+from app.services import clock, fmt, recommendation, supersets
 from app.services import profile as profile_svc
 from app.services.library import LIBRARY_FILE, swap_options
 
@@ -127,14 +127,25 @@ def dose(p: dict[str, Any]) -> str:
     return f"{_range(often)} × {round(sum(s['minutes'] for s in sessions) / len(sessions) / 5) * 5} min"
 
 
+def _with_marks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """An exercise marked '+' and the one after it are a superset (unless that one is left out for its equipment)."""
+    out = [dict(x) for x in rows]
+    n = 0
+    for a, b in itertools.pairwise(out):
+        if a["pair"] and b.get("place", 1) - a.get("place", 0) == 1:
+            n += "superset" not in a
+            a["superset"] = b["superset"] = a.get("superset", n)
+    return out
+
+
 # ---- from a plan to a program's workouts -------------------------------------------------------------------
-def _why(e: Exercise | None, x: dict[str, Any], names: dict[str, str]) -> str:
+def _why(e: Exercise | None, x: dict[str, Any]) -> str:
     text = WHY.get(e.pattern, "") if e is not None else ""
     if not text:
         text = f"Works the {e.primary_muscles[0]}" if e is not None and e.primary_muscles else "Part of the plan"
     if x["exercise"] in ("one-leg-stand", "heel-to-toe-walk"):
         text = "Balance, first while you are fresh"
-    return text + (f". Take turns with {names[x['next']]}" if x.get("next") else "")
+    return text
 
 
 def workouts(db: Session, p: dict[str, Any], variant: str, days: list[str], sport: str = "",
@@ -166,19 +177,17 @@ def workouts(db: Session, p: dict[str, Any], variant: str, days: list[str], spor
             slug = available(x, taken | {y["exercise"] for y in s["exercises"][i + 1:]})
             if slug:
                 taken.add(slug)
-                rows.append({**x, "exercise": slug})
-        names = {r["exercise"]: lib[r["exercise"]].name.lower() for r in rows}
-        for a, b in itertools.pairwise(rows):
-            if a["pair"]:
-                a["next"], b["next"] = b["exercise"], a["exercise"]
+                rows.append({**x, "exercise": slug, "place": i})
+        rows = _with_marks(rows)
         out = []
         for x in rows:
             e = lib[x["exercise"]]
             dose_ = {"reps": x.get("reps") or 10}
             if e.logging == "seconds":
                 dose_ = {"hold_seconds": x.get("hold_seconds") or 30}
-            out.append({"exercise": e.slug, "sets": x["sets"], **dose_, "why": _why(e, x, names)[:200]})
-        return out
+            out.append({"exercise": e.slug, "sets": x["sets"], **dose_, "why": _why(e, x)[:200],
+                        **supersets.mark(x)})
+        return supersets.tidy(out)
 
     def workout(s: dict[str, Any], day: str) -> dict[str, Any]:
         base = {"day": day, "kind": p["kind"], "title": s["title"], "minutes": s["minutes"], "summary": ""}
@@ -267,7 +276,8 @@ def index() -> list[dict[str, Any]]:
 
 def _item(x: dict[str, Any], names: dict[str, str]) -> dict[str, Any]:
     amount = f"{x['hold_seconds']} s" if x.get("hold_seconds") else str(x["reps"])
-    return {"exercise": x["exercise"], "name": names.get(x["exercise"], x["exercise"]), "dose": f"{x['sets']} × {amount}"}
+    return {"exercise": x["exercise"], "name": names.get(x["exercise"], x["exercise"]), "dose": f"{x['sets']} × {amount}",
+            **({"sets": x["sets"]} | supersets.mark(x) if x.get("superset") else {})}
 
 
 def step_items(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -323,7 +333,7 @@ def view(db: Session, user: User, plan_id: str) -> dict[str, Any]:
         "variants": [{"id": v["id"], "name": v["name"], "stages": [
             {"name": name, "days": [
                 {"title": s["title"], "value": fmt.hours_minutes(s["minutes"]).replace(" h 0 min", " h"),
-                 "items": [_item(x, names) for x in s["exercises"]] if p["kind"] == "strength" else step_items(s["steps"])}
+                 "items": [_item(x, names) for x in _with_marks(s["exercises"])] if p["kind"] == "strength" else step_items(s["steps"])}
                 for s in st["sessions"]]}
             for name, st in zip(stage_names(v, p["weeks"]["value"]), v["stages"], strict=True)]} for v in p["variants"]],
         "texts": [text("Why this way", p["why"]), text("What you get", p["gives"]), text("Not for you if", p["not_for"]),
@@ -463,7 +473,7 @@ def coach_view(plan_id: str, lacking: frozenset[str] = frozenset()) -> dict[str,
             rows = [(next((i for i in [x["exercise"], *x["alternatives"]] if i not in lacking), ""), x) for x in s["exercises"]]
             return {"title": s["title"], "minutes": s["minutes"], "exercises": [
                 f"{slug} {x['sets']} x " + (f"{x['hold_seconds']} s" if x.get("hold_seconds") else str(x["reps"]))
-                + (" (take turns with the next)" if x["pair"] else "") for slug, x in rows if slug]}
+                + (" (superset with the next)" if x["pair"] else "") for slug, x in rows if slug]}
         return {"title": s["title"], "minutes": s["minutes"],
                 "steps": "; ".join(f"{i['name']} ({i['dose']})" for i in step_items(s["steps"]))}
 
