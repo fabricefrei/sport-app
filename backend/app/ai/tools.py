@@ -44,10 +44,10 @@ class FocusNoteIn(_Args):
 
 Equipment = Literal[
     "Barbell", "Dumbbells", "Kettlebell", "Bench", "Pull-up bar", "Dip bars", "Resistance band", "Exercise ball",
-    "Medicine ball", "Bosu ball", "Foam roller", "Weight plate", "Trap bar", "T-bar row", "Cable machine",
+    "Foam roller", "Ab wheel", "Squat rack", "Weight plate", "Trap bar", "T-bar row", "Cable machine",
     "Smith machine", "Leg press machine", "Hack squat machine", "Leg extension machine", "Leg curl machine",
     "Calf raise machine", "Chest press machine", "Biceps curl machine", "Preacher curl machine", "Triceps machine",
-    "Dip machine", "Hyperextension bench", "Reverse hyperextension machine", "Hip abductor machine",
+    "Dip machine", "Hyperextension bench", "Hip abductor machine",
     "Hip adductor machine", "Shoulder press machine", "Ab crunch machine", "Back extension machine",
     "Chest fly machine", "Row machine", "Pull-up assist station"]
 EQUIPMENT: tuple[str, ...] = Equipment.__args__  # every item the library's exercises need
@@ -56,7 +56,8 @@ EQUIPMENT: tuple[str, ...] = Equipment.__args__  # every item the library's exer
 class GymIn(_Args):
     name: str = Field(min_length=1, max_length=60, description="e.g. 'City Gym' or 'Home'")
     only_equipment: list[Equipment] | None = Field(
-        default=None, max_length=40, description="A home or small setup: the only items there (everything else is missing)")
+        default=None, max_length=40, description="A home or small setup: the only items there (everything else is "
+                                                     "missing); a squat rack only when they have one")
     missing_equipment: list[Equipment] | None = Field(
         default=None, max_length=40, description="A gym that lacks a few items")
 

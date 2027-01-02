@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 from app.ai.planner import ToolRejected
 from app.models import CoachMessage, Exercise, PlannedSession, PlanWeek, Program, User
 from app.services import any_day, body_weight, clock, fmt, recommendation, supersets
-from app.services.library import swap_options
+from app.services.library import lacking, swap_options
 from app.services import profile as profile_svc
 
 log = logging.getLogger(__name__)
@@ -188,9 +188,10 @@ def check(db: Session, user: User, args: Any, today: dt.date) -> None:
 
 
 # ---- filling a week (no AI) --------------------------------------------------------------------------
-def _replacement(db: Session, e: Exercise, missing: set[str]) -> Exercise | None:
-    """The closest exercise with equipment the gym has: used when an item was marked missing after the program."""
-    return next(iter(swap_options(db, e, missing, limit=1)), None)
+def _replacement(db: Session, e: Exercise, missing: set[str], taken: set[str]) -> Exercise | None:
+    """The closest exercise with equipment the gym has, not one the workout has anyway (`taken`): used when an item was
+    marked missing after the program."""
+    return next(iter(swap_options(db, e, missing, taken=taken, limit=1)), None)
 
 
 def _easy(row: dict[str, Any]) -> dict[str, Any]:
@@ -242,13 +243,15 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
                 hard_kept = hard_kept or (not gone and hard and planning._hard(row["content"]["steps"]))
             else:
                 entries = []
+                taken = {x.exercise for x in s.exercises}
                 for x in s.exercises:
                     e = lib.get(x.exercise)
-                    replaces = None
-                    if e is not None and e.equipment and e.equipment in missing:
-                        replaces, e = e.slug, _replacement(db, e, missing)
+                    replaces = lacked = None
+                    if e is not None and (lacked := lacking(e, missing)):
+                        replaces, e = e.slug, _replacement(db, e, missing, taken)
                     if e is None:
                         continue
+                    taken.add(e.slug)
                     t = p.targets.get(e.slug) or {}
                     sets = max(2, x.sets - 1) if first_week and x.sets >= 3 else x.sets
                     reps = x.reps if x.hold_seconds else (t.get("reps") or x.reps)
@@ -270,7 +273,7 @@ def _rows(db: Session, user: User, p: Program, days: list[dt.date]) -> list[dict
                             item.per_set = [SimpleNamespace(reps=st.reps, weight_kg=None) for st in item.per_set]
                         entries.append(planning.exercise_entry(db, e, item, lifts, missing))
                     if replaces:  # the program's own exercise comes back with the equipment (`gyms.fit`)
-                        entries[-1]["replaces"] = replaces
+                        entries[-1] |= {"replaces": replaces, "lacked": lacked}
                 row["content"] = {"exercises": supersets.tidy(entries, s.kind)}
                 if not entries:
                     continue
@@ -546,7 +549,7 @@ def build_request(db: Session, user: User, today: dt.date, note: str = "", previ
     p = profile_svc.get_profile(db, user)
     avail = (p.availability if p else {}) or {}
     gym, missing = planning._missing_equipment(db, user)
-    lacking = frozenset(db.scalars(select(Exercise.slug).where(Exercise.equipment.in_(missing)))) if missing else frozenset()
+    lacks = frozenset(e.slug for e in db.scalars(select(Exercise)) if lacking(e, missing)) if missing else frozenset()
     start = start_monday(today)
     weekly = [a for a in profile_svc.own_activities(db, user) if (a.schedule or {}).get("type") == "weekly"]
     once = [a for a in profile_svc.own_activities(db, user) if (a.schedule or {}).get("type") == "once"
@@ -567,7 +570,7 @@ def build_request(db: Session, user: User, today: dt.date, note: str = "", previ
         "gym": {"name": gym.name if gym else "", "missing_equipment": sorted(missing)},
         "note_from_user": note,
         "sample_plans": sample_plans.coach_index(),
-        "sample_plans_in_full": [sample_plans.coach_view(x, lacking) for x in _basis(db, user, p)],
+        "sample_plans_in_full": [sample_plans.coach_view(x, lacks) for x in _basis(db, user, p)],
         "exercise_library": planning.catalogue(db, missing, user.id),
     }
     if previous is not None:

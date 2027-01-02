@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.models import Exercise, Gym, GymMissingEquipment, PlannedSession, SessionResult, User
 from app.services import clock
 from app.services import profile as profile_svc
+from app.services.library import lacking
 from app.services.plan import NotFound
 from app.services.training import Conflict
 
@@ -58,11 +59,13 @@ def fit(db: Session, user: User, sessions: list[PlannedSession], today: dt.date)
             and not (s.content or {}).get("extra") for x in (s.content or {}).get("exercises", [])
             if missing or x.get("replaces")]
     slugs = {i for _, x in rows for i in (x["id"], x.get("replaces")) if i}
-    kit = dict(db.execute(select(Exercise.slug, Exercise.equipment).where(Exercise.slug.in_(slugs))).all()) if slugs else {}
+    library = {e.slug: e for e in db.scalars(select(Exercise).where(Exercise.slug.in_(slugs)))} if slugs else {}
     lacks, back, open_ = {}, {}, {}
     for s, x in rows:
-        uses, wanted = x.get("equipment") or kit.get(x["id"]), kit.get(x.get("replaces"))
-        for found, item in ((lacks, uses if uses in missing else None), (back, wanted if wanted not in missing else None)):
+        e, wanted = library.get(x["id"]), library.get(x.get("replaces"))
+        item = lacking(e, missing) if e else ""
+        again = (x.get("lacked") or wanted.equipment) if wanted and not lacking(wanted, missing) else ""
+        for found, item in ((lacks, item), (back, again)):
             if item and open_.setdefault(s.id, not planning._started(db, s)):
                 found[item] = True
     return {"lacks": list(lacks), "back": list(back)}

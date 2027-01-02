@@ -2,6 +2,7 @@
 from Everkinetic and free-exercise-db). Loading is repeatable: it runs at every start and only updates."""
 import json
 import logging
+import re
 from collections.abc import Collection
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,38 @@ MUSCLES = ("abdominals", "abductors", "adductors", "biceps", "calves", "chest", 
            "hip flexors", "lats", "lower back", "middle back", "neck", "obliques", "quadriceps", "rotator cuff", "serratus",
            "shins", "shoulders", "traps", "triceps")
 LEVELS = {"beginner": 0, "intermediate": 1, "advanced": 2}
+
+
+# ---- what an exercise needs -------------------------------------------------------------------------------------
+def needs(e: Exercise) -> list[list[str]]:
+    """Everything that has to be there, as groups of alternatives: a bench press is [[Barbell], [Bench], [Squat rack]],
+    a one-arm row [[Dumbbells, Kettlebell]]. An own exercise has its one piece of equipment only. A chair, a table, a sofa
+    and a wall are always there and never named."""
+    return e.needs if e.needs is not None else [[e.equipment]] if e.equipment else []
+
+
+def lacking(e: Exercise, missing: Collection[str]) -> str:
+    """What a gym that lacks `missing` has not got for this exercise, '' when it can be done there."""
+    return next((group[0] for group in needs(e) if all(item in missing for item in group)), "")
+
+
+def uses(e: Exercise, missing: Collection[str]) -> str:
+    """The piece of equipment to name for it at this gym: the exercise's own, the kettlebell where there are no dumbbells,
+    the bench of a crunch done on one."""
+    return next((next((i for i in group if i not in missing), group[0]) for group in needs(e)), e.equipment)
+
+
+def name_at(e: Exercise, equipment: str) -> str:
+    """Its name with what is used: "One-arm dumbbell row" done with a kettlebell is a "One-arm kettlebell row"."""
+    if equipment != "Kettlebell" or e.equipment != "Dumbbells":
+        return e.name
+    return re.sub(r"dumbbells?", lambda m: "Kettlebell" if m[0][0] == "D" else "kettlebell", e.name, flags=re.IGNORECASE)
+
+
+def needs_text(e: Exercise) -> str:
+    """"Dumbbells or kettlebell, bench" for the exercise page; its one piece of equipment where a chair does as well."""
+    text = ", ".join(" or ".join(group) for group in needs(e)) or e.equipment
+    return text[:1] + text[1:].lower().replace("t-bar", "T-bar")
 
 
 def muscle_text(primary: list[str], secondary: list[str]) -> str:
@@ -54,7 +87,7 @@ def load_library(db: Session, path: Path | None = None) -> int:
         e.category, e.logging, e.sides = r.get("category", "strength"), r.get("logging", "weight_reps"), r.get("sides", "both")
         e.pattern, e.level, e.defaults = r.get("pattern", ""), r.get("level", "beginner"), r.get("defaults") or {}
         e.alternatives, e.hidden = r.get("alternatives") or [], bool(r.get("hidden"))
-        e.family = r.get("family", "")
+        e.family, e.needs = r.get("family", ""), r.get("needs")
         if e.muscles_checked != "coach" or r.get("checked"):
             set_muscles(e, r["primary"], r["secondary"], r.get("checked", ""))
         if not e.how or e.how == e.instructions:  # empty or from an older file: nobody wrote it by hand
@@ -102,25 +135,28 @@ def same_family(a: Exercise, b: Exercise) -> bool:
 def swap_options(db: Session, exercise: Exercise, missing: set[str], user_id: int | None = None,
                  taken: Collection[str] = (), limit: int = 12) -> list[Exercise]:
     """What can stand in for an exercise with equipment the gym has, the closest first: the same family (a chest press
-    for a chest press), then the same movement pattern, each loaded the same way first. Among equals each kind of
-    equipment comes once before any comes twice (the exercise's own is probably taken), then what is not harder to
-    learn, the entry's own alternatives, and one with a video."""
+    for a chest press), then the same movement pattern, each loaded the same way first, and for one with a weight a band
+    before none at all. Every main muscle of the other one counts: a row stands in for a pulldown, because it trains the
+    lats too; one that trains them first comes before it. Among equals each kind of equipment comes once before any comes
+    twice (the exercise's own is probably taken), then what is not harder to learn, the entry's own alternatives, and one
+    with a video."""
     main = (exercise.primary_muscles or [None])[0]
     linked = list(exercise.alternatives or [])
     fits = Exercise.slug.in_(linked)
     if main is not None:
-        fits = or_(fits, Exercise.primary_muscles[0].astext == main)
+        fits = or_(fits, Exercise.primary_muscles.contains([main]))
     if exercise.family:
         fits = or_(fits, Exercise.family == exercise.family)
-    rows = db.scalars(select(Exercise).where(
+    rows = (e for e in db.scalars(select(Exercise).where(
         fits, Exercise.kind == exercise.kind, Exercise.hidden.is_(False), Exercise.slug.not_in([exercise.slug, *taken]),
-        Exercise.equipment.not_in(missing), or_(Exercise.owner_id.is_(None), Exercise.owner_id == user_id)))
+        or_(Exercise.owner_id.is_(None), Exercise.owner_id == user_id))) if not lacking(e, missing))
 
     def harder(e: Exercise) -> int:
         return max(0, LEVELS.get(e.level, 0) - LEVELS.get(exercise.level, 0))
 
-    def job(e: Exercise) -> tuple[bool, bool, bool]:
-        return not same_family(e, exercise), e.pattern != exercise.pattern or harder(e) > 1, e.logging != exercise.logging
+    def job(e: Exercise) -> tuple[bool, ...]:
+        return (not same_family(e, exercise), e.pattern != exercise.pattern or harder(e) > 1, e.logging != exercise.logging,
+                bool(exercise.equipment) and not e.equipment, main is not None and (e.primary_muscles or [None])[0] != main)
 
     def rank(e: Exercise) -> tuple[Any, ...]:
         return *job(e), harder(e), e.slug not in linked, not e.video, e.name

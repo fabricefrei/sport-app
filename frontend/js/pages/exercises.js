@@ -57,7 +57,7 @@ function browse(root, rows, preset) {
     const values = {
       muscle: [...new Set(rows.map((r) => r.primary[0]).filter(Boolean))].sort(),
       pattern: Object.keys(PATTERN),
-      equipment: ['none', ...[...new Set(rows.map((r) => r.equipment).filter(Boolean))].sort()],
+      equipment: ['none', ...[...new Set(rows.flatMap((r) => r.kit))].sort()],
     };
     const selects = $$(sheet, '[data-filter]');
     const toggles = $$(sheet, '[data-toggle]');
@@ -88,7 +88,7 @@ function browse(root, rows, preset) {
     const shown = rows.filter((r) => (!filter.category || r.category === filter.category)
       && (!filter.muscle || r.primary[0] === filter.muscle)
       && (!filter.pattern || r.pattern === filter.pattern)
-      && (!filter.equipment || (filter.equipment === 'none' ? !r.equipment : r.equipment === filter.equipment))
+      && (!filter.equipment || (filter.equipment === 'none' ? !r.equipment : r.kit.includes(filter.equipment)))
       && (!filter.video || r.video) && (!filter.own || r.own)
       && words.every((w) => r.name.toLowerCase().includes(w)));
     // your own first, then exercises with a video: they show how it's done

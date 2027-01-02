@@ -483,6 +483,69 @@
    "what": "Strengthens the whole front of the trunk while you hold still.",
    "steps": ["Lie on your back and press your lower back onto the floor.", "Lift your shoulders and your straight legs a little off the floor, arms stretched out past your head.", "Hold and keep breathing. Your lower back stays on the floor the whole time."],
    "tips": ["Too hard? Bend your knees or keep your arms beside your body."]
+  },
+  {
+   "slug": "band-romanian-deadlift", "name": "Band Romanian deadlift", "kind": "strength", "type": "compound",
+   "primary": ["hamstrings", "glutes"], "secondary": ["lower back", "forearms"], "equipment": "Resistance band",
+   "what": "Strengthens the back of the thighs and the buttocks without weights.",
+   "steps": ["Stand on the middle of the band, feet hip width apart, and take one end in each hand.", "Bend your knees a little and push your hips back. Your back stays straight.", "Go down until you feel the stretch in the back of your thighs, hands close to your legs.", "Push your hips forward until you stand tall."],
+   "tips": ["Take the band shorter to make it harder."]
+  },
+  {
+   "slug": "band-chest-press", "name": "Band chest press", "kind": "strength", "type": "compound",
+   "primary": ["chest"], "secondary": ["triceps", "shoulders", "serratus"], "equipment": "Resistance band",
+   "what": "The chest press without a bench or weights.",
+   "steps": ["Fix the band behind you at chest height, for example in a closed door, or put it around your upper back.", "Take one end in each hand, hands beside your chest, and stand with one foot forward.", "Push both hands forward until your arms are straight.", "Return slowly. Your shoulders stay low."],
+   "tips": ["Further away from the anchor is harder."]
+  },
+  {
+   "slug": "band-overhead-press", "name": "Band overhead press", "kind": "strength", "type": "compound",
+   "primary": ["shoulders"], "secondary": ["triceps", "traps", "serratus"], "equipment": "Resistance band",
+   "what": "Strengthens the shoulders and the back of the arms without weights.",
+   "steps": ["Stand on the middle of the band and hold one end in each hand at shoulder height, palms facing forward.", "Tighten your belly and your buttocks.", "Push your hands up until your arms are straight.", "Lower them slowly to your shoulders."],
+   "tips": ["Do not lean back. Too hard? Stand on the band with one foot only."]
+  },
+  {
+   "slug": "band-lat-pulldown", "name": "Band lat pulldown", "kind": "strength", "type": "compound",
+   "primary": ["lats"], "secondary": ["biceps", "middle back", "rotator cuff"], "equipment": "Resistance band",
+   "what": "The lat pulldown at home: trains the wide muscle of the back.",
+   "steps": ["Fix the middle of the band above your head, for example over a closed door with a door anchor.", "Kneel or sit facing it and take one end in each hand, arms stretched up.", "Pull your elbows down to your sides, chest up.", "Let your arms go up again slowly."],
+   "tips": ["Pull gently first and check that the anchor holds."]
+  },
+  {
+   "slug": "band-lateral-raise", "name": "Band lateral raise", "kind": "strength", "type": "isolation",
+   "primary": ["shoulders"], "secondary": ["traps"], "equipment": "Resistance band",
+   "what": "Strengthens the side of the shoulders.",
+   "steps": ["Stand on the middle of the band and hold one end in each hand beside your thighs.", "Lift your arms out to the sides, elbows a little bent.", "Stop when your hands are at shoulder height.", "Lower them slowly."],
+   "tips": ["Too hard? Do one arm at a time with more band in between."]
+  },
+  {
+   "slug": "band-face-pull", "name": "Band face pull", "kind": "strength", "type": "isolation",
+   "primary": ["shoulders"], "secondary": ["middle back", "traps", "rotator cuff"], "equipment": "Resistance band",
+   "what": "Strengthens the back of the shoulders, which pressing and sitting leave out.",
+   "steps": ["Fix the band at face height and take one end in each hand, arms stretched forward.", "Pull your hands towards your ears, elbows high and out to the sides.", "Press your shoulder blades together for a moment.", "Return slowly."],
+   "tips": ["A light band is enough: the shoulders should work, not the swing of the body."]
+  },
+  {
+   "slug": "band-pallof-press", "name": "Band Pallof press", "kind": "strength", "type": "isolation",
+   "primary": ["obliques", "abdominals"], "secondary": ["shoulders", "chest"], "equipment": "Resistance band",
+   "what": "The trunk learns to hold still while the band pulls it to one side.",
+   "steps": ["Fix the band beside you at chest height and hold it with both hands in front of your chest.", "Step away until the band is tight, feet hip width apart.", "Push your hands straight forward. Your body does not turn.", "Hold for a moment, bring your hands back, and switch sides after the set."],
+   "tips": ["One step further away is harder."]
+  },
+  {
+   "slug": "floor-press", "name": "Floor press", "kind": "strength", "type": "compound",
+   "primary": ["chest"], "secondary": ["triceps", "shoulders"], "equipment": "Dumbbells",
+   "what": "The dumbbell bench press without a bench. The floor stops your elbows, which is easy on the shoulders.",
+   "steps": ["Lie on your back, knees bent, one weight in each hand, upper arms on the floor about 45 degrees from your body.", "Push the weights up until your arms are straight.", "Lower them slowly until your upper arms touch the floor.", "Pause for a moment and push again."],
+   "tips": ["Roll onto your side with the weights close to your chest to lie down and to get up."]
+  },
+  {
+   "slug": "weighted-glute-bridge", "name": "Weighted glute bridge", "kind": "strength", "type": "compound",
+   "primary": ["glutes"], "secondary": ["hamstrings", "lower back"], "equipment": "Dumbbells",
+   "what": "The bridge on the floor with a weight on your hips.",
+   "steps": ["Lie on your back, knees bent, feet flat on the floor, and hold the weight on your hips with both hands.", "Push through your heels and lift your hips until shoulders, hips and knees are in one line.", "Press your buttocks together for a moment.", "Lower your hips slowly."],
+   "tips": ["Put a folded towel under the weight."]
   }
  ]
 }

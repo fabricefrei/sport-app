@@ -55,6 +55,7 @@
   ],
   "kind": "strength",
   "equipment": "Barbell",
+  "needs": "Barbell",
   "category": "strength",
   "logging": "weight_reps",
   "sides": "both",

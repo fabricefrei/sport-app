@@ -93,6 +93,34 @@ def test_only_missing_equipment_the_plan_uses_makes_it_out_of_date(planned, mond
     assert used(planned) == kit and week(planned)["stale"] is False
 
 
+def test_a_squat_without_a_rack_is_replaced_and_comes_back(planned, monday, monkeypatch):
+    """An exercise can need several things (2027-01-02): the barbell is there, the rack is not."""
+    at(monkeypatch, monday, hour=13)
+    city = add(planned, "City Gym")
+    ids = lambda title: [x["id"] for x in planned.get(f"/api/sessions/{find(planned, title)['id']}").json()["exercises"]]  # noqa: E731
+    change(planned, city, missing=["Squat rack"])
+    assert week(planned)["lacks"] == ["Squat rack"]
+    planned.post("/api/plan/generate", json={"week": "this"})
+    assert "barbell-squat" not in ids("Legs") and "romanian-dead-lift" in ids("Legs") and "bench-press" not in ids("Upper body")
+    assert len(set(ids("Legs"))) == 2 and week(planned)["stale"] is False
+    change(planned, city, missing=[])
+    assert week(planned)["back"] == ["Squat rack"]
+
+
+def test_a_session_at_home_says_what_is_not_possible_and_names_the_kettlebell(planned, monday, monkeypatch):
+    at(monkeypatch, monday, hour=13)
+    add(planned, "City Gym")
+    home, legs = add(planned, "Home"), find(planned, "Legs")["id"]
+    change(planned, home, missing=[e for e in EQUIPMENT if e != "Kettlebell"])
+    there = planned.put(f"/api/sessions/{legs}/gym", json={"gym": home["id"]}).json()
+    assert {x["id"]: x.get("lacks") for x in there["exercises"]}["barbell-squat"] == "Barbell"
+    planned.put(f"/api/gyms/{home['id']}/active")
+    planned.post("/api/plan/generate", json={"week": "this"})
+    rows = [x for t in ("Legs", "Upper body") for x in planned.get(f"/api/sessions/{find(planned, t)['id']}").json()["exercises"]]
+    assert rows and {x["equipment"] for x in rows} <= {"Kettlebell", ""} and "Kettlebell" in {x["equipment"] for x in rows}
+    assert not any("lacks" in x or "umbbell" in x["name"] for x in rows)
+
+
 def test_a_stretch_needs_its_equipment_too(fresh, use, monday, monkeypatch):
     at(monkeypatch, monday)
     setup(fresh)

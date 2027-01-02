@@ -5,8 +5,9 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Activity, Exercise, Gym, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User
+from app.models import Activity, Exercise, Gym, GymMissingEquipment, PlannedSession, PlanWeek, Profile, SessionResult, SetLog, User
 from app.services import any_day, clock, fmt, sports
+from app.services.library import lacking, name_at
 
 
 class NotFound(Exception):
@@ -220,13 +221,16 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
     names = {k: e.name for k, e in library.items()}
     lifts = planning.last_lifts(db, user) if s.kind == "strength" else {}
     rated = importance.levels(db, user)
+    missing = set(db.scalars(select(GymMissingEquipment.item).where(GymMissingEquipment.gym_id == s.gym_id))) if s.gym_id else set()
     exercises = []
     for x in s.content.get("exercises", []):
         entry = dict(x)
         if x["id"] in rated:
             entry["importance"] = rated[x["id"]]  # what stays when time is short
         e = library.get(x["id"])
-        entry["name"] = e.name if e else x.get("name", x["id"])
+        entry["name"] = name_at(e, x.get("equipment", "")) if e else x.get("name", x["id"])
+        if e and x["id"] not in s.content.get("swaps", {}) and (item := lacking(e, missing)):
+            entry["lacks"] = item  # at the gym of this session
         if e is not None:
             entry["logging"], entry["sides"], entry["pattern"] = e.logging, e.sides, e.pattern
             if e.logging == "seconds" and "hold" not in x:  # planned with reps and kg before the entry said seconds
@@ -245,6 +249,7 @@ def session_view(db: Session, user: User, slug: str) -> dict[str, Any]:
             else:
                 entry.setdefault("last", "")
         exercises.append(entry)
+        entry.pop("lacked", None)  # gyms.fit
         entry.pop("found_in", None)  # programs.refresh_weights
     out: dict[str, Any] = {"id": s.slug, "kind": s.kind, "title": s.title, "day": _day_line(s, user),
                            "date": s.date.isoformat(), "minutes": s.minutes, "status": s.status}

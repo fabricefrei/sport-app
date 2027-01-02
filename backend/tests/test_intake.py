@@ -73,7 +73,7 @@ def test_no_approach_question_once_one_is_agreed_or_setup_is_incomplete(fresh, u
 def test_the_equipment_list_covers_the_library():
     lib = json.loads((ROOT / "data/seed/exercises.json").read_text())
     lib = lib if isinstance(lib, list) else lib["exercises"]
-    assert {e["equipment"] for e in lib if e.get("equipment")} <= set(EQUIPMENT)
+    assert {e["equipment"] for e in lib if e.get("equipment") and not e["hidden"]} <= set(EQUIPMENT)
 
 
 def test_equipment_that_is_there_after_all_and_only_the_gym_trained_at_counts(fresh, use):

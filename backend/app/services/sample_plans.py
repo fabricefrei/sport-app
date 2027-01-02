@@ -21,7 +21,7 @@ from app.ai.planner import ToolRejected
 from app.models import Exercise, User
 from app.services import clock, fmt, recommendation, supersets
 from app.services import profile as profile_svc
-from app.services.library import LIBRARY_FILE, swap_options
+from app.services.library import LIBRARY_FILE, lacking, swap_options
 
 FILE = LIBRARY_FILE.with_name("sample_plans.json")
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -165,7 +165,7 @@ def workouts(db: Session, p: dict[str, Any], variant: str, days: list[str], spor
     def available(x: dict[str, Any], taken: set[str]) -> str:
         for slug in [x["exercise"], *x["alternatives"]]:
             e = lib.get(slug)
-            if e is not None and slug not in taken and (not e.equipment or e.equipment not in missing):
+            if e is not None and slug not in taken and not lacking(e, missing):
                 return slug
         e = lib.get(x["exercise"])
         return next((o.slug for o in swap_options(db, e, set(missing), taken=taken, limit=1)), "") if e else ""

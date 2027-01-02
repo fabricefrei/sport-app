@@ -8,7 +8,7 @@
 Writes data/seed/exercises.json.
 The muscle lists of common lifts are then corrected from data/seed/muscle-overrides.json (hand-checked:
 Everkinetic allows one main muscle, so a barbell squat came in without the glutes). Last, every entry gets its
-details (category, logging, sides, pattern, level, defaults, alternatives, hidden, family) from rules, corrected by hand
+details (category, logging, sides, pattern, level, defaults, alternatives, hidden, family, needs) from rules, corrected by hand
 in data/seed/exercise-details.json. Entries neither set has (balance exercises, a few machines) are written by hand
 in data/seed/extra-exercises.json.
 
@@ -336,7 +336,7 @@ def apply_details(rows: list[dict]) -> int:
     Returns how many entries are hidden."""
     fixes = json.loads(DETAILS.read_text(encoding="utf-8"))
     by_slug = {r["slug"]: r for r in rows}
-    for name in ("hidden", "names", "exercises"):
+    for name in ("hidden", "names", "exercises", "needs"):
         unknown = sorted(set(fixes[name]) - set(by_slug))
         assert not unknown, f"exercise-details.json {name}: no exercise {unknown}"
     family = {}
@@ -364,6 +364,7 @@ def apply_details(rows: list[dict]) -> int:
         r["defaults"] = fix.get("defaults") or _defaults(r["category"], r["logging"], r["pattern"])
         r["hidden"] = r["slug"] in fixes["hidden"]
         r["family"] = family.get(r["slug"], "")
+        r["needs"] = fixes["needs"].get(r["slug"], [[r["equipment"]]] if r["equipment"] else [])
         r["video"] = r["slug"] in with_video  # build-time only, for ordering the alternatives
         assert r["category"] in CATEGORIES and r["logging"] in LOGGING and r["sides"] in SIDES, r["slug"]
         assert r["pattern"] in PATTERNS and r["level"] in LEVELS, r["slug"]
