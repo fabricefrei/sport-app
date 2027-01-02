@@ -21,9 +21,32 @@
     <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
 
+    <!-- An endurance workout that runs while the phone is locked: its clock, tones and voice (RunService.java), and what it
+         shows there. VIBRATE also lets the web app buzz. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
+    <!-- The heart rate strap (HeartStrap.java). Android 11 and older count every search for one as a question for the
+         place, so they ask for it; later ones are told that this app never uses it for that. -->
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+
     <!-- Before Android 14 Health Connect is an app of its own, and an app only sees others that it names. -->
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- The phone's voice -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <!-- usesCleartextTraffic: a server address typed as http:// (a home network without TLS) must work too. -->
@@ -73,6 +96,11 @@
         <receiver
             android:name=".UpdateReceiver"
             android:exported="false" />
+
+        <service
+            android:name=".RunService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- The home screen widgets (SportWidget.java). -->
         <receiver

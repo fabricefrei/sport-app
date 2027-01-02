@@ -1,10 +1,16 @@
 package io.github.fabricefrei.sportapp;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.KeyguardManager;
+import android.bluetooth.BluetoothAdapter;
+import android.content.BroadcastReceiver;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -12,6 +18,7 @@ import android.health.connect.HealthConnectManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
@@ -60,7 +67,11 @@ public class MainActivity extends Activity {
     private static final int ASK_HEALTH_EXPORT = 3;
     private static final int ASK_INSTALL = 4;
     private static final int SAVE_COPY = 5;
+    private static final int ASK_NOTICES = 6;
+    private static final int ASK_STRAP = 7;
+    private static final int ASK_BLUETOOTH = 8;
     private static final String KEY_COPY = "copyToSave";
+    private static final String KEY_NOTICES_ASKED = "noticesAsked";
 
     private SharedPreferences prefs;
     private FrameLayout root;
@@ -72,6 +83,15 @@ public class MainActivity extends Activity {
     private volatile boolean backClosesWindow; // while the keyboard is open, back closes the page's window with it
     private String copyToSave; // the backup that waits for the place the user chooses
     private boolean webAppShown; // a page of the server has loaded, not the setup page or an error
+    private RunCover cover; // over the page while a workout runs and the phone is locked
+    private boolean wantsAwake; // the page: a session runs
+    private final Runnable workoutTapped = this::tellWorkout, workoutChanged = this::followWorkout, strapHeard = this::tellStrap;
+    private final BroadcastReceiver unlocked = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            coverWhenLocked();
+        }
+    };
     private final ExecutorService background = Executors.newSingleThreadExecutor();
 
     @Override
@@ -95,6 +115,12 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setUserAgentString(settings.getUserAgentString() + " SportAppAndroid/" + versionName());
         CookieManager.getInstance().setAcceptCookie(true);
+
+        RunService.page = workoutTapped;
+        RunService.follow = workoutChanged;
+        HeartStrap.of(this).page = strapHeard;
+        registerReceiver(unlocked, new IntentFilter(Intent.ACTION_USER_PRESENT));
+        followWorkout();
 
         web.addJavascriptInterface(new Bridge(), "SportShell");
         web.setWebViewClient(new ShellClient());
@@ -164,7 +190,7 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     private void applyBarColour(int colour) {
         root.setBackgroundColor(colour);
-        web.setBackgroundColor(colour);
+        if (cover == null) web.setBackgroundColor(colour);
         boolean light = (0.299 * Color.red(colour) + 0.587 * Color.green(colour) + 0.114 * Color.blue(colour)) > 150;
         Window window = getWindow();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -269,7 +295,7 @@ public class MainActivity extends Activity {
             try {
                 int colour = Color.parseColor(hex);
                 prefs.edit().putInt(KEY_BAR, colour).apply();
-                runOnUiThread(() -> applyBarColour(colour));
+                runOnUiThread(() -> { if (cover == null) applyBarColour(colour); });
             } catch (IllegalArgumentException ignored) {
                 // Not a colour: keep the current one.
             }
@@ -285,6 +311,62 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setStayAwake(boolean on) {
             forServerPage(() -> stayAwake(on));
+        }
+
+        // An endurance workout that runs (js/endurance-run.js). The phone keeps time, rings and speaks, also while it is
+        // locked; what is tapped outside of the page comes back through window.sportRun(json).
+
+        /** The running workout, after every change. */
+        @JavascriptInterface
+        public void runSet(String json) {
+            forServerPage(() -> {
+                if (!RunService.set(MainActivity.this, json)) tellWorkout();
+                askForNotices();
+            });
+        }
+
+        @JavascriptInterface
+        public void runClear() {
+            forServerPage(() -> RunService.clear(MainActivity.this));
+        }
+
+        /** Asks for the phone's own copy, answered through window.sportRun(json). */
+        @JavascriptInterface
+        public void runAsk() {
+            forServerPage(MainActivity.this::tellWorkout);
+        }
+
+        /** The average of the strap in this workout, or 0. */
+        @JavascriptInterface
+        public int runPulse(String id) {
+            RunState run = RunService.state(MainActivity.this);
+            return run == null || !run.id.equals(id) ? 0 : run.average();
+        }
+
+        // The heart rate strap (js/components/strap.js), told through window.sportStrap({ state, name, bpm, found }).
+
+        @JavascriptInterface
+        public void strapAsk() {
+            forServerPage(MainActivity.this::tellStrap);
+        }
+
+        /** While the window with the straps is open. Asks for what Android wants to be asked for. */
+        @JavascriptInterface
+        public void strapSearch(boolean on) {
+            forServerPage(() -> {
+                if (on) searchStrap(true);
+                else HeartStrap.of(MainActivity.this).search(false);
+            });
+        }
+
+        @JavascriptInterface
+        public void strapUse(String id) {
+            forServerPage(() -> HeartStrap.of(MainActivity.this).use(id));
+        }
+
+        @JavascriptInterface
+        public void strapForget() {
+            forServerPage(() -> HeartStrap.of(MainActivity.this).forget());
         }
 
         // The home screen widgets (js/phone-widgets.js): what they show, and the pictures of the movements.
@@ -467,8 +549,91 @@ public class MainActivity extends Activity {
     }
 
     private void stayAwake(boolean on) {
-        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        wantsAwake = on;
+        if (on && cover == null) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    // ---- a workout that runs
+
+    private void tellWorkout() {
+        RunState run = RunService.state(this);
+        tellPage("sportRun", run == null ? "null" : run.json());
+    }
+
+    private void tellStrap() {
+        tellPage("sportStrap", HeartStrap.of(this).view().toString());
+    }
+
+    private void tellPage(String name, String json) {
+        forServerPage(() -> web.evaluateJavascript("window." + name + " && window." + name + "(" + json + ")", null));
+    }
+
+    /** While a workout runs this app may lie over the lock screen, but only its cover is seen there. */
+    @SuppressWarnings("deprecation")
+    private void followWorkout() {
+        boolean runs = RunService.state(this) != null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setShowWhenLocked(runs);
+        else if (runs) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+        coverWhenLocked();
+    }
+
+    private boolean locked() {
+        return ((KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked();
+    }
+
+    /**
+     * The cover comes as soon as the screen goes off, so that the page is never seen over the lock screen, and goes only
+     * once the phone is unlocked, also when the workout ended meanwhile.
+     */
+    private void coverWhenLocked() {
+        boolean off = !((PowerManager) getSystemService(POWER_SERVICE)).isInteractive();
+        boolean wanted = cover != null ? off || locked() : RunService.state(this) != null && (off || locked());
+        if (wanted == (cover != null)) return;
+        if (wanted) {
+            cover = new RunCover(this, this::unlock);
+            web.setVisibility(View.INVISIBLE);
+            root.addView(cover, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            applyBarColour(Color.BLACK);
+        } else {
+            root.removeView(cover);
+            cover = null;
+            web.setVisibility(View.VISIBLE);
+            applyBarColour(prefs.getInt(KEY_BAR, getColor(R.color.page)));
+        }
+        stayAwake(wantsAwake);
+    }
+
+    private void unlock() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        ((KeyguardManager) getSystemService(KEYGUARD_SERVICE)).requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
+            @Override
+            public void onDismissSucceeded() {
+                coverWhenLocked();
+            }
+        });
+    }
+
+    /** For the lock screen, once: the workout runs also without. */
+    private void askForNotices() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || prefs.getBoolean(KEY_NOTICES_ASKED, false)
+                || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        prefs.edit().putBoolean(KEY_NOTICES_ASKED, true).apply();
+        requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, ASK_NOTICES);
+    }
+
+    private void searchStrap(boolean ask) {
+        HeartStrap strap = HeartStrap.of(this);
+        if (ask && strap.possible() && !strap.mayUse()) requestPermissions(HeartStrap.permissions(), ASK_STRAP);
+        else if (ask && strap.possible() && !strap.switchedOn()) {
+            try {
+                startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), ASK_BLUETOOTH);
+            } catch (ActivityNotFoundException | SecurityException e) {
+                strap.search(true);
+            }
+        } else strap.search(true);
     }
 
     /** Runs what the page asks for, but only for a page of the user's own server. */
@@ -595,6 +760,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (requestCode == ASK_STRAP) searchStrap(HeartStrap.of(this).mayUse());
         healthAsked(requestCode);
     }
 
@@ -659,6 +825,10 @@ public class MainActivity extends Activity {
             if (getPackageManager().canRequestPackageInstalls()) installUpdate();
             return;
         }
+        if (requestCode == ASK_BLUETOOTH) {
+            searchStrap(false);
+            return;
+        }
         if (requestCode == SAVE_COPY) {
             copyPlaced(resultCode == RESULT_OK && data != null ? data.getData() : null);
             return;
@@ -687,6 +857,7 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        if (cover != null) return; // over the lock screen
         // An open window of the web app (a sheet, the coach) closes first; only then does back leave the page.
         web.evaluateJavascript("Boolean(window.sportBack && window.sportBack())", closed -> {
             if ("true".equals(closed)) return;
@@ -705,18 +876,46 @@ public class MainActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        coverWhenLocked();
         Updater.look(this, () -> forServerPage(() ->
                 web.evaluateJavascript("window.sportUpdateReady && window.sportUpdateReady()", null)));
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        coverWhenLocked();
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
+        coverWhenLocked();
         CookieManager.getInstance().flush();
     }
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        coverWhenLocked();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        coverWhenLocked();
+    }
+
+    @Override
     protected void onDestroy() {
+        unregisterReceiver(unlocked);
+        if (RunService.page == workoutTapped) RunService.page = null;
+        if (RunService.follow == workoutChanged) RunService.follow = null;
+        HeartStrap strap = HeartStrap.of(this);
+        if (strap.page == strapHeard) {
+            strap.search(false);
+            strap.page = null;
+        }
         background.shutdownNow();
         web.destroy();
         super.onDestroy();
