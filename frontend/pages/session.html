@@ -67,6 +67,15 @@
 <!-- The open exercise (components/gym-list.js): muscles, name, its sets as lines, the current one large -->
 <template id="tpl-gym-open">
   <li class="card exercise-card">
+    <div class="superset-turns" data-region="superset" hidden>
+      <p class="superset-head">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-link"/></svg>
+        <strong>Superset</strong>
+        <span data-field="round"></span>
+      </p>
+      <div class="superset-turns__tabs" role="group" aria-label="Exercises of this superset" data-region="tabs"></div>
+    </div>
+    <div class="exercise-card__turn" data-region="turn">
     <div class="exercise-card__head">
       <button class="muscle-thumb exercise-card__map" type="button" data-region="map"></button>
       <span class="exercise-card__title">
@@ -77,6 +86,8 @@
     </div>
     <p class="card__meta" data-region="first" hidden>First time: start light and find a weight you can move well for every set. What you log becomes the starting point.</p>
     <ol class="set-list" data-region="sets"></ol>
+    </div>
+    <p class="card__meta" data-field="then" hidden></p>
     <div class="exercise-card__actions">
       <a class="btn btn--small" href="#/exercise/squat" data-region="how">How it’s done</a>
       <button class="btn btn--small" type="button" data-action="swap">Swap</button>
@@ -87,10 +98,17 @@
       <div class="row">
         <button class="btn btn--small" type="button" data-action="add-set">Add set</button>
         <button class="btn btn--small" type="button" data-action="remove-set">Remove last set</button>
+        <button class="btn btn--small" type="button" data-action="superset"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-link"/></svg><span>Superset</span></button>
+        <button class="btn btn--small" type="button" data-action="split">Split superset</button>
         <button class="btn btn--small btn--danger" type="button" data-action="remove">Remove exercise</button>
       </div>
     </div>
   </li>
+</template>
+
+<!-- An exercise on the switch of a superset -->
+<template id="tpl-gym-turn">
+  <button type="button"><span class="superset-turns__map" data-region="turn-map"></span><span data-field="name"></span></button>
 </template>
 
 <template id="tpl-set">

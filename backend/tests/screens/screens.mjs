@@ -193,11 +193,24 @@ export const groups = [
     then('Add an exercise', (app) => app.tap('#view [data-action="add"]'), PICKS),
     then('Add it', (app) => app.tap('.sheet .pick-list__row'), { '#view .exercise-card': 7 }),
     then('Remove one', async (app) => { await app.tap('#view .exercise-card summary .exercise-card__name'); await app.tap('#view [data-action="remove"]'); }, { '#view .exercise-card': 6, '#toast .toast__action': 1 }),
+    step('A partner for a superset', 'preview/gym-full', { '.sheet [data-region="fits-list"] > li': 2, '.sheet .pick-list__row .thumb > *': 2, '.sheet [data-action="library"]': 1 }, { do: async (app) => { await app.tap('#view .exercise-card summary .exercise-card__name'); await app.tap('#view [data-action="superset"]'); } }),
+    then('Superset made', (app) => app.tap('.sheet [data-region="fits-list"] .pick-list__row'), { '#view .superset-head': 1, '#view .in-superset': 2, '#toast .toast__action': 1 }),
+    then('Its rounds', (app) => app.tap('#view .superset-head summary'), { '#view .superset-head [data-step="1"]': 1, '#view .superset-head [data-action="third"]': 1, '#view .superset-head [data-action="split"]': 1 }),
+    step('Superset in the program', 'program-edit', { '#view .superset-head': 1, '#view .in-superset': 2 }, { mayBeEmpty: ['items'], do: async (app) => { await app.tap('#view .program-edit__workout:has(.program-edit__item) [data-action="superset"]'); await app.tap('.sheet .pick-list__row'); } }),
     step('Change the steps of a ride', 'workout/ride-long', { '#view .workout__edit li': 2 }, { do: async (app) => { await app.tap('#view [data-region="steps-fold"] summary'); await app.tap('#view [data-action="edit-steps"]'); } }),
     // After the two lists above the editor has to find its own window, not theirs.
     step('Exercise for the program', 'program-edit', { '.sheet [data-region="pick-list"] > li': 20 }, { mayBeEmpty: ['items'], do: (app) => app.tap('#view .program-edit__workout:has(.program-edit__item) [data-action="add-item"]') }),
     then('Search it', (app) => app.type('.sheet input[type="search"]', 'squat'), { '.sheet [data-region="pick-list"] > li': 3 }, { mayBeEmpty: ['items'] }),
     then('Take it', (app) => app.tap('.sheet [data-region="pick-list"] button'), { '#view .program-edit__item': 21 }, { mayBeEmpty: ['items'] }),
+  ] },
+
+  { name: 'supersets', steps: [
+    step('Made before the start', 'preview/gym-full', { '#view .superset-head': 1, '#view .in-superset': 2 }, { do: async (app) => { await app.tap('#view .exercise-card summary .exercise-card__name'); await app.tap('#view [data-action="superset"]'); await app.tap('.sheet [data-region="fits-list"] .pick-list__row'); } }),
+    then('Start', (app) => app.tap('#view [data-action="start"]'), { '#view .superset-turns__tabs button': 2, '#view .superset-turns__map svg': 2, '#view .superset-turns__tabs button:first-child.is-selected': 1 }),
+    then('The partner comes without a rest', (app) => app.tap('#view .set.is-current .set__check'), { '#view .superset-turns__tabs button:last-child.is-selected': 1, '#view .set.is-current .set__check': 1 }),
+    then('Rest after the round', (app) => app.tap('#view .set.is-current .set__check'), { '.rest': 1, '#view .superset-turns__tabs button:first-child.is-selected': 1, '#view .set.is-done': 1 }),
+    then('A third one', async (app) => { await app.tap('#view .exercise-card__more'); await app.tap('#view [data-action="superset"]'); await app.tap('.sheet .pick-list__row'); }, { '#view .superset-turns__tabs button': 3 }),
+    then('Split', (app) => app.tap('#view [data-action="split"]'), { '#view .exercise-card__map svg': 1, '#toast .toast__action': 1 }),
   ] },
 
   { name: 'plan by hand', steps: [

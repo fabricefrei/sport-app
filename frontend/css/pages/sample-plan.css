@@ -24,3 +24,7 @@
   background: var(--surface-2); color: var(--muted); font: inherit; font-weight: 700;
 }
 .splan__day[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+.splan__list { --joined-at: calc(-1 * var(--s-3)); --joined-gap: var(--s-3); }
+.splan__list .is-last::before { bottom: 0; }
+.splan__list .superset-head { justify-content: flex-start; align-items: center; gap: var(--s-2); }

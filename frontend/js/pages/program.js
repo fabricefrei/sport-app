@@ -1,6 +1,7 @@
 // Your program: the multi-week plan agreed with the coach. Every week is filled from it.
 import { api } from '../api.js';
 import { state } from '../state.js';
+import { joinRows, loadSupersets } from '../components/superset.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { openFolds } from '../utils/wide.js';
 import { formatDuration } from '../utils/format.js';
@@ -8,7 +9,7 @@ import { formatDuration } from '../utils/format.js';
 const ask = (text) => `#/coach/ask/${encodeURIComponent(text)}`;
 
 export async function init(root) {
-  const { program } = await api.getProgram();
+  const [{ program }] = await Promise.all([api.getProgram(), loadSupersets()]);
   $(root, '[data-region="empty"]').hidden = Boolean(program);
   $(root, '[data-region="content"]').hidden = !program;
   if (!program) return;
@@ -66,6 +67,7 @@ function renderWorkout(el, w) {
   $(el, '.fold__body > p').hidden = !w.summary;
   renderList($(el, '[data-region="exercises"]'), 'tpl-program-exercise',
     (w.exercises ?? []).map((e) => ({ name: e.name, doseWeight: [e.dose, e.weight].filter(Boolean).join(' · ') })));
+  joinRows([...$(el, '[data-region="exercises"]').children], w.exercises ?? []);
   renderList($(el, '[data-region="steps"]'), 'tpl-program-step',
     (w.steps ?? []).map((s) => ({
       label: s.label,

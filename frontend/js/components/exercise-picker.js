@@ -19,15 +19,18 @@ export function planBody(exercises) {
   return exercises.map((x) => ({ ...(x.why ? { why: x.why.slice(0, 600) } : {}),
     id: x.id, sets: perSet(x) ? x.targets.length : x.sets ?? 2, reps: x.reps ?? null, seconds: x.seconds ?? null,
     weight: x.weight ?? null, ...(perSet(x) ? { per_set: x.targets.map((t) => ({ reps: t.reps, weight: t.weight ?? null })) } : {}),
+    superset: x.superset ?? null,
   }));
 }
 
-// A picked library row as a planned exercise. A swap keeps the sets (and reps or seconds) of the one it replaces.
+// A picked library row as a planned exercise. A swap keeps the sets (and reps or seconds) of the one it replaces, and its
+// place in a superset.
 export function entryFor(row, current = null) {
   // a stretch or a hold (plank, wall sit) is planned in seconds, everything else in reps
   const hold = row.logging ? row.logging === 'seconds' : row.kind === 'mobility' || HOLD.test(row.name);
   const base = hold ? { sets: current?.sets ?? 2, seconds: current?.seconds ?? 30 } : { sets: current?.sets ?? 3, reps: current?.reps ?? 10 };
   return { id: row.id, name: row.name, logging: row.logging, sides: row.sides, load: row.load, ...base, weight: null,
+    ...(current?.superset ? { superset: current.superset } : {}),
     ...(hold ? {} : { targets: Array.from({ length: base.sets }, () => ({ reps: base.reps, weight: null })) }) };
 }
 
@@ -36,7 +39,7 @@ export async function renderPickRows(list, rows, onPick) {
   await loadTemplates();
   const thumbs = [];
   renderList(list, 'tpl-pick-option', rows.map((r) => ({
-    ...r, meta: [(r.primary ?? []).slice(0, 2).join(', '), r.equipment || 'Bodyweight'].filter(Boolean).join(' · '),
+    ...r, meta: r.meta ?? [(r.primary ?? []).slice(0, 2).join(', '), r.equipment || 'Bodyweight'].filter(Boolean).join(' · '),
   })), (row, r) => {
     thumbs.push([$(row, '[data-region="thumb"]'), r.id]);
     $(row, 'button').addEventListener('click', (event) => onPick(r, event.currentTarget));

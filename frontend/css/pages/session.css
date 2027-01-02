@@ -46,6 +46,27 @@
 .exercise-card__more.is-selected { background: var(--accent-weak); color: var(--accent-strong); }
 .exercise-card__extras { display: flex; flex-direction: column; gap: var(--s-3); }
 
+/* A superset: the switch takes the place of picture and name, the rest of the card is the exercise whose turn it is */
+.superset-turns { display: flex; flex-direction: column; gap: var(--s-2); }
+.superset-turns[hidden] { display: none; }
+.superset-turns__tabs { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 18px; background: var(--surface-2); }
+.superset-turns__tabs button {
+  display: flex; align-items: center; gap: var(--s-2); min-height: 56px; padding: 6px var(--s-2) 6px 6px; border: 0; border-radius: 14px; background: none;
+  color: var(--muted); font: inherit; font-size: var(--fs-sm); font-weight: 600; line-height: 1.2; text-align: left; overflow-wrap: anywhere; cursor: pointer;
+}
+.superset-turns__tabs button.is-selected { background: var(--surface); color: var(--text); }
+.superset-turns__map { flex: none; width: 44px; }
+.superset-turns__tabs button:not(.is-selected) .superset-turns__map { --surface-2: var(--line); } /* the body, else it has the colour of the switch */
+.superset-turns__map .muscle-map__labels { display: none; }
+.superset-turns__tabs[style*="--n: 3"] button { flex-direction: column; justify-content: center; padding: 6px 4px; text-align: center; }
+.exercise-card__turn { display: flex; flex-direction: column; gap: var(--s-3); }
+.is-superset .exercise-card__head { min-height: 0; }
+.is-superset :is(.exercise-card__map, .exercise-card__name, [data-field="target"]) { display: none; }
+.is-superset .exercise-card__head:has(.exercise-card__swapped[hidden]) { display: none; }
+.exercise-card [data-field="then"]:empty { display: none; }
+.session__others .superset-head { min-height: 36px; padding-left: var(--s-4); margin-bottom: -6px; }
+.session__others .in-superset + .in-superset { border-top: 0; }
+
 /* Sets: lines, the current one large (2B1) */
 .set-list { list-style: none; display: flex; flex-direction: column; }
 .set { display: flex; align-items: center; gap: var(--s-2); min-height: 46px; }
@@ -83,6 +104,7 @@
 .session__others { padding: var(--s-1) 0; }
 .session__others ul { list-style: none; }
 .session__others li + li { border-top: 1px solid var(--line); }
+.session__others .superset-head + .in-superset { border-top: 0; }
 .session__row {
   display: flex; align-items: center; gap: var(--s-3); flex: 1; min-width: 0; min-height: 80px; padding: var(--s-2) var(--s-4) var(--s-2) var(--s-3);
   border: 0; background: none; text-align: left; cursor: pointer;

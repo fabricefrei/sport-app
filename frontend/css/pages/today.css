@@ -41,6 +41,9 @@
 .focus__line { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-md); }
 .focus__line-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .focus__line-target { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.focus__list :is(.superset-head, .in-superset) { --joined-gap: 6px; padding-left: var(--s-3); }
+.focus__list .superset-head::before { top: 2px; }
+.focus__list .is-last::before { bottom: 2px; }
 .focus__start { min-height: 56px; font-size: var(--fs-lg); }
 
 @media (max-width: 820px) {

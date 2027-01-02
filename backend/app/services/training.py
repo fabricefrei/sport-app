@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Activity, Exercise, Gym, GymMissingEquipment, Metric, PlannedSession, PlanWeek, SessionResult, SetLog, User
 from app.ai.planner import ToolRejected
-from app.services import any_day, body_weight, clock, fmt, strength_progress
+from app.services import any_day, body_weight, clock, fmt, strength_progress, supersets
 from app.services.plan import NotFound, find_session, result_view
 
 
@@ -561,7 +561,7 @@ def amount(x: dict[str, Any], weight: bool = True) -> list[Any]:
     if "zone" in x:
         return [x.get("kind"), x.get("label"), x["minutes"], x["zone"], x.get("target") or ""]
     sets = [] if "hold" in x else [(st["reps"], st["weight"] or None if weight else None) for st in planning.set_list(x)]
-    return [x["id"], x.get("sets"), x.get("seconds"), x.get("reps"), sets]
+    return [x["id"], x.get("sets"), x.get("seconds"), x.get("reps"), sets, x.get("superset")]
 
 
 def _edited(old: dict[str, Any], key: str, new: list[dict[str, Any]]) -> dict[str, Any]:
@@ -653,7 +653,10 @@ def edit_session(db: Session, user: User, slug: str, items: list[Any], trained: 
                 entry.pop("first", None)  # the user gave the weight: nothing to find on the day
             elif x.id in current:
                 entry["weight"] = None  # cleared: bodyweight, or found on the day
+        if "superset" in x.model_fields_set:  # an app from before supersets does not know the mark: it stays
+            entry["superset"] = x.superset
         entries.append(entry)
+    entries = supersets.tidy(entries, s.kind)
     swaps = {k: v for k, v in s.content.get("swaps", {}).items() if k in ids}
     s.content = {**(s.content | {"exercises": entries} if correcting else _edited(s.content, "exercises", entries)), "swaps": swaps}
     if correcting:

@@ -11,13 +11,14 @@ import { openAddToWeek } from '../components/add-to-week.js';
 import { holdForMenu, menuButton } from '../components/workout-menu.js';
 import { startPlan, waitForPlan } from '../components/plan-job.js';
 import { scene, sportArt } from '../components/sport-art.js';
+import { joinRows, loadSupersets } from '../components/superset.js';
 import { openLogged } from '../components/logged-workout.js';
 import { birdInto, renderSteps } from '../components/states.js';
 import { $, fill, renderList } from '../utils/dom.js';
 import { isOpen, loadWeekTemplates } from '../components/week.js';
 import { weekStrip } from '../components/week-strip.js';
 import { amountsButton, renderOpen, renderSums, toDo } from '../components/week-list.js';
-import { formatDuration, formatDay, setupHint, startLink, targetText } from '../utils/format.js';
+import { formatDuration, formatDay, roundText, setupHint, startLink, targetText } from '../utils/format.js';
 import { gymHint } from '../utils/equipment.js';
 import { setIcon } from '../utils/kind-icon.js';
 
@@ -198,7 +199,8 @@ export async function init(root, params = []) {
     $(root, '[data-region="inside"]').hidden = !inside[0];
     renderList(lines, 'tpl-next-line', isWorkout
       ? detail.steps.map((x) => ({ name: x.label, target: `${x.minutes} min${x.zone ? ` · Z${x.zone}` : ''}` }))
-      : detail.exercises.map((e) => ({ name: e.name, target: targetText(e) })));
+      : detail.exercises.map((e) => ({ name: e.name, target: e.superset ? roundText(e) : targetText(e) })));
+    if (detail.exercises?.some((e) => e.superset)) loadSupersets().then(() => joinRows([...lines.children], detail.exercises)).catch(() => { /* the list is enough */ });
     planButton.hidden = true;
     start.hidden = false;
     const startsHere = shown.detail === 'session' && shownDay.today;

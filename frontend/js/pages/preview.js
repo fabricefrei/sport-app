@@ -11,9 +11,11 @@ import { pickExercise, entryFor, perSet } from '../components/exercise-picker.js
 import { showToast } from '../components/toast.js';
 import { bindStepper } from '../components/stepper.js';
 import { muscleThumb } from '../components/muscle-zoom.js';
+import { findPartner, joinRows, loadSupersets, madeText } from '../components/superset.js';
 import { $, $$, fill, renderList } from '../utils/dom.js';
-import { targetText } from '../utils/format.js';
+import { roundText, targetText } from '../utils/format.js';
 import { numberBetween } from '../utils/number.js';
+import { blockOf, join, marksAs, minutesSaved, setRounds, split, tidy } from '../utils/supersets.js';
 
 const MAX_KG = 500;
 
@@ -31,11 +33,11 @@ export async function init(root, params) {
   // Saving: the whole list each time, in order, so a quick Start never overtakes the last change.
   let writes = Promise.resolve();
   let timer = null;
-  const save = () => {
+  const save = (minutes) => {
     clearTimeout(timer);
     timer = null;
     const sent = [...exercises];
-    writes = writes.then(() => change('edit', { session: session.id, exercises: sent })).then((fresh) => {
+    writes = writes.then(() => change('edit', { session: session.id, exercises: sent, minutes })).then((fresh) => {
       // keep the server's view of every exercise (names, notes, weights it knows) without redrawing open cards
       const byId = Object.fromEntries(fresh.exercises.map((x) => [x.id, x]));
       exercises = exercises.map((x) => byId[x.id] ?? x);
@@ -44,7 +46,7 @@ export async function init(root, params) {
     }).catch((error) => { showToast(error.message || 'Could not save the change.'); });
     return writes;
   };
-  const saveSoon = () => { clearTimeout(timer); timer = setTimeout(save, 600); };
+  const saveSoon = () => { clearTimeout(timer); timer = setTimeout(() => save(), 600); };
 
   const saved = async () => { if (timer) save(); await writes; };
 
@@ -54,11 +56,15 @@ export async function init(root, params) {
   });
 
   const list = $(root, '[data-region="exercises"]');
-  const target = targetText;
+  const isTogether = (x) => Boolean(x.superset);
+  const target = (x) => (isTogether(x) ? roundText(x) : targetText(x)); // the rounds stand above a superset
+  let setsChanged = []; // per exercise: shows its new number of sets
 
   const draw = async (openIndex = -1) => {
+    await loadSupersets();
     media = { ...media, ...await api.getAllExerciseMedia(exercises.map((x) => x.id).filter((x) => !media[x])) };
     showHead();
+    setsChanged = [];
     renderList(list, 'tpl-preview-exercise', exercises.map((x) => ({ ...x, target: target(x) })), (card, x, index) => {
       const item = () => exercises[index];
       const retarget = () => fill(card, { target: target(item()) });
@@ -73,11 +79,14 @@ export async function init(root, params) {
         retarget();
         saveSoon();
       };
+      setsChanged[index] = retarget;
       if (perSet(x)) {
-        drawSets(card, index, change);
+        const drawRows = drawSets(card, index, change);
+        setsChanged[index] = () => { retarget(); drawRows(); };
         bindCardLinks(card, index, item);
         return;
       }
+      $(card, '[data-region="sets-field"]').hidden = isTogether(x);
       bindStepper($(card, '[data-region="sets"]'), { value: x.sets ?? 2, min: 1, max: 10, label: 'sets', onChange: (sets) => change({ sets }) });
 
       // Reps, or seconds for a hold; an old stretch that only has a text ("2 × 45 s per side") keeps its text.
@@ -94,6 +103,41 @@ export async function init(root, params) {
 
       bindCardLinks(card, index, item);
     });
+    joinRows([...list.children], exercises, {
+      onRounds: (block, n) => {
+        exercises = setRounds(exercises, block[0].id, n);
+        setsChanged.forEach((show) => show());
+        saveSoon();
+      },
+      onThird: (block) => pair(block[0].id),
+      onSplit: (block) => regroup(split(exercises, block[0].id), () => 'Single exercises again.'),
+    });
+  };
+
+  // A superset made, made larger or split: another order or other marks, and with them the length of the session.
+  const regroup = async (next, said) => {
+    const [before, minutes] = [exercises, session.minutes];
+    const apply = async (list, length) => {
+      exercises = list;
+      session.minutes = length;
+      const fresh = await save(length === minutes && list !== before ? undefined : length);
+      if (!fresh) { exercises = (await api.getSession(session.id)).exercises; session.minutes = minutes; } // refused: show what is saved
+      await draw();
+      return fresh;
+    };
+    const saved = minutesSaved(before, next);
+    if (!await apply(next, Math.max(5, minutes - saved))) return;
+    showToast(said(saved), { action: 'Undo', onAction: () => { if (root.isConnected) apply(before, minutes); } });
+  };
+
+  const pair = (first) => {
+    const block = blockOf(exercises, first);
+    findPartner({ block, free: exercises.filter((x) => !isTogether(x) && x.id !== first), muscles: (x) => media[x] ?? {},
+      onPick: (x) => regroup(join(exercises, first, x), madeText),
+      onLibrary: async () => {
+        const row = await pickExercise({ isGym, taken: new Set(exercises.map((x) => x.id)), session });
+        if (row && root.isConnected) regroup(join(exercises, first, entryFor(row)), madeText);
+      } });
   };
 
   // One line per set: reps on a stepper, kg typed. A weight typed into a set is copied to the later sets that
@@ -106,6 +150,7 @@ export async function init(root, params) {
     // a crunch, a side plank done in reps, a neck hold: reps only, no kg box
     $(card, '[data-region="per-set"]').classList.toggle('preview__sets--no-kg', x.load === 'none');
     $(card, '[data-region="kg-head"]').textContent = added ? '+kg' : 'kg';
+    $(card, '[data-region="set-actions"]').hidden = isTogether(x); // the rounds are changed for all of them, above
     const rows = $(card, '[data-region="set-rows"]');
     const setTargets = (targets) => change({ targets, sets: targets.length });
     const drawRows = () => {
@@ -154,20 +199,25 @@ export async function init(root, params) {
       drawRows();
     });
     drawRows();
+    return drawRows;
   };
 
   const bindCardLinks = (card, index, item) => {
+    const superset = $(card, '[data-action="superset"]');
+    superset.hidden = !isGym || isTogether(item());
+    superset.addEventListener('click', () => pair(item().id));
     $(card, '[data-action="swap"]').addEventListener('click', () => pick({ replace: index }));
     $(card, '[data-action="remove"]').addEventListener('click', async () => {
       if (exercises.length === 1) { showToast('A session needs at least one exercise.'); return; }
       const removed = item();
-      exercises = exercises.filter((_, i) => i !== index);
+      const before = exercises;
+      exercises = tidy(exercises.filter((_, i) => i !== index));
       await save();
       await draw();
       // nothing is lost: Undo puts it back where it was, with its sets and weights
       showToast(`${removed.name} removed.`, { action: 'Undo', onAction: async () => {
         if (!root.isConnected || exercises.some((x) => x.id === removed.id)) return;
-        exercises = [...exercises.slice(0, index), removed, ...exercises.slice(index)];
+        exercises = marksAs([...exercises.slice(0, index), removed, ...exercises.slice(index)], before);
         await save();
         await draw(index);
       } });
